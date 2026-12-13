@@ -99,22 +99,22 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
   }, [popout]);
 
   const t = lang === "en"
-    ? { step1: "About you", step2: "Your project", step3: "Budget & details", name: "Your name", email: "Email", phone: "Phone / WhatsApp", country: "Country code", brand: "Brand / business", market: "Market", service: "Services needed (choose any that apply)", budget: "Budget range", message: "Where is your brand today? Tell us about the project.", submit: "Send my request", sending: "Sending…", error: "Please check the highlighted fields and try again.", choose: "Choose", budgets: { lean: "Lean", mid: "Mid", advanced: "Advanced", "not-sure": "Not sure yet" }, markets: ["Egypt", "Saudi Arabia", "UAE", "Other"],
+    ? { step1: "About you", step2: "Your project", step3: "Budget & details", name: "Your name", email: "Email", phone: "Phone / WhatsApp", country: "Country code", brand: "Brand / business", market: "Market", service: "Services needed (choose any that apply)", budget: "Budget range", message: "Where is your brand today? Tell us about the project.", submit: "Send my request", sending: "Sending…", error: "Please check the highlighted fields and try again.", choose: "Choose", budgets: { lean: "$100–500", mid: "$500–1,500", advanced: "$1,500–3,500+", "not-sure": "Not sure yet" }, markets: ["Egypt", "Saudi Arabia", "UAE", "Other"],
         successTitle: "Your request was sent successfully", successBody: "We saved your brief and prepared your full message below. Send it to us on WhatsApp or by email so we can reply faster.",
         failTitle: "Your message is ready", failBody: "We couldn't save your brief automatically, so please send the full message below on WhatsApp or by email — nothing is lost.",
         sendWhats: "Send on WhatsApp", sendMail: "Send by email", close: "Close", another: "Send another request", mailSubject: "New project request — Trio Vibe",
         sum: { name: "Name", brand: "Brand", service: "Service", market: "Market", budget: "Budget", phone: "Phone / WhatsApp", email: "Email", details: "Project details" } }
-    : { step1: "عنك", step2: "مشروعك", step3: "الميزانية والتفاصيل", name: "اسمك", email: "البريد الإلكتروني", phone: "رقم الهاتف / واتساب", country: "كود الدولة", brand: "العلامة / النشاط", market: "السوق", service: "الخدمات المطلوبة (اختر كل ما ينطبق)", budget: "الميزانية التقريبية", message: "ما وضع علامتك اليوم؟ احكيلنا عن المشروع.", submit: "إرسال الطلب", sending: "جارٍ الإرسال…", error: "راجع الحقول المحددة وحاول مرة أخرى.", choose: "اختر", budgets: { lean: "اقتصادي", mid: "متوسط", advanced: "متقدم", "not-sure": "مش متأكد لسه" }, markets: ["مصر", "السعودية", "الإمارات", "أخرى"],
-        successTitle: "تم إرسال طلبك بنجاح", successBody: "حفظنا طلبك وجهزنا رسالتك كاملة تحت. ابعتهالنا على واتساب أو بالميل عشان نرد عليك أسرع.",
-        failTitle: "رسالتك جاهزة", failBody: "ما قدرناش نحفظ طلبك تلقائيًا، فابعت الرسالة الكاملة تحت على واتساب أو بالميل — مفيش حاجة ضاعت.",
-        sendWhats: "أرسل على واتساب", sendMail: "أرسل عن طريق الميل", close: "إغلاق", another: "إرسال طلب آخر", mailSubject: "طلب مشروع جديد — Trio Vibe",
+    : { step1: "عنك", step2: "مشروعك", step3: "الميزانية والتفاصيل", name: "اسمك", email: "البريد الإلكتروني", phone: "رقم الهاتف / واتساب", country: "كود الدولة", brand: "العلامة / النشاط", market: "السوق", service: "الخدمات المطلوبة (اختر كل ما ينطبق)", budget: "الميزانية التقريبية", message: "ما وضع علامتك اليوم؟ حدّثنا عن مشروعك.", submit: "إرسال الطلب", sending: "جارٍ الإرسال…", error: "راجع الحقول المحددة وحاول مرة أخرى.", choose: "اختر", budgets: { lean: "$100–500", mid: "$500–1,500", advanced: "$1,500–3,500+", "not-sure": "غير متأكد بعد" }, markets: ["مصر", "السعودية", "الإمارات", "أخرى"],
+        successTitle: "تم إرسال طلبك بنجاح", successBody: "حفظنا طلبك وجهّزنا رسالتك كاملة بالأسفل. أرسلها عبر واتساب أو البريد الإلكتروني لنرد عليك أسرع.",
+        failTitle: "رسالتك جاهزة", failBody: "تعذّر حفظ طلبك تلقائيًا، فأرسل الرسالة الكاملة بالأسفل عبر واتساب أو البريد الإلكتروني؛ لم يضع شيء.",
+        sendWhats: "أرسل على واتساب", sendMail: "أرسل بالبريد الإلكتروني", close: "إغلاق", another: "إرسال طلب آخر", mailSubject: "طلب مشروع جديد — Trio Vibe",
         sum: { name: "الاسم", brand: "العلامة", service: "الخدمة", market: "السوق", budget: "الميزانية", phone: "الهاتف / واتساب", email: "البريد", details: "تفاصيل المشروع" } };
   const fieldErrorText: Record<string, string> = lang === "en"
     ? { name: "Please enter your name (at least 2 characters).", email: "Please enter a valid email address.", phone: "Please enter a valid phone number.", brand: "Please enter your brand or business name.", market: "Please choose your market.", service_needed: "Please choose at least one service.", budget_range: "Please choose a budget range.", message: "Please tell us a little more (at least 10 characters)." }
     : { name: "اكتب اسمك (حرفين على الأقل).", email: "اكتب بريدًا إلكترونيًا صحيحًا.", phone: "اكتب رقم هاتف صحيحًا.", brand: "اكتب اسم العلامة أو النشاط.", market: "اختر السوق.", service_needed: "اختر خدمة واحدة على الأقل.", budget_range: "اختر نطاق الميزانية.", message: "اكتب تفاصيل أكثر قليلًا (١٠ أحرف على الأقل)." };
 
   const buildMessage = (b: Brief) => [
-    lang === "en" ? "Hello Trio Vibe, I'd like to start a project." : "أهلًا Trio Vibe، عايز أبدأ مشروع.",
+    lang === "en" ? "Hello Trio Vibe, I'd like to start a project." : "أهلًا Trio Vibe، أرغب في بدء مشروع.",
     `${t.sum.name}: ${b.name}`,
     `${t.sum.brand}: ${b.brand}`,
     `${t.sum.service}: ${b.service_needed}`,
@@ -131,7 +131,7 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
     const localPhone = (raw["phone_local"] ?? "").replace(/[\s()-]/g, "").replace(/^0+/, "");
     const phone = `${raw["country_code"] ?? "+20"}${localPhone}`;
     const brief: Brief = { name: raw["name"] ?? "", brand: raw["brand"] ?? "", email: raw["email"] ?? "", phone, market: raw["market"] ?? "", service_needed: [...new FormData(event.currentTarget).getAll("service_needed")].map(String).join("، "), budget_range: raw["budget_range"] ?? "", message: raw["message"] ?? "" };
-    if (!consent) { setConsentError(true); setState("error"); setMessage(lang === "en" ? "Please agree to the privacy terms so we can reply to you." : "وافق على شروط الخصوصية عشان نقدر نرد عليك."); setOpenStep(3); return; }
+    if (!consent) { setConsentError(true); setState("error"); setMessage(lang === "en" ? "Please agree to the privacy terms so we can reply to you." : "وافق على شروط الخصوصية حتى نتمكن من الرد عليك."); setOpenStep(3); return; }
     const parsed = contactSchema.safeParse({ ...brief, company_website: raw["company_website"] ?? "", startedAt: startedAt.current });
     if (!parsed.success) {
       const errors: Partial<Record<string, string>> = {};
@@ -180,10 +180,61 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
 
   const popMessage = popout ? buildMessage(popout.brief) : "";
 
+  // Guided steps: Continue validates the current step and names exactly
+  // which fields are still missing instead of jumping ahead blindly.
+  const stepFields: Record<number, string[]> = {
+    1: ["name", "brand", "phone", "email"],
+    2: ["service_needed", "market"],
+    3: ["budget_range", "message"],
+  };
+  const fieldLabel: Record<string, string> = {
+    name: t.name, brand: t.brand, phone: t.phone, email: t.email,
+    service_needed: t.service, market: t.market, budget_range: t.budget, message: t.message,
+  };
+  const validateStep = (step: number): boolean => {
+    const form = formRef.current;
+    if (!form) return true;
+    const data = new FormData(form);
+    const localPhone = String(data.get("phone_local") ?? "").replace(/[\s()-]/g, "").replace(/^0+/, "");
+    const values: Record<string, string> = {
+      name: String(data.get("name") ?? ""), brand: String(data.get("brand") ?? ""),
+      email: String(data.get("email") ?? ""), phone: `${data.get("country_code") ?? "+20"}${localPhone}`,
+      market: String(data.get("market") ?? ""),
+      service_needed: data.getAll("service_needed").map(String).join(", "),
+      budget_range: String(data.get("budget_range") ?? ""), message: String(data.get("message") ?? ""),
+    };
+    const parsed = contactSchema.safeParse({ ...values, company_website: "", startedAt: startedAt.current });
+    const errors: Partial<Record<string, string>> = {};
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        const field = String(issue.path[0] ?? "");
+        if (stepFields[step]?.includes(field) && !errors[field]) errors[field] = fieldErrorText[field] ?? t.error;
+      }
+    }
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      stepFields[step]?.forEach((field) => { if (errors[field]) next[field] = errors[field]; else delete next[field]; });
+      return next;
+    });
+    const missing = Object.keys(errors);
+    if (missing.length) {
+      setState("error");
+      setMessage(lang === "en"
+        ? `Almost there — still needed: ${missing.map((f) => fieldLabel[f]).join(", ")}.`
+        : `اقتربت من الإنهاء؛ ما زلنا نحتاج: ${missing.map((f) => fieldLabel[f]).join("، ")}.`);
+      const focusName = missing[0] === "phone" ? "phone_local" : missing[0];
+      if (focusName) form.querySelector<HTMLElement>(`[name="${focusName}"]`)?.focus({ preventScroll: false });
+      return false;
+    }
+    setState("idle"); setMessage("");
+    return true;
+  };
+  const goStep = (from: number, to: number) => { if (validateStep(from)) setOpenStep(to); };
+
   return <>
     <form ref={formRef} onSubmit={onSubmit} className="relative grid scroll-mt-28 gap-3" noValidate>
       {stepHead(1, t.step1)}
-      <div className={stepWrap(1)} aria-hidden={openStep !== 1}><div className={stepBody}>
+      <div className={stepWrap(1)} aria-hidden={openStep !== 1} inert={openStep !== 1}><div className={stepBody}>
       <div className="grid gap-5 sm:grid-cols-2">
         <div><label htmlFor="contact-name" className={labelClass}>{t.name}{req}</label><input id="contact-name" required name="name" type="text" autoComplete="name" minLength={2} maxLength={100} placeholder={t.name} aria-invalid={Boolean(fieldErrors["name"])} aria-describedby={describedBy("name")} className={input} />{errorFor("name")}</div>
         <div><label htmlFor="contact-brand" className={labelClass}>{t.brand}{req}</label><input id="contact-brand" required name="brand" type="text" autoComplete="organization" minLength={2} maxLength={120} placeholder={t.brand} aria-invalid={Boolean(fieldErrors["brand"])} aria-describedby={describedBy("brand")} className={input} />{errorFor("brand")}</div>
@@ -202,10 +253,10 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
         <div><label htmlFor="contact-email" className={labelClass}>{t.email}{req}</label><input id="contact-email" required name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder="name@example.com" dir="ltr" aria-invalid={Boolean(fieldErrors["email"])} aria-describedby={describedBy("email")} className={input} />{errorFor("email")}</div>
       </div>
 
-        <button type="button" onClick={() => setOpenStep(2)} className="min-h-11 justify-self-start rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{lang === "en" ? "Continue to your project" : "كمّل لمشروعك"}</button>
+        <button type="button" onClick={() => goStep(1, 2)} className="min-h-11 justify-self-start rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{lang === "en" ? "Continue to your project" : "تابع إلى مشروعك"}</button>
       </div></div>
       {stepHead(2, t.step2)}
-      <div className={stepWrap(2)} aria-hidden={openStep !== 2}><div className={stepBody}>
+      <div className={stepWrap(2)} aria-hidden={openStep !== 2} inert={openStep !== 2}><div className={stepBody}>
       <fieldset className="rounded-2xl border border-primary/25 bg-background/60 p-4">
         <legend className={labelClass}>{t.service}{req}</legend>
         <div className="grid gap-5">
@@ -236,10 +287,10 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
         {errorFor("market")}
       </fieldset>
 
-        <button type="button" onClick={() => setOpenStep(3)} className="min-h-11 justify-self-start rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{lang === "en" ? "Continue to budget & details" : "كمّل للميزانية والتفاصيل"}</button>
+        <button type="button" onClick={() => goStep(2, 3)} className="min-h-11 justify-self-start rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{lang === "en" ? "Continue to budget & details" : "تابع إلى الميزانية والتفاصيل"}</button>
       </div></div>
       {stepHead(3, t.step3)}
-      <div className={stepWrap(3)} aria-hidden={openStep !== 3}><div className={stepBody}>
+      <div className={stepWrap(3)} aria-hidden={openStep !== 3} inert={openStep !== 3}><div className={stepBody}>
       <fieldset>
         <legend className={labelClass}>{t.budget}{req}</legend>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -257,7 +308,7 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
         <input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); setConsentError(false); }} aria-invalid={consentError} className="mt-1.5 size-5 shrink-0 accent-[oklch(72.3%_0.181_48.5)]" />
         <span>{lang === "en" ? <>I agree that Trio Vibe may use my details to reply to this request, as described in the <a href={`/${lang}/privacy`} className="font-semibold text-primary underline">privacy page</a>.</> : <>أوافق على استخدام Trio Vibe لبياناتي للرد على هذا الطلب، كما هو موضح في <a href={`/${lang}/privacy`} className="font-semibold text-primary underline">صفحة الخصوصية</a>.</>}{req}</span>
       </label>
-      {consentError ? <p role="alert" className="text-sm text-primary">{lang === "en" ? "Please tick the consent box to send your request." : "علّم على خانة الموافقة لإرسال طلبك."}</p> : null}
+      {consentError ? <p role="alert" className="text-sm text-primary">{lang === "en" ? "Please tick the consent box to send your request." : "حدّد خانة الموافقة لإرسال طلبك."}</p> : null}
       <button type="submit" disabled={state === "sending" || !consent} className="relative z-10 min-h-12 scroll-mt-32 scroll-mb-10 rounded-full bg-primary px-7 py-4 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.01] disabled:opacity-50">{state === "sending" ? t.sending : t.submit}</button>
       {state === "error" && message ? <p role="alert" className="text-base text-primary">{message}</p> : null}
     </form>

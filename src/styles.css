@@ -292,3 +292,14 @@ section[id]{scroll-margin-top:5.5rem}
 @media (prefers-reduced-motion:reduce){.marquee-track{animation:none!important}}
 /* Lucide identity: one stroke weight everywhere, brand color via currentColor */
 svg.lucide{stroke-width:1.75}
+
+/* --- Professional pass: sectors, menu, lightbox, counters, glow --- */
+.stat-tail{font-size:.5em;font-weight:700;color:var(--brand-orange-soft)}
+.stat-sym{font-size:.72em;font-weight:700;color:var(--brand-orange-soft)}
+.skeleton{background:linear-gradient(100deg,var(--card) 40%,oklch(24% .016 45) 50%,var(--card) 60%);background-size:200% 100%;animation:skeleton-shimmer 1.4s ease-in-out infinite}
+@keyframes skeleton-shimmer{from{background-position:180% 0}to{background-position:-20% 0}}
+.marquee-viewport:hover .marquee-track,.marquee-viewport:focus-within .marquee-track,.marquee-viewport:active .marquee-track{animation-play-state:paused}
+.tv-bg-glow{background:radial-gradient(circle,oklch(72.3% .181 48.5/.42) 0%,oklch(58.6% .171 39/.20) 42%,transparent 68%)}
+.tv-bg-glow-b{background:radial-gradient(circle,oklch(81.2% .135 62/.28) 0%,transparent 68%)}
+.whatsapp-float{z-index:40;bottom:calc(1rem + env(safe-area-inset-bottom,0px));inset-inline-end:calc(1rem + env(safe-area-inset-right,0px))}
+@media (prefers-reduced-motion:reduce){.skeleton{animation:none}}

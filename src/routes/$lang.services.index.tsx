@@ -6,6 +6,14 @@ import { pageHead } from "@/components/seo/meta";
 import { Cta } from "@/components/ui/cta";
 import { Reveal } from "@/components/ui/reveal";
 
+const SERVICE_SLUG: Record<string, string> = {
+  "Logo Design": "logo-design", "Brand Identity": "brand-identity", "Branding Strategy": "branding-strategy",
+  "Social Media Design": "social-media-design", "Social Media Management": "social-media-management",
+  "Content Creation": "content-creation", "Video Editing": "video-editing", "Reels / Short-form": "reels-short-form",
+  "Paid Advertising": "paid-advertising", "Media Buying": "media-buying",
+  "Creative Strategy": "creative-strategy", "Marketing Strategy": "marketing-strategy",
+};
+
 // Services index: the three disciplines (identity / content / growth), each
 // with its real capabilities, linking to its own service page. Replaces the
 // old /services 404.
@@ -44,7 +52,7 @@ function ServicesRoute() {
       </h1>
       <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
         {ar
-          ? "الهوية والمحتوى والأداء مش خدمات منفصلة عندنا — كل مجموعة بتغذي اللي بعدها، وانت بتتعامل مع فريق واحد مسؤول عن النتيجة."
+          ? "الهوية والمحتوى والأداء ليست خدمات منفصلة عندنا؛ كل مجموعة تدعم التي بعدها، وتتعامل مع فريق واحد مسؤول عن النتيجة."
           : "Identity, content and performance are not separate services here — each group feeds the next, with one team accountable for the result."}
       </p>
       <div className="mt-12 grid gap-5 lg:grid-cols-3">
@@ -59,9 +67,12 @@ function ServicesRoute() {
               {intro ? <p className="mt-3 text-base leading-8 text-muted-foreground">{intro}</p> : null}
               <ul className="mt-5 grid gap-2.5 border-t border-border pt-5">
                 {items.map((item) => (
-                  <li key={item.id} className="flex items-center gap-2.5 text-base">
-                    <i aria-hidden className="size-1.5 shrink-0 rounded-full bg-primary" />
-                    {localized(item, "title", lang)}
+                  <li key={item.id}>
+                    <a href={`/${lang}/services/${SERVICE_SLUG[item.title_en] ?? group.slug}`} className="group flex min-h-11 items-center gap-2.5 rounded-lg px-1 text-base transition-colors hover:text-primary">
+                      <i aria-hidden className="size-1.5 shrink-0 rounded-full bg-primary" />
+                      <span className="flex-1">{localized(item, "title", lang)}</span>
+                      <ArrowUpRight className="size-4 shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100 rtl:-scale-x-100" />
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -75,7 +86,7 @@ function ServicesRoute() {
       </div>
       <div className="mt-16 rounded-2xl border border-primary/30 p-8 md:flex md:items-center md:justify-between">
         <h2 className="font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">
-          {ar ? "مش متأكد تبدأ منين؟" : "Not sure where to start?"}
+          {ar ? "غير متأكد من أين تبدأ؟" : "Not sure where to start?"}
         </h2>
         <div className="mt-6 md:mt-0">
           <Cta href={`/${lang}/contact`}>{ar ? "ابدأ مشروعك" : "Start a project"}</Cta>

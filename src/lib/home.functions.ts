@@ -30,7 +30,7 @@ export const getHomeContent = createServerFn({ method: "GET" })
       client.from("documents").select("*").eq("visible", true).order("sort_order").then(unwrap),
       client.from("services").select("*").eq("status", "published").eq("visible", true).order("sort_order").then(unwrap),
       client.from("sectors").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("media").select("sector_id").eq("visible", true).not("sector_id", "is", null).then(unwrap),
+      client.from("media").select("*").eq("visible", true).not("sector_id", "is", null).order("sort_order").then(unwrap),
       client.from("articles").select("*").eq("status", "published").eq("visible", true).order("published_at", { ascending: false }).limit(3).then(unwrap),
       client.from("article_categories").select("*").eq("visible", true).order("sort_order").then(unwrap),
     ]);
@@ -49,12 +49,28 @@ export const getHomeContent = createServerFn({ method: "GET" })
     sectorMedia.forEach((row) => {
       if (row.sector_id) sectorCounts[row.sector_id] = (sectorCounts[row.sector_id] ?? 0) + 1;
     });
+    // Sector covers (first real image per sector) + a diverse creative wall
+    // (two images per sector, interleaved) so all 8 sectors are visible.
+    const bySector = new Map<string, typeof sectorMedia>();
+    sectorMedia.forEach((row) => {
+      if (!row.sector_id) return;
+      const list = bySector.get(row.sector_id) ?? [];
+      list.push(row); bySector.set(row.sector_id, list);
+    });
+    const coverRows = sectors.map((sector) => bySector.get(sector.id)?.[0]).filter(Boolean) as typeof sectorMedia;
+    const wallRows: typeof sectorMedia = [];
+    for (let round = 0; round < 2; round++)
+      sectors.forEach((sector) => { const row = bySector.get(sector.id)?.[round]; if (row) wallRows.push(row); });
+    const sectorSigned = await signMedia(supabaseAdmin, [...coverRows, ...wallRows]);
+    const sectorCovers: Record<string, (typeof sectorSigned)[string]> = {};
+    sectors.forEach((sector, i) => { const row = coverRows[i]; if (row && sectorSigned[row.id]) sectorCovers[sector.id] = sectorSigned[row.id]!; });
+    const sectorWall = wallRows.map((row) => sectorSigned[row.id]).filter(Boolean);
     return {
       ...parsed,
       logoUrl: brandUrls.get(parsed.brand.logo_path) ?? "",
       ogUrl: brandUrls.get(parsed.brand.og_path) ?? "",
       sections, stats, cases, portfolio, capabilities, channels, pillars, steps, founders,
-      toolGroups, tools, documents, services, sectors, sectorCounts, articles, categories, media,
+      toolGroups, tools, documents, services, sectors, sectorCounts, sectorCovers, sectorWall, articles, categories, media,
       documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
     };
   });

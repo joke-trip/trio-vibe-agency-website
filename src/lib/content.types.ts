@@ -34,7 +34,9 @@ export type SeoSettings = {
   description_ar: string;
 };
 export type AnalyticsSettings = { ga4_id: string; meta_pixel_id: string };
+export type ShellSector = { slug: string; name_en: string; name_ar: string };
 export type ShellContent = {
+  sectors?: ShellSector[];
   lang: Lang;
   siteUrl: string;
   logoUrl: string;
@@ -61,12 +63,16 @@ export type HomeContent = ShellContent & {
   services: Tables<"services">[];
   sectors: Tables<"sectors">[];
   sectorCounts: Record<string, number>;
+  sectorCovers: Record<string, Media>;
+  sectorWall: Media[];
   articles: Tables<"articles">[];
   categories: Tables<"article_categories">[];
   media: Record<string, Media>;
 };
 export type SectorContent = ShellContent & {
   sector: Tables<"sectors">;
+  sectors: Tables<"sectors">[];
+  sectorCounts: Record<string, number>;
   items: Media[];
   total: number;
   page: number;

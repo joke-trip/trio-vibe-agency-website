@@ -10,7 +10,7 @@ export function LoadingScreen({ logoUrl }: { logoUrl: string }) {
       sessionStorage.setItem("tv-intro-seen", "1");
     } catch { /* storage unavailable: still show once */ }
     setShow(true);
-    const timer = setTimeout(() => setShow(false), 1600);
+    const timer = setTimeout(() => setShow(false), 950);
     return () => clearTimeout(timer);
   }, []);
   if (!logoUrl || !show) return null;

@@ -1,5 +1,5 @@
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 // Velvet ease used across the site (see DESIGN-SYSTEM.md).
 export const EASE = [0.16, 1, 0.3, 1] as const;
@@ -61,6 +61,17 @@ export function Tilt({ children, className = "", max = 6 }: { children: ReactNod
     [sheenX, sheenY],
     ([x, y]) => `radial-gradient(420px circle at ${x} ${y}, oklch(72.3% 0.181 48.5 / 0.16), transparent 65%)`,
   );
+  // Touch devices get a gentle autonomous 3D drift (self-running, light):
+  // the hero card breathes in 3D without any pointer, 60fps transform only.
+  useEffect(() => {
+    if (reduced || typeof window === "undefined") return;
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const controls = [
+      animate(px, [0.5, 0.68, 0.5, 0.32, 0.5], { duration: 9, repeat: Infinity, ease: "easeInOut" }),
+      animate(py, [0.5, 0.38, 0.55, 0.62, 0.5], { duration: 11, repeat: Infinity, ease: "easeInOut" }),
+    ];
+    return () => controls.forEach((c) => c.stop());
+  }, [reduced, px, py]);
   if (reduced) return <div className={className}>{children}</div>;
   return (
     <div

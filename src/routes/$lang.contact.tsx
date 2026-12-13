@@ -17,5 +17,5 @@ function ContactRoute() {
   const content = Route.useLoaderData();
   const { budget } = Route.useSearch();
   const section = content.sections[0];
-  return <main className="pt-24">{section ? <Contact section={section} contact={content.contact} capabilities={content.capabilities} lang={content.lang} initialBudget={budget} /> : null}</main>;
+  return <main className="pt-24">{section ? <Contact section={section} contact={content.contact} capabilities={content.capabilities} founders={content.founders} lang={content.lang} initialBudget={budget} /> : null}</main>;
 }

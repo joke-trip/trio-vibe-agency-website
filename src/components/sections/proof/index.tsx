@@ -22,6 +22,7 @@ export function Proof({ section, stats, cases, media, lang, compact = false }: {
     el.scrollBy({ left: dir * (rtl ? -1 : 1) * Math.min(el.clientWidth * 0.85, 480), behavior: "smooth" });
   };
   if (compact) return <section id="proof" className="relative py-10 sm:py-14"><div className="container-site">
+    <p className="eyebrow mb-5">{ar ? "01 — النتائج" : "01 — Proof"}</p>
     <Stagger className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
       {stats.map((stat) => <StaggerItem key={stat.id} className="spotlight border-border p-5 odd:border-e lg:border-e lg:p-8"><p className="stat-value font-display text-[clamp(1.7rem,7vw,2.9rem)] font-bold leading-none text-primary"><Counter value={Number(stat.value)} prefix={stat.prefix} suffix={stat.suffix} lang={lang} /></p><p className="mt-3 text-[10px] font-semibold uppercase ltr:tracking-[0.13em]">{localized(stat, "label", lang)}</p></StaggerItem>)}
     </Stagger>

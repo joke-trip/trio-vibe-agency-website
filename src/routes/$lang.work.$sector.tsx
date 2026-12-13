@@ -9,6 +9,9 @@ import { MediaImage } from "@/components/ui/media-image";
 import { Cta } from "@/components/ui/cta";
 import { Reveal } from "@/components/ui/reveal";
 import { slugFor } from "@/lib/url";
+import { SectorStrip } from "@/components/sections/sectors";
+import { Lightbox } from "@/components/ui/lightbox";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/$lang/work/$sector")({
   loader: ({ params }) => getSectorContent({ data: { lang: params.lang as "en" | "ar", slug: params.sector, page: 1 } }),
@@ -29,16 +32,65 @@ export const Route = createFileRoute("/$lang/work/$sector")({
 function SectorRoute() {
   const initial = Route.useLoaderData();
   const { lang, sector } = initial;
+  const ar = lang === "ar";
   const [items, setItems] = useState<Media[]>(initial.items);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [lightbox, setLightbox] = useState<number | null>(null);
   const fetchMore = useServerFn(getSectorContent);
-  const more = async () => { setLoading(true); const next = await fetchMore({ data: { lang, slug: sector.slug, page: page + 1 } }); setItems((current) => [...current, ...next.items]); setPage(next.page); setLoading(false); };
-  return <main className="container-site pb-28 pt-36 md:pt-44">
-    <nav aria-label="Breadcrumb" className="mb-8 flex gap-2 text-xs text-muted-foreground"><a href={`/${lang}`}>Trio Vibe</a><span>/</span><a href={`/${lang}/work`}>{lang === "en" ? "Work" : "الأعمال"}</a><span>/</span><span>{localized(sector, "name", lang)}</span></nav>
-    <p className="eyebrow">{lang === "en" ? "Real work archive" : "أرشيف أعمال حقيقي"}</p><h1 className="mt-5 max-w-5xl font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-none">{localized(sector, "name", lang)}</h1><p className="mt-7 max-w-2xl leading-8 text-muted-foreground">{localized(sector, "intro", lang)}</p><p className="mt-5 text-sm text-primary" dir="ltr">{initial.total} {lang === "en" ? "images" : "صورة"}</p>
-    <div className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{items.map((item, index) => <Reveal key={item.id} delay={(index % 6) * 0.04}><MediaImage media={item} lang={lang} contain className="rounded-xl border border-border" sizes="(max-width: 768px) 100vw, 33vw" /></Reveal>)}</div>
-    {items.length < initial.total ? <div className="mt-12 text-center"><button onClick={more} disabled={loading} className="rounded-full border border-primary px-7 py-3 text-primary disabled:opacity-50">{loading ? "…" : lang === "en" ? "Reveal more work" : "عرض المزيد"}</button></div> : null}
-    <aside className="mt-24 border-t border-border pt-12"><h2 className="font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">{lang === "en" ? "Related services" : "خدمات مرتبطة"}</h2><div className="mt-6 flex flex-wrap gap-3">{initial.services.map((service) => <Cta key={service.id} href={`/${lang}/services/${service.slug}`} secondary>{localized(service, "title", lang)}</Cta>)}</div>{initial.articles.length ? <div className="mt-10 grid gap-4 md:grid-cols-2">{initial.articles.map((article) => <a key={article.id} href={`/${lang}/insights/${slugFor(article, lang)}`} className="rounded-xl border border-border p-5 hover:border-primary">{localized(article, "title", lang)}</a>)}</div> : null}</aside>
+  const more = async () => { setLoading(true); try { const next = await fetchMore({ data: { lang, slug: sector.slug, page: page + 1 } }); setItems((current) => [...current, ...next.items]); setPage(next.page); } finally { setLoading(false); } };
+  const caption = (item: Media) => (ar ? item.alt_ar : item.alt_en)
+    .replace(/\s*من أرشيف أعمال Trio Vibe$/, "")
+    .replace(/\s*from the Trio Vibe work archive$/, "");
+  const others = initial.sectors.filter((item) => item.slug !== sector.slug);
+  return <main className="container-site pb-28 pt-28 md:pt-36">
+    <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap gap-2 text-sm text-muted-foreground">
+      <Link to="/$lang" params={{ lang }} className="hover:text-primary">Trio Vibe</Link><span aria-hidden>/</span>
+      <Link to="/$lang/work" params={{ lang }} className="hover:text-primary">{ar ? "الأعمال" : "Work"}</Link><span aria-hidden>/</span>
+      <span aria-current="page" className="text-primary">{localized(sector, "name", lang)}</span>
+    </nav>
+    <SectorStrip sectors={initial.sectors} counts={initial.sectorCounts} lang={lang} activeSlug={sector.slug} />
+    <p className="eyebrow mt-10">{ar ? "أرشيف أعمال حقيقي" : "Real work archive"}</p>
+    <h1 className="mt-4 max-w-5xl font-display text-[clamp(2rem,5vw,3.2rem)] font-bold leading-tight">{localized(sector, "name", lang)}</h1>
+    <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">{localized(sector, "intro", lang)}</p>
+    <p className="mt-4 text-base font-semibold text-primary"><span className="bidi-num">{initial.total}</span> {ar ? "صورة من أعمالنا في هذا القطاع" : "images of our work in this sector"}</p>
+    <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+      {items.map((item, index) => (
+        <Reveal key={item.id} delay={(index % 6) * 0.04}>
+          <button type="button" onClick={() => setLightbox(index)} aria-label={caption(item)} className="group block w-full text-start">
+            <MediaImage media={item} lang={lang} contain className="aspect-[4/5]! rounded-xl border border-border" sizes="(max-width: 640px) 50vw, 33vw" />
+            <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{caption(item)}</p>
+          </button>
+        </Reveal>
+      ))}
+      {loading ? Array.from({ length: 6 }).map((_, i) => <div key={`sk-${i}`} className="skeleton aspect-[4/5] rounded-xl" role="status" aria-label={ar ? "جارٍ تحميل المزيد" : "Loading more"} />) : null}
+    </div>
+    {items.length < initial.total ? (
+      <div className="mt-12 text-center">
+        <button onClick={more} disabled={loading} className="min-h-12 rounded-full border border-primary px-7 py-3 font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground disabled:opacity-50">
+          {loading ? (ar ? "جارٍ التحميل…" : "Loading…") : ar ? <>عرض المزيد — تبقى <span className="bidi-num">{initial.total - items.length}</span> صورة</> : <>Show more — <span className="bidi-num">{initial.total - items.length}</span> images left</>}
+        </button>
+      </div>
+    ) : null}
+    <Lightbox items={items} index={lightbox} lang={lang} onClose={() => setLightbox(null)} onIndex={setLightbox} />
+    <aside className="mt-20 border-t border-border pt-12">
+      <h2 className="font-display text-[clamp(1.5rem,3vw,2.2rem)] font-bold">{ar ? "قطاعات أخرى" : "Other sectors"}</h2>
+      <div className="mt-6 flex flex-wrap gap-2.5">
+        {others.map((item) => (
+          <Link key={item.id} to="/$lang/work/$sector" params={{ lang, sector: item.slug }} className="flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium transition-colors hover:border-primary hover:text-primary">
+            {localized(item, "name", lang)}<span className="bidi-num text-xs text-primary">{initial.sectorCounts[item.id] ?? 0}</span>
+          </Link>
+        ))}
+      </div>
+      <h2 className="mt-14 font-display text-[clamp(1.5rem,3vw,2.2rem)] font-bold">{ar ? "خدمات مرتبطة" : "Related services"}</h2>
+      <div className="mt-6 flex flex-wrap gap-3">{initial.services.slice(0, 6).map((service) => <Cta key={service.id} href={`/${lang}/services/${service.slug}`} secondary>{localized(service, "title", lang)}</Cta>)}</div>
+      {initial.articles.length ? <div className="mt-10 grid gap-4 md:grid-cols-2">{initial.articles.map((article) => <a key={article.id} href={`/${lang}/insights/${slugFor(article, lang)}`} className="rounded-xl border border-border p-5 hover:border-primary">{localized(article, "title", lang)}</a>)}</div> : null}
+      <div className="relative mt-16 overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-10 text-center sm:px-10">
+        <div aria-hidden className="hero-glow" />
+        <h2 className="relative font-display text-[clamp(1.6rem,4vw,2.4rem)] font-bold">{ar ? "هل تبني علامة في هذا القطاع؟" : "Building a brand in this sector?"}</h2>
+        <p className="relative mx-auto mt-4 max-w-xl text-base leading-8 text-muted-foreground">{ar ? "احكِ لنا عن مشروعك في ثلاث خطوات قصيرة، وسنرد عليك بخطوة تالية واضحة." : "Tell us about your project in three short steps, and we will reply with a clear next step."}</p>
+        <div className="relative mt-7"><Cta href={`/${lang}/contact`}>{ar ? "ابدأ مشروعك" : "Start a project"}</Cta></div>
+      </div>
+    </aside>
   </main>;
 }

@@ -6,6 +6,14 @@ import { SectionShell } from "@/components/ui/section-shell";
 import { Stagger, StaggerItem } from "@/components/ui/reveal";
 import { Downloads } from "@/components/sections/downloads";
 
+const SERVICE_SLUG: Record<string, string> = {
+  "Logo Design": "logo-design", "Brand Identity": "brand-identity", "Branding Strategy": "branding-strategy",
+  "Social Media Design": "social-media-design", "Social Media Management": "social-media-management",
+  "Content Creation": "content-creation", "Video Editing": "video-editing", "Reels / Short-form": "reels-short-form",
+  "Paid Advertising": "paid-advertising", "Media Buying": "media-buying",
+  "Creative Strategy": "creative-strategy", "Marketing Strategy": "marketing-strategy",
+};
+
 // Home services: three groups only (identity / content / growth), each card
 // listing its real capabilities and linking to the service pages. The full
 // 12 capabilities keep their own pages; the content-plan PDF card stays here.
@@ -25,7 +33,7 @@ export function Capabilities({ section, downloadSection, capabilities, services,
           <h3 className="mt-3 font-display text-3xl font-bold">{group.name}</h3>
           {intro ? <p className="mt-3 text-base leading-8 text-muted-foreground">{intro}</p> : null}
           <ul className="mt-5 grid gap-2.5 border-t border-border pt-5">
-            {items.map((item) => <li key={item.id} className="flex items-center gap-2.5 text-base"><i aria-hidden className="size-1.5 shrink-0 rounded-full bg-primary" />{localized(item, "title", lang)}</li>)}
+            {items.map((item) => <li key={item.id}><a href={`/${lang}/services/${SERVICE_SLUG[item.title_en] ?? group.slug}`} className="group flex min-h-11 items-center gap-2.5 rounded-lg px-1 text-base transition-colors hover:text-primary"><i aria-hidden className="size-1.5 shrink-0 rounded-full bg-primary" /><span className="flex-1">{localized(item, "title", lang)}</span><ArrowUpRight className="size-4 shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100 rtl:-scale-x-100" /></a></li>)}
           </ul>
           <a href={`/${lang}/services/${group.slug}`} className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-6 text-sm font-semibold text-primary">
             {lang === "en" ? "Explore the service" : "استكشف الخدمة"}<ArrowUpRight className="size-4 rtl:-scale-x-100" />

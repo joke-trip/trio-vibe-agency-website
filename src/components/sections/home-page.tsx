@@ -5,6 +5,7 @@ import { Work } from "./work";
 import { Capabilities } from "./capabilities";
 import { Process } from "./process";
 import { CreativeWall } from "./creative";
+import { Sectors } from "./sectors";
 import { Cta } from "@/components/ui/cta";
 import { Reveal } from "@/components/ui/reveal";
 import { PricingSection, type Plan } from "@/components/pricing/pricing-section";
@@ -57,19 +58,20 @@ export function HomePage({ content }: { content: HomeContent }) {
     {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
     {section("proof") ? <Proof compact section={section("proof")!} stats={content.stats} cases={content.cases} media={content.media} lang={lang} /> : null}
     {section("work") ? <Work compact cases={content.cases} section={numbered("work","02")!} items={content.portfolio} sectors={content.sectors} counts={content.sectorCounts} media={content.media} lang={lang} /> : null}
-    {section("creative") ? <CreativeWall section={numbered("creative","03")!} items={content.portfolio} media={content.media} lang={lang} /> : null}
-    {section("capabilities") && section("downloads") ? <Capabilities section={numbered("capabilities","04")!} downloadSection={section("downloads")!} capabilities={content.capabilities} services={content.services} documents={content.documents} documentUrls={content.documentUrls} lang={lang} /> : null}
-    {section("process") ? <Process section={numbered("process","05")!} steps={content.steps} lang={lang} /> : null}
+    <Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"} />
+    {section("creative") ? <CreativeWall section={numbered("creative","04")!} items={content.portfolio} media={content.media} lang={lang} wall={content.sectorWall} sectors={content.sectors} /> : null}
+    {section("capabilities") && section("downloads") ? <Capabilities section={numbered("capabilities","05")!} downloadSection={section("downloads")!} capabilities={content.capabilities} services={content.services} documents={content.documents} documentUrls={content.documentUrls} lang={lang} /> : null}
+    {section("process") ? <Process section={numbered("process","06")!} steps={content.steps} lang={lang} /> : null}
     <PricingSection teaser lang={lang} plans={defaultPlans} whatsapp={content.contact.whatsapp} />
     <section id="start" className="container-site py-10 sm:py-14 lg:py-20">
       <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-12 text-center sm:px-10 sm:py-16">
         <div aria-hidden className="hero-glow" />
-        <p className="eyebrow relative">{lang === "en" ? "07 — Let's build" : "07 — لنبدأ"}</p>
+        <p className="eyebrow relative">{lang === "en" ? "08 — Let's build" : "08 — لنبدأ"}</p>
         <h2 className="relative mx-auto mt-4 max-w-3xl font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
-          {lang === "en" ? "Tell us where your brand is today." : "احكيلنا علامتك واقفة فين النهاردة."}
+          {lang === "en" ? "Tell us where your brand is today." : "أخبرنا أين تقف علامتك اليوم."}
         </h2>
         <p className="relative mx-auto mt-5 max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">
-          {lang === "en" ? "Three short steps, country codes included, and your full message prepared for WhatsApp or email." : "ثلاث خطوات قصيرة، بأكواد الدول، ورسالتك كاملة جاهزة للإرسال على واتساب أو بالميل."}
+          {lang === "en" ? "Three short steps, country codes included, and your full message prepared for WhatsApp or email." : "ثلاث خطوات قصيرة، ورسالتك كاملة جاهزة للإرسال عبر واتساب أو البريد الإلكتروني."}
         </p>
         <div className="relative mt-8 flex flex-wrap justify-center gap-3">
           <Cta href={`/${lang}/contact`}>{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>

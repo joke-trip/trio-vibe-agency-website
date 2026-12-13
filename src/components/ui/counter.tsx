@@ -30,12 +30,12 @@ export function Counter({ value, prefix = "", suffix = "", lang = "en" }: { valu
   const head = prefix.trim();
   const reserve = `${head}${Number.isInteger(value) ? value : value.toFixed(1)}${tail ? ` ${tail}` : ""}`;
   return (
-    <span ref={ref} className="stat-counter" dir="ltr">
+    <span ref={ref} className="stat-counter" dir={ar ? "rtl" : "ltr"}>
       <span aria-hidden className="stat-reserve">{reserve}</span>
-      <span className="stat-live">
+      <span className="stat-live" dir={ar ? "rtl" : "ltr"}>
         {head ? <span className="stat-sym">{head}</span> : null}
         <span dir="ltr" className="bidi-num">{formatted}</span>
-        {tail ? <span className="stat-tail" dir={ar ? "rtl" : "ltr"}>{tail}</span> : null}
+        {tail ? <span className="stat-tail" dir={ar && /[\u0600-\u06FF]/.test(tail) ? "rtl" : "ltr"}>{tail}</span> : null}
       </span>
     </span>
   );

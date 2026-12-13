@@ -22,11 +22,15 @@ export const getSectorContent = createServerFn({ method: "GET" })
     const { parsed, urls, admin } = await shell(client, data.lang);
     const sector = unwrap(await client.from("sectors").select("*").eq("slug", data.slug).single()) as Tables<"sectors">;
     const from = (data.page - 1) * 24;
-    const [mediaResult, services, links] = await Promise.all([
+    const [mediaResult, services, links, allSectors, sectorMedia] = await Promise.all([
       client.from("media").select("*", { count: "exact" }).eq("sector_id", sector.id).eq("visible", true).order("sort_order").range(from, from + 23),
       client.from("services").select("*").eq("status", "published").eq("visible", true).order("sort_order").then(unwrap),
       client.from("article_sectors").select("article_id").eq("sector_id", sector.id).then(unwrap),
+      client.from("sectors").select("*").eq("visible", true).order("sort_order").then(unwrap),
+      client.from("media").select("sector_id").eq("visible", true).not("sector_id", "is", null).then(unwrap),
     ]);
+    const sectorCounts: Record<string, number> = {};
+    sectorMedia.forEach((row) => { if (row.sector_id) sectorCounts[row.sector_id] = (sectorCounts[row.sector_id] ?? 0) + 1; });
     const rows = unwrap(mediaResult);
     const articleIds = links.map((link) => link.article_id);
     const articles = articleIds.length
@@ -35,7 +39,7 @@ export const getSectorContent = createServerFn({ method: "GET" })
     const signedMedia = await signMedia(admin, rows);
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
-      sector, items: rows.map((row) => signedMedia[row.id]!), total: mediaResult.count ?? 0,
+      sector, sectors: allSectors, sectorCounts, items: rows.map((row) => signedMedia[row.id]!), total: mediaResult.count ?? 0,
       page: data.page, services, articles,
     };
   });
@@ -70,9 +74,10 @@ export const getContactContent = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls } = await shell(client, data.lang);
-    const [sections, capabilities] = await Promise.all([
+    const [sections, capabilities, founders] = await Promise.all([
       client.from("sections").select("*").eq("key", "contact").eq("visible", true).then(unwrap),
       client.from("capabilities").select("*").eq("visible", true).order("sort_order").then(unwrap),
+      client.from("founders").select("*").eq("visible", true).order("sort_order").then(unwrap),
     ]);
-    return { ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "", sections, capabilities };
+    return { ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "", sections, capabilities, founders };
   });

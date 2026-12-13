@@ -57,3 +57,22 @@ no gold, no cream/serif template look).
 - Accessibility floor: focus-visible ring, aria labels on icon buttons,
   alt text, no horizontal scroll at 390px, anchor landing clears the header
   (`scroll-margin-top`).
+
+## Professional pass (2026-12-13, partner decisions)
+- Sectors are first-class: home sector cards (cover + real count + direct
+  link, one click), sector strip on /work and sector pages, lightbox with
+  captions, other-sector navigation. Counts come from media rows (148).
+- Mobile menu: full-screen blur drawer, staggered large links, hamburger
+  morphs to X, sector shortcuts under Work, full-width CTA, WhatsApp/email,
+  focus trap, Esc/backdrop close, scroll lock, safe-area.
+- Pricing (owner-approved wide USD ranges, Egypt/Gulf calibrated):
+  Launch $250–800/project, Growth $400–1,200/month, Partner
+  $1,000–3,000/month. Calculator outputs a numeric estimate adjusted by
+  market (EG 0.65 / SA 1.4 / AE 1.5) and scope, with approximate local
+  conversion; ad spend separate; final price fixed in writing.
+- Founders shown on contact with collective specialties (identity /
+  content / performance); individual bio/specialty renders from DB when
+  filled — never invented per person.
+- Arabic copy: one professional human register (simple fusha), no dialect
+  mixing in UI strings. Motion: transform/opacity, Velvet ease, touch 3D
+  drift on hero, marquee pauses on interaction, reduced-motion respected.
