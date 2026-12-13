@@ -13,5 +13,5 @@ export function Counter({ value, prefix = "", suffix = "" }: { value: number; pr
     return () => controls.stop();
   }, [inView, reduced, value]);
   const formatted = Number.isInteger(value) ? Math.round(display).toString() : display.toFixed(1);
-  return <span ref={ref} dir="ltr" className="inline-block">{prefix}{formatted}{suffix}</span>;
+  return <span ref={ref} dir="ltr" className="bidi-num">{prefix}{formatted}{suffix}</span>;
 }
