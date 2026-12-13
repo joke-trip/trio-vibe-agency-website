@@ -23,6 +23,6 @@ export function Contact({ section, contact, capabilities, founders = [], lang, i
         <div className="mt-4 flex flex-wrap gap-2">
           {(ar ? ["الهوية البصرية", "المحتوى", "إعلانات الأداء"] : ["Brand identity", "Content", "Performance advertising"]).map((item) => <span key={item} className="rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground">{item}</span>)}
         </div>
-        <p className="mt-4 text-base leading-7 text-muted-foreground">{ar ? "ثلاثة متخصصين في الهوية والمحتوى والأداء، وفريق واحد مسؤول عن نتيجتك من أول مكالمة." : "Three specialists across identity, content and performance — one team accountable for your result from the first call."}</p>
-      </div> : null}<BrandCharacter src="/brand/detective-thinking.svg" tag={ar ? "نقرأ السوق قبل ما نتكلم" : "We read the market first"} className="mx-auto w-52 sm:w-64" /></div><ContactForm lang={lang} capabilities={capabilities} initial={initial} /></div></SectionShell>;
+        <p className="mt-4 text-base leading-7 text-muted-foreground">{ar ? "هوية ومحتوى وأداء، وفريق واحد مسؤول عن النتيجة." : "Identity, content and performance. One team accountable for the result."}</p>
+      </div> : null}<BrandCharacter src="/brand/detective-thinking.svg" tag={ar ? "نقرأ السوق أولًا" : "We read the market first"} className="mx-auto w-52 sm:w-64" /></div><ContactForm lang={lang} capabilities={capabilities} initial={initial} /></div></SectionShell>;
 }

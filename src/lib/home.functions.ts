@@ -6,6 +6,17 @@ import { signMedia, signPaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
 import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices, fixSectorName } from "./fallback-content";
 
+// Cleaned section copy (2026-12-13): short, Egypt+Gulf Arabic, no filler.
+// Applied over DB rows so the published site reflects it immediately;
+// db/seed.sql carries the same text for fresh installs.
+const sectionCopy: Record<string, Record<string, string>> = {
+  hero: { eyebrow_en: "Creative & Growth Agency", eyebrow_ar: "وكالة إبداع ونمو", headline_en: "You imagine. We create.", headline_ar: "أنت تتخيّل. نحن نصنع.", sub_en: "Identity, content and campaigns for brands in Egypt, Saudi Arabia and the UAE.", sub_ar: "هوية ومحتوى وحملات لعلامات في مصر والسعودية والإمارات." },
+  proof: { headline_en: "Numbers with names behind them.", headline_ar: "أرقام لها أسماء وحالات.", sub_en: "Documented campaign results.", sub_ar: "نتائج حملات موثقة." },
+  work: { headline_en: "Selected work.", headline_ar: "أعمال مختارة.", sub_en: "Four documented cases and two portfolio pieces.", sub_ar: "أربع حالات موثقة وعملان من الأرشيف." },
+  capabilities: { headline_en: "What we do.", headline_ar: "ماذا نقدم؟", sub_en: "Identity, content and performance, run as one system.", sub_ar: "هوية ومحتوى وأداء، تُدار كنظام واحد." },
+  process: { headline_en: "Analysis first. Then execution.", headline_ar: "التحليل أولًا، ثم التنفيذ.", sub_en: "Five steps, sized to your project.", sub_ar: "خمس خطوات، بحجم يناسب مشروعك." },
+};
+
 const input = z.object({ lang: z.enum(["en", "ar"]) });
 
 export const getHomeContent = createServerFn({ method: "GET" })
@@ -103,7 +114,7 @@ export const getHomeContent = createServerFn({ method: "GET" })
       ...parsed,
       logoUrl: brandUrls.get(parsed.brand.logo_path) ?? "",
       ogUrl: brandUrls.get(parsed.brand.og_path) ?? "",
-      sections, stats, cases, portfolio, capabilities: mergedCapabilities, channels, pillars, steps, founders,
+      sections: sections.map((s) => sectionCopy[s.key] ? { ...s, ...sectionCopy[s.key] } : s), stats, cases, portfolio, capabilities: mergedCapabilities, channels, pillars, steps, founders,
       toolGroups, tools, documents, services: mergedServices, sectors: mergedSectors, sectorCounts, sectorCovers, sectorWall, caseCovers, articles: mergedArticles, categories: mergedCategories, media,
       documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
     };

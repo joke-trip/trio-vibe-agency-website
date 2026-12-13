@@ -16,14 +16,14 @@ function Suspects({ lang }: { lang: Lang }) {
   const [open, setOpen] = useState(0);
   const suspects = [
     { icon: Crosshair, name: ar ? "المتهم الأول: الاستهداف" : "Suspect #1: Targeting",
-      charge: ar ? "بتكلم الكل… فمحدش بيحس إنك بتكلمه." : "Talking to everyone, so no one feels spoken to.",
-      clear: ar ? "نحدد العميل الصح، نفهم احتياجاته، ونختار المنصة اللي موجود عليها فعلًا." : "We pinpoint the right customer, understand their needs, and pick the platform they actually use." },
+      charge: ar ? "تخاطب الجميع، فلا يشعر أحد أنك تخاطبه." : "Talking to everyone, so no one feels spoken to.",
+      clear: ar ? "نحدد العميل المناسب والمنصة التي يستخدمها فعلًا." : "We pinpoint the right customer and the platform they actually use." },
     { icon: Gift, name: ar ? "المتهم الثاني: العرض" : "Suspect #2: The offer",
-      charge: ar ? "المحتوى لوحده مش كفاية من غير قيمة واضحة." : "Content alone is not enough without a clear value.",
-      clear: ar ? "نقدم قيمة واضحة ونبين الفرق بينك وبين أي منافس تاني." : "We present clear value and show exactly how you differ from every competitor." },
+      charge: ar ? "محتوى جيد من غير عرض واضح لا يبيع." : "Good content without a clear offer does not sell.",
+      clear: ar ? "نصيغ عرضًا واضحًا يبين فرقك عن المنافسين." : "We shape a clear offer that shows how you differ." },
     { icon: MousePointerClick, name: ar ? "المتهم الثالث: CTA" : "Suspect #3: The CTA",
-      charge: ar ? "اهتمام من غير خطوة تالية صريحة بيضيع." : "Interest with no explicit next step simply evaporates.",
-      clear: ar ? "CTA صريح في مكانه الصح، يحوّل الاهتمام لقرار." : "A clear CTA in the right place, turning interest into a decision." },
+      charge: ar ? "اهتمام من غير خطوة تالية واضحة يضيع." : "Interest with no clear next step is lost.",
+      clear: ar ? "دعوة واضحة في مكانها الصحيح تحوّل الاهتمام إلى قرار." : "A clear call to action turns interest into a decision." },
   ];
   return (
     <div className="relative mb-8 sm:mb-12">
@@ -31,9 +31,9 @@ function Suspects({ lang }: { lang: Lang }) {
         <div>
           <p className="eyebrow">{ar ? "ملف القضية" : "The case file"}</p>
           <h3 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
-            {ar ? "ليه إعلانك بيجيب مشاهدات ومبيجيبش نتائج؟" : "Why do your ads get views but no results?"}
+            {ar ? "لماذا يحقق إعلانك مشاهدات من غير نتائج؟" : "Why do your ads get views but no results?"}
           </h3>
-          <p className="mt-2 text-sm text-muted-foreground">{ar ? "المس كل متهم عشان تشوف بنبرّئه إزاي." : "Tap each suspect to see how we clear it."}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{ar ? "اضغط كل متهم لترى كيف نعالجه." : "Tap each suspect to see how we fix it."}</p>
         </div>
         <BrandCharacter src="/brand/detective-thinking.svg" className="w-24 shrink-0 sm:w-32 lg:w-44" />
       </div>

@@ -91,8 +91,8 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
   ].filter(Boolean).join("\n");
   return (
     <section id="pricing" className={`container-site py-6 sm:py-10 lg:py-14 ${teaser ? "pricing-teaser" : ""}`}>
-      <p className="eyebrow">{teaser ? (ar ? "08 — الأسعار" : "08 — Pricing") : (ar ? "الأسعار" : "Pricing")}</p>
-      {headingLevel === 1 ? <h1 className="mt-3 font-display font-bold">{ar ? "باقات بنطاقات سعر واضحة" : "Clear plans with honest price ranges"}</h1> : <h2 className="mt-3 font-display font-bold">{ar ? "باقات بنطاقات سعر واضحة" : "Clear plans with honest price ranges"}</h2>}
+      <p className="eyebrow">{teaser ? (ar ? "07 — الأسعار" : "07 — Pricing") : (ar ? "الأسعار" : "Pricing")}</p>
+      {headingLevel === 1 ? <h1 className="mt-3 font-display font-bold">{ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}</h1> : <h2 className="mt-3 font-display font-bold">{ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}</h2>}
       <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible md:pb-0">
         {plans.map(p => { const most = p.most_chosen ?? p.slug === "growth"; return (
           <article key={p.slug} className={`card-lift relative flex w-[80vw] max-w-sm shrink-0 snap-start flex-col md:w-auto md:max-w-none rounded-2xl border bg-card p-5 sm:p-6 ${most ? "border-primary shadow-[0_24px_50px_-24px_oklch(72.3%_0.181_48.5/0.55)]" : "border-border"}`}>
@@ -101,19 +101,19 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
             <p className="mt-4 text-lg font-semibold text-primary">{PLAN_RANGES[p.slug] ? <span className="bidi-num">${fmt(PLAN_RANGES[p.slug]!.min)}–${fmt(PLAN_RANGES[p.slug]!.max)}</span> : (ar ? "اطلب عرض سعر" : "Request a quote")}{PLAN_RANGES[p.slug] ? <span className="text-sm font-medium text-muted-foreground"> {PLAN_RANGES[p.slug]!.per === "month" ? (ar ? "/ شهريًا" : "/ month") : (ar ? "/ للمشروع" : "/ project")}</span> : null}</p>
             <ul className="mt-4 space-y-2">{(ar ? p.features_ar : p.features_en).map(f => <li key={f} className="flex items-start gap-2"><Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" /><span>{f}</span></li>)}</ul>
             <p className="mt-4 text-base leading-7 text-muted-foreground">{ar ? p.who_ar : p.who_en}</p>
-            {(() => { const detail = planDetails[p.slug]; const deliverables = (ar ? p.deliverables_ar : p.deliverables_en)?.length ? (ar ? p.deliverables_ar! : p.deliverables_en!) : detail ? (ar ? detail.deliverables_ar : detail.deliverables_en) : []; const excluded = (ar ? p.excluded_ar : p.excluded_en) || (detail ? (ar ? detail.excluded_ar : detail.excluded_en) : ""); const duration = (ar ? p.duration_ar : p.duration_en) || (detail ? (ar ? detail.duration_ar : detail.duration_en) : ""); return (<div className="mt-4 space-y-3 border-t border-border pt-4 text-sm leading-6 text-muted-foreground">
+            {teaser ? null : (() => { const detail = planDetails[p.slug]; const deliverables = (ar ? p.deliverables_ar : p.deliverables_en)?.length ? (ar ? p.deliverables_ar! : p.deliverables_en!) : detail ? (ar ? detail.deliverables_ar : detail.deliverables_en) : []; const excluded = (ar ? p.excluded_ar : p.excluded_en) || (detail ? (ar ? detail.excluded_ar : detail.excluded_en) : ""); const duration = (ar ? p.duration_ar : p.duration_en) || (detail ? (ar ? detail.duration_ar : detail.duration_en) : ""); return (<div className="mt-4 space-y-3 border-t border-border pt-4 text-sm leading-6 text-muted-foreground">
               {deliverables.length ? <div><p className="font-semibold text-foreground">{ar ? "المخرجات" : "Deliverables"}</p><ul className="mt-1.5 space-y-1.5">{deliverables.map((d) => <li key={d} className="flex items-start gap-2"><Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" /><span>{d}</span></li>)}</ul></div> : null}
               {duration ? <p><strong className="text-foreground">{ar ? "المدة: " : "Duration: "}</strong>{duration}</p> : null}
               {excluded ? <p><strong className="text-foreground">{ar ? "غير مشمول: " : "Not included: "}</strong>{excluded}</p> : null}
             </div>); })()}
-            <p className="mt-3 border-t border-border pt-3 text-sm leading-6 text-muted-foreground">{ar ? "الكميات ومواعيد التسليم وجولات التعديل تُثبّت كتابةً في عرضك قبل البدء، حسب حجم عملك — لا أعداد جاهزة لا تناسبك." : "Quantities, delivery dates and revision rounds are fixed in writing in your proposal before we start, sized to your scope — no one-size counts."}</p>
+            {teaser ? null : <p className="mt-3 border-t border-border pt-3 text-sm leading-6 text-muted-foreground">{ar ? "الكميات والمواعيد تُثبّت كتابةً في العرض قبل البدء." : "Quantities and dates are fixed in writing before we start."}</p>}
             <a href={contactHref(lang, { plan: p.slug, summary: (ar ? "الباقة: " : "Plan: ") + (ar ? p.name_ar : p.name_en) + (PLAN_RANGES[p.slug] ? " (" + iso("$" + fmt(PLAN_RANGES[p.slug]!.min) + " – $" + fmt(PLAN_RANGES[p.slug]!.max)) + ")" : "") })} className={`mt-6 inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold transition-transform hover:-translate-y-0.5 ${most ? "bg-primary text-primary-foreground" : "border border-primary text-primary"}`}>{ar ? `اطلب عرض سعر لباقة ${p.name_ar}` : `Request a ${p.name_en} proposal`}</a>
           </article>); })}
       </div>
       {teaser ? (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/30 bg-card p-5 sm:p-6">
-          <p className="max-w-xl text-base leading-7 text-muted-foreground">{ar ? "حدّد خدمتك وسوقك وحجم العمل في صفحة الأسعار، وستحصل على نطاق رقمي تقديري وباقة تشمل خدمتك فعلًا." : "Set your service, market and scope on the pricing page to get a numeric estimate and a plan that actually covers your work."}</p>
-          <a href={`/${lang}/pricing`} className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5">{ar ? "شاهد الباقات وحدّد ميزانيتك" : "See plans & set your budget"}</a>
+          <p className="max-w-xl text-base leading-7 text-muted-foreground">{ar ? "احسب نطاقك التقديري في صفحة الأسعار." : "Estimate your range on the pricing page."}</p>
+          <a href={`/${lang}/pricing`} className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5">{ar ? "احسب ميزانيتك" : "Estimate my budget"}</a>
         </div>
       ) : (
       <div className="mt-8 rounded-2xl border border-border bg-card p-6">
@@ -131,24 +131,14 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
         {recommended && <p className="font-semibold">{ar ? "الباقة الأنسب مبدئيًا:" : "Initial recommended plan:"} {ar ? recommended.name_ar : recommended.name_en}</p>}
         <p className="mt-2 font-display text-xl font-bold text-primary">{estimateText}</p>
         {budgetFit ? <p className="mt-2 text-base font-medium text-primary">{budgetFit}</p> : null}
-        <p className="mt-2 text-sm leading-7 text-muted-foreground">{ar ? "كيف وصلنا لهذا النطاق؟ النطاق يتحرك حسب خدمتك وسوقك وحجم العمل الذي اخترته: السوق الأكبر وحجم العمل الأوسع يرفعانه، والبداية الأصغر تخفضه. بطاقات الباقات نطاقات بداية عبر الأسواق، فقد يجلس تقديرك فوق البطاقة الأقرب أو تحتها — المهم أن السعر النهائي يثبت كتابةً قبل البدء، بلا مفاجآت." : "How we got this range: it moves with your service, your market and the scope you chose — a bigger market and wider scope raise it, a smaller start lowers it. Plan cards are starting ranges across markets, so your estimate may sit above or below the closest card; what matters is that the final price is fixed in writing before we start, with no surprises."}</p>
-        <p className="mt-1 text-base leading-7 text-muted-foreground">{ar ? "نطاق واسع تقديري حسب السوق وحجم العمل، وميزانية الإعلانات منفصلة. السعر النهائي وعملته يثبتان كتابةً بعد مكالمة قصيرة." : "A wide estimate by market and scope; ad spend is separate. The final price and its currency are fixed in writing after a short call."}</p>
+        <p className="mt-2 text-sm leading-7 text-muted-foreground">{ar ? "النطاق يتغير حسب الخدمة والسوق وحجم العمل. السعر النهائي يُثبّت كتابةً قبل البدء." : "The range moves with service, market and scope. The final price is fixed in writing before we start."}</p>
+        <p className="mt-1 text-base leading-7 text-muted-foreground">{ar ? "ميزانية الإعلانات منفصلة عن أتعابنا." : "Ad spend is separate from our fee."}</p>
         <div className="mt-4 flex flex-wrap gap-3"><a className="inline-flex min-h-12 items-center rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground" href={contactHref(lang, { service, market, scope, timeline, budget: budget || undefined, plan: recommended?.slug, summary })}>{ar ? "أرسل طلبي" : "Send my request"}</a>
         {whatsapp && <a className="inline-flex min-h-12 items-center rounded-full border border-border px-5 py-3" target="_blank" rel="noreferrer" href={`https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(summary)}`}><WhatsAppIcon className="me-2 inline size-5" />WhatsApp</a>}</div>
         </>}
         </div>
       </div>
       )}
-      {!teaser ? <div className="mt-8 grid gap-5 rounded-2xl border border-border bg-card p-6 lg:grid-cols-2">
-        <div><h2 className="text-xl font-bold">{ar ? "مقارنة سريعة" : "Quick comparison"}</h2><ul className="mt-3 space-y-2 text-base leading-7 text-muted-foreground">
-          <li><strong className="text-foreground">{ar ? "الانطلاق" : "Launch"}</strong> — {ar ? "هوية وأول نظام محتوى، للمشروع." : "identity and first content system, per project."}</li>
-          <li><strong className="text-foreground">{ar ? "النمو" : "Growth"}</strong> — {ar ? "محتوى وحملات مستمرة، شهريًا." : "ongoing content and campaigns, monthly."}</li>
-          <li><strong className="text-foreground">{ar ? "الشريك" : "Partner"}</strong> — {ar ? "النظام الكامل بفريق واحد، شهريًا." : "the full system with one team, monthly."}</li></ul></div>
-        <div><h2 className="text-xl font-bold">{ar ? "ما لا تشمله النطاقات" : "What the ranges exclude"}</h2><ul className="mt-3 space-y-2 text-base leading-7 text-muted-foreground">
-          <li>{ar ? "ميزانية الإعلانات المدفوعة للمنصات." : "Paid media budget spent on the platforms."}</li>
-          <li>{ar ? "رسوم الطباعة أو التصوير الخارجي أو الأدوات المدفوعة باسم العميل." : "Printing, external shoots, or paid tools in the client's name."}</li>
-          <li>{ar ? "أي عمل خارج حجم العمل المتفق عليه كتابةً قبل البدء." : "Any work outside the scope agreed in writing before starting."}</li></ul></div>
-      </div> : null}
     </section>
   );
 }

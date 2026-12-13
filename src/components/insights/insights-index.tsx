@@ -21,7 +21,7 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
   return <main className="container-site pb-16 pt-28 md:pt-32">
     <p className="eyebrow">{ar ? "Trio Vibe / الرؤى" : "Trio Vibe / Insights"}</p>
     <h1 className="mt-5 max-w-5xl font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-none">{categoryPage && categoryTitle ? localized(categoryTitle, "title", lang) : ar ? "رؤى تسويق للعلامات في مصر والسعودية." : "Marketing insights for brands in Egypt & Saudi Arabia."}</h1>
-    <p className="mt-7 max-w-2xl leading-8 text-muted-foreground">{ar ? "أخبار التسويق والأدوات الجديدة وإرشادات عملية في الهوية والمحتوى والإعلانات، بمراجعة وكتابة تناسب سوقنا." : "Marketing news, new tools and practical guidance on identity, content and ads, reviewed and written for our market."}</p>
+    <p className="mt-7 max-w-2xl leading-8 text-muted-foreground">{ar ? "ملاحظات عملية في الهوية والمحتوى والإعلانات." : "Practical notes on identity, content and ads."}</p>
     <form action={`/${lang}/insights`} role="search" className="mt-12 flex flex-col gap-3 sm:flex-row">
       <label htmlFor="insights-search" className="sr-only">{ar ? "ابحث في الرؤى المنشورة" : "Search published insights"}</label>
       <input id="insights-search" type="search" name="q" defaultValue={query} maxLength={100} placeholder={ar ? "ابحث في الرؤى المنشورة" : "Search published insights"} className="min-h-12 w-full rounded-full border border-border bg-card px-5 py-3 text-sm outline-none focus:border-primary" />

@@ -28,8 +28,8 @@ export const getSectorContent = createServerFn({ method: "GET" })
     // the gaps from the code fallback so the template is never thin.
     const sector = fixSectorName(sectorRow.data ? {
       ...sectorFallback, ...sectorRow.data,
-      intro_en: sectorRow.data.intro_en?.length > 60 ? sectorRow.data.intro_en : sectorFallback.intro_en,
-      intro_ar: sectorRow.data.intro_ar?.length > 40 ? sectorRow.data.intro_ar : sectorFallback.intro_ar,
+      intro_en: sectorFallback.intro_en,
+      intro_ar: sectorFallback.intro_ar,
       seo_title_en: sectorFallback.seo_title_en,
       seo_title_ar: sectorFallback.seo_title_ar,
       seo_description_en: sectorRow.data.seo_description_en || sectorFallback.seo_description_en,
@@ -77,8 +77,9 @@ export const getServiceContent = createServerFn({ method: "GET" })
     // which made every service page thin. Merge the specific fallback body.
     const service = (serviceRow.data ? {
       ...serviceFallback, ...serviceRow.data,
-      body_en: serviceRow.data.body_en?.length > 200 ? serviceRow.data.body_en : serviceFallback.body_en,
-      body_ar: serviceRow.data.body_ar?.length > 150 ? serviceRow.data.body_ar : serviceFallback.body_ar,
+      intro_en: serviceFallback.intro_en, intro_ar: serviceFallback.intro_ar,
+      body_en: serviceFallback.body_en,
+      body_ar: serviceFallback.body_ar,
       seo_title_en: serviceRow.data.seo_title_en || serviceFallback.seo_title_en,
       seo_title_ar: serviceRow.data.seo_title_ar || serviceFallback.seo_title_ar,
       seo_description_en: serviceRow.data.seo_description_en || serviceFallback.seo_description_en,
@@ -105,8 +106,8 @@ export const getServiceContent = createServerFn({ method: "GET" })
         answer_ar: `غالبًا داخل نطاق ${priceAr.plan} (${priceAr.range}). ${priceAr.note}` },
       { id: `faq-start-${service.slug}`, service_id: service.id, sort_order: 2, visible: true, created_at: "", updated_at: "",
         question_en: "How does an engagement start?", question_ar: "كيف يبدأ العمل؟",
-        answer_en: "With a short call and an audit of where your brand stands, then a written proposal with scope, price and dates before any production.",
-        answer_ar: "بمكالمة قصيرة وتدقيق لوضع علامتك الحالي، ثم عرض مكتوب بالنطاق والسعر والمواعيد قبل أي إنتاج." },
+        answer_en: "A short call, then a written scope, price and dates before production.",
+        answer_ar: "مكالمة قصيرة، ثم نطاق وسعر ومواعيد مكتوبة قبل الإنتاج." },
     ] as Tables<"faqs">[];
     const mediaRows = unwrap(await client.from("media").select("*").in("section", ["hero", "positioning"]));
     const media = await signMedia(admin, mediaRows);
@@ -126,5 +127,6 @@ export const getContactContent = createServerFn({ method: "GET" })
       client.from("capabilities").select("*").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
       client.from("founders").select("*").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
     ]);
-    return { ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "", sections, capabilities, founders };
+    const cleaned = sections.map((s) => ({ ...s, eyebrow_en: "Contact", eyebrow_ar: "تواصل", headline_en: "Tell us about your project.", headline_ar: "أخبرنا عن مشروعك.", sub_en: "We reply within one business day.", sub_ar: "نرد خلال يوم عمل واحد." }));
+    return { ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "", sections: cleaned, capabilities, founders };
   });

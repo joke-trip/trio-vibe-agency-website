@@ -9,7 +9,7 @@ export const Route = createFileRoute("/$lang/work/")({
   loader: ({ params }) => getHomeContent({ data: { lang: params.lang as "en" | "ar" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
-    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/work`, title: lang === "en" ? "Creative Work & Portfolio — Trio Vibe" : "الأعمال والبورتفوليو — Trio Vibe", description: lang === "en" ? "Explore Trio Vibe identity systems, social media design, campaign creative and real work by sector." : "استكشف الهويات وتصاميم السوشيال وكريتيف الحملات والأعمال الحقيقية حسب القطاع من Trio Vibe.", ...(loaderData?.ogUrl ? { image: loaderData.ogUrl } : {}) });
+    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/work`, title: lang === "en" ? "Creative Work & Portfolio — Trio Vibe" : "الأعمال والبورتفوليو — Trio Vibe", description: lang === "en" ? "Trio Vibe work by sector, with four documented cases." : "أعمال Trio Vibe حسب القطاع، مع أربع حالات موثقة.", ...(loaderData?.ogUrl ? { image: loaderData.ogUrl } : {}) });
     return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "الأعمال" : "Work", ""]])] };
   },
   component: WorkRoute,

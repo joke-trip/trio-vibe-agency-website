@@ -20,7 +20,7 @@ export function Partners({ lang }: { lang: Lang }) {
         <Reveal>
           <p className="eyebrow">{ar ? "شركاؤنا" : "Our partners"}</p>
           <h2 className="mt-3 font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
-            {ar ? "علامات اشتغلنا معاها، وشغلها باين في أرشيفنا." : "Brands we have worked with — their work is in our archive."}
+            {ar ? "علامات عملنا معها، وأعمالها في الأرشيف." : "Brands we have worked with. Their work is in the archive."}
           </h2>
         </Reveal>
       </div>

@@ -60,7 +60,7 @@ function MarketRoute() {
         <Cta href={contactHref(lang, { market: page.code, summary: discovery })} secondary>{ar ? "احجز مكالمة استكشافية" : "Book a discovery call"}</Cta>
         {whatsapp ? <Cta href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(discovery)}`} secondary>WhatsApp</Cta> : null}
       </div>
-      <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">{ar ? "المكالمة الاستكشافية تُتفق بموعد يناسبك بعد ردنا خلال يوم عمل واحد، من غير وعد بحجز تقويم فوري." : "The discovery call is agreed at a time that suits you after we reply within one business day — no instant calendar-booking promise."}</p>
+      <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">{ar ? "نرد خلال يوم عمل واحد ونتفق على موعد المكالمة." : "We reply within one business day and agree a call time."}</p>
 
       <div className="mt-12 grid gap-5 lg:grid-cols-3">
         {(ar ? page.points_ar : page.points_en).map((point, i) => (
@@ -72,7 +72,7 @@ function MarketRoute() {
       </div>
 
       <section className="mt-12 rounded-2xl border border-primary/30 bg-card p-6 sm:p-8">
-        <h2 className="font-display text-2xl font-bold sm:text-3xl">{ar ? "الدليل قبل الكلام" : "Proof before promises"}</h2>
+        <h2 className="font-display text-2xl font-bold sm:text-3xl">{ar ? "الدليل" : "Proof"}</h2>
         <p className="mt-3 max-w-3xl text-base leading-8 text-muted-foreground">{ar ? page.proof_ar : page.proof_en}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 font-semibold text-primary-foreground" href={`/${lang}/work`}>{ar ? "شاهد الأعمال والحالات" : "See work and cases"}</a>
@@ -82,7 +82,7 @@ function MarketRoute() {
       </section>
 
       <section className="mt-12">
-        <h2 className="font-display text-2xl font-bold sm:text-3xl">{ar ? "أسئلة يسألها عملاء هذا السوق" : "Questions clients in this market ask"}</h2>
+        <h2 className="font-display text-2xl font-bold sm:text-3xl">{ar ? "أسئلة شائعة" : "Common questions"}</h2>
         <div className="mt-5 grid gap-4 lg:grid-cols-2">
           {(ar ? page.faq_ar : page.faq_en).map(([q, a]) => (
             <article key={q} className="rounded-2xl border border-border bg-card p-6">

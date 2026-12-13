@@ -26,8 +26,8 @@ export function Capabilities({ section, downloadSection, capabilities, services,
   ];
   const total = capabilities.length;
   const sub = lang === "en"
-    ? `${total} capabilities across 3 groups — identity, content and growth, handled together so they never drift apart.`
-    : `${total} قدرة عبر 3 مجموعات — الهوية والمحتوى والنمو، تُدار معًا حتى لا تنفصل عن بعضها.`;
+    ? `${total} services across identity, content and performance.`
+    : `${total} خدمة في الهوية والمحتوى والأداء.`;
   return <SectionShell id="capabilities" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={sub}>
     <Stagger className="grid gap-3 sm:gap-6 lg:grid-cols-3">
       {groups.map((group, index) => {

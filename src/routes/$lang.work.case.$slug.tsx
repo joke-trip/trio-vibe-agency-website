@@ -70,7 +70,7 @@ function CaseRoute() {
           <h2 className="font-display text-2xl font-bold">{ar ? "حدود الدليل" : "What this does not claim"}</h2>
           <p className="mt-3 text-base leading-8 text-muted-foreground">
             {ar
-              ? "الرقم أعلاه نتيجة موثقة لهذه الحالة. لا نذكر فترة أو ميزانية إعلانات غير موثقة، ولا نعد بنتيجة مماثلة لأي مشروع جديد؛ النتائج تختلف حسب السوق والمنتج والميزانية. الصورة من أرشيف القطاع، ليست كريتيف العميل."
+              ? "نتيجة موثقة لهذه الحالة، وليست وعدًا بنتيجة مماثلة. الصورة من أرشيف القطاع."
               : "The figure above is this case's documented result. No undocumented period or ad budget is claimed, and it is not a promise of a similar result for a new project; outcomes vary by market, product and budget. The image is sector archive, not the client's creative."}
           </p>
         </section>

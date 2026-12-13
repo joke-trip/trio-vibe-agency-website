@@ -23,7 +23,7 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
     <SectionShell
       id="sectors"
       eyebrow={eyebrow}
-      title={ar ? "عمل حقيقي، مقسم حسب القطاع." : "Real work, organised by sector."}
+      title={ar ? "أعمالنا حسب القطاع." : "Our work, by sector."}
       sub={ar
         ? `${total} ${imagesWord(total, lang)} من أعمالنا الفعلية في ثمانية قطاعات. اختر قطاعك وشاهد الأعمال مباشرة.`
         : `${total} ${imagesWord(total, lang)} of our actual work across eight sectors. Pick yours and see the work directly.`}

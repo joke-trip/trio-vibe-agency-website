@@ -18,7 +18,7 @@ export const Route = createFileRoute("/$lang/contact")({
   loader: ({ params }) => getContactContent({ data: { lang: params.lang as "en" | "ar" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
-    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/contact`, title: lang === "en" ? "Start a Project — Trio Vibe" : "ابدأ مشروعك — Trio Vibe", description: lang === "en" ? "Tell Trio Vibe where your brand is today and get an honest read on what to fix first." : "أخبر Trio Vibe عن وضع علامتك اليوم واحصل على قراءة صادقة لما يجب إصلاحه أولًا." });
+    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/contact`, title: lang === "en" ? "Start a Project — Trio Vibe" : "ابدأ مشروعك — Trio Vibe", description: lang === "en" ? "Tell us about your project. We reply within one business day." : "أخبرنا عن مشروعك، ونرد خلال يوم عمل واحد." });
     return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "تواصل" : "Contact", ""]])] };
   },
   component: ContactRoute,

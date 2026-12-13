@@ -12,7 +12,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
       <div className="container-site grid grid-cols-2 gap-4 sm:gap-10 lg:grid-cols-[1.4fr_0.7fr_0.9fr_0.8fr_0.9fr]">
         <div className="col-span-2 sm:col-span-1">
           {shell.logoUrl ? <img src={shell.logoUrl} alt="Trio Vibe" className="w-44" width="987" height="293" loading="lazy" /> : <p className="font-display text-2xl font-bold text-primary">Trio Vibe</p>}
-          <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">{ar ? "وكالة إبداع ونمو. الهوية والمحتوى والحملات كنظام واحد." : "Creative & growth agency. Identity, content and campaigns built as one system."}</p>
+          <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">{ar ? "هوية ومحتوى وحملات، بفريق واحد." : "Identity, content and campaigns. One team."}</p>
           <p className="mt-4 text-xs text-primary">{markets}</p>
         </div>
         <nav aria-label={ar ? "استكشف" : "Explore"}>

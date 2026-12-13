@@ -30,8 +30,7 @@ export function Proof({ section, stats, cases, media, lang, compact = false }: {
       <span className="text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-primary">{ar ? "حالات موثقة" : "Documented cases"}</span>
       {cases.map((item) => <span key={item.id} className="flex items-center gap-3"><span className="[unicode-bidi:plaintext]">{localized(item, "title", lang)}</span><i aria-hidden className="size-1 rounded-full bg-primary/60" /></span>)}
     </p>
-    <p className="mt-3 text-xs leading-6 text-muted-foreground [unicode-bidi:plaintext]">{ar ? "12× هي ROAS موثقة، و33× عائد مسجل على حالة Reflection Point — مقياسان مختلفان. و4+ حملات موثقة بالأسماء، بينما بطاقات الأعمال المختارة أسفلها 6 (الحالات الأربع + عملان)." : "12× is a documented ROAS; 33× is the recorded return on the Reflection Point case — two different measures. 4+ is the named documented campaigns; the 6 selected-work cards below are those 4 cases plus 2 pieces."}</p>
-  <p className="mt-2 text-xs leading-6 text-muted-foreground">{ar ? "الدليل: كل رقم مرتبط بحالة مسماة أدناه. لا نذكر فترة أو ميزانية إعلانات غير موثقة هنا." : "Evidence: each figure ties to a named case below. No period or ad budget is claimed here without documentation."}</p>
+    <p className="mt-3 text-xs leading-6 text-muted-foreground [unicode-bidi:plaintext]">{ar ? "12× عائد إعلاني (ROAS)، و33× عائد حالة Reflection Point. رقمان مختلفان، وكلاهما موثق بالاسم." : "12× is ROAS; 33× is the Reflection Point case return. Two different figures, both documented by name."}</p>
   </div></section>;
   return <SectionShell id="proof" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}>
     <Stagger className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
@@ -52,10 +51,6 @@ export function Proof({ section, stats, cases, media, lang, compact = false }: {
       {/* Trailing spacer so the last card is never clipped by the container edge (incl. RTL). */}
       <div aria-hidden className="w-2 shrink-0 sm:w-4" />
     </div>
-    <p className="mt-4 text-xs leading-6 text-muted-foreground [unicode-bidi:plaintext]">
-      {ar
-        ? "توضيح الأرقام: 12× هي ROAS موثقة، أما 33× فهي العائد المسجل على حالة Reflection Point — مقياسان مختلفان."
-        : "Reading the numbers: 12× is a documented ROAS; 33× is the recorded return on the Reflection Point case — two different measures."}
-    </p>
+    <p className="mt-4 text-xs leading-6 text-muted-foreground [unicode-bidi:plaintext]">{ar ? "12× عائد إعلاني (ROAS)، و33× عائد حالة Reflection Point." : "12× is ROAS; 33× is the Reflection Point case return."}</p>
   </SectionShell>;
 }

@@ -59,7 +59,7 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
   // real archive images matched to each case's field (stored case
   // creatives belong to other brands), under a dark gradient so the
   // documented metric stays readable.
-  if (compact) return <SectionShell id="work" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={ar ? "6 أعمال مختارة: 4 حالات موثقة بالأرقام + عملان من البورتفوليو." : "6 selected works: 4 documented cases with numbers, plus 2 portfolio pieces."}>
+  if (compact) return <SectionShell id="work" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={ar ? "أربع حالات موثقة وعملان من الأرشيف." : "Four documented cases and two archive pieces."}>
     <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
       {cases.slice(0, 4).map((item, caseIndex) => <a key={item.id} href={`/${lang}/work/case/${item.slug}`} className="spotlight card-lift group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
         <div className="relative overflow-hidden border-b border-border">
@@ -142,7 +142,7 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
               </motion.article>)}
             </AnimatePresence>
           </motion.div>
-        ) : <p className="rounded-2xl border border-border p-8 text-center text-muted-foreground">{ar ? "لا أعمال من هذا النوع بعد — جرّب نوعًا آخر أو تصفح القطاعات." : "No work of this type yet — try another type or browse the sectors."}</p>}
+        ) : <p className="rounded-2xl border border-border p-8 text-center text-muted-foreground">{ar ? "لا أعمال من هذا النوع بعد." : "No work of this type yet."}</p>}
       </>
     ) : null}
     {activeSector && sectorContent ? <Lightbox items={sectorContent.items} total={sectorTotal} index={lightbox} lang={lang} onClose={() => setLightbox(null)} onIndex={setLightbox} /> : null}
@@ -155,7 +155,7 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
       </div>
     ) : null}
     <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-card p-4 sm:mt-10 sm:p-6">
-      <p className="max-w-xl text-base leading-7 text-muted-foreground">{ar ? "رأيت قطاعك؟ أخبرنا أين تقف علامتك اليوم، ونرد خلال يوم عمل واحد بالخطوة التالية." : "Seen your sector? Tell us where your brand stands today and we reply within one business day with the next step."}</p>
+      <p className="max-w-xl text-base leading-7 text-muted-foreground">{ar ? "وجدت قطاعك؟ أخبرنا عن مشروعك." : "Found your sector? Tell us about your project."}</p>
       <a href={`/${lang}/contact`} className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 font-semibold text-primary-foreground">{ar ? "ابدأ مشروعك" : "Start a project"}</a>
     </div>
   </SectionShell>;
