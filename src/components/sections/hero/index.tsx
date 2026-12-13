@@ -40,7 +40,7 @@ export function Hero({ section, lang, contact }: { section: Tables<"sections">; 
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
           <Welcome3D lang={lang} />
           <BrandCharacter src="/brand/detective-hero.svg" eager tag={lang === "en" ? "Case file: your growth" : "ملف القضية: نموّك"} className="absolute -top-8 end-0 z-10 hidden w-24 sm:block sm:w-32 lg:-start-16 lg:end-auto lg:top-auto lg:-bottom-10 lg:w-56" />
-          <div className="absolute -bottom-4 start-4 rounded-xl glass border border-border px-4 py-3 sm:-bottom-5 sm:start-5 sm:px-5 sm:py-4"><span className="bidi-num font-display text-2xl text-primary sm:text-3xl">12×</span><p className="mt-1 text-xs uppercase ltr:tracking-[0.12em] text-muted-foreground">{lang === "en" ? "Documented ROAS" : "ROAS موثق"}</p></div>
+          <div className="absolute -bottom-4 start-4 rounded-xl glass border border-border px-4 py-3 sm:-bottom-5 sm:start-5 sm:px-5 sm:py-4"><span className="bidi-num font-display text-2xl text-primary sm:text-3xl">12×</span><p className="mt-1 text-xs uppercase ltr:tracking-[0.12em] text-muted-foreground">ROAS</p></div>
         </motion.div>
       </div>
       <motion.a href="#proof" {...(reduced ? {} : { animate: { y: [0, 8, 0] } })} transition={{ repeat: Infinity, duration: 2 }} className="absolute bottom-7 start-[max(1.25rem,calc((100%-80rem)/2))] hidden items-center gap-3 text-xs uppercase ltr:tracking-[0.14em] text-muted-foreground sm:flex"><ArrowDown className="size-4 text-primary" />{lang === "en" ? "Scroll to the proof" : "مرّر إلى النتائج"}</motion.a>

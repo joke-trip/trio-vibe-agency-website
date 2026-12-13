@@ -7,7 +7,7 @@ export const Route = createFileRoute("/$lang/")({
   loader: ({ params }) => getHomeContent({ data: { lang: params.lang as "en" | "ar" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
-    const title = loaderData?.seo[`title_${lang}`] ?? "Trio Vibe — Creative & Growth Agency";
+    const title = loaderData?.seo[`title_${lang}`] ?? "Trio Vibe — Marketing Agency in Egypt, Saudi Arabia & the UAE";
     const description = loaderData?.seo[`description_${lang}`] ?? "You imagine. We create.";
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}`, title, description, ...(loaderData?.ogUrl ? { image: loaderData.ogUrl } : {}) });
     return { ...head, scripts: [jsonLd({ "@context": "https://schema.org", "@graph": [

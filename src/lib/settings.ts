@@ -35,8 +35,8 @@ export function parseSettings(rows: SettingsRow[], lang: Lang, siteUrl: string) 
   const brand = setting(rows, "brand", brandFallback);
   const contact = setting(rows, "contact", contactFallback);
   const seo = setting(rows, "seo", {
-    title_en: "Trio Vibe — Creative & Growth Agency",
-    title_ar: "وكالة تسويق وتصميم في مصر والسعودية — Trio Vibe",
+    title_en: "Trio Vibe — Marketing Agency in Egypt, Saudi Arabia & the UAE",
+    title_ar: "وكالة تسويق وتصميم في مصر والسعودية والإمارات — Trio Vibe",
     description_en: "",
     description_ar: "",
   } satisfies SeoSettings);

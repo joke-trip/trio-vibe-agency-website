@@ -114,19 +114,50 @@ function RootComponent() {
     }).catch(() => undefined);
     return () => cleanup?.();
   }, []);
-  // Pause CSS animations only while their section is offscreen; every
-  // visible animation keeps running exactly as designed.
+  // Pause animations only while their section is offscreen; every visible
+  // animation keeps running exactly as designed. The CSS class covers
+  // stylesheet animations; WAAPI (element.animate / Motion) animations do
+  // not respond to animation-play-state, so they are paused/played here.
+  // Only animations this effect paused are ever played again, so a finished
+  // one-shot entrance is never restarted by scrolling back to it. Header
+  // and loader animations are excluded and always keep running.
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const pausedByUs = new Set<Animation>();
+    const setSectionAnimations = (section: Element, offscreen: boolean) => {
+      if (typeof document.getAnimations !== "function") return;
+      for (const animation of document.getAnimations()) {
+        const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
+        if (!target || !section.contains(target)) continue;
+        if (target.closest("header, .loading-screen")) continue;
+        if (offscreen) {
+          if (animation.playState === "running") { animation.pause(); pausedByUs.add(animation); }
+        } else if (pausedByUs.delete(animation) && animation.playState === "paused") {
+          animation.play();
+        }
+      }
+    };
     const observer = new IntersectionObserver(
-      (entries) => { for (const entry of entries) entry.target.classList.toggle("anim-offscreen", !entry.isIntersecting); },
+      (entries) => {
+        for (const entry of entries) {
+          entry.target.classList.toggle("anim-offscreen", !entry.isIntersecting);
+          setSectionAnimations(entry.target, !entry.isIntersecting);
+        }
+      },
       { rootMargin: "120px 0px" },
     );
     const timer = window.setTimeout(() => {
       document.querySelectorAll("main section, main article, footer").forEach((el) => observer.observe(el));
     }, 60);
-    return () => { window.clearTimeout(timer); observer.disconnect(); };
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+      // Never leave an animation stuck paused across a route change.
+      for (const animation of pausedByUs) if (animation.playState === "paused") animation.play();
+      pausedByUs.clear();
+    };
   }, [pathname]);
   useEffect(() => supabase.auth.onAuthStateChange((event) => {
     if (["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) router.invalidate();

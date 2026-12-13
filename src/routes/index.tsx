@@ -26,9 +26,9 @@ export const Route = createFileRoute("/")({
   },
   head: () => ({
     meta: [
-      { title: "Trio Vibe — Creative & Growth Agency" },
+      { title: "Trio Vibe — Marketing Agency in Egypt, Saudi Arabia & the UAE" },
       { name: "description", content: "Brand identity, content systems and performance campaigns for Egypt, Saudi Arabia and the UAE." },
-      { property: "og:title", content: "Trio Vibe — Creative & Growth Agency" },
+      { property: "og:title", content: "Trio Vibe — Marketing Agency in Egypt, Saudi Arabia & the UAE" },
       { property: "og:description", content: "You imagine. We create." },
       { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -12,7 +12,7 @@ import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices
 const sectionCopy: Record<string, Record<string, string>> = {
   hero: { eyebrow_en: "Creative & Growth Agency", eyebrow_ar: "وكالة إبداع ونمو", headline_en: "You imagine. We create.", headline_ar: "أنت تتخيّل. نحن نصنع.", sub_en: "Identity, content and campaigns for brands in Egypt, Saudi Arabia and the UAE.", sub_ar: "هوية ومحتوى وحملات لعلامات في مصر والسعودية والإمارات." },
   proof: { headline_en: "Numbers with names behind them.", headline_ar: "أرقام لها أسماء وحالات.", sub_en: "Documented campaign results.", sub_ar: "نتائج حملات موثقة." },
-  work: { headline_en: "Selected work.", headline_ar: "أعمال مختارة.", sub_en: "Four documented cases and two portfolio pieces.", sub_ar: "أربع حالات موثقة وعملان من الأرشيف." },
+  work: { headline_en: "Selected work.", headline_ar: "أعمال مختارة.", sub_en: "Ten case studies and 148 real pieces across eight sectors.", sub_ar: "عشر دراسات حالة و148 عملًا حقيقيًا في ثمانية قطاعات." },
   capabilities: { headline_en: "What we do.", headline_ar: "ماذا نقدم؟", sub_en: "Identity, content and performance, run as one system.", sub_ar: "هوية ومحتوى وأداء، تُدار كنظام واحد." },
   process: { headline_en: "Analysis first. Then execution.", headline_ar: "التحليل أولًا، ثم التنفيذ.", sub_en: "Five steps, sized to your project.", sub_ar: "خمس خطوات، بحجم يناسب مشروعك." },
 };
@@ -84,37 +84,12 @@ export const getHomeContent = createServerFn({ method: "GET" })
     const sectorCovers: Record<string, (typeof sectorSigned)[string]> = {};
     mergedSectors.forEach((sector, i) => { const row = coverRows[i]; if (row && sectorSigned[row.id]) sectorCovers[sector.id] = sectorSigned[row.id]!; });
     const sectorWall = wallRows.map((row) => sectorSigned[row.id]).filter(Boolean);
-    // Case covers: archive images whose CONTENT was visually verified
-    // against the Drive archive (2026-12-13), selected by storage path —
-    // never by filename or list position. The previous index picks put a
-    // teacher creative on Khadija and a Comfort Serve creative on Luxury.
-    // Verified: bf-1-1 = black/gold premium product offer (Luxury,
-    // premium retail); 3-1 = cosmetics bundle e-commerce offer with price
-    // (Khadija, e-commerce); 7- = Pure Cosmetics facial-care set
-    // (Beauty Select). Reflection Point keeps its own stored creative
-    // (alt: "Reflection Point campaign creative"). Cards label these as
-    // sector-archive images, not the client's own creative.
-    const caseCoverPath: Record<string, string> = {
-      luxury: "products-ecommerce/bf-1-1-",
-      khadija: "products-ecommerce/3-1-",
-      "beauty-select": "products-ecommerce/7-",
-    };
-    const caseCoverRows = cases.map((c) => {
-      const needle = caseCoverPath[c.slug];
-      return needle ? sectorMedia.find((row) => row.storage_path.includes(needle)) : undefined;
-    }).filter(Boolean) as typeof sectorMedia;
-    const caseSigned = await signMedia(supabaseAdmin, caseCoverRows);
-    const caseCovers: Record<string, (typeof caseSigned)[string]> = {};
-    cases.forEach((c) => {
-      const needle = caseCoverPath[c.slug];
-      const row = needle ? sectorMedia.find((r) => r.storage_path.includes(needle)) : undefined;
-      if (row && caseSigned[row.id]) caseCovers[c.slug] = caseSigned[row.id]!;
-    });
+    const caseCovers: Record<string, never> = {};
     return {
       ...parsed,
       logoUrl: brandUrls.get(parsed.brand.logo_path) ?? "",
       ogUrl: brandUrls.get(parsed.brand.og_path) ?? "",
-      sections: sections.map((s) => sectionCopy[s.key] ? { ...s, ...sectionCopy[s.key] } : s), stats, cases, portfolio, capabilities: mergedCapabilities, channels, pillars, steps, founders,
+      sections: sections.map((s) => sectionCopy[s.key] ? { ...s, ...sectionCopy[s.key] } : s), stats, cases: [], portfolio, capabilities: mergedCapabilities, channels, pillars, steps, founders,
       toolGroups, tools, documents, services: mergedServices, sectors: mergedSectors, sectorCounts, sectorCovers, sectorWall, caseCovers, articles: mergedArticles, categories: mergedCategories, media,
       documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
     };

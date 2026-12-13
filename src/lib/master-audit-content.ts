@@ -5,25 +5,6 @@
 // published record does not document a step, the copy says so plainly and
 // names what the owner still needs to verify before it can be published.
 
-export type CaseSection = { key: string; title_en: string; title_ar: string; body_en: string; body_ar: string };
-
-// Case narrative lives in portfolio-content.ts (challenge → strategy →
-// execution → result → lesson). This adapter keeps the case route simple.
-import { caseProfiles } from "./portfolio-content";
-
-export function caseSections(slug: string): CaseSection[] {
-  const p = caseProfiles[slug];
-  if (!p) return [];
-  const rows: [string, string, string, string, string][] = [
-    ["challenge", "The challenge", "التحدي", p.challenge_en, p.challenge_ar],
-    ["strategy", "Strategy", "الاستراتيجية", p.strategy_en, p.strategy_ar],
-    ["execution", "Execution", "التنفيذ", p.execution_en, p.execution_ar],
-    ["result", "Result", "النتيجة", p.result_en, p.result_ar],
-    ["lesson", "What we learned", "ما تعلمناه", p.lesson_en, p.lesson_ar],
-  ];
-  return rows.map(([key, title_en, title_ar, body_en, body_ar]) => ({ key, title_en, title_ar, body_en, body_ar }));
-}
-
 // Plan deliverables are types of work, never invented counts. Quantities,
 // dates and revisions are fixed in the written proposal by scope — and the
 // admin-editable fields (features / who / promise, plus deliverables /
@@ -78,14 +59,14 @@ export const marketPages: MarketPage[] = [
     slug: "egypt", code: "EG", name_en: "Egypt", name_ar: "مصر",
     title_en: "Marketing Agency in Egypt — Branding, Content & Media Buying — Trio Vibe",
     title_ar: "وكالة تسويق في مصر — هوية ومحتوى وشراء إعلانات — Trio Vibe",
-    description_en: "Trio Vibe builds brand identity, content systems and performance campaigns for Egyptian brands, with published price ranges and documented cases.",
-    description_ar: "Trio Vibe تبني الهوية وأنظمة المحتوى وحملات الأداء لعلامات مصرية، بنطاقات سعر منشورة وحالات موثقة.",
+    description_en: "Trio Vibe builds brand identity, content systems and performance campaigns for Egyptian brands, with published price ranges and ten case studies.",
+    description_ar: "Trio Vibe تبني الهوية وأنظمة المحتوى وحملات الأداء لعلامات مصرية، بنطاقات سعر منشورة وعشر دراسات حالة.",
     headline_en: "A marketing agency in Egypt that shows its numbers first.",
     headline_ar: "وكالة تسويق في مصر تعرض أرقامها أولًا.",
     intro_en: "Identity, content and ads in one direction, at published price ranges.", intro_ar: "هوية ومحتوى وإعلانات في اتجاه واحد، وبنطاقات سعر منشورة.",
     points_en: ["Brand identity that survives signage, packaging and a phone screen", "Content systems for clinics, beauty, furniture, cars and local services", "Media buying judged on cost per conversation or order, not reach"],
     points_ar: ["هوية تصمد على اللافتة والتغليف وشاشة الهاتف", "أنظمة محتوى للعيادات والتجميل والأثاث والسيارات والخدمات المحلية", "شراء إعلانات يُحكم عليها بتكلفة المحادثة أو الطلب، لا بالوصول"],
-    proof_en: "148 real pieces across eight sectors, plus four documented cases.", proof_ar: "148 عملًا حقيقيًا في ثمانية قطاعات، وأربع حالات موثقة.",
+    proof_en: "Ten case studies and 148 real pieces across eight sectors.", proof_ar: "عشر دراسات حالة و148 عملًا حقيقيًا في ثمانية قطاعات.",
     faq_en: [["Do you work with small Egyptian brands?", "Yes. Launch is a focused start, priced in writing first."], ["Is ad spend included?", "No, it is separate from our fee."]],
     faq_ar: [["هل تعملون مع علامات مصرية صغيرة؟", "نعم. باقة الانطلاق لبداية مركزة، والسعر يُثبّت كتابةً قبل البدء."], ["هل ميزانية الإعلانات مشمولة؟", "لا، هي منفصلة عن أتعابنا."]],
   },
@@ -93,14 +74,14 @@ export const marketPages: MarketPage[] = [
     slug: "saudi-arabia", code: "SA", name_en: "Saudi Arabia", name_ar: "السعودية",
     title_en: "Marketing Agency in Saudi Arabia — Content & Performance — Trio Vibe",
     title_ar: "وكالة تسويق في السعودية — محتوى وأداء — Trio Vibe",
-    description_en: "Content and performance campaigns for Saudi brands, judged on CPA and sales. Documented: 158,900 SAR in sales at a lowest recorded CPA of 7.5 SAR.",
-    description_ar: "محتوى وحملات أداء لعلامات سعودية تُحكم بتكلفة الاكتساب والمبيعات. موثق: مبيعات 158,900 ر.س وأقل تكلفة اكتساب مسجلة 7.5 ر.س.",
+    description_en: "Content and performance campaigns for Saudi brands, judged on CPA and sales — with ten case studies and 148 real pieces of work to review first.",
+    description_ar: "محتوى وحملات أداء لعلامات سعودية تُحكم بتكلفة الاكتساب والمبيعات — مع عشر دراسات حالة و148 عملًا حقيقيًا يمكنك مراجعتها أولًا.",
     headline_en: "Saudi campaigns judged on sales, not screenshots.",
     headline_ar: "حملات في السعودية تُحكم بالمبيعات، لا بلقطات الشاشة.",
     intro_en: "Content and campaigns built around one number: cost per order.", intro_ar: "محتوى وحملات حول رقم واحد: تكلفة الطلب.",
     points_en: ["E-commerce creative built around the offer, not the logo", "CPA and ROAS read against margin before any scaling decision", "Arabic copy written for Gulf customers, not translated at them"],
     points_ar: ["محتوى إعلاني للتجارة الإلكترونية مبني حول العرض، لا حول الشعار", "قراءة تكلفة الاكتساب والعائد مقابل الهامش قبل أي قرار توسع", "كتابة عربية لعملاء الخليج، لا ترجمة موجهة إليهم"],
-    proof_en: "Khadija case: 158,900 SAR in sales, lowest CPA 7.5 SAR.", proof_ar: "حالة خديجة: مبيعات 158,900 ر.س، وأقل تكلفة اكتساب 7.5 ر.س.",
+    proof_en: "Ten case studies and 148 real pieces across eight sectors. Each case shows its scope and result as published — judge the method, not a screenshot.", proof_ar: "عشر دراسات حالة و148 عملًا حقيقيًا في ثمانية قطاعات. كل حالة تعرض نطاقها ونتيجتها كما هي منشورة — قيّم الطريقة، لا لقطة شاشة.",
     faq_en: [["Can you manage campaigns remotely for a Saudi brand?", "Yes. Planning, creative and reporting run online, with scope and dates fixed in the written proposal."], ["What does a monthly plan cost?", "Published ranges run $400–1,200 for Growth and $1,000–3,000 for Partner, fixed in writing by scope. Ad spend is separate."]],
     faq_ar: [["هل تديرون الحملات عن بُعد؟", "نعم، مع تثبيت النطاق والمواعيد كتابةً."], ["كم تكلفة الباقة الشهرية؟", "النمو 400–1,200 دولار، والشريك 1,000–3,000 دولار. ميزانية الإعلانات منفصلة."]],
   },
@@ -115,7 +96,7 @@ export const marketPages: MarketPage[] = [
     intro_en: "Premium creative, with one team accountable for the result.", intro_ar: "تصميم ومحتوى بمستوى عالٍ، وفريق واحد مسؤول عن النتيجة.",
     points_en: ["Identity systems built for retail, clinics, beauty and B2B services", "Content in Arabic and English at equal quality, RTL and LTR", "Performance reporting tied to cost per result, reviewed monthly"],
     points_ar: ["أنظمة هوية للتجزئة والعيادات والتجميل وخدمات الأعمال", "محتوى بالعربية والإنجليزية بجودة متساوية، RTL وLTR", "تقارير أداء مرتبطة بتكلفة النتيجة وتُراجع شهريًا"],
-    proof_en: "No UAE case is published yet. Judge us on our documented cases and archive.", proof_ar: "لا توجد حالة إماراتية منشورة بعد. قيّمنا من حالاتنا الموثقة وأرشيفنا.",
+    proof_en: "No UAE case is published yet. Judge us on our ten case studies and 148-piece archive.", proof_ar: "لا توجد حالة إماراتية منشورة بعد. قيّمنا من دراسات الحالة العشر وأرشيف 148 عملًا.",
     faq_en: [["Do you have a UAE office?", "No, and we will not pretend otherwise. We work remotely with scope, dates and reporting fixed in writing."], ["Can you produce Arabic and English content?", "Yes — both languages are built into the system, not translated as an afterthought."]],
     faq_ar: [["هل لديكم مكتب في الإمارات؟", "لا. نعمل عن بُعد، والنطاق والمواعيد والتقارير مكتوبة."], ["هل تنتجون محتوى بالعربية والإنجليزية؟", "نعم، بالجودة نفسها في اللغتين."]],
   },

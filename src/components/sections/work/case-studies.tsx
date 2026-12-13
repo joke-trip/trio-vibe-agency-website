@@ -77,10 +77,10 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
     <SectionShell
       id="case-studies"
       eyebrow={eyebrow ?? (ar ? "Case studies" : "Case studies")}
-      title={ar ? "افتح ملفًا. شوف الدليل بنفسك." : "Open a file. See the evidence yourself."}
+      title={ar ? "افتح ملفًا. شاهد الدليل بنفسك." : "Open a file. See the evidence yourself."}
       sub={ar
-        ? "عشر قضايا على لوحة التحقيق. اختر ملف من الدرج، واسحب أو استخدم الأسهم للتنقل بينها."
-        : "Ten cases on the investigation board. Pick a file from the drawer, or swipe and use the arrows to move between them."}
+        ? "عشر دراسات حالة على لوحة التحقيق. اختر ملفًا من الدرج، واسحب أو استخدم الأسهم للتنقل بينها."
+        : "Ten case studies on the investigation board. Pick a file from the drawer, or swipe and use the arrows to move between them."}
     >
       <div
         className="case-dossier"

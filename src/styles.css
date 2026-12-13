@@ -819,3 +819,203 @@ html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
    the viewport again (transform/opacity work resumes exactly as before).
    Set by the root IntersectionObserver; visible motion is untouched. */
 .anim-offscreen,.anim-offscreen *,.anim-offscreen *::before,.anim-offscreen *::after{animation-play-state:paused!important}
+
+/* --- Investigation-board header: glass evidence panel, red thread + pin,
+   case-file numbers, cursor glow, Portfolio dropdown, mobile tape ---
+   Indicator/glow motion is transform/opacity only; reduced motion kills it. */
+.site-header{--hdr-red:#dc2626;--hdr-red-bright:#ef4444;isolation:isolate}
+.hdr-glow{
+  position:absolute;top:0;left:0;width:440px;height:440px;border-radius:50%;
+  pointer-events:none;opacity:0;z-index:-1;will-change:transform;
+  background:radial-gradient(circle,oklch(72.3% .181 48.5/.34) 0%,oklch(58.6% .171 39/.16) 42%,transparent 68%);
+  transform:translate3d(var(--hdr-glow-x,50vw),var(--hdr-glow-y,-160px),0) translate(-50%,-50%);
+  transition:transform .45s var(--ease-out),opacity .4s var(--ease-out);
+}
+@media(hover:hover) and (pointer:fine){
+  .site-header:hover .hdr-glow{opacity:1}
+}
+.site-header.is-open .hdr-glow{opacity:0!important}
+/* thin red thread pinned along the header's bottom edge once shrunk / on mobile */
+.hdr-thread-line{
+  position:absolute;inset-inline:0;bottom:-1px;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--hdr-red) 18%,var(--primary) 55%,var(--hdr-red) 84%,transparent);
+  box-shadow:0 0 12px rgb(220 38 38/.5);
+  transform:scaleX(0);opacity:0;transform-origin:50% 50%;
+  transition:transform .6s var(--ease-out),opacity .4s var(--ease-out);
+}
+.site-header.is-shrunk .hdr-thread-line{transform:scaleX(1);opacity:1}
+@media(max-width:1023px){.hdr-thread-line{transform:scaleX(1);opacity:.85}}
+.site-header.is-open .hdr-thread-line{opacity:0}
+
+/* logo + language + burger pins */
+.hdr-logo-pin,.hdr-lang-pin,.hdr-burger-pin{
+  position:absolute;width:.5rem;height:.5rem;border-radius:999px;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#fecaca,var(--hdr-red) 58%,#7f1d1d);
+  box-shadow:0 2px 6px rgb(0 0 0/.6),0 0 10px rgb(220 38 38/.55);
+}
+.hdr-logo-pin{top:.1rem;inset-inline-end:-.35rem;opacity:0;transform:scale(.4);transition:opacity .3s var(--ease-out),transform .3s var(--ease-out)}
+.hdr-logo:hover .hdr-logo-pin,.hdr-logo:focus-visible .hdr-logo-pin{opacity:1;transform:scale(1)}
+.hdr-lang{position:relative;display:inline-flex;align-items:center}
+.hdr-lang-pin{top:-.2rem;inset-inline-start:-.2rem;width:.42rem;height:.42rem}
+.hdr-burger-pin{top:.35rem;inset-inline-end:.35rem;width:.42rem;height:.42rem}
+
+/* desktop nav: glass evidence panel */
+.hdr-nav{
+  padding:.3rem;border-radius:999px;
+  border:1px solid oklch(100% 0 0/.12);
+  background:
+    radial-gradient(oklch(100% 0 0/.09) 1px,transparent 1.4px),
+    linear-gradient(150deg,oklch(22% .02 45/.78),oklch(14% .01 45/.82) 62%);
+  background-size:18px 18px,auto;
+  backdrop-filter:blur(16px) saturate(1.25);
+  box-shadow:inset 0 1px 0 oklch(100% 0 0/.12),0 18px 40px -22px rgb(0 0 0/.85);
+  transition:transform .5s var(--ease-out);
+}
+.site-header.is-shrunk .hdr-nav{transform:scale(.985)}
+.hdr-link{position:relative;z-index:1}
+.hdr-link::before{
+  content:"";position:absolute;inset:3px;border-radius:999px;z-index:-1;pointer-events:none;
+  background:linear-gradient(150deg,oklch(72.3% .181 48.5/.20),oklch(58.6% .171 39/.10));
+  opacity:0;transform:scale(.82);transition:opacity .3s var(--ease-out),transform .35s var(--ease-out);
+}
+.hdr-link:hover::before,.hdr-link:focus-visible::before,.hdr-link.is-active::before{opacity:1;transform:scale(1)}
+.hdr-case-no{
+  font-family:"Space Grotesk","Poppins",system-ui,sans-serif;
+  font-size:.6rem;font-weight:700;line-height:1;letter-spacing:.08em;
+  color:var(--hdr-red-bright);font-variant-numeric:tabular-nums;
+  transform:translateY(-.42em);
+}
+.hdr-case-no-lg{font-size:.68rem;transform:none;color:var(--brand-orange-soft)}
+.hdr-case-no-menu{font-size:.8rem;transform:none}
+.hdr-link.is-active .hdr-case-no{color:var(--primary)}
+.hdr-chevron{transition:transform .35s var(--ease-out)}
+.hdr-has-drop:hover .hdr-chevron,.hdr-has-drop:focus-within .hdr-chevron{transform:rotate(180deg)}
+
+/* sliding red thread (100px base, scaleX) + pin, transform only */
+.hdr-thread{
+  position:absolute;left:0;bottom:.42rem;width:100px;height:2px;border-radius:99px;z-index:2;
+  pointer-events:none;transform-origin:0 50%;
+  background:linear-gradient(90deg,var(--hdr-red),var(--hdr-red-bright) 55%,var(--primary));
+  box-shadow:0 0 10px rgb(220 38 38/.65);
+  transition:transform .5s var(--ease-out),opacity .3s var(--ease-out);
+  will-change:transform;
+}
+.hdr-pin{
+  position:absolute;left:0;bottom:.28rem;width:.55rem;height:.55rem;border-radius:999px;z-index:3;
+  pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#fecaca,var(--hdr-red) 58%,#7f1d1d);
+  box-shadow:0 2px 6px rgb(0 0 0/.65),0 0 12px rgb(220 38 38/.7);
+  transition:transform .5s var(--ease-out),opacity .3s var(--ease-out);
+  will-change:transform;
+}
+
+/* Portfolio dropdown: sector case files pinned on a glass board */
+.hdr-dropdown{
+  position:absolute;top:100%;inset-inline-start:50%;z-index:60;
+  width:min(21rem,86vw);padding-top:.85rem;
+  transform:translateX(-50%) translateY(8px) scale(.98);
+  transform-origin:50% 0;opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .32s var(--ease-out),transform .38s var(--ease-out),visibility 0s linear .38s;
+}
+html[dir="rtl"] .hdr-dropdown{transform:translateX(50%) translateY(8px) scale(.98)}
+.hdr-has-drop:hover .hdr-dropdown,.hdr-has-drop:focus-within .hdr-dropdown{
+  opacity:1;visibility:visible;pointer-events:auto;
+  transform:translateX(-50%) translateY(0) scale(1);
+  transition:opacity .32s var(--ease-out),transform .38s var(--ease-out),visibility 0s;
+}
+html[dir="rtl"] .hdr-has-drop:hover .hdr-dropdown,
+html[dir="rtl"] .hdr-has-drop:focus-within .hdr-dropdown{transform:translateX(50%) translateY(0) scale(1)}
+.hdr-dropdown-panel{
+  position:relative;display:block;border-radius:1.1rem;overflow:hidden;
+  border:1px solid oklch(100% 0 0/.13);
+  background:
+    radial-gradient(circle at 88% 0%,oklch(72.3% .181 48.5/.22),transparent 46%),
+    radial-gradient(oklch(100% 0 0/.08) 1px,transparent 1.4px),
+    linear-gradient(155deg,oklch(20% .018 45/.94),oklch(12.5% .01 45/.96) 64%);
+  background-size:auto,20px 20px,auto;
+  backdrop-filter:blur(18px) saturate(1.3);
+  box-shadow:inset 0 1px 0 oklch(100% 0 0/.13),0 34px 64px -26px rgb(0 0 0/.9);
+}
+.hdr-dropdown-panel::before{
+  content:"";position:absolute;inset-inline:0;top:0;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--hdr-red) 22%,var(--primary) 58%,var(--hdr-red) 82%,transparent);
+  box-shadow:0 0 12px rgb(220 38 38/.55);
+}
+.hdr-drop-pin{
+  position:absolute;top:.55rem;width:.6rem;height:.6rem;border-radius:999px;z-index:2;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#fecaca,var(--hdr-red) 58%,#7f1d1d);
+  box-shadow:0 2px 6px rgb(0 0 0/.65),0 0 10px rgb(220 38 38/.6);
+}
+.hdr-drop-pin-a{inset-inline-start:.8rem}
+.hdr-drop-pin-b{inset-inline-end:.8rem}
+.hdr-drop-head{
+  border-bottom:1px dashed oklch(100% 0 0/.16);
+  background:linear-gradient(90deg,oklch(72.3% .181 48.5/.14),transparent 70%);
+}
+.hdr-drop-head:hover,.hdr-drop-head:focus-visible{color:var(--primary)}
+.hdr-drop-list{display:block;max-height:min(22rem,62vh);overflow-y:auto;padding:.4rem;scrollbar-width:thin}
+.hdr-drop-row{border-radius:.7rem}
+.hdr-drop-row:hover,.hdr-drop-row:focus-visible{background:oklch(100% 0 0/.05)}
+.hdr-drop-row[aria-current="page"]{color:var(--primary)}
+.hdr-drop-dot{
+  width:.45rem;height:.45rem;border-radius:999px;flex-shrink:0;
+  background:radial-gradient(circle at 35% 30%,#fecaca,var(--hdr-red) 58%,#7f1d1d);
+  box-shadow:0 0 8px rgb(220 38 38/.55);
+  transition:transform .3s var(--ease-out);
+}
+.hdr-drop-row:hover .hdr-drop-dot,.hdr-drop-row:focus-visible .hdr-drop-dot{transform:scale(1.45)}
+
+/* mobile drawer: evidence tape + red thread through pinned case numbers */
+.hdr-menu{
+  background:
+    radial-gradient(circle at 92% 4%,oklch(72.3% .181 48.5/.20),transparent 44%),
+    radial-gradient(oklch(100% 0 0/.06) 1px,transparent 1.4px),
+    oklch(13% .01 45/.94);
+  background-size:auto,22px 22px,auto;
+}
+.hdr-tape{
+  margin-inline:-1.5rem;overflow:hidden;transform:rotate(-1.4deg);
+  background:repeating-linear-gradient(-45deg,var(--primary) 0 14px,var(--brand-orange-deep) 14px 28px);
+  box-shadow:0 14px 30px -16px rgb(0 0 0/.85);
+}
+html[dir="rtl"] .hdr-tape{transform:rotate(1.4deg)}
+.hdr-tape-track{
+  display:flex;width:max-content;white-space:nowrap;padding:.42rem 0;
+  font-family:"Space Grotesk","Changa",system-ui,sans-serif;
+  font-size:.78rem;font-weight:800;letter-spacing:.14em;color:#1c1005;
+  animation:hdrTape 22s linear infinite;will-change:transform;
+}
+html[dir="rtl"] .hdr-tape-track{letter-spacing:0}
+@keyframes hdrTape{to{transform:translateX(-50%)}}
+.hdr-menu-links::before{
+  content:"";position:absolute;top:1.6rem;bottom:1.6rem;inset-inline-start:7px;width:2px;
+  border-radius:99px;pointer-events:none;
+  background:linear-gradient(180deg,transparent,var(--hdr-red) 10%,var(--hdr-red-bright) 50%,var(--primary) 92%,transparent);
+  box-shadow:0 0 12px rgb(220 38 38/.55);
+}
+.hdr-menu-pin{
+  position:absolute;inset-inline-start:3px;top:50%;width:.62rem;height:.62rem;border-radius:999px;z-index:1;
+  transform:translateY(-50%);
+  background:radial-gradient(circle at 35% 30%,#fecaca,var(--hdr-red) 58%,#7f1d1d);
+  box-shadow:0 2px 6px rgb(0 0 0/.65),0 0 10px rgb(220 38 38/.55);
+  transition:transform .3s var(--ease-out);
+}
+.hdr-menu-link:hover .hdr-menu-pin,.hdr-menu-link:focus-visible .hdr-menu-pin{transform:translateY(-50%) scale(1.35)}
+.hdr-menu-link.is-active .hdr-menu-pin{transform:translateY(-50%) scale(1.5);box-shadow:0 2px 6px rgb(0 0 0/.65),0 0 18px rgb(239 68 68/.9)}
+.hdr-menu-link.is-active .hdr-case-no{color:var(--primary)}
+.hdr-sector-chip[aria-current="page"]{border-color:var(--primary);color:var(--primary)}
+/* keep the short-viewport compaction working with the new menu structure */
+@media(max-height:900px){
+  .hdr-menu .hdr-menu-link{min-height:3rem!important;padding-top:.3rem;padding-bottom:.3rem;font-size:1.45rem!important}
+  .hdr-tape-track{padding:.3rem 0;font-size:.7rem}
+}
+@media(max-height:700px){
+  .hdr-menu .hdr-menu-link{min-height:2.75rem!important;font-size:1.25rem!important}
+  .hdr-tape{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .hdr-glow{display:none!important}
+  .hdr-thread,.hdr-pin,.hdr-dropdown,.hdr-thread-line,.hdr-nav,.hdr-chevron,
+  .hdr-link::before,.hdr-logo-pin,.hdr-drop-dot,.hdr-menu-pin{transition:none!important}
+  .hdr-tape-track{animation:none!important}
+}
