@@ -21,12 +21,12 @@ export function Hero({ section, media, lang, contact }: { section: Tables<"secti
   const markets = (lang === "en" ? contact.markets_en : contact.markets_ar).join(" · ");
   return (
     <section ref={ref} id="top" className="relative flex items-center overflow-hidden pb-14 pt-28 sm:min-h-[100svh] lg:pb-20 lg:pt-32">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_45%,oklch(72.3%_0.181_48.5/0.12),transparent_55%)]" />
+      <div aria-hidden className="hero-glow" /><div aria-hidden className="hero-glow hero-glow-b" />
       <div className="container-site grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
         <div>
           <motion.p initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }} className="eyebrow mb-5 md:mb-8">{localized(section, "eyebrow", lang)}</motion.p>
-          <h1 className="font-display text-[clamp(2.6rem,11vw,8.2rem)] leading-[1.04] rtl:leading-[1.35] ltr:tracking-[-0.045em]">
-            {lines.map((line, index) => <span key={line} className="block overflow-hidden pb-[0.16em] -mb-[0.1em]"><motion.span className={index === lines.length - 1 ? "headline-accent block" : "block"} initial={reduced ? false : { y: "55%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.65, delay: 0.05 + index * 0.08, ease: [0.16, 1, 0.3, 1] }}>{line}</motion.span></span>)}
+          <h1 className="font-display text-[clamp(1.9rem,6.2vw,3rem)] font-bold leading-[1.26] rtl:leading-[1.45]">
+            {lines.map((line, index) => <span key={line} className="block overflow-hidden pb-[0.16em] -mb-[0.1em]"><motion.span className={index === lines.length - 1 ? "headline-accent block" : "block"} initial={reduced ? false : { y: "55%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.82, delay: 0.05 + index * 0.075, ease: [0.16, 1, 0.3, 1] }}>{line}</motion.span></span>)}
           </h1>
           <motion.p initial={reduced ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.5 }} className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground md:mt-7 md:text-base">{localized(section, "sub", lang)}</motion.p>
           <motion.div initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.42, duration: 0.45 }} className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[10px] uppercase ltr:tracking-[0.12em] text-muted-foreground">

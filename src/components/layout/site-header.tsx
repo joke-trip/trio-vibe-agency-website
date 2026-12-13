@@ -32,7 +32,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     [labels.insights, `/${lang}/insights`], [labels.contact, `/${lang}/contact`],
   ];
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 border-b transition-all duration-500 ${shrunk || open ? "glass border-border py-2" : "border-transparent py-3 md:py-4"}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 border-b transition-all duration-500 ${open ? "border-transparent bg-background py-2" : shrunk ? "glass border-border py-2" : "border-transparent py-3 md:py-4"}`}>
       <div className="container-site flex items-center justify-between gap-3 md:gap-5">
         <Link to="/$lang" params={{ lang }} aria-label={localized({ name_en: shell.brand.name_en, name_ar: shell.brand.name_ar }, "name", lang)} className="relative z-50 block w-40 min-w-0 md:w-44 md:shrink-0">
           {shell.logoUrl ? <img src={shell.logoUrl} alt="Trio Vibe" width="987" height="293" className="h-auto w-full" /> : <span className="text-xl font-bold text-primary">TRIO VIBE</span>}
@@ -46,14 +46,14 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
             <LanguageToggle lang={lang} path={pathname} />
           </span>
           <span className="hidden xl:block"><Cta href={`/${lang}/contact`}>{labels.start}</Cta></span>
-          <button onClick={() => setOpen((value) => !value)} className="grid size-11 shrink-0 place-items-center rounded-full border border-border xl:hidden" aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"}>
+          <button type="button" onClick={() => setOpen((value) => !value)} className="grid size-11 shrink-0 place-items-center rounded-full border border-border xl:hidden" aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"}>
             {open ? <X /> : <Menu />}
           </button>
         </div>
       </div>
       <AnimatePresence>
-        {open ? <motion.nav initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }} animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} aria-label={lang === "en" ? "Mobile navigation" : "تنقل الجوال"} className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background px-6 pb-10 pt-28 sm:px-8 xl:hidden">
-          {links.map(([label, href], index) => <motion.a key={href} href={href} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05 }} className="border-b border-border py-3.5 font-display text-3xl sm:text-4xl">{label}</motion.a>)}
+        {open ? <motion.nav initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }} animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} aria-label={lang === "en" ? "Mobile navigation" : "تنقل الجوال"} data-lenis-prevent className="fixed inset-0 z-40 h-dvh flex flex-col overflow-y-auto bg-background px-6 pb-10 pt-28 sm:px-8 xl:hidden">
+          {links.map(([label, href], index) => <motion.a key={href} href={href} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05 }} className="border-b border-border py-3.5 font-display text-2xl font-bold sm:text-3xl">{label}</motion.a>)}
           <div className="mt-8">
             <Cta href={`/${lang}/contact`}>{labels.start}</Cta>
           </div>

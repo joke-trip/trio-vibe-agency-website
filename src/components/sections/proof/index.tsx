@@ -23,7 +23,7 @@ export function Proof({ section, stats, cases, media, lang }: { section: Tables<
   };
   return <SectionShell id="proof" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}>
     <Stagger className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
-      {stats.map((stat) => <StaggerItem key={stat.id} className="border-border p-5 odd:border-e lg:border-e lg:p-8"><p className="font-display text-4xl text-primary md:text-6xl"><Counter value={Number(stat.value)} prefix={stat.prefix} suffix={stat.suffix} /></p><p className="mt-3 text-[10px] font-semibold uppercase ltr:tracking-[0.13em]">{localized(stat, "label", lang)}</p><p className="mt-2 text-xs leading-5 text-muted-foreground">{localized(stat, "note", lang)}</p></StaggerItem>)}
+      {stats.map((stat) => <StaggerItem key={stat.id} className="spotlight border-border p-5 odd:border-e lg:border-e lg:p-8"><p className="stat-value font-display text-[clamp(1.7rem,7vw,2.9rem)] font-bold leading-none text-primary"><Counter value={Number(stat.value)} prefix={stat.prefix} suffix={stat.suffix} lang={lang} /></p><p className="mt-3 text-[10px] font-semibold uppercase ltr:tracking-[0.13em]">{localized(stat, "label", lang)}</p><p className="mt-2 text-xs leading-5 text-muted-foreground">{localized(stat, "note", lang)}</p></StaggerItem>)}
     </Stagger>
     <div className="mt-10 flex items-center justify-between gap-3 sm:mt-14">
       <p className="text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "اسحب لتصفّح الحالات" : "Drag to browse the cases"}</p>
@@ -35,7 +35,7 @@ export function Proof({ section, stats, cases, media, lang }: { section: Tables<
     <div ref={rowRef} className="no-scrollbar mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-ps-1 scroll-pe-6 pb-2 pe-1 sm:gap-5">
       {cases.map((item, index) => <article key={item.id} className="group w-[82vw] max-w-md shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/50 sm:w-[52vw] lg:w-[36vw]">
         <MediaImage media={item.media_id ? media[item.media_id] : null} lang={lang} eager={index === 0} contain className="aspect-[4/3]! border-b border-border" sizes="(max-width: 640px) 82vw, 36vw" />
-        <div className="p-5 sm:p-6"><p className="eyebrow">{localized(item, "category", lang)}</p><h3 className="mt-3 font-display text-3xl sm:text-4xl">{localized(item, "title", lang)}</h3><p className="mt-3 text-sm leading-7 text-muted-foreground [unicode-bidi:plaintext] sm:mt-4">{localized(item, "description", lang)}</p><p className="mt-5 border-t border-border pt-4 font-display text-2xl text-primary [unicode-bidi:plaintext] sm:mt-6 sm:pt-5 sm:text-3xl">{localized(item, "metric", lang)}</p></div>
+        <div className="p-5 sm:p-6"><p className="eyebrow">{localized(item, "category", lang)}</p><h3 className="mt-3 font-display text-2xl font-bold sm:text-3xl">{localized(item, "title", lang)}</h3><p className="mt-3 text-sm leading-7 text-muted-foreground [unicode-bidi:plaintext] sm:mt-4">{localized(item, "description", lang)}</p><p className="mt-5 border-t border-border pt-4 font-display text-xl font-bold text-primary [unicode-bidi:plaintext] sm:mt-6 sm:pt-5 sm:text-2xl">{localized(item, "metric", lang)}</p></div>
       </article>)}
       {/* Trailing spacer so the last card is never clipped by the container edge (incl. RTL). */}
       <div aria-hidden className="w-2 shrink-0 sm:w-4" />

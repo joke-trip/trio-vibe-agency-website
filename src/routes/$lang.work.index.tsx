@@ -14,6 +14,6 @@ export const Route = createFileRoute("/$lang/work/")({
 function WorkRoute() {
   const content = Route.useLoaderData();
   const section = content.sections.find((item) => item.key === "work");
-  if (!section) return <main className="container-site py-40"><h1 className="font-display text-5xl">Work is temporarily unavailable.</h1></main>;
+  if (!section) return <main className="container-site py-40"><h1 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">Work is temporarily unavailable.</h1></main>;
   return <main className="pt-24"><Work section={section} items={content.portfolio} sectors={content.sectors} counts={content.sectorCounts} media={content.media} lang={content.lang} /></main>;
 }

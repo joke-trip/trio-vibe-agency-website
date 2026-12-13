@@ -7,12 +7,12 @@ import appCss from "../styles.css?url";
 function NotFoundComponent() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const lang = pathname.startsWith("/ar") ? "ar" : "en";
-  return <main className="grid min-h-screen place-items-center bg-background px-6 text-center"><div><p className="font-display text-9xl text-primary">404</p><h1 className="mt-5 font-display text-4xl">{lang === "en" ? "This page moved on." : "هذه الصفحة غير موجودة."}</h1><p className="mt-4 text-muted-foreground">{lang === "en" ? "The work and insights are still here." : "الأعمال والرؤى ما زالت هنا."}</p><Link to="/$lang" params={{ lang }} className="mt-8 inline-flex rounded-full bg-primary px-6 py-3 text-primary-foreground">{lang === "en" ? "Back to Trio Vibe" : "العودة إلى Trio Vibe"}</Link></div></main>;
+  return <main className="grid min-h-screen place-items-center bg-background px-6 text-center"><div><p className="font-display text-9xl text-primary">404</p><h1 className="mt-5 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">{lang === "en" ? "This page moved on." : "هذه الصفحة غير موجودة."}</h1><p className="mt-4 text-muted-foreground">{lang === "en" ? "The work and insights are still here." : "الأعمال والرؤى ما زالت هنا."}</p><Link to="/$lang" params={{ lang }} className="mt-8 inline-flex rounded-full bg-primary px-6 py-3 text-primary-foreground">{lang === "en" ? "Back to Trio Vibe" : "العودة إلى Trio Vibe"}</Link></div></main>;
 }
 
 function ErrorComponent({ reset }: ErrorComponentProps) {
   const router = useRouter();
-  return <main className="grid min-h-screen place-items-center bg-background px-6 text-center"><div className="max-w-lg"><p className="eyebrow">Trio Vibe</p><h1 className="mt-4 font-display text-5xl">The content could not load.</h1><p className="mt-5 leading-7 text-muted-foreground">Please try again. If the content service is offline, no placeholder copy is shown in its place.</p><div className="mt-8 flex justify-center gap-3"><button onClick={() => { router.invalidate(); reset(); }} className="rounded-full bg-primary px-6 py-3 text-primary-foreground">Try again</button><a href="/en" className="rounded-full border border-border px-6 py-3">Home</a></div></div></main>;
+  return <main className="grid min-h-screen place-items-center bg-background px-6 text-center"><div className="max-w-lg"><p className="eyebrow">Trio Vibe</p><h1 className="mt-4 font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">The content could not load.</h1><p className="mt-5 leading-7 text-muted-foreground">Please try again. If the content service is offline, no placeholder copy is shown in its place.</p><div className="mt-8 flex justify-center gap-3"><button onClick={() => { router.invalidate(); reset(); }} className="rounded-full bg-primary px-6 py-3 text-primary-foreground">Try again</button><a href="/en" className="rounded-full border border-border px-6 py-3">Home</a></div></div></main>;
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -21,7 +21,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss }, { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" }, { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Lora:ital,wght@1,400;1,500&family=Poppins:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" },
+      { rel: "preconnect", href: "https://fonts.cdnfonts.com" },
+      { rel: "stylesheet", href: "https://fonts.cdnfonts.com/css/dubai" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Lora:ital,wght@1,400;1,500&family=Poppins:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;700&display=swap" },
     ],
   }),
   shellComponent: RootShell,
