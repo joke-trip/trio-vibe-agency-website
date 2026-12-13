@@ -28,9 +28,9 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
         ? `${total} ${imagesWord(total, lang)} من أعمالنا الفعلية في ثمانية قطاعات. اختر قطاعك وشاهد الأعمال مباشرة.`
         : `${total} ${imagesWord(total, lang)} of our actual work across eight sectors. Pick yours and see the work directly.`}
     >
-      <Stagger className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+      <Stagger className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
         {sectors.map((sector) => (
-          <StaggerItem key={sector.id}>
+          <StaggerItem key={sector.id} className="w-40 shrink-0 snap-start sm:w-auto">
             <Link
               to="/$lang/work/$sector"
               params={{ lang, sector: sector.slug }}
@@ -40,12 +40,12 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
                 : `${localized(sector, "name", lang)} work — ${counts[sector.id] ?? 0} ${imagesWord(counts[sector.id] ?? 0, lang)}`}
             >
               {covers[sector.id] ? <div className="relative">
-                <MediaImage media={covers[sector.id]} lang={lang} className="aspect-[4/3]! border-b border-border" sizes="(max-width: 640px) 50vw, 25vw" />
+                <MediaImage media={covers[sector.id]} lang={lang} className="aspect-[16/10]! border-b border-border" sizes="(max-width: 640px) 50vw, 25vw" />
                 <span className="absolute bottom-2.5 start-2.5 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
                   <span className="bidi-num">{counts[sector.id] ?? 0}</span> {imagesWord(counts[sector.id] ?? 0, lang)}
                 </span>
               </div> : null}
-              <div className="flex items-center justify-between gap-2 p-4">
+              <div className="flex items-center justify-between gap-2 p-3 sm:p-4">
                 <h3 className="font-display text-base font-bold leading-snug sm:text-lg">{localized(sector, "name", lang)}</h3>
                 <ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
               </div>

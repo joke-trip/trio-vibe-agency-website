@@ -78,9 +78,9 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
     <section id="pricing" className={`container-site py-10 sm:py-14 lg:py-20 ${teaser ? "pricing-teaser" : ""}`}>
       <p className="eyebrow">{teaser ? (ar ? "08 — الأسعار" : "08 — Pricing") : (ar ? "الأسعار" : "Pricing")}</p>
       {headingLevel === 1 ? <h1 className="mt-3 font-display font-bold">{ar ? "باقات بنطاقات سعر واضحة" : "Clear plans with honest price ranges"}</h1> : <h2 className="mt-3 font-display font-bold">{ar ? "باقات بنطاقات سعر واضحة" : "Clear plans with honest price ranges"}</h2>}
-      <div className="mt-8 grid gap-5 md:grid-cols-3">
+      <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible md:pb-0">
         {plans.map(p => { const most = p.most_chosen ?? p.slug === "growth"; return (
-          <article key={p.slug} className={`card-lift relative flex flex-col rounded-2xl border bg-card p-6 ${most ? "border-primary shadow-[0_24px_50px_-24px_oklch(72.3%_0.181_48.5/0.55)]" : "border-border"}`}>
+          <article key={p.slug} className={`card-lift relative flex w-[80vw] max-w-sm shrink-0 snap-start flex-col md:w-auto md:max-w-none rounded-2xl border bg-card p-6 ${most ? "border-primary shadow-[0_24px_50px_-24px_oklch(72.3%_0.181_48.5/0.55)]" : "border-border"}`}>
             {most && <p className="absolute -top-3 start-6 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">{ar ? "الأكثر اختيارًا" : "Most chosen"}</p>}
             <h3 className="mt-2 text-2xl font-bold">{ar ? p.name_ar : p.name_en}</h3>
             <p className="mt-2 text-base leading-7 text-muted-foreground">{ar ? p.promise_ar : p.promise_en}</p>
@@ -119,6 +119,16 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
         </div>
       </div>
       )}
+      {!teaser ? <div className="mt-8 grid gap-5 rounded-2xl border border-border bg-card p-6 lg:grid-cols-2">
+        <div><h3 className="text-xl font-bold">{ar ? "مقارنة سريعة" : "Quick comparison"}</h3><ul className="mt-3 space-y-2 text-base leading-7 text-muted-foreground">
+          <li><strong className="text-foreground">{ar ? "الانطلاق" : "Launch"}</strong> — {ar ? "هوية وأول نظام محتوى، للمشروع." : "identity and first content system, per project."}</li>
+          <li><strong className="text-foreground">{ar ? "النمو" : "Growth"}</strong> — {ar ? "محتوى وحملات مستمرة، شهريًا." : "ongoing content and campaigns, monthly."}</li>
+          <li><strong className="text-foreground">{ar ? "الشريك" : "Partner"}</strong> — {ar ? "النظام الكامل بفريق واحد، شهريًا." : "the full system with one team, monthly."}</li></ul></div>
+        <div><h3 className="text-xl font-bold">{ar ? "ما لا تشمله النطاقات" : "What the ranges exclude"}</h3><ul className="mt-3 space-y-2 text-base leading-7 text-muted-foreground">
+          <li>{ar ? "ميزانية الإعلانات المدفوعة للمنصات." : "Paid media budget spent on the platforms."}</li>
+          <li>{ar ? "رسوم الطباعة أو التصوير الخارجي أو الأدوات المدفوعة باسم العميل." : "Printing, external shoots, or paid tools in the client's name."}</li>
+          <li>{ar ? "أي عمل خارج حجم العمل المتفق عليه كتابةً قبل البدء." : "Any work outside the scope agreed in writing before starting."}</li></ul></div>
+      </div> : null}
     </section>
   );
 }

@@ -21,9 +21,9 @@ export function Hero({ section, lang, contact }: { section: Tables<"sections">; 
   const [chips = ""] = localized(section, "body", lang).split("|");
   const markets = (lang === "en" ? contact.markets_en : contact.markets_ar).join(" · ");
   return (
-    <section ref={ref} id="top" className="relative flex items-center overflow-x-clip pb-14 pt-28 sm:min-h-[100svh] lg:pb-20 lg:pt-32">
+    <section ref={ref} id="top" className="relative flex items-center overflow-x-clip pb-10 pt-24 sm:min-h-[92svh] lg:pb-16 lg:pt-28">
       <div aria-hidden className="hero-glow" /><div aria-hidden className="hero-glow hero-glow-b" />
-      <div className="container-site grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
+      <div className="container-site grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
         <div>
           <motion.p initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }} className="eyebrow mb-5 md:mb-8">{localized(section, "eyebrow", lang)}</motion.p>
           <h1 className="font-display text-[clamp(2.2rem,8.5vw,3rem)] font-bold leading-[1.26] rtl:leading-[1.45]">

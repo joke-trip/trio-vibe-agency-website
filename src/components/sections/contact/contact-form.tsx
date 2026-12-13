@@ -386,11 +386,13 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
             </div>
             <h3 className="mt-4 font-display text-2xl sm:text-3xl">{popout.saved ? t.successTitle : t.failTitle}</h3>
             <p className="mt-3 text-base leading-8 text-muted-foreground">{popout.saved ? t.successBody : t.failBody}</p>
+            {popout.saved ? <ol className="mt-4 list-decimal space-y-1.5 ps-5 text-sm leading-6 text-muted-foreground"><li>{lang === "en" ? "We review your brief and reply on the channel you chose." : "نراجع طلبك ونرد عبر القناة التي اخترتها."}</li><li>{lang === "en" ? "A short call fixes scope, final price and currency in writing." : "مكالمة قصيرة تثبّت حجم العمل والسعر النهائي وعملته كتابةً."}</li></ol> : null}
             <pre className="mt-5 whitespace-pre-wrap rounded-2xl border border-border bg-card p-4 font-sans text-base leading-7">{popMessage}</pre>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <a href={`https://wa.me/201094262726?text=${encodeURIComponent(popMessage)}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3.5 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.02]"><WhatsAppIcon className="size-5" />{t.sendWhats}</a>
               <a href={`mailto:triiovibe@gmail.com?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(popMessage)}`} className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary px-5 py-3.5 text-base font-semibold text-primary transition-transform hover:scale-[1.02]"><Mail className="size-5" />{t.sendMail}</a>
             </div>
+            <p className="mt-4 text-xs leading-6 text-muted-foreground">{lang === "en" ? <>Your details are used only to reply to this request — see the <a className="font-semibold text-primary underline" href={`/${lang}/privacy`}>privacy page</a>.</> : <>بياناتك تُستخدم للرد على هذا الطلب فقط — راجع <a className="font-semibold text-primary underline" href={`/${lang}/privacy`}>صفحة الخصوصية</a>.</>}</p>
             <button type="button" onClick={() => setPopout(null)} className="mt-4 min-h-11 w-full rounded-full px-5 py-2.5 text-base text-muted-foreground hover:text-primary">{t.another}</button>
           </motion.div>
         </motion.div>

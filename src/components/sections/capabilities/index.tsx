@@ -33,11 +33,11 @@ export function Capabilities({ section, downloadSection, capabilities, services,
         const items = capabilities.filter((item) => item.discipline === group.discipline);
         if (!items.length) return null;
         const intro = localized(services.find((item) => item.discipline === group.discipline) ?? {}, "intro", lang);
-        return <StaggerItem key={group.discipline} className="spotlight flex flex-col rounded-2xl border border-border bg-card p-6 sm:p-8">
+        return <StaggerItem key={group.discipline} className="spotlight flex flex-col rounded-2xl border border-border bg-card p-5 sm:p-8">
           <span className="bidi-num text-xs font-semibold text-primary">0{index + 1}</span>
-          <h3 className="mt-3 font-display text-3xl font-bold">{group.name}</h3>
-          {intro ? <p className="mt-3 text-base leading-8 text-muted-foreground">{intro}</p> : null}
-          <ul className="mt-5 grid gap-2.5 border-t border-border pt-5">
+          <h3 className="mt-2 font-display text-2xl sm:text-3xl font-bold">{group.name}</h3>
+          {intro ? <p className="mt-2 hidden text-base sm:block leading-7 sm:line-clamp-none sm:leading-8 text-muted-foreground">{intro}</p> : null}
+          <ul className="mt-4 grid gap-1.5 border-t border-border pt-4 sm:mt-5 sm:gap-2.5 sm:pt-5">
             {items.map((item) => <li key={item.id}><a href={`/${lang}/services/${SERVICE_SLUG[item.title_en] ?? group.slug}`} className="group flex min-h-11 items-center gap-2.5 rounded-lg px-1 text-base transition-colors hover:text-primary"><i aria-hidden className="size-1.5 shrink-0 rounded-full bg-primary" /><span className="flex-1">{localized(item, "title", lang)}</span><ArrowUpRight className="size-4 shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100 rtl:-scale-x-100" /></a></li>)}
           </ul>
           <a href={`/${lang}/services/${group.slug}`} className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-6 text-sm font-semibold text-primary">

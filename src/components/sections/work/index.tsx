@@ -55,25 +55,25 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
   // creatives belong to other brands), under a dark gradient so the
   // documented metric stays readable.
   if (compact) return <SectionShell id="work" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={ar ? "6 أعمال مختارة: 4 حالات موثقة بالأرقام + عملان من البورتفوليو." : "6 selected works: 4 documented cases with numbers, plus 2 portfolio pieces."}>
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-      {cases.slice(0, 4).map((item, caseIndex) => <a key={item.id} href={`/${lang}/work#case-${item.slug}`} className="spotlight card-lift group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+    <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
+      {cases.slice(0, 4).map((item, caseIndex) => <a key={item.id} href={`/${lang}/work/case/${item.slug}`} className="spotlight card-lift group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
         <div className="relative overflow-hidden border-b border-border">
-          <MediaImage media={caseCovers[item.slug] ?? (item.media_id ? media[item.media_id] : undefined) ?? (items[caseIndex]?.media_id ? media[items[caseIndex]!.media_id!] : null)} lang={lang} altOverride={localized(item, "title", lang)} className="aspect-[4/3]!" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
+          <MediaImage media={caseCovers[item.slug] ?? (item.media_id ? media[item.media_id] : undefined) ?? (items[caseIndex]?.media_id ? media[items[caseIndex]!.media_id!] : null)} lang={lang} altOverride={localized(item, "title", lang)} className="aspect-[4/3]!" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw" />
           <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
           <span className="absolute bottom-3 start-3 max-w-[88%] rounded-2xl bg-black/70 px-3 py-1.5 font-display text-sm font-bold leading-snug text-primary backdrop-blur sm:text-base" dir="auto"><bdi>{localized(item, "metric", lang)}</bdi></span>
           {caseCovers[item.slug] ? <span className="absolute end-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-white/90 backdrop-blur">{ar ? "من أرشيف القطاع" : "Sector archive"}</span> : null}
         </div>
-        <div className="flex flex-1 flex-col p-5 sm:p-6">
-          <h3 className="flex items-start justify-between gap-2 font-display text-xl font-bold [unicode-bidi:plaintext]">{localized(item, "title", lang)}<ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" /></h3>
-          <p className="mt-2.5 line-clamp-3 text-base leading-7 text-muted-foreground [unicode-bidi:plaintext]">{localized(item, "description", lang)}</p>
+        <div className="flex flex-1 flex-col p-3.5 sm:p-6">
+          <h3 className="flex items-start justify-between gap-2 font-display text-base font-bold sm:text-xl [unicode-bidi:plaintext]">{localized(item, "title", lang)}<ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" /></h3>
+          <p className="mt-2 line-clamp-3 text-sm leading-6 sm:mt-2.5 sm:text-base sm:leading-7 text-muted-foreground [unicode-bidi:plaintext]">{localized(item, "description", lang)}</p>
         </div>
       </a>)}
       {items.slice(0, Math.max(0, 6 - Math.min(cases.length, 4))).map((item) => <a key={item.id} href={`/${lang}/work#work-${item.id}`} className="spotlight card-lift group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
-        <MediaImage media={item.media_id ? media[item.media_id] : null} lang={lang} contain className="aspect-[4/3]! border-b border-border" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
-        <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <MediaImage media={item.media_id ? media[item.media_id] : null} lang={lang} contain className="aspect-[4/3]! border-b border-border" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw" />
+        <div className="flex flex-1 flex-col p-3.5 sm:p-6">
           <p className="eyebrow">{categoryName(item.category)}</p>
-          <h3 className="mt-2 flex items-start justify-between gap-2 font-display text-xl font-bold [unicode-bidi:plaintext]">{localized(item, "title", lang)}<ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" /></h3>
-          <p className="mt-2.5 line-clamp-3 text-base leading-7 text-muted-foreground [unicode-bidi:plaintext]">{localized(item, "description", lang)}</p>
+          <h3 className="mt-2 flex items-start justify-between gap-2 font-display text-base font-bold sm:text-xl [unicode-bidi:plaintext]">{localized(item, "title", lang)}<ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" /></h3>
+          <p className="mt-2 line-clamp-3 text-sm leading-6 sm:mt-2.5 sm:text-base sm:leading-7 text-muted-foreground [unicode-bidi:plaintext]">{localized(item, "description", lang)}</p>
         </div>
       </a>)}
     </div>

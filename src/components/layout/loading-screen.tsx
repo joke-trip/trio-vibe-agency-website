@@ -21,7 +21,7 @@ export function LoadingScreen({ logoUrl = LOGO_DATA_URI }: { logoUrl?: string })
     } catch { /* storage unavailable: show once for this mount */ }
     introStarted = true;
     setShow(true);
-    const timer = setTimeout(() => setShow(false), 1750);
+    const timer = setTimeout(() => setShow(false), 1050);
     return () => clearTimeout(timer);
   }, []);
   if (!show) return null;

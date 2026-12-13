@@ -32,6 +32,7 @@ import { Route as LangServicesSlugRouteImport } from './routes/$lang.services.$s
 import { Route as LangWorkIndexRouteImport } from './routes/$lang.work.index'
 import { Route as LangWorkSectorRouteImport } from './routes/$lang.work.$sector'
 import { Route as LangInsightsCategoryCategoryRouteImport } from './routes/$lang.insights.category.$category'
+import { Route as LangWorkCaseSlugRouteImport } from './routes/$lang.work.case.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -148,6 +149,11 @@ const LangInsightsCategoryCategoryRoute =
     path: '/category/$category',
     getParentRoute: () => LangInsightsRoute,
   } as any)
+const LangWorkCaseSlugRoute = LangWorkCaseSlugRouteImport.update({
+  id: '/case/$slug',
+  path: '/case/$slug',
+  getParentRoute: () => LangWorkRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/$lang/services/': typeof LangServicesIndexRoute
   '/$lang/work/': typeof LangWorkIndexRoute
   '/$lang/insights/category/$category': typeof LangInsightsCategoryCategoryRoute
+  '/$lang/work/case/$slug': typeof LangWorkCaseSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -193,6 +200,7 @@ export interface FileRoutesByTo {
   '/$lang/services': typeof LangServicesIndexRoute
   '/$lang/work': typeof LangWorkIndexRoute
   '/$lang/insights/category/$category': typeof LangInsightsCategoryCategoryRoute
+  '/$lang/work/case/$slug': typeof LangWorkCaseSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -219,6 +227,7 @@ export interface FileRoutesById {
   '/$lang/services/': typeof LangServicesIndexRoute
   '/$lang/work/': typeof LangWorkIndexRoute
   '/$lang/insights/category/$category': typeof LangInsightsCategoryCategoryRoute
+  '/$lang/work/case/$slug': typeof LangWorkCaseSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -245,6 +254,7 @@ export interface FileRouteTypes {
     | '/$lang/services/'
     | '/$lang/work/'
     | '/$lang/insights/category/$category'
+    | '/$lang/work/case/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -266,6 +276,7 @@ export interface FileRouteTypes {
     | '/$lang/services'
     | '/$lang/work'
     | '/$lang/insights/category/$category'
+    | '/$lang/work/case/$slug'
   id:
     | '__root__'
     | '/'
@@ -291,6 +302,7 @@ export interface FileRouteTypes {
     | '/$lang/services/'
     | '/$lang/work/'
     | '/$lang/insights/category/$category'
+    | '/$lang/work/case/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -467,6 +479,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangInsightsCategoryCategoryRouteImport
       parentRoute: typeof LangInsightsRoute
     }
+    '/$lang/work/case/$slug': {
+      id: '/$lang/work/case/$slug'
+      path: '/case/$slug'
+      fullPath: '/$lang/work/case/$slug'
+      preLoaderRoute: typeof LangWorkCaseSlugRouteImport
+      parentRoute: typeof LangWorkRoute
+    }
   }
 }
 
@@ -500,11 +519,13 @@ const LangInsightsRouteWithChildren = LangInsightsRoute._addFileChildren(
 interface LangWorkRouteChildren {
   LangWorkSectorRoute: typeof LangWorkSectorRoute
   LangWorkIndexRoute: typeof LangWorkIndexRoute
+  LangWorkCaseSlugRoute: typeof LangWorkCaseSlugRoute
 }
 
 const LangWorkRouteChildren: LangWorkRouteChildren = {
   LangWorkSectorRoute: LangWorkSectorRoute,
   LangWorkIndexRoute: LangWorkIndexRoute,
+  LangWorkCaseSlugRoute: LangWorkCaseSlugRoute,
 }
 
 const LangWorkRouteWithChildren = LangWorkRoute._addFileChildren(

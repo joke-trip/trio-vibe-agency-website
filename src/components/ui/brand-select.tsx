@@ -27,8 +27,8 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
   useEffect(() => {
     if (!open) return;
     const onDoc = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener("pointerdown", onDoc);
-    return () => document.removeEventListener("pointerdown", onDoc);
+    document.addEventListener("pointerdown", onDoc, true);
+    return () => document.removeEventListener("pointerdown", onDoc, true);
   }, [open]);
 
   useEffect(() => {
@@ -53,7 +53,7 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
   };
 
   return (
-    <div ref={ref} className={`relative ${className}`}>
+    <div ref={ref} data-brand-select data-open={open || undefined} className={`relative ${className}`}>
       {name ? <input type="hidden" name={name} value={value} /> : null}
       <button
         type="button"
@@ -80,7 +80,7 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, pointerEvents: "none" as const }}
             transition={{ duration: reduced ? 0.01 : 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-2 max-h-72 overflow-y-auto rounded-2xl border border-primary/25 bg-[#171310] p-1.5 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.85)]"
+            className="relative z-20 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-primary/25 bg-[#171310] p-1.5 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.85)]"
           >
             {options.map((option, i) => (
               <li key={option.value} id={`${listId}-${i}`} role="option" aria-selected={option.value === value}>

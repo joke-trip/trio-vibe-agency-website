@@ -12,6 +12,7 @@ export function BackgroundGlow() {
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const y = useTransform(scrollYProgress, [0, 1], ["-6%", reduced ? "-6%" : "34%"]);
+  const glowOpacity = useTransform(scrollYProgress, [0, 0.08, 0.2, 1], [1, 0.72, 0.42, 0.34]);
   const x = useTransform(scrollYProgress, [0, 0.5, 1], ["0%", reduced ? "0%" : "6%", "0%"]);
   const px = useMotionValue(-400);
   const py = useMotionValue(-400);
@@ -30,7 +31,7 @@ export function BackgroundGlow() {
     };
   }, [reduced, px, py]);
   return (
-    <div aria-hidden className="tv-bg">
+    <motion.div aria-hidden className="tv-bg" style={{ opacity: reduced ? 0.55 : glowOpacity }}>
       <motion.div className="tv-bg-glow" style={{ y, x, willChange: "transform, opacity" }}
         animate={reduced ? false : { scale: [1, 1.14, 1], opacity: [0.75, 1, 0.75] }}
         transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }} />
@@ -44,6 +45,6 @@ export function BackgroundGlow() {
       {!reduced ? (
         <motion.div className="tv-pointer-light" style={{ x: lightX, y: lightY }} />
       ) : null}
-    </div>
+    </motion.div>
   );
 }

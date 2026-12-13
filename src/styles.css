@@ -689,3 +689,12 @@ html[dir="rtl"] .stat-bar i{transform-origin:right center}
 @media(prefers-reduced-motion:reduce){
   .tv-light,.tv-beam{animation:none!important}
 }
+
+/* --- Improvement plan P0/P2: calmer lights outside hero, contrast, Welcome depth --- */
+:root{--muted-foreground:oklch(86% .01 60)}
+.text-muted-foreground{color:oklch(87% .01 60)}
+.tv-light{opacity:.55}.tv-beam{opacity:.45}.tv-pointer-light{opacity:.8}
+.welcome3d-paused *{animation-play-state:paused!important}
+.welcome3d-card{box-shadow:0 34px 70px -28px rgba(0,0,0,.85),0 0 0 1px oklch(72.3% .181 48.5/.22),inset 0 1px 0 oklch(100% 0 0/.14)}
+.welcome3d-sheen{background:linear-gradient(115deg,transparent 30%,oklch(100% 0 0/.16) 48%,transparent 62%)}
+@media (max-width:640px){.welcome3d-chip{backdrop-filter:none}}

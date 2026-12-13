@@ -26,7 +26,7 @@ export function CreativeWall({ section, items, media, lang, wall = [], sectors =
   const images = wall.length ? wall : fallback;
   if (!images.length) return null;
   return (
-    <SectionShell id="creative" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)} className="overflow-hidden pb-12 sm:pb-16 lg:pb-20">
+    <SectionShell id="creative" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)} className="overflow-hidden pb-8 sm:pb-16 lg:pb-20">
       <div className="marquee-viewport relative [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
         <div className={`marquee-track flex gap-4 ${paused ? "is-paused" : ""}`} style={{ animationDuration: "60s" }}>
           {[...images, ...images].map((item, index) => {
@@ -43,7 +43,7 @@ export function CreativeWall({ section, items, media, lang, wall = [], sectors =
                 </p>
               </>
             );
-            const className = "group block w-[62vw] shrink-0 sm:w-[34vw] lg:w-[24vw]";
+            const className = "group block w-[52vw] shrink-0 sm:w-[34vw] lg:w-[24vw]";
             return sector ? (
               <Link key={`${item.id}-${index}`} to="/$lang/work/$sector" params={{ lang, sector: sector.slug }} className={className} aria-hidden={index >= images.length || undefined} tabIndex={index >= images.length ? -1 : undefined}>
                 {inner}

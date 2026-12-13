@@ -1,4 +1,4 @@
-import { animate, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
 import type { Lang } from "@/lib/content.types";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
@@ -15,10 +15,11 @@ export function Welcome3D({ lang }: { lang: Lang }) {
   const ar = lang === "ar";
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 0.15 });
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
-  const rotateY = useSpring(useTransform(px, [0, 1], [-14, 14]), { stiffness: 120, damping: 16, mass: 0.5 });
-  const rotateX = useSpring(useTransform(py, [0, 1], [10, -10]), { stiffness: 120, damping: 16, mass: 0.5 });
+  const rotateY = useSpring(useTransform(px, [0, 1], [-9, 9]), { stiffness: 120, damping: 16, mass: 0.5 });
+  const rotateX = useSpring(useTransform(py, [0, 1], [7, -7]), { stiffness: 120, damping: 16, mass: 0.5 });
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const scrollRotate = useTransform(scrollYProgress, [0, 1], [reduced ? 0 : -7, reduced ? 0 : 7]);
   const layerY = useTransform(scrollYProgress, [0, 1], [reduced ? 0 : 18, reduced ? 0 : -18]);
@@ -28,14 +29,14 @@ export function Welcome3D({ lang }: { lang: Lang }) {
   // Touch devices: gentle autonomous 3D drift so the scene moves on its
   // own; a finger drag overrides it via onPointer below.
   useEffect(() => {
-    if (reduced || typeof window === "undefined") return;
+    if (reduced || !inView || typeof window === "undefined") return;
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const controls = [
       animate(px, [0.5, 0.72, 0.5, 0.28, 0.5], { duration: 10, repeat: Infinity, ease: "easeInOut" }),
       animate(py, [0.5, 0.34, 0.55, 0.66, 0.5], { duration: 12, repeat: Infinity, ease: "easeInOut" }),
     ];
     return () => controls.forEach((c) => c.stop());
-  }, [reduced, px, py]);
+  }, [reduced, inView, px, py]);
   const onPointer = (e: React.PointerEvent) => {
     if (reduced || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
@@ -47,7 +48,7 @@ export function Welcome3D({ lang }: { lang: Lang }) {
       ref={ref}
       role="img"
       aria-label={ar ? "مشهد ثلاثي الأبعاد متحرك: مرحبًا بكم في Trio Vibe" : "Animated 3D scene: Welcome to Trio Vibe"}
-      className="welcome3d"
+      className={`welcome3d${inView ? "" : " welcome3d-paused"}`}
       onPointerMove={onPointer}
       onPointerDown={onPointer}
       onPointerLeave={(e) => { if (e.pointerType === "mouse") { px.set(0.5); py.set(0.5); } }}

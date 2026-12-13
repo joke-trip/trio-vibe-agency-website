@@ -24,13 +24,14 @@ export function Proof({ section, stats, cases, media, lang, compact = false }: {
   if (compact) return <section id="proof" className="relative py-10 sm:py-14"><div className="container-site">
     <h2 className="eyebrow mb-5">{ar ? "01 — النتائج" : "01 — Proof"}</h2>
     <Stagger className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
-      {stats.map((stat) => <StaggerItem key={stat.id} className="spotlight border-border p-5 odd:border-e lg:border-e lg:p-8"><p className="stat-value font-display text-[clamp(1.7rem,7vw,2.9rem)] font-bold leading-none text-primary"><Counter value={Number(stat.value)} prefix={stat.prefix} suffix={stat.suffix} lang={lang} /></p><p className="mt-3 text-[10px] font-semibold uppercase ltr:tracking-[0.13em]">{localized(stat, "label", lang)}</p></StaggerItem>)}
+      {stats.map((stat) => <StaggerItem key={stat.id} className="spotlight border-border p-4 odd:border-e lg:border-e lg:p-8"><p className="stat-value font-display text-[clamp(1.7rem,7vw,2.9rem)] font-bold leading-none text-primary"><Counter value={Number(stat.value)} prefix={stat.prefix} suffix={stat.suffix} lang={lang} /></p><p className="mt-3 text-[10px] font-semibold uppercase ltr:tracking-[0.13em]">{localized(stat, "label", lang)}</p></StaggerItem>)}
     </Stagger>
     <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
       <span className="text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-primary">{ar ? "حالات موثقة" : "Documented cases"}</span>
       {cases.map((item) => <span key={item.id} className="flex items-center gap-3"><span className="[unicode-bidi:plaintext]">{localized(item, "title", lang)}</span><i aria-hidden className="size-1 rounded-full bg-primary/60" /></span>)}
     </p>
     <p className="mt-3 text-xs leading-6 text-muted-foreground [unicode-bidi:plaintext]">{ar ? "12× هي ROAS موثقة، و33× عائد مسجل على حالة Reflection Point — مقياسان مختلفان. و4+ حملات موثقة بالأسماء، بينما بطاقات الأعمال المختارة أسفلها 6 (الحالات الأربع + عملان)." : "12× is a documented ROAS; 33× is the recorded return on the Reflection Point case — two different measures. 4+ is the named documented campaigns; the 6 selected-work cards below are those 4 cases plus 2 pieces."}</p>
+  <p className="mt-2 text-xs leading-6 text-muted-foreground">{ar ? "الدليل: كل رقم مرتبط بحالة مسماة أدناه. لا نذكر فترة أو ميزانية إعلانات غير موثقة هنا." : "Evidence: each figure ties to a named case below. No period or ad budget is claimed here without documentation."}</p>
   </div></section>;
   return <SectionShell id="proof" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}>
     <Stagger className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
