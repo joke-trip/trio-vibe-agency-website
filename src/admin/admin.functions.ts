@@ -70,9 +70,9 @@ export const saveAdminRow = createServerFn({ method: "POST" }).middleware([requi
     // Pricing deliverables/excluded/duration columns land via a later
     // migration (db/master-audit-pricing-columns.sql). Until then, retry
     // without them so editing a plan never breaks in admin.
-    if (result.error && data.table === "pricing_plans" && /deliverables_|excluded_|duration_/.test(result.error.message)) {
+    if (result.error && ((data.table === "pricing_plans" && /deliverables_|excluded_|duration_/.test(result.error.message)) || (data.table === "media" && /brand_/.test(result.error.message)))) {
       const legacy = { ...values };
-      for (const key of ["deliverables_en", "deliverables_ar", "excluded_en", "excluded_ar", "duration_en", "duration_ar"]) delete legacy[key];
+      for (const key of ["deliverables_en", "deliverables_ar", "excluded_en", "excluded_ar", "duration_en", "duration_ar", "brand_slug", "brand_name_en", "brand_name_ar", "brand_logo_crop"]) delete legacy[key];
       result = data.id ? await (context.supabase.from(data.table) as any).update(legacy).eq("id", data.id).select().single() : await (context.supabase.from(data.table) as any).insert(legacy).select().single();
     }
     if (result.error) throw new Error(result.error.message);

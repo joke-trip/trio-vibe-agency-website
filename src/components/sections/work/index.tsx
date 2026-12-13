@@ -10,6 +10,7 @@ import { SectionShell } from "@/components/ui/section-shell";
 import { MediaImage } from "@/components/ui/media-image";
 import { Lightbox } from "@/components/ui/lightbox";
 import { Link } from "@tanstack/react-router";
+import { BRAND_GROUPS, brandForMedia } from "@/lib/brand-groups";
 
 // Work combines portfolio_items with the real sector media archive.
 // Type filters and sector filters are two visually separate, labelled rows;
@@ -44,9 +45,14 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
   const wordFor = (n: number) => imagesWord(n, lang);
   // Per-image caption from its own alt text (never a generic sector label),
   // with the archive suffix trimmed for display.
-  const caption = (item: Media) => (ar ? item.alt_ar : item.alt_en)
-    .replace(/\s*من أرشيف أعمال Trio Vibe$/, "")
-    .replace(/\s*from the Trio Vibe work archive$/, "");
+  const caption = (item: Media) => {
+    const raw = (ar ? item.alt_ar : item.alt_en)
+      .replace(/\s*من أرشيف أعمال Trio Vibe$/, "")
+      .replace(/\s*from the Trio Vibe work archive$/, "");
+    const brand = activeSector ? brandForMedia(item, activeSector) : null;
+    const brandName = brand ? (ar ? brand.name_ar : brand.name_en) : "";
+    return brandName && !raw.includes(brandName) ? `${brandName} — ${raw}` : raw;
+  };
   const sectorTotal = sectorContent ? (sectorContent.total || counts[sectorContent.sector.id] || sectorContent.items.length) : 0;
   // Home variant: exactly 6 selected works total (4 documented cases +
   // 2 portfolio pieces), every card clickable to /work. Case covers are
@@ -91,6 +97,14 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
       </p>
       <div className={chipRow} role="group" aria-label={ar ? "فلترة حسب القطاع" : "Filter by sector"}>
         {sectors.map((sector) => <button key={sector.id} aria-pressed={activeSector === sector.slug} onClick={() => selectSector(sector.slug)} className={`shrink-0 snap-start whitespace-nowrap min-h-11 rounded-full px-3 py-2 text-xs transition-colors ${activeSector === sector.slug ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-primary"}`}>{localized(sector, "name", lang)} · <span className="bidi-num">{counts[sector.id] ?? 0}</span> {wordFor(counts[sector.id] ?? 0)}</button>)}
+      </div>
+      <p className="mb-3 mt-6 text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "أو تصفح حسب الشركة" : "Or browse by company"}</p>
+      <div className={chipRow} role="group" aria-label={ar ? "تصفح حسب الشركة" : "Browse by company"}>
+        {BRAND_GROUPS.map((brand) => (
+          <a key={brand.slug} href={`/${lang}/work/${brand.sectorSlug}#brand-${brand.slug}`} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-card px-4 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-primary">
+            <span dir="auto">{ar ? brand.name_ar : brand.name_en}</span>
+          </a>
+        ))}
       </div>
     </div>
     {pending ? <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3" role="status" aria-label={ar ? "جارٍ تحميل الصور" : "Loading images"}>{Array.from({ length: 6 }).map((_, i) => <div key={i} className="skeleton aspect-[4/5] rounded-xl" />)}</div> : null}

@@ -35,9 +35,10 @@ export const getSectorContent = createServerFn({ method: "GET" })
       seo_description_en: sectorRow.data.seo_description_en || sectorFallback.seo_description_en,
       seo_description_ar: sectorRow.data.seo_description_ar || sectorFallback.seo_description_ar,
     } : sectorFallback) as Tables<"sectors">;
-    const from = (data.page - 1) * 24;
+    // Whole sector in one response (max ~31 images) so the gallery can
+    // group and filter by company/logo without pagination gaps.
     const [mediaResult, services, links, allSectors, sectorMedia] = await Promise.all([
-      client.from("media").select("*", { count: "exact" }).eq("sector_id", sector.id).eq("visible", true).order("sort_order").range(from, from + 23),
+      client.from("media").select("*", { count: "exact" }).eq("sector_id", sector.id).eq("visible", true).order("sort_order").range(0, 199),
       client.from("services").select("*").eq("status", "published").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
       client.from("article_sectors").select("article_id").eq("sector_id", sector.id).then((r) => (r.error ? [] : r.data ?? [])),
       client.from("sectors").select("*").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])).then((rows) => {
