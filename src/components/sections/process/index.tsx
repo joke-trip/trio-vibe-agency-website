@@ -35,7 +35,7 @@ function Suspects({ lang }: { lang: Lang }) {
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">{ar ? "اضغط كل متهم لترى كيف نعالجه." : "Tap each suspect to see how we fix it."}</p>
         </div>
-        <BrandCharacter src="/brand/detective-thinking.svg" className="w-24 shrink-0 sm:w-32 lg:w-44" />
+        <BrandCharacter src="/brand/evidence-board.svg" tag={ar ? "الأدلة مترابطة" : "Evidence, connected"} className="w-32 shrink-0 sm:w-44 lg:w-56" />
       </div>
       <svg aria-hidden viewBox="0 0 100 4" preserveAspectRatio="none" className="mt-5 h-3 w-full text-red-500/70">
         <motion.path d="M0 2 L100 2" stroke="currentColor" strokeWidth="0.7" strokeDasharray="3 2" fill="none"

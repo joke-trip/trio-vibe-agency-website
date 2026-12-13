@@ -13,7 +13,7 @@ function ChromeLinks({ lang }: { lang: "en" | "ar" }) {
     [`/${lang}/work`, ar ? "الأعمال" : "Work"],
     [`/${lang}/services`, ar ? "الخدمات" : "Services"],
     [`/${lang}/pricing`, ar ? "الأسعار" : "Pricing"],
-    [`/${lang}/insights`, ar ? "الرؤى" : "Insights"],
+    [`/${lang}/insights`, ar ? "المقالات" : "Articles"],
     [`/${lang}/contact`, ar ? "تواصل" : "Contact"],
   ];
   return <>
@@ -49,10 +49,10 @@ function NotFoundComponent() {
     <main className="grid flex-1 place-items-center px-6 py-16 text-center"><div>
       <p className="font-display text-9xl text-primary">404</p>
       <h1 className="mt-5 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">{ar ? "هذه الصفحة غير موجودة." : "This page moved on."}</h1>
-      <p className="mt-4 text-muted-foreground">{ar ? "ربما تغير الرابط. الأعمال والخدمات والرؤى ما زالت هنا." : "The link may have changed. The work, services and insights are still here."}</p>
+      <p className="mt-4 text-muted-foreground">{ar ? "ربما تغير الرابط. الأعمال والخدمات والمقالات ما زالت هنا." : "The link may have changed. The work, services and articles are still here."}</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link to="/$lang" params={{ lang }} className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">{ar ? "العودة إلى الرئيسية" : "Back to Trio Vibe"}</Link>
-        <a href={`/${lang}/insights`} className="inline-flex min-h-12 items-center rounded-full border border-border px-6 py-3">{ar ? "تصفح الرؤى" : "Browse insights"}</a>
+        <a href={`/${lang}/insights`} className="inline-flex min-h-12 items-center rounded-full border border-border px-6 py-3">{ar ? "تصفح المقالات" : "Browse articles"}</a>
         <a href={`https://wa.me/201094262726?text=${encodeURIComponent(ar ? "أهلًا Trio Vibe، وصلت لصفحة غير موجودة وأرغب في الاستفسار عن مشروع." : "Hello Trio Vibe, I landed on a missing page and would like to ask about a project.")}`} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center rounded-full border border-primary px-6 py-3 font-semibold text-primary">{ar ? "اسألنا على واتساب" : "Ask us on WhatsApp"}</a>
       </div>
     </div></main>

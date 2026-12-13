@@ -63,8 +63,8 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   }, [open, close, reduced]);
 
   const labels = ar
-    ? { home: "الرئيسية", work: "الأعمال", services: "الخدمات", pricing: "الأسعار", insights: "الرؤى", contact: "تواصل", start: "ابدأ مشروعك", sectors: "الأعمال حسب القطاع", menu: "القائمة" }
-    : { home: "Home", work: "Work", services: "Services", pricing: "Pricing", insights: "Insights", contact: "Contact", start: "Start a project", sectors: "Work by sector", menu: "Menu" };
+    ? { home: "الرئيسية", work: "الأعمال", services: "الخدمات", pricing: "الأسعار", insights: "المقالات", contact: "تواصل", start: "ابدأ مشروعك", sectors: "الأعمال حسب القطاع", menu: "القائمة" }
+    : { home: "Home", work: "Work", services: "Services", pricing: "Pricing", insights: "Articles", contact: "Contact", start: "Start a project", sectors: "Work by sector", menu: "Menu" };
   const links = [
     { label: labels.home, to: "/$lang" as const, params: { lang }, href: `/${lang}` },
     { label: labels.work, to: "/$lang/work" as const, params: { lang }, href: `/${lang}/work` },
@@ -82,7 +82,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,padding,border-color] duration-500 ${open ? "border-transparent bg-transparent py-2" : shrunk ? "glass border-border py-2" : "border-transparent py-3 md:py-4"}`}>
       <div className="container-site flex items-center justify-between gap-3 md:gap-5">
-        <Link to="/$lang" params={{ lang }} aria-label={localized({ name_en: shell.brand.name_en, name_ar: shell.brand.name_ar }, "name", lang)} className="relative z-[60] block w-36 min-w-0 sm:w-40 md:w-44 md:shrink-0">
+        <Link to="/$lang" params={{ lang }} aria-label={localized({ name_en: shell.brand.name_en, name_ar: shell.brand.name_ar }, "name", lang)} className="relative z-[60] block w-24 min-w-0 min-[360px]:w-36 sm:w-40 md:w-44 md:shrink-0">
           {shell.logoUrl
             ? <img src={shell.logoUrl} alt="Trio Vibe" width="987" height="293" fetchPriority="high" className="h-auto w-full" />
             : <span className="text-xl font-bold text-primary">TRIO VIBE</span>}

@@ -2,6 +2,7 @@ import type { InsightsContent } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import { articlesFoundLabel } from "@/lib/url";
 import { ArticleCard } from "./article-card";
+import { BrandCharacter } from "@/components/ui/brand-character";
 
 export function InsightsIndex({ content, categoryPage = false }: { content: InsightsContent; categoryPage?: boolean }) {
   const { lang, categories, articles, authors, media, total, page, query, category } = content;
@@ -19,12 +20,12 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
   };
   const clearHref = categoryPage && category ? `/${lang}/insights/category/${category}` : `/${lang}/insights`;
   return <main className="container-site pb-16 pt-28 md:pt-32">
-    <p className="eyebrow">{ar ? "Trio Vibe / الرؤى" : "Trio Vibe / Insights"}</p>
-    <h1 className="mt-5 max-w-5xl font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-none">{categoryPage && categoryTitle ? localized(categoryTitle, "title", lang) : ar ? "رؤى تسويق للعلامات في مصر والسعودية." : "Marketing insights for brands in Egypt & Saudi Arabia."}</h1>
-    <p className="mt-7 max-w-2xl leading-8 text-muted-foreground">{ar ? "ملاحظات عملية في الهوية والمحتوى والإعلانات." : "Practical notes on identity, content and ads."}</p>
+    <div className="relative"><BrandCharacter src="/brand/evidence-board.svg" className="pointer-events-none absolute -top-10 end-0 hidden w-52 opacity-90 lg:block xl:w-64" /><p className="eyebrow">{ar ? "Trio Vibe / المقالات" : "Trio Vibe / Articles"}</p>
+    <h1 className="mt-5 max-w-5xl font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-none">{categoryPage && categoryTitle ? localized(categoryTitle, "title", lang) : ar ? "مقالات تسويق عملية لعلامات مصر والسعودية والإمارات." : "Practical marketing articles for brands in Egypt, Saudi Arabia and the UAE."}</h1>
+    <p className="mt-7 max-w-2xl leading-8 text-muted-foreground">{ar ? "مقالات أصلية عملية في التسويق وتحسين محركات البحث واستخدام الذكاء الاصطناعي، بمصادر موثوقة ونصائح تطبقها مباشرة." : "Original, practical articles on marketing, SEO and using AI, with trusted sources and steps you can apply directly."}</p></div>
     <form action={`/${lang}/insights`} role="search" className="mt-12 flex flex-col gap-3 sm:flex-row">
-      <label htmlFor="insights-search" className="sr-only">{ar ? "ابحث في الرؤى المنشورة" : "Search published insights"}</label>
-      <input id="insights-search" type="search" name="q" defaultValue={query} maxLength={100} placeholder={ar ? "ابحث في الرؤى المنشورة" : "Search published insights"} className="min-h-12 w-full rounded-full border border-border bg-card px-5 py-3 text-sm outline-none focus:border-primary" />
+      <label htmlFor="insights-search" className="sr-only">{ar ? "ابحث في المقالات المنشورة" : "Search published articles"}</label>
+      <input id="insights-search" type="search" name="q" defaultValue={query} maxLength={100} placeholder={ar ? "ابحث في المقالات المنشورة" : "Search published articles"} className="min-h-12 w-full rounded-full border border-border bg-card px-5 py-3 text-sm outline-none focus:border-primary" />
       <button type="submit" className="min-h-12 rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground">{ar ? "بحث" : "Search"}</button>
       {query ? <a href={clearHref} className="inline-flex min-h-12 items-center justify-center rounded-full border border-border px-6 py-3 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary">{ar ? "مسح البحث" : "Clear search"}</a> : null}
     </form>

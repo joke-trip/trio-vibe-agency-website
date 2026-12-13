@@ -52,7 +52,7 @@ export const getHomeContent = createServerFn({ method: "GET" })
     const mergedCapabilities = [...capabilities, ...fallbackServices
       .filter((fb) => !disciplineSlugs.has(fb.slug) && !capabilities.some((r) => r.title_en === fb.title_en))
       .map((fb) => ({ id: `fallback-cap-${fb.slug}`, discipline: fb.discipline, title_en: fb.title_en, title_ar: fb.title_ar, description_en: fb.intro_en, description_ar: fb.intro_ar, sort_order: fb.sort_order, visible: true, created_at: fb.created_at, updated_at: fb.updated_at }))];
-    const mergedArticles = articles.length ? articles : fallbackArticles.slice(0, 3);
+    const mergedArticles = [...fallbackArticles.slice(0, 3), ...articles.filter((a) => !fallbackArticles.some((fb) => fb.slug_en === a.slug_en))].slice(0, 3);
     const mergedCategories = [...categories, ...fallbackCategories.filter((c) => !categories.some((d) => d.slug === c.slug))];
     const ids = new Set<string>();
     [...sections, ...cases, ...portfolio, ...founders, ...mergedArticles].forEach((row) => {

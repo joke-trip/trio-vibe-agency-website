@@ -701,3 +701,23 @@ html[dir="rtl"] .stat-bar i{transform-origin:right center}
 
 /* Partners slider: manual scroll when motion is reduced. */
 @media (prefers-reduced-motion:reduce){.partners-viewport{overflow-x:auto;scrollbar-width:none}.partners-viewport::-webkit-scrollbar{display:none}}
+
+/* --- Pinch-zoom / reflow safety (zoom stays enabled for accessibility) --- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-width:0}
+input,textarea,select{font-size:max(16px,1em)}
+.whatsapp-float{max-width:calc(100dvw - 2rem)}
+h1,h2,h3,p,li,a,span{overflow-wrap:break-word}
+@media (max-width:380px){
+  .container-site{width:min(100% - 1.5rem,80rem)}
+  .stat-counter{white-space:normal;max-width:100%}
+  .hero-glow{width:90vw;height:90vw}
+}
+@media (max-width:260px){
+  .container-site{width:min(100% - 1rem,80rem)}
+  .eyebrow{font-size:.6rem}
+}
+
+/* Zoom/reflow safety: grid children may shrink below content size */
+.grid > * { min-width: 0; }
+.marquee-track { max-width: none; }

@@ -20,9 +20,9 @@ const SERVICE_SLUG: Record<string, string> = {
 // 12 capabilities keep their own pages; the content-plan PDF card stays here.
 export function Capabilities({ section, downloadSection, capabilities, services, documents, documentUrls, lang }: { section: Tables<"sections">; downloadSection: Tables<"sections">; capabilities: Tables<"capabilities">[]; services: Tables<"services">[]; documents: Tables<"documents">[]; documentUrls: Record<string, string>; lang: Lang }) {
   const groups = [
-    { discipline: "Brand", slug: "brand", name: lang === "en" ? "Identity" : "هوية", character: "/brand/detective-thinking.svg", tag: lang === "en" ? "Evidence #1" : "دليل ١" },
+    { discipline: "Brand", slug: "brand", name: lang === "en" ? "Identity" : "هوية", character: "/brand/fingerprint-evidence.svg", tag: lang === "en" ? "Evidence #1" : "دليل ١" },
     { discipline: "Content", slug: "content", name: lang === "en" ? "Content" : "محتوى", character: "/brand/detective-hero.svg", tag: lang === "en" ? "The offer" : "العرض" },
-    { discipline: "Performance", slug: "performance", name: lang === "en" ? "Growth" : "نمو", character: "/brand/bullet-target.svg", tag: lang === "en" ? "No burned budget" : "لا ميزانية محروقة" },
+    { discipline: "Performance", slug: "performance", name: lang === "en" ? "Growth" : "نمو", character: "/brand/briefcase-growth.svg", tag: lang === "en" ? "Growth, measured" : "نمو يُقاس" },
   ];
   const total = capabilities.length;
   const sub = lang === "en"

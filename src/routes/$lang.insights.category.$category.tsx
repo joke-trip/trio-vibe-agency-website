@@ -17,9 +17,9 @@ export const Route = createFileRoute("/$lang/insights/category/$category")({
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
     const category = loaderData?.categories.find((item) => item.slug === params.category);
-    const name = category ? localized(category, "title", lang) : "Insights";
+    const name = category ? localized(category, "title", lang) : "Articles";
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/insights/category/${params.category}`, title: marketTitle(lang === "en" ? `${name} Articles — Trio Vibe` : `مقالات ${name} — Trio Vibe`, lang), description: lang === "en" ? `${name} articles for brands in Egypt and Saudi Arabia, published by Trio Vibe.` : `مقالات ${name} للعلامات في مصر والسعودية، منشورة من Trio Vibe.` });
-    return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "الرؤى" : "Insights", `/${lang}/insights`], [name, ""]])] };
+    return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "المقالات" : "Articles", `/${lang}/insights`], [name, ""]])] };
   },
   component: CategoryRoute,
 });

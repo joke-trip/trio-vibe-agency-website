@@ -26,7 +26,7 @@ export function BrandCharacter({ src, label, tag, className = "", imgClassName =
     <motion.div ref={ref} onPointerMove={onPointer} onPointerLeave={reset} onPointerUp={reset}
       style={{ y, perspective: 900 }} className={`relative select-none ${className}`}
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
-      <motion.div {...(reduced ? {} : { style: { rotateX, rotateY, transformStyle: "preserve-3d" as const }, animate: { marginTop: [0, -8, 0] } })}
+      <motion.div {...(reduced ? {} : { style: { rotateX, rotateY, transformStyle: "preserve-3d" as const }, animate: { y: [0, -8, 0] } })}
         transition={{ repeat: Infinity, duration: 5.5, ease: "easeInOut" }}>
         <img src={src} alt="" draggable={false} loading={eager ? "eager" : "lazy"} decoding="async"
           className={`pointer-events-none h-auto w-full drop-shadow-[0_24px_44px_rgba(0,0,0,0.65)] ${imgClassName}`} />

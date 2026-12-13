@@ -22,7 +22,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
             <a className={linkClass} href={`/${lang}/work`}>{ar ? "الأعمال" : "Work"}</a>
             <a className={linkClass} href={`/${lang}/services`}>{ar ? "الخدمات" : "Services"}</a>
             <a className={linkClass} href={`/${lang}/pricing`}>{ar ? "الأسعار" : "Pricing"}</a>
-            <a className={linkClass} href={`/${lang}/insights`}>{ar ? "الرؤى" : "Insights"}</a>
+            <a className={linkClass} href={`/${lang}/insights`}>{ar ? "المقالات" : "Articles"}</a>
             <a className={linkClass} href={`/${lang}/contact`}>{ar ? "تواصل" : "Contact"}</a>
           </div>
         </nav>
