@@ -10,7 +10,22 @@ function derivatives(value: Json): Record<string, Derivative> {
   return value as unknown as Record<string, Derivative>;
 }
 
+export function publicPaths(bucket: string, paths: string[]) {
+  const base = (process.env["SUPABASE_URL"] ?? "").replace(/\/$/, "");
+  const urls = new Map<string, string>();
+  if (!base) return urls;
+  for (const path of new Set(paths.filter(Boolean))) {
+    urls.set(path, `${base}/storage/v1/object/public/${bucket}/${path.split("/").map(encodeURIComponent).join("/")}`);
+  }
+  return urls;
+}
+
 export async function signPaths(admin: Admin, bucket: string, paths: string[], seconds = 7200) {
+  // Public site media/documents use stable public URLs (see migration
+  // making media+documents buckets public-read). Signed URLs remain only
+  // as a fallback when SUPABASE_URL is unavailable.
+  const pub = publicPaths(bucket, paths);
+  if (pub.size) return pub;
   const urls = new Map<string, string>();
   const unique = [...new Set(paths.filter(Boolean))];
   for (let index = 0; index < unique.length; index += 80) {

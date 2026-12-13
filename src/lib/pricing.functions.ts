@@ -1,0 +1,61 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { createPublicClient } from "./public-client.server";
+import type { Plan } from "@/components/pricing/pricing-section";
+
+function toStringArray(value: unknown): string[] {
+  if (Array.isArray(value)) return value.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+  if (typeof value === "string") return value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
+  return [];
+}
+
+function toPlan(row: Record<string, unknown>): Plan | null {
+  const slug = typeof row["slug"] === "string" ? row["slug"] : "";
+  const nameEn = typeof row["name_en"] === "string" ? row["name_en"] : "";
+  const nameAr = typeof row["name_ar"] === "string" ? row["name_ar"] : "";
+  if (!slug || (!nameEn && !nameAr)) return null;
+  const price = row["price_from"];
+  return {
+    slug,
+    name_en: nameEn || nameAr,
+    name_ar: nameAr || nameEn,
+    promise_en: typeof row["promise_en"] === "string" ? row["promise_en"] : undefined,
+    promise_ar: typeof row["promise_ar"] === "string" ? row["promise_ar"] : undefined,
+    who_en: typeof row["who_en"] === "string" ? row["who_en"] : undefined,
+    who_ar: typeof row["who_ar"] === "string" ? row["who_ar"] : undefined,
+    features_en: toStringArray(row["features_en"]),
+    features_ar: toStringArray(row["features_ar"]),
+    price_from: typeof price === "number" && Number.isFinite(price) && price > 0 ? price : null,
+    billing_period: typeof row["billing_period"] === "string" ? row["billing_period"] : null,
+    most_chosen: row["most_chosen"] === true,
+  };
+}
+
+// Reads pricing_plans when the table exists. Any failure (table not migrated
+// yet, RLS, network, missing env) returns [] so the pricing page can fall
+// back to its default plans instead of erroring.
+export const getPricingPlans = createServerFn({ method: "GET" })
+  .inputValidator(z.object({ lang: z.enum(["en", "ar"]) }))
+  .handler(async (): Promise<Plan[]> => {
+    try {
+      const url = process.env["SUPABASE_URL"];
+      const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+      if (!url || !key) return [];
+      const client = createPublicClient(url, key);
+      // pricing_plans is not in the generated Database types yet.
+      const table = (client as unknown as {
+        from: (name: string) => {
+          select: (columns: string) => {
+            eq: (column: string, value: boolean) => {
+              order: (column: string) => Promise<{ data: Record<string, unknown>[] | null; error: { message: string } | null }>;
+            };
+          };
+        };
+      }).from("pricing_plans");
+      const { data, error } = await table.select("*").eq("visible", true).order("sort_order");
+      if (error || !data) return [];
+      return data.map(toPlan).filter((plan): plan is Plan => plan !== null);
+    } catch {
+      return [];
+    }
+  });
