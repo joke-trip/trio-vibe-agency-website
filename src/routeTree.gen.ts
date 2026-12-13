@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as LangRouteImport } from './routes/$lang'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -19,6 +21,7 @@ import { Route as LangIndexRouteImport } from './routes/$lang.index'
 import { Route as LangContactRouteImport } from './routes/$lang.contact'
 import { Route as LangInsightsRouteImport } from './routes/$lang.insights'
 import { Route as LangWorkRouteImport } from './routes/$lang.work'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as LangInsightsSlugRouteImport } from './routes/$lang.insights.$slug'
 import { Route as LangServicesSlugRouteImport } from './routes/$lang.services.$slug'
 import { Route as LangWorkSectorRouteImport } from './routes/$lang.work.$sector'
@@ -37,6 +40,15 @@ const SplatRoute = SplatRouteImport.update({
 const LangRoute = LangRouteImport.update({
   id: '/$lang',
   path: '/$lang',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -74,6 +86,11 @@ const LangWorkRoute = LangWorkRouteImport.update({
   path: '/work',
   getParentRoute: () => LangRoute,
 } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const LangInsightsSlugRoute = LangInsightsSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -100,12 +117,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/$lang': typeof LangRouteWithChildren
+  '/auth': typeof AuthRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$lang/contact': typeof LangContactRoute
   '/$lang/insights': typeof LangInsightsRouteWithChildren
   '/$lang/work': typeof LangWorkRouteWithChildren
+  '/admin': typeof AuthenticatedAdminRoute
   '/$lang/': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
   '/$lang/services/$slug': typeof LangServicesSlugRoute
@@ -115,12 +134,14 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/auth': typeof AuthRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$lang/contact': typeof LangContactRoute
   '/$lang/insights': typeof LangInsightsRouteWithChildren
   '/$lang/work': typeof LangWorkRouteWithChildren
+  '/admin': typeof AuthenticatedAdminRoute
   '/$lang': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
   '/$lang/services/$slug': typeof LangServicesSlugRoute
@@ -130,14 +151,17 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/$': typeof SplatRoute
   '/$lang': typeof LangRouteWithChildren
+  '/auth': typeof AuthRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$lang/contact': typeof LangContactRoute
   '/$lang/insights': typeof LangInsightsRouteWithChildren
   '/$lang/work': typeof LangWorkRouteWithChildren
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/$lang/': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
   '/$lang/services/$slug': typeof LangServicesSlugRoute
@@ -150,12 +174,14 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/$lang'
+    | '/auth'
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
     | '/$lang/contact'
     | '/$lang/insights'
     | '/$lang/work'
+    | '/admin'
     | '/$lang/'
     | '/$lang/insights/$slug'
     | '/$lang/services/$slug'
@@ -165,12 +191,14 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$'
+    | '/auth'
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
     | '/$lang/contact'
     | '/$lang/insights'
     | '/$lang/work'
+    | '/admin'
     | '/$lang'
     | '/$lang/insights/$slug'
     | '/$lang/services/$slug'
@@ -179,14 +207,17 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/$'
     | '/$lang'
+    | '/auth'
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
     | '/$lang/contact'
     | '/$lang/insights'
     | '/$lang/work'
+    | '/_authenticated/admin'
     | '/$lang/'
     | '/$lang/insights/$slug'
     | '/$lang/services/$slug'
@@ -196,8 +227,10 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   SplatRoute: typeof SplatRoute
   LangRoute: typeof LangRouteWithChildren
+  AuthRoute: typeof AuthRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -224,6 +257,20 @@ declare module '@tanstack/react-router' {
       path: '/$lang'
       fullPath: '/$lang'
       preLoaderRoute: typeof LangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -275,6 +322,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangWorkRouteImport
       parentRoute: typeof LangRoute
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/$lang/insights/$slug': {
       id: '/$lang/insights/$slug'
       path: '/$slug'
@@ -305,6 +359,17 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 interface LangInsightsRouteChildren {
   LangInsightsSlugRoute: typeof LangInsightsSlugRoute
@@ -352,8 +417,10 @@ const LangRouteWithChildren = LangRoute._addFileChildren(LangRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   SplatRoute: SplatRoute,
   LangRoute: LangRouteWithChildren,
+  AuthRoute: AuthRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

@@ -4,6 +4,7 @@ import { createPublicClient, unwrap } from "./public-client.server";
 import { parseSettings } from "./settings";
 import { signMedia, signPaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
+import type { Tables } from "@/integrations/supabase/types";
 
 const lang = z.enum(["en", "ar"]);
 async function shell(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
@@ -19,7 +20,7 @@ export const getSectorContent = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls, admin } = await shell(client, data.lang);
-    const sector = unwrap(await client.from("sectors").select("*").eq("slug", data.slug).single());
+    const sector = unwrap(await client.from("sectors").select("*").eq("slug", data.slug).single()) as Tables<"sectors">;
     const from = (data.page - 1) * 24;
     const [mediaResult, services, links] = await Promise.all([
       client.from("media").select("*", { count: "exact" }).eq("sector_id", sector.id).eq("visible", true).order("sort_order").range(from, from + 23),
@@ -44,7 +45,7 @@ export const getServiceContent = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls, admin } = await shell(client, data.lang);
-    const service = unwrap(await client.from("services").select("*").eq("slug", data.slug).single());
+    const service = unwrap(await client.from("services").select("*").eq("slug", data.slug).single()) as Tables<"services">;
     const [capabilities, steps, sectors, faqs, links] = await Promise.all([
       client.from("capabilities").select("*").eq("discipline", service.discipline).eq("visible", true).order("sort_order").then(unwrap),
       client.from("process_steps").select("*").eq("visible", true).order("sort_order").then(unwrap),
