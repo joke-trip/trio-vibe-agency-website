@@ -66,7 +66,7 @@ export const saveAdminRow = createServerFn({ method: "POST" }).middleware([requi
     const role = await access(context as AuthContext); assertRole(data.table, role);
     const values: Record<string, unknown> = payloadSchema(data.table).parse(data.values);
     if (data.table === "articles" && values["status"] === "published") values["published_at"] = new Date().toISOString();
-    const result = data.id ? await context.supabase.from(data.table).update(values).eq("id", data.id).select().single() : await context.supabase.from(data.table).insert(values).select().single();
+    const result = data.id ? await (context.supabase.from(data.table) as any).update(values).eq("id", data.id).select().single() : await (context.supabase.from(data.table) as any).insert(values).select().single();
     if (result.error) throw new Error(result.error.message);
     return result.data;
   });
@@ -76,7 +76,7 @@ export const deleteAdminRow = createServerFn({ method: "POST" }).middleware([req
   .handler(async ({ data, context }) => {
     if (!isAdminTable(data.table) || data.table === "contact_submissions") throw new Error("This row cannot be deleted here.");
     const role = await access(context as AuthContext); assertRole(data.table, role);
-    const { error } = await context.supabase.from(data.table).delete().eq("id", data.id);
+    const { error } = await (context.supabase.from(data.table) as any).delete().eq("id", data.id);
     if (error) throw new Error("The row could not be deleted. Remove dependent links first.");
     return { ok: true };
   });
@@ -87,7 +87,7 @@ export const reorderAdminRows = createServerFn({ method: "POST" }).middleware([r
     if (!isAdminTable(data.table) || !("sort" in registry[data.table] && registry[data.table].sort)) throw new Error("This collection is not sortable.");
     const role = await access(context as AuthContext); assertRole(data.table, role);
     for (let index = 0; index < data.ids.length; index++) {
-      const { error } = await context.supabase.from(data.table).update({ sort_order: index + 1 }).eq("id", data.ids[index]);
+      const { error } = await (context.supabase.from(data.table) as any).update({ sort_order: index + 1 }).eq("id", data.ids[index]);
       if (error) throw new Error("Could not save the new order.");
     }
     return { ok: true };
@@ -103,7 +103,7 @@ export const saveArticleRelations = createServerFn({ method: "POST" }).middlewar
       if (removeError) throw new Error("Could not update article relationships.");
       if (relation.ids.length) {
         const rows = relation.ids.map((id) => ({ article_id: data.articleId, [relation.key]: id }));
-        const { error } = await context.supabase.from(relation.table).insert(rows);
+        const { error } = await (context.supabase.from(relation.table) as any).insert(rows);
         if (error) throw new Error("Could not update article relationships.");
       }
     }
@@ -156,7 +156,6 @@ export const replaceDocument = createServerFn({ method: "POST" }).middleware([re
     if (readError) throw new Error("Document not found.");
     const { error } = await context.supabase.storage.from("documents").upload(document.storage_path, file, { contentType: "application/pdf", upsert: true });
     if (error) throw new Error("The PDF could not be replaced.");
-    await context.supabase.from("documents").update({ file_size: `${(file.size / 1024 / 1024).toFixed(1)} MB` }).eq("id", id);
     return { ok: true };
   });
 
