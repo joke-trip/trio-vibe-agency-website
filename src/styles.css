@@ -290,3 +290,5 @@ footer .container-site{text-align:start}
 .card-lift img{transition:transform .7s var(--ease-out)}
 section[id]{scroll-margin-top:5.5rem}
 @media (prefers-reduced-motion:reduce){.marquee-track{animation:none!important}}
+/* Lucide identity: one stroke weight everywhere, brand color via currentColor */
+svg.lucide{stroke-width:1.75}
