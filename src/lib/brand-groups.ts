@@ -2,7 +2,8 @@ import type { Media } from "./content.types";
 
 // Company/logo groups identified visually from the 148 sector archive
 // images (2026-12-13). Names are only shown when the logo itself is
-// legible; the one unconfirmed group is flagged for the owner.
+// legible; owner-confirmed names include Dr. Nader Dawoud (the M eye mark).
+// NOVÉ Clinic and Rosel are confirmed separate companies despite a shared phone in some artwork.
 // Admin overrides: media.brand_slug / brand_name_en / brand_name_ar /
 // brand_logo_crop (db/brand-groups-columns.sql) win over this map.
 
@@ -22,7 +23,7 @@ export const BRAND_GROUPS: BrandGroup[] = [
   { slug: "nove-clinic", sectorSlug: "beauty-aesthetics", name_en: "NOVÉ Clinic", name_ar: "عيادة نوفيه", confirmed: true, logoPath: "originals/beauty-aesthetics/work-fb90900f.jpg", logoCrop: [0.02, 0.015, 0.22, 0.1] },
   { slug: "dr-ahmed-gamal", sectorSlug: "medical-clinics", name_en: "Dr. Ahmed Gamal", name_ar: "د. أحمد جمال", confirmed: true, logoPath: "originals/medical-clinics/whatsapp-image-2026-12-07-at-11-07-02-pm-1-289f753a.jpg", logoCrop: [0.015, 0.01, 0.2, 0.09] },
   { slug: "monsef-eye-clinic", sectorSlug: "medical-clinics", name_en: "Monsef Eye Clinic", name_ar: "عيادة منصف للعيون", confirmed: true, logoPath: "originals/medical-clinics/whatsapp-image-2026-12-07-at-11-07-01-pm-191c81da.jpg", logoCrop: [0.7, 0.9, 0.28, 0.09] },
-  { slug: "m-eye-mark", sectorSlug: "medical-clinics", name_en: "M eye mark (name to confirm)", name_ar: "شعار M للعيون (الاسم يحتاج تأكيد)", confirmed: false, logoPath: "originals/medical-clinics/work-0fdc8bad.jpg", logoCrop: [0.02, 0.015, 0.18, 0.11] },
+  { slug: "dr-nader-dawoud", sectorSlug: "medical-clinics", name_en: "Dr. Nader Dawoud", name_ar: "دكتور نادر داوود", confirmed: true, logoPath: "originals/medical-clinics/work-0fdc8bad.jpg", logoCrop: [0.02, 0.015, 0.18, 0.11] },
   { slug: "dr-mohamed-hegazy", sectorSlug: "medical-clinics", name_en: "Dr. Mohamed Hegazy", name_ar: "د. محمد حجازي", confirmed: true, logoPath: "originals/medical-clinics/work-3c164df3.jpg", logoCrop: [0.015, 0.01, 0.22, 0.12] },
   { slug: "youth", sectorSlug: "medical-clinics", name_en: "YOUTH", name_ar: "يوث", confirmed: true, logoPath: "originals/medical-clinics/youth1-1-61e5b957.jpg", logoCrop: [0.02, 0.015, 0.26, 0.09] },
   { slug: "pure-cosmetics", sectorSlug: "products-ecommerce", name_en: "Pure Cosmetics", name_ar: "بيور كوزمتكس", confirmed: true, logoPath: "originals/products-ecommerce/whatsapp-image-2026-12-07-at-11-59-56-pm-5305eb22.jpg", logoCrop: [0.02, 0.015, 0.24, 0.09] },
@@ -111,11 +112,11 @@ export const MEDIA_BRAND: Record<string, string> = {
   "originals/medical-clinics/whatsapp-image-2026-12-07-at-11-07-01-pm-191c81da.jpg": "monsef-eye-clinic",
   "originals/medical-clinics/whatsapp-image-2026-12-07-at-10-52-02-pm-90cca3e3.jpg": "monsef-eye-clinic",
   "originals/medical-clinics/whatsapp-image-2026-12-07-at-10-52-06-pm-f54a2342.jpg": "monsef-eye-clinic",
-  "originals/medical-clinics/work-0fdc8bad.jpg": "m-eye-mark",
-  "originals/medical-clinics/work-fe6db06f.jpg": "m-eye-mark",
-  "originals/medical-clinics/8-3040724a.jpg": "m-eye-mark",
-  "originals/medical-clinics/work-cf1b716f.jpg": "m-eye-mark",
-  "originals/medical-clinics/work-62a0946a.jpg": "m-eye-mark",
+  "originals/medical-clinics/work-0fdc8bad.jpg": "dr-nader-dawoud",
+  "originals/medical-clinics/work-fe6db06f.jpg": "dr-nader-dawoud",
+  "originals/medical-clinics/8-3040724a.jpg": "dr-nader-dawoud",
+  "originals/medical-clinics/work-cf1b716f.jpg": "dr-nader-dawoud",
+  "originals/medical-clinics/work-62a0946a.jpg": "dr-nader-dawoud",
   "originals/medical-clinics/work-3c164df3.jpg": "dr-mohamed-hegazy",
   "originals/medical-clinics/4-aab6d9ca.jpg": "dr-mohamed-hegazy",
   "originals/medical-clinics/work-86577e97.jpg": "dr-mohamed-hegazy",

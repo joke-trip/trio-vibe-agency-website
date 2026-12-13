@@ -10,7 +10,9 @@ describe("brand groups", () => {
     expect(BRAND_GROUPS).toHaveLength(26);
     const slugs = new Set(BRAND_GROUPS.map((g) => g.slug));
     expect(Object.values(MEDIA_BRAND).every((slug) => slugs.has(slug))).toBe(true);
-    expect(BRAND_GROUPS.filter((g) => !g.confirmed)).toHaveLength(1);
+    expect(BRAND_GROUPS.every((g) => g.confirmed)).toBe(true);
+    expect(BRAND_GROUPS.find((g) => g.slug === "dr-nader-dawoud")?.name_ar).toBe("دكتور نادر داوود");
+    expect(slugs.has("rosel") && slugs.has("nove-clinic")).toBe(true);
   });
 
   it("admin brand fields override the built-in map", () => {
