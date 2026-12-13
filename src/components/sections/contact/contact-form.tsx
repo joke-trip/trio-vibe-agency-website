@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { AnimatePresence, motion } from "motion/react";
-import { CheckCircle2, Mail, MessageCircle, X } from "lucide-react";
+import { CheckCircle2, ChevronDown, Mail, MessageCircle, X } from "lucide-react";
 import type { Lang } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
@@ -76,6 +76,7 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
   const [state, setState] = useState<"idle" | "sending" | "error">("idle");
   const [message, setMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<string, string>>>({});
+  const [openStep, setOpenStep] = useState(1);
   const [popout, setPopout] = useState<{ brief: Brief; saved: boolean } | null>(null);
   const startedAt = useRef(0);
   const formRef = useRef<HTMLFormElement>(null);
@@ -136,6 +137,8 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
         if (field && !errors[field]) errors[field] = fieldErrorText[field] ?? t.error;
       }
       setFieldErrors(errors); setState("error"); setMessage(t.error);
+      const stepOf = (f: string) => ["name","brand","phone","email"].includes(f) ? 1 : ["service_needed","market"].includes(f) ? 2 : 3;
+      if (Object.keys(errors)[0]) setOpenStep(stepOf(Object.keys(errors)[0]!));
       const firstField = Object.keys(errors)[0];
       const focusName = firstField === "phone" ? "phone_local" : firstField;
       if (focusName) formRef.current?.querySelector<HTMLElement>(`[name="${focusName}"]`)?.focus({ preventScroll: false });
@@ -159,15 +162,21 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
   const errorFor = (field: string) => fieldErrors[field]
     ? <p id={`contact-${field}-error`} role="alert" className="mt-2 text-sm text-primary">{fieldErrors[field]}</p> : null;
   const describedBy = (field: string) => fieldErrors[field] ? `contact-${field}-error` : undefined;
-  const stepHead = (n: string, label: string) => (
-    <div className="flex items-center gap-3 pt-2"><span dir="ltr" className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{n}</span><h3 className="font-display text-xl">{label}</h3><span className="h-px flex-1 bg-border" /></div>
+  const stepHead = (n: number, label: string) => (
+    <button type="button" onClick={() => setOpenStep(openStep === n ? 0 : n)} aria-expanded={openStep === n} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-primary/30 bg-card px-4 py-3 text-start transition-colors hover:border-primary">
+      <span dir="ltr" className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{n}</span>
+      <span className="font-display text-lg font-bold sm:text-xl">{label}</span>
+      <ChevronDown className={`ms-auto size-5 shrink-0 text-primary transition-transform duration-300 ${openStep === n ? "rotate-180" : ""}`} />
+    </button>
   );
+  const stepBody = (n: number) => openStep === n ? "grid gap-5 rounded-2xl border border-border bg-card/40 p-4 sm:p-5" : "hidden";
 
   const popMessage = popout ? buildMessage(popout.brief) : "";
 
   return <>
-    <form ref={formRef} onSubmit={onSubmit} className="relative grid scroll-mt-28 gap-6" noValidate>
-      {stepHead("1", t.step1)}
+    <form ref={formRef} onSubmit={onSubmit} className="relative grid scroll-mt-28 gap-3" noValidate>
+      {stepHead(1, t.step1)}
+      <div className={stepBody(1)}>
       <div className="grid gap-5 sm:grid-cols-2">
         <div><label htmlFor="contact-name" className={labelClass}>{t.name}</label><input id="contact-name" required name="name" type="text" autoComplete="name" minLength={2} maxLength={100} placeholder={t.name} aria-invalid={Boolean(fieldErrors["name"])} aria-describedby={describedBy("name")} className={input} />{errorFor("name")}</div>
         <div><label htmlFor="contact-brand" className={labelClass}>{t.brand}</label><input id="contact-brand" required name="brand" type="text" autoComplete="organization" minLength={2} maxLength={120} placeholder={t.brand} aria-invalid={Boolean(fieldErrors["brand"])} aria-describedby={describedBy("brand")} className={input} />{errorFor("brand")}</div>
@@ -186,8 +195,10 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
         <div><label htmlFor="contact-email" className={labelClass}>{t.email}</label><input id="contact-email" required name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder="name@example.com" dir="ltr" aria-invalid={Boolean(fieldErrors["email"])} aria-describedby={describedBy("email")} className={input} />{errorFor("email")}</div>
       </div>
 
-      {stepHead("2", t.step2)}
-      <fieldset>
+      </div>
+      {stepHead(2, t.step2)}
+      <div className={stepBody(2)}>
+      <fieldset className="rounded-2xl border border-primary/25 bg-background/60 p-4">
         <legend className={labelClass}>{t.service}</legend>
         <div className="grid gap-5">
           {([
@@ -217,7 +228,9 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
         {errorFor("market")}
       </fieldset>
 
-      {stepHead("3", t.step3)}
+      </div>
+      {stepHead(3, t.step3)}
+      <div className={stepBody(3)}>
       <fieldset>
         <legend className={labelClass}>{t.budget}</legend>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -228,6 +241,7 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
         {errorFor("budget_range")}
       </fieldset>
       <div><label htmlFor="contact-message" className={labelClass}>{t.message}</label><textarea id="contact-message" required name="message" minLength={10} maxLength={2000} rows={5} defaultValue={initial.message} placeholder={t.message} aria-invalid={Boolean(fieldErrors["message"])} aria-describedby={describedBy("message")} className={input} />{errorFor("message")}</div>
+      </div>
       <input name="company_website" tabIndex={-1} autoComplete="off" className="absolute -left-[10000px] h-px w-px" aria-hidden="true" />
       {import.meta.env["VITE_TURNSTILE_SITE_KEY"] ? <div className="cf-turnstile" data-sitekey={import.meta.env["VITE_TURNSTILE_SITE_KEY"]} data-theme="dark" /> : null}
       <button type="submit" disabled={state === "sending"} className="relative z-10 min-h-12 scroll-mt-32 scroll-mb-10 rounded-full bg-primary px-7 py-4 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.01] disabled:opacity-50">{state === "sending" ? t.sending : t.submit}</button>
