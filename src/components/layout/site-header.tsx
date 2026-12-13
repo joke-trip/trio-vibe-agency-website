@@ -72,7 +72,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   }, [open, close, reduced]);
 
   const labels = ar
-    ? { home: "الرئيسية", work: "Portfolio", services: "الخدمات", pricing: "الأسعار", insights: "المقالات", contact: "تواصل", start: "ابدأ مشروعك", sectors: "Portfolio حسب القطاع", menu: "القائمة", allWork: "كل ملفات Portfolio", files: "ملف", tape: "أدلة — ملفات القضايا — TRIO VIBE — " }
+    ? { home: "الرئيسية", work: "Portfolio", services: "الخدمات", pricing: "الأسعار", insights: "المقالات", contact: "تواصل", start: "ابدأ مشروعك", sectors: "Portfolio حسب القطاع", menu: "القائمة", allWork: "كل ملفات Portfolio", files: "ملفات", tape: "أدلة — ملفات القضايا — TRIO VIBE — " }
     : { home: "Home", work: "Portfolio", services: "Services", pricing: "Pricing", insights: "Articles", contact: "Contact", start: "Start a project", sectors: "Portfolio by sector", menu: "Menu", allWork: "All Portfolio files", files: "files", tape: "EVIDENCE — CASE FILES — TRIO VIBE — " };
   const links = [
     { label: labels.home, to: "/$lang" as const, params: { lang }, href: `/${lang}` },
@@ -154,8 +154,8 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               className="hdr-drop-head flex min-h-11 items-center justify-between gap-3 px-4"
             >
               <span className="text-sm font-bold">{labels.allWork}</span>
-              <span dir="ltr" className="hdr-case-no hdr-case-no-lg">
-                {String(sectors.length).padStart(2, "0")} {labels.files}
+              <span className="hdr-case-no hdr-case-no-lg">
+                <span dir="ltr">{String(sectors.length).padStart(2, "0")}</span> {labels.files}
               </span>
             </Link>
             <span className="hdr-drop-list">
@@ -189,7 +189,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
       <span aria-hidden className="hdr-glow" />
       <span aria-hidden className="hdr-thread-line" />
       <div className="container-site relative flex items-center justify-between gap-3 md:gap-5">
-        <Link to="/$lang" params={{ lang }} aria-label={localized({ name_en: shell.brand.name_en, name_ar: shell.brand.name_ar }, "name", lang)} className="hdr-logo relative z-[60] flex min-h-11 w-24 min-w-0 items-center min-[360px]:w-36 sm:w-40 md:w-44 md:shrink-0 lg:w-32 xl:w-44">
+        <Link to="/$lang" params={{ lang }} aria-label={localized({ name_en: shell.brand.name_en, name_ar: shell.brand.name_ar }, "name", lang)} className="hdr-logo relative z-[60] flex min-h-11 w-28 min-w-0 shrink items-center min-[400px]:w-32 sm:w-40 md:w-44 md:shrink-0 lg:w-32 xl:w-44">
           <img src={shell.logoUrl ?? LOGO_DATA_URI} alt="Trio Vibe" width="987" height="293" fetchPriority="high" className="h-auto w-full" />
           <span aria-hidden className="hdr-logo-pin" />
         </Link>
@@ -277,8 +277,8 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               </div>
               <p className="eyebrow mb-2 mt-5 flex items-center gap-3">
                 <span>{labels.menu}</span>
-                <span aria-hidden dir="ltr" className="hdr-case-no hdr-case-no-lg">
-                  {String(links.length).padStart(2, "0")} {labels.files}
+                <span aria-hidden className="hdr-case-no hdr-case-no-lg">
+                  <span dir="ltr">{String(links.length).padStart(2, "0")}</span> {labels.files}
                 </span>
               </p>
               <div className="hdr-menu-links relative flex flex-col">

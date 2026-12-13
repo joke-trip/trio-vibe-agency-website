@@ -219,8 +219,8 @@ export function PortfolioUnified({
     if (raw && !/تصميم \d+ في مجال|design \d+ from/.test(raw))
       return brandName && !raw.includes(brandName) ? `${brandName} — ${raw}` : raw;
     return ar
-      ? `${brandName ? `${brandName} — ` : ""}عمل تصميم لقطاع ${sectorName} — صورة ${index + 1}`
-      : `${brandName ? `${brandName} — ` : ""}Design work for ${sectorName} — image ${index + 1}`;
+      ? `${brandName ? `${brandName} — ` : ""}عمل تصميم — صورة ${index + 1}`
+      : `${brandName ? `${brandName} — ` : ""}Design work — image ${index + 1}`;
   };
 
   const chipRow =
@@ -497,25 +497,28 @@ export function PortfolioUnified({
                     aria-label={brandName}
                     className="mt-6 scroll-mt-40 rounded-3xl border border-border bg-card/60 p-4 sm:mt-8 sm:p-6"
                   >
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border pb-4">
-                      <span className="flex shrink-0 items-center justify-center rounded-2xl border border-border bg-background/40 px-3 py-1">
+                    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 border-b border-border pb-4 sm:flex sm:flex-wrap sm:gap-x-4">
+                      <span className="flex shrink-0 items-center justify-center rounded-2xl border border-border bg-background/40 px-2 py-1 sm:px-3">
                         <BrandLogo brand={brand} lang={lang} size="sm" />
                       </span>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-display text-xl font-bold sm:text-2xl" dir="auto">
+                      <div className="min-w-0 text-start sm:flex-1">
+                        <h3
+                          className="font-display text-xl font-bold leading-snug sm:text-2xl"
+                          dir="auto"
+                        >
                           {brandName}
                         </h3>
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <p className="mt-1 text-sm leading-6 text-muted-foreground">
                           <span className="bidi-num">{brandItems.length}</span>{" "}
                           {imagesWord(brandItems.length, lang)}{" "}
-                          {ar ? "من أعمالنا لهذه الشركة" : "of our work for this company"}
+                          {ar ? "من أعمالنا" : "of our work"}
                         </p>
                       </div>
                       <button
                         type="button"
                         aria-pressed={onlyThis}
                         onClick={() => applyBrandFilter(onlyThis ? "" : brand.slug)}
-                        className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                        className="col-span-2 inline-flex min-h-11 w-full items-center justify-center rounded-full border border-border px-4 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-primary sm:col-auto sm:w-auto"
                       >
                         {onlyThis
                           ? ar

@@ -63,7 +63,7 @@ function SectorRoute() {
     const brand = brandForMedia(item, sector.slug);
     const brandName = brand ? (ar ? brand.name_ar : brand.name_en) : "";
     if (raw && !/تصميم \d+ في مجال|design \d+ from/.test(raw)) return brandName && !raw.includes(brandName) ? `${brandName} — ${raw}` : raw;
-    return ar ? `${brandName ? `${brandName} — ` : ""}عمل تصميم لقطاع ${sectorName} من أرشيف Trio Vibe — صورة ${index + 1}` : `${brandName ? `${brandName} — ` : ""}Design work for ${sectorName} from the Trio Vibe archive — image ${index + 1}`;
+    return ar ? `${brandName ? `${brandName} — ` : ""}عمل تصميم — صورة ${index + 1}` : `${brandName ? `${brandName} — ` : ""}Design work — image ${index + 1}`;
   };
   const detail = sectorDetail[sector.slug];
   const others = initial.sectors.filter((item) => item.slug !== sector.slug);
@@ -90,7 +90,7 @@ function SectorRoute() {
         <button type="button" aria-pressed={!brandFilter} onClick={() => setBrandFilter("")} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${!brandFilter ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary"}`}>{ar ? "كل الشركات" : "All companies"} · <span className="bidi-num">{items.length}</span></button>
         {groups.map(({ brand, items: brandItems }) => (
           <button key={brand.slug} type="button" aria-pressed={brandFilter === brand.slug} onClick={() => setBrandFilter(brandFilter === brand.slug ? "" : brand.slug)} className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border py-1.5 pe-4 ps-1.5 text-xs font-semibold transition-colors ${brandFilter === brand.slug ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary"}`}>
-            <BrandLogo brand={brand} items={brandItems} lang={lang} size="sm" />
+            <BrandLogo brand={brand} items={brandItems} lang={lang} size="xs" />
             <span dir="auto">{ar ? brand.name_ar : brand.name_en}</span>
             <span className="bidi-num opacity-80">{brandItems.length}</span>
           </button>
@@ -99,11 +99,11 @@ function SectorRoute() {
     </div> : null}
     {visibleGroups.map(({ brand, items: brandItems }) => (
       <section key={brand.slug} id={`brand-${brand.slug}`} className="mt-12 scroll-mt-28">
-        <div className="flex flex-wrap items-center gap-4 border-b border-border pb-4">
-          <BrandLogo brand={brand} items={brandItems} lang={lang} />
-          <div>
-            <h2 className="font-display text-2xl font-bold" dir="auto">{ar ? brand.name_ar : brand.name_en}</h2>
-            <p className="mt-1 text-sm text-muted-foreground"><span className="bidi-num">{brandItems.length}</span> {ar ? "صورة من أعمالنا لهذه الشركة" : "images of our work for this company"}</p>
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-b border-border pb-4 sm:flex sm:flex-wrap sm:gap-4">
+          <BrandLogo brand={brand} items={brandItems} lang={lang} size="sm" />
+          <div className="min-w-0">
+            <h2 className="font-display text-xl font-bold leading-snug sm:text-2xl" dir="auto">{ar ? brand.name_ar : brand.name_en}</h2>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground"><span className="bidi-num">{brandItems.length}</span> {ar ? "صورة من أعمالنا" : "images of our work"}</p>
           </div>
         </div>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">

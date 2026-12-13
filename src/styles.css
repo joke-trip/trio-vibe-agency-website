@@ -1019,3 +1019,20 @@ html[dir="rtl"] .hdr-tape-track{letter-spacing:0}
   .hdr-link::before,.hdr-logo-pin,.hdr-drop-dot,.hdr-menu-pin{transition:none!important}
   .hdr-tape-track{animation:none!important}
 }
+
+/* Mobile comfort pass (2026-12-14): Arabic headings never split into
+   letters, the language pill stops eating header width, Western digits
+   sit optically level beside Arabic, and the Welcome chips stay inside
+   the screen. Motion itself is untouched. */
+h1,h2,h3{overflow-wrap:normal;word-break:normal}
+.bidi-num{vertical-align:baseline}
+@media(max-width:640px){
+  .lang-toggle{gap:.15rem;font-size:.82rem}
+  .lang-toggle a,.lang-toggle button{min-width:0;padding-inline:.55rem}
+  .hdr-lang{padding-inline:.25rem}
+  .welcome3d-chip{font-size:.7rem;padding:.32rem .6rem}
+  .welcome3d-chip-0{inset-inline-start:2%;transform:translateZ(42px)}
+  .welcome3d-chip-1{inset-inline-end:2%;transform:translateZ(38px)}
+  .welcome3d-chip-2{inset-inline-end:3%;transform:translateZ(46px)}
+}
+@media(max-width:640px){html[dir="rtl"] h1,html[dir="rtl"] h2{line-height:1.4}}

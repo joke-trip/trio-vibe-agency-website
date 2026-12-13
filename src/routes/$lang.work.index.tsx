@@ -59,13 +59,13 @@ function WorkJumpNav({ ar }: { ar: boolean }) {
   }, []);
 
   const linkClass = (isActive: boolean) =>
-    `flex min-h-11 flex-1 items-center justify-center rounded-full px-3 py-2 text-center text-sm transition-colors sm:flex-none sm:px-6 ${isActive ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground hover:text-primary"}`;
+    `flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-full px-2 py-2 text-center text-[0.8rem] transition-colors min-[400px]:text-sm sm:flex-none sm:px-6 ${isActive ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground hover:text-primary"}`;
 
   return (
-    <div className="container-site sticky top-[4.25rem] z-40 sm:top-[4.5rem]">
+    <div className="container-site sticky top-[4.5rem] z-40">
       <nav
         aria-label={ar ? "أقسام Portfolio" : "Portfolio sections"}
-        className="flex gap-1 rounded-full border border-border bg-background/85 p-1 shadow-lg shadow-black/20 backdrop-blur"
+        className="flex gap-1 rounded-full border border-border bg-background/95 p-1 shadow-lg shadow-black/20 backdrop-blur"
       >
         <a
           href="#portfolio-sectors"

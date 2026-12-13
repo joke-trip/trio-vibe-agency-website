@@ -36,9 +36,14 @@ const LOGO_DIMS: Record<string, [number, number]> = {
   "youth": [512, 237],
 };
 
-export function BrandLogo({ brand, lang, size = "md" }: { brand: BrandGroup; items?: Media[]; lang: "ar" | "en"; size?: "sm" | "md" }) {
+export function BrandLogo({ brand, lang, size = "md" }: { brand: BrandGroup; items?: Media[]; lang: "ar" | "en"; size?: "xs" | "sm" | "md" }) {
   const name = lang === "ar" ? brand.name_ar : brand.name_en;
-  const box = size === "sm" ? "h-12 w-24" : "h-20 w-36";
+  const box =
+    size === "xs"
+      ? "h-8 w-16"
+      : size === "sm"
+        ? "h-11 w-20 sm:h-12 sm:w-24"
+        : "h-16 w-28 sm:h-20 sm:w-36";
   return (
     <span className={`${box} flex shrink-0 items-center justify-center`}>
       <img
