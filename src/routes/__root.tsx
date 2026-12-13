@@ -10,7 +10,7 @@ function ChromeLinks({ lang }: { lang: "en" | "ar" }) {
   const ar = lang === "ar";
   const links: [string, string][] = [
     [`/${lang}`, ar ? "الرئيسية" : "Home"],
-    [`/${lang}/work`, ar ? "الأعمال" : "Work"],
+    [`/${lang}/work`, ar ? "البورتفليو" : "Portfolio"],
     [`/${lang}/services`, ar ? "الخدمات" : "Services"],
     [`/${lang}/pricing`, ar ? "الأسعار" : "Pricing"],
     [`/${lang}/insights`, ar ? "المقالات" : "Articles"],
@@ -49,7 +49,7 @@ function NotFoundComponent() {
     <main className="grid flex-1 place-items-center px-6 py-16 text-center"><div>
       <p className="font-display text-9xl text-primary">404</p>
       <h1 className="mt-5 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">{ar ? "هذه الصفحة غير موجودة." : "This page moved on."}</h1>
-      <p className="mt-4 text-muted-foreground">{ar ? "ربما تغير الرابط. الأعمال والخدمات والمقالات ما زالت هنا." : "The link may have changed. The work, services and articles are still here."}</p>
+      <p className="mt-4 text-muted-foreground">{ar ? "ربما تغير الرابط. البورتفليو والخدمات والمقالات ما زالت هنا." : "The link may have changed. The portfolio, services and articles are still here."}</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link to="/$lang" params={{ lang }} className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">{ar ? "العودة إلى الرئيسية" : "Back to Trio Vibe"}</Link>
         <a href={`/${lang}/insights`} className="inline-flex min-h-12 items-center rounded-full border border-border px-6 py-3">{ar ? "تصفح المقالات" : "Browse articles"}</a>

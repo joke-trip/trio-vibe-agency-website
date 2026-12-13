@@ -7,59 +7,19 @@
 
 export type CaseSection = { key: string; title_en: string; title_ar: string; body_en: string; body_ar: string };
 
-const notDocumented = {
-  en: "Brief, period and budget are not documented here, so we do not invent them.",
-  ar: "الموجز والفترة والميزانية غير موثقة هنا، فلا نخترعها.",
-};
+// Case narrative lives in portfolio-content.ts (challenge → strategy →
+// execution → result → lesson). This adapter keeps the case route simple.
+import { caseProfiles } from "./portfolio-content";
 
-type CaseSeed = {
-  client_en: string; client_ar: string;
-  industry_en: string; industry_ar: string;
-  challenge_en?: string; challenge_ar?: string;
-  objective_en: string; objective_ar: string;
-  strategy_en?: string; strategy_ar?: string;
-  execution_en?: string; execution_ar?: string;
-  insight_en: string; insight_ar: string;
-};
-
-const caseSeeds: Record<string, CaseSeed> = {
-  "reflection-point": {
-    client_en: "Reflection Point, a local-services brand.", client_ar: "Reflection Point، علامة خدمات محلية.",
-    industry_en: "Media buying.", industry_ar: "ميديا باينج.",
-    objective_en: "Turn existing demand into enquiries without raising the ad budget.", objective_ar: "تحويل الطلب الموجود إلى استفسارات من غير رفع ميزانية الإعلانات.",
-    strategy_en: "Target people already searching for the service.", strategy_ar: "استهداف من يبحث عن الخدمة فعلًا.",
-    insight_en: "33× is the case return, not ROAS. We keep the two separate.", insight_ar: "33× عائد الحالة، وليس ROAS. نفصل بين الرقمين دائمًا.",
-  },
-  "beauty-select": {
-    client_en: "Beauty Select, a beauty e-commerce brand.", client_ar: "Beauty Select، علامة تجميل للتجارة الإلكترونية.",
-    industry_en: "Performance campaigns.", industry_ar: "حملات أداء.",
-    objective_en: "Grow completed orders: 21 to 78.", objective_ar: "زيادة الطلبات المكتملة: من 21 إلى 78.",
-    insight_en: "Judge beauty campaigns by orders first, then cost per order.", insight_ar: "حملات التجميل تُقاس بالطلبات أولًا، ثم تكلفة الطلب.",
-  },
-  luxury: {
-    client_en: "Luxury, a premium retail brand.", client_ar: "Luxury، علامة تجزئة فاخرة.",
-    industry_en: "Performance campaigns.", industry_ar: "حملات أداء.",
-    objective_en: "Sell at a return the margin can carry: 4.33× ROAS.", objective_ar: "البيع بعائد يتحمله الهامش: 4.33× ROAS.",
-    insight_en: "Premium ads must look as good as the product.", insight_ar: "إعلان المنتج الفاخر يجب أن يليق به.",
-  },
-  khadija: {
-    client_en: "Khadija, a Saudi e-commerce brand.", client_ar: "خديجة، علامة تجارة إلكترونية سعودية.",
-    industry_en: "E-commerce in Saudi Arabia.",
-    industry_ar: "تجارة إلكترونية في السعودية.",
-    objective_en: "Sales at a workable acquisition cost: 158,900 SAR, lowest CPA 7.5 SAR.", objective_ar: "مبيعات بتكلفة اكتساب مناسبة: 158,900 ر.س، وأقل تكلفة 7.5 ر.س.",
-    insight_en: "Lowest CPA is a floor, not an average.", insight_ar: "أقل تكلفة اكتساب حد أدنى، وليست متوسطًا.",
-  },
-};
-
-export function caseSections(slug: string, descriptionEn: string, descriptionAr: string, metricEn: string, metricAr: string): CaseSection[] {
-  const seed = caseSeeds[slug];
-  if (!seed) return [];
+export function caseSections(slug: string): CaseSection[] {
+  const p = caseProfiles[slug];
+  if (!p) return [];
   const rows: [string, string, string, string, string][] = [
-    ["client", "Client", "العميل", `${seed.client_en} ${seed.industry_en}`, `${seed.client_ar} ${seed.industry_ar}`],
-    ["objective", "Objective", "الهدف", seed.objective_en, seed.objective_ar],
-    ["approach", "Approach", "طريقة العمل", seed.strategy_en ?? seed.execution_en ?? notDocumented.en, seed.strategy_ar ?? seed.execution_ar ?? notDocumented.ar],
-    ["results", "Result", "النتيجة", `${metricEn}. ${descriptionEn}`, `${metricAr}. ${descriptionAr}`],
-    ["insights", "What we learned", "ما تعلمناه", seed.insight_en, seed.insight_ar],
+    ["challenge", "The challenge", "التحدي", p.challenge_en, p.challenge_ar],
+    ["strategy", "Strategy", "الاستراتيجية", p.strategy_en, p.strategy_ar],
+    ["execution", "Execution", "التنفيذ", p.execution_en, p.execution_ar],
+    ["result", "Result", "النتيجة", p.result_en, p.result_ar],
+    ["lesson", "What we learned", "ما تعلمناه", p.lesson_en, p.lesson_ar],
   ];
   return rows.map(([key, title_en, title_ar, body_en, body_ar]) => ({ key, title_en, title_ar, body_en, body_ar }));
 }

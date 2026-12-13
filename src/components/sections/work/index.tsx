@@ -15,7 +15,7 @@ import { BRAND_GROUPS, brandForMedia } from "@/lib/brand-groups";
 // Work combines portfolio_items with the real sector media archive.
 // Type filters and sector filters are two visually separate, labelled rows;
 // on mobile each row scrolls horizontally (filter-scroll + no-scrollbar).
-export function Work({ section, items, sectors, counts, media, lang, compact = false, cases = [], caseCovers = {}, headingLevel = 2 }: { section: Tables<"sections">; items: Tables<"portfolio_items">[]; sectors: Tables<"sectors">[]; counts: Record<string, number>; media: Record<string, Media>; lang: Lang; compact?: boolean; cases?: Tables<"cases">[]; caseCovers?: Record<string, Media>; headingLevel?: 1 | 2 }) {
+export function Work({ section, items, sectors, counts, media, lang, compact = false, cases = [], caseCovers = {}, headingLevel = 2, titleOverride, subOverride }: { section: Tables<"sections">; items: Tables<"portfolio_items">[]; sectors: Tables<"sectors">[]; counts: Record<string, number>; media: Record<string, Media>; lang: Lang; compact?: boolean; cases?: Tables<"cases">[]; caseCovers?: Record<string, Media>; headingLevel?: 1 | 2; titleOverride?: string; subOverride?: string }) {
   const [category, setCategory] = useState("All");
   const [sectorContent, setSectorContent] = useState<SectorContent | null>(null);
   const [activeSector, setActiveSector] = useState("");
@@ -82,10 +82,10 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
         </div>
       </a>)}
     </div>
-    <div className="mt-8 text-center"><a href={`/${lang}/work`} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{ar ? "كل الأعمال بالقطاعات" : "All work by sector"}<ArrowUpRight className="size-4 rtl:-scale-x-100" /></a></div>
+    <div className="mt-8 text-center"><a href={`/${lang}/work`} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{ar ? "افتح البورتفليو كاملًا" : "Open the full portfolio"}<ArrowUpRight className="size-4 rtl:-scale-x-100" /></a></div>
   </SectionShell>;
   const chipRow = "filter-scroll no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0";
-  return <SectionShell id="work" level={headingLevel} eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}>
+  return <SectionShell id="work" level={headingLevel} eyebrow={ar ? "الأرشيف" : "Archive"} title={titleOverride ?? localized(section, "headline", lang)} sub={subOverride ?? localized(section, "sub", lang)}>
     <p className="mb-3 text-xs font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "نوع العمل" : "Work type"}</p>
     <div className={chipRow} role="group" aria-label={ar ? "فلترة حسب نوع العمل" : "Filter by work type"}>
       {categories.map((item) => <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)} className={`min-h-11 shrink-0 snap-start whitespace-nowrap rounded-full border px-4 py-2 text-xs transition-colors ${category === item ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary"}`}>{categoryName(item)}</button>)}
