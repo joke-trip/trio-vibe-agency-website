@@ -3,6 +3,7 @@ import { Outlet, Link, createRootRouteWithContext, useRouter, HeadContent, Scrip
 import { useEffect, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import appCss from "../styles.css?url";
+import { BackgroundGlow } from "@/components/layout/background-glow";
 
 function NotFoundComponent() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -56,5 +57,5 @@ function RootComponent() {
   useEffect(() => supabase.auth.onAuthStateChange((event) => {
     if (["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) router.invalidate();
   }).data.subscription.unsubscribe, [router]);
-  return <QueryClientProvider client={queryClient}><Outlet /></QueryClientProvider>;
+  return <QueryClientProvider client={queryClient}><BackgroundGlow /><div className="relative z-[1]"><Outlet /></div></QueryClientProvider>;
 }
