@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { caseProfiles, portfolioSectors, portfolioServices, serviceLabels } from "@/lib/portfolio-content";
 import { caseSections } from "@/lib/master-audit-content";
+import { brandsForSector } from "@/lib/brand-groups";
+import { fallbackSectors } from "@/lib/fallback-content";
 
 describe("portfolio case profiles", () => {
   it("covers exactly the four documented cases", () => {
@@ -32,5 +34,15 @@ describe("portfolio case profiles", () => {
   it("case sections follow challenge → strategy → execution → result → lesson", () => {
     expect(caseSections("khadija").map((s) => s.key)).toEqual(["challenge", "strategy", "execution", "result", "lesson"]);
     expect(caseSections("unknown")).toEqual([]);
+  });
+  it("unified portfolio: every case lives inside a real sector with its companies", () => {
+    const sectorSlugs = fallbackSectors.map((s) => s.slug);
+    expect(sectorSlugs).toHaveLength(8);
+    for (const profile of Object.values(caseProfiles)) {
+      expect(sectorSlugs).toContain(profile.archiveSector);
+      expect(brandsForSector(profile.archiveSector).length).toBeGreaterThan(0);
+    }
+    // Every sector carries grouped companies, so no sector box is empty.
+    for (const slug of sectorSlugs) expect(brandsForSector(slug).length).toBeGreaterThan(0);
   });
 });
