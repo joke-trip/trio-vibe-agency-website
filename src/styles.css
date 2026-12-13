@@ -244,3 +244,8 @@ section{content-visibility:auto;contain-intrinsic-size:auto 600px}
 .lang-toggle a,.lang-toggle button{min-height:44px;display:inline-flex;align-items:center;padding-inline:.35rem}
 .filter-scroll button,.filter-scroll a{min-height:44px}
 footer a{display:inline-flex;align-items:center;min-height:40px}
+
+/* --- Home review fixes: readable Arabic body, tighter rhythm --- */
+:root{--muted-foreground:oklch(80% .012 60)}
+html[dir="rtl"] p,html[dir="rtl"] li{font-size:1.0625rem;line-height:1.85}
+html[dir="rtl"] .eyebrow{font-size:.82rem}

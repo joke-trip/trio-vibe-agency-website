@@ -63,7 +63,10 @@ function parseInitialBudget(initialBudget?: string) {
     : /(^|[·\s])low([·\s]|$)/.test(lower) ? "lean"
     : "";
   const isPlainValue = (budgetValues as readonly string[]).includes(lower) || ["low", "high"].includes(lower);
-  return { budget, message: isPlainValue ? "" : raw.slice(0, 500) };
+  // Legacy links carried internal codes (brand · EG · starter · low · launch);
+  // never show those to the client — drop code-like summaries entirely.
+  const looksLikeCodes = /^[a-z0-9\-·\s]+$/i.test(raw) && raw.includes("·");
+  return { budget, message: isPlainValue || looksLikeCodes ? "" : raw.slice(0, 500) };
 }
 
 type Brief = { name: string; brand: string; email: string; phone: string; market: string; service_needed: string; budget_range: string; message: string };
@@ -93,19 +96,19 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
   }, [popout]);
 
   const t = lang === "en"
-    ? { step1: "About you", step2: "Your project", step3: "Budget & details", name: "Your name", email: "Email", phone: "Phone / WhatsApp", country: "Country code", brand: "Brand / business", market: "Market", service: "Service needed", budget: "Budget range", message: "Where is your brand today? Tell us about the project.", submit: "Send my request", sending: "Sending…", error: "Please check the highlighted fields and try again.", choose: "Choose", budgets: { lean: "Lean", mid: "Mid", advanced: "Advanced", "not-sure": "Not sure yet" }, markets: ["Egypt", "Saudi Arabia", "UAE", "Other"],
+    ? { step1: "About you", step2: "Your project", step3: "Budget & details", name: "Your name", email: "Email", phone: "Phone / WhatsApp", country: "Country code", brand: "Brand / business", market: "Market", service: "Services needed (choose any that apply)", budget: "Budget range", message: "Where is your brand today? Tell us about the project.", submit: "Send my request", sending: "Sending…", error: "Please check the highlighted fields and try again.", choose: "Choose", budgets: { lean: "Lean", mid: "Mid", advanced: "Advanced", "not-sure": "Not sure yet" }, markets: ["Egypt", "Saudi Arabia", "UAE", "Other"],
         successTitle: "Your request was sent successfully", successBody: "We saved your brief and prepared your full message below. Send it to us on WhatsApp or by email so we can reply faster.",
         failTitle: "Your message is ready", failBody: "We couldn't save your brief automatically, so please send the full message below on WhatsApp or by email — nothing is lost.",
         sendWhats: "Send on WhatsApp", sendMail: "Send by email", close: "Close", another: "Send another request", mailSubject: "New project request — Trio Vibe",
         sum: { name: "Name", brand: "Brand", service: "Service", market: "Market", budget: "Budget", phone: "Phone / WhatsApp", email: "Email", details: "Project details" } }
-    : { step1: "عنك", step2: "مشروعك", step3: "الميزانية والتفاصيل", name: "اسمك", email: "البريد الإلكتروني", phone: "رقم الهاتف / واتساب", country: "كود الدولة", brand: "العلامة / النشاط", market: "السوق", service: "الخدمة المطلوبة", budget: "الميزانية التقريبية", message: "ما وضع علامتك اليوم؟ احكيلنا عن المشروع.", submit: "إرسال الطلب", sending: "جارٍ الإرسال…", error: "راجع الحقول المحددة وحاول مرة أخرى.", choose: "اختر", budgets: { lean: "اقتصادي", mid: "متوسط", advanced: "متقدم", "not-sure": "مش متأكد لسه" }, markets: ["مصر", "السعودية", "الإمارات", "أخرى"],
+    : { step1: "عنك", step2: "مشروعك", step3: "الميزانية والتفاصيل", name: "اسمك", email: "البريد الإلكتروني", phone: "رقم الهاتف / واتساب", country: "كود الدولة", brand: "العلامة / النشاط", market: "السوق", service: "الخدمات المطلوبة (اختر كل ما ينطبق)", budget: "الميزانية التقريبية", message: "ما وضع علامتك اليوم؟ احكيلنا عن المشروع.", submit: "إرسال الطلب", sending: "جارٍ الإرسال…", error: "راجع الحقول المحددة وحاول مرة أخرى.", choose: "اختر", budgets: { lean: "اقتصادي", mid: "متوسط", advanced: "متقدم", "not-sure": "مش متأكد لسه" }, markets: ["مصر", "السعودية", "الإمارات", "أخرى"],
         successTitle: "تم إرسال طلبك بنجاح", successBody: "حفظنا طلبك وجهزنا رسالتك كاملة تحت. ابعتهالنا على واتساب أو بالميل عشان نرد عليك أسرع.",
         failTitle: "رسالتك جاهزة", failBody: "ما قدرناش نحفظ طلبك تلقائيًا، فابعت الرسالة الكاملة تحت على واتساب أو بالميل — مفيش حاجة ضاعت.",
         sendWhats: "أرسل على واتساب", sendMail: "أرسل عن طريق الميل", close: "إغلاق", another: "إرسال طلب آخر", mailSubject: "طلب مشروع جديد — Trio Vibe",
         sum: { name: "الاسم", brand: "العلامة", service: "الخدمة", market: "السوق", budget: "الميزانية", phone: "الهاتف / واتساب", email: "البريد", details: "تفاصيل المشروع" } };
   const fieldErrorText: Record<string, string> = lang === "en"
-    ? { name: "Please enter your name (at least 2 characters).", email: "Please enter a valid email address.", phone: "Please enter a valid phone number.", brand: "Please enter your brand or business name.", market: "Please choose your market.", service_needed: "Please choose the service you need.", budget_range: "Please choose a budget range.", message: "Please tell us a little more (at least 10 characters)." }
-    : { name: "اكتب اسمك (حرفين على الأقل).", email: "اكتب بريدًا إلكترونيًا صحيحًا.", phone: "اكتب رقم هاتف صحيحًا.", brand: "اكتب اسم العلامة أو النشاط.", market: "اختر السوق.", service_needed: "اختر الخدمة المطلوبة.", budget_range: "اختر نطاق الميزانية.", message: "اكتب تفاصيل أكثر قليلًا (١٠ أحرف على الأقل)." };
+    ? { name: "Please enter your name (at least 2 characters).", email: "Please enter a valid email address.", phone: "Please enter a valid phone number.", brand: "Please enter your brand or business name.", market: "Please choose your market.", service_needed: "Please choose at least one service.", budget_range: "Please choose a budget range.", message: "Please tell us a little more (at least 10 characters)." }
+    : { name: "اكتب اسمك (حرفين على الأقل).", email: "اكتب بريدًا إلكترونيًا صحيحًا.", phone: "اكتب رقم هاتف صحيحًا.", brand: "اكتب اسم العلامة أو النشاط.", market: "اختر السوق.", service_needed: "اختر خدمة واحدة على الأقل.", budget_range: "اختر نطاق الميزانية.", message: "اكتب تفاصيل أكثر قليلًا (١٠ أحرف على الأقل)." };
 
   const buildMessage = (b: Brief) => [
     lang === "en" ? "Hello Trio Vibe, I'd like to start a project." : "أهلًا Trio Vibe، عايز أبدأ مشروع.",
@@ -124,7 +127,7 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
     const raw = Object.fromEntries(new FormData(event.currentTarget).entries()) as Record<string, string>;
     const localPhone = (raw["phone_local"] ?? "").replace(/[\s()-]/g, "").replace(/^0+/, "");
     const phone = `${raw["country_code"] ?? "+20"}${localPhone}`;
-    const brief: Brief = { name: raw["name"] ?? "", brand: raw["brand"] ?? "", email: raw["email"] ?? "", phone, market: raw["market"] ?? "", service_needed: raw["service_needed"] ?? "", budget_range: raw["budget_range"] ?? "", message: raw["message"] ?? "" };
+    const brief: Brief = { name: raw["name"] ?? "", brand: raw["brand"] ?? "", email: raw["email"] ?? "", phone, market: raw["market"] ?? "", service_needed: [...new FormData(event.currentTarget).getAll("service_needed")].map(String).join("، "), budget_range: raw["budget_range"] ?? "", message: raw["message"] ?? "" };
     const parsed = contactSchema.safeParse({ ...brief, company_website: raw["company_website"] ?? "", startedAt: startedAt.current });
     if (!parsed.success) {
       const errors: Partial<Record<string, string>> = {};
@@ -186,10 +189,21 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
       {stepHead("2", t.step2)}
       <fieldset>
         <legend className={labelClass}>{t.service}</legend>
-        <div className="flex flex-wrap gap-2.5">
-          {capabilities.map((item) => { const title = localized(item, "title", lang); return (
-            <label key={item.id} className={chip}><input type="radio" name="service_needed" value={title} className="sr-only" />{title}</label>
-          ); })}
+        <div className="grid gap-5">
+          {([
+            { discipline: "Brand", name: lang === "en" ? "Identity" : "هوية" },
+            { discipline: "Content", name: lang === "en" ? "Content" : "محتوى" },
+            { discipline: "Performance", name: lang === "en" ? "Growth" : "نمو" },
+          ]).map((group) => (
+            <div key={group.discipline}>
+              <p className="eyebrow mb-2.5">{group.name}</p>
+              <div className="flex flex-wrap gap-2.5">
+                {capabilities.filter((item) => item.discipline === group.discipline).map((item) => { const title = localized(item, "title", lang); return (
+                  <label key={item.id} className={chip}><input type="checkbox" name="service_needed" value={title} className="sr-only" />{title}</label>
+                ); })}
+              </div>
+            </div>
+          ))}
         </div>
         {errorFor("service_needed")}
       </fieldset>
