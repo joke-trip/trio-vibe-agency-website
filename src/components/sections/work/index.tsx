@@ -61,7 +61,7 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
           <MediaImage media={caseCovers[item.slug] ?? (item.media_id ? media[item.media_id] : undefined) ?? (items[caseIndex]?.media_id ? media[items[caseIndex]!.media_id!] : null)} lang={lang} altOverride={localized(item, "title", lang)} className="aspect-[4/3]!" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw" />
           <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
           <span className="absolute bottom-3 start-3 max-w-[88%] rounded-2xl bg-black/70 px-3 py-1.5 font-display text-sm font-bold leading-snug text-primary backdrop-blur sm:text-base" dir="auto"><bdi>{localized(item, "metric", lang)}</bdi></span>
-          {caseCovers[item.slug] ? <span className="absolute end-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-white/90 backdrop-blur">{ar ? "من أرشيف القطاع" : "Sector archive"}</span> : null}
+          {caseCovers[item.slug] ? <span className="absolute end-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white/95 backdrop-blur">{ar ? "من أرشيف القطاع" : "Sector archive"}</span> : null}
         </div>
         <div className="flex flex-1 flex-col p-3.5 sm:p-6">
           <h3 className="flex items-start justify-between gap-2 font-display text-base font-bold sm:text-xl [unicode-bidi:plaintext]">{localized(item, "title", lang)}<ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" /></h3>
@@ -85,7 +85,7 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
     <SectorStrip sectors={sectors} counts={counts} lang={lang} activeSlug={activeSector || undefined} />
     <p className="mb-3 mt-8 text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "نوع العمل" : "Work type"}</p>
     <div className={chipRow} role="group" aria-label={ar ? "فلترة حسب نوع العمل" : "Filter by work type"}>
-      {categories.map((item) => <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)} className={`shrink-0 snap-start whitespace-nowrap rounded-full border px-4 py-2 text-xs transition-colors ${category === item ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary"}`}>{categoryName(item)}</button>)}
+      {categories.map((item) => <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)} className={`min-h-11 shrink-0 snap-start whitespace-nowrap rounded-full border px-4 py-2 text-xs transition-colors ${category === item ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary"}`}>{categoryName(item)}</button>)}
     </div>
     <div className="mt-7 border-t border-border pt-6">
       <p className="mb-3 flex items-baseline justify-between gap-3 text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
@@ -93,14 +93,14 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
         <span className="normal-case ltr:tracking-normal sm:hidden">{ar ? "مرّر للمزيد ←" : "Swipe for more →"}</span>
       </p>
       <div className={chipRow} role="group" aria-label={ar ? "فلترة حسب القطاع" : "Filter by sector"}>
-        {sectors.map((sector) => <button key={sector.id} aria-pressed={activeSector === sector.slug} onClick={() => selectSector(sector.slug)} className={`shrink-0 snap-start whitespace-nowrap rounded-full px-3 py-2 text-[11px] transition-colors ${activeSector === sector.slug ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-primary"}`}>{localized(sector, "name", lang)} · <span className="bidi-num">{counts[sector.id] ?? 0}</span> {wordFor(counts[sector.id] ?? 0)}</button>)}
+        {sectors.map((sector) => <button key={sector.id} aria-pressed={activeSector === sector.slug} onClick={() => selectSector(sector.slug)} className={`shrink-0 snap-start whitespace-nowrap min-h-11 rounded-full px-3 py-2 text-xs transition-colors ${activeSector === sector.slug ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-primary"}`}>{localized(sector, "name", lang)} · <span className="bidi-num">{counts[sector.id] ?? 0}</span> {wordFor(counts[sector.id] ?? 0)}</button>)}
       </div>
     </div>
     {pending ? <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3" role="status" aria-label={ar ? "جارٍ تحميل الصور" : "Loading images"}>{Array.from({ length: 6 }).map((_, i) => <div key={i} className="skeleton aspect-[4/5] rounded-xl" />)}</div> : null}
     {activeSector && sectorContent && !pending ? (
       <div className="mt-8 mb-5 flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-display text-2xl sm:text-3xl">{localized(sectorContent.sector, "name", lang)} · <span className="bidi-num">{sectorTotal}</span> {wordFor(sectorTotal)}</h3>
-        <a href={`/${lang}/work/${sectorContent.sector.slug}`} className="inline-flex items-center gap-1.5 rounded-full border border-primary px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">
+        <a href={`/${lang}/work/${sectorContent.sector.slug}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">
           {ar ? <>عرض كل <span className="bidi-num">{sectorTotal}</span> صورة</> : <>View all <span className="bidi-num">{sectorTotal}</span> images</>}
           <ArrowUpRight className="size-4 rtl:-scale-x-100" />
         </a>
@@ -143,5 +143,9 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
         </a>
       </div>
     ) : null}
+    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-card p-4 sm:mt-10 sm:p-6">
+      <p className="max-w-xl text-base leading-7 text-muted-foreground">{ar ? "رأيت قطاعك؟ أخبرنا أين تقف علامتك اليوم، ونرد خلال يوم عمل واحد بالخطوة التالية." : "Seen your sector? Tell us where your brand stands today and we reply within one business day with the next step."}</p>
+      <a href={`/${lang}/contact`} className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 font-semibold text-primary-foreground">{ar ? "ابدأ مشروعك" : "Start a project"}</a>
+    </div>
   </SectionShell>;
 }

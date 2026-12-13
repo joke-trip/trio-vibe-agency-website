@@ -50,8 +50,8 @@ function CaseRoute() {
       <h1 className="mt-3 font-display text-[clamp(2rem,6vw,3.4rem)] font-bold leading-tight [unicode-bidi:plaintext]">{localized(item, "title", lang)}</h1>
       <p className="mt-5 font-display text-3xl font-bold text-primary sm:text-4xl" dir="auto"><bdi>{localized(item, "metric", lang)}</bdi></p>
       <div className="relative mt-8 overflow-hidden rounded-3xl border border-border">
-        <MediaImage media={content.caseCovers[item.slug] ?? (item.media_id ? content.media[item.media_id] : null)} lang={lang} eager altOverride={localized(item, "title", lang)} className="aspect-[16/9]!" sizes="(max-width: 768px) 100vw, 80vw" />
-        {content.caseCovers[item.slug] ? <span className="absolute end-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-white/90">{ar ? "صورة من أرشيف القطاع، ليست كريتيف العميل" : "Sector-archive image, not the client's creative"}</span> : null}
+        <MediaImage media={content.caseCovers[item.slug] ?? (item.media_id ? content.media[item.media_id] : null)} lang={lang} eager altOverride={content.caseCovers[item.slug] ? (ar ? `صورة من أرشيف القطاع لحالة ${localized(item, "title", lang)}، ليست كريتيف العميل` : `Sector-archive image for the ${localized(item, "title", lang)} case, not the client creative`) : localized(item, "title", lang)} className="aspect-[16/9]!" sizes="(max-width: 768px) 100vw, 80vw" />
+        {content.caseCovers[item.slug] ? <span className="absolute end-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white/95">{ar ? "صورة من أرشيف القطاع، ليست كريتيف العميل" : "Sector-archive image, not the client's creative"}</span> : null}
       </div>
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">

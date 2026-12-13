@@ -31,10 +31,8 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
     return () => document.removeEventListener("pointerdown", onDoc, true);
   }, [open]);
 
-  useEffect(() => {
-    if (open) document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: "nearest" });
-  }, [open, active, listId]);
-
+  // No scrollIntoView on open: at 360px it shifted the page under the
+  // finger and the tap landed on the wrong row (selection appeared lost).
   const openList = () => { setActive(Math.max(0, options.findIndex((o) => o.value === value))); setOpen(true); };
   const choose = (option: BrandOption) => { onChange(option.value); setOpen(false); ref.current?.querySelector("button")?.focus(); };
   const onKey = (e: React.KeyboardEvent) => {
@@ -60,14 +58,14 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
-        aria-label={labelId ? undefined : label}
+        aria-label={selected ? `${label}: ${selected.label}` : label}
         aria-labelledby={labelId}
         aria-activedescendant={open ? `${listId}-${active}` : undefined}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKey}
         className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border bg-background/70 px-4 py-3 text-start text-base outline-none transition-colors focus-visible:border-primary ${open ? "border-primary" : "border-border hover:border-primary/60"}`}
       >
-        <span className={selected ? "font-medium" : "text-muted-foreground"}>{selected?.label ?? placeholder}</span>
+        <span className={`min-w-0 truncate ${selected ? "font-medium" : "text-muted-foreground"}`}>{selected?.label ?? placeholder}</span>
         <ChevronDown aria-hidden className={`size-5 shrink-0 text-primary transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
       </button>
       <AnimatePresence>
@@ -88,7 +86,7 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
                   type="button"
                   tabIndex={-1}
                   onMouseEnter={() => setActive(i)}
-                  onClick={() => choose(option)}
+                  onPointerDown={(e) => { e.preventDefault(); choose(option); }} onClick={(e) => { if (e.detail === 0) choose(option); }}
                   className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-start text-base transition-colors ${i === active ? "bg-primary/15 text-foreground" : "text-muted-foreground"} ${option.value === value ? "font-semibold text-primary" : ""}`}
                 >
                   <span>{option.label}{option.hint ? <span className="ms-2 text-sm text-muted-foreground">{option.hint}</span> : null}</span>

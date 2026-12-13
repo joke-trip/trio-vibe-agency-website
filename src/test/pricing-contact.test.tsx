@@ -103,17 +103,20 @@ describe("ContactForm", () => {
       <ContactForm lang="ar" capabilities={capabilities}
         initial={{ service: "performance", market: "SA", budget: "high", summary: "ملخص الحاسبة" }} />,
     );
-    // Steps 2 and 3 actually folded; consent/submit inside step 3.
+    // Steps 2-4 actually folded; consent/submit inside final review step 4.
     expect(container.querySelector("#contact-step-2-body")!.className).toContain("hidden");
     expect(container.querySelector("#contact-step-3-body")!.className).toContain("hidden");
-    expect(container.querySelector("#contact-step-3-body")!.contains(screen.getByRole("button", { name: "إرسال الطلب", hidden: true }))).toBe(true);
+    expect(container.querySelector("#contact-step-4-body")!.className).toContain("hidden");
+    expect(container.querySelector("#contact-step-4-body")!.contains(screen.getByRole("button", { name: "إرسال الطلب", hidden: true }))).toBe(true);
+    // Calculator summary is separate/editable, not dumped into message.
+    expect((screen.getByLabelText(/ما وضع علامتك/, { selector: "textarea" }) as HTMLTextAreaElement).value).toBe("");
+    expect((screen.getByLabelText(/ملخص الحاسبة/) as HTMLTextAreaElement).value).toBe("ملخص الحاسبة");
     // Structured prefill landed on the real controls.
     expect((screen.getByLabelText("السعودية") as HTMLInputElement).checked).toBe(true);
     expect((screen.getByLabelText(/3,500/) as HTMLInputElement).checked).toBe(true);
     expect((screen.getByLabelText("الميديا باينج") as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByLabelText(/ما وضع علامتك/) as HTMLTextAreaElement).value).toBe("ملخص الحاسبة");
     // Egyptian placeholder is a real-format example; SA market prefilled +966.
-    expect(screen.getByRole("button", { name: "كود الدولة" }).textContent).toContain("+966");
+    expect(screen.getByRole("button", { name: /كود الدولة/ }).textContent).toContain("+966");
 
     // No jumping: clicking step 3 with step 1 empty stays on step 1.
     fireEvent.click(screen.getByRole("button", { name: /الميزانية والتفاصيل/ }));
@@ -131,12 +134,26 @@ describe("ContactForm", () => {
     expect(screen.getByRole("button", { name: /عنك/ }).textContent).toContain("مكتمل");
     fireEvent.click(screen.getByRole("button", { name: "تابع إلى الميزانية والتفاصيل" }));
     expect(container.querySelector("#contact-step-3-body")!.className).not.toContain("hidden");
+    fireEvent.change(screen.getByLabelText(/ما وضع علامتك/, { selector: "textarea" }), { target: { value: "علامة قائمة تحتاج محتوى وإعلانات" } });
+    fireEvent.click(screen.getByRole("button", { name: "راجع قبل الإرسال" }));
+    expect(container.querySelector("#contact-step-4-body")!.className).not.toContain("hidden");
+    expect(document.body.textContent).toContain("يوم عمل واحد");
 
     // Submit is enabled without consent and validates on submit.
     const submit = screen.getByRole("button", { name: "إرسال الطلب", hidden: true }) as HTMLButtonElement;
     expect(submit.disabled).toBe(false);
     fireEvent.click(submit);
     expect(screen.getByText("حدّد خانة الموافقة لإرسال طلبك.")).toBeTruthy();
+  });
+
+  it("accepts email alone without phone, and offers not-sure service", () => {
+    render(<ContactForm lang="ar" capabilities={capabilities} />);
+    fireEvent.change(screen.getByLabelText(/اسمك/), { target: { value: "أحمد" } });
+    fireEvent.change(screen.getByLabelText(/العلامة/), { target: { value: "علامتي" } });
+    fireEvent.change(screen.getByLabelText(/البريد الإلكتروني/), { target: { value: "a@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "تابع إلى مشروعك" }));
+    expect(screen.getByLabelText(/لست متأكدًا بعد/)).toBeTruthy();
+    expect(screen.queryByText("اكتب رقم هاتف صحيحًا.")).toBeNull();
   });
 
   it("rejects a malformed Egyptian mobile", () => {

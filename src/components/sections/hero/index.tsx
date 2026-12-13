@@ -21,7 +21,7 @@ export function Hero({ section, lang, contact }: { section: Tables<"sections">; 
   const [chips = ""] = localized(section, "body", lang).split("|");
   const markets = (lang === "en" ? contact.markets_en : contact.markets_ar).join(" · ");
   return (
-    <section ref={ref} id="top" className="relative flex items-center overflow-x-clip pb-10 pt-24 sm:min-h-[92svh] lg:pb-16 lg:pt-28">
+    <section ref={ref} id="top" className="relative flex items-center overflow-x-clip pb-6 pt-20 sm:pb-10 sm:pt-24 sm:min-h-[92svh] lg:pb-16 lg:pt-28">
       <div aria-hidden className="hero-glow" /><div aria-hidden className="hero-glow hero-glow-b" />
       <div className="container-site grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
         <div>
@@ -37,7 +37,8 @@ export function Hero({ section, lang, contact }: { section: Tables<"sections">; 
             <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>
             <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">{lang === "en" ? "View our work" : "شاهد أعمالنا"}</Cta>
           </motion.div>
-          <p className="mt-6 text-xs uppercase ltr:tracking-[0.14em] text-muted-foreground md:mt-8">{markets}</p>
+          <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground">{lang === "en" ? "For brands in Egypt, Saudi Arabia and the UAE that want identity, content and ads pulling in one direction. Start small: tell us where your brand stands today, and we reply within one business day with the next step — no commitment." : "لعلامات في مصر والسعودية والإمارات تريد الهوية والمحتوى والإعلانات في اتجاه واحد. ابدأ بخطوة صغيرة: أخبرنا أين تقف علامتك اليوم، ونرد خلال يوم عمل واحد بالخطوة التالية — دون أي التزام."}</p>
+          <p className="mt-6 hidden text-xs uppercase sm:block ltr:tracking-[0.14em] text-muted-foreground md:mt-8">{markets}</p>
         </div>
         <motion.div style={{ y, opacity: cardOpacity, willChange: "transform, opacity" }} initial={reduced ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }} className="group relative">
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />

@@ -40,7 +40,7 @@ export function Welcome3D({ lang }: { lang: Lang }) {
   const onPointer = (e: React.PointerEvent) => {
     if (reduced || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    px.set(Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)));
+    if (!Number.isFinite(e.clientX) || !rect.width) return; px.set(Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)));
     py.set(Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height)));
   };
   return (

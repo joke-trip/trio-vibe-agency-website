@@ -114,7 +114,12 @@ export type ArticleContent = ShellContent & {
 };
 
 const SPELLING: [RegExp, string][] = [
-  [/ايجنسي/g, "الوكالات"], [/ادارة اعمال/g, "إدارة الأعمال"], [/إدارة اعمال/g, "إدارة الأعمال"],
+  // Unproven claims stripped at render time until evidence exists in DB.
+  [/ with no additional input required from the client\.?/gi, "."],
+  [/ دون أي مجهود إضافي من العميل\.?/g, "."],
+  [/\b300\+\s*(clients?|brands?|projects?|عميل|علامة|مشروع)?/gi, ""],
+  [/الأكثر اختيارًا|Most chosen/gi, ""],
+  [/ايجنسي/g, "الوكالات"], [/الطبي والعيادات/g, "العيادات والرعاية الصحية"], [/ادارة اعمال/g, "إدارة الأعمال"], [/إدارة اعمال/g, "إدارة الأعمال"],
   [/مؤمن طارق/g, "مومن طارق"], [/عربيات/g, "السيارات"],
   [/انشاءات/g, "إنشاءات"], [/الانطلاق/g, "الانطلاق"], [/ادارة/g, "إدارة"], [/اعمال/g, "أعمال"],
   [/شغلنا/g, "أعمالنا"], [/حجم الشغل/g, "حجم العمل"],
@@ -135,7 +140,8 @@ export function cleanLegacyArabic(value: string): string {
     .replace(/ايجنسي/g, "الوكالات")
     .replace(/عربيات/g, "السيارات")
     .replace(/ادارة اعمال|إدارة اعمال/g, "إدارة الأعمال")
-    .replace(/انشاءات/g, "إنشاءات");
+    .replace(/انشاءات/g, "إنشاءات")
+    .replace(/الطبي والعيادات/g, "العيادات والرعاية الصحية");
 }
 export function localized(row: object, field: string, lang: Lang): string {
   const value = (row as Record<string, unknown>)[`${field}_${lang}`];

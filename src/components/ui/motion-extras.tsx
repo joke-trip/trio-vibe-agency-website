@@ -81,7 +81,7 @@ export function Tilt({ children, className = "", max = 6 }: { children: ReactNod
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse" || !ref.current) return;
         const rect = ref.current.getBoundingClientRect();
-        px.set((e.clientX - rect.left) / rect.width);
+        if (!Number.isFinite(e.clientX) || !rect.width) return; px.set((e.clientX - rect.left) / rect.width);
         py.set((e.clientY - rect.top) / rect.height);
       }}
       onPointerLeave={() => { px.set(0.5); py.set(0.5); }}

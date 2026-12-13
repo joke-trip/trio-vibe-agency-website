@@ -13,7 +13,10 @@ export function MediaImage({ media, lang, className = "", imageClassName = "", e
   // Bulk rows often have empty alt or legacy spellings (ايجنسي/عربيات);
   // never fall back to a camera filename as the accessible name.
   const rawAlt = (lang === "ar" ? media.alt_ar : media.alt_en)?.trim() ?? "";
-  const cleaned = lang === "ar" ? cleanLegacyArabic(rawAlt) : rawAlt;
+  const cleanedRaw = lang === "ar" ? cleanLegacyArabic(rawAlt) : rawAlt;
+  // Bulk-generated alt ("… design 12 from the Trio Vibe work archive") is
+  // not a real description; prefer the contextual fallback when provided.
+  const cleaned = /design \d+ from the Trio Vibe work archive|تصميم \d+ في مجال/.test(cleanedRaw) ? "" : cleanedRaw;
   const alt = altOverride ?? cleaned ?? altFallback;
   const finalAlt = alt || altFallback || (lang === "ar" ? "عمل تصميم من أرشيف Trio Vibe" : "Design work from the Trio Vibe archive");
   const ratio = `${media.width} / ${media.height}`;

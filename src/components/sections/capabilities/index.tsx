@@ -28,12 +28,12 @@ export function Capabilities({ section, downloadSection, capabilities, services,
     ? `${total} capabilities across 3 groups — identity, content and growth, handled together so they never drift apart.`
     : `${total} قدرة عبر 3 مجموعات — الهوية والمحتوى والنمو، تُدار معًا حتى لا تنفصل عن بعضها.`;
   return <SectionShell id="capabilities" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={sub}>
-    <Stagger className="grid gap-4 sm:gap-6 lg:grid-cols-3">
+    <Stagger className="grid gap-3 sm:gap-6 lg:grid-cols-3">
       {groups.map((group, index) => {
         const items = capabilities.filter((item) => item.discipline === group.discipline);
         if (!items.length) return null;
         const intro = localized(services.find((item) => item.discipline === group.discipline) ?? {}, "intro", lang);
-        return <StaggerItem key={group.discipline} className="spotlight flex flex-col rounded-2xl border border-border bg-card p-5 sm:p-8">
+        return <StaggerItem key={group.discipline} className="spotlight flex flex-col rounded-2xl border border-border bg-card p-4 sm:p-8">
           <span className="bidi-num text-xs font-semibold text-primary">0{index + 1}</span>
           <h3 className="mt-2 font-display text-2xl sm:text-3xl font-bold">{group.name}</h3>
           {intro ? <p className="mt-2 hidden text-base sm:block leading-7 sm:line-clamp-none sm:leading-8 text-muted-foreground">{intro}</p> : null}

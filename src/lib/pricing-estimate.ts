@@ -13,14 +13,14 @@ export const LAUNCH_MIN = 250;
 export const LAUNCH_MAX = 800;
 export const ESTIMATE_CAP = 3000;
 
-const SERVICE_BASE: Record<string, [number, number]> = {
+export const SERVICE_BASE: Record<string, [number, number]> = {
   brand: [250, 800],
   content: [350, 1000],
   performance: [400, 1200],
   full: [1000, 3000],
 };
-const MARKET_FACTOR: Record<string, number> = { EG: 0.65, SA: 1.4, AE: 1.5 };
-const SCOPE_FACTOR: Record<string, number> = { starter: 0.8, ongoing: 1, scale: 1.5 };
+export const MARKET_FACTOR: Record<string, number> = { EG: 0.65, SA: 1.4, AE: 1.5 };
+export const SCOPE_FACTOR: Record<string, number> = { starter: 0.8, ongoing: 1, scale: 1.5 };
 
 export const BUDGET_RANGES: Record<string, { min: number; max: number }> = {
   low: { min: 100, max: 500 },

@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { BrandSelect, WhatsAppIcon } from "@/components/ui/brand-select";
-import { budgetFitKind, estimateRange } from "@/lib/pricing-estimate";
+import { budgetFitKind, estimateRange, MARKET_FACTOR, SCOPE_FACTOR, SERVICE_BASE } from "@/lib/pricing-estimate";
 import { contactHref } from "@/lib/contact-prefill";
 export type Plan = { slug: string; name_en: string; name_ar: string; promise_en?: string | undefined; promise_ar?: string | undefined; who_en?: string | undefined; who_ar?: string | undefined; features_en: string[]; features_ar: string[]; price_from?: number | null; billing_period?: string | null; most_chosen?: boolean };
 const markets = [{ v: "EG", en: "Egypt", ar: "مصر" }, { v: "SA", en: "Saudi Arabia", ar: "السعودية" }, { v: "AE", en: "UAE", ar: "الإمارات" }];
@@ -18,6 +18,20 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 export function PricingSection({ lang, plans, whatsapp, teaser = false, headingLevel = 2 }: { lang: "en" | "ar"; plans: Plan[]; whatsapp?: string; teaser?: boolean; headingLevel?: 1 | 2 }) {
   const ar = lang === "ar";
   const [service, setService] = useState(""); const [market, setMarket] = useState(""); const [scope, setScope] = useState(""); const [timeline, setTimeline] = useState(""); const [budget, setBudget] = useState("");
+  // Choices survive navigation/reload within the session — a client who
+  // checks the work page mid-calculation must not start over.
+  const restored = useRef(false);
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("tv-calc");
+      if (raw) { const v = JSON.parse(raw); setService(v.service ?? ""); setMarket(v.market ?? ""); setScope(v.scope ?? ""); setTimeline(v.timeline ?? ""); setBudget(v.budget ?? ""); }
+    } catch { /* private mode */ }
+    restored.current = true;
+  }, []);
+  useEffect(() => {
+    if (!restored.current) return;
+    try { sessionStorage.setItem("tv-calc", JSON.stringify({ service, market, scope, timeline, budget })); } catch { /* ignore */ }
+  }, [service, market, scope, timeline, budget]);
   // Estimate appears only once service, market, scope AND timeline are
   // chosen — the per-project/per-month basis depends on the timeline, and
   // the send buttons must not appear before the calculator is complete.
@@ -56,8 +70,8 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
   // sourced, dated exchange rate backs one.
   const estimateText = estimate
     ? ar
-      ? "النطاق التقديري: " + range(estimate.min, estimate.max, "$") + " " + (estimate.per === "month" ? "شهريًا" : "للمشروع")
-      : "Estimated range: " + range(estimate.min, estimate.max, "$") + (estimate.per === "month" ? " / month" : " per project")
+      ? "النطاق التقديري: " + range(estimate.min, estimate.max, "$") + " " + (estimate.per === "month" ? "شهريًا" : "للمشروع") + (timeline === "unsure" ? " (بافتراض " + (estimate.per === "month" ? "اشتراك شهري" : "مشروع مرة واحدة") + " لأنك غير متأكد بعد — نثبّت ذلك معًا في المكالمة)" : "")
+      : "Estimated range: " + range(estimate.min, estimate.max, "$") + (estimate.per === "month" ? " / month" : " per project") + (timeline === "unsure" ? " (assuming " + (estimate.per === "month" ? "a monthly retainer" : "a one-time project") + " since you are not sure yet — we will settle it together on the call)" : "")
     : "";
   const missing = [
     !service && (ar ? "الخدمة" : "service"),
@@ -81,12 +95,12 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
       <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible md:pb-0">
         {plans.map(p => { const most = p.most_chosen ?? p.slug === "growth"; return (
           <article key={p.slug} className={`card-lift relative flex w-[80vw] max-w-sm shrink-0 snap-start flex-col md:w-auto md:max-w-none rounded-2xl border bg-card p-6 ${most ? "border-primary shadow-[0_24px_50px_-24px_oklch(72.3%_0.181_48.5/0.55)]" : "border-border"}`}>
-            {most && <p className="absolute -top-3 start-6 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">{ar ? "الأكثر اختيارًا" : "Most chosen"}</p>}
-            <h3 className="mt-2 text-2xl font-bold">{ar ? p.name_ar : p.name_en}</h3>
+            {headingLevel === 1 ? <h2 className="mt-2 text-2xl font-bold">{ar ? p.name_ar : p.name_en}</h2> : <h3 className="mt-2 text-2xl font-bold">{ar ? p.name_ar : p.name_en}</h3>}
             <p className="mt-2 text-base leading-7 text-muted-foreground">{ar ? p.promise_ar : p.promise_en}</p>
             <p className="mt-4 text-lg font-semibold text-primary">{PLAN_RANGES[p.slug] ? <span className="bidi-num">${fmt(PLAN_RANGES[p.slug]!.min)}–${fmt(PLAN_RANGES[p.slug]!.max)}</span> : (ar ? "اطلب عرض سعر" : "Request a quote")}{PLAN_RANGES[p.slug] ? <span className="text-sm font-medium text-muted-foreground"> {PLAN_RANGES[p.slug]!.per === "month" ? (ar ? "/ شهريًا" : "/ month") : (ar ? "/ للمشروع" : "/ project")}</span> : null}</p>
             <ul className="mt-4 space-y-2">{(ar ? p.features_ar : p.features_en).map(f => <li key={f} className="flex items-start gap-2"><Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" /><span>{f}</span></li>)}</ul>
             <p className="mt-4 text-base leading-7 text-muted-foreground">{ar ? p.who_ar : p.who_en}</p>
+            <p className="mt-3 border-t border-border pt-3 text-sm leading-6 text-muted-foreground">{ar ? "المخرجات وعددها ومواعيد التسليم تُثبّت كتابةً في عرضك قبل البدء، حسب حجم عملك — لا أعداد جاهزة لا تناسبك." : "Deliverables, quantities and delivery dates are fixed in writing in your proposal before we start, sized to your scope — no one-size counts."}</p>
             <a href={contactHref(lang, { plan: p.slug, summary: (ar ? "الباقة: " : "Plan: ") + (ar ? p.name_ar : p.name_en) + (PLAN_RANGES[p.slug] ? " (" + iso("$" + fmt(PLAN_RANGES[p.slug]!.min) + " – $" + fmt(PLAN_RANGES[p.slug]!.max)) + ")" : "") })} className={`mt-6 inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold transition-transform hover:-translate-y-0.5 ${most ? "bg-primary text-primary-foreground" : "border border-primary text-primary"}`}>{ar ? `ابدأ بباقة ${p.name_ar}` : `Start with ${p.name_en}`}</a>
           </article>); })}
       </div>
@@ -97,21 +111,21 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
         </div>
       ) : (
       <div className="mt-8 rounded-2xl border border-border bg-card p-6">
-        <h3 className="text-2xl font-bold">{ar ? "حدّد ميزانيتك" : "Set your budget"}</h3>
+        <h2 className="text-2xl font-bold">{ar ? "حدّد ميزانيتك" : "Set your budget"}</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <div><span id="calc-service-label" className="mb-1.5 block text-sm font-semibold">{ar ? "الخدمة" : "Service"}</span><BrandSelect value={service} onChange={setService} label={ar ? "الخدمة" : "Service"} labelId="calc-service-label" placeholder={ar ? "اختر الخدمة" : "Choose a service"} options={services.map(s => ({ value: s.v, label: ar ? s.ar : s.en }))} /></div>
           <div><span id="calc-market-label" className="mb-1.5 block text-sm font-semibold">{ar ? "السوق" : "Market"}</span><BrandSelect value={market} onChange={setMarket} label={ar ? "السوق" : "Market"} labelId="calc-market-label" placeholder={ar ? "اختر السوق" : "Choose a market"} options={markets.map(m => ({ value: m.v, label: ar ? m.ar : m.en }))} /></div>
           <div><span id="calc-scope-label" className="mb-1.5 block text-sm font-semibold">{ar ? "حجم العمل" : "Scope"}</span><BrandSelect value={scope} onChange={setScope} label={ar ? "حجم العمل" : "Scope"} labelId="calc-scope-label" placeholder={ar ? "اختر حجم العمل" : "Choose scope"} options={[{value:"starter",label:ar?"بداية":"Starter"},{value:"ongoing",label:ar?"مستمر":"Ongoing"},{value:"scale",label:ar?"توسع":"Scale"}]} /></div>
           <div><span id="calc-timeline-label" className="mb-1.5 block text-sm font-semibold">{ar ? "المدة" : "Timeline"}</span><BrandSelect value={timeline} onChange={setTimeline} label={ar ? "المدة" : "Timeline"} labelId="calc-timeline-label" placeholder={ar ? "اختر المدة" : "Choose timeline"} options={[{value:"one-time",label:ar?"مشروع مرة واحدة":"One-time project"},{value:"monthly",label:ar?"شهري":"Monthly"},{value:"unsure",label:ar?"غير متأكد بعد":"Not sure"}]} /></div>
           {/* Budget spans both columns so the 5-field grid has no empty cell. */}
-          <div className="sm:col-span-2"><span id="calc-budget-label" className="mb-1.5 block text-sm font-semibold">{ar ? "نطاق ميزانيتك (اختياري)" : "Your budget range (optional)"}</span><BrandSelect value={budget} onChange={setBudget} label={ar ? "نطاق ميزانيتك (اختياري)" : "Your budget range (optional)"} labelId="calc-budget-label" placeholder={ar ? "اختر نطاق الميزانية" : "Choose a budget range"} options={[{value:"low",label:iso("$100 – $500")},{value:"mid",label:iso("$500 – $1,500")},{value:"high",label:iso("$1,500 – $3,500+")}]} /></div>
+          <div className="sm:col-span-2"><span id="calc-budget-label" className="mb-1.5 block text-sm font-semibold">{ar ? "نطاق ميزانيتك (اختياري)" : "Your budget range (optional)"}</span><BrandSelect value={budget} onChange={setBudget} label={ar ? "نطاق ميزانيتك (اختياري)" : "Your budget range (optional)"} labelId="calc-budget-label" placeholder={ar ? "اختر نطاق الميزانية" : "Choose a budget range"} options={[{value:"",label:ar?"غير متأكد بعد":"Not sure yet"},{value:"low",label:iso("$100 – $500")},{value:"mid",label:iso("$500 – $1,500")},{value:"high",label:iso("$1,500 – $3,500+")}]} /></div>
         </div>
         <div className="mt-6" aria-live="polite">
         {!complete ? <p className="text-base text-muted-foreground">{ar ? `اختر ${missing.join(" و")} ليظهر النطاق الرقمي التقديري وزر الإرسال.` : `Choose ${missing.join(", ")} to see the numeric estimate and the send button.`}</p> : <>
         {recommended && <p className="font-semibold">{ar ? "الباقة الأنسب مبدئيًا:" : "Initial recommended plan:"} {ar ? recommended.name_ar : recommended.name_en}</p>}
         <p className="mt-2 font-display text-xl font-bold text-primary">{estimateText}</p>
         {budgetFit ? <p className="mt-2 text-base font-medium text-primary">{budgetFit}</p> : null}
-        <p className="mt-2 text-sm leading-7 text-muted-foreground">{ar ? (market === "EG" ? "إرشاد السوق: نطاقات مصر أخف من الخليج. التقدير بالدولار الأمريكي، ولا نعرض تحويلًا لعملة محلية بلا سعر صرف موثّق بتاريخه." : market === "SA" ? "إرشاد السوق: السعودية أعلى نطاقًا. التقدير بالدولار الأمريكي، ولا نعرض تحويلًا لعملة محلية بلا سعر صرف موثّق بتاريخه." : "إرشاد السوق: الإمارات أعلى نطاقًا. التقدير بالدولار الأمريكي، ولا نعرض تحويلًا لعملة محلية بلا سعر صرف موثّق بتاريخه.") : (market === "EG" ? "Market note: Egypt ranges run lower than the Gulf. The estimate is in USD; we show no local-currency conversion without a sourced, dated rate." : market === "SA" ? "Market note: Saudi ranges run higher. The estimate is in USD; we show no local-currency conversion without a sourced, dated rate." : "Market note: UAE ranges run higher. The estimate is in USD; we show no local-currency conversion without a sourced, dated rate.")}</p>
+        <p className="mt-2 text-sm leading-7 text-muted-foreground">{(() => { const base = SERVICE_BASE[service]; const mf = MARKET_FACTOR[market]; const sf = SCOPE_FACTOR[scope]; if (!base || mf === undefined || sf === undefined) return ""; const math = iso("$" + fmt(base[0]) + "–$" + fmt(base[1]) + " × " + mf + " × " + sf); return ar ? <>كيف حسبنا النطاق؟ أساس الخدمة <span dir="ltr">{math}</span> (معامل سوق {labelOf(markets, market)} × معامل حجم العمل)، مع حد أدنى {iso("$250")} وسقف {iso("$3,000")}. بطاقات الباقات نطاقات بداية عبر الأسواق؛ إن تجاوز تقديرك بطاقة الباقة الأقرب فذلك بسبب معامل السوق والحجم، ويُثبّت السعر النهائي كتابةً قبل البدء. لا تحويل لعملة محلية بلا سعر صرف موثّق بتاريخه.</> : <>How we got this range: service base <span dir="ltr">{math}</span> (market factor for {labelOf(markets, market)} × scope factor), floored at {iso("$250")} and capped at {iso("$3,000")}. Plan cards are starting ranges across markets; if your estimate sits above the closest card, that is the market and scope factors at work, and the final price is fixed in writing before we start. No local-currency conversion without a sourced, dated rate.</>; })()}</p>
         <p className="mt-1 text-base leading-7 text-muted-foreground">{ar ? "نطاق واسع تقديري حسب السوق وحجم العمل، وميزانية الإعلانات منفصلة. السعر النهائي وعملته يثبتان كتابةً بعد مكالمة قصيرة." : "A wide estimate by market and scope; ad spend is separate. The final price and its currency are fixed in writing after a short call."}</p>
         <div className="mt-4 flex flex-wrap gap-3"><a className="inline-flex min-h-12 items-center rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground" href={contactHref(lang, { service, market, scope, timeline, budget: budget || undefined, plan: recommended?.slug, summary })}>{ar ? "أرسل طلبي" : "Send my request"}</a>
         {whatsapp && <a className="inline-flex min-h-12 items-center rounded-full border border-border px-5 py-3" target="_blank" rel="noreferrer" href={`https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(summary)}`}><WhatsAppIcon className="me-2 inline size-5" />WhatsApp</a>}</div>
@@ -120,11 +134,11 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
       </div>
       )}
       {!teaser ? <div className="mt-8 grid gap-5 rounded-2xl border border-border bg-card p-6 lg:grid-cols-2">
-        <div><h3 className="text-xl font-bold">{ar ? "مقارنة سريعة" : "Quick comparison"}</h3><ul className="mt-3 space-y-2 text-base leading-7 text-muted-foreground">
+        <div><h2 className="text-xl font-bold">{ar ? "مقارنة سريعة" : "Quick comparison"}</h2><ul className="mt-3 space-y-2 text-base leading-7 text-muted-foreground">
           <li><strong className="text-foreground">{ar ? "الانطلاق" : "Launch"}</strong> — {ar ? "هوية وأول نظام محتوى، للمشروع." : "identity and first content system, per project."}</li>
           <li><strong className="text-foreground">{ar ? "النمو" : "Growth"}</strong> — {ar ? "محتوى وحملات مستمرة، شهريًا." : "ongoing content and campaigns, monthly."}</li>
           <li><strong className="text-foreground">{ar ? "الشريك" : "Partner"}</strong> — {ar ? "النظام الكامل بفريق واحد، شهريًا." : "the full system with one team, monthly."}</li></ul></div>
-        <div><h3 className="text-xl font-bold">{ar ? "ما لا تشمله النطاقات" : "What the ranges exclude"}</h3><ul className="mt-3 space-y-2 text-base leading-7 text-muted-foreground">
+        <div><h2 className="text-xl font-bold">{ar ? "ما لا تشمله النطاقات" : "What the ranges exclude"}</h2><ul className="mt-3 space-y-2 text-base leading-7 text-muted-foreground">
           <li>{ar ? "ميزانية الإعلانات المدفوعة للمنصات." : "Paid media budget spent on the platforms."}</li>
           <li>{ar ? "رسوم الطباعة أو التصوير الخارجي أو الأدوات المدفوعة باسم العميل." : "Printing, external shoots, or paid tools in the client's name."}</li>
           <li>{ar ? "أي عمل خارج حجم العمل المتفق عليه كتابةً قبل البدء." : "Any work outside the scope agreed in writing before starting."}</li></ul></div>

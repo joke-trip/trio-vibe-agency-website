@@ -1,16 +1,16 @@
 import type { ShellContent } from "@/lib/content.types";
 import { trackEvent } from "@/lib/analytics";
 
-const linkClass = "flex min-h-10 items-center transition-colors hover:text-primary";
+const linkClass = "flex min-h-11 items-center transition-colors hover:text-primary";
 
 export function SiteFooter({ shell }: { shell: ShellContent }) {
   const { lang, contact } = shell;
   const ar = lang === "ar";
   const markets = (ar ? contact.markets_ar : contact.markets_en).join(" · ");
   return (
-    <footer className="border-t border-border py-12">
-      <div className="container-site grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_0.8fr_1fr_0.9fr]">
-        <div>
+    <footer className="border-t border-border py-8 sm:py-12">
+      <div className="container-site grid grid-cols-2 gap-6 sm:gap-10 lg:grid-cols-[1.5fr_0.8fr_1fr_0.9fr]">
+        <div className="col-span-2 sm:col-span-1">
           {shell.logoUrl ? <img src={shell.logoUrl} alt="Trio Vibe" className="w-44" width="987" height="293" loading="lazy" /> : <p className="font-display text-2xl font-bold text-primary">Trio Vibe</p>}
           <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">{ar ? "وكالة إبداع ونمو. الهوية والمحتوى والحملات كنظام واحد." : "Creative & growth agency. Identity, content and campaigns built as one system."}</p>
           <p className="mt-4 text-xs text-primary">{markets}</p>
@@ -46,7 +46,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
           </div>
         </div>
       </div>
-      <div className="container-site mt-12 flex flex-wrap justify-between gap-3 border-t border-border pt-6 text-[11px] text-muted-foreground">
+      <div className="container-site mt-8 flex sm:mt-12 flex-wrap justify-between gap-3 border-t border-border pt-6 text-[11px] text-muted-foreground">
         <span>© {new Date().getFullYear()} Trio Vibe</span>
         <span>{ar ? shell.brand.tagline_ar : shell.brand.tagline_en}</span>
       </div>

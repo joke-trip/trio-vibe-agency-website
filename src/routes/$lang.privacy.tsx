@@ -30,6 +30,8 @@ function PrivacyRoute() {
         ["واتساب والبريد الإلكتروني", "بعد إرسال النموذج يظهر لك ملخص رسالتك مع خيار إرساله عبر واتساب أو البريد الإلكتروني. يتم هذا الإرسال من حسابك أنت، ويخضع لسياسات واتساب ومزوّد بريدك."],
         ["ملفات تعريف الارتباط (الكوكيز) والقياس", "قد يستخدم الموقع ملفات تعريف ارتباط وأدوات قياس زيارات (مثل Google Analytics وMeta Pixel عند تفعيلها) لفهم الصفحات الأكثر زيارة وقياس الحملات وتحسين الموقع. يمكنك حظر الكوكيز أو حذفها من إعدادات متصفحك، وسيعمل الموقع ونموذج التواصل دونها. لا نستخدم هذه البيانات للتعرف عليك شخصيًا ولا نبيعها."],
         ["أين تُحفظ البيانات", "تُحفظ طلبات المشروعات لدى مزوّدي الاستضافة وقاعدة البيانات الذين يشغّلون هذا الموقع، ويقتصر الوصول إليها على فريق Trio Vibe. نحتفظ بطلبك ما دامت الحاجة قائمة للرد والمتابعة، ويمكنك طلب حذفه في أي وقت."],
+        ["الهاتف أو البريد يكفي", "يكفي ترك رقم هاتف/واتساب أو بريد إلكتروني واحد للرد عليك؛ لا نطلب الاثنين. وملخص حاسبة الميزانية إن وصلت منها يُرسل منفصلًا عن تفاصيل مشروعك ويمكنك تحريره أو حذفه قبل الإرسال."],
+        ["زمن الرد", "نهدف للرد على طلبات المشروع خلال يوم عمل واحد على وسيلة التواصل التي تركتها."],
         ["حقوقك", `يمكنك في أي وقت طلب معرفة البيانات التي نحتفظ بها عنك أو تعديلها أو حذفها، بمراسلتنا على ${email}.`],
       ]
     : [
@@ -38,6 +40,8 @@ function PrivacyRoute() {
         ["WhatsApp and email", "After submitting the form, you see a summary of your message with the option to send it on WhatsApp or by email. That send happens from your own account and is subject to WhatsApp's and your email provider's policies."],
         ["Cookies and measurement", "The site may use cookies and visit-measurement tools (such as Google Analytics and Meta Pixel when enabled) to understand which pages are visited most, measure campaigns and improve the site. You can block or delete cookies in your browser settings; the site and contact form still work without them. We do not use this data to identify you personally and we do not sell it."],
         ["Where data is stored", "Project requests are stored with the hosting and database providers that run this site, and access is limited to the Trio Vibe team. We keep your request while it is needed to reply and follow up, and you can ask us to delete it at any time."],
+        ["Phone or email is enough", "One phone/WhatsApp number or one email is enough for us to reply; we do not require both. If you arrived from the budget calculator, its summary is sent separately from your project details and you can edit or clear it before sending."],
+        ["Response time", "We aim to reply to project requests within one business day on the contact channel you left."],
         ["Your rights", `You can ask at any time what data we hold about you, or ask us to correct or delete it, by writing to ${email}.`],
       ];
   return (

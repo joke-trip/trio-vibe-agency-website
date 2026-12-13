@@ -22,7 +22,7 @@ export function BackgroundGlow() {
     if (reduced) return;
     px.set(window.innerWidth * 0.72);
     py.set(window.innerHeight * 0.28);
-    const onPointer = (e: PointerEvent) => { px.set(e.clientX); py.set(e.clientY); };
+    const onPointer = (e: PointerEvent) => { if (!Number.isFinite(e.clientX) || !Number.isFinite(e.clientY)) return; px.set(e.clientX); py.set(e.clientY); };
     window.addEventListener("pointermove", onPointer, { passive: true });
     window.addEventListener("pointerdown", onPointer, { passive: true });
     return () => {
