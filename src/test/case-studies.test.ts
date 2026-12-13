@@ -34,8 +34,8 @@ describe("transferred case studies", () => {
     expect(counts).toEqual({
       "zoser-tech-egypt": 15, "proenglish-uae": 15, "rsa-plus-qatar": 1,
       "99-general-trading-uae": 1, "dotlynx-integrated-digital-growth": 4,
-      "egypt-national-expo": 4, "ta-vie-fashion": 3, "life-ev": 4,
-      "onestop-training": 4, "new-life-clinics": 3,
+      "egypt-national-expo": 3, "ta-vie-fashion": 1, "life-ev": 3,
+      "onestop-training": 3, "new-life-clinics": 2,
     });
     for (const c of caseStudies) {
       const d = caseDetails[c.slug]!;
@@ -50,6 +50,15 @@ describe("transferred case studies", () => {
       }
     }
     expect(caseDetails["proenglish-uae"]!.video).toContain("reel.b64.txt");
+    // Owner instruction 2026-12-14: results/overview deck pages removed;
+    // the figures are already written at the top of each case file.
+    for (const c of caseStudies) {
+      for (const img of caseDetails[c.slug]!.gallery) {
+        expect(img.src).not.toMatch(/-(results|overview)\.svg$/);
+        expect(img.caption_en).not.toMatch(/results page|project overview/i);
+        expect(img.caption_ar).not.toMatch(/صفحة النتائج|نظرة عامة أصلية/);
+      }
+    }
   });
   it("every case has both languages and its original image", () => {
     for (const c of caseStudies) {
