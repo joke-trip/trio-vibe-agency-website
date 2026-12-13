@@ -40,8 +40,8 @@ const defaultPlans: Plan[] = [
     promise_ar: "الهوية والمحتوى والأداء كنظام واحد متكامل.",
     who_en: "For brands that want one team across the full system.",
     who_ar: "للعلامات التي تريد فريقًا واحدًا للنظام كاملًا.",
-    features_en: ["Full brand and content system", "Campaigns across markets", "Priority planning and iteration"],
-    features_ar: ["نظام هوية ومحتوى متكامل", "حملات عبر أكثر من سوق", "أولوية في التخطيط والتطوير"],
+    features_en: ["Full brand and content system", "Campaigns across markets", "Planning and iteration cadence agreed in writing"],
+    features_ar: ["نظام هوية ومحتوى متكامل", "حملات عبر أكثر من سوق", "إيقاع تخطيط وتطوير متفق عليه كتابةً"],
     price_from: null,
   },
 ];

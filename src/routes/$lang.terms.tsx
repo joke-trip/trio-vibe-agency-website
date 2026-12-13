@@ -30,6 +30,7 @@ function TermsRoute() {
         ["الأعمال والنتائج المعروضة", "الأرقام والحالات المعروضة نتائج موثقة من أعمال سابقة، وليست وعدًا بنتيجة مماثلة لأي مشروع جديد؛ فالنتائج تختلف حسب السوق والمنتج والميزانية."],
         ["المخرجات والكميات", "مخرجات كل باقة وعددها ومواعيد تسليمها تُثبّت كتابةً في عرضك قبل بدء العمل، مضبوطة على حجم عملك وسوقك. لا توجد أعداد جاهزة ملزمة خارج العرض المكتوب."],
         ["صور الأرشيف", "بعض صور الحالات المعروضة من أرشيف القطاع وليست كريتيف العميل نفسه، وتُوسم بذلك صراحة أينما ظهرت."],
+        ["الدفع والتعديلات والإلغاء", "الدفع والعربون وعدد التعديلات ومواعيد التسليم وشروط الإيقاف أو الإلغاء ومسؤوليات الاعتماد وحساب الإعلانات وإذن عرض الأعمال تُثبّت كلها في العرض المكتوب قبل بدء العمل، ولا تسري شروط خارجة عنه."],
         ["الملكية الفكرية", "محتوى الموقع وتصميمه وشعار Trio Vibe ملك للوكالة. أعمال العملاء المعروضة تظل ملكًا لأصحابها، وتُعرض هنا لغرض عرض الأعمال."],
         ["التواصل", `لأي استفسار عن هذه الشروط راسلنا على ${email} أو عبر صفحة التواصل.`],
       ]
@@ -39,6 +40,7 @@ function TermsRoute() {
         ["Work and results shown", "The figures and cases shown are documented results from past work. They are not a promise of a similar result for any new project; outcomes vary by market, product, and budget."],
         ["Deliverables and quantities", "Each plan's deliverables, quantities and delivery dates are fixed in writing in your proposal before work starts, sized to your scope and market. No template counts bind either side outside the written proposal."],
         ["Archive images", "Some case images shown come from the sector archive rather than the client's own creative, and are labelled as such wherever they appear."],
+        ["Payment, revisions and cancellation", "Payment, deposits, revision counts, delivery dates, pause/cancellation terms, approval responsibilities, the ad account, and portfolio-display permission are all fixed in the written proposal before work starts; nothing outside it applies."],
         ["Intellectual property", "The site's content, design, and the Trio Vibe logo belong to the agency. Client work shown remains its owners' property and is displayed here as portfolio."],
         ["Contact", `For any question about these terms, write to ${email} or use the contact page.`],
       ];

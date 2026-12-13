@@ -323,7 +323,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
           <label htmlFor="contact-phone" className={labelClass}>{t.phone}</label>
           <div dir="ltr" className="flex gap-2">
             <BrandSelect name="country_code" value={countryCode} onChange={(v) => { setCountryCode(v); requestAnimationFrame(refreshCompleted); }} label={t.country} placeholder="+20" className="w-[8.25rem] shrink-0" options={COUNTRIES.map((c) => ({ value: c.code, label: `${c.code} ${lang === "en" ? c.en : c.ar}` }))} />
-            <input id="contact-phone" name="phone_local" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={15} placeholder={countryCode === "+20" ? "10 1234 5678" : t.phone} aria-invalid={fieldErrors["phone"] ? true : undefined} aria-describedby={[describedBy("phone"), countryCode === "+20" ? "contact-phone-hint" : undefined].filter(Boolean).join(" ") || undefined} className={inputCls("phone")} />
+            <input id="contact-phone" name="phone_local" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={15} placeholder={countryCode === "+20" ? "10 1234 5678" : t.phone} aria-invalid={fieldErrors["phone"] ? true : undefined} aria-describedby={[describedBy("phone"), countryCode === "+20" ? "contact-phone-hint" : undefined].filter(Boolean).join(" ") || undefined} className={`${inputCls("phone")} min-w-0 flex-1`} />
           </div>
           {countryCode === "+20" ? <p id="contact-phone-hint" className="mt-2 text-sm text-muted-foreground">{lang === "en" ? <>Egyptian mobile without the leading zero, e.g. <span dir="ltr">10 1234 5678</span>.</> : <>رقم موبايل مصري بدون صفر البداية، مثال <span dir="ltr">10 1234 5678</span>.</>}</p> : null}
           {errorFor("phone")}
@@ -412,7 +412,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
           state disables it, at full contrast (no faded opacity). */}
       <button type="submit" disabled={state === "sending"} aria-busy={state === "sending"} className="relative z-10 min-h-12 scroll-mt-32 scroll-mb-10 rounded-full bg-primary px-7 py-4 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.01] disabled:cursor-wait disabled:hover:scale-100">{state === "sending" ? t.sending : t.submit}</button>
       </div></div>
-      <input name="company_website" tabIndex={-1} autoComplete="off" className="absolute -left-[10000px] h-px w-px" aria-hidden="true" />
+      <input name="company_website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
     </form>
 
     <AnimatePresence>
