@@ -64,6 +64,7 @@ export type HomeContent = ShellContent & {
   sectors: Tables<"sectors">[];
   sectorCounts: Record<string, number>;
   sectorCovers: Record<string, Media>;
+  caseCovers: Record<string, Media>;
   sectorWall: Media[];
   articles: Tables<"articles">[];
   categories: Tables<"article_categories">[];

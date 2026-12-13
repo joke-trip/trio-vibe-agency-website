@@ -59,7 +59,7 @@ export function HomePage({ content }: { content: HomeContent }) {
   return <main>
     {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
     {section("proof") ? <Proof compact section={section("proof")!} stats={content.stats} cases={content.cases} media={content.media} lang={lang} /> : null}
-    {section("work") ? <Work compact cases={content.cases} section={numbered("work","02")!} items={content.portfolio} sectors={content.sectors} counts={content.sectorCounts} media={content.media} lang={lang} /> : null}
+    {section("work") ? <Work compact cases={content.cases} caseCovers={content.caseCovers} section={numbered("work","02")!} items={content.portfolio} sectors={content.sectors} counts={content.sectorCounts} media={content.media} lang={lang} /> : null}
     <Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"} />
     {section("creative") ? <CreativeWall section={numbered("creative","04")!} items={content.portfolio} media={content.media} lang={lang} wall={content.sectorWall} sectors={content.sectors} /> : null}
     {section("capabilities") && section("downloads") ? <Capabilities section={numbered("capabilities","05")!} downloadSection={section("downloads")!} capabilities={content.capabilities} services={content.services} documents={content.documents} documentUrls={content.documentUrls} lang={lang} /> : null}

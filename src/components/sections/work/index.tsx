@@ -15,7 +15,7 @@ import { Link } from "@tanstack/react-router";
 // Work combines portfolio_items with the real sector media archive.
 // Type filters and sector filters are two visually separate, labelled rows;
 // on mobile each row scrolls horizontally (filter-scroll + no-scrollbar).
-export function Work({ section, items, sectors, counts, media, lang, compact = false, cases = [] }: { section: Tables<"sections">; items: Tables<"portfolio_items">[]; sectors: Tables<"sectors">[]; counts: Record<string, number>; media: Record<string, Media>; lang: Lang; compact?: boolean; cases?: Tables<"cases">[] }) {
+export function Work({ section, items, sectors, counts, media, lang, compact = false, cases = [], caseCovers = {} }: { section: Tables<"sections">; items: Tables<"portfolio_items">[]; sectors: Tables<"sectors">[]; counts: Record<string, number>; media: Record<string, Media>; lang: Lang; compact?: boolean; cases?: Tables<"cases">[]; caseCovers?: Record<string, Media> }) {
   const [category, setCategory] = useState("All");
   const [sectorContent, setSectorContent] = useState<SectorContent | null>(null);
   const [activeSector, setActiveSector] = useState("");
@@ -50,15 +50,16 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
     .replace(/\s*from the Trio Vibe work archive$/, "");
   const sectorTotal = sectorContent ? (sectorContent.total || counts[sectorContent.sector.id] || sectorContent.items.length) : 0;
   // Home variant: exactly 6 selected works total (4 documented cases +
-  // 2 portfolio pieces), every card clickable to /work. Case images are
-  // intentionally not shown: the stored case creatives belong to other
-  // brands (Pure Cosmetics / Comfort Serve / education visuals), so case
-  // cards lead with their documented metric instead of a mismatched image.
+  // 2 portfolio pieces), every card clickable to /work. Case covers are
+  // real archive images matched to each case's field (stored case
+  // creatives belong to other brands), under a dark gradient so the
+  // documented metric stays readable.
   if (compact) return <SectionShell id="work" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)}>
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
       {cases.slice(0, 4).map((item, caseIndex) => <a key={item.id} href={`/${lang}/work#case-${item.slug}`} className="spotlight card-lift group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
         <div className="relative overflow-hidden border-b border-border">
-          <MediaImage media={(item.media_id ? media[item.media_id] : undefined) ?? (items[caseIndex]?.media_id ? media[items[caseIndex]!.media_id!] : null)} lang={lang} contain className="aspect-[4/3]!" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
+          <MediaImage media={caseCovers[item.slug] ?? (item.media_id ? media[item.media_id] : undefined) ?? (items[caseIndex]?.media_id ? media[items[caseIndex]!.media_id!] : null)} lang={lang} className="aspect-[4/3]!" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
+          <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
           <span className="absolute bottom-3 start-3 rounded-full bg-black/70 px-3 py-1.5 font-display text-base font-bold text-primary backdrop-blur" dir="auto"><bdi>{localized(item, "metric", lang)}</bdi></span>
         </div>
         <div className="flex flex-1 flex-col p-5 sm:p-6">

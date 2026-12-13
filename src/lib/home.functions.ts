@@ -70,12 +70,31 @@ export const getHomeContent = createServerFn({ method: "GET" })
     const sectorCovers: Record<string, (typeof sectorSigned)[string]> = {};
     mergedSectors.forEach((sector, i) => { const row = coverRows[i]; if (row && sectorSigned[row.id]) sectorCovers[sector.id] = sectorSigned[row.id]!; });
     const sectorWall = wallRows.map((row) => sectorSigned[row.id]).filter(Boolean);
+    // Case covers: real archive images matched to each case's field (the
+    // stored case creatives belong to other brands, so they are not shown
+    // as if they were the client's own work).
+    const caseCoverSpec: Record<string, [string, number]> = {
+      "reflection-point": ["agency-b2b", 2],
+      "beauty-select": ["beauty-aesthetics", 2],
+      luxury: ["products-ecommerce", 2],
+      khadija: ["products-ecommerce", 3],
+    };
+    const caseCoverRows = cases.map((c) => {
+      const spec = caseCoverSpec[c.slug];
+      if (!spec) return undefined;
+      const sector = mergedSectors.find((x) => x.slug === spec[0]);
+      const list = sector ? bySector.get(sector.id) ?? [] : [];
+      return list[spec[1]] ?? list[0];
+    }).filter(Boolean) as typeof sectorMedia;
+    const caseSigned = await signMedia(supabaseAdmin, caseCoverRows);
+    const caseCovers: Record<string, (typeof caseSigned)[string]> = {};
+    cases.forEach((c, i) => { const row = caseCoverRows[i]; if (row && caseSigned[row.id]) caseCovers[c.slug] = caseSigned[row.id]!; });
     return {
       ...parsed,
       logoUrl: brandUrls.get(parsed.brand.logo_path) ?? "",
       ogUrl: brandUrls.get(parsed.brand.og_path) ?? "",
       sections, stats, cases, portfolio, capabilities, channels, pillars, steps, founders,
-      toolGroups, tools, documents, services: mergedServices, sectors: mergedSectors, sectorCounts, sectorCovers, sectorWall, articles: mergedArticles, categories: mergedCategories, media,
+      toolGroups, tools, documents, services: mergedServices, sectors: mergedSectors, sectorCounts, sectorCovers, sectorWall, caseCovers, articles: mergedArticles, categories: mergedCategories, media,
       documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
     };
   });
