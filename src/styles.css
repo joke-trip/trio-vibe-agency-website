@@ -121,3 +121,35 @@ html[dir="rtl"] .marquee-track { animation-name: marquee-rtl; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+/* --- Review fixes: Arabic, mobile, loading, language toggle --- */
+html[dir="rtl"] *, html[dir="rtl"] .eyebrow { letter-spacing: 0 !important; }
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3 { line-height: 1.35; }
+.bidi-num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.filter-scroll { overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 1rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; mask-image: linear-gradient(to right, black 92%, transparent); }
+.filter-scroll::-webkit-scrollbar { display: none; }
+html[dir="rtl"] .filter-scroll { mask-image: linear-gradient(to left, black 92%, transparent); }
+img { height: auto; object-fit: cover; }
+@media (max-width: 640px) {
+  .container-site { width: min(100% - 2rem, 80rem); }
+  section { scroll-margin-top: 5rem; }
+}
+.lang-toggle { display: inline-flex; gap: .35rem; align-items: center; font-size: .85rem; }
+.whatsapp-float { position: fixed; inset-inline-end: calc(1rem + env(safe-area-inset-right, 0px)); bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 50; }
+.loading-screen { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--background); animation: loading-out .45s var(--ease-premium) .9s forwards; animation-fill-mode: forwards; pointer-events: none; }
+.loading-screen img { width: min(240px, 60vw); animation: loading-in .8s var(--ease-premium) both; }
+@keyframes loading-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes loading-out { to { opacity: 0; visibility: hidden; display: none; } }
+@media (prefers-reduced-motion: reduce) { .loading-screen { display: none; } }
+
+/* --- Sections pass: mobile spacing, overflow, Arabic headings --- */
+html, body { overflow-x: clip; max-width: 100%; }
+img, picture, video { max-width: 100%; }
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3 { line-height: 1.4; }
+@media (max-width: 640px) {
+  .container-site { width: min(100% - 2rem, 80rem); }
+  .eyebrow { font-size: 0.65rem; }
+  section { scroll-margin-top: 4.5rem; }
+}

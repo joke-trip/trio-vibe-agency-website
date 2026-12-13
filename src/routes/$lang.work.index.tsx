@@ -3,7 +3,7 @@ import { getHomeContent } from "@/lib/home.functions";
 import { Work } from "@/components/sections/work";
 import { pageHead } from "@/components/seo/meta";
 
-export const Route = createFileRoute("/$lang/work")({
+export const Route = createFileRoute("/$lang/work/")({
   loader: ({ params }) => getHomeContent({ data: { lang: params.lang as "en" | "ar" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";

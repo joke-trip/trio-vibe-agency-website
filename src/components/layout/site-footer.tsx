@@ -17,6 +17,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
           <div className="grid gap-3 text-sm text-muted-foreground">
             <a href={`/${lang}/work`}>{lang === "en" ? "Work" : "الأعمال"}</a>
             <a href={`/${lang}/services/brand`}>{lang === "en" ? "Services" : "الخدمات"}</a>
+            <a href={`/${lang}/pricing`}>{lang === "en" ? "Pricing" : "الأسعار"}</a>
             <a href={`/${lang}/insights`}>{lang === "en" ? "Insights" : "الرؤى"}</a>
           </div>
         </div>

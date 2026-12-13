@@ -26,13 +26,13 @@ export const submitBrief = createServerFn({ method: "POST" })
     if (throttleError || !allowed) return { ok: false as const, message: "Please wait before sending another brief." };
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { error } = await client.from("contact_submissions").insert({
-      name: data.name, brand: data.brand, market: data.market, service_needed: data.service_needed,
+      name: data.name, email: data.email, phone: data.phone, brand: data.brand, market: data.market, service_needed: data.service_needed,
       budget_range: data.budget_range, message: data.message,
     });
     if (error) return { ok: false as const, message: "We couldn't save your brief. Please try WhatsApp instead." };
     const webhook = process.env["CONTACT_NOTIFICATION_WEBHOOK"];
     if (webhook) {
-      await fetch(webhook, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "new_brief" }) }).catch(() => undefined);
+      await fetch(webhook, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "new_brief", name: data.name, email: data.email, phone: data.phone, market: data.market, service_needed: data.service_needed, budget_range: data.budget_range }) }).catch(() => undefined);
     }
     return { ok: true as const };
   });

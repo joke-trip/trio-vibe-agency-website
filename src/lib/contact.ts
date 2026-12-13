@@ -2,6 +2,8 @@ import { z } from "zod";
 
 export const contactSchema = z.object({
   name: z.string().trim().min(2).max(100),
+  email: z.string().trim().email().max(160),
+  phone: z.string().trim().regex(/^[+()\d\s-]{7,24}$/),
   brand: z.string().trim().min(2).max(120),
   market: z.string().trim().min(2).max(80),
   service_needed: z.string().trim().min(2).max(120),
@@ -13,4 +15,4 @@ export const contactSchema = z.object({
 });
 export type ContactInput = z.infer<typeof contactSchema>;
 
-export const publicContactFields = ["name", "brand", "market", "service_needed", "budget_range", "message"] as const;
+export const publicContactFields = ["name", "email", "phone", "brand", "market", "service_needed", "budget_range", "message"] as const;

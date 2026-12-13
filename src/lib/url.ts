@@ -25,3 +25,17 @@ export function headings(markdown: string) {
     return [{ level: match[1].length, title, id }];
   });
 }
+
+export function preferredLanguage(acceptLanguage: string | null | undefined): Lang {
+  if (!acceptLanguage) return "en";
+  const entries = acceptLanguage.split(",").map((part) => {
+    const [tag, ...params] = part.trim().split(";");
+    const quality = params.map((param) => /^q=([0-9.]+)$/.exec(param.trim())?.[1]).find(Boolean);
+    return { tag: (tag ?? "").toLowerCase(), quality: quality ? Number(quality) : 1 };
+  }).filter((entry) => entry.tag && entry.quality > 0).sort((a, b) => b.quality - a.quality);
+  for (const entry of entries) {
+    if (entry.tag === "ar" || entry.tag.startsWith("ar-")) return "ar";
+    if (entry.tag === "en" || entry.tag.startsWith("en-")) return "en";
+  }
+  return "en";
+}

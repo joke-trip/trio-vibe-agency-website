@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules (review fixes)
+Map: src/routes (EN/AR pages), src/components (sections/layout/pricing), src/lib (server functions, contact, media, seo), src/admin, db/seed.sql, supabase/migrations.
+Rules: never invent prices/metrics/bios; Arabic must not use letter-spacing or split letters; language toggle stays visible in header (no menu); loading screen short + reduced-motion safe; public media uses stable public URLs, not signed; .env never committed; SITE_URL is the only absolute-URL base; RLS deny-by-default, admin allowlist + MFA; test EN+AR desktop+mobile before merge.
+
+## Deployment & data (review fixes)
+Cloudflare Workers (`wrangler.toml`, name `trio-vibe`); env vars and steps in README.md / `.env.example` — `SUPABASE_SERVICE_ROLE_KEY`, `TURNSTILE_SECRET_KEY` and `CONTACT_NOTIFICATION_WEBHOOK` are encrypted secrets, never `VITE_`-prefixed or committed. Migration order: base `20261213010009`…`20261213011942` first, then `202612130001_review_fixes.sql` (idempotent; buckets media/documents public-read, pricing/budget RLS deny-by-default with editor+MFA writes, 3 empty-price plans, Arabic fixes, 12 capability services), then `db/seed.sql`. Admin: allowlist row in `admin_users` + TOTP MFA (aal2) via `/auth`; media library lives in `/admin` → Media library.
