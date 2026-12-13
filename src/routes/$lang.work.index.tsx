@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getHomeContent } from "@/lib/home.functions";
 import { PortfolioUnified } from "@/components/sections/work/portfolio-unified";
+import { CaseStudies } from "@/components/sections/work/case-studies";
 import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
 
 export const Route = createFileRoute("/$lang/work/")({
@@ -28,5 +29,6 @@ function WorkRoute() {
         <PortfolioUnified sectors={content.sectors} counts={content.sectorCounts} cases={content.cases} caseCovers={content.caseCovers} media={content.media} lang={content.lang} />
       </div>
     </section>
+    <CaseStudies lang={content.lang} />
   </main>;
 }

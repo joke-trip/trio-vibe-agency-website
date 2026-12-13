@@ -1,7 +1,7 @@
 import type { HomeContent } from "@/lib/content.types";
 import { Hero } from "./hero";
 import { Proof } from "./proof";
-import { Work } from "./work";
+import { CaseStudies } from "./work/case-studies";
 import { Downloads } from "./downloads";
 import { Process } from "./process";
 import { Sectors } from "./sectors";
@@ -59,7 +59,7 @@ export function HomePage({ content }: { content: HomeContent }) {
     {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
     {section("proof") ? <Proof compact section={section("proof")!} cases={content.cases} media={content.media} lang={lang} /> : null}
     <Partners lang={lang} />
-    {section("work") ? <Work cases={content.cases} caseCovers={content.caseCovers} section={numbered("work","02")!} items={content.portfolio} media={content.media} lang={lang} /> : null}
+    <CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Case studies" : "02 — الكيس ستاديز"} />
     <Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"} />
     <ServiceSlider lang={lang} />
     {section("downloads") ? <section className="container-site"><Downloads compact section={section("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}
