@@ -41,15 +41,23 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
   // cards lead with their documented metric instead of a mismatched image.
   if (compact) return <SectionShell id="work" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)}>
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-      {cases.slice(0, 4).map((item) => <a key={item.id} href={`/${lang}/work`} className="spotlight group flex flex-col rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/60 sm:p-6">
-        <p className="eyebrow">{localized(item, "category", lang)}</p>
-        <h3 className="mt-2 font-display text-xl font-bold [unicode-bidi:plaintext]">{localized(item, "title", lang)}</h3>
-        <p className="mt-3 line-clamp-3 text-base leading-7 text-muted-foreground [unicode-bidi:plaintext]">{localized(item, "description", lang)}</p>
-        <p className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4 font-display text-lg font-bold text-primary [unicode-bidi:plaintext]"><span>{localized(item, "metric", lang)}</span><ArrowUpRight className="size-5 shrink-0 rtl:-scale-x-100" /></p>
+      {cases.slice(0, 4).map((item) => <a key={item.id} href={`/${lang}/work#case-${item.slug}`} className="spotlight card-lift group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="relative flex aspect-[4/3] flex-col justify-between overflow-hidden border-b border-border bg-[radial-gradient(120%_120%_at_80%_0%,oklch(72.3%_0.181_48.5/0.28),transparent_60%)] p-5 sm:p-6">
+          <p className="eyebrow">{localized(item, "category", lang)}</p>
+          <p className="font-display text-[clamp(1.9rem,5vw,2.7rem)] font-bold leading-none text-primary [unicode-bidi:plaintext]">{localized(item, "metric", lang)}</p>
+        </div>
+        <div className="flex flex-1 flex-col p-5 sm:p-6">
+          <h3 className="flex items-start justify-between gap-2 font-display text-xl font-bold [unicode-bidi:plaintext]">{localized(item, "title", lang)}<ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" /></h3>
+          <p className="mt-2.5 line-clamp-3 text-base leading-7 text-muted-foreground [unicode-bidi:plaintext]">{localized(item, "description", lang)}</p>
+        </div>
       </a>)}
-      {items.slice(0, Math.max(0, 6 - Math.min(cases.length, 4))).map((item) => <a key={item.id} href={`/${lang}/work`} className="group min-w-0">
-        <MediaImage media={item.media_id ? media[item.media_id] : null} lang={lang} contain className="aspect-[4/3]! rounded-xl border border-border" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
-        <div className="pt-3 sm:pt-5"><p className="eyebrow">{categoryName(item.category)}</p><h3 className="mt-1.5 flex items-center justify-between gap-2 font-display text-lg leading-snug [unicode-bidi:plaintext] sm:mt-2 sm:text-2xl">{localized(item, "title", lang)}<ArrowUpRight className="size-5 shrink-0 text-primary rtl:-scale-x-100" /></h3></div>
+      {items.slice(0, Math.max(0, 6 - Math.min(cases.length, 4))).map((item) => <a key={item.id} href={`/${lang}/work#work-${item.id}`} className="spotlight card-lift group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+        <MediaImage media={item.media_id ? media[item.media_id] : null} lang={lang} contain className="aspect-[4/3]! border-b border-border" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
+        <div className="flex flex-1 flex-col p-5 sm:p-6">
+          <p className="eyebrow">{categoryName(item.category)}</p>
+          <h3 className="mt-2 flex items-start justify-between gap-2 font-display text-xl font-bold [unicode-bidi:plaintext]">{localized(item, "title", lang)}<ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" /></h3>
+          <p className="mt-2.5 line-clamp-3 text-base leading-7 text-muted-foreground [unicode-bidi:plaintext]">{localized(item, "description", lang)}</p>
+        </div>
       </a>)}
     </div>
     <div className="mt-8 text-center"><a href={`/${lang}/work`} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{ar ? "كل الأعمال بالقطاعات" : "All work by sector"}<ArrowUpRight className="size-4 rtl:-scale-x-100" /></a></div>
@@ -81,7 +89,7 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
     ) : <div className="mt-8" />}
     <motion.div layout className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
       <AnimatePresence mode="popLayout">
-        {activeSector && sectorContent ? sectorContent.items.slice(0, 12).map((item) => <motion.a layout key={item.id} href={`/${lang}/work/${sectorContent.sector.slug}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="group min-w-0"><MediaImage media={item} lang={lang} contain className="aspect-[4/5]! rounded-xl border border-border" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw" /><p className="mt-2 line-clamp-2 text-[11px] leading-5 text-muted-foreground sm:mt-3 sm:text-sm">{caption(item)}</p></motion.a>) : filtered.map((item) => <motion.article layout key={item.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }} className="group min-w-0">
+        {activeSector && sectorContent ? sectorContent.items.slice(0, 12).map((item) => <motion.a layout key={item.id} href={`/${lang}/work/${sectorContent.sector.slug}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="group min-w-0"><MediaImage media={item} lang={lang} contain className="aspect-[4/5]! rounded-xl border border-border" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw" /><p className="mt-2 line-clamp-2 text-[11px] leading-5 text-muted-foreground sm:mt-3 sm:text-sm">{caption(item)}</p></motion.a>) : filtered.map((item) => <motion.article layout id={`work-${item.id}`} key={item.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }} className="group min-w-0 scroll-mt-28">
           <MediaImage media={item.media_id ? media[item.media_id] : null} lang={lang} contain className="aspect-[4/3]! rounded-xl border border-border" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw" />
           <div className="pt-3 sm:pt-5"><p className="eyebrow">{categoryName(item.category)}</p><h3 className="mt-1.5 font-display text-lg leading-snug sm:mt-2 sm:text-3xl">{localized(item, "title", lang)}</h3><p className="mt-2 line-clamp-3 text-xs leading-5 text-muted-foreground sm:mt-3 sm:text-sm sm:leading-6">{localized(item, "description", lang)}</p><p className="mt-2 text-[9px] uppercase ltr:tracking-[0.1em] text-primary sm:mt-3 sm:text-[10px]">{localized(item, "tags", lang)}</p></div>
         </motion.article>)}

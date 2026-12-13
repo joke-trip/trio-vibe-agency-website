@@ -5,7 +5,8 @@ import { Work } from "./work";
 import { Capabilities } from "./capabilities";
 import { Process } from "./process";
 import { CreativeWall } from "./creative";
-import { Contact } from "./contact";
+import { Cta } from "@/components/ui/cta";
+import { Reveal } from "@/components/ui/reveal";
 import { PricingSection, type Plan } from "@/components/pricing/pricing-section";
 
 // Default plans: no prices (price_from stays null -> "Request a quote") and no
@@ -43,15 +44,15 @@ const defaultPlans: Plan[] = [
   },
 ];
 
-// Home: hero, proof strip, selected work, animated creative wall, services,
-// how we work, pricing/budget, qualification form. The Trio section lives
-// on inner pages only, per owner request.
+// Home = summaries only: hero, proof, 6 selected works, animated creative
+// wall, services + content plan, process, pricing teaser, final CTA.
+// Full pricing/calculator -> /pricing; full form -> /contact. No Trio here.
 export function HomePage({ content }: { content: HomeContent }) {
   const { lang } = content;
   const section = (key: string) => content.sections.find((item) => item.key === key);
   const hero = section("hero");
   // Sequential home numbering (01-07) regardless of inner-page numbering in DB.
-  const numbered = (key: string, n: string) => { const s = section(key); return s ? { ...s, eyebrow_en: s.eyebrow_en.replace(/^\d+\s*—\s*/, `${n} — `), eyebrow_ar: s.eyebrow_ar.replace(/^\d+\s*—\s*/, `${n} — `) } : s; };
+  const numbered = (key: string, n: string) => { const s = section(key); const strip = (v: string) => v.replace(/^[\d٠-٩]+\s*[—–-]\s*/, ""); return s ? { ...s, eyebrow_en: `${n} — ${strip(s.eyebrow_en)}`, eyebrow_ar: `${n} — ${strip(s.eyebrow_ar)}` } : s; };
   return <main>
     {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
     {section("proof") ? <Proof compact section={section("proof")!} stats={content.stats} cases={content.cases} media={content.media} lang={lang} /> : null}
@@ -59,7 +60,22 @@ export function HomePage({ content }: { content: HomeContent }) {
     {section("creative") ? <CreativeWall section={numbered("creative","03")!} items={content.portfolio} media={content.media} lang={lang} /> : null}
     {section("capabilities") && section("downloads") ? <Capabilities section={numbered("capabilities","04")!} downloadSection={section("downloads")!} capabilities={content.capabilities} services={content.services} documents={content.documents} documentUrls={content.documentUrls} lang={lang} /> : null}
     {section("process") ? <Process section={numbered("process","05")!} steps={content.steps} lang={lang} /> : null}
-    <PricingSection lang={lang} plans={defaultPlans} whatsapp={content.contact.whatsapp} />
-    {section("contact") ? <Contact section={{ ...section("contact")!, eyebrow_en: "07 — Let's build", eyebrow_ar: "07 — لنبدأ" }} contact={content.contact} capabilities={content.capabilities} lang={lang} /> : null}
+    <PricingSection teaser lang={lang} plans={defaultPlans} whatsapp={content.contact.whatsapp} />
+    <section id="start" className="container-site py-10 sm:py-14 lg:py-20">
+      <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-12 text-center sm:px-10 sm:py-16">
+        <div aria-hidden className="hero-glow" />
+        <p className="eyebrow relative">{lang === "en" ? "07 — Let's build" : "07 — لنبدأ"}</p>
+        <h2 className="relative mx-auto mt-4 max-w-3xl font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
+          {lang === "en" ? "Tell us where your brand is today." : "احكيلنا علامتك واقفة فين النهاردة."}
+        </h2>
+        <p className="relative mx-auto mt-5 max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">
+          {lang === "en" ? "Three short steps, country codes included, and your full message prepared for WhatsApp or email." : "ثلاث خطوات قصيرة، بأكواد الدول، ورسالتك كاملة جاهزة للإرسال على واتساب أو بالميل."}
+        </p>
+        <div className="relative mt-8 flex flex-wrap justify-center gap-3">
+          <Cta href={`/${lang}/contact`}>{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>
+          <Cta href={`/${lang}/work`} secondary>{lang === "en" ? "View our work" : "شاهد أعمالنا"}</Cta>
+        </div>
+      </Reveal>
+    </section>
   </main>;
 }

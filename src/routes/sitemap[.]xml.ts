@@ -37,7 +37,10 @@ export const Route = createFileRoute("/sitemap.xml")({
     const entries: Entry[] = [
       { en: "/en", ar: "/ar", modified: latest(sections) },
       { en: "/en/work", ar: "/ar/work", modified: latest(portfolio) },
+      { en: "/en/services", ar: "/ar/services", modified: latest(services) },
       { en: "/en/pricing", ar: "/ar/pricing" },
+      { en: "/en/privacy", ar: "/ar/privacy" },
+      { en: "/en/terms", ar: "/ar/terms" },
       { en: "/en/contact", ar: "/ar/contact", modified: sections.find((row) => row.key === "contact")?.updated_at },
     ];
     // Insights stays out of the sitemap until something is actually published.

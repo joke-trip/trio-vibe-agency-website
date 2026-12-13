@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getHomeContent } from "@/lib/home.functions";
 import { Work } from "@/components/sections/work";
 import { pageHead } from "@/components/seo/meta";
+import { localized } from "@/lib/content.types";
 
 export const Route = createFileRoute("/$lang/work/")({
   loader: ({ params }) => getHomeContent({ data: { lang: params.lang as "en" | "ar" } }),
@@ -15,5 +16,20 @@ function WorkRoute() {
   const content = Route.useLoaderData();
   const section = content.sections.find((item) => item.key === "work");
   if (!section) return <main className="container-site py-40"><h1 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">Work is temporarily unavailable.</h1></main>;
-  return <main className="pt-24"><Work section={section} items={content.portfolio} sectors={content.sectors} counts={content.sectorCounts} media={content.media} lang={content.lang} /></main>;
+  const ar = content.lang === "ar";
+  return <main className="pt-24">
+    {content.cases.length ? <section className="container-site pt-10 sm:pt-14">
+      <p className="eyebrow">{ar ? "حالات موثقة" : "Documented cases"}</p>
+      <h1 className="mt-3 font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-tight">{ar ? "نتائج بأسماء وأرقام" : "Results with names and numbers"}</h1>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-6">
+        {content.cases.map((item) => <article key={item.id} id={`case-${item.slug}`} className="spotlight card-lift scroll-mt-28 rounded-2xl border border-border bg-card p-6 sm:p-8">
+          <p className="eyebrow">{localized(item, "category", content.lang)}</p>
+          <h2 className="mt-2.5 font-display text-2xl font-bold [unicode-bidi:plaintext]">{localized(item, "title", content.lang)}</h2>
+          <p className="mt-3 text-base leading-8 text-muted-foreground [unicode-bidi:plaintext]">{localized(item, "description", content.lang)}</p>
+          <p className="mt-5 border-t border-border pt-4 font-display text-2xl font-bold text-primary [unicode-bidi:plaintext]">{localized(item, "metric", content.lang)}</p>
+        </article>)}
+      </div>
+    </section> : null}
+    <Work section={section} items={content.portfolio} sectors={content.sectors} counts={content.sectorCounts} media={content.media} lang={content.lang} />
+  </main>;
 }

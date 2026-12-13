@@ -6,6 +6,7 @@ import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { MediaImage } from "@/components/ui/media-image";
 import { Cta } from "@/components/ui/cta";
+import { Tilt } from "@/components/ui/motion-extras";
 
 // Hero reads its copy and visual from sections/media.
 // Arabic headline lines are never split into letters and never letter-spaced
@@ -41,7 +42,7 @@ export function Hero({ section, media, lang, contact }: { section: Tables<"secti
         </div>
         <motion.div style={{ y, opacity: cardOpacity, willChange: "transform, opacity" }} initial={reduced ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }} className="group relative">
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
-          <MediaImage media={media} lang={lang} eager className="rounded-2xl border border-border shadow-2xl" sizes="(max-width: 1024px) 100vw, 42vw" />
+          <Tilt max={5}><MediaImage media={media} lang={lang} eager className="rounded-2xl border border-border shadow-2xl" sizes="(max-width: 1024px) 100vw, 42vw" /></Tilt>
           <div className="absolute -bottom-4 start-4 rounded-xl glass border border-border px-4 py-3 sm:-bottom-5 sm:start-5 sm:px-5 sm:py-4"><span className="bidi-num font-display text-2xl text-primary sm:text-3xl">12×</span><p className="mt-1 text-[11px] uppercase ltr:tracking-[0.12em] text-muted-foreground">{lang === "en" ? "Documented ROAS" : "ROAS موثق"}</p></div>
         </motion.div>
       </div>

@@ -1,0 +1,87 @@
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { useRef, type ReactNode } from "react";
+
+// Velvet ease used across the site (see DESIGN-SYSTEM.md).
+export const EASE = [0.16, 1, 0.3, 1] as const;
+
+/**
+ * Word-by-word heading reveal. Splits on WORDS only — Arabic letters are
+ * never separated, so connected glyphs, hamzas and final punctuation stay
+ * intact. Each word rises out of a clipped mask with a soft stagger.
+ */
+export function AnimatedHeading({ text, className = "", as: Tag = "h2", delay = 0 }: {
+  text: string; className?: string; as?: "h1" | "h2"; delay?: number;
+}) {
+  const reduced = useReducedMotion();
+  const words = text.split(/\s+/).filter(Boolean);
+  const MotionTag = Tag === "h1" ? motion.h1 : motion.h2;
+  if (reduced) return <Tag className={className}>{text}</Tag>;
+  return (
+    <MotionTag
+      className={className}
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, amount: 0.35, margin: "0px 0px -6% 0px" }}
+      transition={{ staggerChildren: 0.045, delayChildren: delay }}
+      aria-label={text}
+    >
+      {words.map((word, i) => (
+        <span key={`${word}-${i}`} aria-hidden className="inline-block overflow-hidden pb-[0.14em] -mb-[0.14em] align-bottom">
+          <motion.span
+            className="inline-block will-change-transform"
+            variants={{
+              hidden: { y: "110%", opacity: 0, rotate: 1.5 },
+              show: { y: "0%", opacity: 1, rotate: 0, transition: { duration: 0.82, ease: EASE } },
+            }}
+          >
+            {word}
+          </motion.span>
+          {i < words.length - 1 ? "\u00A0" : null}
+        </span>
+      ))}
+    </MotionTag>
+  );
+}
+
+/**
+ * Light 3D tilt for hero/card surfaces: pointer-driven rotateX/rotateY with
+ * spring smoothing and a moving orange sheen. Hover-capable pointers only;
+ * disabled for reduced motion and touch, so mobile stays at 60fps.
+ */
+export function Tilt({ children, className = "", max = 6 }: { children: ReactNode; className?: string; max?: number }) {
+  const reduced = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const px = useMotionValue(0.5);
+  const py = useMotionValue(0.5);
+  const rotateX = useSpring(useTransform(py, [0, 1], [max, -max]), { stiffness: 160, damping: 20, mass: 0.4 });
+  const rotateY = useSpring(useTransform(px, [0, 1], [-max, max]), { stiffness: 160, damping: 20, mass: 0.4 });
+  const sheenX = useTransform(px, [0, 1], ["15%", "85%"]);
+  const sheenY = useTransform(py, [0, 1], ["15%", "85%"]);
+  const sheen = useTransform(
+    [sheenX, sheenY],
+    ([x, y]) => `radial-gradient(420px circle at ${x} ${y}, oklch(72.3% 0.181 48.5 / 0.16), transparent 65%)`,
+  );
+  if (reduced) return <div className={className}>{children}</div>;
+  return (
+    <div
+      ref={ref}
+      className={className}
+      style={{ perspective: 1100 }}
+      onPointerMove={(e) => {
+        if (e.pointerType !== "mouse" || !ref.current) return;
+        const rect = ref.current.getBoundingClientRect();
+        px.set((e.clientX - rect.left) / rect.width);
+        py.set((e.clientY - rect.top) / rect.height);
+      }}
+      onPointerLeave={() => { px.set(0.5); py.set(0.5); }}
+    >
+      <motion.div
+        className="relative will-change-transform"
+        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+      >
+        {children}
+        <motion.div aria-hidden className="pointer-events-none absolute inset-0 rounded-2xl" style={{ background: sheen, transform: "translateZ(24px)" }} />
+      </motion.div>
+    </div>
+  );
+}

@@ -14,15 +14,19 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
         </div>
         <div>
           <p className="eyebrow mb-5">{lang === "en" ? "Explore" : "استكشف"}</p>
-          <div className="grid gap-3 text-sm text-muted-foreground">
+          <div className="grid gap-1 text-sm text-muted-foreground [&>a]:flex [&>a]:min-h-10 [&>a]:items-center [&>a]:transition-colors [&>a:hover]:text-primary">
+            <a href={`/${lang}`}>{lang === "en" ? "Home" : "الرئيسية"}</a>
             <a href={`/${lang}/work`}>{lang === "en" ? "Work" : "الأعمال"}</a>
-            <a href={`/${lang}/services/brand`}>{lang === "en" ? "Services" : "الخدمات"}</a>
+            <a href={`/${lang}/services`}>{lang === "en" ? "Services" : "الخدمات"}</a>
             <a href={`/${lang}/pricing`}>{lang === "en" ? "Pricing" : "الأسعار"}</a>
+            <a href={`/${lang}/contact`}>{lang === "en" ? "Contact" : "تواصل"}</a>
+            <a href={`/${lang}/privacy`}>{lang === "en" ? "Privacy" : "الخصوصية"}</a>
+            <a href={`/${lang}/terms`}>{lang === "en" ? "Terms" : "الشروط"}</a>
           </div>
         </div>
         <div>
           <p className="eyebrow mb-5">{lang === "en" ? "Contact" : "تواصل"}</p>
-          <div className="grid gap-3 text-sm text-muted-foreground">
+          <div className="grid gap-1 text-sm text-muted-foreground [&>a]:flex [&>a]:min-h-10 [&>a]:items-center [&>a]:transition-colors [&>a:hover]:text-primary">
             {contact.email ? <a href={`mailto:${contact.email}`} dir="ltr">{contact.email}</a> : null}
             {contact.whatsapp ? <a href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" onClick={() => trackEvent("whatsapp_click")} dir="ltr">{contact.phone_display}</a> : null}
             {contact.instagram_url ? <a href={contact.instagram_url} target="_blank" rel="noreferrer" dir="ltr">{contact.instagram_handle}</a> : null}

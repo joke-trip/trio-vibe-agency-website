@@ -21,10 +21,13 @@ import { Route as LangIndexRouteImport } from './routes/$lang.index'
 import { Route as LangContactRouteImport } from './routes/$lang.contact'
 import { Route as LangInsightsRouteImport } from './routes/$lang.insights'
 import { Route as LangPricingRouteImport } from './routes/$lang.pricing'
+import { Route as LangPrivacyRouteImport } from './routes/$lang.privacy'
+import { Route as LangTermsRouteImport } from './routes/$lang.terms'
 import { Route as LangWorkRouteImport } from './routes/$lang.work'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as LangInsightsIndexRouteImport } from './routes/$lang.insights.index'
 import { Route as LangInsightsSlugRouteImport } from './routes/$lang.insights.$slug'
+import { Route as LangServicesIndexRouteImport } from './routes/$lang.services.index'
 import { Route as LangServicesSlugRouteImport } from './routes/$lang.services.$slug'
 import { Route as LangWorkIndexRouteImport } from './routes/$lang.work.index'
 import { Route as LangWorkSectorRouteImport } from './routes/$lang.work.$sector'
@@ -89,6 +92,16 @@ const LangPricingRoute = LangPricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => LangRoute,
 } as any)
+const LangPrivacyRoute = LangPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => LangRoute,
+} as any)
+const LangTermsRoute = LangTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => LangRoute,
+} as any)
 const LangWorkRoute = LangWorkRouteImport.update({
   id: '/work',
   path: '/work',
@@ -108,6 +121,11 @@ const LangInsightsSlugRoute = LangInsightsSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => LangInsightsRoute,
+} as any)
+const LangServicesIndexRoute = LangServicesIndexRouteImport.update({
+  id: '/services/',
+  path: '/services/',
+  getParentRoute: () => LangRoute,
 } as any)
 const LangServicesSlugRoute = LangServicesSlugRouteImport.update({
   id: '/services/$slug',
@@ -142,6 +160,8 @@ export interface FileRoutesByFullPath {
   '/$lang/contact': typeof LangContactRoute
   '/$lang/insights': typeof LangInsightsRouteWithChildren
   '/$lang/pricing': typeof LangPricingRoute
+  '/$lang/privacy': typeof LangPrivacyRoute
+  '/$lang/terms': typeof LangTermsRoute
   '/$lang/work': typeof LangWorkRouteWithChildren
   '/admin': typeof AuthenticatedAdminRoute
   '/$lang/': typeof LangIndexRoute
@@ -149,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/$lang/services/$slug': typeof LangServicesSlugRoute
   '/$lang/work/$sector': typeof LangWorkSectorRoute
   '/$lang/insights/': typeof LangInsightsIndexRoute
+  '/$lang/services/': typeof LangServicesIndexRoute
   '/$lang/work/': typeof LangWorkIndexRoute
   '/$lang/insights/category/$category': typeof LangInsightsCategoryCategoryRoute
 }
@@ -161,12 +182,15 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$lang/contact': typeof LangContactRoute
   '/$lang/pricing': typeof LangPricingRoute
+  '/$lang/privacy': typeof LangPrivacyRoute
+  '/$lang/terms': typeof LangTermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/$lang': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
   '/$lang/services/$slug': typeof LangServicesSlugRoute
   '/$lang/work/$sector': typeof LangWorkSectorRoute
   '/$lang/insights': typeof LangInsightsIndexRoute
+  '/$lang/services': typeof LangServicesIndexRoute
   '/$lang/work': typeof LangWorkIndexRoute
   '/$lang/insights/category/$category': typeof LangInsightsCategoryCategoryRoute
 }
@@ -183,6 +207,8 @@ export interface FileRoutesById {
   '/$lang/contact': typeof LangContactRoute
   '/$lang/insights': typeof LangInsightsRouteWithChildren
   '/$lang/pricing': typeof LangPricingRoute
+  '/$lang/privacy': typeof LangPrivacyRoute
+  '/$lang/terms': typeof LangTermsRoute
   '/$lang/work': typeof LangWorkRouteWithChildren
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/$lang/': typeof LangIndexRoute
@@ -190,6 +216,7 @@ export interface FileRoutesById {
   '/$lang/services/$slug': typeof LangServicesSlugRoute
   '/$lang/work/$sector': typeof LangWorkSectorRoute
   '/$lang/insights/': typeof LangInsightsIndexRoute
+  '/$lang/services/': typeof LangServicesIndexRoute
   '/$lang/work/': typeof LangWorkIndexRoute
   '/$lang/insights/category/$category': typeof LangInsightsCategoryCategoryRoute
 }
@@ -206,6 +233,8 @@ export interface FileRouteTypes {
     | '/$lang/contact'
     | '/$lang/insights'
     | '/$lang/pricing'
+    | '/$lang/privacy'
+    | '/$lang/terms'
     | '/$lang/work'
     | '/admin'
     | '/$lang/'
@@ -213,6 +242,7 @@ export interface FileRouteTypes {
     | '/$lang/services/$slug'
     | '/$lang/work/$sector'
     | '/$lang/insights/'
+    | '/$lang/services/'
     | '/$lang/work/'
     | '/$lang/insights/category/$category'
   fileRoutesByTo: FileRoutesByTo
@@ -225,12 +255,15 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/$lang/contact'
     | '/$lang/pricing'
+    | '/$lang/privacy'
+    | '/$lang/terms'
     | '/admin'
     | '/$lang'
     | '/$lang/insights/$slug'
     | '/$lang/services/$slug'
     | '/$lang/work/$sector'
     | '/$lang/insights'
+    | '/$lang/services'
     | '/$lang/work'
     | '/$lang/insights/category/$category'
   id:
@@ -246,6 +279,8 @@ export interface FileRouteTypes {
     | '/$lang/contact'
     | '/$lang/insights'
     | '/$lang/pricing'
+    | '/$lang/privacy'
+    | '/$lang/terms'
     | '/$lang/work'
     | '/_authenticated/admin'
     | '/$lang/'
@@ -253,6 +288,7 @@ export interface FileRouteTypes {
     | '/$lang/services/$slug'
     | '/$lang/work/$sector'
     | '/$lang/insights/'
+    | '/$lang/services/'
     | '/$lang/work/'
     | '/$lang/insights/category/$category'
   fileRoutesById: FileRoutesById
@@ -354,6 +390,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangPricingRouteImport
       parentRoute: typeof LangRoute
     }
+    '/$lang/privacy': {
+      id: '/$lang/privacy'
+      path: '/privacy'
+      fullPath: '/$lang/privacy'
+      preLoaderRoute: typeof LangPrivacyRouteImport
+      parentRoute: typeof LangRoute
+    }
+    '/$lang/terms': {
+      id: '/$lang/terms'
+      path: '/terms'
+      fullPath: '/$lang/terms'
+      preLoaderRoute: typeof LangTermsRouteImport
+      parentRoute: typeof LangRoute
+    }
     '/$lang/work': {
       id: '/$lang/work'
       path: '/work'
@@ -381,6 +431,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/$lang/insights/$slug'
       preLoaderRoute: typeof LangInsightsSlugRouteImport
       parentRoute: typeof LangInsightsRoute
+    }
+    '/$lang/services/': {
+      id: '/$lang/services/'
+      path: '/services'
+      fullPath: '/$lang/services/'
+      preLoaderRoute: typeof LangServicesIndexRouteImport
+      parentRoute: typeof LangRoute
     }
     '/$lang/services/$slug': {
       id: '/$lang/services/$slug'
@@ -458,18 +515,24 @@ interface LangRouteChildren {
   LangContactRoute: typeof LangContactRoute
   LangInsightsRoute: typeof LangInsightsRouteWithChildren
   LangPricingRoute: typeof LangPricingRoute
+  LangPrivacyRoute: typeof LangPrivacyRoute
+  LangTermsRoute: typeof LangTermsRoute
   LangWorkRoute: typeof LangWorkRouteWithChildren
   LangIndexRoute: typeof LangIndexRoute
   LangServicesSlugRoute: typeof LangServicesSlugRoute
+  LangServicesIndexRoute: typeof LangServicesIndexRoute
 }
 
 const LangRouteChildren: LangRouteChildren = {
   LangContactRoute: LangContactRoute,
   LangInsightsRoute: LangInsightsRouteWithChildren,
   LangPricingRoute: LangPricingRoute,
+  LangPrivacyRoute: LangPrivacyRoute,
+  LangTermsRoute: LangTermsRoute,
   LangWorkRoute: LangWorkRouteWithChildren,
   LangIndexRoute: LangIndexRoute,
   LangServicesSlugRoute: LangServicesSlugRoute,
+  LangServicesIndexRoute: LangServicesIndexRoute,
 }
 
 const LangRouteWithChildren = LangRoute._addFileChildren(LangRouteChildren)

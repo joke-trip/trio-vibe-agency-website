@@ -77,6 +77,8 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
   const [message, setMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<string, string>>>({});
   const [openStep, setOpenStep] = useState(1);
+  const [consent, setConsent] = useState(false);
+  const [consentError, setConsentError] = useState(false);
   const [popout, setPopout] = useState<{ brief: Brief; saved: boolean } | null>(null);
   const startedAt = useRef(0);
   const formRef = useRef<HTMLFormElement>(null);
@@ -129,6 +131,7 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
     const localPhone = (raw["phone_local"] ?? "").replace(/[\s()-]/g, "").replace(/^0+/, "");
     const phone = `${raw["country_code"] ?? "+20"}${localPhone}`;
     const brief: Brief = { name: raw["name"] ?? "", brand: raw["brand"] ?? "", email: raw["email"] ?? "", phone, market: raw["market"] ?? "", service_needed: [...new FormData(event.currentTarget).getAll("service_needed")].map(String).join("، "), budget_range: raw["budget_range"] ?? "", message: raw["message"] ?? "" };
+    if (!consent) { setConsentError(true); setState("error"); setMessage(lang === "en" ? "Please agree to the privacy terms so we can reply to you." : "وافق على شروط الخصوصية عشان نقدر نرد عليك."); setOpenStep(3); return; }
     const parsed = contactSchema.safeParse({ ...brief, company_website: raw["company_website"] ?? "", startedAt: startedAt.current });
     if (!parsed.success) {
       const errors: Partial<Record<string, string>> = {};
@@ -158,6 +161,7 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
 
   const input = "min-h-11 w-full scroll-mt-32 rounded-xl border border-border bg-card px-4 py-3 text-base outline-none transition-colors focus:border-primary";
   const labelClass = "mb-2 block text-base font-medium";
+  const req = <span aria-hidden className="text-primary"> *</span>;
   const chip = "flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-primary-foreground hover:border-primary/60";
   const errorFor = (field: string) => fieldErrors[field]
     ? <p id={`contact-${field}-error`} role="alert" className="mt-2 text-sm text-primary">{fieldErrors[field]}</p> : null;
@@ -169,37 +173,41 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
       <ChevronDown className={`ms-auto size-5 shrink-0 text-primary transition-transform duration-300 ${openStep === n ? "rotate-180" : ""}`} />
     </button>
   );
-  const stepBody = (n: number) => openStep === n ? "grid gap-5 rounded-2xl border border-border bg-card/40 p-4 sm:p-5" : "hidden";
+  // Smooth accordion: grid-rows 0fr->1fr with Velvet ease (no layout thrash
+  // beyond the opening panel), fields stay mounted so values never reset.
+  const stepWrap = (n: number) => `grid transition-[grid-template-rows,opacity] duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] ${openStep === n ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`;
+  const stepBody = "grid gap-5 overflow-hidden rounded-2xl border border-border bg-card/40 p-4 sm:p-5";
 
   const popMessage = popout ? buildMessage(popout.brief) : "";
 
   return <>
     <form ref={formRef} onSubmit={onSubmit} className="relative grid scroll-mt-28 gap-3" noValidate>
       {stepHead(1, t.step1)}
-      <div className={stepBody(1)}>
+      <div className={stepWrap(1)} aria-hidden={openStep !== 1}><div className={stepBody}>
       <div className="grid gap-5 sm:grid-cols-2">
-        <div><label htmlFor="contact-name" className={labelClass}>{t.name}</label><input id="contact-name" required name="name" type="text" autoComplete="name" minLength={2} maxLength={100} placeholder={t.name} aria-invalid={Boolean(fieldErrors["name"])} aria-describedby={describedBy("name")} className={input} />{errorFor("name")}</div>
-        <div><label htmlFor="contact-brand" className={labelClass}>{t.brand}</label><input id="contact-brand" required name="brand" type="text" autoComplete="organization" minLength={2} maxLength={120} placeholder={t.brand} aria-invalid={Boolean(fieldErrors["brand"])} aria-describedby={describedBy("brand")} className={input} />{errorFor("brand")}</div>
+        <div><label htmlFor="contact-name" className={labelClass}>{t.name}{req}</label><input id="contact-name" required name="name" type="text" autoComplete="name" minLength={2} maxLength={100} placeholder={t.name} aria-invalid={Boolean(fieldErrors["name"])} aria-describedby={describedBy("name")} className={input} />{errorFor("name")}</div>
+        <div><label htmlFor="contact-brand" className={labelClass}>{t.brand}{req}</label><input id="contact-brand" required name="brand" type="text" autoComplete="organization" minLength={2} maxLength={120} placeholder={t.brand} aria-invalid={Boolean(fieldErrors["brand"])} aria-describedby={describedBy("brand")} className={input} />{errorFor("brand")}</div>
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="contact-phone" className={labelClass}>{t.phone}</label>
+          <label htmlFor="contact-phone" className={labelClass}>{t.phone}{req}</label>
           <div dir="ltr" className="flex gap-2">
             <select name="country_code" aria-label={t.country} defaultValue="+20" className="min-h-11 w-[8.5rem] shrink-0 rounded-xl border border-border bg-card px-2 py-3 text-base outline-none focus:border-primary">
               {COUNTRIES.map((c) => <option key={`${c.code}-${c.en}`} value={c.code}>{c.code} {lang === "en" ? c.en : c.ar}</option>)}
             </select>
-            <input id="contact-phone" required name="phone_local" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={15} placeholder="109 426 2726" aria-invalid={Boolean(fieldErrors["phone"])} aria-describedby={describedBy("phone")} className={input} />
+            <input id="contact-phone" required name="phone_local" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={15} placeholder="1X XXXX XXXX" aria-invalid={Boolean(fieldErrors["phone"])} aria-describedby={describedBy("phone")} className={input} />
           </div>
           {errorFor("phone")}
         </div>
-        <div><label htmlFor="contact-email" className={labelClass}>{t.email}</label><input id="contact-email" required name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder="name@example.com" dir="ltr" aria-invalid={Boolean(fieldErrors["email"])} aria-describedby={describedBy("email")} className={input} />{errorFor("email")}</div>
+        <div><label htmlFor="contact-email" className={labelClass}>{t.email}{req}</label><input id="contact-email" required name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder="name@example.com" dir="ltr" aria-invalid={Boolean(fieldErrors["email"])} aria-describedby={describedBy("email")} className={input} />{errorFor("email")}</div>
       </div>
 
-      </div>
+        <button type="button" onClick={() => setOpenStep(2)} className="min-h-11 justify-self-start rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{lang === "en" ? "Continue to your project" : "كمّل لمشروعك"}</button>
+      </div></div>
       {stepHead(2, t.step2)}
-      <div className={stepBody(2)}>
+      <div className={stepWrap(2)} aria-hidden={openStep !== 2}><div className={stepBody}>
       <fieldset className="rounded-2xl border border-primary/25 bg-background/60 p-4">
-        <legend className={labelClass}>{t.service}</legend>
+        <legend className={labelClass}>{t.service}{req}</legend>
         <div className="grid gap-5">
           {([
             { discipline: "Brand", name: lang === "en" ? "Identity" : "هوية" },
@@ -219,7 +227,7 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
         {errorFor("service_needed")}
       </fieldset>
       <fieldset>
-        <legend className={labelClass}>{t.market}</legend>
+        <legend className={labelClass}>{t.market}{req}</legend>
         <div className="flex flex-wrap gap-2.5">
           {t.markets.map((market) => (
             <label key={market} className={chip}><input type="radio" name="market" value={market} className="sr-only" />{market}</label>
@@ -228,11 +236,12 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
         {errorFor("market")}
       </fieldset>
 
-      </div>
+        <button type="button" onClick={() => setOpenStep(3)} className="min-h-11 justify-self-start rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{lang === "en" ? "Continue to budget & details" : "كمّل للميزانية والتفاصيل"}</button>
+      </div></div>
       {stepHead(3, t.step3)}
-      <div className={stepBody(3)}>
+      <div className={stepWrap(3)} aria-hidden={openStep !== 3}><div className={stepBody}>
       <fieldset>
-        <legend className={labelClass}>{t.budget}</legend>
+        <legend className={labelClass}>{t.budget}{req}</legend>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {budgetValues.map((value) => (
             <label key={value} className={chip}><input type="radio" name="budget_range" value={value} defaultChecked={initial.budget === value} className="sr-only" />{t.budgets[value]}</label>
@@ -240,11 +249,16 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
         </div>
         {errorFor("budget_range")}
       </fieldset>
-      <div><label htmlFor="contact-message" className={labelClass}>{t.message}</label><textarea id="contact-message" required name="message" minLength={10} maxLength={2000} rows={5} defaultValue={initial.message} placeholder={t.message} aria-invalid={Boolean(fieldErrors["message"])} aria-describedby={describedBy("message")} className={input} />{errorFor("message")}</div>
-      </div>
+      <div><label htmlFor="contact-message" className={labelClass}>{t.message}{req}</label><textarea id="contact-message" required name="message" minLength={10} maxLength={2000} rows={5} defaultValue={initial.message} placeholder={t.message} aria-invalid={Boolean(fieldErrors["message"])} aria-describedby={describedBy("message")} className={input} />{errorFor("message")}</div>
+      </div></div>
       <input name="company_website" tabIndex={-1} autoComplete="off" className="absolute -left-[10000px] h-px w-px" aria-hidden="true" />
       {import.meta.env["VITE_TURNSTILE_SITE_KEY"] ? <div className="cf-turnstile" data-sitekey={import.meta.env["VITE_TURNSTILE_SITE_KEY"]} data-theme="dark" /> : null}
-      <button type="submit" disabled={state === "sending"} className="relative z-10 min-h-12 scroll-mt-32 scroll-mb-10 rounded-full bg-primary px-7 py-4 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.01] disabled:opacity-50">{state === "sending" ? t.sending : t.submit}</button>
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border border-border bg-card/40 p-4 text-base leading-7">
+        <input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); setConsentError(false); }} aria-invalid={consentError} className="mt-1.5 size-5 shrink-0 accent-[oklch(72.3%_0.181_48.5)]" />
+        <span>{lang === "en" ? <>I agree that Trio Vibe may use my details to reply to this request, as described in the <a href={`/${lang}/privacy`} className="font-semibold text-primary underline">privacy page</a>.</> : <>أوافق على استخدام Trio Vibe لبياناتي للرد على هذا الطلب، كما هو موضح في <a href={`/${lang}/privacy`} className="font-semibold text-primary underline">صفحة الخصوصية</a>.</>}{req}</span>
+      </label>
+      {consentError ? <p role="alert" className="text-sm text-primary">{lang === "en" ? "Please tick the consent box to send your request." : "علّم على خانة الموافقة لإرسال طلبك."}</p> : null}
+      <button type="submit" disabled={state === "sending" || !consent} className="relative z-10 min-h-12 scroll-mt-32 scroll-mb-10 rounded-full bg-primary px-7 py-4 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.01] disabled:opacity-50">{state === "sending" ? t.sending : t.submit}</button>
       {state === "error" && message ? <p role="alert" className="text-base text-primary">{message}</p> : null}
     </form>
 
