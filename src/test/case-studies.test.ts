@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { caseStudies } from "@/lib/case-studies";
+import { caseDetails } from "@/lib/case-studies-detail";
 
 describe("transferred case studies", () => {
   it("has the ten cases from the previous site in order", () => {
@@ -17,16 +18,38 @@ describe("transferred case studies", () => {
   });
   it("last five keep source numbers exactly, labelled reported", () => {
     const byClient = Object.fromEntries(caseStudies.map((c) => [c.client, c]));
-    expect(byClient["Egypt National Expo"]!.metrics.map((m) => m.value)).toEqual(["4M", "50K+"]);
-    expect(byClient["TA VIE"]!.metrics.map((m) => m.value)).toEqual(["6M", "11.7K"]);
-    expect(byClient["Life EV"]!.metrics.map((m) => m.value)).toEqual(["4.7M", "3.6K"]);
+    expect(byClient["Egypt National Expo"]!.metrics.map((m) => m.value)).toEqual(["EGP 900K", "4M", "50K+", "8K", "4K–5K", "EGP 120M"]);
+    expect(byClient["TA VIE"]!.metrics.map((m) => m.value)).toEqual(["EGP 105K", "6M", "11.7K", "EGP 450K", "1M", "48K"]);
+    expect(byClient["Life EV"]!.metrics.map((m) => m.value)).toEqual(["EGP 25K", "4.7M", "3.6K", "EGP 8M", "1.3M", "20.5K"]);
     expect(byClient["OneStop"]!.metrics.map((m) => m.value)).toContain("EGP 450K");
-    expect(byClient["New Life Clinics"]!.metrics.map((m) => m.value)).toEqual(["13M", "240K+"]);
+    expect(byClient["New Life Clinics"]!.metrics.map((m) => m.value)).toEqual(["EGP 1M", "13M", "240K+", "EGP 16M+", "3M", "190K+"]);
     for (const c of caseStudies.slice(5)) {
       expect(c.kind).toBe("performance");
       for (const m of c.metrics) expect(m.label_en).toContain("reported");
       expect(c.result_en).toContain("not independently audited");
     }
+  });
+  it("every case carries its full gallery, objectives and steps", () => {
+    const counts = Object.fromEntries(caseStudies.map((c) => [c.slug, caseDetails[c.slug]?.gallery.length]));
+    expect(counts).toEqual({
+      "zoser-tech-egypt": 15, "proenglish-uae": 15, "rsa-plus-qatar": 1,
+      "99-general-trading-uae": 1, "dotlynx-integrated-digital-growth": 4,
+      "egypt-national-expo": 4, "ta-vie-fashion": 3, "life-ev": 4,
+      "onestop-training": 4, "new-life-clinics": 3,
+    });
+    for (const c of caseStudies) {
+      const d = caseDetails[c.slug]!;
+      expect(d.objectives_en).toHaveLength(3);
+      expect(d.objectives_ar).toHaveLength(3);
+      expect(d.steps_en).toHaveLength(3);
+      expect(d.steps_ar).toHaveLength(3);
+      for (const img of d.gallery) {
+        expect(img.src).toMatch(new RegExp(`^/case-studies/${c.slug}/`));
+        expect(img.caption_ar.length).toBeGreaterThan(3);
+        expect(img.caption_en.length).toBeGreaterThan(3);
+      }
+    }
+    expect(caseDetails["proenglish-uae"]!.video).toContain("proenglish-website-redesign.mp4");
   });
   it("every case has both languages and its original image", () => {
     for (const c of caseStudies) {
