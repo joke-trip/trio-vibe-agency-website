@@ -1,6 +1,8 @@
 import type { Media } from "./content.types";
 
-// Company/logo groups identified visually from the 148 sector archive
+// Company/logo groups identified visually from the sector archive (142 images
+// shown; owner removed companies with fewer than 3 images on 2026-12-14,
+// keeping the Egyptian Charity Association despite its single image)
 // images (2026-12-13). Names are only shown when the logo itself is
 // legible; owner-confirmed names include Dr. Nader Dawoud (the M eye mark).
 // NOVÉ Clinic and Rosel are confirmed separate companies despite a shared phone in some artwork.
@@ -20,7 +22,6 @@ export const BRAND_GROUPS: BrandGroup[] = [
   { slug: "angy-clinics", sectorSlug: "beauty-aesthetics", name_en: "ANGY Clinics", name_ar: "عيادات أنجي", confirmed: true, logoPath: "originals/beauty-aesthetics/whatsapp-image-2026-12-07-at-10-47-41-pm-2-dd4df1bc.jpg", logoCrop: [0.02, 0.015, 0.2, 0.14] },
   { slug: "rosel", sectorSlug: "beauty-aesthetics", name_en: "Rosel", name_ar: "روزيل", confirmed: true, logoPath: "originals/beauty-aesthetics/work-3b3c9c6c.jpg", logoCrop: [0.02, 0.015, 0.22, 0.08] },
   { slug: "dr-marwa-el-sayed", sectorSlug: "beauty-aesthetics", name_en: "Dr. Marwa El Sayed", name_ar: "د. مروة السيد", confirmed: true, logoPath: "originals/beauty-aesthetics/work-e8afc833.jpg", logoCrop: [0.38, 0.02, 0.28, 0.16] },
-  { slug: "nove-clinic", sectorSlug: "beauty-aesthetics", name_en: "NOVÉ Clinic", name_ar: "عيادة نوفيه", confirmed: true, logoPath: "originals/beauty-aesthetics/work-fb90900f.jpg", logoCrop: [0.02, 0.015, 0.22, 0.1] },
   { slug: "dr-ahmed-gamal", sectorSlug: "medical-clinics", name_en: "Dr. Ahmed Gamal", name_ar: "د. أحمد جمال", confirmed: true, logoPath: "originals/medical-clinics/whatsapp-image-2026-12-07-at-11-07-02-pm-1-289f753a.jpg", logoCrop: [0.015, 0.01, 0.2, 0.09] },
   { slug: "monsef-eye-clinic", sectorSlug: "medical-clinics", name_en: "Monsef Eye Clinic", name_ar: "عيادة منصف للعيون", confirmed: true, logoPath: "originals/medical-clinics/whatsapp-image-2026-12-07-at-11-07-01-pm-191c81da.jpg", logoCrop: [0.7, 0.9, 0.28, 0.09] },
   { slug: "dr-nader-dawoud", sectorSlug: "medical-clinics", name_en: "Dr. Nader Dawoud", name_ar: "دكتور نادر داوود", confirmed: true, logoPath: "originals/medical-clinics/work-0fdc8bad.jpg", logoCrop: [0.02, 0.015, 0.18, 0.11] },
@@ -28,9 +29,6 @@ export const BRAND_GROUPS: BrandGroup[] = [
   { slug: "youth", sectorSlug: "medical-clinics", name_en: "YOUTH", name_ar: "يوث", confirmed: true, logoPath: "originals/medical-clinics/youth1-1-61e5b957.jpg", logoCrop: [0.02, 0.015, 0.26, 0.09] },
   { slug: "pure-cosmetics", sectorSlug: "products-ecommerce", name_en: "Pure Cosmetics", name_ar: "بيور كوزمتكس", confirmed: true, logoPath: "originals/products-ecommerce/whatsapp-image-2026-12-07-at-11-59-56-pm-5305eb22.jpg", logoCrop: [0.02, 0.015, 0.24, 0.09] },
   { slug: "coterie", sectorSlug: "products-ecommerce", name_en: "Coterie", name_ar: "كوتري", confirmed: true, logoPath: "originals/products-ecommerce/work-49af2f8f.jpg", logoCrop: [0.36, 0.01, 0.28, 0.07] },
-  { slug: "petro-group", sectorSlug: "automotive", name_en: "Petro Group", name_ar: "بترو جروب", confirmed: true, logoPath: "originals/automotive/11-9780571f.jpg", logoCrop: [0.5, 0.87, 0.46, 0.11] },
-  { slug: "top-car-dubai", sectorSlug: "automotive", name_en: "Top Car Dubai", name_ar: "توب كار دبي", confirmed: true, logoPath: "originals/automotive/1-0f57466b.jpg", logoCrop: [0.02, 0.015, 0.2, 0.12] },
-  { slug: "alghadeer", sectorSlug: "automotive", name_en: "Alghadeer Car Rent", name_ar: "الغدير لتأجير السيارات", confirmed: true, logoPath: "originals/automotive/patrol-0-83b99871.jpg", logoCrop: [0.02, 0.015, 0.2, 0.14] },
   { slug: "geely", sectorSlug: "automotive", name_en: "Geely", name_ar: "جيلي", confirmed: true, logoPath: "originals/automotive/eew-recovered-fe3de5d2.jpg", logoCrop: [0.015, 0.02, 0.18, 0.1] },
   { slug: "weboost", sectorSlug: "agency-b2b", name_en: "WEBOOST", name_ar: "وي بوست", confirmed: true, logoPath: "originals/agency-b2b/whatsapp-image-2026-12-07-at-11-57-39-pm-2-27cf424a.jpg", logoCrop: [0.015, 0.015, 0.3, 0.07] },
   { slug: "comfort-serve", sectorSlug: "business-management", name_en: "Comfort Serve", name_ar: "كومفورت سيرف", confirmed: true, logoPath: "originals/business-management/1-04e06566.jpg", logoCrop: [0.36, 0.015, 0.28, 0.15] },
@@ -96,8 +94,6 @@ export const MEDIA_BRAND: Record<string, string> = {
   "originals/beauty-aesthetics/work-e6aa06df.jpg": "dr-marwa-el-sayed",
   "originals/beauty-aesthetics/ud-hgjvighj-08a109ca.jpg": "dr-marwa-el-sayed",
   "originals/beauty-aesthetics/work-1d8a43bf.jpg": "dr-marwa-el-sayed",
-  "originals/beauty-aesthetics/work-fb90900f.jpg": "nove-clinic",
-  "originals/beauty-aesthetics/work-8f8f4aca.jpg": "nove-clinic",
   "originals/medical-clinics/whatsapp-image-2026-12-07-at-11-07-02-pm-1-289f753a.jpg": "dr-ahmed-gamal",
   "originals/medical-clinics/whatsapp-image-2026-12-07-at-10-52-03-pm-12842560.jpg": "dr-ahmed-gamal",
   "originals/medical-clinics/whatsapp-image-2026-12-07-at-10-52-04-pm-0296df1d.jpg": "dr-ahmed-gamal",
@@ -148,10 +144,6 @@ export const MEDIA_BRAND: Record<string, string> = {
   "originals/products-ecommerce/2-11b4da01.jpg": "coterie",
   "originals/products-ecommerce/work-78a3f294.jpg": "coterie",
   "originals/products-ecommerce/2-2a63a5d3.jpg": "coterie",
-  "originals/automotive/11-9780571f.jpg": "petro-group",
-  "originals/automotive/work-05908db0.jpg": "petro-group",
-  "originals/automotive/1-0f57466b.jpg": "top-car-dubai",
-  "originals/automotive/patrol-0-83b99871.jpg": "alghadeer",
   "originals/automotive/uuuuuuuuuuuuu-d282738f.jpg": "geely",
   "originals/automotive/dsdfd-l-752b5d21.jpg": "geely",
   "originals/automotive/eew-recovered-fe3de5d2.jpg": "geely",
@@ -189,10 +181,31 @@ export const MEDIA_BRAND: Record<string, string> = {
   "originals/nonprofit-charity/whatsapp-image-2026-04-16-at-3-41-19-pm-cb0a2d86.jpg": "baqiyat",
 };
 
+
+// Owner decision 2026-12-14: companies with fewer than 3 archive images are
+// removed from the site entirely (group, logo, images, counters, search),
+// except the Egyptian Charity Association (liver-kidney-association, 1 image),
+// which stays. Their media rows still exist in the database, so every
+// server read filters them out through isRemovedMedia().
+export const REMOVED_BRAND_SLUGS = new Set(["nove-clinic", "petro-group", "top-car-dubai", "alghadeer"]);
+export const REMOVED_MEDIA_PATHS = new Set([
+  "originals/beauty-aesthetics/work-fb90900f.jpg",
+  "originals/beauty-aesthetics/work-8f8f4aca.jpg",
+  "originals/automotive/11-9780571f.jpg",
+  "originals/automotive/work-05908db0.jpg",
+  "originals/automotive/1-0f57466b.jpg",
+  "originals/automotive/patrol-0-83b99871.jpg",
+]);
+
+export function isRemovedMedia(item: { storage_path: string; brand_slug?: string | null }): boolean {
+  return REMOVED_MEDIA_PATHS.has(item.storage_path) || (!!item.brand_slug && REMOVED_BRAND_SLUGS.has(item.brand_slug));
+}
+
 type BrandFields = { brand_slug?: string | null; brand_name_en?: string | null; brand_name_ar?: string | null; brand_logo_crop?: string | null };
 
 export function brandForMedia(item: Media, sectorSlug: string): BrandGroup | null {
   const ext = item as Media & BrandFields;
+  if (isRemovedMedia(item)) return null;
   const slug = ext.brand_slug || MEDIA_BRAND[item.storage_path];
   if (!slug) return null;
   const known = BRAND_GROUPS.find((g) => g.slug === slug);

@@ -1036,3 +1036,44 @@ h1,h2,h3{overflow-wrap:normal;word-break:normal}
   .welcome3d-chip-2{inset-inline-end:3%;transform:translateZ(46px)}
 }
 @media(max-width:640px){html[dir="rtl"] h1,html[dir="rtl"] h2{line-height:1.4}}
+
+/* --- Numerals pass (2026-12-14): one numeral voice in both languages ---
+   Western digits beside Arabic were rendering in Changa / IBM Plex Sans
+   Arabic while English used Space Grotesk / Manrope, so the same number
+   looked like a different font, size and baseline in each language and
+   sat awkwardly inside Arabic lines. Latin-first stacks fix it at the
+   root: Manrope/Space Grotesk carry digits and Latin, Arabic glyphs fall
+   through to the Arabic faces. No markup change, every inline count,
+   price, date and metric inherits it. */
+:root{
+  --font-display-ar:"Space Grotesk","Changa","Readex Pro",system-ui,sans-serif;
+  --font-body-ar:"Manrope","IBM Plex Sans Arabic","Readex Pro",system-ui,sans-serif;
+}
+html[dir="rtl"] body{font-family:var(--font-body-ar)}
+html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] .font-display{font-family:var(--font-display-ar)}
+/* Tabular, lining digits everywhere numbers are read as data, so counts
+   align in columns and counters never jitter while counting. */
+body{font-variant-numeric:tabular-nums lining-nums}
+/* Isolated number tokens: same face both languages, optically level with
+   Arabic (Manrope digits sit a touch high beside Arabic at equal size),
+   never split across lines, no letter-spacing on the token. */
+.bidi-num,.stat-value,.stat-num,.price-range{
+  font-family:"Space Grotesk","Manrope",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums lining-nums;
+  letter-spacing:0;white-space:nowrap;unicode-bidi:isolate;
+}
+html[dir="rtl"] .bidi-num:not(.stat-num){font-size:.94em;vertical-align:-.02em}
+/* Counters: symbols (+, $, K) share the numeral face and baseline instead
+   of floating at display size; the Arabic tail keeps the Arabic face. */
+.stat-sym,.stat-tail{font-family:"Space Grotesk","Manrope",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.stat-tail[dir="rtl"]{font-family:var(--font-body-ar)}
+.stat-live{align-items:baseline}
+/* Header/menu case numbers and eyebrows: tabular so 01-08 align. */
+.hdr-case-no,.eyebrow{font-variant-numeric:tabular-nums lining-nums}
+/* Inputs and selects: digits typed by the client match the site numerals. */
+input,select,textarea{font-variant-numeric:tabular-nums lining-nums}
+@media(max-width:640px){
+  /* Slightly smaller inline numerals on phones so a count never dwarfs
+     the Arabic word beside it. */
+  html[dir="rtl"] .bidi-num:not(.stat-num){font-size:.92em}
+}

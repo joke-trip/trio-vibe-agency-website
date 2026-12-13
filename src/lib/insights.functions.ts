@@ -5,6 +5,7 @@ import { parseSettings } from "./settings";
 import { signMedia, signPaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
+import { isRemovedMedia } from "./brand-groups";
 import { articleCoverSector, categoryAlias, fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "./fallback-content";
 
 const lang = z.enum(["en", "ar"]);
@@ -23,7 +24,7 @@ async function attachSectorCovers(client: ReturnType<typeof createPublicClient>,
   const slugs = [...new Set(need.map((a) => articleCoverSector[a.slug_en]!))];
   const sectors = await client.from("sectors").select("id,slug").in("slug", slugs).then((r) => (r.error ? [] : r.data ?? []));
   for (const sector of sectors) {
-    const rows = await client.from("media").select("*").eq("sector_id", sector.id).eq("visible", true).order("sort_order").limit(1).then((r) => (r.error ? [] : r.data ?? []));
+    const rows = await client.from("media").select("*").eq("sector_id", sector.id).eq("visible", true).order("sort_order").limit(8).then((r) => (r.error ? [] : (r.data ?? []).filter((row) => !isRemovedMedia(row)).slice(0, 1)));
     if (!rows.length) continue;
     const signed = await signMedia(admin, rows);
     need.filter((a) => articleCoverSector[a.slug_en] === sector.slug).forEach((a) => { a.cover_media_id = rows[0]!.id; Object.assign(media, signed); });

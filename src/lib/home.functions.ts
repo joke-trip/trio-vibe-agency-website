@@ -4,6 +4,7 @@ import { createPublicClient, unwrap } from "./public-client.server";
 import { parseSettings } from "./settings";
 import { signMedia, signPaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
+import { isRemovedMedia } from "./brand-groups";
 import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices, fixSectorName } from "./fallback-content";
 
 // Cleaned section copy (2026-12-13): short, Egypt+Gulf Arabic, no filler.
@@ -12,7 +13,7 @@ import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices
 const sectionCopy: Record<string, Record<string, string>> = {
   hero: { eyebrow_en: "Creative & Growth Agency", eyebrow_ar: "وكالة إبداع ونمو", headline_en: "You imagine. We create.", headline_ar: "أنت تتخيّل. نحن نصنع.", sub_en: "Identity, content and campaigns for brands in Egypt, Saudi Arabia and the UAE.", sub_ar: "هوية ومحتوى وحملات لعلامات في مصر والسعودية والإمارات." },
   proof: { headline_en: "Numbers with names behind them.", headline_ar: "أرقام لها أسماء وحالات.", sub_en: "Documented campaign results.", sub_ar: "نتائج حملات موثقة." },
-  work: { headline_en: "Selected work.", headline_ar: "أعمال مختارة.", sub_en: "Ten case studies and 148 real pieces across eight sectors.", sub_ar: "عشر دراسات حالة و148 عملًا حقيقيًا في ثمانية قطاعات." },
+  work: { headline_en: "Selected work.", headline_ar: "أعمال مختارة.", sub_en: "Ten case studies and 142 real pieces across eight sectors.", sub_ar: "عشر دراسات حالة و142 عملًا حقيقيًا في ثمانية قطاعات." },
   capabilities: { headline_en: "What we do.", headline_ar: "ماذا نقدم؟", sub_en: "Identity, content and performance, run as one system.", sub_ar: "هوية ومحتوى وأداء، تُدار كنظام واحد." },
   process: { headline_en: "Analysis first. Then execution.", headline_ar: "التحليل أولًا، ثم التنفيذ.", sub_en: "Five steps, sized to your project.", sub_ar: "خمس خطوات، بحجم يناسب مشروعك." },
 };
@@ -26,7 +27,7 @@ export const getHomeContent = createServerFn({ method: "GET" })
     const settings = unwrap(await client.from("site_settings").select("*"));
     const [
       sections, stats, cases, portfolio, capabilities, channels, pillars, steps,
-      founders, toolGroups, tools, documents, services, sectors, sectorMedia, articles, categories,
+      founders, toolGroups, tools, documents, services, sectors, sectorMediaRaw, articles, categories,
     ] = await Promise.all([
       client.from("sections").select("*").eq("visible", true).order("sort_order").then(unwrap),
       client.from("stats").select("*").eq("visible", true).order("sort_order").then(unwrap),
@@ -46,6 +47,7 @@ export const getHomeContent = createServerFn({ method: "GET" })
       client.from("articles").select("*").eq("status", "published").eq("visible", true).order("published_at", { ascending: false }).limit(3).then(unwrap),
       client.from("article_categories").select("*").eq("visible", true).order("sort_order").then(unwrap),
     ]);
+    const sectorMedia = sectorMediaRaw.filter((row) => !isRemovedMedia(row));
     const mergedSectors = fallbackSectors.map((fb) => fixSectorName(sectors.find((r) => r.slug === fb.slug) ?? fb));
     const mergedServices = [...services, ...fallbackServices.filter((fb) => !services.some((r) => r.slug === fb.slug))];
     const disciplineSlugs = new Set(["brand", "content", "performance"]);

@@ -8,7 +8,6 @@ import type { Media } from "@/lib/content.types";
 // back to an initial.
 /** Intrinsic logo sizes (public/brand-logos) for width/height attrs. */
 const LOGO_DIMS: Record<string, [number, number]> = {
-  "alghadeer": [489, 512],
   "alkhalid-clinic": [512, 399],
   "anchor-construction": [512, 469],
   "angy-clinics": [474, 501],
@@ -26,12 +25,9 @@ const LOGO_DIMS: Record<string, [number, number]> = {
   "majaz": [378, 309],
   "marvy-clinic": [341, 512],
   "monsef-eye-clinic": [512, 136],
-  "nove-clinic": [512, 260],
   "osg": [338, 512],
-  "petro-group": [512, 58],
   "pure-cosmetics": [512, 414],
   "rosel": [512, 258],
-  "top-car-dubai": [512, 348],
   "weboost": [512, 93],
   "youth": [512, 237],
 };

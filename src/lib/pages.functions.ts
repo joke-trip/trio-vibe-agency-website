@@ -5,6 +5,7 @@ import { parseSettings } from "./settings";
 import { signMedia, signPaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
+import { isRemovedMedia } from "./brand-groups";
 import { articleCoverSector, fallbackArticles, fallbackSectors, fallbackServices, priceRangeFor, sectorAlias, fixSectorName } from "./fallback-content";
 
 const lang = z.enum(["en", "ar"]);
@@ -47,11 +48,11 @@ export const getSectorContent = createServerFn({ method: "GET" })
         const merged = fallbackSectors.map((fb) => fixSectorName(rows.find((r) => r.slug === fb.slug) ?? fb));
         return merged;
       }),
-      client.from("media").select("sector_id").eq("visible", true).not("sector_id", "is", null).then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("media").select("sector_id, storage_path").eq("visible", true).not("sector_id", "is", null).then((r) => (r.error ? [] : r.data ?? [])),
     ]);
     const sectorCounts: Record<string, number> = {};
-    sectorMedia.forEach((row) => { if (row.sector_id) sectorCounts[row.sector_id] = (sectorCounts[row.sector_id] ?? 0) + 1; });
-    const rows = unwrap(mediaResult);
+    sectorMedia.filter((row) => !isRemovedMedia(row)).forEach((row) => { if (row.sector_id) sectorCounts[row.sector_id] = (sectorCounts[row.sector_id] ?? 0) + 1; });
+    const rows = unwrap(mediaResult).filter((row) => !isRemovedMedia(row));
     const articleIds = links.map((link) => link.article_id);
     const dbArticles = articleIds.length
       ? unwrap(await client.from("articles").select("*").eq("status", "published").eq("visible", true).in("id", articleIds).limit(6))
@@ -61,7 +62,7 @@ export const getSectorContent = createServerFn({ method: "GET" })
     const signedMedia = await signMedia(admin, rows);
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
-      sector, sectors: allSectors, sectorCounts, items: rows.map((row) => signedMedia[row.id]!), total: mediaResult.count ?? 0,
+      sector, sectors: allSectors, sectorCounts, items: rows.map((row) => signedMedia[row.id]!), total: rows.length,
       page: data.page,
       services: [...services, ...fallbackServices.filter((fb) => !services.some((row) => row.slug === fb.slug))],
       articles,
