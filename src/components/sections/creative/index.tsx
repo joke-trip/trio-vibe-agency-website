@@ -7,10 +7,10 @@ import { MediaImage } from "@/components/ui/media-image";
 // Creative wall reuses the portfolio media, never duplicate uploads.
 export function CreativeWall({ section, items, media, lang }: { section: Tables<"sections">; items: Tables<"portfolio_items">[]; media: Record<string, Media>; lang: Lang }) {
   const images = items.filter((item) => item.media_id).slice(2, 12);
-  return <SectionShell id="creative" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)} className="overflow-hidden">
-    <div className="relative">
+  return <SectionShell id="creative" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)} className="overflow-hidden pb-12 sm:pb-16 lg:pb-20">
+    <div className="relative [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
       <div className="marquee-track flex gap-4" style={{ animationDuration: "55s" }}>
-        {[...images, ...images].map((item, index) => <div key={`${item.id}-${index}`} className="group w-[68vw] shrink-0 sm:w-[34vw] lg:w-[24vw]" aria-hidden={index >= images.length}><MediaImage media={item.media_id ? media[item.media_id] : null} lang={lang} contain className="aspect-[4/3]! rounded-xl border border-border" /></div>)}
+        {[...images, ...images].map((item, index) => <div key={`${item.id}-${index}`} className="group w-[62vw] shrink-0 sm:w-[34vw] lg:w-[24vw]" aria-hidden={index >= images.length}><MediaImage media={item.media_id ? media[item.media_id] : null} lang={lang} contain className="aspect-[4/3]! rounded-xl border border-border" sizes="(max-width: 640px) 62vw, 24vw" /></div>)}
       </div>
     </div>
   </SectionShell>;
