@@ -211,3 +211,36 @@ html[dir="rtl"] .scroll-progress{transform-origin:100% 50%}
   body::after,.hero-glow,.loading-halo,.loading-inner,.loading-flare{animation:none!important}
   .loading-screen{display:none}
 }
+
+/* --- UX audit pass: Velvet smoothness + mobile type (2026-12-13) --- */
+/* Perf: radial gradients are already soft — drop expensive blur filters that jank mobile GPUs */
+body::after{filter:none;inset:-10% 0 auto;height:70vh;will-change:auto}
+.hero-glow,.hero-glow-b{filter:none;will-change:auto}
+.loading-halo{filter:none}
+@media (max-width:768px){
+  .glass{backdrop-filter:none;background:oklch(16.5% .01 45/.94)}
+  body::after{animation:none;opacity:.8}
+  .hero-glow{animation-duration:9s}
+  .hero-glow-b{display:none}
+}
+/* spotlight only where intended, not every article */
+article::after{display:none}
+.spotlight::after{display:block}
+@media (hover:none){.spotlight::after{display:none}}
+/* loader: Velvet-quick, not a 2s wait */
+.loading-screen{animation:loading-out .4s var(--ease-smooth) 1.05s forwards}
+.loading-inner{animation-duration:1.25s}
+.loading-flare{animation-duration:1.25s}
+/* mobile type scale: bigger, readable */
+@media (max-width:768px){
+  body{font-size:17px;line-height:1.65}
+  html[dir="rtl"] body{line-height:1.8}
+  .eyebrow{font-size:.78rem}
+  p,li{font-size:1rem}
+}
+html{scroll-padding-top:5.5rem}
+section{content-visibility:auto;contain-intrinsic-size:auto 600px}
+/* touch targets */
+.lang-toggle a,.lang-toggle button{min-height:44px;display:inline-flex;align-items:center;padding-inline:.35rem}
+.filter-scroll button,.filter-scroll a{min-height:44px}
+footer a{display:inline-flex;align-items:center;min-height:40px}

@@ -76,7 +76,7 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
     ? <p id={`contact-${field}-error`} role="alert" className="mt-2 text-sm text-primary">{fieldErrors[field]}</p>
     : null;
   const describedBy = (field: string) => fieldErrors[field] ? `contact-${field}-error` : undefined;
-  if (state === "success") return <div role="status" className="rounded-2xl border border-primary/40 bg-primary/5 p-8"><p className="font-display text-3xl text-primary">{lang === "en" ? "Brief received." : "وصلنا طلبك."}</p><p className="mt-4 text-sm leading-7 text-muted-foreground">{labels.success}</p></div>;
+  if (state === "success") return <div role="status" className="rounded-2xl border border-primary/40 bg-primary/5 p-8"><p className="font-display text-3xl text-primary">{lang === "en" ? "Brief received." : "وصلنا طلبك."}</p><p className="mt-4 text-base leading-8 text-muted-foreground">{labels.success}</p></div>;
   return <form ref={formRef} onSubmit={onSubmit} className="relative grid scroll-mt-28 gap-5" noValidate>
     <div className="grid gap-5 sm:grid-cols-2">
       <div><label htmlFor="contact-name" className={labelClass}>{labels.name}</label><input id="contact-name" required name="name" type="text" autoComplete="name" minLength={2} maxLength={100} placeholder={labels.name} aria-invalid={Boolean(fieldErrors["name"])} aria-describedby={describedBy("name")} className={input} />{errorFor("name")}</div>

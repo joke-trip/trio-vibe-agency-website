@@ -13,8 +13,8 @@ export function SectionShell({ id, eyebrow, title, sub, children, className = ""
               <span className="h-px w-10 shrink-0 bg-primary" />
               <p className="eyebrow">{eyebrow}</p>
             </div>
-            <h2 className="max-w-5xl font-display text-[clamp(1.65rem,3.4vw,2.6rem)] font-bold leading-[1.26] rtl:leading-[1.45]">{title}</h2>
-            {sub ? <p className="mt-5 max-w-2xl text-sm leading-7 text-muted-foreground md:mt-6 md:text-base">{sub}</p> : null}
+            <h2 className="max-w-5xl font-display text-[clamp(1.95rem,6vw,2.6rem)] font-bold leading-[1.26] rtl:leading-[1.45]">{title}</h2>
+            {sub ? <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground md:mt-6 md:text-lg">{sub}</p> : null}
           </div>
         </Reveal>
         {children}
