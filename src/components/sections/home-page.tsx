@@ -4,7 +4,7 @@ import { Proof } from "./proof";
 import { Work } from "./work";
 import { Capabilities } from "./capabilities";
 import { Process } from "./process";
-import { Team } from "./team";
+import { CreativeWall } from "./creative";
 import { Contact } from "./contact";
 import { PricingSection, type Plan } from "@/components/pricing/pricing-section";
 
@@ -43,9 +43,9 @@ const defaultPlans: Plan[] = [
   },
 ];
 
-// Home is seven sections only: hero, proof strip, selected work, services,
-// how we work, pricing/budget, trio + qualification form. Creative wall,
-// distribution, positioning, tools and insights live on their inner pages.
+// Home: hero, proof strip, selected work, animated creative wall, services,
+// how we work, pricing/budget, qualification form. The Trio section lives
+// on inner pages only, per owner request.
 export function HomePage({ content }: { content: HomeContent }) {
   const { lang } = content;
   const section = (key: string) => content.sections.find((item) => item.key === key);
@@ -56,10 +56,10 @@ export function HomePage({ content }: { content: HomeContent }) {
     {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
     {section("proof") ? <Proof compact section={section("proof")!} stats={content.stats} cases={content.cases} media={content.media} lang={lang} /> : null}
     {section("work") ? <Work compact cases={content.cases} section={numbered("work","02")!} items={content.portfolio} sectors={content.sectors} counts={content.sectorCounts} media={content.media} lang={lang} /> : null}
-    {section("capabilities") && section("downloads") ? <Capabilities section={numbered("capabilities","03")!} downloadSection={section("downloads")!} capabilities={content.capabilities} services={content.services} documents={content.documents} documentUrls={content.documentUrls} lang={lang} /> : null}
-    {section("process") ? <Process section={numbered("process","04")!} steps={content.steps} lang={lang} /> : null}
+    {section("creative") ? <CreativeWall section={numbered("creative","03")!} items={content.portfolio} media={content.media} lang={lang} /> : null}
+    {section("capabilities") && section("downloads") ? <Capabilities section={numbered("capabilities","04")!} downloadSection={section("downloads")!} capabilities={content.capabilities} services={content.services} documents={content.documents} documentUrls={content.documentUrls} lang={lang} /> : null}
+    {section("process") ? <Process section={numbered("process","05")!} steps={content.steps} lang={lang} /> : null}
     <PricingSection lang={lang} plans={defaultPlans} whatsapp={content.contact.whatsapp} />
-    {section("team") ? <Team section={numbered("team","06")!} founders={content.founders} media={content.media} lang={lang} /> : null}
     {section("contact") ? <Contact section={{ ...section("contact")!, eyebrow_en: "07 — Let's build", eyebrow_ar: "07 — لنبدأ" }} contact={content.contact} capabilities={content.capabilities} lang={lang} /> : null}
   </main>;
 }

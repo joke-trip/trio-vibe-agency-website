@@ -27,7 +27,7 @@ export function PricingSection({ lang, plans, whatsapp }: { lang: "en" | "ar"; p
   const cur = markets.find(m => m.v === market)?.cur ?? "";
   return (
     <section id="pricing" className="container-site py-10 sm:py-14 lg:py-20">
-      <p className="eyebrow">{ar ? "05 — الأسعار" : "05 — Pricing"}</p>
+      <p className="eyebrow">{ar ? "06 — الأسعار" : "06 — Pricing"}</p>
       <h2 className="mt-3 text-3xl font-bold sm:text-5xl">{ar ? "خطط واضحة، وسعرها على مقاس شغلك" : "Clear plans, quoted to your scope"}</h2>
       <div className="mt-8 grid gap-5 md:grid-cols-3">
         {plans.map(p => (
