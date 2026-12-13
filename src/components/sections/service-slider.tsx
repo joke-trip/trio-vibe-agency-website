@@ -125,7 +125,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
       <div className="container-site">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="eyebrow">{ar ? "ملفات القضية" : "Case files"}</p>
+            <p className="eyebrow">{ar ? "04 — خدماتنا · ملفات القضية" : "04 — Services · Case files"}</p>
             <h2 className="mt-3 max-w-2xl font-display text-[clamp(1.7rem,4.5vw,2.6rem)] font-bold leading-tight rtl:leading-[1.35]">
               {ar ? "خمس خدمات، وخيط واحد يربطها بالنمو." : "Five services, one thread tied to growth."}
             </h2>
