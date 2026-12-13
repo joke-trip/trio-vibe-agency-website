@@ -4,6 +4,7 @@ import { createPublicClient, unwrap } from "./public-client.server";
 import { parseSettings } from "./settings";
 import { signPaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
+import { fallbackSectors, fixSectorName } from "./fallback-content";
 
 export const getShellContent = createServerFn({ method: "GET" })
   .inputValidator(z.object({ lang: z.enum(["en", "ar"]) }))
@@ -19,7 +20,7 @@ export const getShellContent = createServerFn({ method: "GET" })
     const signed = await signPaths(supabaseAdmin, "media", paths);
     return {
       ...parsed,
-      sectors,
+      sectors: (sectors.length ? sectors : fallbackSectors).map((sector) => fixSectorName(sector)),
       logoUrl: signed.get(parsed.brand.logo_path) ?? "",
       ogUrl: signed.get(parsed.brand.og_path) ?? "",
     };

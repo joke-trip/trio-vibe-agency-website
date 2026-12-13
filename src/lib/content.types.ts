@@ -114,9 +114,16 @@ export type ArticleContent = ShellContent & {
 
 const SPELLING: [RegExp, string][] = [
   [/ايجنسي/g, "الوكالات"], [/ادارة اعمال/g, "إدارة الأعمال"], [/إدارة اعمال/g, "إدارة الأعمال"],
-  [/مؤمن طارق/g, "مومن طارق"], [/عربيات/g, "السيارات"], [/31صورة/g, "31 صورة"],
-  [/©(\d{4})TRIO/g, "© $1 TRIO"], [/\s+/g, " "],
+  [/مؤمن طارق/g, "مومن طارق"], [/عربيات/g, "السيارات"],
+  [/انشاءات/g, "إنشاءات"], [/الانطلاق/g, "الانطلاق"], [/ادارة/g, "إدارة"], [/اعمال/g, "أعمال"],
+  [/شغلنا/g, "أعمالنا"], [/حجم الشغل/g, "حجم العمل"],
+  [/(\d)(صورة|صور|images?\b)/g, "$1 $2"], [/©\s*(\d{4})\s*TRIO/gi, "© $1 TRIO"],
+  [/\s+([،.؟!])/g, "$1"], [/\s+/g, " "],
 ];
+export function imagesWord(count: number, lang: Lang): string {
+  if (lang === "en") return count === 1 ? "image" : "images";
+  return count >= 3 && count <= 10 ? "صور" : "صورة";
+}
 export function localized(row: object, field: string, lang: Lang): string {
   const value = (row as Record<string, unknown>)[`${field}_${lang}`];
   if (typeof value !== "string") return "";

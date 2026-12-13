@@ -56,8 +56,16 @@ export function toMedia(row: MediaRow, urls: Map<string, string>): Media {
     if (item.webp && urls.has(item.webp)) webp.push(`${urls.get(item.webp)} ${width}w`);
     if (item.avif && urls.has(item.avif)) avif.push(`${urls.get(item.avif)} ${width}w`);
   });
+  const fileLabel = row.storage_path.split("/").pop()?.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ").trim() ?? "";
+  const enrich = (alt: string, lang: "ar" | "en") => {
+    const clean = (alt ?? "").trim();
+    if (clean.length >= 24 && !/^(تصميم|design)\b.*(قطاع|sector)/i.test(clean)) return clean;
+    return lang === "ar" ? `${clean || "عمل من أرشيف Trio Vibe"} — ${fileLabel}` : `${clean || "Trio Vibe work"} — ${fileLabel}`;
+  };
   return {
     ...row,
+    alt_ar: enrich(row.alt_ar, "ar"),
+    alt_en: enrich(row.alt_en, "en"),
     src: urls.get(row.storage_path) ?? "",
     webpSrcSet: webp.join(", "),
     avifSrcSet: avif.join(", "),

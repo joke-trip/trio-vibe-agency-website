@@ -75,7 +75,7 @@ function PricingRoute() {
   const { lang, plans, shell } = Route.useLoaderData();
   return (
     <main className="pt-24 md:pt-28">
-      <PricingSection lang={lang} plans={plans} whatsapp={shell.contact.whatsapp || shell.contact.phone} />
+      <PricingSection headingLevel={1} lang={lang} plans={plans} whatsapp={shell.contact.whatsapp || shell.contact.phone} />
     </main>
   );
 }

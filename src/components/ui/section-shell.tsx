@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import { Reveal } from "./reveal";
 import { AnimatedHeading } from "./motion-extras";
 
-export function SectionShell({ id, eyebrow, title, sub, children, className = "" }: {
-  id?: string; eyebrow: string; title: string; sub?: string; children: ReactNode; className?: string;
+export function SectionShell({ id, eyebrow, title, sub, children, className = "", level = 2 }: {
+  id?: string; eyebrow: string; title: string; sub?: string; children: ReactNode; className?: string; level?: 1 | 2;
 }) {
   return (
-    <section id={id} className={`relative py-8 sm:py-12 lg:py-16 ${className}`}>
+    <section id={id} className={`relative py-7 sm:py-10 lg:py-14 ${className}`}>
       <div className="container-site">
         <Reveal>
           <div className="mb-7 md:mb-10">
@@ -14,7 +14,7 @@ export function SectionShell({ id, eyebrow, title, sub, children, className = ""
               <span className="h-px w-10 shrink-0 bg-primary" />
               <p className="eyebrow">{eyebrow}</p>
             </div>
-            <AnimatedHeading text={title} className="max-w-5xl font-display text-[clamp(1.95rem,6vw,2.6rem)] font-bold leading-[1.26] rtl:leading-[1.45]" />
+            <AnimatedHeading as={level === 1 ? "h1" : "h2"} text={title} className="max-w-5xl font-display text-[clamp(1.95rem,6vw,2.6rem)] font-bold leading-[1.26] rtl:leading-[1.45]" />
             {sub ? <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground md:mt-6 md:text-lg">{sub}</p> : null}
           </div>
         </Reveal>

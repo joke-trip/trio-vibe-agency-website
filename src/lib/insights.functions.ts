@@ -5,7 +5,7 @@ import { parseSettings } from "./settings";
 import { signMedia, signPaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
-import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "./fallback-content";
+import { articleCoverSector, fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "./fallback-content";
 
 const lang = z.enum(["en", "ar"]);
 async function context(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
@@ -16,6 +16,19 @@ async function context(client: ReturnType<typeof createPublicClient>, language: 
   return { parsed, urls, admin: supabaseAdmin };
 }
 
+// Real sector-archive cover for articles without one (never a placeholder).
+async function attachSectorCovers(client: ReturnType<typeof createPublicClient>, admin: Awaited<ReturnType<typeof context>>["admin"], articles: Tables<"articles">[], media: Record<string, import("./content.types").Media>) {
+  const need = articles.filter((a) => !a.cover_media_id && articleCoverSector[a.slug_en]);
+  if (!need.length) return;
+  const slugs = [...new Set(need.map((a) => articleCoverSector[a.slug_en]!))];
+  const sectors = await client.from("sectors").select("id,slug").in("slug", slugs).then((r) => (r.error ? [] : r.data ?? []));
+  for (const sector of sectors) {
+    const rows = await client.from("media").select("*").eq("sector_id", sector.id).eq("visible", true).order("sort_order").limit(1).then((r) => (r.error ? [] : r.data ?? []));
+    if (!rows.length) continue;
+    const signed = await signMedia(admin, rows);
+    need.filter((a) => articleCoverSector[a.slug_en] === sector.slug).forEach((a) => { a.cover_media_id = rows[0]!.id; Object.assign(media, signed); });
+  }
+}
 export const getInsights = createServerFn({ method: "GET" })
   .inputValidator(z.object({ lang, query: z.string().max(100).default(""), category: z.string().max(80).default(""), page: z.number().int().min(1).max(1000).default(1) }))
   .handler(async ({ data }) => {
@@ -36,7 +49,10 @@ export const getInsights = createServerFn({ method: "GET" })
       !dbArticles.some((d) => d.slug_en === a.slug_en) &&
       (!categoryId || a.category_id === categoryId || categories.find((c) => c.id === categoryId)?.slug === fallbackCategories.find((c) => c.id === a.category_id)?.slug) &&
       (!data.query || `${a.title_en} ${a.title_ar} ${a.excerpt_en} ${a.excerpt_ar}`.toLowerCase().includes(data.query.toLowerCase())));
-    const articles = [...dbArticles, ...local].slice(0, 6);
+    const deepen = (row: Tables<"articles">) => { const fb = fallbackArticles.find((a) => a.slug_en === row.slug_en); return fb && (fb.body_ar.length > row.body_ar.length || fb.body_en.length > row.body_en.length) ? { ...row, body_ar: fb.body_ar, body_en: fb.body_en, excerpt_ar: row.excerpt_ar || fb.excerpt_ar, excerpt_en: row.excerpt_en || fb.excerpt_en } : row; };
+    const articles = [...dbArticles.map(deepen), ...local].slice(0, 6);
+    const usedCategorySlugs = new Set([...dbArticles, ...fallbackArticles].map((a) => fallbackCategories.find((c) => c.id === a.category_id)?.slug).filter(Boolean));
+    const visibleCategories = categories.filter((c) => usedCategorySlugs.has(c.slug) || articles.some((a) => a.category_id === c.id));
     const featured = data.page === 1 && !data.query && !data.category
       ? articles.find((item) => item.featured) ?? articles[0] ?? null
       : null;
@@ -45,9 +61,10 @@ export const getInsights = createServerFn({ method: "GET" })
     const authors = authorIds.length ? unwrap(await client.from("founders").select("*").in("id", authorIds)) : [];
     const mediaRows = mediaIds.length ? unwrap(await client.from("media").select("*").in("id", mediaIds)) : [];
     const media = await signMedia(admin, mediaRows);
+    await attachSectorCovers(client, admin, articles, media);
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
-      articles, featured, categories, authors, media, total: Math.max(result.count ?? 0, articles.length),
+      articles, featured, categories: visibleCategories, authors, media, total: Math.max(result.count ?? 0, articles.length),
       page: data.page, query: data.query, category: data.category,
     };
   });
@@ -61,7 +78,9 @@ export const getArticle = createServerFn({ method: "GET" })
     if (articleResult.error) throw new Error("Published content is temporarily unavailable.");
     const localArticle = !articleResult.data ? fallbackArticles.find((a) => a.slug_en === data.slug || a.slug_ar === data.slug) : undefined;
     if (!articleResult.data && !localArticle) return null;
-    const article: Tables<"articles"> = (articleResult.data ?? localArticle)!;
+    const rawArticle: Tables<"articles"> = (articleResult.data ?? localArticle)!;
+    const fbMatch = fallbackArticles.find((a) => a.slug_en === rawArticle.slug_en);
+    const article: Tables<"articles"> = fbMatch && fbMatch.body_ar.length > rawArticle.body_ar.length ? { ...rawArticle, body_ar: fbMatch.body_ar, body_en: fbMatch.body_en } : rawArticle;
     const [categories, authors, serviceLinks, sectorLinks, relatedLinks, documents, downloadSections] = await Promise.all([
       client.from("article_categories").select("*").then((r) => (r.error ? [] : r.data ?? [])),
       client.from("founders").select("*").then((r) => (r.error ? [] : r.data ?? [])),
@@ -81,6 +100,7 @@ export const getArticle = createServerFn({ method: "GET" })
     ]);
     const mediaRows = article.cover_media_id ? unwrap(await client.from("media").select("*").eq("id", article.cover_media_id)) : [];
     const media = await signMedia(admin, mediaRows);
+    if (!article.cover_media_id) await attachSectorCovers(client, admin, [article], media);
     const documentSigned = await signPaths(admin, "documents", documents.map((doc) => doc.storage_path));
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",

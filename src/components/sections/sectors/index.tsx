@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import type { Lang, Media } from "@/lib/content.types";
-import { localized } from "@/lib/content.types";
+import { imagesWord, localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { SectionShell } from "@/components/ui/section-shell";
 import { MediaImage } from "@/components/ui/media-image";
@@ -23,10 +23,10 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
     <SectionShell
       id="sectors"
       eyebrow={eyebrow}
-      title={ar ? "شغل حقيقي، مقسم حسب القطاع." : "Real work, organised by sector."}
+      title={ar ? "عمل حقيقي، مقسم حسب القطاع." : "Real work, organised by sector."}
       sub={ar
-        ? `${total} صورة من شغلنا الفعلي في ثمانية قطاعات. اختر قطاعك وشاهد الأعمال مباشرة.`
-        : `${total} images of our actual work across eight sectors. Pick yours and see the work directly.`}
+        ? `${total} ${imagesWord(total, lang)} من أعمالنا الفعلية في ثمانية قطاعات. اختر قطاعك وشاهد الأعمال مباشرة.`
+        : `${total} ${imagesWord(total, lang)} of our actual work across eight sectors. Pick yours and see the work directly.`}
     >
       <Stagger className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {sectors.map((sector) => (
@@ -36,13 +36,13 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
               params={{ lang, sector: sector.slug }}
               className="spotlight card-lift group block overflow-hidden rounded-2xl border border-border bg-card"
               aria-label={ar
-                ? `أعمال ${localized(sector, "name", lang)} — ${counts[sector.id] ?? 0} صورة`
-                : `${localized(sector, "name", lang)} work — ${counts[sector.id] ?? 0} images`}
+                ? `أعمال ${localized(sector, "name", lang)} — ${counts[sector.id] ?? 0} ${imagesWord(counts[sector.id] ?? 0, lang)}`
+                : `${localized(sector, "name", lang)} work — ${counts[sector.id] ?? 0} ${imagesWord(counts[sector.id] ?? 0, lang)}`}
             >
               <div className="relative">
                 <MediaImage media={covers[sector.id] ?? null} lang={lang} className="aspect-[4/3]! border-b border-border" sizes="(max-width: 640px) 50vw, 25vw" />
                 <span className="absolute bottom-2.5 start-2.5 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-                  <span className="bidi-num">{counts[sector.id] ?? 0}</span> {ar ? "صورة" : "images"}
+                  <span className="bidi-num">{counts[sector.id] ?? 0}</span> {imagesWord(counts[sector.id] ?? 0, lang)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2 p-4">

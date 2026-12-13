@@ -15,5 +15,5 @@ export const Route = createFileRoute("/$lang")({
 
 function LanguageLayout() {
   const shell = Route.useLoaderData();
-  return <><ScrollProgress /><LoadingScreen logoUrl={shell.logoUrl} /><Analytics settings={shell.analytics} /><SiteHeader shell={shell} /><Outlet /><SiteFooter shell={shell} /><WhatsAppFloat phone={shell.contact.whatsapp || shell.contact.phone} lang={shell.lang} /></>;
+  return <><ScrollProgress /><Analytics settings={shell.analytics} /><SiteHeader shell={shell} /><Outlet /><SiteFooter shell={shell} /><WhatsAppFloat phone={shell.contact.whatsapp || shell.contact.phone} lang={shell.lang} /></>;
 }

@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useState, useTransition } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import type { Lang, Media, SectorContent } from "@/lib/content.types";
-import { localized } from "@/lib/content.types";
+import { imagesWord, localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { getSectorContent } from "@/lib/pages.functions";
 import { SectionShell } from "@/components/ui/section-shell";
@@ -42,7 +42,7 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
   const categories = ["All", "Branding", "Social Media", "Video"];
   const categoryName = (value: string) => lang === "en" ? value : ({ All: "الكل", Branding: "الهوية", "Social Media": "سوشيال ميديا", Video: "فيديو" }[value] ?? value);
   const ar = lang === "ar";
-  const imagesWord = ar ? "صورة" : "images";
+  const wordFor = (n: number) => imagesWord(n, lang);
   // Per-image caption from its own alt text (never a generic sector label),
   // with the archive suffix trimmed for display.
   const caption = (item: Media) => (ar ? item.alt_ar : item.alt_en)
@@ -56,10 +56,10 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
   // cards lead with their documented metric instead of a mismatched image.
   if (compact) return <SectionShell id="work" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)}>
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-      {cases.slice(0, 4).map((item) => <a key={item.id} href={`/${lang}/work#case-${item.slug}`} className="spotlight card-lift group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
-        <div className="relative flex aspect-[4/3] flex-col justify-between overflow-hidden border-b border-border bg-[radial-gradient(120%_120%_at_80%_0%,oklch(72.3%_0.181_48.5/0.28),transparent_60%)] p-5 sm:p-6">
-          <p className="eyebrow">{localized(item, "category", lang)}</p>
-          <div aria-hidden className="pointer-events-none absolute -end-10 -top-10 size-40 rounded-full border border-primary/25" /><div aria-hidden className="pointer-events-none absolute -end-4 -top-4 size-40 rounded-full border border-primary/15" /><p className="relative font-display text-[clamp(2.2rem,6vw,3.2rem)] font-bold leading-none text-primary [unicode-bidi:plaintext]">{localized(item, "metric", lang)}</p><p className="relative text-xs font-semibold text-muted-foreground">{ar ? "نتيجة موثقة — اضغط لعرض الحالة" : "Documented result — tap to view the case"}</p>
+      {cases.slice(0, 4).map((item, caseIndex) => <a key={item.id} href={`/${lang}/work#case-${item.slug}`} className="spotlight card-lift group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="relative overflow-hidden border-b border-border">
+          <MediaImage media={(item.media_id ? media[item.media_id] : undefined) ?? (items[caseIndex]?.media_id ? media[items[caseIndex]!.media_id!] : null)} lang={lang} contain className="aspect-[4/3]!" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
+          <span className="absolute bottom-3 start-3 rounded-full bg-black/70 px-3 py-1.5 font-display text-base font-bold text-primary backdrop-blur" dir="auto"><bdi>{localized(item, "metric", lang)}</bdi></span>
         </div>
         <div className="flex flex-1 flex-col p-5 sm:p-6">
           <h3 className="flex items-start justify-between gap-2 font-display text-xl font-bold [unicode-bidi:plaintext]">{localized(item, "title", lang)}<ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" /></h3>
@@ -91,13 +91,13 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
         <span className="normal-case ltr:tracking-normal sm:hidden">{ar ? "مرّر للمزيد ←" : "Swipe for more →"}</span>
       </p>
       <div className={chipRow} role="group" aria-label={ar ? "فلترة حسب القطاع" : "Filter by sector"}>
-        {sectors.map((sector) => <button key={sector.id} aria-pressed={activeSector === sector.slug} onClick={() => selectSector(sector.slug)} className={`shrink-0 snap-start whitespace-nowrap rounded-full px-3 py-2 text-[11px] transition-colors ${activeSector === sector.slug ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-primary"}`}>{localized(sector, "name", lang)} · <span className="bidi-num">{counts[sector.id] ?? 0}</span> {imagesWord}</button>)}
+        {sectors.map((sector) => <button key={sector.id} aria-pressed={activeSector === sector.slug} onClick={() => selectSector(sector.slug)} className={`shrink-0 snap-start whitespace-nowrap rounded-full px-3 py-2 text-[11px] transition-colors ${activeSector === sector.slug ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-primary"}`}>{localized(sector, "name", lang)} · <span className="bidi-num">{counts[sector.id] ?? 0}</span> {wordFor(counts[sector.id] ?? 0)}</button>)}
       </div>
     </div>
     {pending ? <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3" role="status" aria-label={ar ? "جارٍ تحميل الصور" : "Loading images"}>{Array.from({ length: 6 }).map((_, i) => <div key={i} className="skeleton aspect-[4/5] rounded-xl" />)}</div> : null}
     {activeSector && sectorContent && !pending ? (
       <div className="mt-8 mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-display text-2xl sm:text-3xl">{localized(sectorContent.sector, "name", lang)} · <span className="bidi-num">{sectorTotal}</span> {imagesWord}</h3>
+        <h3 className="font-display text-2xl sm:text-3xl">{localized(sectorContent.sector, "name", lang)} · <span className="bidi-num">{sectorTotal}</span> {wordFor(sectorTotal)}</h3>
         <a href={`/${lang}/work/${sectorContent.sector.slug}`} className="inline-flex items-center gap-1.5 rounded-full border border-primary px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">
           {ar ? <>عرض كل <span className="bidi-num">{sectorTotal}</span> صورة</> : <>View all <span className="bidi-num">{sectorTotal}</span> images</>}
           <ArrowUpRight className="size-4 rtl:-scale-x-100" />

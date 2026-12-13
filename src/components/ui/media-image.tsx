@@ -4,10 +4,11 @@ export function MediaImage({ media, lang, className = "", imageClassName = "", e
   media?: Media | null | undefined; lang: Lang; className?: string | undefined; imageClassName?: string | undefined; eager?: boolean | undefined; contain?: boolean | undefined; sizes?: string | undefined;
 }) {
   if (!media?.src) return <div className={`aspect-[4/3] w-full max-w-full bg-card ${className}`} role="img" aria-label={lang === "en" ? "Image unavailable" : "الصورة غير متاحة"} />;
-  const alt = lang === "ar" ? media.alt_ar : media.alt_en;
+  const fileLabel = media.storage_path?.split("/").pop()?.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ").trim();
+  const alt = (lang === "ar" ? media.alt_ar : media.alt_en)?.trim() || (lang === "ar" ? `عمل من أرشيف Trio Vibe — ${fileLabel ?? ""}` : `Trio Vibe work — ${fileLabel ?? ""}`);
   const ratio = `${media.width} / ${media.height}`;
   return (
-    <div className={`relative isolate w-full max-w-full overflow-hidden bg-card ${className}`} style={{ aspectRatio: ratio }}>
+    <div className={`skeleton relative isolate w-full max-w-full overflow-hidden ${className}`} style={{ aspectRatio: ratio }}>
       {contain ? <img src={media.src} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full scale-110 object-cover opacity-30 blur-2xl" /> : null}
       <picture className="block h-full w-full">
         {media.avifSrcSet ? <source type="image/avif" srcSet={media.avifSrcSet} sizes={sizes} /> : null}

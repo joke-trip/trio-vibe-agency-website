@@ -57,8 +57,8 @@ function SectorRoute() {
     .replace(/\s*من أرشيف أعمال Trio Vibe$/, "")
     .replace(/\s*from the Trio Vibe work archive$/, "");
   const others = initial.sectors.filter((item) => item.slug !== sector.slug);
-  return <main className="container-site pb-28 pt-28 md:pt-36">
-    <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap gap-2 text-sm text-muted-foreground">
+  return <main className="container-site pb-16 pt-24 md:pt-28">
+    <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="mb-6 flex flex-wrap gap-2 text-sm text-muted-foreground">
       <Link to="/$lang" params={{ lang }} className="hover:text-primary">Trio Vibe</Link><span aria-hidden>/</span>
       <Link to="/$lang/work" params={{ lang }} className="hover:text-primary">{ar ? "الأعمال" : "Work"}</Link><span aria-hidden>/</span>
       <span aria-current="page" className="text-primary">{localized(sector, "name", lang)}</span>
@@ -87,7 +87,7 @@ function SectorRoute() {
       </div>
     ) : null}
     <Lightbox items={items} total={initial.total} index={lightbox} lang={lang} onClose={() => setLightbox(null)} onIndex={setLightbox} />
-    <aside className="mt-20 border-t border-border pt-12">
+    <aside className="mt-14 border-t border-border pt-10">
       <h2 className="font-display text-[clamp(1.5rem,3vw,2.2rem)] font-bold">{ar ? "قطاعات أخرى" : "Other sectors"}</h2>
       <div className="mt-6 flex flex-wrap gap-2.5">
         {others.map((item) => (

@@ -34,7 +34,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const arabic = pathname.startsWith("/ar");
-  return <html lang={arabic ? "ar" : "en"} dir={arabic ? "rtl" : "ltr"} suppressHydrationWarning><head><HeadContent /></head><body>{children}<Scripts /></body></html>;
+  return <html lang={arabic ? "ar" : "en"} dir={arabic ? "rtl" : "ltr"} suppressHydrationWarning><head><HeadContent /></head><body><div className="loading-screen" aria-hidden="true"><span className="loading-halo" /><span className="loading-inner"><span className="font-display text-4xl font-bold text-primary">Trio Vibe</span><span className="loading-flare" /></span><span className="loading-bar"><i /></span></div>{children}<Scripts /></body></html>;
 }
 
 function RootComponent() {
