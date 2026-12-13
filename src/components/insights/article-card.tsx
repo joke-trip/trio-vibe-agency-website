@@ -1,0 +1,15 @@
+import type { Lang, Media } from "@/lib/content.types";
+import { localized } from "@/lib/content.types";
+import type { Tables } from "@/integrations/supabase/types";
+import { readingTime, slugFor } from "@/lib/url";
+import { MediaImage } from "@/components/ui/media-image";
+
+export function ArticleCard({ article, categories, authors, media, lang, featured = false }: { article: Tables<"articles">; categories: Tables<"article_categories">[]; authors: Tables<"founders">[]; media: Record<string, Media>; lang: Lang; featured?: boolean }) {
+  const category = categories.find((item) => item.id === article.category_id);
+  const author = authors.find((item) => item.id === article.author_id);
+  const cover = article.cover_media_id ? media[article.cover_media_id] : undefined;
+  return <a href={`/${lang}/insights/${slugFor(article, lang)}`} className={`group overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary ${featured ? "grid md:grid-cols-2" : "block"}`}>
+    {cover ? <MediaImage media={cover} lang={lang} className={featured ? "h-full min-h-72" : "aspect-[16/9]!"} /> : <div className={`grid place-items-center bg-[radial-gradient(circle_at_30%_30%,oklch(72.3%_0.181_48.5/0.25),transparent_65%)] p-8 ${featured ? "min-h-72" : "aspect-video"}`}><span className="font-display text-4xl text-primary">Trio Vibe</span></div>}
+    <div className="p-6 md:p-8"><div className="flex flex-wrap gap-3 text-[10px] uppercase tracking-[0.12em] text-primary"><span>{category ? localized(category, "title", lang) : "Insights"}</span><span className="text-muted-foreground" dir="ltr">{readingTime(localized(article, "body", lang))} min</span></div><h2 className={`mt-4 font-display leading-tight ${featured ? "text-4xl md:text-5xl" : "text-3xl"}`}>{localized(article, "title", lang)}</h2><p className="mt-4 line-clamp-3 text-sm leading-7 text-muted-foreground">{localized(article, "excerpt", lang)}</p><div className="mt-6 flex flex-wrap justify-between gap-2 text-xs text-muted-foreground"><span>{author ? localized(author, "name", lang) : "Trio Vibe"}</span><time dir="ltr">{article.published_at?.slice(0, 10)}</time></div></div>
+  </a>;
+}

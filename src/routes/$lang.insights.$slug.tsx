@@ -1,0 +1,49 @@
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { useEffect } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { getArticle } from "@/lib/insights.functions";
+import { localized } from "@/lib/content.types";
+import { headings, readingTime, slugFor } from "@/lib/url";
+import { pageHead, jsonLd } from "@/components/seo/meta";
+import { MediaImage } from "@/components/ui/media-image";
+import { Cta } from "@/components/ui/cta";
+import { Downloads } from "@/components/sections/downloads";
+import { trackEvent } from "@/lib/analytics";
+
+export const Route = createFileRoute("/$lang/insights/$slug")({
+  loader: async ({ params }) => {
+    const content = await getArticle({ data: { lang: params.lang as "en" | "ar", slug: params.slug } });
+    if (!content) throw notFound();
+    return content;
+  },
+  head: ({ params, loaderData }) => {
+    const lang = params.lang as "en" | "ar";
+    const article = loaderData?.article;
+    const title = article ? localized(article, "seo_title", lang) || localized(article, "title", lang) : "Insights — Trio Vibe";
+    const description = article ? localized(article, "seo_description", lang) || localized(article, "excerpt", lang) : "Trio Vibe Insights";
+    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/insights/${params.slug}`, title, description, ...(loaderData?.cover?.src ? { image: loaderData.cover.src } : loaderData?.ogUrl ? { image: loaderData.ogUrl } : {}), type: "article" });
+    return { ...head, scripts: [jsonLd({ "@context": "https://schema.org", "@graph": [
+      { "@type": "Article", headline: title, description, image: loaderData?.cover?.src, datePublished: article?.published_at, dateModified: article?.updated_at, inLanguage: lang, author: { "@type": "Person", name: loaderData?.author ? localized(loaderData.author, "name", lang) : "Trio Vibe" }, publisher: { "@type": "Organization", name: "Trio Vibe" } },
+      { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Trio Vibe", item: `${loaderData?.siteUrl ?? ""}/${lang}` }, { "@type": "ListItem", position: 2, name: "Insights", item: `${loaderData?.siteUrl ?? ""}/${lang}/insights` }, { "@type": "ListItem", position: 3, name: title }] },
+    ] })] };
+  },
+  component: ArticleRoute,
+});
+function headingId(children: React.ReactNode) { return String(children).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, ""); }
+function ArticleRoute() {
+  const { lang, article, category, author, cover, services, sectors, related, documents, documentUrls, downloadSection } = Route.useLoaderData();
+  const body = localized(article, "body", lang);
+  const toc = headings(body);
+  useEffect(() => { trackEvent("article_read", { language: lang }); }, [lang, article.id]);
+  return <main className="container-site pb-28 pt-36 md:pt-44">
+    <nav aria-label="Breadcrumb" className="flex flex-wrap gap-2 text-xs text-muted-foreground"><a href={`/${lang}`}>Trio Vibe</a><span>/</span><a href={`/${lang}/insights`}>Insights</a>{category ? <><span>/</span><a href={`/${lang}/insights/category/${category.slug}`}>{localized(category, "title", lang)}</a></> : null}</nav>
+    <article><header className="mt-12 max-w-5xl"><p className="eyebrow">{category ? localized(category, "title", lang) : "Insights"}</p><h1 className="mt-5 font-display text-[clamp(3rem,7vw,6.5rem)] leading-[1.02]">{localized(article, "title", lang)}</h1><p className="mt-7 max-w-3xl text-lg leading-8 text-muted-foreground">{localized(article, "excerpt", lang)}</p><div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground"><a href={`/${lang}#team`} className="text-primary">{author ? localized(author, "name", lang) : "Trio Vibe"}</a><time dir="ltr">{article.published_at?.slice(0, 10)}</time><span dir="ltr">{readingTime(body)} min</span>{article.updated_at !== article.published_at ? <span>{lang === "en" ? "Updated" : "تحديث"} <time dir="ltr">{article.updated_at.slice(0, 10)}</time></span> : null}</div></header>
+      <div className="mt-12">{cover ? <MediaImage media={cover} lang={lang} eager className="max-h-[70vh] rounded-2xl border border-border" contain /> : <div className="grid aspect-video place-items-center rounded-2xl border border-border bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.2),transparent_60%)]"><span className="font-display text-6xl text-primary">Trio Vibe</span></div>}</div>
+      <div className="mt-14 grid gap-12 lg:grid-cols-[0.28fr_0.72fr]">{toc.length > 2 ? <aside className="h-fit lg:sticky lg:top-28"><p className="eyebrow">{lang === "en" ? "On this page" : "في هذه الصفحة"}</p><ol className="mt-5 grid gap-3 text-sm text-muted-foreground">{toc.map((item) => <li key={item.id} style={{ paddingInlineStart: item.level === 3 ? "1rem" : 0 }}><a href={`#${item.id}`} className="hover:text-primary">{item.title}</a></li>)}</ol></aside> : <div />}<div className="prose-article max-w-3xl"><ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h2: ({ children }) => <h2 id={headingId(children)}>{children}</h2>, h3: ({ children }) => <h3 id={headingId(children)}>{children}</h3> }}>{body}</ReactMarkdown>{article.source_name && article.source_url ? <div className="mt-12 rounded-xl border border-border p-5 text-sm"><p className="font-semibold text-foreground">{lang === "en" ? "Original source" : "المصدر الأصلي"}</p><a href={article.source_url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-primary">{article.source_name}</a>{article.news_date ? <time className="ms-3 text-muted-foreground" dir="ltr">{article.news_date}</time> : null}</div> : null}</div></div>
+    </article>
+    {(services.length || sectors.length || related.length) ? <aside className="mt-20 border-t border-border pt-12"><h2 className="font-display text-4xl">{lang === "en" ? "Keep exploring" : "تابع الاستكشاف"}</h2><div className="mt-7 grid gap-4 md:grid-cols-2">{services.map((service) => <a key={service.id} href={`/${lang}/services/${service.slug}`} className="rounded-xl border border-border p-5 hover:border-primary">{localized(service, "title", lang)}</a>)}{sectors.map((sector) => <a key={sector.id} href={`/${lang}/work/${sector.slug}`} className="rounded-xl border border-border p-5 hover:border-primary">{localized(sector, "name", lang)}</a>)}{related.map((item) => <a key={item.id} href={`/${lang}/insights/${slugFor(item, lang)}`} className="rounded-xl border border-border p-5 hover:border-primary">{localized(item, "title", lang)}</a>)}</div></aside> : null}
+    {downloadSection ? <Downloads section={downloadSection} documents={documents} urls={documentUrls} lang={lang} /> : null}
+    <div className="mt-20 flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-primary/30 p-8"><h2 className="max-w-2xl font-display text-4xl">{lang === "en" ? "Tell us what you’re building next." : "أخبرنا بما ستبنيه بعد ذلك."}</h2><Cta href={`/${lang}/contact`}>{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta></div>
+  </main>;
+}

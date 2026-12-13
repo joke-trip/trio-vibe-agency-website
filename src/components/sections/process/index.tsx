@@ -1,0 +1,14 @@
+import { motion, useScroll } from "motion/react";
+import { useRef } from "react";
+import type { Lang } from "@/lib/content.types";
+import { localized } from "@/lib/content.types";
+import type { Tables } from "@/integrations/supabase/types";
+import { SectionShell } from "@/components/ui/section-shell";
+import { Reveal } from "@/components/ui/reveal";
+
+// Process is a scroll-driven timeline fed by process_steps.
+export function Process({ section, steps, lang }: { section: Tables<"sections">; steps: Tables<"process_steps">[]; lang: Lang }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 70%", "end 60%"] });
+  return <SectionShell id="process" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}><div ref={ref} className="relative ms-4 border-s border-border ps-8 md:ms-8 md:ps-14"><motion.div className="absolute -start-px top-0 h-full w-0.5 origin-top bg-primary" style={{ scaleY: scrollYProgress }} />{steps.map((step, index) => <Reveal key={step.id} className="relative border-b border-border py-9 last:border-0"><span className="absolute -start-[2.55rem] top-11 size-3 rounded-full border-2 border-background bg-primary md:-start-[4.05rem]" /><div className="grid gap-4 md:grid-cols-[0.15fr_0.3fr_0.55fr]"><span className="font-display text-4xl text-primary">0{index + 1}</span><h3 className="font-display text-4xl">{localized(step, "title", lang)}</h3><p className="max-w-xl text-sm leading-7 text-muted-foreground">{localized(step, "description", lang)}</p></div></Reveal>)}</div></SectionShell>;
+}

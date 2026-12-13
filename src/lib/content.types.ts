@@ -1,0 +1,116 @@
+import type { Tables } from "@/integrations/supabase/types";
+
+export type Lang = "en" | "ar";
+export type MediaRow = Tables<"media">;
+export type Media = MediaRow & {
+  src: string;
+  webpSrcSet: string;
+  avifSrcSet: string;
+};
+export type SettingsRow = Tables<"site_settings">;
+export type BrandSettings = {
+  name_en: string;
+  name_ar: string;
+  tagline_en: string;
+  tagline_ar: string;
+  logo_path: string;
+  og_path: string;
+};
+export type ContactSettings = {
+  phone: string;
+  phone_display: string;
+  whatsapp: string;
+  email: string;
+  instagram_handle: string;
+  instagram_url: string;
+  markets_en: string[];
+  markets_ar: string[];
+  notification_webhook?: string;
+};
+export type SeoSettings = {
+  title_en: string;
+  title_ar: string;
+  description_en: string;
+  description_ar: string;
+};
+export type AnalyticsSettings = { ga4_id: string; meta_pixel_id: string };
+export type ShellContent = {
+  lang: Lang;
+  siteUrl: string;
+  logoUrl: string;
+  ogUrl: string;
+  brand: BrandSettings;
+  contact: ContactSettings;
+  seo: SeoSettings;
+  analytics: AnalyticsSettings;
+};
+export type HomeContent = ShellContent & {
+  sections: Tables<"sections">[];
+  stats: Tables<"stats">[];
+  cases: Tables<"cases">[];
+  portfolio: Tables<"portfolio_items">[];
+  capabilities: Tables<"capabilities">[];
+  channels: Tables<"channels">[];
+  pillars: Tables<"pillars">[];
+  steps: Tables<"process_steps">[];
+  founders: Tables<"founders">[];
+  toolGroups: Tables<"tool_groups">[];
+  tools: Tables<"tools">[];
+  documents: Tables<"documents">[];
+  documentUrls: Record<string, string>;
+  services: Tables<"services">[];
+  sectors: Tables<"sectors">[];
+  sectorCounts: Record<string, number>;
+  articles: Tables<"articles">[];
+  categories: Tables<"article_categories">[];
+  media: Record<string, Media>;
+};
+export type SectorContent = ShellContent & {
+  sector: Tables<"sectors">;
+  items: Media[];
+  total: number;
+  page: number;
+  services: Tables<"services">[];
+  articles: Tables<"articles">[];
+};
+export type ServiceContent = ShellContent & {
+  service: Tables<"services">;
+  capabilities: Tables<"capabilities">[];
+  steps: Tables<"process_steps">[];
+  sectors: Tables<"sectors">[];
+  articles: Tables<"articles">[];
+  faqs: Tables<"faqs">[];
+  media: Record<string, Media>;
+};
+export type InsightsContent = ShellContent & {
+  articles: Tables<"articles">[];
+  featured: Tables<"articles"> | null;
+  categories: Tables<"article_categories">[];
+  authors: Tables<"founders">[];
+  media: Record<string, Media>;
+  total: number;
+  page: number;
+  query: string;
+  category: string;
+};
+export type ArticleContent = ShellContent & {
+  article: Tables<"articles">;
+  category: Tables<"article_categories"> | null;
+  author: Tables<"founders"> | null;
+  cover: Media | null;
+  services: Tables<"services">[];
+  sectors: Tables<"sectors">[];
+  related: Tables<"articles">[];
+  documents: Tables<"documents">[];
+  documentUrls: Record<string, string>;
+  downloadSection: Tables<"sections"> | null;
+};
+
+export function localized(row: object, field: string, lang: Lang): string {
+  const value = (row as Record<string, unknown>)[`${field}_${lang}`];
+  return typeof value === "string" ? value : "";
+}
+
+export function otherLang(lang: Lang): Lang {
+  return lang === "en" ? "ar" : "en";
+}

@@ -10,33 +10,197 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
+import { Route as LangRouteImport } from './routes/$lang'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as LangIndexRouteImport } from './routes/$lang.index'
+import { Route as LangContactRouteImport } from './routes/$lang.contact'
+import { Route as LangInsightsRouteImport } from './routes/$lang.insights'
+import { Route as LangWorkRouteImport } from './routes/$lang.work'
+import { Route as LangInsightsSlugRouteImport } from './routes/$lang.insights.$slug'
+import { Route as LangServicesSlugRouteImport } from './routes/$lang.services.$slug'
+import { Route as LangWorkSectorRouteImport } from './routes/$lang.work.$sector'
+import { Route as LangInsightsCategoryCategoryRouteImport } from './routes/$lang.insights.category.$category'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LangRoute = LangRouteImport.update({
+  id: '/$lang',
+  path: '/$lang',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RssDotxmlRoute = RssDotxmlRouteImport.update({
+  id: '/rss.xml',
+  path: '/rss.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LangIndexRoute = LangIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LangRoute,
+} as any)
+const LangContactRoute = LangContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => LangRoute,
+} as any)
+const LangInsightsRoute = LangInsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
+  getParentRoute: () => LangRoute,
+} as any)
+const LangWorkRoute = LangWorkRouteImport.update({
+  id: '/work',
+  path: '/work',
+  getParentRoute: () => LangRoute,
+} as any)
+const LangInsightsSlugRoute = LangInsightsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => LangInsightsRoute,
+} as any)
+const LangServicesSlugRoute = LangServicesSlugRouteImport.update({
+  id: '/services/$slug',
+  path: '/services/$slug',
+  getParentRoute: () => LangRoute,
+} as any)
+const LangWorkSectorRoute = LangWorkSectorRouteImport.update({
+  id: '/$sector',
+  path: '/$sector',
+  getParentRoute: () => LangWorkRoute,
+} as any)
+const LangInsightsCategoryCategoryRoute =
+  LangInsightsCategoryCategoryRouteImport.update({
+    id: '/category/$category',
+    path: '/category/$category',
+    getParentRoute: () => LangInsightsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
+  '/$lang': typeof LangRouteWithChildren
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/rss.xml': typeof RssDotxmlRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$lang/contact': typeof LangContactRoute
+  '/$lang/insights': typeof LangInsightsRouteWithChildren
+  '/$lang/work': typeof LangWorkRouteWithChildren
+  '/$lang/': typeof LangIndexRoute
+  '/$lang/insights/$slug': typeof LangInsightsSlugRoute
+  '/$lang/services/$slug': typeof LangServicesSlugRoute
+  '/$lang/work/$sector': typeof LangWorkSectorRoute
+  '/$lang/insights/category/$category': typeof LangInsightsCategoryCategoryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/rss.xml': typeof RssDotxmlRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$lang/contact': typeof LangContactRoute
+  '/$lang/insights': typeof LangInsightsRouteWithChildren
+  '/$lang/work': typeof LangWorkRouteWithChildren
+  '/$lang': typeof LangIndexRoute
+  '/$lang/insights/$slug': typeof LangInsightsSlugRoute
+  '/$lang/services/$slug': typeof LangServicesSlugRoute
+  '/$lang/work/$sector': typeof LangWorkSectorRoute
+  '/$lang/insights/category/$category': typeof LangInsightsCategoryCategoryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
+  '/$lang': typeof LangRouteWithChildren
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/rss.xml': typeof RssDotxmlRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$lang/contact': typeof LangContactRoute
+  '/$lang/insights': typeof LangInsightsRouteWithChildren
+  '/$lang/work': typeof LangWorkRouteWithChildren
+  '/$lang/': typeof LangIndexRoute
+  '/$lang/insights/$slug': typeof LangInsightsSlugRoute
+  '/$lang/services/$slug': typeof LangServicesSlugRoute
+  '/$lang/work/$sector': typeof LangWorkSectorRoute
+  '/$lang/insights/category/$category': typeof LangInsightsCategoryCategoryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/$'
+    | '/$lang'
+    | '/robots.txt'
+    | '/rss.xml'
+    | '/sitemap.xml'
+    | '/$lang/contact'
+    | '/$lang/insights'
+    | '/$lang/work'
+    | '/$lang/'
+    | '/$lang/insights/$slug'
+    | '/$lang/services/$slug'
+    | '/$lang/work/$sector'
+    | '/$lang/insights/category/$category'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/$'
+    | '/robots.txt'
+    | '/rss.xml'
+    | '/sitemap.xml'
+    | '/$lang/contact'
+    | '/$lang/insights'
+    | '/$lang/work'
+    | '/$lang'
+    | '/$lang/insights/$slug'
+    | '/$lang/services/$slug'
+    | '/$lang/work/$sector'
+    | '/$lang/insights/category/$category'
+  id:
+    | '__root__'
+    | '/'
+    | '/$'
+    | '/$lang'
+    | '/robots.txt'
+    | '/rss.xml'
+    | '/sitemap.xml'
+    | '/$lang/contact'
+    | '/$lang/insights'
+    | '/$lang/work'
+    | '/$lang/'
+    | '/$lang/insights/$slug'
+    | '/$lang/services/$slug'
+    | '/$lang/work/$sector'
+    | '/$lang/insights/category/$category'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
+  LangRoute: typeof LangRouteWithChildren
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  RssDotxmlRoute: typeof RssDotxmlRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +212,151 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$lang': {
+      id: '/$lang'
+      path: '/$lang'
+      fullPath: '/$lang'
+      preLoaderRoute: typeof LangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rss.xml': {
+      id: '/rss.xml'
+      path: '/rss.xml'
+      fullPath: '/rss.xml'
+      preLoaderRoute: typeof RssDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$lang/': {
+      id: '/$lang/'
+      path: '/'
+      fullPath: '/$lang/'
+      preLoaderRoute: typeof LangIndexRouteImport
+      parentRoute: typeof LangRoute
+    }
+    '/$lang/contact': {
+      id: '/$lang/contact'
+      path: '/contact'
+      fullPath: '/$lang/contact'
+      preLoaderRoute: typeof LangContactRouteImport
+      parentRoute: typeof LangRoute
+    }
+    '/$lang/insights': {
+      id: '/$lang/insights'
+      path: '/insights'
+      fullPath: '/$lang/insights'
+      preLoaderRoute: typeof LangInsightsRouteImport
+      parentRoute: typeof LangRoute
+    }
+    '/$lang/work': {
+      id: '/$lang/work'
+      path: '/work'
+      fullPath: '/$lang/work'
+      preLoaderRoute: typeof LangWorkRouteImport
+      parentRoute: typeof LangRoute
+    }
+    '/$lang/insights/$slug': {
+      id: '/$lang/insights/$slug'
+      path: '/$slug'
+      fullPath: '/$lang/insights/$slug'
+      preLoaderRoute: typeof LangInsightsSlugRouteImport
+      parentRoute: typeof LangInsightsRoute
+    }
+    '/$lang/services/$slug': {
+      id: '/$lang/services/$slug'
+      path: '/services/$slug'
+      fullPath: '/$lang/services/$slug'
+      preLoaderRoute: typeof LangServicesSlugRouteImport
+      parentRoute: typeof LangRoute
+    }
+    '/$lang/work/$sector': {
+      id: '/$lang/work/$sector'
+      path: '/$sector'
+      fullPath: '/$lang/work/$sector'
+      preLoaderRoute: typeof LangWorkSectorRouteImport
+      parentRoute: typeof LangWorkRoute
+    }
+    '/$lang/insights/category/$category': {
+      id: '/$lang/insights/category/$category'
+      path: '/category/$category'
+      fullPath: '/$lang/insights/category/$category'
+      preLoaderRoute: typeof LangInsightsCategoryCategoryRouteImport
+      parentRoute: typeof LangInsightsRoute
+    }
   }
 }
 
+interface LangInsightsRouteChildren {
+  LangInsightsSlugRoute: typeof LangInsightsSlugRoute
+  LangInsightsCategoryCategoryRoute: typeof LangInsightsCategoryCategoryRoute
+}
+
+const LangInsightsRouteChildren: LangInsightsRouteChildren = {
+  LangInsightsSlugRoute: LangInsightsSlugRoute,
+  LangInsightsCategoryCategoryRoute: LangInsightsCategoryCategoryRoute,
+}
+
+const LangInsightsRouteWithChildren = LangInsightsRoute._addFileChildren(
+  LangInsightsRouteChildren,
+)
+
+interface LangWorkRouteChildren {
+  LangWorkSectorRoute: typeof LangWorkSectorRoute
+}
+
+const LangWorkRouteChildren: LangWorkRouteChildren = {
+  LangWorkSectorRoute: LangWorkSectorRoute,
+}
+
+const LangWorkRouteWithChildren = LangWorkRoute._addFileChildren(
+  LangWorkRouteChildren,
+)
+
+interface LangRouteChildren {
+  LangContactRoute: typeof LangContactRoute
+  LangInsightsRoute: typeof LangInsightsRouteWithChildren
+  LangWorkRoute: typeof LangWorkRouteWithChildren
+  LangIndexRoute: typeof LangIndexRoute
+  LangServicesSlugRoute: typeof LangServicesSlugRoute
+}
+
+const LangRouteChildren: LangRouteChildren = {
+  LangContactRoute: LangContactRoute,
+  LangInsightsRoute: LangInsightsRouteWithChildren,
+  LangWorkRoute: LangWorkRouteWithChildren,
+  LangIndexRoute: LangIndexRoute,
+  LangServicesSlugRoute: LangServicesSlugRoute,
+}
+
+const LangRouteWithChildren = LangRoute._addFileChildren(LangRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
+  LangRoute: LangRouteWithChildren,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  RssDotxmlRoute: RssDotxmlRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,0 +1,8 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/robots.txt")({
+  server: { handlers: { GET: ({ request }) => {
+    const origin = (process.env["SITE_URL"] || new URL(request.url).origin).replace(/\/$/, "");
+    return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /auth\nDisallow: /api/\nDisallow: /*?preview=\n\nSitemap: ${origin}/sitemap.xml\n`, { headers: { "content-type": "text/plain; charset=utf-8" } });
+  } } },
+});
