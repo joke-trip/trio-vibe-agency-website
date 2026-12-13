@@ -1,5 +1,6 @@
 import type { InsightsContent } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
+import { articlesFoundLabel } from "@/lib/url";
 import { ArticleCard } from "./article-card";
 
 export function InsightsIndex({ content, categoryPage = false }: { content: InsightsContent; categoryPage?: boolean }) {
@@ -31,7 +32,7 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
       <a href={`/${lang}/insights`} aria-current={!category ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs ${!category ? "border-primary text-primary" : "border-border text-muted-foreground"}`}>{ar ? "الكل" : "All"}</a>
       {categories.map((item) => <a key={item.id} href={`/${lang}/insights/category/${item.slug}`} aria-current={category === item.slug ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs ${category === item.slug ? "border-primary text-primary" : "border-border text-muted-foreground"}`}>{localized(item, "title", lang)}</a>)}
     </nav>
-    {hasFilter && articles.length ? <p role="status" className="mt-8 text-sm text-muted-foreground">{ar ? <>وجدنا <span className="bidi-num">{total}</span> مقالًا{query ? <> عن «{query}»</> : null}{categoryTitle ? <> في {localized(categoryTitle, "title", lang)}</> : null}.</> : <><span className="bidi-num">{total}</span> article{total === 1 ? "" : "s"} found{query ? <> for “{query}”</> : null}{categoryTitle ? <> in {localized(categoryTitle, "title", lang)}</> : null}.</>}</p> : null}
+    {hasFilter && articles.length ? <p role="status" className="mt-8 text-sm text-muted-foreground">{ar ? <>{articlesFoundLabel(total, lang)}{query ? <> عن «{query}»</> : null}{categoryTitle ? <> في {localized(categoryTitle, "title", lang)}</> : null}.</> : <>{articlesFoundLabel(total, lang)}{query ? <> for “{query}”</> : null}{categoryTitle ? <> in {localized(categoryTitle, "title", lang)}</> : null}.</>}</p> : null}
     {content.featured ? <div className="mt-10"><ArticleCard article={content.featured} categories={categories} authors={authors} media={media} lang={lang} featured /></div> : null}
     {grid.length ? <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">{grid.map((article) => <ArticleCard key={article.id} article={article} categories={categories} authors={authors} media={media} lang={lang} />)}</div>
     : articles.length ? null

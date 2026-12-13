@@ -8,6 +8,7 @@ import { priceRangeFor, serviceIncludes } from "@/lib/fallback-content";
 import { Cta } from "@/components/ui/cta";
 import { Reveal } from "@/components/ui/reveal";
 import { slugFor } from "@/lib/url";
+import { LOGO_DATA_URI } from "@/lib/logo-data";
 
 export const Route = createFileRoute("/$lang/services/$slug")({
   loader: ({ params }) => getServiceContent({ data: { lang: params.lang as "en" | "ar", slug: params.slug } }),
@@ -30,12 +31,26 @@ function ServiceRoute() {
   const { lang, service, capabilities, steps, sectors, articles, faqs } = Route.useLoaderData();
   const intro = localized(service, "intro", lang);
   const rawBody = localized(service, "body", lang).replace(/\\n/g, "\n");
-  const serviceBody = (rawBody.startsWith(intro) ? rawBody.slice(intro.length) : rawBody).trim();
+  let serviceBody = (rawBody.startsWith(intro) ? rawBody.slice(intro.length) : rawBody).trim();
+  // Deliverables render once, in the structured "includes" cards below —
+  // strip the same list from the markdown body so it is not repeated.
+  if (serviceIncludes[service.slug]?.[lang]?.length) {
+    serviceBody = serviceBody.replace(/## (What you receive|ما الذي تستلمه؟)[\s\S]*?(?=## |$)/, "").trim();
+  }
   const includes = serviceIncludes[service.slug]?.[lang] ?? [];
   const price = priceRangeFor(service.discipline, lang);
   return <main className="container-site pb-16 pt-28 md:pt-32">
     <nav aria-label={lang === "ar" ? "مسار التنقل" : "Breadcrumb"} className="mb-6 flex flex-wrap gap-2 text-sm text-muted-foreground"><a href={`/${lang}`} className="inline-flex min-h-11 items-center hover:text-primary">Trio Vibe</a><span aria-hidden>/</span><a href={`/${lang}/services`} className="inline-flex min-h-11 items-center hover:text-primary">{lang === "ar" ? "الخدمات" : "Services"}</a><span aria-hidden>/</span><span aria-current="page" className="text-primary">{localized(service, "title", lang)}</span></nav>
     <p className="eyebrow">{lang === "ar" ? ({ Brand: "الهوية", Content: "المحتوى", Performance: "الأداء والنمو" } as Record<string, string>)[service.discipline] ?? service.discipline : service.discipline} / Trio Vibe</p><h1 className="mt-5 max-w-5xl font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-none">{localized(service, "title", lang)}</h1><p className="mt-8 max-w-2xl text-lg leading-8 text-muted-foreground">{localized(service, "intro", lang)}</p>
+    {service.slug === "logo-design" ? <figure className="mt-10 rounded-2xl border border-border bg-card p-6 sm:p-8">
+      <figcaption className="eyebrow">{lang === "ar" ? "مثال بصري — نسخ الشعار التي تستلمها (شعارنا كمثال)" : "Visual example — the logo versions you receive (our own mark as the example)"}</figcaption>
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="grid place-items-center rounded-xl bg-black p-6"><img src={LOGO_DATA_URI} alt={lang === "ar" ? "الشعار الأساسي بالألوان على أسود" : "Primary colour logo on black"} className="w-full max-w-44" /></div>
+        <div className="grid place-items-center rounded-xl bg-white p-6"><img src={LOGO_DATA_URI} alt={lang === "ar" ? "الشعار على أبيض للطباعة" : "Logo on white for print"} className="w-full max-w-44" /></div>
+        <div className="grid place-items-center rounded-xl border border-border p-6"><span className="grid size-20 place-items-center overflow-hidden rounded-full bg-black"><img src={LOGO_DATA_URI} alt={lang === "ar" ? "النسخة المختصرة لصورة الحساب" : "Compact version for avatars"} className="w-36 max-w-none" /></span></div>
+      </div>
+      <p className="mt-5 text-sm leading-7 text-muted-foreground">{lang === "ar" ? "أساسي ومختصر، على أسود وأبيض، بملفات مصدر وتصدير جاهزة للطباعة والشاشات." : "Primary and compact, on black and white, with source and export files ready for print and screens."}</p>
+    </figure> : null}
     {serviceBody ? <div className="prose-article mt-10 max-w-3xl"><ReactMarkdown remarkPlugins={[remarkGfm]}>{serviceBody}</ReactMarkdown></div> : null}
     <section className="mt-14"><h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{lang === "en" ? `What ${localized(service, "title", lang)} includes` : `ماذا تشمل خدمة ${localized(service, "title", lang)}؟`}</h2>
       {includes.length ? <ul className="mt-8 grid gap-4 md:grid-cols-2">{includes.map((item, index) => <Reveal key={item} delay={index * 0.05} className="rounded-2xl border border-border bg-card p-6"><span className="bidi-num text-xs text-primary">0{index + 1}</span><p className="mt-3 leading-8 text-muted-foreground">{item}</p></Reveal>)}</ul>

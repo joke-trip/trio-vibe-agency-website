@@ -329,8 +329,8 @@ html[dir="rtl"] .eyebrow{font-family:var(--font-display-ar);letter-spacing:0;fon
 html[dir="rtl"] .headline-accent{font-family:var(--font-display-ar);font-style:normal}
 .stat-value,.bidi-num{font-family:"Space Grotesk","Changa",sans-serif;font-variant-numeric:tabular-nums}
 .stat-value{font-size:clamp(2.8rem,6vw,4.2rem)!important;line-height:1!important;font-weight:700}
-[id]{scroll-margin-top:6.25rem}
-html{scroll-padding-top:6.25rem}
+[id]{scroll-margin-top:7rem}
+html{scroll-padding-top:7rem}
 /* image mask reveal */
 .mask-reveal{clip-path:inset(0 0 0 0)}
 /* cinematic loader */
@@ -370,7 +370,7 @@ html[dir="rtl"] .prose-article h2{line-height:1.55!important}
   .whatsapp-float svg{width:26px;height:26px}
   .stat-value{font-size:clamp(1.9rem,9vw,2.4rem)!important;white-space:nowrap}
   .stat-tail{font-size:.45em}
-  section{padding-block:1.75rem}
+  section{padding-block:1.25rem}
   .container-site section{padding-block:0}
   h2{font-size:1.85rem!important}
   .card-lift p{line-height:1.7}

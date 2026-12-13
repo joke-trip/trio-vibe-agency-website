@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { getHomeContent } from "@/lib/home.functions";
 import { localized } from "@/lib/content.types";
-import { pageHead } from "@/components/seo/meta";
+import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
 import { Cta } from "@/components/ui/cta";
 import { Reveal } from "@/components/ui/reveal";
 
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/$lang/services/")({
   loader: ({ params }) => getHomeContent({ data: { lang: params.lang as "en" | "ar" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
-    return pageHead({
+    const head = pageHead({
       lang,
       siteUrl: loaderData?.siteUrl ?? "",
       path: `/${lang}/services`,
@@ -31,6 +31,7 @@ export const Route = createFileRoute("/$lang/services/")({
         : "الهوية البصرية وتصميم وإدارة السوشيال ميديا والفيديو والإعلانات المدفوعة والميديا باينج في مصر والسعودية. نطاقات منشورة تبدأ من 250 دولارًا للمشروع.",
       ...(loaderData?.ogUrl ? { image: loaderData.ogUrl } : {}),
     });
+    return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "الخدمات" : "Services", ""]])] };
   },
   component: ServicesRoute,
 });

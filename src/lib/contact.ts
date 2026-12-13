@@ -10,7 +10,7 @@ export const contactSchema = z.object({
   market: z.string().trim().min(2).max(80),
   service_needed: z.string().trim().min(2).max(400),
   budget_range: z.string().trim().min(1).max(80),
-  message: z.string().trim().min(10).max(2000),
+  message: z.string().trim().max(2000).default(""),
   company_website: z.string().max(0).optional().or(z.literal("")),
   turnstileToken: z.string().max(3000).optional(),
   startedAt: z.number().int().positive().optional(),

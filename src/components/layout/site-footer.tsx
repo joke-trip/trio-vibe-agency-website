@@ -8,8 +8,8 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
   const ar = lang === "ar";
   const markets = (ar ? contact.markets_ar : contact.markets_en).join(" · ");
   return (
-    <footer className="border-t border-border py-8 sm:py-12">
-      <div className="container-site grid grid-cols-2 gap-6 sm:gap-10 lg:grid-cols-[1.5fr_0.8fr_1fr_0.9fr]">
+    <footer className="border-t border-border py-6 sm:py-12">
+      <div className="container-site grid grid-cols-2 gap-4 sm:gap-10 lg:grid-cols-[1.5fr_0.8fr_1fr_0.9fr]">
         <div className="col-span-2 sm:col-span-1">
           {shell.logoUrl ? <img src={shell.logoUrl} alt="Trio Vibe" className="w-44" width="987" height="293" loading="lazy" /> : <p className="font-display text-2xl font-bold text-primary">Trio Vibe</p>}
           <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">{ar ? "وكالة إبداع ونمو. الهوية والمحتوى والحملات كنظام واحد." : "Creative & growth agency. Identity, content and campaigns built as one system."}</p>

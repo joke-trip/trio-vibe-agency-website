@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { getContactContent } from "@/lib/pages.functions";
 import { Contact } from "@/components/sections/contact";
-import { pageHead } from "@/components/seo/meta";
+import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
 import { parseContactPrefill } from "@/lib/contact-prefill";
 
 export const Route = createFileRoute("/$lang/contact")({
@@ -18,7 +18,8 @@ export const Route = createFileRoute("/$lang/contact")({
   loader: ({ params }) => getContactContent({ data: { lang: params.lang as "en" | "ar" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
-    return pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/contact`, title: lang === "en" ? "Start a Project — Trio Vibe" : "ابدأ مشروعك — Trio Vibe", description: lang === "en" ? "Tell Trio Vibe where your brand is today and get an honest read on what to fix first." : "أخبر Trio Vibe عن وضع علامتك اليوم واحصل على قراءة صادقة لما يجب إصلاحه أولًا." });
+    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/contact`, title: lang === "en" ? "Start a Project — Trio Vibe" : "ابدأ مشروعك — Trio Vibe", description: lang === "en" ? "Tell Trio Vibe where your brand is today and get an honest read on what to fix first." : "أخبر Trio Vibe عن وضع علامتك اليوم واحصل على قراءة صادقة لما يجب إصلاحه أولًا." });
+    return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "تواصل" : "Contact", ""]])] };
   },
   component: ContactRoute,
 });
@@ -26,5 +27,5 @@ function ContactRoute() {
   const content = Route.useLoaderData();
   const search = Route.useSearch();
   const section = content.sections[0];
-  return <main className="pt-24">{section ? <Contact section={section} contact={content.contact} capabilities={content.capabilities} founders={content.founders} lang={content.lang} initial={parseContactPrefill(search)} /> : null}</main>;
+  return <main className="pt-28">{section ? <Contact section={section} contact={content.contact} capabilities={content.capabilities} founders={content.founders} lang={content.lang} initial={parseContactPrefill(search)} /> : null}</main>;
 }

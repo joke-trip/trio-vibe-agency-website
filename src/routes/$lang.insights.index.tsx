@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { getInsights } from "@/lib/insights.functions";
 import { InsightsIndex } from "@/components/insights/insights-index";
-import { pageHead } from "@/components/seo/meta";
+import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
 
 export const Route = createFileRoute("/$lang/insights/")({
   validateSearch: z.object({ q: z.string().max(100).optional(), category: z.string().max(80).optional(), page: z.coerce.number().int().min(1).optional() }),
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/$lang/insights/")({
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/insights`, title: lang === "en" ? "Marketing Insights & E-Marketing Tips in Egypt & Saudi Arabia — Trio Vibe" : "رؤى ونصائح التسويق الإلكتروني في مصر والسعودية — Trio Vibe", description: lang === "en" ? "Marketing news, content planning, brand identity and Meta Ads guidance for brands in Egypt and Saudi Arabia, from Trio Vibe." : "أخبار التسويق وخطة المحتوى والهوية البصرية وإعلانات Meta للعلامات في مصر والسعودية، من Trio Vibe." });
     // pageHead has no robots option: keep an empty insights index out of search results.
     const empty = !loaderData || loaderData.total === 0 || loaderData.articles.length === 0;
-    return { ...head, meta: [...head.meta, ...(empty ? [{ name: "robots", content: "noindex, follow" }] : [])], links: [...head.links, { rel: "alternate", type: "application/rss+xml", title: "Trio Vibe Insights", href: `${loaderData?.siteUrl ?? ""}/rss.xml` }] };
+    return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "الرؤى" : "Insights", ""]])], meta: [...head.meta, ...(empty ? [{ name: "robots", content: "noindex, follow" }] : [])], links: [...head.links, { rel: "alternate", type: "application/rss+xml", title: "Trio Vibe Insights", href: `${loaderData?.siteUrl ?? ""}/rss.xml` }] };
   },
   component: InsightsRoute,
 });

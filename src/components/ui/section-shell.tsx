@@ -6,16 +6,16 @@ export function SectionShell({ id, eyebrow, title, sub, children, className = ""
   id?: string; eyebrow: string; title: string; sub?: string; children: ReactNode; className?: string; level?: 1 | 2;
 }) {
   return (
-    <section id={id} className={`relative py-4 sm:py-10 lg:py-14 ${className}`}>
+    <section id={id} className={`relative py-2.5 sm:py-8 lg:py-10 ${className}`}>
       <div className="container-site">
         <Reveal>
-          <div className="mb-4 md:mb-10">
-            <div className="mb-5 flex items-center gap-4 md:mb-7">
+          <div className="mb-4 md:mb-8">
+            <div className="mb-3 flex items-center gap-4 md:mb-7">
               <span className="h-px w-10 shrink-0 bg-primary" />
               <p className="eyebrow">{eyebrow}</p>
             </div>
             <AnimatedHeading as={level === 1 ? "h1" : "h2"} text={title} className="max-w-5xl font-display text-[clamp(1.95rem,6vw,2.6rem)] font-bold leading-[1.26] rtl:leading-[1.45]" />
-            {sub ? <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground md:mt-6 md:text-lg">{sub}</p> : null}
+            {sub ? <p className="mt-3 max-w-2xl text-base leading-8 text-muted-foreground md:mt-6 md:text-lg">{sub}</p> : null}
           </div>
         </Reveal>
         {children}

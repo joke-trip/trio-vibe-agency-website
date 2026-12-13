@@ -21,7 +21,7 @@ export function Hero({ section, lang, contact }: { section: Tables<"sections">; 
   const [chips = ""] = localized(section, "body", lang).split("|");
   const markets = (lang === "en" ? contact.markets_en : contact.markets_ar).join(" · ");
   return (
-    <section ref={ref} id="top" className="relative flex items-center overflow-x-clip pb-6 pt-20 sm:pb-10 sm:pt-24 sm:min-h-[92svh] lg:pb-16 lg:pt-28">
+    <section ref={ref} id="top" className="relative flex items-center overflow-x-clip pb-4 pt-[4.5rem] sm:pb-10 sm:pt-24 sm:min-h-[92svh] lg:pb-16 lg:pt-28">
       <div aria-hidden className="hero-glow" /><div aria-hidden className="hero-glow hero-glow-b" />
       <div className="container-site grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
         <div>

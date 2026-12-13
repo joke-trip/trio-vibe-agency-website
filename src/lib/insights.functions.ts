@@ -5,7 +5,7 @@ import { parseSettings } from "./settings";
 import { signMedia, signPaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
-import { articleCoverSector, fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "./fallback-content";
+import { articleCoverSector, categoryAlias, fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "./fallback-content";
 
 const lang = z.enum(["en", "ar"]);
 async function context(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
@@ -35,7 +35,14 @@ export const getInsights = createServerFn({ method: "GET" })
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls, admin } = await context(client, data.lang);
     const dbCategories = unwrap(await client.from("article_categories").select("*").eq("visible", true).order("sort_order"));
-    const categories = [...dbCategories, ...fallbackCategories.filter((c) => !dbCategories.some((d) => d.slug === c.slug))];
+    // Rename legacy slugs (brand12/performance2026) to canonical names and
+    // dedupe, so one category never appears twice under two labels.
+    const normalized = dbCategories.map((c) => {
+      const canonical = categoryAlias[c.slug] ?? c.slug;
+      const fb = fallbackCategories.find((x) => x.slug === canonical);
+      return fb ? { ...c, slug: canonical, title_en: fb.title_en, title_ar: fb.title_ar } : c;
+    }).filter((c, i, all) => all.findIndex((x) => x.slug === c.slug) === i);
+    const categories = [...normalized, ...fallbackCategories.filter((c) => !normalized.some((d) => d.slug === c.slug))];
     const categoryId = data.category ? categories.find((item) => item.slug === data.category)?.id : undefined;
     let query = client.from("articles").select("*", { count: "exact" }).eq("status", "published").eq("visible", true);
     if (categoryId) query = query.eq("category_id", categoryId);
@@ -102,15 +109,21 @@ export const getArticle = createServerFn({ method: "GET" })
     const media = await signMedia(admin, mediaRows);
     if (!article.cover_media_id) await attachSectorCovers(client, admin, [article], media);
     const documentSigned = await signPaths(admin, "documents", documents.map((doc) => doc.storage_path));
+    const relatedList = (related.length ? related : fallbackArticles.filter((a) => a.slug_en !== article.slug_en).slice(0, 2))
+      .filter((a, i, all) => all.findIndex((x) => x.title_en === a.title_en) === i);
+    const relatedMedia: Record<string, import("./content.types").Media> = {};
+    const relatedCoverIds = [...new Set(relatedList.map((a) => a.cover_media_id).filter((id): id is string => Boolean(id)))];
+    if (relatedCoverIds.length) Object.assign(relatedMedia, await signMedia(admin, unwrap(await client.from("media").select("*").in("id", relatedCoverIds))));
+    await attachSectorCovers(client, admin, relatedList, relatedMedia);
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
       article,
-      category: categories.find((item) => item.id === article.category_id) ?? fallbackCategories.find((item) => item.id === article.category_id) ?? (fbMatch ? fallbackCategories.find((item) => item.id === fbMatch.category_id) ?? null : null),
+      category: (() => { const found = categories.find((item) => item.id === article.category_id); const canonical = found ? categoryAlias[found.slug] : undefined; const fb = canonical ? fallbackCategories.find((x) => x.slug === canonical) : undefined; return found && fb ? { ...found, slug: canonical!, title_en: fb.title_en, title_ar: fb.title_ar } : found; })() ?? fallbackCategories.find((item) => item.id === article.category_id) ?? (fbMatch ? fallbackCategories.find((item) => item.id === fbMatch.category_id) ?? null : null),
       author: authors.find((item) => item.id === article.author_id) ?? null,
       cover: article.cover_media_id ? media[article.cover_media_id] ?? null : null,
       services: services.length ? services : fallbackServices.slice(0, 3),
       sectors: sectors.length ? sectors : fallbackSectors.filter((s) => s.slug === articleCoverSector[article.slug_en]).concat(fallbackSectors.slice(0, 2)).filter((s, i, all) => all.findIndex((x) => x.slug === s.slug) === i).slice(0, 3),
-      related: related.length ? related : fallbackArticles.filter((a) => a.slug_en !== article.slug_en).slice(0, 2),
+      related: relatedList, relatedMedia,
       documents, downloadSection: downloadSections[0] ?? null,
       documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
     };

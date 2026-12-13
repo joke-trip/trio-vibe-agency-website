@@ -22,10 +22,13 @@ export const SERVICE_BASE: Record<string, [number, number]> = {
 export const MARKET_FACTOR: Record<string, number> = { EG: 0.65, SA: 1.4, AE: 1.5 };
 export const SCOPE_FACTOR: Record<string, number> = { starter: 0.8, ongoing: 1, scale: 1.5 };
 
+// Budget choices mirror the published packages exactly (Launch / Growth /
+// Partner), so the calculator, the cards and the contact form never quote
+// three different sets of ranges.
 export const BUDGET_RANGES: Record<string, { min: number; max: number }> = {
-  low: { min: 100, max: 500 },
-  mid: { min: 500, max: 1500 },
-  high: { min: 1500, max: 3500 },
+  low: { min: 250, max: 800 },
+  mid: { min: 400, max: 1200 },
+  high: { min: 1000, max: 3000 },
 };
 
 const round50 = (n: number) => Math.round(n / 50) * 50;

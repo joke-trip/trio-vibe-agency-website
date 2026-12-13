@@ -99,12 +99,12 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   }, [popout]);
 
   const t = lang === "en"
-    ? { step1: "About you", step2: "Your project", step3: "Budget & details", step4: "Review & send", name: "Your name", email: "Email", phone: "Phone / WhatsApp", country: "Country code", brand: "Brand / business", market: "Market", service: "Services needed (choose any that apply)", budget: "Budget range", message: "Where is your brand today? Tell us about the project.", submit: "Send my request", sending: "Sending…", error: "Please check the highlighted fields and try again.", choose: "Choose", budgets: { lean: "$100–500", mid: "$500–1,500", advanced: "$1,500–3,500+", "not-sure": "Not sure yet" }, markets: ["Egypt", "Saudi Arabia", "UAE", "Other"],
+    ? { step1: "About you", step2: "Your project", step3: "Budget & details", step4: "Review & send", name: "Your name", email: "Email", phone: "Phone / WhatsApp", country: "Country code", brand: "Brand / business", market: "Market", service: "Services needed (choose any that apply)", budget: "Budget range", message: "Where is your brand today? Tell us about the project (optional — not sure yet is fine).", submit: "Send my request", sending: "Sending…", error: "Please check the highlighted fields and try again.", choose: "Choose", budgets: { lean: "$250–800", mid: "$400–1,200", advanced: "$1,000–3,000", "not-sure": "Not sure yet" }, markets: ["Egypt", "Saudi Arabia", "UAE", "Other"],
         successTitle: "Your request was sent successfully", successBody: "We saved your brief — that is enough, nothing else is required. We aim to reply within one business day. If you prefer, you can also send the same message on WhatsApp or by email below.",
         failTitle: "Your message is ready", failBody: "We couldn't save your brief automatically, so please send the full message below on WhatsApp or by email — nothing is lost.",
         sendWhats: "Send on WhatsApp", sendMail: "Send by email", close: "Close", another: "Send another request", mailSubject: "New project request — Trio Vibe",
         sum: { name: "Name", brand: "Brand", service: "Service", market: "Market", budget: "Budget", phone: "Phone / WhatsApp", email: "Email", details: "Project details" } }
-    : { step1: "عنك", step2: "مشروعك", step3: "الميزانية والتفاصيل", step4: "المراجعة والإرسال", name: "اسمك", email: "البريد الإلكتروني", phone: "رقم الهاتف / واتساب", country: "كود الدولة", brand: "العلامة / النشاط", market: "السوق", service: "الخدمات المطلوبة (اختر كل ما ينطبق)", budget: "الميزانية التقريبية", message: "ما وضع علامتك اليوم؟ حدّثنا عن مشروعك.", submit: "إرسال الطلب", sending: "جارٍ الإرسال…", error: "راجع الحقول المحددة وحاول مرة أخرى.", choose: "اختر", budgets: { lean: "$100–500", mid: "$500–1,500", advanced: "$1,500–3,500+", "not-sure": "غير متأكد بعد" }, markets: ["مصر", "السعودية", "الإمارات", "أخرى"],
+    : { step1: "عنك", step2: "مشروعك", step3: "الميزانية والتفاصيل", step4: "المراجعة والإرسال", name: "اسمك", email: "البريد الإلكتروني", phone: "رقم الهاتف / واتساب", country: "كود الدولة", brand: "العلامة / النشاط", market: "السوق", service: "الخدمات المطلوبة (اختر كل ما ينطبق)", budget: "الميزانية التقريبية", message: "ما وضع علامتك اليوم؟ حدّثنا عن مشروعك (اختياري — وإن كنت غير متأكد بعد فلا بأس).", submit: "إرسال الطلب", sending: "جارٍ الإرسال…", error: "راجع الحقول المحددة وحاول مرة أخرى.", choose: "اختر", budgets: { lean: "$250–800", mid: "$400–1,200", advanced: "$1,000–3,000", "not-sure": "غير متأكد بعد" }, markets: ["مصر", "السعودية", "الإمارات", "أخرى"],
         successTitle: "تم إرسال طلبك بنجاح", successBody: "حفظنا طلبك — هذا يكفي ولا يلزمك شيء آخر. نهدف للرد خلال يوم عمل واحد. وإن فضّلت، يمكنك أيضًا إرسال الرسالة نفسها عبر واتساب أو البريد بالأسفل.",
         failTitle: "رسالتك جاهزة", failBody: "تعذّر حفظ طلبك تلقائيًا، فأرسل الرسالة الكاملة بالأسفل عبر واتساب أو البريد الإلكتروني؛ لم يضع شيء.",
         sendWhats: "أرسل على واتساب", sendMail: "أرسل بالبريد الإلكتروني", close: "إغلاق", another: "إرسال طلب آخر", mailSubject: "طلب مشروع جديد — Trio Vibe",
@@ -122,7 +122,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
     `${t.sum.budget}: ${t.budgets[b.budget_range as keyof typeof t.budgets] ?? b.budget_range}`,
     ...(b.phone ? [`${t.sum.phone}: ${b.phone}`] : []),
     ...(b.email ? [`${t.sum.email}: ${b.email}`] : []),
-    `${t.sum.details}: ${b.message}`,
+    ...(b.message ? [`${t.sum.details}: ${b.message}`] : []),
   ].join("\n");
 
   // --- Validation helpers -------------------------------------------------
@@ -380,7 +380,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         </div>
         {errorFor("budget_range")}
       </fieldset>
-      <div><label htmlFor="contact-message" className={labelClass}>{t.message}{req}</label><textarea id="contact-message" required name="message" minLength={10} maxLength={2000} rows={5} defaultValue={initial.message} placeholder={t.message} aria-invalid={fieldErrors["message"] ? true : undefined} aria-describedby={describedBy("message")} className={inputCls("message")} />{errorFor("message")}</div>
+      <div><label htmlFor="contact-message" className={labelClass}>{t.message}</label><textarea id="contact-message" name="message" maxLength={2000} rows={5} defaultValue={initial.message} placeholder={t.message} aria-invalid={fieldErrors["message"] ? true : undefined} aria-describedby={describedBy("message")} className={inputCls("message")} />{errorFor("message")}</div>
       {initial.summary ? <div className="rounded-2xl border border-primary/30 bg-background/60 p-4">
         <label htmlFor="contact-summary" className={labelClass}>{lang === "en" ? "Your calculator summary (editable)" : "ملخص الحاسبة الخاص بك (قابل للتحرير)"}</label>
         <textarea id="contact-summary" name="summary_prefill" rows={4} defaultValue={initial.summary} className={input} />

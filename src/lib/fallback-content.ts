@@ -143,6 +143,13 @@ export const fallbackCategories = [
   ["performance-media-buying", "Performance & Media Buying", "الأداء والميديا باينج"],
   ["sector-guides", "Sector Guides", "أدلة القطاعات"],
 ].map(([slug, title_en, title_ar], i) => ({ id: `fallback-cat-${slug}`, slug, title_en, title_ar, sort_order: i + 1, visible: true, created_at: now, updated_at: now })) as unknown as Tables<"article_categories">[];
+// Legacy DB category slugs (brand12 / performance2026 style) map to the
+// canonical category; old URLs redirect instead of duplicating categories.
+export const categoryAlias: Record<string, string> = {
+  brand12: "brand-identity", "brand-12": "brand-identity", brand: "brand-identity",
+  performance2026: "performance-media-buying", "performance-2026": "performance-media-buying", performance: "performance-media-buying",
+  tips: "e-marketing-tips", sectors: "sector-guides",
+};
 export const articleCoverSector: Record<string, string> = Object.fromEntries(articleSeeds.map((a) => [a.slug, a.cover]));
 // Per-article depth: each piece gets its own mistakes, checklist and FAQ,
 // written for its topic. (Previously one identical template was appended to

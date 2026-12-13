@@ -8,7 +8,6 @@ import type { Tables } from "@/integrations/supabase/types";
 import { getSectorContent } from "@/lib/pages.functions";
 import { SectionShell } from "@/components/ui/section-shell";
 import { MediaImage } from "@/components/ui/media-image";
-import { SectorStrip } from "@/components/sections/sectors";
 import { Lightbox } from "@/components/ui/lightbox";
 import { Link } from "@tanstack/react-router";
 
@@ -58,10 +57,10 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
     <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
       {cases.slice(0, 4).map((item, caseIndex) => <a key={item.id} href={`/${lang}/work/case/${item.slug}`} className="spotlight card-lift group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
         <div className="relative overflow-hidden border-b border-border">
-          <MediaImage media={caseCovers[item.slug] ?? (item.media_id ? media[item.media_id] : undefined) ?? (items[caseIndex]?.media_id ? media[items[caseIndex]!.media_id!] : null)} lang={lang} altOverride={caseCovers[item.slug] ? (ar ? `صورة أرشيف قطاع، ليست كريتيف العميل — ${localized(item, "title", lang)}` : `Sector-archive image, not the client creative — ${localized(item, "title", lang)}`) : localized(item, "title", lang)} className="aspect-[4/3]!" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw" />
+          <MediaImage media={caseCovers[item.slug] ?? (item.media_id ? media[item.media_id] : undefined) ?? (items[caseIndex]?.media_id ? media[items[caseIndex]!.media_id!] : null)} lang={lang} altOverride={ar ? `صورة أرشيف قطاع، ليست كريتيف العميل — ${localized(item, "title", lang)}` : `Sector-archive image, not the client creative — ${localized(item, "title", lang)}`} className="aspect-[4/3]!" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw" />
           <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
           <span className="absolute bottom-3 start-3 max-w-[88%] rounded-2xl bg-black/70 px-3 py-1.5 font-display text-sm font-bold leading-snug text-primary backdrop-blur sm:text-base" dir="auto"><bdi>{localized(item, "metric", lang)}</bdi></span>
-          {caseCovers[item.slug] ? <span className="absolute end-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white/95 backdrop-blur">{ar ? "أرشيف قطاع — ليست كريتيف العميل" : "Sector archive — not client creative"}</span> : null}
+          <span className="absolute end-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white/95 backdrop-blur">{ar ? "أرشيف قطاع — ليست كريتيف العميل" : "Sector archive — not client creative"}</span>
         </div>
         <div className="flex flex-1 flex-col p-3.5 sm:p-6">
           <h3 className="flex items-start justify-between gap-2 font-display text-base font-bold sm:text-xl [unicode-bidi:plaintext]">{localized(item, "title", lang)}<ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" /></h3>
@@ -81,9 +80,7 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
   </SectionShell>;
   const chipRow = "filter-scroll no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0";
   return <SectionShell id="work" level={headingLevel} eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}>
-    <p className="mb-3 text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "تصفح حسب القطاع" : "Browse by sector"}</p>
-    <SectorStrip sectors={sectors} counts={counts} lang={lang} activeSlug={activeSector || undefined} />
-    <p className="mb-3 mt-8 text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "نوع العمل" : "Work type"}</p>
+    <p className="mb-3 text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "نوع العمل" : "Work type"}</p>
     <div className={chipRow} role="group" aria-label={ar ? "فلترة حسب نوع العمل" : "Filter by work type"}>
       {categories.map((item) => <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)} className={`min-h-11 shrink-0 snap-start whitespace-nowrap rounded-full border px-4 py-2 text-xs transition-colors ${category === item ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary"}`}>{categoryName(item)}</button>)}
     </div>

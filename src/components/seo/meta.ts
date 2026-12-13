@@ -8,13 +8,18 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
   const base = /^https?:\/\//.test(siteUrl) ? `${siteUrl.replace(/\/$/, "")}/` : "https://trio-vibe.invalid/";
   const abs = (p: string) => { const u = new URL(p, base); return base.includes(".invalid") ? u.pathname : u.toString(); };
   const canonical = abs(path);
+  // No duplicated title segments ("X | X — Trio Vibe") from CMS seo fields.
+  const cleanTitle = [...new Set(title.split(" | ").map((s) => s.trim()).filter(Boolean))].join(" | ");
+  // Short meta: search snippets cut ~155 chars; trim on a word boundary
+  // instead of shipping a description that truncates mid-word.
+  const shortDescription = description.length > 155 ? description.slice(0, 152).replace(/\s+\S*$/, "") + "…" : description;
   const altPath = alternatePath ?? path.replace(/^\/(en|ar)/, lang === "en" ? "/ar" : "/en");
   const alternate = abs(altPath);
   const homeEn = abs(path.replace(/^\/(en|ar)/, "/en"));
   return {
     meta: [
-      { title }, { name: "description", content: description },
-      { property: "og:title", content: title }, { property: "og:description", content: description },
+      { title: cleanTitle }, { name: "description", content: shortDescription },
+      { property: "og:title", content: cleanTitle }, { property: "og:description", content: shortDescription },
       { property: "og:type", content: type }, { property: "og:url", content: canonical },
       { name: "twitter:card", content: "summary_large_image" },
       ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
@@ -28,6 +33,11 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
   };
 }
 
+export function breadcrumbJsonLd(lang: Lang, siteUrl: string, trail: [string, string][]) {
+  const base = /^https?:\/\//.test(siteUrl) ? siteUrl.replace(/\/$/, "") : "";
+  return jsonLd({ "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: trail.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, ...(path ? { item: `${base}${path}` } : {}) })) });
+}
 export function jsonLd(value: object) {
   return { type: "application/ld+json", children: JSON.stringify(value) };
 }

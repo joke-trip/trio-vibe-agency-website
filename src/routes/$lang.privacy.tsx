@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getShellContent } from "@/lib/shell.functions";
-import { pageHead } from "@/components/seo/meta";
+import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
 
 // Plain-language privacy page: only what the site actually does today.
 // No invented legal entity, address, or retention promises.
@@ -8,13 +8,14 @@ export const Route = createFileRoute("/$lang/privacy")({
   loader: ({ params }) => getShellContent({ data: { lang: params.lang as "en" | "ar" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
-    return pageHead({
+    const head = pageHead({
       lang,
       siteUrl: loaderData?.siteUrl ?? "",
       path: `/${lang}/privacy`,
       title: lang === "en" ? "Privacy Policy — Trio Vibe" : "سياسة الخصوصية — Trio Vibe",
       description: lang === "en" ? "How Trio Vibe handles the details you send through this website." : "كيف تتعامل Trio Vibe مع البيانات التي ترسلها عبر هذا الموقع.",
     });
+    return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "سياسة الخصوصية" : "Privacy", ""]])] };
   },
   component: PrivacyRoute,
 });

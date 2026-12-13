@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getPricingPlans } from "@/lib/pricing.functions";
 import { getShellContent } from "@/lib/shell.functions";
 import { PricingSection, type Plan } from "@/components/pricing/pricing-section";
-import { pageHead } from "@/components/seo/meta";
+import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
 
 // Shown until pricing_plans is migrated/populated. No prices on purpose:
 // the final quote comes after a short call, never invented numbers.
@@ -57,7 +57,7 @@ export const Route = createFileRoute("/$lang/pricing")({
   },
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
-    return pageHead({
+    const head = pageHead({
       lang,
       siteUrl: loaderData?.shell.siteUrl ?? "",
       path: `/${lang}/pricing`,
@@ -67,6 +67,7 @@ export const Route = createFileRoute("/$lang/pricing")({
         : "باقات Trio Vibe الواضحة للهوية والمحتوى والأداء. حدّد ميزانيتك واحصل على عرض سعر صادق بعد مكالمة قصيرة.",
       ...(loaderData?.shell.ogUrl ? { image: loaderData.shell.ogUrl } : {}),
     });
+    return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.shell.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "الأسعار" : "Pricing", ""]])] };
   },
   component: PricingRoute,
 });

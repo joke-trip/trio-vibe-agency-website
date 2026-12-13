@@ -61,11 +61,11 @@ function SectorRoute() {
       .replace(/\s*from the Trio Vibe work archive$/, "")
       .trim();
     // Bulk rows with empty alt still need a real caption and button name.
-    return raw || (ar ? `تصميم ${index + 1} في مجال ${sectorName}` : `${sectorName} design ${index + 1}`);
+    return raw && !/تصميم \d+ في مجال|design \d+ from/.test(raw) ? raw : (ar ? `عمل تصميم لقطاع ${sectorName} من أرشيف Trio Vibe — صورة ${index + 1}` : `Design work for ${sectorName} from the Trio Vibe archive — image ${index + 1}`);
   };
   const detail = sectorDetail[sector.slug];
   const others = initial.sectors.filter((item) => item.slug !== sector.slug);
-  return <main className="container-site pb-16 pt-24 md:pt-28">
+  return <main className="container-site pb-16 pt-28 md:pt-32">
     <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="mb-6 flex flex-wrap gap-2 text-sm text-muted-foreground">
       <Link to="/$lang" params={{ lang }} className="inline-flex min-h-11 items-center hover:text-primary">Trio Vibe</Link><span aria-hidden>/</span>
       <Link to="/$lang/work" params={{ lang }} className="inline-flex min-h-11 items-center hover:text-primary">{ar ? "الأعمال" : "Work"}</Link><span aria-hidden>/</span>

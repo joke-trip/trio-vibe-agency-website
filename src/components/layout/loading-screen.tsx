@@ -32,7 +32,6 @@ export function LoadingScreen({ logoUrl = LOGO_DATA_URI }: { logoUrl?: string })
         <img className="loading-logo" src={logoUrl || LOGO_DATA_URI} alt="" width="560" height="166" fetchPriority="high" decoding="sync" />
         <span className="loading-flare" />
       </span>
-      <span className="loading-pct" />
       <span className="loading-bar"><i /></span>
     </div>
   );

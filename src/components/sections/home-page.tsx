@@ -67,8 +67,8 @@ export function HomePage({ content }: { content: HomeContent }) {
     {content.founders.length ? <Team section={{ eyebrow_en: "07 — The Trio", eyebrow_ar: "07 — الثلاثي", headline_en: "Meet the Trio.", headline_ar: "تعرّف على الثلاثي.", sub_en: "Three founders, one accountable team — identity, content and performance under one roof.", sub_ar: "ثلاثة مؤسسين، فريق واحد مسؤول — الهوية والمحتوى والأداء تحت سقف واحد." } as never} founders={content.founders} media={content.media} lang={lang} /> : null}
     <PricingSection teaser lang={lang} plans={defaultPlans.map((p) => p.slug === "growth" ? { ...p, most_chosen: true } : p)} whatsapp={content.contact.whatsapp} />
     <InsightsPreview section={{ eyebrow_en: "09 — Insights", eyebrow_ar: "09 — الرؤى", headline_en: "Useful reading before you spend.", headline_ar: "قراءة مفيدة قبل أن تنفق.", sub_en: "Practical notes on identity, content and performance.", sub_ar: "ملاحظات عملية عن الهوية والمحتوى والأداء." } as never} articles={content.articles} categories={content.categories} lang={lang} />
-    <section id="start" className="container-site py-8 sm:py-12 lg:py-16">
-      <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-12 text-center sm:px-10 sm:py-16">
+    <section id="start" className="container-site py-3 sm:py-12 lg:py-16">
+      <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-6 text-center sm:px-10 sm:py-16">
         <div aria-hidden className="hero-glow" />
         <p className="eyebrow relative">{lang === "en" ? "10 — Let's build" : "10 — لنبدأ"}</p>
         <h2 className="relative mx-auto mt-4 max-w-3xl font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-[1.3] rtl:leading-[1.5]">

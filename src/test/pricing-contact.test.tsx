@@ -34,9 +34,9 @@ describe("budget calculator logic", () => {
 
   it("only claims full coverage when the budget bottom reaches the estimate top", () => {
     const launch = { min: 250, max: 800, per: "project" as const };
-    expect(budgetFitKind(launch, "low")).toBe("may-reach-low-end"); // $100–500
-    expect(budgetFitKind(launch, "mid")).toBe("covers-low-end"); // $500–1,500
-    expect(budgetFitKind(launch, "high")).toBe("full"); // $1,500–3,500+
+    expect(budgetFitKind(launch, "low")).toBe("covers-low-end"); // $250–800 = Launch
+    expect(budgetFitKind(launch, "mid")).toBe("covers-low-end"); // $400–1,200 = Growth
+    expect(budgetFitKind(launch, "high")).toBe("full"); // $1,000–3,000 = Partner
     const big = { min: 1000, max: 3000, per: "month" as const };
     expect(budgetFitKind(big, "low")).toBe("below");
     expect(budgetFitKind(big, "mid")).toBe("may-reach-low-end");
@@ -76,10 +76,11 @@ describe("PricingSection calculator", () => {
     // Timeline still missing: still no estimate/send.
     expect(screen.queryByRole("link", { name: "أرسل طلبي" })).toBeNull();
     pick("المدة", "مشروع مرة واحدة");
-    pick("نطاق ميزانيتك (اختياري)", /100/);
+    pick("نطاق ميزانيتك (اختياري)", /250/);
     expect(document.body.textContent).toContain("$250 – $800");
     expect(document.body.textContent).not.toContain("EGP");
-    expect(document.body.textContent).toContain("لا يغطيه بالكامل");
+    expect(document.body.textContent).not.toContain("× 0.");
+    expect(document.body.textContent).toContain("قد لا يغطي حدّه الأعلى");
     const send = screen.getByRole("link", { name: "أرسل طلبي" });
     const href = send.getAttribute("href")!;
     expect(href).toContain("service=brand");
@@ -113,7 +114,7 @@ describe("ContactForm", () => {
     expect((screen.getByLabelText(/ملخص الحاسبة/) as HTMLTextAreaElement).value).toBe("ملخص الحاسبة");
     // Structured prefill landed on the real controls.
     expect((screen.getByLabelText("السعودية") as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByLabelText(/3,500/) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByLabelText(/3,000/) as HTMLInputElement).checked).toBe(true);
     expect((screen.getByLabelText("الميديا باينج") as HTMLInputElement).checked).toBe(true);
     // Egyptian placeholder is a real-format example; SA market prefilled +966.
     expect(screen.getByRole("button", { name: /كود الدولة/ }).textContent).toContain("+966");

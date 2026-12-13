@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getShellContent } from "@/lib/shell.functions";
-import { pageHead } from "@/components/seo/meta";
+import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
 
 // Plain-language terms page: only what is true today. No invented legal
 // entity, prices, guarantees, or jurisdiction clauses.
@@ -8,13 +8,14 @@ export const Route = createFileRoute("/$lang/terms")({
   loader: ({ params }) => getShellContent({ data: { lang: params.lang as "en" | "ar" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
-    return pageHead({
+    const head = pageHead({
       lang,
       siteUrl: loaderData?.siteUrl ?? "",
       path: `/${lang}/terms`,
       title: lang === "en" ? "Terms & Conditions — Trio Vibe" : "الشروط والأحكام — Trio Vibe",
       description: lang === "en" ? "The basic terms for using the Trio Vibe website and requesting a quote." : "الشروط الأساسية لاستخدام موقع Trio Vibe وطلب عرض سعر.",
     });
+    return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "الشروط" : "Terms", ""]])] };
   },
   component: TermsRoute,
 });

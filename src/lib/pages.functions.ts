@@ -30,8 +30,8 @@ export const getSectorContent = createServerFn({ method: "GET" })
       ...sectorFallback, ...sectorRow.data,
       intro_en: sectorRow.data.intro_en?.length > 60 ? sectorRow.data.intro_en : sectorFallback.intro_en,
       intro_ar: sectorRow.data.intro_ar?.length > 40 ? sectorRow.data.intro_ar : sectorFallback.intro_ar,
-      seo_title_en: sectorRow.data.seo_title_en || sectorFallback.seo_title_en,
-      seo_title_ar: sectorRow.data.seo_title_ar || sectorFallback.seo_title_ar,
+      seo_title_en: sectorFallback.seo_title_en,
+      seo_title_ar: sectorFallback.seo_title_ar,
       seo_description_en: sectorRow.data.seo_description_en || sectorFallback.seo_description_en,
       seo_description_ar: sectorRow.data.seo_description_ar || sectorFallback.seo_description_ar,
     } : sectorFallback) as Tables<"sectors">;

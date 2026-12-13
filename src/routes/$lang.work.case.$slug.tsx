@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getHomeContent } from "@/lib/home.functions";
-import { pageHead } from "@/components/seo/meta";
+import { pageHead, jsonLd, breadcrumbJsonLd } from "@/components/seo/meta";
 import { localized } from "@/lib/content.types";
 import { MediaImage } from "@/components/ui/media-image";
 
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/$lang/work/case/$slug")({
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
     const item = loaderData?.item;
-    return pageHead({
+    const head = pageHead({
       lang,
       siteUrl: loaderData?.content.siteUrl ?? "",
       path: `/${lang}/work/case/${params.slug}`,
@@ -29,6 +29,10 @@ export const Route = createFileRoute("/$lang/work/case/$slug")({
       description: item ? localized(item, "description", lang) : "",
       ...(loaderData?.content.ogUrl ? { image: loaderData.content.ogUrl } : {}),
     });
+    return { ...head, scripts: [
+      jsonLd({ "@context": "https://schema.org", "@type": "Article", headline: item ? localized(item, "title", lang) : "Trio Vibe", description: item ? localized(item, "description", lang) : "", inLanguage: lang, author: { "@type": "Organization", name: "Trio Vibe" }, publisher: { "@type": "Organization", name: "Trio Vibe" } }),
+      breadcrumbJsonLd(lang, loaderData?.content.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "الأعمال" : "Work", `/${lang}/work`], [item ? localized(item, "title", lang) : "", ""]]),
+    ] };
   },
   component: CaseRoute,
 });
@@ -50,8 +54,8 @@ function CaseRoute() {
       <h1 className="mt-3 font-display text-[clamp(2rem,6vw,3.4rem)] font-bold leading-tight [unicode-bidi:plaintext]">{localized(item, "title", lang)}</h1>
       <p className="mt-5 font-display text-3xl font-bold text-primary sm:text-4xl" dir="auto"><bdi>{localized(item, "metric", lang)}</bdi></p>
       <div className="relative mt-8 overflow-hidden rounded-3xl border border-border">
-        <MediaImage media={content.caseCovers[item.slug] ?? (item.media_id ? content.media[item.media_id] : null)} lang={lang} eager altOverride={content.caseCovers[item.slug] ? (ar ? `صورة من أرشيف القطاع لحالة ${localized(item, "title", lang)}، ليست كريتيف العميل` : `Sector-archive image for the ${localized(item, "title", lang)} case, not the client creative`) : localized(item, "title", lang)} className="aspect-[16/9]!" sizes="(max-width: 768px) 100vw, 80vw" />
-        {content.caseCovers[item.slug] ? <span className="absolute end-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white/95">{ar ? "صورة من أرشيف القطاع، ليست كريتيف العميل" : "Sector-archive image, not the client's creative"}</span> : null}
+        <MediaImage media={content.caseCovers[item.slug] ?? (item.media_id ? content.media[item.media_id] : null)} lang={lang} eager altOverride={ar ? `صورة من أرشيف القطاع لحالة ${localized(item, "title", lang)}، ليست كريتيف العميل` : `Sector-archive image for the ${localized(item, "title", lang)} case, not the client creative`} className="aspect-[16/9]!" sizes="(max-width: 768px) 100vw, 80vw" />
+        <span className="absolute end-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white/95">{ar ? "صورة من أرشيف القطاع، ليست كريتيف العميل" : "Sector-archive image, not the client's creative"}</span>
       </div>
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
@@ -65,6 +69,16 @@ function CaseRoute() {
               ? "الرقم أعلاه نتيجة موثقة لهذه الحالة. لا نذكر هنا فترة أو ميزانية إعلانات غير موثقة، ولا نعد بنتيجة مماثلة لأي مشروع جديد؛ النتائج تختلف حسب السوق والمنتج والميزانية."
               : "The figure above is this case's documented result. No undocumented period or ad budget is claimed here, and it is not a promise of a similar result for a new project; outcomes vary by market, product and budget."}
           </p>
+        </section>
+      </div>
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+          <h2 className="font-display text-2xl font-bold">{ar ? "كيف تقرأ هذا الرقم؟" : "How to read this number"}</h2>
+          <p className="mt-3 text-base leading-8 text-muted-foreground">{ar ? "النتيجة أعلاه هي الرقم الموثق لهذه الحالة كما سُجل، لا متوسطًا ولا أفضل يوم. عند تقييم أي رقم تسويقي اسأل دائمًا: ما تعريف المقياس؟ وهل يقارن بمبيعات فعلية أم بنقرات؟ نجيب عن هذه الأسئلة كتابةً في عرضك قبل أن تبدأ." : "The figure above is this case's documented result as recorded — not an average and not a best day. When judging any marketing number, always ask: how is the metric defined, and is it measured against real sales or clicks? We answer those questions in writing in your proposal before you start."}</p>
+        </section>
+        <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+          <h2 className="font-display text-2xl font-bold">{ar ? "ماذا يعني ذلك لمشروعك؟" : "What it means for your project"}</h2>
+          <p className="mt-3 text-base leading-8 text-muted-foreground">{ar ? "لا ننسخ نتيجة حالة أخرى إلى مشروعك. نبدأ بتدقيق وضعك الحالي وأرقامك، ثم نثبّت النطاق والسعر والمواعيد كتابةً، ونقيس من أول اختبار حتى تعرف تكلفة نتيجتك أنت، لا نتيجة غيرك." : "We do not copy another case's result onto your project. We start with an audit of where you stand and your own numbers, fix scope, price and dates in writing, then measure from the first test so you know your cost per result — not someone else's."}</p>
         </section>
       </div>
       <div className="mt-8 flex flex-wrap gap-3">
