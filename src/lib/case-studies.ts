@@ -1,5 +1,5 @@
 // Case studies transferred 2026-12-13 from the owner's previous site
-// (multiipixels.com/work) at the owner's instruction: same clients, same
+// (owner old site work) at the owner's instruction: same clients, same
 // images, same data and numbers, presented in Trio Vibe's mafia /
 // investigation identity. First five are verified website/design scope
 // with NO performance figures claimed. Last five carry performance

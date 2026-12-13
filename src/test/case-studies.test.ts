@@ -49,7 +49,7 @@ describe("transferred case studies", () => {
         expect(img.caption_en.length).toBeGreaterThan(3);
       }
     }
-    expect(caseDetails["proenglish-uae"]!.video).toContain("proenglish-website-redesign.mp4");
+    expect(caseDetails["proenglish-uae"]!.video).toContain("reel.b64.txt");
   });
   it("every case has both languages and its original image", () => {
     for (const c of caseStudies) {

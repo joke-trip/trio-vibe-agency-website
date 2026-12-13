@@ -46,6 +46,31 @@ export const Route = createFileRoute("/$lang/work/case/$slug")({
   component: CaseRoute,
 });
 
+// Reel is stored base64 (text-only push path); decode to a blob on first play.
+function CaseReel({ src, poster, ar }: { src: string; poster?: string | undefined; ar: boolean }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const load = useCallback(async () => {
+    if (url || loading) return;
+    setLoading(true);
+    try {
+      const text = await (await fetch(src)).text();
+      const bin = atob(text.trim());
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      setUrl(URL.createObjectURL(new Blob([bytes], { type: "video/mp4" })));
+    } finally { setLoading(false); }
+  }, [src, url, loading]);
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  if (!url) return (
+    <button type="button" onClick={load} className="relative block aspect-[9/16] max-h-[560px] w-full overflow-hidden bg-black focus-visible:outline-2 focus-visible:outline-primary" aria-label={ar ? "تشغيل فيديو المشروع: قبل وبعد" : "Play project reel: before and after"}>
+      {poster ? <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" /> : null}
+      <span className="absolute inset-0 grid place-items-center"><span className="grid size-16 place-items-center rounded-full bg-primary text-2xl text-primary-foreground shadow-lg">{loading ? "…" : "▶"}</span></span>
+    </button>
+  );
+  return <video controls autoPlay playsInline poster={poster} src={url} className="mx-auto aspect-[9/16] max-h-[560px] w-full bg-black object-contain" aria-label={ar ? "فيديو المشروع: قبل وبعد" : "Project reel: before and after"} />;
+}
+
 function CaseRoute() {
   const { content, item, study } = Route.useLoaderData();
   if (!item && study) return <TransferredCase study={study} lang={content.lang} />;
@@ -271,7 +296,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
           </ul>
           {detail.video ? (
             <figure className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
-              <video controls preload="none" poster={gallery[0]?.src} src={detail.video} className="aspect-video w-full" aria-label={ar ? "فيديو المشروع: قبل وبعد" : "Project reel: before and after"} />
+              <CaseReel src={detail.video} poster={gallery[0]?.src} ar={ar} />
               <figcaption className="px-3 py-2 text-xs leading-5 text-muted-foreground">{ar ? "فيديو المشروع: قبل وبعد إعادة التصميم" : "Project reel: before and after the redesign"}</figcaption>
             </figure>
           ) : null}
