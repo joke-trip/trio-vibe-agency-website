@@ -12,7 +12,7 @@ import { BrandCharacter } from "@/components/ui/brand-character";
 // Arabic headline lines are never split into letters and never letter-spaced
 // (tracking is ltr-only; styles.css also forces letter-spacing:0 in RTL), so
 // connected Arabic glyphs and the sentence-final period stay in place.
-export function Hero({ section, lang, contact, cases = [] }: { section: Tables<"sections">; media?: Media | undefined; lang: Lang; contact: ContactSettings; cases?: Tables<"cases">[] }) {
+export function Hero({ section, lang, contact }: { section: Tables<"sections">; media?: Media | undefined; lang: Lang; contact: ContactSettings }) {
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -34,13 +34,6 @@ export function Hero({ section, lang, contact, cases = [] }: { section: Tables<"
             <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>
             <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">{lang === "en" ? "View our work" : "شاهد أعمالنا"}</Cta>
           </motion.div>
-          {cases.length ? <nav aria-label={lang === "en" ? "Documented case results" : "نتائج حالات موثقة"} className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:max-w-2xl">
-            {cases.slice(0, 4).map((item, index) => <a key={item.id} href={`/${lang}/work/case/${item.slug}`} className={`group relative rounded-xl border border-border bg-card/70 px-3 py-2.5 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary ${index % 2 ? "sm:translate-y-1" : ""}`}>
-              <span aria-hidden className="absolute -top-1.5 start-3 size-2.5 rounded-full bg-primary shadow-[0_0_12px_oklch(72.3%_0.181_48.5/0.8)]" />
-              <span className="block truncate text-xs font-semibold text-muted-foreground [unicode-bidi:plaintext]">{localized(item, "title", lang)}</span>
-              <span className="mt-0.5 block font-display text-sm font-bold leading-snug text-primary" dir="auto"><bdi>{localized(item, "metric", lang)}</bdi></span>
-            </a>)}
-          </nav> : null}
           <p className="mt-5 text-sm text-muted-foreground">{markets} · {lang === "en" ? "We reply within one business day." : "نرد خلال يوم عمل واحد."}</p>
         </div>
         <motion.div style={{ y, opacity: cardOpacity, willChange: "transform, opacity" }} initial={false} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }} className="group relative">

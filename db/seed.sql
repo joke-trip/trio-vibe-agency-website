@@ -25,10 +25,10 @@ insert into public.sections (key,sort_order,eyebrow_en,eyebrow_ar,headline_en,he
 
 -- 03-stats.sql
 insert into public.stats (value,prefix,suffix,label_en,label_ar,note_en,note_ar,sort_order) values
-(12,'','×','Documented ROAS','ROAS موثقة','Documented campaign peak','أعلى نتيجة موثقة لحملة',1),
-(7.5,'',' SAR','Lowest CPA','أقل CPA','Cost per acquisition','تكلفة اكتساب العميل',2),
-(158900,'',' SAR','Generated Sales','مبيعات محققة','Khadija case','حالة خديجة',3),
-(4,'','','Featured Campaigns','حملات مختارة','Performance cases','حالات أداء',4) on conflict (id) do nothing;
+(4,'+','','Years of experience','سنة خبرة','','',1),
+(121,'+','','Campaigns we''ve run','حملة اشتغلناها','','',2),
+(95,'+','','Clients served','عميل خدمناه','','',3),
+(120,'+$','K','Ad spend','إنفاق إعلاني','','',4) on conflict (id) do nothing;
 create unique index if not exists stats_sort_unique on public.stats(sort_order);
 -- 04-media-manifest.sql
 insert into public.media (storage_path,optimized_paths,alt_en,alt_ar,width,height,section,sort_order) values

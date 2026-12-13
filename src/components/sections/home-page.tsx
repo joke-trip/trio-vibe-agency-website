@@ -6,6 +6,7 @@ import { Capabilities } from "./capabilities";
 import { Process } from "./process";
 import { Sectors } from "./sectors";
 import { Partners } from "./partners";
+import { ServiceSlider } from "./service-slider";
 import { Cta } from "@/components/ui/cta";
 import { Reveal } from "@/components/ui/reveal";
 import { PricingSection, type Plan } from "@/components/pricing/pricing-section";
@@ -47,7 +48,7 @@ const defaultPlans: Plan[] = [
   },
 ];
 
-// Home stays short: hero, proof, partners, work, sectors, services,
+// Home stays short: hero, proof, service case-files, partners, work, sectors, services,
 // process, founders, pricing teaser, final CTA. The creative wall and
 // insights live on their own pages instead of repeating here.
 export function HomePage({ content }: { content: HomeContent }) {
@@ -57,8 +58,9 @@ export function HomePage({ content }: { content: HomeContent }) {
   // Sequential home numbering (01-07) regardless of inner-page numbering in DB.
   const numbered = (key: string, n: string) => { const s = section(key); const strip = (v: string) => v.replace(/^[\d٠-٩]+\s*[—–-]\s*/, ""); return s ? { ...s, eyebrow_en: `${n} — ${strip(s.eyebrow_en)}`, eyebrow_ar: `${n} — ${strip(s.eyebrow_ar)}` } : s; };
   return <main>
-    {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} cases={content.cases} /> : null}
-    {section("proof") ? <Proof compact section={section("proof")!} stats={content.stats} cases={content.cases} media={content.media} lang={lang} /> : null}
+    {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
+    {section("proof") ? <Proof compact section={section("proof")!} cases={content.cases} media={content.media} lang={lang} /> : null}
+    <ServiceSlider lang={lang} />
     <Partners lang={lang} />
     {section("work") ? <Work compact cases={content.cases} caseCovers={content.caseCovers} section={numbered("work","02")!} items={content.portfolio} sectors={content.sectors} counts={content.sectorCounts} media={content.media} lang={lang} /> : null}
     <Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"} />
