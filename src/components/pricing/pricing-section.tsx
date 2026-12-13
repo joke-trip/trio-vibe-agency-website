@@ -135,7 +135,7 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
         <p className="mt-2 text-sm leading-7 text-muted-foreground">{ar ? "النطاق يتغير حسب الخدمة والسوق وحجم العمل. السعر النهائي يُثبّت كتابةً قبل البدء." : "The range moves with service, market and scope. The final price is fixed in writing before we start."}</p>
         <p className="mt-1 text-base leading-7 text-muted-foreground">{ar ? "ميزانية الإعلانات منفصلة عن أتعابنا." : "Ad spend is separate from our fee."}</p>
         <div className="mt-4 flex flex-wrap gap-3"><a className="inline-flex min-h-12 items-center rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground" href={contactHref(lang, { service, market, scope, timeline, budget: budget || undefined, plan: recommended?.slug, summary })}>{ar ? "أرسل طلبي" : "Send my request"}</a>
-        {whatsapp && <a className="inline-flex min-h-12 items-center rounded-full border border-border px-5 py-3" target="_blank" rel="noreferrer" href={`https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(summary)}`}><WhatsAppIcon className="me-2 inline size-5" />WhatsApp</a>}</div>
+        {whatsapp && <a className="inline-flex min-h-12 items-center rounded-full border border-border px-5 py-3" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(summary)}`}><WhatsAppIcon className="me-2 inline size-5" />WhatsApp</a>}</div>
         </>}
         </div>
       </div>

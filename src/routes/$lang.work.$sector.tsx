@@ -1,9 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { getSectorContent } from "@/lib/pages.functions";
 import type { Media } from "@/lib/content.types";
 import { cleanLegacyArabic, localized } from "@/lib/content.types";
-import { sectorDetail } from "@/lib/fallback-content";
+import { sectorAlias, sectorDetail } from "@/lib/fallback-content";
 import { marketTitle, pageHead, jsonLd } from "@/components/seo/meta";
 import { MediaImage } from "@/components/ui/media-image";
 import { Cta } from "@/components/ui/cta";
@@ -16,7 +16,7 @@ import { BrandLogo } from "@/components/ui/brand-logo";
 import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/$lang/work/$sector")({
-  loader: ({ params }) => getSectorContent({ data: { lang: params.lang as "en" | "ar", slug: params.sector, page: 1 } }),
+  loader: async ({ params }) => { const canonical = sectorAlias[params.sector]; if (canonical && canonical !== params.sector) throw redirect({ to: "/$lang/work/$sector", params: { lang: params.lang, sector: canonical }, replace: true }); const data = await getSectorContent({ data: { lang: params.lang as "en" | "ar", slug: params.sector, page: 1 } }); if (!data) throw notFound(); return data; },
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
     const name = loaderData ? localized(loaderData.sector, "name", lang) : "Work";
@@ -85,7 +85,7 @@ function SectorRoute() {
       <ul className="grid content-start gap-3">{(ar ? detail.points_ar : detail.points_en).map((point) => <li key={point} className="flex gap-3 leading-7 text-muted-foreground"><span aria-hidden className="mt-3 size-1.5 shrink-0 rounded-full bg-primary" />{point}</li>)}</ul>
     </section> : null}
     {groups.length ? <div className="mt-10">
-      <p className="mb-3 text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "تصفح حسب الشركة" : "Browse by company"}</p>
+      <p className="mb-3 text-xs font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "تصفح حسب الشركة" : "Browse by company"}</p>
       <div className="filter-scroll no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label={ar ? "فلترة حسب الشركة" : "Filter by company"}>
         <button type="button" aria-pressed={!brandFilter} onClick={() => setBrandFilter("")} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${!brandFilter ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary"}`}>{ar ? "كل الشركات" : "All companies"} · <span className="bidi-num">{items.length}</span></button>
         {groups.map(({ brand, items: brandItems }) => (

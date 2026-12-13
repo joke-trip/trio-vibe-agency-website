@@ -71,7 +71,7 @@ export function ServiceIndex({ capabilities, services, lang }: { capabilities: T
               </div>
               <div className="shrink-0"><TrioCube active={active} lang={lang} onSelect={setActive} /></div>
             </div>
-            <p className="mt-6 text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-primary">{ar ? "ماذا تستلم" : "What you receive"}</p>
+            <p className="mt-6 text-xs font-semibold uppercase ltr:tracking-[0.14em] text-primary">{ar ? "ماذا تستلم" : "What you receive"}</p>
             <ol className="mt-3 grid gap-2 sm:grid-cols-2">
               {items.map((item, index) => (
                 <li key={item.id}>

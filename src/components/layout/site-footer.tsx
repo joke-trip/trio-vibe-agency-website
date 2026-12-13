@@ -1,4 +1,5 @@
 import type { ShellContent } from "@/lib/content.types";
+import { LOGO_DATA_URI } from "@/lib/logo-data";
 import { trackEvent } from "@/lib/analytics";
 
 const linkClass = "flex min-h-11 items-center transition-colors hover:text-primary";
@@ -11,7 +12,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
     <footer className="border-t border-border py-6 sm:py-12">
       <div className="container-site grid grid-cols-2 gap-4 sm:gap-10 lg:grid-cols-[1.4fr_0.7fr_0.9fr_0.8fr_0.9fr]">
         <div className="col-span-2 sm:col-span-1">
-          {shell.logoUrl ? <img src={shell.logoUrl} alt="Trio Vibe" className="w-44" width="987" height="293" loading="lazy" /> : <p className="font-display text-2xl font-bold text-primary">Trio Vibe</p>}
+          <img src={shell.logoUrl ?? LOGO_DATA_URI} alt="Trio Vibe" className="w-44" width="987" height="293" loading="lazy" />
           <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">{ar ? "هوية ومحتوى وحملات، بفريق واحد." : "Identity, content and campaigns. One team."}</p>
           <p className="mt-4 text-xs text-primary">{markets}</p>
         </div>
@@ -44,8 +45,8 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
           <p className="eyebrow mb-4">{ar ? "تواصل" : "Contact"}</p>
           <div className="grid gap-1 text-sm text-muted-foreground">
             {contact.email ? <a className={linkClass} href={`mailto:${contact.email}`} dir="ltr">{contact.email}</a> : null}
-            {contact.whatsapp ? <a className={linkClass} href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" onClick={() => trackEvent("whatsapp_click")} dir="ltr">{contact.phone_display}</a> : null}
-            {contact.instagram_url ? <a className={linkClass} href={contact.instagram_url} target="_blank" rel="noreferrer" dir="ltr">{contact.instagram_handle}</a> : null}
+            {contact.whatsapp ? <a className={linkClass} href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click")} dir="ltr">{contact.phone_display}</a> : null}
+            {contact.instagram_url ? <a className={linkClass} href={contact.instagram_url} target="_blank" rel="noopener noreferrer" dir="ltr">{contact.instagram_handle}</a> : null}
           </div>
           <p className="eyebrow mb-4 mt-8">{ar ? "قانوني" : "Legal"}</p>
           <div className="grid gap-1 text-sm text-muted-foreground">
@@ -54,7 +55,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
           </div>
         </div>
       </div>
-      <div className="container-site mt-8 flex sm:mt-12 flex-wrap justify-between gap-3 border-t border-border pt-6 text-[11px] text-muted-foreground">
+      <div className="container-site mt-8 flex sm:mt-12 flex-wrap justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground">
         <span>© {new Date().getFullYear()} Trio Vibe</span>
         <span>{ar ? shell.brand.tagline_ar : shell.brand.tagline_en}</span>
       </div>

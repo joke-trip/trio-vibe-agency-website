@@ -24,20 +24,20 @@ export function Proof({ section, stats, cases, media, lang, compact = false }: {
   if (compact) return <section id="proof" className="relative py-5 sm:py-14"><div className="container-site">
     <h2 className="eyebrow mb-5">{ar ? "01 — النتائج" : "01 — Proof"}</h2>
     <Stagger className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
-      {stats.map((stat) => <StaggerItem key={stat.id} className="spotlight border-border p-4 odd:border-e lg:border-e lg:p-8"><p className="stat-value font-display text-[clamp(1.7rem,7vw,2.9rem)] font-bold leading-none text-primary"><Counter value={Number(stat.value)} prefix={stat.prefix} suffix={stat.suffix} lang={lang} /></p><p className="mt-3 text-[10px] font-semibold uppercase ltr:tracking-[0.13em]">{localized(stat, "label", lang)}</p></StaggerItem>)}
+      {stats.map((stat) => <StaggerItem key={stat.id} className="spotlight border-border p-4 odd:border-e lg:border-e lg:p-8"><p className="stat-value font-display text-[clamp(1.7rem,7vw,2.9rem)] font-bold leading-none text-primary"><Counter value={Number(stat.value)} prefix={stat.prefix} suffix={stat.suffix} lang={lang} /></p><p className="mt-3 text-xs font-semibold uppercase ltr:tracking-[0.13em]">{localized(stat, "label", lang)}</p></StaggerItem>)}
     </Stagger>
     <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
-      <span className="text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-primary">{ar ? "حالات موثقة" : "Documented cases"}</span>
+      <span className="text-xs font-semibold uppercase ltr:tracking-[0.14em] text-primary">{ar ? "حالات موثقة" : "Documented cases"}</span>
       {cases.map((item) => <span key={item.id} className="flex items-center gap-3"><span className="[unicode-bidi:plaintext]">{localized(item, "title", lang)}</span><i aria-hidden className="size-1 rounded-full bg-primary/60" /></span>)}
     </p>
-    <p className="mt-3 text-xs leading-6 text-muted-foreground [unicode-bidi:plaintext]">{ar ? "12× عائد إعلاني (ROAS)، و33× عائد حالة Reflection Point. رقمان مختلفان، وكلاهما موثق بالاسم." : "12× is ROAS; 33× is the Reflection Point case return. Two different figures, both documented by name."}</p>
+    <p className="mt-3 text-xs leading-6 text-muted-foreground [unicode-bidi:plaintext]">{ar ? "12× عائد إعلاني (ROAS)، و33× عائد حالة Reflection Point. رقمان مختلفان لا يُقارنان مباشرة." : "12× is ROAS; 33× is the Reflection Point case return. Two different figures, not directly comparable."}</p>
   </div></section>;
   return <SectionShell id="proof" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}>
     <Stagger className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
-      {stats.map((stat) => <StaggerItem key={stat.id} className="spotlight border-border p-5 odd:border-e lg:border-e lg:p-8"><p className="stat-value font-display text-[clamp(1.7rem,7vw,2.9rem)] font-bold leading-none text-primary"><Counter value={Number(stat.value)} prefix={stat.prefix} suffix={stat.suffix} lang={lang} /></p><p className="mt-3 text-[10px] font-semibold uppercase ltr:tracking-[0.13em]">{localized(stat, "label", lang)}</p><p className="mt-2 text-xs leading-5 text-muted-foreground">{localized(stat, "note", lang)}</p></StaggerItem>)}
+      {stats.map((stat) => <StaggerItem key={stat.id} className="spotlight border-border p-5 odd:border-e lg:border-e lg:p-8"><p className="stat-value font-display text-[clamp(1.7rem,7vw,2.9rem)] font-bold leading-none text-primary"><Counter value={Number(stat.value)} prefix={stat.prefix} suffix={stat.suffix} lang={lang} /></p><p className="mt-3 text-xs font-semibold uppercase ltr:tracking-[0.13em]">{localized(stat, "label", lang)}</p><p className="mt-2 text-xs leading-5 text-muted-foreground">{localized(stat, "note", lang)}</p></StaggerItem>)}
     </Stagger>
     <div className="mt-10 flex items-center justify-between gap-3 sm:mt-14">
-      <p className="text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "اسحب لتصفّح الحالات" : "Drag to browse the cases"}</p>
+      <p className="text-xs font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "اسحب لتصفّح الحالات" : "Drag to browse the cases"}</p>
       <div className="flex gap-2">
         <button type="button" onClick={() => scrollRow(-1)} aria-label={ar ? "الحالة السابقة" : "Previous case"} className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"><ChevronLeft className="size-5 rtl:-scale-x-100" /></button>
         <button type="button" onClick={() => scrollRow(1)} aria-label={ar ? "الحالة التالية" : "Next case"} className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"><ChevronRight className="size-5 rtl:-scale-x-100" /></button>

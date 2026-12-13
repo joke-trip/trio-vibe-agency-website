@@ -721,3 +721,6 @@ h1,h2,h3,p,li,a,span{overflow-wrap:break-word}
 /* Zoom/reflow safety: grid children may shrink below content size */
 .grid > * { min-width: 0; }
 .marquee-track { max-width: none; }
+
+@media (max-height:900px){.mobile-menu{padding-top:calc(4.75rem + env(safe-area-inset-top))}.mobile-menu>div:first-of-type a{min-height:3rem!important;padding-top:.3rem;padding-bottom:.3rem;font-size:1.45rem!important}.mobile-menu .menu-sectors{padding-top:.55rem;padding-bottom:.55rem}.mobile-menu .menu-sectors .eyebrow{margin-bottom:.4rem}.mobile-menu .menu-sectors a{min-height:2.25rem!important;font-size:.8rem!important;padding:.25rem .75rem}}
+@media (max-height:700px){.mobile-menu{padding-top:calc(4.25rem + env(safe-area-inset-top))}.mobile-menu>div:first-of-type a{min-height:2.75rem!important;font-size:1.25rem!important}.mobile-menu .menu-sectors .eyebrow{display:none}}

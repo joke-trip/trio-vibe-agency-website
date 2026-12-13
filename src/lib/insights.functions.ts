@@ -44,6 +44,7 @@ export const getInsights = createServerFn({ method: "GET" })
     }).filter((c, i, all) => all.findIndex((x) => x.slug === c.slug) === i);
     const categories = [...normalized, ...fallbackCategories.filter((c) => !normalized.some((d) => d.slug === c.slug))];
     const categoryId = data.category ? categories.find((item) => item.slug === data.category)?.id : undefined;
+    if (data.category && !categoryId) return null;
     let query = client.from("articles").select("*", { count: "exact" }).eq("status", "published").eq("visible", true);
     if (categoryId) query = query.eq("category_id", categoryId);
     if (data.query) {
@@ -111,7 +112,7 @@ export const getArticle = createServerFn({ method: "GET" })
         documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
       };
     }
-    const articleResult = await client.from("articles").select("*").eq(data.lang === "ar" ? "slug_ar" : "slug_en", data.slug).maybeSingle();
+    const articleResult = await client.from("articles").select("*").eq(data.lang === "ar" ? "slug_ar" : "slug_en", data.slug).eq("status", "published").eq("visible", true).maybeSingle();
     if (articleResult.error) throw new Error("Published content is temporarily unavailable.");
     const localArticle = !articleResult.data ? fallbackArticles.find((a) => a.slug_en === data.slug || a.slug_ar === data.slug) : undefined;
     if (!articleResult.data && !localArticle) return null;

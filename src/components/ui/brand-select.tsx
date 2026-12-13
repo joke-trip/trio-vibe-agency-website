@@ -59,7 +59,6 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
         aria-expanded={open}
         aria-controls={listId}
         aria-label={selected ? `${label}: ${selected.label}` : label}
-        aria-labelledby={labelId}
         aria-activedescendant={open ? `${listId}-${active}` : undefined}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKey}
@@ -78,7 +77,7 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, pointerEvents: "none" as const }}
             transition={{ duration: reduced ? 0.01 : 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-20 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-primary/25 bg-[#171310] p-1.5 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.85)]"
+            className="absolute inset-x-0 top-full z-30 mt-2 max-h-72 min-w-[16rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-primary/25 bg-[#171310] p-1.5 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.85)]"
           >
             {options.map((option, i) => (
               <li key={option.value} id={`${listId}-${i}`} role="option" aria-selected={option.value === value}>

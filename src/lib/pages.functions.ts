@@ -22,19 +22,21 @@ export const getSectorContent = createServerFn({ method: "GET" })
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls, admin } = await shell(client, data.lang);
     const slug = sectorAlias[data.slug] ?? data.slug;
-    const sectorRow = await client.from("sectors").select("*").eq("slug", slug).maybeSingle();
-    const sectorFallback = fallbackSectors.find((s) => s.slug === slug) ?? fallbackSectors[0]!;
+    const sectorRow = await client.from("sectors").select("*").eq("slug", slug).eq("visible", true).maybeSingle();
+    const sectorFallback = fallbackSectors.find((s) => s.slug === slug);
+    if (!sectorRow.data && !sectorFallback) return null;
+    const sectorBase = sectorFallback ?? sectorRow.data!;
     // DB rows often carry only a one-line intro and a thin seo title; fill
     // the gaps from the code fallback so the template is never thin.
     const sector = fixSectorName(sectorRow.data ? {
-      ...sectorFallback, ...sectorRow.data,
-      intro_en: sectorFallback.intro_en,
-      intro_ar: sectorFallback.intro_ar,
-      seo_title_en: sectorFallback.seo_title_en,
-      seo_title_ar: sectorFallback.seo_title_ar,
-      seo_description_en: sectorRow.data.seo_description_en || sectorFallback.seo_description_en,
-      seo_description_ar: sectorRow.data.seo_description_ar || sectorFallback.seo_description_ar,
-    } : sectorFallback) as Tables<"sectors">;
+      ...sectorBase, ...sectorRow.data,
+      intro_en: sectorBase.intro_en,
+      intro_ar: sectorBase.intro_ar,
+      seo_title_en: sectorBase.seo_title_en,
+      seo_title_ar: sectorBase.seo_title_ar,
+      seo_description_en: sectorRow.data.seo_description_en || sectorBase.seo_description_en,
+      seo_description_ar: sectorRow.data.seo_description_ar || sectorBase.seo_description_ar,
+    } : sectorBase) as Tables<"sectors">;
     // Whole sector in one response (max ~31 images) so the gallery can
     // group and filter by company/logo without pagination gaps.
     const [mediaResult, services, links, allSectors, sectorMedia] = await Promise.all([
@@ -71,20 +73,22 @@ export const getServiceContent = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls, admin } = await shell(client, data.lang);
-    const serviceRow = await client.from("services").select("*").eq("slug", data.slug).maybeSingle();
-    const serviceFallback = fallbackServices.find((s) => s.slug === data.slug) ?? fallbackServices[0]!;
+    const serviceRow = await client.from("services").select("*").eq("slug", data.slug).eq("status", "published").eq("visible", true).maybeSingle();
+    const serviceFallback = fallbackServices.find((s) => s.slug === data.slug);
+    if (!serviceRow.data && !serviceFallback) return null;
+    const serviceBase = serviceFallback ?? serviceRow.data!;
     // Live service rows carry title + intro only (no body, no seo fields),
     // which made every service page thin. Merge the specific fallback body.
     const service = (serviceRow.data ? {
-      ...serviceFallback, ...serviceRow.data,
-      intro_en: serviceFallback.intro_en, intro_ar: serviceFallback.intro_ar,
-      body_en: serviceFallback.body_en,
-      body_ar: serviceFallback.body_ar,
-      seo_title_en: serviceRow.data.seo_title_en || serviceFallback.seo_title_en,
-      seo_title_ar: serviceRow.data.seo_title_ar || serviceFallback.seo_title_ar,
-      seo_description_en: serviceRow.data.seo_description_en || serviceFallback.seo_description_en,
-      seo_description_ar: serviceRow.data.seo_description_ar || serviceFallback.seo_description_ar,
-    } : serviceFallback) as Tables<"services">;
+      ...serviceBase, ...serviceRow.data,
+      intro_en: serviceBase.intro_en, intro_ar: serviceBase.intro_ar,
+      body_en: serviceBase.body_en,
+      body_ar: serviceBase.body_ar,
+      seo_title_en: serviceRow.data.seo_title_en || serviceBase.seo_title_en,
+      seo_title_ar: serviceRow.data.seo_title_ar || serviceBase.seo_title_ar,
+      seo_description_en: serviceRow.data.seo_description_en || serviceBase.seo_description_en,
+      seo_description_ar: serviceRow.data.seo_description_ar || serviceBase.seo_description_ar,
+    } : serviceBase) as Tables<"services">;
     const [capabilities, steps, sectors, faqs, links] = await Promise.all([
       client.from("capabilities").select("*").eq("discipline", service.discipline).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
       client.from("process_steps").select("*").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),

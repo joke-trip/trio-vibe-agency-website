@@ -53,7 +53,7 @@ function NotFoundComponent() {
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link to="/$lang" params={{ lang }} className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">{ar ? "العودة إلى الرئيسية" : "Back to Trio Vibe"}</Link>
         <a href={`/${lang}/insights`} className="inline-flex min-h-12 items-center rounded-full border border-border px-6 py-3">{ar ? "تصفح المقالات" : "Browse articles"}</a>
-        <a href={`https://wa.me/201094262726?text=${encodeURIComponent(ar ? "أهلًا Trio Vibe، وصلت لصفحة غير موجودة وأرغب في الاستفسار عن مشروع." : "Hello Trio Vibe, I landed on a missing page and would like to ask about a project.")}`} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center rounded-full border border-primary px-6 py-3 font-semibold text-primary">{ar ? "اسألنا على واتساب" : "Ask us on WhatsApp"}</a>
+        <a href={`https://wa.me/201094262726?text=${encodeURIComponent(ar ? "أهلًا Trio Vibe، وصلت لصفحة غير موجودة وأرغب في الاستفسار عن مشروع." : "Hello Trio Vibe, I landed on a missing page and would like to ask about a project.")}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center rounded-full border border-primary px-6 py-3 font-semibold text-primary">{ar ? "اسألنا على واتساب" : "Ask us on WhatsApp"}</a>
       </div>
     </div></main>
     <ChromeFooter lang={lang} /></div>;

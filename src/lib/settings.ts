@@ -9,7 +9,7 @@ import type {
 
 const brandFallback: BrandSettings = {
   name_en: "Trio Vibe",
-  name_ar: "تريو فايب",
+  name_ar: "Trio Vibe",
   tagline_en: "You imagine. We create.",
   tagline_ar: "أنت تتخيّل. نحن نصنع.",
   logo_path: "",
@@ -36,7 +36,7 @@ export function parseSettings(rows: SettingsRow[], lang: Lang, siteUrl: string) 
   const contact = setting(rows, "contact", contactFallback);
   const seo = setting(rows, "seo", {
     title_en: "Trio Vibe — Creative & Growth Agency",
-    title_ar: "تريو فايب — وكالة الإبداع والنمو",
+    title_ar: "وكالة تسويق وتصميم في مصر والسعودية — Trio Vibe",
     description_en: "",
     description_ar: "",
   } satisfies SeoSettings);

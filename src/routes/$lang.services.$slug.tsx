@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getServiceContent } from "@/lib/pages.functions";
@@ -11,7 +11,7 @@ import { slugFor } from "@/lib/url";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
 
 export const Route = createFileRoute("/$lang/services/$slug")({
-  loader: ({ params }) => getServiceContent({ data: { lang: params.lang as "en" | "ar", slug: params.slug } }),
+  loader: async ({ params }) => { const data = await getServiceContent({ data: { lang: params.lang as "en" | "ar", slug: params.slug } }); if (!data) throw notFound(); return data; },
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
     const service = loaderData?.service;
@@ -65,7 +65,7 @@ function ServiceRoute() {
     <section className="mt-16"><h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{lang === "en" ? "Analysis first. Execution second." : "التحليل أولًا. التنفيذ ثانيًا."}</h2><div className="mt-8 border-t border-border">{steps.map((step, index) => <div key={step.id} className="grid gap-3 border-b border-border py-6 md:grid-cols-[0.1fr_0.3fr_0.6fr]"><span className="text-primary">0{index + 1}</span><h3 className="font-display text-2xl">{localized(step, "title", lang)}</h3><p className="text-sm leading-7 text-muted-foreground">{localized(step, "description", lang)}</p></div>)}</div></section>
     <section className="mt-16"><h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{lang === "en" ? "Related sector work" : "أعمال قطاعات مرتبطة"}</h2><div className="mt-7 flex flex-wrap gap-3">{sectors.map((sector) => <Cta key={sector.id} href={`/${lang}/work/${sector.slug}`} secondary>{localized(sector, "name", lang)}</Cta>)}</div></section>
     {articles.length ? <section className="mt-16"><h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{lang === "en" ? "Related articles" : "مقالات مرتبطة"}</h2><div className="mt-7 grid gap-4 md:grid-cols-2">{articles.map((article) => <a key={article.id} href={`/${lang}/insights/${slugFor(article, lang)}`} className="rounded-xl border border-border p-6 hover:border-primary">{localized(article, "title", lang)}</a>)}</div></section> : null}
-    {faqs.length ? <section className="mt-16"><h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{lang === "ar" ? "الأسئلة الشائعة" : "FAQ"}</h2><div className="mt-8">{faqs.map((faq) => <details key={faq.id} className="border-b border-border py-5"><summary className="cursor-pointer font-semibold">{localized(faq, "question", lang)}</summary><p className="mt-4 max-w-3xl text-sm leading-7 text-muted-foreground">{localized(faq, "answer", lang)}</p></details>)}</div></section> : null}
+    {faqs.length ? <section className="mt-16"><h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{lang === "ar" ? "الأسئلة الشائعة" : "FAQ"}</h2><div className="mt-8">{faqs.map((faq) => <details key={faq.id} className="border-b border-border py-5"><summary className="flex min-h-11 cursor-pointer items-center font-semibold">{localized(faq, "question", lang)}</summary><p className="mt-4 max-w-3xl text-sm leading-7 text-muted-foreground">{localized(faq, "answer", lang)}</p></details>)}</div></section> : null}
     <div className="mt-16 rounded-2xl border border-primary/30 p-8 md:flex md:items-center md:justify-between"><h2 className="font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">{lang === "en" ? "Tell us what you’re building next." : "أخبرنا بما ستبنيه بعد ذلك."}</h2><div className="mt-6 md:mt-0"><Cta href={`/${lang}/contact`}>{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta></div></div>
   </main>;
 }

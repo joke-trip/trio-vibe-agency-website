@@ -24,14 +24,14 @@ export function BrandCharacter({ src, label, tag, className = "", imgClassName =
   const reset = () => { mx.set(0); my.set(0); };
   return (
     <motion.div ref={ref} onPointerMove={onPointer} onPointerLeave={reset} onPointerUp={reset}
-      style={{ y, perspective: 900 }} className={`relative select-none ${className}`}
+      style={{ y, perspective: 900 }} className={`${/\b(absolute|fixed)\b/.test(className) ? "" : "relative"} select-none ${className}`}
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
       <motion.div {...(reduced ? {} : { style: { rotateX, rotateY, transformStyle: "preserve-3d" as const }, animate: { y: [0, -8, 0] } })}
         transition={{ repeat: Infinity, duration: 5.5, ease: "easeInOut" }}>
         <img src={src} alt="" draggable={false} loading={eager ? "eager" : "lazy"} decoding="async"
           className={`pointer-events-none h-auto w-full drop-shadow-[0_24px_44px_rgba(0,0,0,0.65)] ${imgClassName}`} />
         {tag ? (
-          <span className="absolute bottom-3 start-3 -rotate-3 rounded-md border border-primary/50 bg-black/75 px-2.5 py-1 text-[11px] font-bold text-primary backdrop-blur-sm">
+          <span className="absolute bottom-3 start-3 -rotate-3 rounded-md border border-primary/50 bg-black/75 px-2.5 py-1 text-xs font-bold text-primary backdrop-blur-sm">
             {tag}
           </span>
         ) : null}

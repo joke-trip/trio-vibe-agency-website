@@ -9,26 +9,27 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
   const abs = (p: string) => { const u = new URL(p, base); return base.includes(".invalid") ? u.pathname : u.toString(); };
   const canonical = abs(path);
   // No duplicated title segments ("X | X — Trio Vibe") from CMS seo fields.
-  const cleanTitle = [...new Set(title.split(" | ").map((s) => s.trim()).filter(Boolean))].join(" | ");
+  let cleanTitle = [...new Set(title.replace(/تريو فايب/g, "Trio Vibe").split(" | ").map((s) => s.trim()).filter(Boolean))].join(" | ");
   // Short meta: search snippets cut ~155 chars; trim on a word boundary
   // instead of shipping a description that truncates mid-word.
+  if (lang === "ar" && cleanTitle === "Trio Vibe — وكالة الإبداع والنمو") cleanTitle = "وكالة تسويق وتصميم في مصر والسعودية — Trio Vibe";
   const shortDescription = description.length > 155 ? description.slice(0, 152).replace(/\s+\S*$/, "") + "…" : description;
   const altPath = alternatePath ?? path.replace(/^\/(en|ar)/, lang === "en" ? "/ar" : "/en");
   const alternate = abs(altPath);
-  const homeEn = abs(path.replace(/^\/(en|ar)/, "/en"));
+  const homeAr = abs(path.replace(/^\/(en|ar)/, "/ar"));
   return {
     meta: [
       { title: cleanTitle }, { name: "description", content: shortDescription },
       { property: "og:title", content: cleanTitle }, { property: "og:description", content: shortDescription },
       { property: "og:type", content: type }, { property: "og:url", content: canonical },
       { name: "twitter:card", content: "summary_large_image" },
-      ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
+      ...(() => { const img = image ?? abs("/og-default.svg"); return [{ property: "og:image", content: img }, { name: "twitter:image", content: img }]; })(),
     ],
     links: [
       { rel: "canonical", href: canonical },
       { rel: "alternate", hrefLang: lang, href: canonical },
       { rel: "alternate", hrefLang: lang === "en" ? "ar" : "en", href: alternate },
-      { rel: "alternate", hrefLang: "x-default", href: homeEn },
+      { rel: "alternate", hrefLang: "x-default", href: homeAr },
     ],
   };
 }

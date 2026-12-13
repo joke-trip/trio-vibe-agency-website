@@ -2,9 +2,9 @@
 
 -- 01-settings.sql
 insert into public.site_settings (key,value) values
-('brand','{"name_en": "Trio Vibe", "name_ar": "تريو فايب", "tagline_en": "You imagine. We create.", "tagline_ar": "أنت تتخيّل. نحن نصنع.", "logo_path": "originals/brand/triovibe-logo-transparent.png", "og_path": "originals/brand/trio-vibe-og.png", "colors": {"background": "oklch(14.5% .008 45)", "card": "oklch(18.5% .011 45)", "foreground": "oklch(96.8% .004 60)", "orange": "oklch(72.3% .181 48.5)", "orange_soft": "oklch(81.2% .135 62)", "orange_deep": "oklch(58.6% .171 39)"}}'::jsonb),
+('brand','{"name_en": "Trio Vibe", "name_ar": "Trio Vibe", "tagline_en": "You imagine. We create.", "tagline_ar": "أنت تتخيّل. نحن نصنع.", "logo_path": "originals/brand/triovibe-logo-transparent.png", "og_path": "originals/brand/trio-vibe-og.png", "colors": {"background": "oklch(14.5% .008 45)", "card": "oklch(18.5% .011 45)", "foreground": "oklch(96.8% .004 60)", "orange": "oklch(72.3% .181 48.5)", "orange_soft": "oklch(81.2% .135 62)", "orange_deep": "oklch(58.6% .171 39)"}}'::jsonb),
 ('contact','{"phone": "+201094262726", "phone_display": "+20 109 426 2726", "whatsapp": "+201094262726", "email": "triiovibe@gmail.com", "instagram_handle": "@triio_vibe", "instagram_url": "https://www.instagram.com/triio_vibe", "markets_en": ["Egypt", "Saudi Arabia", "UAE"], "markets_ar": ["مصر", "السعودية", "الإمارات"], "notification_webhook": ""}'::jsonb),
-('seo','{"site_url": "", "title_en": "Trio Vibe — Creative & Growth Agency", "title_ar": "تريو فايب — وكالة الإبداع والنمو", "description_en": "Trio Vibe builds brand identities, content systems and performance campaigns for brands in Egypt, Saudi Arabia and the UAE.", "description_ar": "تريو فايب تبني الهويات وأنظمة المحتوى وحملات الأداء للعلامات في مصر والسعودية والإمارات."}'::jsonb),
+('seo','{"site_url": "", "title_en": "Trio Vibe — Creative & Growth Agency", "title_ar": "وكالة تسويق وتصميم في مصر والسعودية — Trio Vibe", "description_en": "Trio Vibe builds brand identities, content systems and performance campaigns for brands in Egypt, Saudi Arabia and the UAE.", "description_ar": "Trio Vibe تبني الهويات وأنظمة المحتوى وحملات الأداء للعلامات في مصر والسعودية والإمارات."}'::jsonb),
 ('analytics','{"ga4_id": "", "meta_pixel_id": ""}'::jsonb) on conflict (key) do update set value=excluded.value;
 
 -- 02-sections.sql
@@ -27,8 +27,8 @@ insert into public.sections (key,sort_order,eyebrow_en,eyebrow_ar,headline_en,he
 insert into public.stats (value,prefix,suffix,label_en,label_ar,note_en,note_ar,sort_order) values
 (12,'','×','Documented ROAS','ROAS موثقة','Documented campaign peak','أعلى نتيجة موثقة لحملة',1),
 (7.5,'',' SAR','Lowest CPA','أقل CPA','Cost per acquisition','تكلفة اكتساب العميل',2),
-(158,'','K+ SAR','Generated Sales','مبيعات محققة','Khadija case','حالة خديجة',3),
-(4,'','+','Featured Campaigns','حملات مختارة','Performance cases','حالات أداء',4) on conflict (id) do nothing;
+(158900,'',' SAR','Generated Sales','مبيعات محققة','Khadija case','حالة خديجة',3),
+(4,'','','Featured Campaigns','حملات مختارة','Performance cases','حالات أداء',4) on conflict (id) do nothing;
 create unique index if not exists stats_sort_unique on public.stats(sort_order);
 -- 04-media-manifest.sql
 insert into public.media (storage_path,optimized_paths,alt_en,alt_ar,width,height,section,sort_order) values
@@ -532,7 +532,7 @@ with a(slug_en,slug_ar,title_en,title_ar,excerpt_en,excerpt_ar,body_en,body_ar,c
 ## مثال
 
 ## دعوة للحملة','e-marketing-tips','performance','','Compare boosting with structured campaign decisions.','مقارنة الترويج بقرارات الحملة المنظمة.'))
-insert into public.articles(slug_en,slug_ar,title_en,title_ar,excerpt_en,excerpt_ar,body_en,body_ar,category_id,status,visible,search_intent_en,search_intent_ar) select a.slug_en,a.slug_ar,a.title_en,a.title_ar,a.excerpt_en,a.excerpt_ar,a.body_en,a.body_ar,c.id,'draft',false,a.intent_en,a.intent_ar from a left join public.article_categories c on c.slug=a.cat on conflict(slug_en) do update set title_en=excluded.title_en,title_ar=excluded.title_ar,excerpt_en=excluded.excerpt_en,excerpt_ar=excluded.excerpt_ar,body_en=excluded.body_en,body_ar=excluded.body_ar,category_id=excluded.category_id,search_intent_en=excluded.search_intent_en,search_intent_ar=excluded.search_intent_ar;
+insert into public.articles(slug_en,slug_ar,title_en,title_ar,excerpt_en,excerpt_ar,body_en,body_ar,category_id,status,visible,search_intent_en,search_intent_ar) select a.slug_en,a.slug_ar,a.title_en,a.title_ar,a.excerpt_en,a.excerpt_ar,a.body_en,a.body_ar,c.id,'draft',false,a.intent_en,a.intent_ar from a left join public.article_categories c on c.slug=a.cat on conflict(slug_en) do update set title_en=excluded.title_en,title_ar=excluded.title_ar,excerpt_en=excluded.excerpt_en,excerpt_ar=excluded.excerpt_ar,body_en=excluded.body_en,body_ar=excluded.body_ar,category_id=excluded.category_id,search_intent_en=excluded.search_intent_en,search_intent_ar=excluded.search_intent_ar where public.articles.status='draft';
 insert into public.article_services(article_id,service_id) select a.id,s.id from public.articles a,public.services s where a.slug_en='tool-update-template' and s.slug='content' on conflict do nothing;
 insert into public.article_services(article_id,service_id) select a.id,s.id from public.articles a,public.services s where a.slug_en='e-marketing-tip-template' and s.slug='content' on conflict do nothing;
 insert into public.article_services(article_id,service_id) select a.id,s.id from public.articles a,public.services s where a.slug_en='content-plan-includes' and s.slug='content' on conflict do nothing;

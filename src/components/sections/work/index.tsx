@@ -28,12 +28,12 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
     setActiveSector(slug);
     setSectorContent(null); setLightbox(null);
     startTransition(async () => {
-      const first = await fetchSector({ data: { lang, slug, page: 1 } });
+      const first = await fetchSector({ data: { lang, slug, page: 1 } }); if (!first) return;
       // Fetch remaining pages so lightbox counts/navigates the whole sector.
       let all = first.items; let p = 1;
       while (all.length < first.total && p < 10) {
         const next = await fetchSector({ data: { lang, slug, page: p + 1 } });
-        if (!next.items.length) break;
+        if (!next || !next.items.length) break;
         all = [...all, ...next.items]; p = next.page;
       }
       setSectorContent({ ...first, items: all });
@@ -86,19 +86,19 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
   </SectionShell>;
   const chipRow = "filter-scroll no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0";
   return <SectionShell id="work" level={headingLevel} eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}>
-    <p className="mb-3 text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "نوع العمل" : "Work type"}</p>
+    <p className="mb-3 text-xs font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "نوع العمل" : "Work type"}</p>
     <div className={chipRow} role="group" aria-label={ar ? "فلترة حسب نوع العمل" : "Filter by work type"}>
       {categories.map((item) => <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)} className={`min-h-11 shrink-0 snap-start whitespace-nowrap rounded-full border px-4 py-2 text-xs transition-colors ${category === item ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary"}`}>{categoryName(item)}</button>)}
     </div>
     <div className="mt-7 border-t border-border pt-6">
-      <p className="mb-3 flex items-baseline justify-between gap-3 text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
+      <p className="mb-3 flex items-baseline justify-between gap-3 text-xs font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
         <span>{ar ? "القطاع" : "Sector"}</span>
         <span className="normal-case ltr:tracking-normal sm:hidden">{ar ? "مرّر للمزيد ←" : "Swipe for more →"}</span>
       </p>
       <div className={chipRow} role="group" aria-label={ar ? "فلترة حسب القطاع" : "Filter by sector"}>
         {sectors.map((sector) => <button key={sector.id} aria-pressed={activeSector === sector.slug} onClick={() => selectSector(sector.slug)} className={`shrink-0 snap-start whitespace-nowrap min-h-11 rounded-full px-3 py-2 text-xs transition-colors ${activeSector === sector.slug ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-primary"}`}>{localized(sector, "name", lang)} · <span className="bidi-num">{counts[sector.id] ?? 0}</span> {wordFor(counts[sector.id] ?? 0)}</button>)}
       </div>
-      <p className="mb-3 mt-6 text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "أو تصفح حسب الشركة" : "Or browse by company"}</p>
+      <p className="mb-3 mt-6 text-xs font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "أو تصفح حسب الشركة" : "Or browse by company"}</p>
       <div className={chipRow} role="group" aria-label={ar ? "تصفح حسب الشركة" : "Browse by company"}>
         {BRAND_GROUPS.map((brand) => (
           <a key={brand.slug} href={`/${lang}/work/${brand.sectorSlug}#brand-${brand.slug}`} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-card px-4 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-primary">
@@ -127,7 +127,7 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
     ) : null}
     {activeSector && sectorContent ? (
       <motion.div key={`sector-${activeSector}`} className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
-        {sectorContent.items.slice(0, 12).map((item, itemIndex) => <motion.button type="button" layout key={item.id} onClick={() => setLightbox(itemIndex)} aria-label={caption(item)} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="group min-w-0 text-start"><MediaImage media={item} lang={lang} contain className="aspect-[4/5]! rounded-xl border border-border" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw" /><p className="mt-2 line-clamp-2 text-[11px] leading-5 text-muted-foreground sm:mt-3 sm:text-sm">{caption(item)}</p></motion.button>)}
+        {sectorContent.items.slice(0, 12).map((item, itemIndex) => <motion.button type="button" layout key={item.id} onClick={() => setLightbox(itemIndex)} aria-label={caption(item)} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="group min-w-0 text-start"><MediaImage media={item} lang={lang} contain className="aspect-[4/5]! rounded-xl border border-border" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw" /><p className="mt-2 line-clamp-2 text-xs leading-5 text-muted-foreground sm:mt-3 sm:text-sm">{caption(item)}</p></motion.button>)}
       </motion.div>
     ) : null}
     {category !== "All" || !activeSector ? (
@@ -135,10 +135,10 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
         {activeSector ? <h3 className="mb-5 mt-12 font-display text-2xl sm:text-3xl">{ar ? `أعمال ${categoryName(category)}` : `${categoryName(category)} work`}</h3> : null}
         {filtered.length ? (
           <motion.div key={`type-${category}`} className={`${activeSector ? "" : "mt-2"} grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3`}>
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="popLayout">
               {filtered.map((item) => <motion.article layout id={`work-${item.id}`} key={item.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }} className="group min-w-0 scroll-mt-28">
                 <MediaImage media={item.media_id ? media[item.media_id] : null} lang={lang} contain className="aspect-[4/3]! rounded-xl border border-border" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw" />
-                <div className="pt-3 sm:pt-5"><p className="eyebrow">{categoryName(item.category)}</p><h3 className="mt-1.5 font-display text-lg leading-snug sm:mt-2 sm:text-3xl">{localized(item, "title", lang)}</h3>{localized(item, "description", lang) ? <p className="mt-2 line-clamp-3 text-xs leading-5 text-muted-foreground sm:mt-3 sm:text-sm sm:leading-6">{localized(item, "description", lang)}</p> : null}{localized(item, "tags", lang) ? <p className="mt-2 text-[9px] uppercase ltr:tracking-[0.1em] text-primary sm:mt-3 sm:text-[10px]">{localized(item, "tags", lang)}</p> : null}</div>
+                <div className="pt-3 sm:pt-5"><p className="eyebrow">{categoryName(item.category)}</p><h3 className="mt-1.5 font-display text-lg leading-snug sm:mt-2 sm:text-3xl">{localized(item, "title", lang)}</h3>{localized(item, "description", lang) ? <p className="mt-2 line-clamp-3 text-xs leading-5 text-muted-foreground sm:mt-3 sm:text-sm sm:leading-6">{localized(item, "description", lang)}</p> : null}{localized(item, "tags", lang) ? <p className="mt-2 text-xs uppercase ltr:tracking-[0.1em] text-primary sm:mt-3 sm:text-xs">{localized(item, "tags", lang)}</p> : null}</div>
               </motion.article>)}
             </AnimatePresence>
           </motion.div>

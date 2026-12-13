@@ -62,7 +62,7 @@ const plans: Plan[] = [
 ];
 
 function pick(label: string, option: string | RegExp) {
-  fireEvent.click(screen.getByRole("button", { name: label }));
+  fireEvent.click(screen.getByRole("button", { name: new RegExp("^" + label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) }));
   fireEvent.click(screen.getByRole("button", { name: option }));
 }
 

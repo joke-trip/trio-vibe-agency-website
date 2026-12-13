@@ -68,7 +68,7 @@ export function HomePage({ content }: { content: HomeContent }) {
     {content.articles.length ? <section className="container-site py-3 sm:py-10" aria-label={lang === "en" ? "Latest articles" : "أحدث المقالات"}>
       <Reveal className="relative overflow-hidden rounded-3xl border border-border bg-card/60 px-5 py-6 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div><p className="eyebrow">{lang === "en" ? "07 — Articles" : "07 — المقالات"}</p>
+          <div><p className="eyebrow">{lang === "en" ? "08 — Articles" : "08 — المقالات"}</p>
           <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">{lang === "en" ? "Free knowledge, no filler." : "معرفة مجانية، من غير حشو."}</h2></div>
           <a href={`/${lang}/insights`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary">{lang === "en" ? "All articles" : "كل المقالات"}<ArrowUpRight className="size-4 rtl:-scale-x-100" /></a>
         </div>

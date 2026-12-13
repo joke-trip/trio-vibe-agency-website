@@ -21,7 +21,7 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
       className={`whatsapp-float flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[0_16px_36px_-14px_oklch(72.3%_0.181_48.5/0.8)] hover:-translate-y-0.5 ${hidden ? "is-hidden" : ""}`}
       href={`https://wa.me/${digits}?text=${encodeURIComponent(lang === "ar" ? "أهلًا Trio Vibe، أرغب في بدء مشروع. هل يمكننا التحدث؟" : "Hello Trio Vibe, I would like to start a project. Can we talk?")}`}
       target="_blank"
-      rel="noreferrer"
+      rel="noopener noreferrer"
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
       aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"}

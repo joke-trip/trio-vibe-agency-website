@@ -79,7 +79,7 @@ export function BrandBook({ lang }: { lang: Lang }) {
       <div className="mt-6 flex items-center justify-between gap-3">
         <div className="flex gap-2" role="group" aria-label={ar ? "صفحات الهوية" : "Brand pages"}>
           {pages.map((item, index) => (
-            <button key={item.title} type="button" onClick={() => setPage(index)} aria-label={`${ar ? "صفحة" : "Page"} ${index + 1}: ${item.title}`} aria-current={page === index} className={`h-11 rounded-full px-2 focus-visible:outline-2 focus-visible:outline-primary`}>
+            <button key={item.title} type="button" onClick={() => setPage(index)} aria-label={`${ar ? "صفحة" : "Page"} ${index + 1}: ${item.title}`} aria-current={page === index} className={`grid h-11 min-w-11 place-items-center rounded-full px-2 focus-visible:outline-2 focus-visible:outline-primary`}>
               <span className={`block h-1.5 rounded-full transition-all ${page === index ? "w-8 bg-primary" : "w-3 bg-border"}`} />
             </button>
           ))}

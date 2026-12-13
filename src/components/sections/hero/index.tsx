@@ -25,29 +25,29 @@ export function Hero({ section, lang, contact, cases = [] }: { section: Tables<"
       <div aria-hidden className="hero-glow" /><div aria-hidden className="hero-glow hero-glow-b" />
       <div className="container-site grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
         <div>
-          <motion.p initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }} className="eyebrow mb-5 md:mb-8">{localized(section, "eyebrow", lang)}</motion.p>
+          <motion.p initial={false} animate={{ opacity: 1 }} transition={{ duration: 0.45 }} className="eyebrow mb-5 md:mb-8">{localized(section, "eyebrow", lang)}</motion.p>
           <h1 className="font-display text-[clamp(2.2rem,8.5vw,3rem)] font-bold leading-[1.26] rtl:leading-[1.45]">
-            {lines.map((line, index) => <span key={line} className="block overflow-hidden pb-[0.16em] -mb-[0.1em]"><motion.span className={index === lines.length - 1 ? "headline-accent block" : "block"} initial={reduced ? false : { y: "55%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.82, delay: 0.05 + index * 0.075, ease: [0.16, 1, 0.3, 1] }}>{line}</motion.span></span>)}
+            {lines.map((line, index) => <span key={line} className="block overflow-hidden pb-[0.16em] -mb-[0.1em]"><motion.span className={index === lines.length - 1 ? "headline-accent block" : "block"} initial={false} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.82, delay: 0.05 + index * 0.075, ease: [0.16, 1, 0.3, 1] }}>{line}</motion.span></span>)}
           </h1>
-          <motion.p initial={reduced ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.5 }} className="mt-5 max-w-xl text-base leading-8 text-muted-foreground md:mt-7 md:text-lg">{localized(section, "sub", lang)}</motion.p>
-          <motion.div initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.45 }} className="mt-8 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap">
+          <motion.p initial={false} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.5 }} className="mt-5 max-w-xl text-base leading-8 text-muted-foreground md:mt-7 md:text-lg">{localized(section, "sub", lang)}</motion.p>
+          <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.45 }} className="mt-8 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap">
             <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>
             <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">{lang === "en" ? "View our work" : "شاهد أعمالنا"}</Cta>
           </motion.div>
           {cases.length ? <nav aria-label={lang === "en" ? "Documented case results" : "نتائج حالات موثقة"} className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:max-w-2xl">
             {cases.slice(0, 4).map((item, index) => <a key={item.id} href={`/${lang}/work/case/${item.slug}`} className={`group relative rounded-xl border border-border bg-card/70 px-3 py-2.5 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary ${index % 2 ? "sm:translate-y-1" : ""}`}>
               <span aria-hidden className="absolute -top-1.5 start-3 size-2.5 rounded-full bg-primary shadow-[0_0_12px_oklch(72.3%_0.181_48.5/0.8)]" />
-              <span className="block truncate text-[11px] font-semibold text-muted-foreground [unicode-bidi:plaintext]">{localized(item, "title", lang)}</span>
+              <span className="block truncate text-xs font-semibold text-muted-foreground [unicode-bidi:plaintext]">{localized(item, "title", lang)}</span>
               <span className="mt-0.5 block font-display text-sm font-bold leading-snug text-primary" dir="auto"><bdi>{localized(item, "metric", lang)}</bdi></span>
             </a>)}
           </nav> : null}
           <p className="mt-5 text-sm text-muted-foreground">{markets} · {lang === "en" ? "We reply within one business day." : "نرد خلال يوم عمل واحد."}</p>
         </div>
-        <motion.div style={{ y, opacity: cardOpacity, willChange: "transform, opacity" }} initial={reduced ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }} className="group relative">
+        <motion.div style={{ y, opacity: cardOpacity, willChange: "transform, opacity" }} initial={false} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }} className="group relative">
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
           <Welcome3D lang={lang} />
           <BrandCharacter src="/brand/detective-hero.svg" eager tag={lang === "en" ? "Case file: your growth" : "ملف القضية: نموّك"} className="absolute -top-8 end-0 z-10 hidden w-24 sm:block sm:w-32 lg:-start-16 lg:end-auto lg:top-auto lg:-bottom-10 lg:w-56" />
-          <div className="absolute -bottom-4 start-4 rounded-xl glass border border-border px-4 py-3 sm:-bottom-5 sm:start-5 sm:px-5 sm:py-4"><span className="bidi-num font-display text-2xl text-primary sm:text-3xl">12×</span><p className="mt-1 text-[11px] uppercase ltr:tracking-[0.12em] text-muted-foreground">{lang === "en" ? "Documented ROAS" : "ROAS موثق"}</p></div>
+          <div className="absolute -bottom-4 start-4 rounded-xl glass border border-border px-4 py-3 sm:-bottom-5 sm:start-5 sm:px-5 sm:py-4"><span className="bidi-num font-display text-2xl text-primary sm:text-3xl">12×</span><p className="mt-1 text-xs uppercase ltr:tracking-[0.12em] text-muted-foreground">{lang === "en" ? "Documented ROAS" : "ROAS موثق"}</p></div>
         </motion.div>
       </div>
       <motion.a href="#proof" {...(reduced ? {} : { animate: { y: [0, 8, 0] } })} transition={{ repeat: Infinity, duration: 2 }} className="absolute bottom-7 start-[max(1.25rem,calc((100%-80rem)/2))] hidden items-center gap-3 text-xs uppercase ltr:tracking-[0.14em] text-muted-foreground sm:flex"><ArrowDown className="size-4 text-primary" />{lang === "en" ? "Scroll to the proof" : "مرّر إلى النتائج"}</motion.a>

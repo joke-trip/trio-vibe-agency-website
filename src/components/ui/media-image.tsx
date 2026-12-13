@@ -9,7 +9,7 @@ export function MediaImage({ media, lang, className = "", imageClassName = "", e
   media?: Media | null | undefined; lang: Lang; className?: string | undefined; imageClassName?: string | undefined; eager?: boolean | undefined; contain?: boolean | undefined; sizes?: string | undefined;
   altOverride?: string | undefined; altFallback?: string | undefined; focalOverride?: string | undefined;
 }) {
-  if (!media?.src) return <div className={`aspect-[4/3] w-full max-w-full bg-card ${className}`} role="img" aria-label={altOverride ?? (lang === "en" ? "Image unavailable" : "الصورة غير متاحة")} />;
+  if (!media?.src) return <div className={`grid aspect-[4/3] w-full max-w-full place-items-center bg-[radial-gradient(120%_120%_at_50%_0%,oklch(26%_0.02_45),oklch(16%_0.01_45))] ${className}`} role="img" aria-label={altOverride ?? (lang === "en" ? "Image unavailable" : "الصورة غير متاحة")}><span className="font-display text-sm font-bold tracking-[0.3em] text-primary/70" aria-hidden="true">TRIO VIBE</span></div>;
   // Bulk rows often have empty alt or legacy spellings (ايجنسي/عربيات);
   // never fall back to a camera filename as the accessible name.
   const rawAlt = (lang === "ar" ? media.alt_ar : media.alt_en)?.trim() ?? "";
