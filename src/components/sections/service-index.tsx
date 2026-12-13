@@ -5,8 +5,8 @@ import type { Lang } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { contactHref } from "@/lib/contact-prefill";
-import { BrandCharacter } from "@/components/ui/brand-character";
 import { Cta } from "@/components/ui/cta";
+import { TrioCube } from "@/components/sections/trio-cube";
 
 const SERVICE_SLUG: Record<string, string> = {
   "Logo Design": "logo-design", "Brand Identity": "brand-identity", "Branding Strategy": "branding-strategy",
@@ -34,6 +34,7 @@ export function ServiceIndex({ capabilities, services, lang }: { capabilities: T
   const intro = localized(services.find((item) => item.discipline === group.discipline) ?? {}, "intro", lang);
   const summary = ar ? `أبدأ بخدمة: ${group.name_ar}` : `Starting with: ${group.name_en}`;
   return (
+    <>
     <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8">
       <div role="tablist" aria-label={ar ? "فهرس الخدمات" : "Service index"} className="grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-3">
         {GROUPS.map((item, index) => (
@@ -66,7 +67,7 @@ export function ServiceIndex({ capabilities, services, lang }: { capabilities: T
                 <h3 className="font-display text-3xl font-bold sm:text-4xl">{ar ? group.name_ar : group.name_en}</h3>
                 {intro ? <p className="mt-3 max-w-xl text-base leading-8 text-muted-foreground">{intro}</p> : null}
               </div>
-              <BrandCharacter src={group.character} tag={ar ? group.tag_ar : group.tag_en} className="hidden w-28 shrink-0 sm:block lg:w-36" />
+              <div className="shrink-0"><TrioCube active={active} lang={lang} /></div>
             </div>
             <p className="mt-6 text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-primary">{ar ? "ماذا تستلم" : "What you receive"}</p>
             <ol className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -88,5 +89,13 @@ export function ServiceIndex({ capabilities, services, lang }: { capabilities: T
         </AnimatePresence>
       </div>
     </div>
+    {/* Goal-first brief: start from the target, not the channel. */}
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-card px-5 py-4">
+      <p className="max-w-xl text-base font-semibold leading-7">
+        {ar ? "عندك هدف نمو، لكن خطة القنوات غير واضحة؟ أرسل السوق والجمهور والهدف، ونقترح أول خطوة قبل أي التزام كامل." : "Have a growth target but no channel plan? Send your market, audience and target, and we will recommend the first move before any full commitment."}
+      </p>
+      <Cta href={contactHref(lang, { summary: ar ? "هدفي: " : "My goal: " })}>{ar ? "ابدأ من الهدف" : "Start from the goal"}</Cta>
+    </div>
+    </>
   );
 }

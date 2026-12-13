@@ -93,6 +93,7 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
     <section id="pricing" className={`container-site py-6 sm:py-10 lg:py-14 ${teaser ? "pricing-teaser" : ""}`}>
       <p className="eyebrow">{teaser ? (ar ? "07 — الأسعار" : "07 — Pricing") : (ar ? "الأسعار" : "Pricing")}</p>
       {headingLevel === 1 ? <h1 className="mt-3 font-display font-bold">{ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}</h1> : <h2 className="mt-3 font-display font-bold">{ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}</h2>}
+      <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">{ar ? "حسابات الإعلانات والصفحات والموقع تبقى باسمك، ونعمل من خلال الصلاحيات التي تمنحها. ميزانية الإعلانات منفصلة عن أتعابنا." : "Ad accounts, pages and your website stay in your name; we work through the access you grant. Ad spend is separate from our fee."}</p>
       <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible md:pb-0">
         {plans.map(p => { const most = p.most_chosen ?? p.slug === "growth"; return (
           <article key={p.slug} className={`card-lift relative flex w-[80vw] max-w-sm shrink-0 snap-start flex-col md:w-auto md:max-w-none rounded-2xl border bg-card p-5 sm:p-6 ${most ? "border-primary shadow-[0_24px_50px_-24px_oklch(72.3%_0.181_48.5/0.55)]" : "border-border"}`}>
