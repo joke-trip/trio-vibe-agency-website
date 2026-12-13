@@ -8,17 +8,28 @@ function xml(value: string) { return value.replace(/[<>&"']/g, (char) => ({ "<":
 export const Route = createFileRoute("/rss.xml")({
   server: { handlers: { GET: async ({ request }) => {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
+    const now = new Date();
     const [settingsRows, articles] = await Promise.all([
       client.from("site_settings").select("*").then(unwrap),
-      client.from("articles").select("*").eq("status", "published").eq("visible", true).order("published_at", { ascending: false }).limit(50).then(unwrap),
+      client.from("articles").select("*").eq("status", "published").eq("visible", true)
+        .not("published_at", "is", null).lte("published_at", now.toISOString())
+        .order("published_at", { ascending: false }).limit(50).then(unwrap),
     ]);
     const origin = (process.env["SITE_URL"] || new URL(request.url).origin).replace(/\/$/, "");
     const { seo } = parseSettings(settingsRows, "en", origin);
-    const items = articles.flatMap((article) => (["en", "ar"] as const).map((lang) => {
+    // Belt and braces: never emit null, future or unparseable pubDates.
+    const published = articles.filter((article) => {
+      if (!article.published_at) return false;
+      const date = new Date(article.published_at);
+      return !Number.isNaN(date.getTime()) && date.getTime() <= now.getTime();
+    });
+    const items = published.flatMap((article) => (["en", "ar"] as const).flatMap((lang) => {
       const slug = lang === "ar" ? article.slug_ar : article.slug_en;
       const title = localized(article, "title", lang);
-      return `<item><title>${xml(title)}</title><link>${xml(`${origin}/${lang}/insights/${slug}`)}</link><guid isPermaLink="true">${xml(`${origin}/${lang}/insights/${slug}`)}</guid><description>${xml(localized(article, "excerpt", lang))}</description><pubDate>${new Date(article.published_at!).toUTCString()}</pubDate><language>${lang}</language></item>`;
+      if (!slug || !title) return [];
+      const link = `${origin}/${lang}/insights/${slug}`;
+      return [`<item><title>${xml(title)}</title><link>${xml(link)}</link><guid isPermaLink="true">${xml(link)}</guid><description>${xml(localized(article, "excerpt", lang))}</description><pubDate>${new Date(article.published_at!).toUTCString()}</pubDate><language>${lang}</language></item>`];
     })).join("");
-    return new Response(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${xml(seo.title_en)}</title><link>${xml(`${origin}/en/insights`)}</link><description>${xml(seo.description_en)}</description>${items}</channel></rss>`, { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=300" } });
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${xml(seo.title_en)}</title><link>${xml(`${origin}/en/insights`)}</link><description>${xml(seo.description_en)}</description><lastBuildDate>${now.toUTCString()}</lastBuildDate>${items}</channel></rss>`, { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=300" } });
   } } },
 });

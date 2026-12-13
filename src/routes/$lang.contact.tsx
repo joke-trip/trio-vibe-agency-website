@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
 import { getContactContent } from "@/lib/pages.functions";
 import { Contact } from "@/components/sections/contact";
 import { pageHead } from "@/components/seo/meta";
 
 export const Route = createFileRoute("/$lang/contact")({
+  validateSearch: z.object({ budget: z.string().max(500).optional() }),
   loader: ({ params }) => getContactContent({ data: { lang: params.lang as "en" | "ar" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
@@ -13,6 +15,7 @@ export const Route = createFileRoute("/$lang/contact")({
 });
 function ContactRoute() {
   const content = Route.useLoaderData();
+  const { budget } = Route.useSearch();
   const section = content.sections[0];
-  return <main className="pt-24">{section ? <Contact section={section} contact={content.contact} capabilities={content.capabilities} lang={content.lang} /> : null}</main>;
+  return <main className="pt-24">{section ? <Contact section={section} contact={content.contact} capabilities={content.capabilities} lang={content.lang} initialBudget={budget} /> : null}</main>;
 }

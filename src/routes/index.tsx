@@ -1,7 +1,28 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import { preferredLanguage } from "@/lib/url";
+
+// Reads Accept-Language on the server; any failure falls back to English.
+const detectPreferredLanguage = createServerFn({ method: "GET" }).handler(async (): Promise<"en" | "ar"> => {
+  try {
+    const { getRequestHeader } = await import("@tanstack/react-start/server");
+    return preferredLanguage(getRequestHeader("accept-language"));
+  } catch {
+    return "en";
+  }
+});
 
 export const Route = createFileRoute("/")({
-  beforeLoad: () => { throw redirect({ to: "/$lang", params: { lang: "en" }, replace: true }); },
+  beforeLoad: async () => {
+    let lang: "en" | "ar" = "en";
+    try {
+      lang = await detectPreferredLanguage();
+    } catch {
+      // Client-side fallback if the server check is unavailable.
+      if (typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("ar")) lang = "ar";
+    }
+    throw redirect({ to: "/$lang", params: { lang }, replace: true });
+  },
   head: () => ({
     meta: [
       { title: "Trio Vibe — Creative & Growth Agency" },

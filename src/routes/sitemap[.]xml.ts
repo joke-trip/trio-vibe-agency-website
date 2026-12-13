@@ -1,29 +1,63 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createPublicClient, unwrap } from "@/lib/public-client.server";
+import { createPublicClient } from "@/lib/public-client.server";
 
 function escapeXml(value: string) { return value.replace(/[<>&"']/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[char]!); }
-function latest(rows: { updated_at: string }[]) { return rows.map((row) => row.updated_at).sort().at(-1); }
+function latest(rows: { updated_at: string | null }[]) {
+  return rows.map((row) => row.updated_at).filter((value): value is string => typeof value === "string" && !Number.isNaN(Date.parse(value))).sort().at(-1);
+}
+function lastmod(value?: string | null) {
+  return value && !Number.isNaN(Date.parse(value)) ? `<lastmod>${value.slice(0, 10)}</lastmod>` : "";
+}
+// A missing/failing table must not take the whole sitemap down.
+async function safe<T>(query: PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
+  try {
+    const { data, error } = await query;
+    return error || !data ? [] : data;
+  } catch {
+    return [];
+  }
+}
+
+type Entry = { en: string; ar: string; modified?: string | null | undefined };
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: { handlers: { GET: async ({ request }) => {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
-    const [sections, services, sectors, articles, portfolio] = await Promise.all([
-      client.from("sections").select("key,updated_at").eq("visible", true).then(unwrap),
-      client.from("services").select("slug,updated_at").eq("status", "published").eq("visible", true).then(unwrap),
-      client.from("sectors").select("slug,updated_at").eq("visible", true).then(unwrap),
-      client.from("articles").select("slug_en,slug_ar,category_id,updated_at,published_at").eq("status", "published").eq("visible", true).lte("published_at", new Date().toISOString()).then(unwrap),
-      client.from("portfolio_items").select("updated_at").eq("visible", true).then(unwrap),
+    const now = new Date().toISOString();
+    const [sections, services, sectors, articles, categories, portfolio] = await Promise.all([
+      safe(client.from("sections").select("key,updated_at").eq("visible", true)),
+      safe(client.from("services").select("slug,updated_at").eq("status", "published").eq("visible", true)),
+      safe(client.from("sectors").select("slug,updated_at").eq("visible", true)),
+      safe(client.from("articles").select("slug_en,slug_ar,category_id,updated_at,published_at").eq("status", "published").eq("visible", true).not("published_at", "is", null).lte("published_at", now)),
+      safe(client.from("article_categories").select("id,slug,updated_at").eq("visible", true)),
+      safe(client.from("portfolio_items").select("updated_at").eq("visible", true)),
     ]);
     const origin = (process.env["SITE_URL"] || new URL(request.url).origin).replace(/\/$/, "");
-    const urls: { path: string; modified?: string }[] = [];
-    for (const lang of ["en", "ar"] as const) {
-      const homeDate = latest(sections); const workDate = latest(portfolio); const contactDate = sections.find((row) => row.key === "contact")?.updated_at; const insightsDate = latest(articles.map((article) => ({ updated_at: article.updated_at })));
-      urls.push({ path: `/${lang}`, ...(homeDate ? { modified: homeDate } : {}) }, { path: `/${lang}/work`, ...(workDate ? { modified: workDate } : {}) }, { path: `/${lang}/contact`, ...(contactDate ? { modified: contactDate } : {}) }, { path: `/${lang}/insights`, ...(insightsDate ? { modified: insightsDate } : {}) });
-      services.forEach((service) => urls.push({ path: `/${lang}/services/${service.slug}`, modified: service.updated_at }));
-      sectors.forEach((sector) => urls.push({ path: `/${lang}/work/${sector.slug}`, modified: sector.updated_at }));
-      articles.forEach((article) => urls.push({ path: `/${lang}/insights/${lang === "ar" ? article.slug_ar : article.slug_en}`, modified: article.updated_at }));
+    const published = articles.filter((article) => article.published_at && Date.parse(article.published_at) <= Date.now() && article.slug_en && article.slug_ar);
+    const entries: Entry[] = [
+      { en: "/en", ar: "/ar", modified: latest(sections) },
+      { en: "/en/work", ar: "/ar/work", modified: latest(portfolio) },
+      { en: "/en/pricing", ar: "/ar/pricing" },
+      { en: "/en/contact", ar: "/ar/contact", modified: sections.find((row) => row.key === "contact")?.updated_at },
+    ];
+    // Insights stays out of the sitemap until something is actually published.
+    if (published.length) {
+      entries.push({ en: "/en/insights", ar: "/ar/insights", modified: latest(published) });
+      const usedCategoryIds = new Set(published.map((article) => article.category_id).filter(Boolean));
+      categories.filter((category) => usedCategoryIds.has(category.id) && category.slug)
+        .forEach((category) => entries.push({ en: `/en/insights/category/${category.slug}`, ar: `/ar/insights/category/${category.slug}`, modified: category.updated_at }));
+      published.forEach((article) => entries.push({ en: `/en/insights/${article.slug_en}`, ar: `/ar/insights/${article.slug_ar}`, modified: article.updated_at }));
     }
-    const body = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((url) => `<url><loc>${escapeXml(`${origin}${url.path}`)}</loc>${url.modified ? `<lastmod>${url.modified.slice(0, 10)}</lastmod>` : ""}</url>`).join("")}</urlset>`;
+    services.filter((service) => service.slug).forEach((service) => entries.push({ en: `/en/services/${service.slug}`, ar: `/ar/services/${service.slug}`, modified: service.updated_at }));
+    sectors.filter((sector) => sector.slug).forEach((sector) => entries.push({ en: `/en/work/${sector.slug}`, ar: `/ar/work/${sector.slug}`, modified: sector.updated_at }));
+
+    const urlXml = (entry: Entry, lang: "en" | "ar") => {
+      const alternates = (["en", "ar"] as const)
+        .map((alt) => `<xhtml:link rel="alternate" hreflang="${alt}" href="${escapeXml(`${origin}${entry[alt]}`)}"/>`)
+        .join("") + `<xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${origin}${entry.en}`)}"/>`;
+      return `<url><loc>${escapeXml(`${origin}${entry[lang]}`)}</loc>${alternates}${lastmod(entry.modified)}</url>`;
+    };
+    const body = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${entries.map((entry) => urlXml(entry, "en") + urlXml(entry, "ar")).join("")}</urlset>`;
     return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=300" } });
   } } },
 });

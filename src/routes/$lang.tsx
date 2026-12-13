@@ -3,6 +3,8 @@ import { getShellContent } from "@/lib/shell.functions";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { Analytics } from "@/components/layout/analytics";
+import { LoadingScreen } from "@/components/layout/loading-screen";
+import { WhatsAppFloat } from "@/components/layout/whatsapp-float";
 
 export const Route = createFileRoute("/$lang")({
   beforeLoad: ({ params }) => { if (params.lang !== "en" && params.lang !== "ar") throw notFound(); },
@@ -12,5 +14,5 @@ export const Route = createFileRoute("/$lang")({
 
 function LanguageLayout() {
   const shell = Route.useLoaderData();
-  return <><Analytics settings={shell.analytics} /><SiteHeader shell={shell} /><Outlet /><SiteFooter shell={shell} /></>;
+  return <><LoadingScreen logoUrl={shell.logoUrl} /><Analytics settings={shell.analytics} /><SiteHeader shell={shell} /><Outlet /><SiteFooter shell={shell} /><WhatsAppFloat phone={shell.contact.whatsapp || shell.contact.phone} lang={shell.lang} /></>;
 }
