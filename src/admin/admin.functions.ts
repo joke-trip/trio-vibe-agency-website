@@ -1,0 +1,175 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isAdminTable, registry, tableNames } from "./registry";
+import type { AdminTable } from "./registry";
+import { signPaths } from "@/lib/media.server";
+
+type AuthContext = { supabase: any; userId: string; claims: Record<string, unknown> };
+async function access(context: AuthContext, mfa = true) {
+  if (mfa && context.claims["aal"] !== "aal2") throw new Error("A verified second factor is required.");
+  const { data, error } = await context.supabase.from("admin_users").select("role,email,active").or(`user_id.eq.${context.userId},email.eq.${String(context.claims["email"] ?? "")}`).eq("active", true).limit(1).maybeSingle();
+  if (error || !data) throw new Error("This account is not on the admin allowlist.");
+  return data.role as "admin" | "editor";
+}
+function fieldSchema(field: any) {
+  let schema: z.ZodTypeAny;
+  if (field.kind === "number") schema = z.coerce.number().finite();
+  else if (field.kind === "boolean") schema = z.boolean();
+  else if (field.kind === "json") schema = z.unknown().refine((value) => JSON.stringify(value).length < 50000, "JSON is too large");
+  else if (field.kind === "select") schema = z.enum(field.options);
+  else if (field.kind === "uuid") schema = z.string().uuid();
+  else schema = z.string().trim().max(field.kind === "markdown" || field.kind === "textarea" ? 100000 : 500);
+  if (field.key === "email") schema = z.string().trim().email().max(320);
+  return field.required ? schema : schema.nullable().optional();
+}
+function payloadSchema(table: AdminTable) {
+  return z.object(Object.fromEntries(registry[table].fields.map((field) => [field.key, fieldSchema(field)]))).strict();
+}
+function assertRole(table: AdminTable, role: "admin" | "editor") {
+  if ("adminOnly" in registry[table] && registry[table].adminOnly && role !== "admin") throw new Error("Admin role required.");
+}
+
+export const getAdminSession = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const role = await access(context as AuthContext, false);
+  return { role, aal: String(context.claims["aal"] ?? "aal1"), email: String(context.claims["email"] ?? "") };
+});
+
+export const getAdminData = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ table: z.enum(tableNames as [AdminTable, ...AdminTable[]]) }))
+  .handler(async ({ data, context }) => {
+    const role = await access(context as AuthContext); assertRole(data.table, role);
+    const query = context.supabase.from(data.table).select("*").limit(250);
+    const { data: rows, error } = await ("sort" in registry[data.table] && registry[data.table].sort ? query.order("sort_order") : query.order("created_at", { ascending: false }));
+    if (error) throw new Error("Could not load this collection.");
+    if (data.table !== "articles") return { rows: rows ?? [], role, options: null };
+    const [services, sectors, categories, founders, media] = await Promise.all([
+      context.supabase.from("services").select("id,title_en,title_ar").order("sort_order"),
+      context.supabase.from("sectors").select("id,name_en,name_ar").order("sort_order"),
+      context.supabase.from("article_categories").select("id,title_en,title_ar").order("sort_order"),
+      context.supabase.from("founders").select("id,name_en,name_ar").order("sort_order"),
+      context.supabase.from("media").select("id,alt_en,alt_ar,storage_path").order("created_at", { ascending: false }).limit(250),
+    ]);
+    const articleIds = (rows ?? []).map((row: any) => row.id);
+    const [serviceLinks, sectorLinks, relatedLinks] = articleIds.length ? await Promise.all([
+      context.supabase.from("article_services").select("*").in("article_id", articleIds),
+      context.supabase.from("article_sectors").select("*").in("article_id", articleIds),
+      context.supabase.from("article_related").select("*").in("article_id", articleIds),
+    ]) : [{ data: [] }, { data: [] }, { data: [] }];
+    return { rows: rows ?? [], role, options: { services: services.data ?? [], sectors: sectors.data ?? [], categories: categories.data ?? [], founders: founders.data ?? [], media: media.data ?? [], serviceLinks: serviceLinks.data ?? [], sectorLinks: sectorLinks.data ?? [], relatedLinks: relatedLinks.data ?? [] } };
+  });
+
+export const saveAdminRow = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ table: z.string(), id: z.string().uuid().nullable(), values: z.record(z.string(), z.unknown()) }))
+  .handler(async ({ data, context }) => {
+    if (!isAdminTable(data.table)) throw new Error("Unknown collection.");
+    const role = await access(context as AuthContext); assertRole(data.table, role);
+    const values: Record<string, unknown> = payloadSchema(data.table).parse(data.values);
+    if (data.table === "articles" && values["status"] === "published") values["published_at"] = new Date().toISOString();
+    const result = data.id ? await context.supabase.from(data.table).update(values).eq("id", data.id).select().single() : await context.supabase.from(data.table).insert(values).select().single();
+    if (result.error) throw new Error(result.error.message);
+    return result.data;
+  });
+
+export const deleteAdminRow = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ table: z.string(), id: z.string().uuid() }))
+  .handler(async ({ data, context }) => {
+    if (!isAdminTable(data.table) || data.table === "contact_submissions") throw new Error("This row cannot be deleted here.");
+    const role = await access(context as AuthContext); assertRole(data.table, role);
+    const { error } = await context.supabase.from(data.table).delete().eq("id", data.id);
+    if (error) throw new Error("The row could not be deleted. Remove dependent links first.");
+    return { ok: true };
+  });
+
+export const reorderAdminRows = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ table: z.string(), ids: z.array(z.string().uuid()).max(250) }))
+  .handler(async ({ data, context }) => {
+    if (!isAdminTable(data.table) || !("sort" in registry[data.table] && registry[data.table].sort)) throw new Error("This collection is not sortable.");
+    const role = await access(context as AuthContext); assertRole(data.table, role);
+    for (let index = 0; index < data.ids.length; index++) {
+      const { error } = await context.supabase.from(data.table).update({ sort_order: index + 1 }).eq("id", data.ids[index]);
+      if (error) throw new Error("Could not save the new order.");
+    }
+    return { ok: true };
+  });
+
+export const saveArticleRelations = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ articleId: z.string().uuid(), serviceIds: z.array(z.string().uuid()).max(20), sectorIds: z.array(z.string().uuid()).max(20), relatedIds: z.array(z.string().uuid()).max(20) }))
+  .handler(async ({ data, context }) => {
+    await access(context as AuthContext);
+    const tables = [{ table: "article_services", key: "service_id", ids: data.serviceIds }, { table: "article_sectors", key: "sector_id", ids: data.sectorIds }, { table: "article_related", key: "related_article_id", ids: data.relatedIds.filter((id) => id !== data.articleId) }] as const;
+    for (const relation of tables) {
+      const { error: removeError } = await context.supabase.from(relation.table).delete().eq("article_id", data.articleId);
+      if (removeError) throw new Error("Could not update article relationships.");
+      if (relation.ids.length) {
+        const rows = relation.ids.map((id) => ({ article_id: data.articleId, [relation.key]: id }));
+        const { error } = await context.supabase.from(relation.table).insert(rows);
+        if (error) throw new Error("Could not update article relationships.");
+      }
+    }
+    return { ok: true };
+  });
+
+export const getMediaLibrary = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  await access(context as AuthContext);
+  const [{ data: media, error }, { data: documents }] = await Promise.all([context.supabase.from("media").select("*").order("created_at", { ascending: false }).limit(250), context.supabase.from("documents").select("*").order("sort_order")]);
+  if (error) throw new Error("Could not load media.");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const signed = await signPaths(supabaseAdmin, "media", (media ?? []).map((row: any) => row.storage_path));
+  return { media: (media ?? []).map((row: any) => ({ ...row, signedUrl: signed.get(row.storage_path) ?? "" })), documents: documents ?? [] };
+});
+
+export const uploadMedia = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((input) => { if (!(input instanceof FormData)) throw new Error("Form data required."); return input; })
+  .handler(async ({ data, context }) => {
+    await access(context as AuthContext);
+    const original = data.get("original");
+    if (!(original instanceof File) || !/^image\/(png|jpeg|webp|avif)$/.test(original.type) || original.size > 20 * 1024 * 1024) throw new Error("Use a PNG, JPEG, WebP or AVIF image up to 20 MB.");
+    const id = crypto.randomUUID();
+    const safeName = original.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100);
+    const originalPath = `originals/library/${id}-${safeName}`;
+    const uploads: Promise<unknown>[] = [context.supabase.storage.from("media").upload(originalPath, original, { contentType: original.type })];
+    const optimized: Record<string, { webp?: string; avif?: string }> = {};
+    for (const width of [480, 800, 1200]) for (const format of ["webp", "avif"] as const) {
+      const file = data.get(`${format}_${width}`);
+      if (file instanceof File && file.type === `image/${format}` && file.size < 20 * 1024 * 1024) {
+        const path = `optimized/library/${id}-${width}.${format}`;
+        (optimized[String(width)] ??= {})[format] = path;
+        uploads.push(context.supabase.storage.from("media").upload(path, file, { contentType: file.type }));
+      }
+    }
+    const results = await Promise.all(uploads);
+    if (results.some((result: any) => result.error)) throw new Error("One or more image files could not be uploaded.");
+    const metadata = z.object({ alt_en: z.string().trim().min(2).max(500), alt_ar: z.string().trim().min(2).max(500), width: z.coerce.number().int().min(1).max(20000), height: z.coerce.number().int().min(1).max(20000), section: z.string().trim().max(80), sector_id: z.string().uuid().nullable(), focal_x: z.coerce.number().min(0).max(100), focal_y: z.coerce.number().min(0).max(100), sort_order: z.coerce.number().int().min(0).max(100000) }).parse(JSON.parse(String(data.get("metadata"))));
+    const { data: row, error } = await context.supabase.from("media").insert({ ...metadata, storage_path: originalPath, optimized_paths: optimized }).select().single();
+    if (error) throw new Error("The image was uploaded but its library row could not be saved.");
+    return row;
+  });
+
+export const replaceDocument = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((input) => { if (!(input instanceof FormData)) throw new Error("Form data required."); return input; })
+  .handler(async ({ data, context }) => {
+    await access(context as AuthContext);
+    const id = z.string().uuid().parse(data.get("id")); const file = data.get("file");
+    if (!(file instanceof File) || file.type !== "application/pdf" || file.size > 25 * 1024 * 1024) throw new Error("Choose a PDF up to 25 MB.");
+    const { data: document, error: readError } = await context.supabase.from("documents").select("storage_path").eq("id", id).single();
+    if (readError) throw new Error("Document not found.");
+    const { error } = await context.supabase.storage.from("documents").upload(document.storage_path, file, { contentType: "application/pdf", upsert: true });
+    if (error) throw new Error("The PDF could not be replaced.");
+    await context.supabase.from("documents").update({ file_size: `${(file.size / 1024 / 1024).toFixed(1)} MB` }).eq("id", id);
+    return { ok: true };
+  });
+
+export const getAdminArticle = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ id: z.string().uuid() }))
+  .handler(async ({ data, context }) => {
+    await access(context as AuthContext);
+    const { data: article, error } = await context.supabase.from("articles").select("*").eq("id", data.id).single();
+    if (error) throw new Error("Article not found.");
+    let coverUrl = "";
+    if (article.cover_media_id) {
+      const { data: media } = await context.supabase.from("media").select("storage_path").eq("id", article.cover_media_id).single();
+      if (media) { const { supabaseAdmin } = await import("@/integrations/supabase/client.server"); coverUrl = (await signPaths(supabaseAdmin, "media", [media.storage_path])).get(media.storage_path) ?? ""; }
+    }
+    return { article, coverUrl };
+  });
