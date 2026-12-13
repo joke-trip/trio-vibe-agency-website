@@ -9,7 +9,7 @@ import { MediaImage } from "@/components/ui/media-image";
 import { Stagger, StaggerItem } from "@/components/ui/reveal";
 
 // Proof renders stats and cases from their database tables.
-// 12x = best documented ROAS (stat/hero). 33x = the recorded *return* on the
+// 12x = documented ROAS (stat/hero). 33x = the recorded *return* on the
 // Reflection Point case, labelled "Return" in its metric - a different
 // measure, not a second ROAS figure. Approved numbers are unchanged.
 export function Proof({ section, stats, cases, media, lang, compact = false }: { section: Tables<"sections">; stats: Tables<"stats">[]; cases: Tables<"cases">[]; media: Record<string, Media>; lang: Lang; compact?: boolean }) {
@@ -29,6 +29,7 @@ export function Proof({ section, stats, cases, media, lang, compact = false }: {
       <span className="text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-primary">{ar ? "حالات موثقة" : "Documented cases"}</span>
       {cases.map((item) => <span key={item.id} className="flex items-center gap-3"><span className="[unicode-bidi:plaintext]">{localized(item, "title", lang)}</span><i aria-hidden className="size-1 rounded-full bg-primary/60" /></span>)}
     </p>
+    <p className="mt-3 text-xs leading-6 text-muted-foreground [unicode-bidi:plaintext]">{ar ? "12× هي ROAS موثقة، و33× عائد مسجل على حالة Reflection Point — مقياسان مختلفان." : "12× is a documented ROAS; 33× is the recorded return on the Reflection Point case — two different measures."}</p>
   </div></section>;
   return <SectionShell id="proof" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}>
     <Stagger className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
@@ -51,8 +52,8 @@ export function Proof({ section, stats, cases, media, lang, compact = false }: {
     </div>
     <p className="mt-4 text-xs leading-6 text-muted-foreground [unicode-bidi:plaintext]">
       {ar
-        ? "توضيح الأرقام: 12× هي أفضل ROAS موثق، أما 33× فهي العائد المسجل على حالة Reflection Point — مقياسان مختلفان."
-        : "Reading the numbers: 12× is the best documented ROAS; 33× is the recorded return on the Reflection Point case — two different measures."}
+        ? "توضيح الأرقام: 12× هي ROAS موثقة، أما 33× فهي العائد المسجل على حالة Reflection Point — مقياسان مختلفان."
+        : "Reading the numbers: 12× is a documented ROAS; 33× is the recorded return on the Reflection Point case — two different measures."}
     </p>
   </SectionShell>;
 }

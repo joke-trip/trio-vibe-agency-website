@@ -28,8 +28,8 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   const links: [string, string][] = [
     [labels.proof, `/${lang}/#proof`], [labels.work, `/${lang}/work`],
     [labels.capabilities, `/${lang}/#capabilities`], [labels.process, `/${lang}/#process`],
-    [labels.team, `/${lang}/#team`], [labels.pricing, `/${lang}/pricing`],
-    [labels.insights, `/${lang}/insights`], [labels.contact, `/${lang}/contact`],
+    [labels.pricing, `/${lang}/#pricing`], [labels.team, `/${lang}/#team`],
+    [labels.contact, `/${lang}/#contact`],
   ];
   return (
     <header className={`fixed inset-x-0 top-0 z-50 border-b transition-all duration-500 ${open ? "border-transparent bg-background py-2" : shrunk ? "glass border-border py-2" : "border-transparent py-3 md:py-4"}`}>

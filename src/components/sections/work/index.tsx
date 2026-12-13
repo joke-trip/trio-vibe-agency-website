@@ -34,20 +34,25 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
     .replace(/\s*من أرشيف أعمال Trio Vibe$/, "")
     .replace(/\s*from the Trio Vibe work archive$/, "");
   const sectorTotal = sectorContent ? (sectorContent.total || counts[sectorContent.sector.id] || sectorContent.items.length) : 0;
-  // Home variant: 6 selected works + documented cases with their numbers,
-  // no filters. The full filterable archive stays on /work.
+  // Home variant: exactly 6 selected works total (4 documented cases +
+  // 2 portfolio pieces), every card clickable to /work. Case images are
+  // intentionally not shown: the stored case creatives belong to other
+  // brands (Pure Cosmetics / Comfort Serve / education visuals), so case
+  // cards lead with their documented metric instead of a mismatched image.
   if (compact) return <SectionShell id="work" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)}>
-    {cases.length ? <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{cases.map((item) => <article key={item.id} className="spotlight overflow-hidden rounded-2xl border border-border bg-card">
-      <MediaImage media={item.media_id ? media[item.media_id] : null} lang={lang} contain className="aspect-[16/10]! border-b border-border" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
-      <div className="p-5"><p className="eyebrow">{localized(item, "category", lang)}</p><h3 className="mt-2 font-display text-xl font-bold [unicode-bidi:plaintext]">{localized(item, "title", lang)}</h3><p className="mt-3 border-t border-border pt-3 font-display text-lg font-bold text-primary [unicode-bidi:plaintext]">{localized(item, "metric", lang)}</p></div>
-    </article>)}</div> : null}
-    <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
-      {items.slice(0, 6).map((item) => <article key={item.id} className="group min-w-0">
-        <MediaImage media={item.media_id ? media[item.media_id] : null} lang={lang} contain className="aspect-[4/3]! rounded-xl border border-border" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw" />
-        <div className="pt-3 sm:pt-5"><p className="eyebrow">{categoryName(item.category)}</p><h3 className="mt-1.5 font-display text-lg leading-snug [unicode-bidi:plaintext] sm:mt-2 sm:text-2xl">{localized(item, "title", lang)}</h3></div>
-      </article>)}
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+      {cases.slice(0, 4).map((item) => <a key={item.id} href={`/${lang}/work`} className="spotlight group flex flex-col rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/60 sm:p-6">
+        <p className="eyebrow">{localized(item, "category", lang)}</p>
+        <h3 className="mt-2 font-display text-xl font-bold [unicode-bidi:plaintext]">{localized(item, "title", lang)}</h3>
+        <p className="mt-3 line-clamp-3 text-base leading-7 text-muted-foreground [unicode-bidi:plaintext]">{localized(item, "description", lang)}</p>
+        <p className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4 font-display text-lg font-bold text-primary [unicode-bidi:plaintext]"><span>{localized(item, "metric", lang)}</span><ArrowUpRight className="size-5 shrink-0 rtl:-scale-x-100" /></p>
+      </a>)}
+      {items.slice(0, Math.max(0, 6 - Math.min(cases.length, 4))).map((item) => <a key={item.id} href={`/${lang}/work`} className="group min-w-0">
+        <MediaImage media={item.media_id ? media[item.media_id] : null} lang={lang} contain className="aspect-[4/3]! rounded-xl border border-border" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
+        <div className="pt-3 sm:pt-5"><p className="eyebrow">{categoryName(item.category)}</p><h3 className="mt-1.5 flex items-center justify-between gap-2 font-display text-lg leading-snug [unicode-bidi:plaintext] sm:mt-2 sm:text-2xl">{localized(item, "title", lang)}<ArrowUpRight className="size-5 shrink-0 text-primary rtl:-scale-x-100" /></h3></div>
+      </a>)}
     </div>
-    <div className="mt-10 text-center"><a href={`/${lang}/work`} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{ar ? "كل الأعمال بالقطاعات" : "All work by sector"}<ArrowUpRight className="size-4 rtl:-scale-x-100" /></a></div>
+    <div className="mt-8 text-center"><a href={`/${lang}/work`} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{ar ? "كل الأعمال بالقطاعات" : "All work by sector"}<ArrowUpRight className="size-4 rtl:-scale-x-100" /></a></div>
   </SectionShell>;
   const chipRow = "filter-scroll no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0";
   return <SectionShell id="work" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}>

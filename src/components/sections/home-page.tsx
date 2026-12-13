@@ -50,14 +50,16 @@ export function HomePage({ content }: { content: HomeContent }) {
   const { lang } = content;
   const section = (key: string) => content.sections.find((item) => item.key === key);
   const hero = section("hero");
+  // Sequential home numbering (01-07) regardless of inner-page numbering in DB.
+  const numbered = (key: string, n: string) => { const s = section(key); return s ? { ...s, eyebrow_en: s.eyebrow_en.replace(/^\d+\s*—\s*/, `${n} — `), eyebrow_ar: s.eyebrow_ar.replace(/^\d+\s*—\s*/, `${n} — `) } : s; };
   return <main>
     {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
     {section("proof") ? <Proof compact section={section("proof")!} stats={content.stats} cases={content.cases} media={content.media} lang={lang} /> : null}
-    {section("work") ? <Work compact cases={content.cases} section={section("work")!} items={content.portfolio} sectors={content.sectors} counts={content.sectorCounts} media={content.media} lang={lang} /> : null}
-    {section("capabilities") && section("downloads") ? <Capabilities section={section("capabilities")!} downloadSection={section("downloads")!} capabilities={content.capabilities} services={content.services} documents={content.documents} documentUrls={content.documentUrls} lang={lang} /> : null}
-    {section("process") ? <Process section={section("process")!} steps={content.steps} pillars={content.pillars} lang={lang} /> : null}
+    {section("work") ? <Work compact cases={content.cases} section={numbered("work","02")!} items={content.portfolio} sectors={content.sectors} counts={content.sectorCounts} media={content.media} lang={lang} /> : null}
+    {section("capabilities") && section("downloads") ? <Capabilities section={numbered("capabilities","03")!} downloadSection={section("downloads")!} capabilities={content.capabilities} services={content.services} documents={content.documents} documentUrls={content.documentUrls} lang={lang} /> : null}
+    {section("process") ? <Process section={numbered("process","04")!} steps={content.steps} lang={lang} /> : null}
     <PricingSection lang={lang} plans={defaultPlans} whatsapp={content.contact.whatsapp} />
-    {section("team") ? <Team section={section("team")!} founders={content.founders} media={content.media} lang={lang} /> : null}
-    {section("contact") ? <Contact section={section("contact")!} contact={content.contact} capabilities={content.capabilities} lang={lang} /> : null}
+    {section("team") ? <Team section={numbered("team","06")!} founders={content.founders} media={content.media} lang={lang} /> : null}
+    {section("contact") ? <Contact section={{ ...section("contact")!, eyebrow_en: "07 — Let's build", eyebrow_ar: "07 — لنبدأ" }} contact={content.contact} capabilities={content.capabilities} lang={lang} /> : null}
   </main>;
 }

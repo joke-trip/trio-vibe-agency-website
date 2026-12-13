@@ -18,7 +18,6 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
             <a href={`/${lang}/work`}>{lang === "en" ? "Work" : "الأعمال"}</a>
             <a href={`/${lang}/services/brand`}>{lang === "en" ? "Services" : "الخدمات"}</a>
             <a href={`/${lang}/pricing`}>{lang === "en" ? "Pricing" : "الأسعار"}</a>
-            <a href={`/${lang}/insights`}>{lang === "en" ? "Insights" : "الرؤى"}</a>
           </div>
         </div>
         <div>
