@@ -53,8 +53,8 @@ function ServicesRoute() {
         {ar ? "ثلاث مجموعات. نظام نمو واحد." : "Three groups. One growth system."}
       </h1>
       <div className="relative">
-        <BrandCharacter src="/brand-characters/chess-board.svg" tag={ar ? "كل حركة محسوبة" : "Every move counted"} className="absolute -top-24 end-0 hidden w-56 lg:block" />
-        <BrandCharacter src="/brand-characters/ledger.svg" className="absolute end-64 top-2 hidden w-48 opacity-90 xl:block" />
+        <BrandCharacter src="/brand/chess-queen.svg" tag={ar ? "كل حركة محسوبة" : "Every move counted"} className="absolute -top-24 end-0 hidden w-56 lg:block" />
+        <BrandCharacter src="/brand/detective-thinking.svg" className="absolute end-64 top-2 hidden w-48 opacity-90 xl:block" />
       </div>
       <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
         {ar

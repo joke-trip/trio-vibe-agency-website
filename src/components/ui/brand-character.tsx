@@ -1,8 +1,8 @@
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef } from "react";
 
-// Mafia/detective brand characters cut from Trio Vibe's own page posts
-// (transparent WebP in /public/brand-characters). Interactive: tilts toward
+// Generated mafia/detective brand characters, professionally cut out with
+// rembg (isnet/human-seg) to transparent WebP in /public/brand. Interactive: tilts toward
 // mouse or finger, drifts with scroll, floats gently. Decorative by default;
 // pass `label` only when the character itself carries meaning.
 export function BrandCharacter({ src, label, tag, className = "", imgClassName = "", eager = false }: {

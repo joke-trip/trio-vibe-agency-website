@@ -35,7 +35,7 @@ function Suspects({ lang }: { lang: Lang }) {
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">{ar ? "المس كل متهم عشان تشوف بنبرّئه إزاي." : "Tap each suspect to see how we clear it."}</p>
         </div>
-        <BrandCharacter src="/brand-characters/map-detective.svg" className="hidden w-28 shrink-0 sm:block lg:w-36" />
+        <BrandCharacter src="/brand/detective-thinking.svg" className="w-24 shrink-0 sm:w-32 lg:w-44" />
       </div>
       <svg aria-hidden viewBox="0 0 100 4" preserveAspectRatio="none" className="mt-5 h-3 w-full text-red-500/70">
         <motion.path d="M0 2 L100 2" stroke="currentColor" strokeWidth="0.7" strokeDasharray="3 2" fill="none"
@@ -78,7 +78,7 @@ export function Process({ section, steps, lang }: { section: Tables<"sections">;
     <SectionShell id="process" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}>
       <Suspects lang={lang} />
       <div className="relative">
-        <BrandCharacter src="/brand-characters/chess-queen.svg"
+        <BrandCharacter src="/brand/chess-queen.svg"
           tag={lang === "en" ? "Strategy moves first" : "الاستراتيجية تتحرك أولًا"}
           className="pointer-events-none absolute -top-6 end-0 hidden w-28 opacity-90 lg:block xl:w-36" />
         <div ref={ref} className="relative ms-2 border-s border-border ps-6 sm:ms-4 sm:ps-8 md:ms-8 md:ps-14">
