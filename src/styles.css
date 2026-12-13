@@ -406,3 +406,57 @@ html[dir="rtl"] .prose-article h2{line-height:1.55!important}
   #sectors .aspect-\[4\/3\],#sectors [class*="aspect-"]{aspect-ratio:4/3!important}
   #proof{padding-block:1.25rem!important}
 }
+
+/* Full-review pass 2026-12-13: contrast, article scale, card balance, RTL ranges */
+:root{--muted-foreground:oklch(84% .012 60)}
+.text-muted-foreground{color:oklch(86% .01 60)}
+.prose-article{color:oklch(88% .008 60);max-width:72ch}
+.prose-article h2{font-size:clamp(1.3rem,2vw,1.65rem)!important;line-height:1.4!important;margin:2.2rem 0 .7rem}
+html[dir="rtl"] .prose-article h2{line-height:1.6!important}
+.prose-article h3{font-size:1.1rem!important;margin:1.6rem 0 .5rem}
+.prose-article p,.prose-article li{font-size:1.0625rem;line-height:1.95}
+.prose-article ul{list-style:disc;padding-inline-start:1.4rem}
+.prose-article a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
+.bidi-num,.price-range,[dir="ltr"]{unicode-bidi:isolate}
+article{display:flex;flex-direction:column}
+article>a,article>div:last-child{margin-top:auto}
+img{max-width:100%}
+:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* --- Home/work/motion pass 2026-12-13 (subagent scope) --- */
+.marquee-track.is-paused{animation-play-state:paused!important}
+footer a{min-height:44px}
+@media (prefers-reduced-motion:reduce){.marquee-track{animation:none!important}}
+
+/* Article/service body scope: tables, code and long links inside prose */
+.prose-article img{border-radius:1rem;max-width:100%;height:auto}
+.prose-article table{display:block;overflow-x:auto;border-collapse:collapse;margin:1.5rem 0}
+.prose-article th,.prose-article td{border:1px solid var(--border);padding:.6rem .9rem;text-align:start}
+.prose-article code{direction:ltr;unicode-bidi:isolate;font-size:.92em}
+.prose-article a{overflow-wrap:anywhere}
+.prose-article li::marker{color:var(--primary)}
+.prose-article blockquote{margin:1.5rem 0}
+
+/* Home length (mobile): summaries stay summaries */
+@media (max-width:640px){
+  #work .card-lift p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #creative .marquee-track>*{width:52vw!important}
+  #sectors .card-lift>div:last-child{padding:.75rem!important}
+  #process .border-b{padding-block:1rem!important}
+}
+
+/* Home length + float fixes (mobile, measured 2026-12-13) */
+@media (max-width:640px){
+  .whatsapp-label{display:none}
+  #top{padding-top:6rem;padding-bottom:2.5rem}
+  #work .card-lift [class*="aspect-"],#sectors .card-lift [class*="aspect-"]{aspect-ratio:16/10!important}
+  #capabilities ul{grid-template-columns:1fr 1fr;gap:.35rem .75rem}
+  #capabilities ul a{font-size:.92rem;line-height:1.5}
+  #capabilities ul a svg{display:none}
+}
+@layer utilities{
+  @media (max-width:640px){
+    #work .card-lift [class*="aspect-"],#sectors .card-lift [class*="aspect-"]{aspect-ratio:16/10!important}
+  }
+}

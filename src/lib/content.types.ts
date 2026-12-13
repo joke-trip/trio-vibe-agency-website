@@ -119,11 +119,23 @@ const SPELLING: [RegExp, string][] = [
   [/انشاءات/g, "إنشاءات"], [/الانطلاق/g, "الانطلاق"], [/ادارة/g, "إدارة"], [/اعمال/g, "أعمال"],
   [/شغلنا/g, "أعمالنا"], [/حجم الشغل/g, "حجم العمل"],
   [/(\d)(صورة|صور|images?\b)/g, "$1 $2"], [/©\s*(\d{4})\s*TRIO/gi, "© $1 TRIO"],
-  [/\s+([،.؟!])/g, "$1"], [/\s+/g, " "],
+  // Collapse horizontal spaces only. Collapsing \s+ also ate the newlines
+  // in article/service markdown, turning every heading into a giant block
+  // that swallowed the following paragraph (and broke the table of contents).
+  [/[ \t]+([،.؟!])/g, "$1"], [/[ \t]{2,}/g, " "], [/[ \t]+\n/g, "\n"],
 ];
 export function imagesWord(count: number, lang: Lang): string {
   if (lang === "en") return count === 1 ? "image" : "images";
   return count >= 3 && count <= 10 ? "صور" : "صورة";
+}
+/** Legacy sector spellings inside free text (alt text, captions) that never
+ * passes through localized(): ايجنسي / عربيات / ادارة اعمال. */
+export function cleanLegacyArabic(value: string): string {
+  return value
+    .replace(/ايجنسي/g, "الوكالات")
+    .replace(/عربيات/g, "السيارات")
+    .replace(/ادارة اعمال|إدارة اعمال/g, "إدارة الأعمال")
+    .replace(/انشاءات/g, "إنشاءات");
 }
 export function localized(row: object, field: string, lang: Lang): string {
   const value = (row as Record<string, unknown>)[`${field}_${lang}`];

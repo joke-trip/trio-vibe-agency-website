@@ -10,7 +10,7 @@ export const Route = createFileRoute("/$lang/insights/")({
   loader: ({ params, deps }) => getInsights({ data: { lang: params.lang as "en" | "ar", query: deps.q, category: deps.category, page: deps.page } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
-    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/insights`, title: lang === "en" ? "Marketing Insights — Trio Vibe" : "رؤى التسويق — Trio Vibe", description: lang === "en" ? "Marketing news, new tools and practical e-marketing guidance from Trio Vibe." : "أخبار التسويق والأدوات الجديدة ونصائح التسويق الإلكتروني من Trio Vibe." });
+    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/insights`, title: lang === "en" ? "Marketing Insights & E-Marketing Tips in Egypt & Saudi Arabia — Trio Vibe" : "رؤى ونصائح التسويق الإلكتروني في مصر والسعودية — Trio Vibe", description: lang === "en" ? "Marketing news, content planning, brand identity and Meta Ads guidance for brands in Egypt and Saudi Arabia, from Trio Vibe." : "أخبار التسويق وخطة المحتوى والهوية البصرية وإعلانات Meta للعلامات في مصر والسعودية، من Trio Vibe." });
     // pageHead has no robots option: keep an empty insights index out of search results.
     const empty = !loaderData || loaderData.total === 0 || loaderData.articles.length === 0;
     return { ...head, meta: [...head.meta, ...(empty ? [{ name: "robots", content: "noindex, follow" }] : [])], links: [...head.links, { rel: "alternate", type: "application/rss+xml", title: "Trio Vibe Insights", href: `${loaderData?.siteUrl ?? ""}/rss.xml` }] };

@@ -5,15 +5,75 @@ import { supabase } from "@/integrations/supabase/client";
 import appCss from "../styles.css?url";
 import { BackgroundGlow } from "@/components/layout/background-glow";
 
+function ChromeLinks({ lang }: { lang: "en" | "ar" }) {
+  const ar = lang === "ar";
+  const links: [string, string][] = [
+    [`/${lang}`, ar ? "الرئيسية" : "Home"],
+    [`/${lang}/work`, ar ? "الأعمال" : "Work"],
+    [`/${lang}/services`, ar ? "الخدمات" : "Services"],
+    [`/${lang}/pricing`, ar ? "الأسعار" : "Pricing"],
+    [`/${lang}/insights`, ar ? "الرؤى" : "Insights"],
+    [`/${lang}/contact`, ar ? "تواصل" : "Contact"],
+  ];
+  return <>
+    <header className="border-b border-border"><div className="container-site flex min-h-16 flex-wrap items-center justify-between gap-3 py-3">
+      <a href={`/${lang}`} className="font-display text-xl font-bold text-primary">Trio Vibe</a>
+      <nav aria-label={ar ? "التنقل الرئيسي" : "Main navigation"} className="flex flex-wrap gap-1 text-sm text-muted-foreground">
+        {links.map(([href, label]) => <a key={href} href={href} className="flex min-h-11 items-center rounded-full px-3 transition-colors hover:text-primary">{label}</a>)}
+        <a href={ar ? "/en" : "/ar"} hrefLang={ar ? "en" : "ar"} className="flex min-h-11 items-center rounded-full border border-border px-3 transition-colors hover:border-primary hover:text-primary">{ar ? "English" : "العربية"}</a>
+      </nav>
+    </div></header>
+  </>;
+}
+function ChromeFooter({ lang }: { lang: "en" | "ar" }) {
+  const ar = lang === "ar";
+  return <footer className="border-t border-border py-8"><div className="container-site flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+    <span>© {new Date().getFullYear()} Trio Vibe</span>
+    <nav aria-label={ar ? "روابط قانونية" : "Legal links"} className="flex flex-wrap gap-1">
+      <a href={`/${lang}/privacy`} className="flex min-h-11 items-center px-3 hover:text-primary">{ar ? "سياسة الخصوصية" : "Privacy policy"}</a>
+      <a href={`/${lang}/terms`} className="flex min-h-11 items-center px-3 hover:text-primary">{ar ? "الشروط والأحكام" : "Terms"}</a>
+      <a href={`/${lang}/contact`} className="flex min-h-11 items-center px-3 hover:text-primary">{ar ? "تواصل" : "Contact"}</a>
+    </nav>
+  </div></footer>;
+}
+function useLangTitle(title: string) {
+  useEffect(() => { document.title = title; }, [title]);
+}
 function NotFoundComponent() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const lang = pathname.startsWith("/ar") ? "ar" : "en";
-  return <main className="grid min-h-screen place-items-center bg-background px-6 text-center"><div><p className="font-display text-9xl text-primary">404</p><h1 className="mt-5 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">{lang === "en" ? "This page moved on." : "هذه الصفحة غير موجودة."}</h1><p className="mt-4 text-muted-foreground">{lang === "en" ? "The work and insights are still here." : "الأعمال والرؤى ما زالت هنا."}</p><Link to="/$lang" params={{ lang }} className="mt-8 inline-flex rounded-full bg-primary px-6 py-3 text-primary-foreground">{lang === "en" ? "Back to Trio Vibe" : "العودة إلى Trio Vibe"}</Link></div></main>;
+  const ar = lang === "ar";
+  useLangTitle(ar ? "الصفحة غير موجودة — Trio Vibe" : "Page not found — Trio Vibe");
+  return <div className="flex min-h-screen flex-col bg-background"><ChromeLinks lang={lang} />
+    <main className="grid flex-1 place-items-center px-6 py-16 text-center"><div>
+      <p className="font-display text-9xl text-primary">404</p>
+      <h1 className="mt-5 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">{ar ? "هذه الصفحة غير موجودة." : "This page moved on."}</h1>
+      <p className="mt-4 text-muted-foreground">{ar ? "ربما تغير الرابط. الأعمال والخدمات والرؤى ما زالت هنا." : "The link may have changed. The work, services and insights are still here."}</p>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <Link to="/$lang" params={{ lang }} className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">{ar ? "العودة إلى الرئيسية" : "Back to Trio Vibe"}</Link>
+        <a href={`/${lang}/insights`} className="inline-flex min-h-12 items-center rounded-full border border-border px-6 py-3">{ar ? "تصفح الرؤى" : "Browse insights"}</a>
+      </div>
+    </div></main>
+    <ChromeFooter lang={lang} /></div>;
 }
 
 function ErrorComponent({ reset }: ErrorComponentProps) {
   const router = useRouter();
-  return <main className="grid min-h-screen place-items-center bg-background px-6 text-center"><div className="max-w-lg"><p className="eyebrow">Trio Vibe</p><h1 className="mt-4 font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">The content could not load.</h1><p className="mt-5 leading-7 text-muted-foreground">Please try again. If the content service is offline, no placeholder copy is shown in its place.</p><div className="mt-8 flex justify-center gap-3"><button onClick={() => { router.invalidate(); reset(); }} className="rounded-full bg-primary px-6 py-3 text-primary-foreground">Try again</button><a href="/en" className="rounded-full border border-border px-6 py-3">Home</a></div></div></main>;
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const lang = pathname.startsWith("/ar") ? "ar" : "en";
+  const ar = lang === "ar";
+  useLangTitle(ar ? "تعذر تحميل المحتوى — Trio Vibe" : "Content could not load — Trio Vibe");
+  return <div className="flex min-h-screen flex-col bg-background"><ChromeLinks lang={lang} />
+    <main className="grid flex-1 place-items-center px-6 py-16 text-center"><div className="max-w-lg">
+      <p className="eyebrow">Trio Vibe</p>
+      <h1 className="mt-4 font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{ar ? "تعذر تحميل المحتوى." : "The content could not load."}</h1>
+      <p className="mt-5 leading-7 text-muted-foreground">{ar ? "حاول مرة أخرى. إذا كانت خدمة المحتوى متوقفة، فلن نعرض نصًا بديلًا وهميًا مكانها." : "Please try again. If the content service is offline, no placeholder copy is shown in its place."}</p>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <button onClick={() => { router.invalidate(); reset(); }} className="min-h-12 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">{ar ? "حاول مرة أخرى" : "Try again"}</button>
+        <a href={`/${lang}`} className="inline-flex min-h-12 items-center rounded-full border border-border px-6 py-3">{ar ? "الرئيسية" : "Home"}</a>
+      </div>
+    </div></main>
+    <ChromeFooter lang={lang} /></div>;
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -34,7 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const arabic = pathname.startsWith("/ar");
-  return <html lang={arabic ? "ar" : "en"} dir={arabic ? "rtl" : "ltr"} suppressHydrationWarning><head><HeadContent /></head><body><div className="loading-screen" aria-hidden="true"><span className="loading-halo" /><span className="loading-inner"><span className="font-display text-4xl font-bold text-primary">Trio Vibe</span><span className="loading-flare" /></span><span className="loading-bar"><i /></span></div>{children}<Scripts /></body></html>;
+  return <html lang={arabic ? "ar" : "en"} dir={arabic ? "rtl" : "ltr"} suppressHydrationWarning><head><HeadContent /></head><body><div className="loading-screen" aria-hidden="true"><span className="loading-halo" /><span className="loading-inner"><span className="font-display text-4xl font-bold text-primary">Trio Vibe</span><span className="loading-flare" /></span><span className="loading-bar"><i /></span></div><script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('tv-intro-seen')){document.currentScript.previousElementSibling.style.display='none'}else{sessionStorage.setItem('tv-intro-seen','1')}}catch(e){}" }} />{children}<Scripts /></body></html>;
 }
 
 function RootComponent() {

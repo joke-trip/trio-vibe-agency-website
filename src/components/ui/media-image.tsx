@@ -1,23 +1,32 @@
 import type { Lang, Media } from "@/lib/content.types";
+import { cleanLegacyArabic } from "@/lib/content.types";
 
-export function MediaImage({ media, lang, className = "", imageClassName = "", eager = false, contain = false, sizes = "(max-width: 768px) 100vw, 50vw" }: {
+// One <img> per image (the old blurred-backdrop copy doubled the home
+// page's image count). Contain mode letterboxes over a warm gradient
+// instead. `altOverride` keeps archive alt text from describing another
+// brand under a case title; `focalOverride` pins portraits to the face.
+export function MediaImage({ media, lang, className = "", imageClassName = "", eager = false, contain = false, sizes = "(max-width: 768px) 100vw, 50vw", altOverride, altFallback, focalOverride }: {
   media?: Media | null | undefined; lang: Lang; className?: string | undefined; imageClassName?: string | undefined; eager?: boolean | undefined; contain?: boolean | undefined; sizes?: string | undefined;
+  altOverride?: string | undefined; altFallback?: string | undefined; focalOverride?: string | undefined;
 }) {
-  if (!media?.src) return <div className={`aspect-[4/3] w-full max-w-full bg-card ${className}`} role="img" aria-label={lang === "en" ? "Image unavailable" : "الصورة غير متاحة"} />;
-  const fileLabel = media.storage_path?.split("/").pop()?.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ").trim();
-  const alt = (lang === "ar" ? media.alt_ar : media.alt_en)?.trim() || (lang === "ar" ? `عمل من أرشيف Trio Vibe — ${fileLabel ?? ""}` : `Trio Vibe work — ${fileLabel ?? ""}`);
+  if (!media?.src) return <div className={`aspect-[4/3] w-full max-w-full bg-card ${className}`} role="img" aria-label={altOverride ?? (lang === "en" ? "Image unavailable" : "الصورة غير متاحة")} />;
+  // Bulk rows often have empty alt or legacy spellings (ايجنسي/عربيات);
+  // never fall back to a camera filename as the accessible name.
+  const rawAlt = (lang === "ar" ? media.alt_ar : media.alt_en)?.trim() ?? "";
+  const cleaned = lang === "ar" ? cleanLegacyArabic(rawAlt) : rawAlt;
+  const alt = altOverride ?? cleaned ?? altFallback;
+  const finalAlt = alt || altFallback || (lang === "ar" ? "عمل تصميم من أرشيف Trio Vibe" : "Design work from the Trio Vibe archive");
   const ratio = `${media.width} / ${media.height}`;
   return (
-    <div className={`skeleton relative isolate w-full max-w-full overflow-hidden ${className}`} style={{ aspectRatio: ratio }}>
-      {contain ? <img src={media.src} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full scale-110 object-cover opacity-30 blur-2xl" /> : null}
+    <div className={`skeleton relative isolate w-full max-w-full overflow-hidden ${contain ? "bg-[radial-gradient(120%_120%_at_50%_0%,oklch(26%_0.02_45),oklch(16%_0.01_45))]" : ""} ${className}`} style={{ aspectRatio: ratio }}>
       <picture className="block h-full w-full">
         {media.avifSrcSet ? <source type="image/avif" srcSet={media.avifSrcSet} sizes={sizes} /> : null}
         {media.webpSrcSet ? <source type="image/webp" srcSet={media.webpSrcSet} sizes={sizes} /> : null}
         <img
-          src={media.src} alt={alt} width={media.width} height={media.height}
-          loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} decoding="async"
+          src={media.src} alt={finalAlt} width={media.width} height={media.height}
+          loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "low"} decoding="async"
           className={`h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.035] ${contain ? "object-contain" : "object-cover"} ${imageClassName}`}
-          style={{ objectPosition: `${media.focal_x}% ${media.focal_y}%` }}
+          style={{ objectPosition: focalOverride ?? `${media.focal_x}% ${media.focal_y}%` }}
         />
       </picture>
     </div>

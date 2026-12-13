@@ -39,9 +39,9 @@ export const Route = createFileRoute("/sitemap.xml")({
       { en: "/en", ar: "/ar", modified: latest(sections) },
       { en: "/en/work", ar: "/ar/work", modified: latest(portfolio) },
       { en: "/en/services", ar: "/ar/services", modified: latest(services) },
-      { en: "/en/pricing", ar: "/ar/pricing" },
-      { en: "/en/privacy", ar: "/ar/privacy" },
-      { en: "/en/terms", ar: "/ar/terms" },
+      { en: "/en/pricing", ar: "/ar/pricing", modified: latest(sections) },
+      { en: "/en/privacy", ar: "/ar/privacy", modified: latest(sections) },
+      { en: "/en/terms", ar: "/ar/terms", modified: latest(sections) },
       { en: "/en/contact", ar: "/ar/contact", modified: sections.find((row) => row.key === "contact")?.updated_at },
     ];
     const allArticles = [...published, ...fallbackArticles.filter((a) => !published.some((p) => p.slug_en === a.slug_en)).map((a) => ({ slug_en: a.slug_en, slug_ar: a.slug_ar, category_id: a.category_id, updated_at: a.updated_at, published_at: a.published_at }))];
@@ -51,13 +51,13 @@ export const Route = createFileRoute("/sitemap.xml")({
       entries.push({ en: "/en/insights", ar: "/ar/insights", modified: latest(published) });
       const usedCategoryIds = new Set(published.map((article) => article.category_id).filter(Boolean));
       categories.filter((category) => usedCategoryIds.has(category.id) && category.slug)
-        .forEach((category) => entries.push({ en: `/en/insights/category/${category.slug}`, ar: `/ar/insights/category/${category.slug}`, modified: category.updated_at }));
+        .forEach((category) => entries.push({ en: `/en/insights/category/${category.slug}`, ar: `/ar/insights/category/${category.slug}`, modified: latest(published.filter((a) => a.category_id === category.id)) ?? category.updated_at }));
       published.forEach((article) => entries.push({ en: `/en/insights/${article.slug_en}`, ar: `/ar/insights/${article.slug_ar}`, modified: article.updated_at }));
     }
     const serviceSlugs = new Set([...services.map((s) => s.slug), ...fallbackServices.map((s) => s.slug)]);
-    serviceSlugs.forEach((slug) => entries.push({ en: `/en/services/${slug}`, ar: `/ar/services/${slug}`, modified: services.find((s) => s.slug === slug)?.updated_at }));
+    serviceSlugs.forEach((slug) => entries.push({ en: `/en/services/${slug}`, ar: `/ar/services/${slug}`, modified: services.find((s) => s.slug === slug)?.updated_at ?? fallbackServices.find((s) => s.slug === slug)?.updated_at }));
     const sectorSlugs = new Set([...sectors.map((s) => s.slug), ...fallbackSectors.map((s) => s.slug)]);
-    sectorSlugs.forEach((slug) => entries.push({ en: `/en/work/${slug}`, ar: `/ar/work/${slug}`, modified: sectors.find((s) => s.slug === slug)?.updated_at }));
+    sectorSlugs.forEach((slug) => entries.push({ en: `/en/work/${slug}`, ar: `/ar/work/${slug}`, modified: sectors.find((s) => s.slug === slug)?.updated_at ?? fallbackSectors.find((s) => s.slug === slug)?.updated_at }));
 
     const urlXml = (entry: Entry, lang: "en" | "ar") => {
       const alternates = (["en", "ar"] as const)
@@ -65,7 +65,10 @@ export const Route = createFileRoute("/sitemap.xml")({
         .join("") + `<xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${origin}${entry.en}`)}"/>`;
       return `<url><loc>${escapeXml(`${origin}${entry[lang]}`)}</loc>${alternates}${lastmod(entry.modified)}</url>`;
     };
-    const body = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${entries.map((entry) => urlXml(entry, "en") + urlXml(entry, "ar")).join("")}</urlset>`;
+    // One entry per canonical path: no duplicated root/home or category
+    // rows when DB and fallback sources overlap.
+    const unique = [...new Map(entries.filter((e) => e.en !== "/" && e.ar !== "/").map((e) => [e.en, e])).values()];
+    const body = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${unique.map((entry) => urlXml(entry, "en") + urlXml(entry, "ar")).join("")}</urlset>`;
     return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=300" } });
   } } },
 });

@@ -1,4 +1,6 @@
 import { Link } from "@tanstack/react-router";
+import { Pause, Play } from "lucide-react";
+import { useState } from "react";
 import type { Lang, Media } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
@@ -17,6 +19,7 @@ export function CreativeWall({ section, items, media, lang, wall = [], sectors =
   sectors?: Tables<"sectors">[];
 }) {
   const ar = lang === "ar";
+  const [paused, setPaused] = useState(false);
   const sectorOf = (item: Media) => sectors.find((sector) => sector.id === item.sector_id);
   const fallback = items.filter((item) => item.media_id).slice(2, 12)
     .map((item) => media[item.media_id!]).filter(Boolean) as Media[];
@@ -25,7 +28,7 @@ export function CreativeWall({ section, items, media, lang, wall = [], sectors =
   return (
     <SectionShell id="creative" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)} className="overflow-hidden pb-12 sm:pb-16 lg:pb-20">
       <div className="marquee-viewport relative [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
-        <div className="marquee-track flex gap-4" style={{ animationDuration: "60s" }}>
+        <div className={`marquee-track flex gap-4 ${paused ? "is-paused" : ""}`} style={{ animationDuration: "60s" }}>
           {[...images, ...images].map((item, index) => {
             const sector = sectorOf(item);
             const caption = (ar ? item.alt_ar : item.alt_en)
@@ -50,6 +53,12 @@ export function CreativeWall({ section, items, media, lang, wall = [], sectors =
             );
           })}
         </div>
+      </div>
+      <div className="mt-5 flex justify-center">
+        <button type="button" onClick={() => setPaused((v) => !v)} aria-pressed={paused} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-5 text-sm font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-primary">
+          {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+          {paused ? (ar ? "تشغيل الحائط المتحرك" : "Play the moving wall") : (ar ? "إيقاف الحائط المتحرك" : "Pause the moving wall")}
+        </button>
       </div>
     </SectionShell>
   );

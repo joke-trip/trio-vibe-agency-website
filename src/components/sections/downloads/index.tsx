@@ -7,7 +7,8 @@ import { Reveal } from "@/components/ui/reveal";
 
 // Downloads mirrors the reference's final capability card and pill actions.
 export function Downloads({ section, documents, urls, lang }: { section: Tables<"sections">; documents: Tables<"documents">[]; urls: Record<string, string>; lang: Lang }) {
-  const ordered = [...documents].sort((a) => a.language === lang ? -1 : 1);
+  const ordered = [...documents].filter((doc) => urls[doc.language]).sort((a) => a.language === lang ? -1 : 1);
+  if (!ordered.length) return null;
   return <Reveal className="mt-8 rounded-2xl border border-primary/30 bg-gradient-to-br from-card to-background p-5 sm:p-7">
     <p className="eyebrow">{localized(section, "eyebrow", lang)}</p><h3 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl">{localized(section, "headline", lang)}</h3><p className="mt-4 max-w-2xl text-base leading-8 text-muted-foreground">{localized(section, "sub", lang)}</p>
     <ul className="mt-5 flex flex-wrap gap-2">{(lang === "en"

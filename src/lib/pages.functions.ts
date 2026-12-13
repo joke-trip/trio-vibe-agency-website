@@ -5,7 +5,7 @@ import { parseSettings } from "./settings";
 import { signMedia, signPaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
-import { fallbackSectors, fallbackServices, sectorAlias, fixSectorName } from "./fallback-content";
+import { articleCoverSector, fallbackArticles, fallbackSectors, fallbackServices, priceRangeFor, sectorAlias, fixSectorName } from "./fallback-content";
 
 const lang = z.enum(["en", "ar"]);
 async function shell(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
@@ -23,7 +23,18 @@ export const getSectorContent = createServerFn({ method: "GET" })
     const { parsed, urls, admin } = await shell(client, data.lang);
     const slug = sectorAlias[data.slug] ?? data.slug;
     const sectorRow = await client.from("sectors").select("*").eq("slug", slug).maybeSingle();
-    const sector = fixSectorName((sectorRow.data ?? fallbackSectors.find((s) => s.slug === slug) ?? fallbackSectors[0]) as Tables<"sectors">);
+    const sectorFallback = fallbackSectors.find((s) => s.slug === slug) ?? fallbackSectors[0]!;
+    // DB rows often carry only a one-line intro and a thin seo title; fill
+    // the gaps from the code fallback so the template is never thin.
+    const sector = fixSectorName(sectorRow.data ? {
+      ...sectorFallback, ...sectorRow.data,
+      intro_en: sectorRow.data.intro_en?.length > 60 ? sectorRow.data.intro_en : sectorFallback.intro_en,
+      intro_ar: sectorRow.data.intro_ar?.length > 40 ? sectorRow.data.intro_ar : sectorFallback.intro_ar,
+      seo_title_en: sectorRow.data.seo_title_en || sectorFallback.seo_title_en,
+      seo_title_ar: sectorRow.data.seo_title_ar || sectorFallback.seo_title_ar,
+      seo_description_en: sectorRow.data.seo_description_en || sectorFallback.seo_description_en,
+      seo_description_ar: sectorRow.data.seo_description_ar || sectorFallback.seo_description_ar,
+    } : sectorFallback) as Tables<"sectors">;
     const from = (data.page - 1) * 24;
     const [mediaResult, services, links, allSectors, sectorMedia] = await Promise.all([
       client.from("media").select("*", { count: "exact" }).eq("sector_id", sector.id).eq("visible", true).order("sort_order").range(from, from + 23),
@@ -39,14 +50,18 @@ export const getSectorContent = createServerFn({ method: "GET" })
     sectorMedia.forEach((row) => { if (row.sector_id) sectorCounts[row.sector_id] = (sectorCounts[row.sector_id] ?? 0) + 1; });
     const rows = unwrap(mediaResult);
     const articleIds = links.map((link) => link.article_id);
-    const articles = articleIds.length
+    const dbArticles = articleIds.length
       ? unwrap(await client.from("articles").select("*").eq("status", "published").eq("visible", true).in("id", articleIds).limit(6))
       : [];
+    const articles = dbArticles.length ? dbArticles
+      : fallbackArticles.filter((a) => articleCoverSector[a.slug_en] === sector.slug).slice(0, 2);
     const signedMedia = await signMedia(admin, rows);
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
       sector, sectors: allSectors, sectorCounts, items: rows.map((row) => signedMedia[row.id]!), total: mediaResult.count ?? 0,
-      page: data.page, services, articles,
+      page: data.page,
+      services: [...services, ...fallbackServices.filter((fb) => !services.some((row) => row.slug === fb.slug))],
+      articles,
     };
   });
 
@@ -56,7 +71,18 @@ export const getServiceContent = createServerFn({ method: "GET" })
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls, admin } = await shell(client, data.lang);
     const serviceRow = await client.from("services").select("*").eq("slug", data.slug).maybeSingle();
-    const service = (serviceRow.data ?? fallbackServices.find((s) => s.slug === data.slug) ?? fallbackServices[0]) as Tables<"services">;
+    const serviceFallback = fallbackServices.find((s) => s.slug === data.slug) ?? fallbackServices[0]!;
+    // Live service rows carry title + intro only (no body, no seo fields),
+    // which made every service page thin. Merge the specific fallback body.
+    const service = (serviceRow.data ? {
+      ...serviceFallback, ...serviceRow.data,
+      body_en: serviceRow.data.body_en?.length > 200 ? serviceRow.data.body_en : serviceFallback.body_en,
+      body_ar: serviceRow.data.body_ar?.length > 150 ? serviceRow.data.body_ar : serviceFallback.body_ar,
+      seo_title_en: serviceRow.data.seo_title_en || serviceFallback.seo_title_en,
+      seo_title_ar: serviceRow.data.seo_title_ar || serviceFallback.seo_title_ar,
+      seo_description_en: serviceRow.data.seo_description_en || serviceFallback.seo_description_en,
+      seo_description_ar: serviceRow.data.seo_description_ar || serviceFallback.seo_description_ar,
+    } : serviceFallback) as Tables<"services">;
     const [capabilities, steps, sectors, faqs, links] = await Promise.all([
       client.from("capabilities").select("*").eq("discipline", service.discipline).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
       client.from("process_steps").select("*").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
@@ -65,14 +91,27 @@ export const getServiceContent = createServerFn({ method: "GET" })
       client.from("article_services").select("article_id").eq("service_id", service.id).then((r) => (r.error ? [] : r.data ?? [])),
     ]);
     const ids = links.map((link) => link.article_id);
-    const articles = ids.length
+    const dbArticles = ids.length
       ? unwrap(await client.from("articles").select("*").eq("status", "published").eq("visible", true).in("id", ids).limit(6))
       : [];
+    const articles = dbArticles.length ? dbArticles : fallbackArticles.slice(0, 2);
+    const priceEn = priceRangeFor(service.discipline, "en");
+    const priceAr = priceRangeFor(service.discipline, "ar");
+    const serviceFaqs = faqs.length ? faqs : [
+      { id: `faq-price-${service.slug}`, service_id: service.id, sort_order: 1, visible: true, created_at: "", updated_at: "",
+        question_en: `What does ${service.title_en} cost?`, question_ar: `كم تكلفة ${service.title_ar}؟`,
+        answer_en: `It usually sits inside the ${priceEn.plan} range (${priceEn.range}). ${priceEn.note}`,
+        answer_ar: `غالبًا داخل نطاق ${priceAr.plan} (${priceAr.range}). ${priceAr.note}` },
+      { id: `faq-start-${service.slug}`, service_id: service.id, sort_order: 2, visible: true, created_at: "", updated_at: "",
+        question_en: "How does an engagement start?", question_ar: "كيف يبدأ العمل؟",
+        answer_en: "With a short call and an audit of where your brand stands, then a written proposal with scope, price and dates before any production.",
+        answer_ar: "بمكالمة قصيرة وتدقيق لوضع علامتك الحالي، ثم عرض مكتوب بالنطاق والسعر والمواعيد قبل أي إنتاج." },
+    ] as Tables<"faqs">[];
     const mediaRows = unwrap(await client.from("media").select("*").in("section", ["hero", "positioning"]));
     const media = await signMedia(admin, mediaRows);
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
-      service, capabilities, steps, sectors, articles, faqs, media,
+      service, capabilities, steps, sectors, articles, faqs: serviceFaqs, media,
     };
   });
 

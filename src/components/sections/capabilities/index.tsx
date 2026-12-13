@@ -23,10 +23,15 @@ export function Capabilities({ section, downloadSection, capabilities, services,
     { discipline: "Content", slug: "content", name: lang === "en" ? "Content" : "محتوى" },
     { discipline: "Performance", slug: "performance", name: lang === "en" ? "Growth" : "نمو" },
   ];
-  return <SectionShell id="capabilities" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)}>
+  const total = capabilities.length;
+  const sub = lang === "en"
+    ? `${total} capabilities across 3 groups — identity, content and growth, handled together so they never drift apart.`
+    : `${total} قدرة عبر 3 مجموعات — الهوية والمحتوى والنمو، تُدار معًا حتى لا تنفصل عن بعضها.`;
+  return <SectionShell id="capabilities" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={sub}>
     <Stagger className="grid gap-4 sm:gap-6 lg:grid-cols-3">
       {groups.map((group, index) => {
         const items = capabilities.filter((item) => item.discipline === group.discipline);
+        if (!items.length) return null;
         const intro = localized(services.find((item) => item.discipline === group.discipline) ?? {}, "intro", lang);
         return <StaggerItem key={group.discipline} className="spotlight flex flex-col rounded-2xl border border-border bg-card p-6 sm:p-8">
           <span className="bidi-num text-xs font-semibold text-primary">0{index + 1}</span>

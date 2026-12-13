@@ -31,3 +31,17 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
 export function jsonLd(value: object) {
   return { type: "application/ld+json", children: JSON.stringify(value) };
 }
+
+/** Search title with keyword + market. DB seo titles are often just
+ * "أعمال التجميل — Trio Vibe"; append the market when it is missing instead
+ * of shipping a title no one searches for. */
+export function marketTitle(title: string, lang: Lang): string {
+  const clean = title.trim();
+  if (!clean) return lang === "ar" ? "وكالة تسويق وتصميم في مصر والسعودية — Trio Vibe" : "Marketing & Design Agency in Egypt & Saudi Arabia — Trio Vibe";
+  const hasMarket = lang === "ar" ? /مصر|السعودية|الإمارات/.test(clean) : /Egypt|Saudi|UAE/i.test(clean);
+  if (hasMarket) return clean;
+  const market = lang === "ar" ? "في مصر والسعودية" : "in Egypt & Saudi Arabia";
+  return clean.includes("— Trio Vibe")
+    ? clean.replace("— Trio Vibe", `${market} — Trio Vibe`)
+    : `${clean} ${market} — Trio Vibe`;
+}

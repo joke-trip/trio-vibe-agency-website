@@ -3,7 +3,6 @@ import { getShellContent } from "@/lib/shell.functions";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { Analytics } from "@/components/layout/analytics";
-import { LoadingScreen } from "@/components/layout/loading-screen";
 import { WhatsAppFloat } from "@/components/layout/whatsapp-float";
 import { ScrollProgress } from "@/components/layout/scroll-progress";
 

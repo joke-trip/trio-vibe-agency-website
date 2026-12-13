@@ -12,7 +12,7 @@ export const Route = createFileRoute("/$lang/privacy")({
       lang,
       siteUrl: loaderData?.siteUrl ?? "",
       path: `/${lang}/privacy`,
-      title: lang === "en" ? "Privacy — Trio Vibe" : "الخصوصية — Trio Vibe",
+      title: lang === "en" ? "Privacy Policy — Trio Vibe" : "سياسة الخصوصية — Trio Vibe",
       description: lang === "en" ? "How Trio Vibe handles the details you send through this website." : "كيف تتعامل Trio Vibe مع البيانات التي ترسلها عبر هذا الموقع.",
     });
   },
@@ -28,14 +28,16 @@ function PrivacyRoute() {
         ["ما الذي نجمعه", "عند إرسال طلب مشروع من صفحة التواصل، نستلم اسمك واسم علامتك وبريدك الإلكتروني ورقم هاتفك أو واتساب والسوق والخدمات المطلوبة ونطاق الميزانية وتفاصيل المشروع التي كتبتها."],
         ["لماذا نستخدمه", "نستخدم هذه البيانات للرد على طلبك وإعداد عرض سعر ومتابعة التواصل معك بشأن مشروعك. لا نبيع بياناتك ولا نشاركها مع أطراف تسويقية."],
         ["واتساب والبريد الإلكتروني", "بعد إرسال النموذج يظهر لك ملخص رسالتك مع خيار إرساله عبر واتساب أو البريد الإلكتروني. يتم هذا الإرسال من حسابك أنت، ويخضع لسياسات واتساب ومزوّد بريدك."],
-        ["القياس والتحليلات", "قد يستخدم الموقع أدوات قياس زيارات لفهم الصفحات الأكثر زيارة وتحسين الموقع. هذه البيانات إحصائية ولا نستخدمها للتعرف عليك شخصيًا."],
+        ["ملفات تعريف الارتباط (الكوكيز) والقياس", "قد يستخدم الموقع ملفات تعريف ارتباط وأدوات قياس زيارات (مثل Google Analytics وMeta Pixel عند تفعيلها) لفهم الصفحات الأكثر زيارة وقياس الحملات وتحسين الموقع. يمكنك حظر الكوكيز أو حذفها من إعدادات متصفحك، وسيعمل الموقع ونموذج التواصل دونها. لا نستخدم هذه البيانات للتعرف عليك شخصيًا ولا نبيعها."],
+        ["أين تُحفظ البيانات", "تُحفظ طلبات المشروعات لدى مزوّدي الاستضافة وقاعدة البيانات الذين يشغّلون هذا الموقع، ويقتصر الوصول إليها على فريق Trio Vibe. نحتفظ بطلبك ما دامت الحاجة قائمة للرد والمتابعة، ويمكنك طلب حذفه في أي وقت."],
         ["حقوقك", `يمكنك في أي وقت طلب معرفة البيانات التي نحتفظ بها عنك أو تعديلها أو حذفها، بمراسلتنا على ${email}.`],
       ]
     : [
         ["What we collect", "When you send a project request from the contact page, we receive your name, brand name, email, phone/WhatsApp number, market, requested services, budget range, and the project details you wrote."],
         ["Why we use it", "We use this information to reply to your request, prepare a quote, and follow up about your project. We do not sell your data or share it with marketing third parties."],
         ["WhatsApp and email", "After submitting the form, you see a summary of your message with the option to send it on WhatsApp or by email. That send happens from your own account and is subject to WhatsApp's and your email provider's policies."],
-        ["Measurement and analytics", "The site may use visit-measurement tools to understand which pages are visited most and improve the site. That data is statistical and is not used to identify you personally."],
+        ["Cookies and measurement", "The site may use cookies and visit-measurement tools (such as Google Analytics and Meta Pixel when enabled) to understand which pages are visited most, measure campaigns and improve the site. You can block or delete cookies in your browser settings; the site and contact form still work without them. We do not use this data to identify you personally and we do not sell it."],
+        ["Where data is stored", "Project requests are stored with the hosting and database providers that run this site, and access is limited to the Trio Vibe team. We keep your request while it is needed to reply and follow up, and you can ask us to delete it at any time."],
         ["Your rights", `You can ask at any time what data we hold about you, or ask us to correct or delete it, by writing to ${email}.`],
       ];
   return (
@@ -44,6 +46,7 @@ function PrivacyRoute() {
       <h1 className="mt-4 font-display text-[clamp(2rem,5vw,3.2rem)] font-bold leading-tight">
         {ar ? "بياناتك، ببساطة" : "Your data, in plain language"}
       </h1>
+      <p className="mt-5 text-sm text-muted-foreground">{ar ? "تاريخ السريان: 13 ديسمبر 2026" : "Effective date: 13 December 2026"}</p>
       <div className="mt-10 grid gap-8">
         {blocks.map(([title, body]) => (
           <section key={title}>

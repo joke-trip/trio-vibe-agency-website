@@ -2,7 +2,6 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useCallback, useEffect, useRef } from "react";
 import type { Lang, Media } from "@/lib/content.types";
-import { MediaImage } from "./media-image";
 
 // Accessible image lightbox: Esc/backdrop close, arrow + swipe navigation,
 // focus trapped on the dialog, scroll locked, caption from the image's own
@@ -89,10 +88,14 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
             className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center py-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <MediaImage media={item} lang={lang} eager contain className="max-h-[68dvh] w-auto max-w-full rounded-2xl border border-white/15" sizes="100vw" />
+            <picture className="contents">
+              {item.avifSrcSet ? <source type="image/avif" srcSet={item.avifSrcSet} sizes="100vw" /> : null}
+              {item.webpSrcSet ? <source type="image/webp" srcSet={item.webpSrcSet} sizes="100vw" /> : null}
+              <img src={item.src} alt={caption} width={item.width} height={item.height} loading="eager" decoding="async" className="max-h-[62dvh] w-auto max-w-full rounded-2xl border border-white/15 object-contain" />
+            </picture>
             {caption ? <figcaption className="mt-4 max-w-2xl text-center text-base leading-7 text-white/90">{caption}</figcaption> : null}
           </motion.figure>
-          <div className="mx-auto flex w-full max-w-5xl items-center justify-between" onClick={(e) => e.stopPropagation()}>
+          <div className="mx-auto flex w-full max-w-5xl items-center justify-center gap-3" onClick={(e) => e.stopPropagation()}>
             <button type="button" onClick={() => step(-1)} aria-label={ar ? "الصورة السابقة" : "Previous image"} className="grid size-12 place-items-center rounded-full border border-white/25 text-white transition-colors hover:border-primary hover:text-primary">
               <ChevronLeft className="size-6 rtl:-scale-x-100" />
             </button>

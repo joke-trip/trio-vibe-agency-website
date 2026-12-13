@@ -4,9 +4,11 @@ import { ArticleCard } from "./article-card";
 
 export function InsightsIndex({ content, categoryPage = false }: { content: InsightsContent; categoryPage?: boolean }) {
   const { lang, categories, articles, authors, media, total, page, query, category } = content;
+  const ar = lang === "ar";
   const categoryTitle = categories.find((item) => item.slug === category);
   const pages = Math.max(1, Math.ceil(total / 6));
   const grid = content.featured ? articles.filter((item) => item.id !== content.featured?.id) : articles;
+  const hasFilter = Boolean(query || category);
   const href = (nextPage: number) => {
     const params = new URLSearchParams();
     if (query) params.set("q", query);
@@ -14,12 +16,37 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
     if (nextPage > 1) params.set("page", String(nextPage));
     return `${categoryPage ? `/${lang}/insights/category/${category}` : `/${lang}/insights`}${params.size ? `?${params}` : ""}`;
   };
+  const clearHref = categoryPage && category ? `/${lang}/insights/category/${category}` : `/${lang}/insights`;
   return <main className="container-site pb-16 pt-28 md:pt-32">
-    <p className="eyebrow">{lang === "ar" ? "Trio Vibe / الرؤى" : "Trio Vibe / Insights"}</p><h1 className="mt-5 max-w-5xl font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-none">{categoryPage && categoryTitle ? localized(categoryTitle, "title", lang) : lang === "en" ? "Insights for brands that want to grow." : "رؤى للعلامات التي تريد النمو."}</h1><p className="mt-7 max-w-2xl leading-8 text-muted-foreground">{lang === "en" ? "Marketing news, new tools and practical e-marketing guidance — reviewed and written for our market." : "أخبار التسويق والأدوات الجديدة وإرشادات عملية — بمراجعة وكتابة تناسب سوقنا."}</p>
-    <form action={`/${lang}/insights`} className="mt-12 flex flex-col gap-3 sm:flex-row"><input type="search" name="q" defaultValue={query} maxLength={100} placeholder={lang === "en" ? "Search published insights" : "ابحث في الرؤى المنشورة"} className="w-full rounded-full border border-border bg-card px-5 py-3 text-sm outline-none focus:border-primary" /><button className="rounded-full bg-primary px-7 py-3 text-sm text-primary-foreground">{lang === "en" ? "Search" : "بحث"}</button></form>
-    <nav className="mt-8 flex flex-wrap gap-2" aria-label={lang === "en" ? "Article categories" : "تصنيفات المقالات"}><a href={`/${lang}/insights`} className={`rounded-full border px-4 py-2 text-xs ${!category ? "border-primary text-primary" : "border-border text-muted-foreground"}`}>{lang === "en" ? "All" : "الكل"}</a>{categories.map((item) => <a key={item.id} href={`/${lang}/insights/category/${item.slug}`} className={`rounded-full border px-4 py-2 text-xs ${category === item.slug ? "border-primary text-primary" : "border-border text-muted-foreground"}`}>{localized(item, "title", lang)}</a>)}</nav>
+    <p className="eyebrow">{ar ? "Trio Vibe / الرؤى" : "Trio Vibe / Insights"}</p>
+    <h1 className="mt-5 max-w-5xl font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-none">{categoryPage && categoryTitle ? localized(categoryTitle, "title", lang) : ar ? "رؤى تسويق للعلامات في مصر والسعودية." : "Marketing insights for brands in Egypt & Saudi Arabia."}</h1>
+    <p className="mt-7 max-w-2xl leading-8 text-muted-foreground">{ar ? "أخبار التسويق والأدوات الجديدة وإرشادات عملية في الهوية والمحتوى والإعلانات، بمراجعة وكتابة تناسب سوقنا." : "Marketing news, new tools and practical guidance on identity, content and ads, reviewed and written for our market."}</p>
+    <form action={`/${lang}/insights`} role="search" className="mt-12 flex flex-col gap-3 sm:flex-row">
+      <label htmlFor="insights-search" className="sr-only">{ar ? "ابحث في الرؤى المنشورة" : "Search published insights"}</label>
+      <input id="insights-search" type="search" name="q" defaultValue={query} maxLength={100} placeholder={ar ? "ابحث في الرؤى المنشورة" : "Search published insights"} className="min-h-12 w-full rounded-full border border-border bg-card px-5 py-3 text-sm outline-none focus:border-primary" />
+      <button type="submit" className="min-h-12 rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground">{ar ? "بحث" : "Search"}</button>
+      {query ? <a href={clearHref} className="inline-flex min-h-12 items-center justify-center rounded-full border border-border px-6 py-3 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary">{ar ? "مسح البحث" : "Clear search"}</a> : null}
+    </form>
+    <nav className="mt-8 flex flex-wrap gap-2" aria-label={ar ? "تصنيفات المقالات" : "Article categories"}>
+      <a href={`/${lang}/insights`} aria-current={!category ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs ${!category ? "border-primary text-primary" : "border-border text-muted-foreground"}`}>{ar ? "الكل" : "All"}</a>
+      {categories.map((item) => <a key={item.id} href={`/${lang}/insights/category/${item.slug}`} aria-current={category === item.slug ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs ${category === item.slug ? "border-primary text-primary" : "border-border text-muted-foreground"}`}>{localized(item, "title", lang)}</a>)}
+    </nav>
+    {hasFilter && articles.length ? <p role="status" className="mt-8 text-sm text-muted-foreground">{ar ? <>وجدنا <span className="bidi-num">{total}</span> مقالًا{query ? <> عن «{query}»</> : null}{categoryTitle ? <> في {localized(categoryTitle, "title", lang)}</> : null}.</> : <><span className="bidi-num">{total}</span> article{total === 1 ? "" : "s"} found{query ? <> for “{query}”</> : null}{categoryTitle ? <> in {localized(categoryTitle, "title", lang)}</> : null}.</>}</p> : null}
     {content.featured ? <div className="mt-10"><ArticleCard article={content.featured} categories={categories} authors={authors} media={media} lang={lang} featured /></div> : null}
-    {grid.length ? <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">{grid.map((article) => <ArticleCard key={article.id} article={article} categories={categories} authors={authors} media={media} lang={lang} />)}</div> : <div className="mt-16 rounded-2xl border border-border p-10 text-center"><h2 className="font-display text-3xl">{lang === "en" ? "No published articles here yet." : "لا توجد مقالات منشورة هنا بعد."}</h2><p className="mt-3 text-sm text-muted-foreground">{lang === "en" ? "New work will appear after editorial review and publishing." : "ستظهر المقالات الجديدة بعد المراجعة التحريرية والنشر."}</p></div>}
-    {pages > 1 ? <nav className="mt-12 flex items-center justify-center gap-4"><a className={`rounded-full border border-border px-5 py-2 ${page <= 1 ? "pointer-events-none opacity-40" : ""}`} href={href(page - 1)}>{lang === "en" ? "Previous" : "السابق"}</a><span dir="ltr">{page} / {pages}</span><a className={`rounded-full border border-border px-5 py-2 ${page >= pages ? "pointer-events-none opacity-40" : ""}`} href={href(page + 1)}>{lang === "en" ? "Next" : "التالي"}</a></nav> : null}
+    {grid.length ? <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">{grid.map((article) => <ArticleCard key={article.id} article={article} categories={categories} authors={authors} media={media} lang={lang} />)}</div>
+    : articles.length ? null
+    : <div className="mt-16 rounded-2xl border border-border p-10 text-center">
+        <h2 className="font-display text-3xl">{hasFilter ? (ar ? "لا نتائج مطابقة." : "No matching articles.") : (ar ? "لا توجد مقالات منشورة هنا بعد." : "No published articles here yet.")}</h2>
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-muted-foreground">{query ? (ar ? <>لم نجد مقالًا عن «{query}». جرّب كلمة أقصر، أو تصفح التصنيفات التالية.</> : <>Nothing matched “{query}”. Try a shorter word, or browse the categories below.</>) : categoryTitle ? (ar ? <>لا مقالات منشورة في {localized(categoryTitle, "title", lang)} بعد. جرّب تصنيفًا آخر.</> : <>No published articles in {localized(categoryTitle, "title", lang)} yet. Try another category.</>) : (ar ? "ستظهر المقالات الجديدة بعد المراجعة التحريرية والنشر." : "New work will appear after editorial review and publishing.")}</p>
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+          {hasFilter ? <a href={`/${lang}/insights`} className="inline-flex min-h-11 items-center rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground">{ar ? "مسح البحث والتصنيف" : "Clear search and category"}</a> : null}
+          {categories.map((item) => <a key={item.id} href={`/${lang}/insights/category/${item.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 py-2 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary">{localized(item, "title", lang)}</a>)}
+        </div>
+      </div>}
+    {pages > 1 ? <nav aria-label={ar ? "صفحات المقالات" : "Article pages"} className="mt-12 flex items-center justify-center gap-4">
+      {page > 1 ? <a className="inline-flex min-h-11 items-center rounded-full border border-border px-5 py-2" href={href(page - 1)}>{ar ? "السابق" : "Previous"}</a> : <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-full border border-border px-5 py-2 opacity-40">{ar ? "السابق" : "Previous"}</span>}
+      <span dir="ltr">{page} / {pages}</span>
+      {page < pages ? <a className="inline-flex min-h-11 items-center rounded-full border border-border px-5 py-2" href={href(page + 1)}>{ar ? "التالي" : "Next"}</a> : <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-full border border-border px-5 py-2 opacity-40">{ar ? "التالي" : "Next"}</span>}
+    </nav> : null}
   </main>;
 }

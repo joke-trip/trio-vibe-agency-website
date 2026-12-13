@@ -25,10 +25,10 @@ export const Route = createFileRoute("/$lang/services/")({
       lang,
       siteUrl: loaderData?.siteUrl ?? "",
       path: `/${lang}/services`,
-      title: lang === "en" ? "Services — Trio Vibe" : "الخدمات — Trio Vibe",
+      title: lang === "en" ? "Branding, Content & Media Buying Services in Egypt & Saudi Arabia — Trio Vibe" : "خدمات الهوية والمحتوى والميديا باينج في مصر والسعودية — Trio Vibe",
       description: lang === "en"
-        ? "Trio Vibe services in three groups: brand identity, content & social, and performance & media buying — one growth system."
-        : "خدمات Trio Vibe في ثلاث مجموعات: الهوية البصرية، المحتوى والسوشيال، والأداء والميديا باينج — نظام نمو واحد.",
+        ? "Brand identity, social media design and management, video, paid advertising and media buying in Egypt and Saudi Arabia. Published ranges from $250 per project."
+        : "الهوية البصرية وتصميم وإدارة السوشيال ميديا والفيديو والإعلانات المدفوعة والميديا باينج في مصر والسعودية. نطاقات منشورة تبدأ من 250 دولارًا للمشروع.",
       ...(loaderData?.ogUrl ? { image: loaderData.ogUrl } : {}),
     });
   },

@@ -3,7 +3,8 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getServiceContent } from "@/lib/pages.functions";
 import { localized } from "@/lib/content.types";
-import { pageHead, jsonLd } from "@/components/seo/meta";
+import { marketTitle, pageHead, jsonLd } from "@/components/seo/meta";
+import { priceRangeFor, serviceIncludes } from "@/lib/fallback-content";
 import { Cta } from "@/components/ui/cta";
 import { Reveal } from "@/components/ui/reveal";
 import { slugFor } from "@/lib/url";
@@ -13,7 +14,7 @@ export const Route = createFileRoute("/$lang/services/$slug")({
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
     const service = loaderData?.service;
-    const title = service ? localized(service, "seo_title", lang) || `${localized(service, "title", lang)} — Trio Vibe` : "Service — Trio Vibe";
+    const title = service ? marketTitle(localized(service, "seo_title", lang) || (lang === "ar" ? `خدمات ${localized(service, "title", lang)} — Trio Vibe` : `${localized(service, "title", lang)} Services — Trio Vibe`), lang) : "Service — Trio Vibe";
     const description = service ? localized(service, "seo_description", lang) || localized(service, "intro", lang) : "Trio Vibe service.";
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/services/${params.slug}`, title, description });
     const graph: object[] = [
@@ -30,11 +31,22 @@ function ServiceRoute() {
   const intro = localized(service, "intro", lang);
   const rawBody = localized(service, "body", lang).replace(/\\n/g, "\n");
   const serviceBody = (rawBody.startsWith(intro) ? rawBody.slice(intro.length) : rawBody).trim();
+  const includes = serviceIncludes[service.slug]?.[lang] ?? [];
+  const price = priceRangeFor(service.discipline, lang);
   return <main className="container-site pb-16 pt-28 md:pt-32">
     <nav aria-label={lang === "ar" ? "مسار التنقل" : "Breadcrumb"} className="mb-6 flex flex-wrap gap-2 text-sm text-muted-foreground"><a href={`/${lang}`} className="hover:text-primary">Trio Vibe</a><span aria-hidden>/</span><a href={`/${lang}/services`} className="hover:text-primary">{lang === "ar" ? "الخدمات" : "Services"}</a><span aria-hidden>/</span><span aria-current="page" className="text-primary">{localized(service, "title", lang)}</span></nav>
-    <p className="eyebrow">{service.discipline} / Trio Vibe</p><h1 className="mt-5 max-w-5xl font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-none">{localized(service, "title", lang)}</h1><p className="mt-8 max-w-2xl text-lg leading-8 text-muted-foreground">{localized(service, "intro", lang)}</p>
+    <p className="eyebrow">{lang === "ar" ? ({ Brand: "الهوية", Content: "المحتوى", Performance: "الأداء والنمو" } as Record<string, string>)[service.discipline] ?? service.discipline : service.discipline} / Trio Vibe</p><h1 className="mt-5 max-w-5xl font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-none">{localized(service, "title", lang)}</h1><p className="mt-8 max-w-2xl text-lg leading-8 text-muted-foreground">{localized(service, "intro", lang)}</p>
     {serviceBody ? <div className="prose-article mt-10 max-w-3xl"><ReactMarkdown remarkPlugins={[remarkGfm]}>{serviceBody}</ReactMarkdown></div> : null}
-    <section className="mt-14"><h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{lang === "en" ? "What’s included" : "ماذا يشمل"}</h2><div className="mt-8 grid gap-5 md:grid-cols-2">{capabilities.map((item, index) => <Reveal key={item.id} delay={index * 0.05} className="rounded-2xl border border-border bg-card p-7"><span className="text-xs text-primary">0{index + 1}</span><h3 className="mt-5 font-display text-3xl">{localized(item, "title", lang)}</h3><p className="mt-4 text-sm leading-7 text-muted-foreground">{localized(item, "description", lang)}</p></Reveal>)}</div></section>
+    <section className="mt-14"><h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{lang === "en" ? `What ${localized(service, "title", lang)} includes` : `ماذا تشمل خدمة ${localized(service, "title", lang)}؟`}</h2>
+      {includes.length ? <ul className="mt-8 grid gap-4 md:grid-cols-2">{includes.map((item, index) => <Reveal key={item} delay={index * 0.05} className="rounded-2xl border border-border bg-card p-6"><span className="bidi-num text-xs text-primary">0{index + 1}</span><p className="mt-3 leading-8 text-muted-foreground">{item}</p></Reveal>)}</ul>
+      : <div className="mt-8 grid gap-5 md:grid-cols-2">{capabilities.map((item, index) => <Reveal key={item.id} delay={index * 0.05} className="rounded-2xl border border-border bg-card p-7"><span className="bidi-num text-xs text-primary">0{index + 1}</span><h3 className="mt-5 font-display text-3xl">{localized(item, "title", lang)}</h3><p className="mt-4 text-sm leading-7 text-muted-foreground">{localized(item, "description", lang)}</p></Reveal>)}</div>}
+      <div className="mt-8 rounded-2xl border border-primary/30 bg-card p-7 md:flex md:items-center md:justify-between md:gap-8">
+        <div><p className="eyebrow">{lang === "en" ? "Price & timeline" : "السعر والمدة"}</p>
+        <p className="mt-3 font-display text-2xl font-bold">{price.plan}: <span dir="ltr" className="bidi-num">{price.range}</span></p>
+        <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">{price.note}</p></div>
+        <div className="mt-6 shrink-0 md:mt-0"><Cta href={`/${lang}/pricing`} secondary>{lang === "en" ? "See all ranges" : "كل النطاقات"}</Cta></div>
+      </div>
+    </section>
     <section className="mt-16"><h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{lang === "en" ? "Analysis first. Execution second." : "التحليل أولًا. التنفيذ ثانيًا."}</h2><div className="mt-8 border-t border-border">{steps.map((step, index) => <div key={step.id} className="grid gap-3 border-b border-border py-6 md:grid-cols-[0.1fr_0.3fr_0.6fr]"><span className="text-primary">0{index + 1}</span><h3 className="font-display text-2xl">{localized(step, "title", lang)}</h3><p className="text-sm leading-7 text-muted-foreground">{localized(step, "description", lang)}</p></div>)}</div></section>
     <section className="mt-16"><h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{lang === "en" ? "Related sector work" : "أعمال قطاعات مرتبطة"}</h2><div className="mt-7 flex flex-wrap gap-3">{sectors.map((sector) => <Cta key={sector.id} href={`/${lang}/work/${sector.slug}`} secondary>{localized(sector, "name", lang)}</Cta>)}</div></section>
     {articles.length ? <section className="mt-16"><h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{lang === "en" ? "Related insights" : "رؤى مرتبطة"}</h2><div className="mt-7 grid gap-4 md:grid-cols-2">{articles.map((article) => <a key={article.id} href={`/${lang}/insights/${slugFor(article, lang)}`} className="rounded-xl border border-border p-6 hover:border-primary">{localized(article, "title", lang)}</a>)}</div></section> : null}

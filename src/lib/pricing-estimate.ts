@@ -1,0 +1,63 @@
+// Pure budget-calculator logic, shared by the pricing UI and its tests.
+//
+// Honesty rules (owner decision 2026-12-13, review fixes):
+// - The estimate never undercuts the published Launch plan ($250–800):
+//   the floor is $250 and the ceiling of the range is at least $800.
+// - The estimate never exceeds the widest published ceiling ($3,000).
+// - A budget *range* only "fully covers" the estimate when the bottom of
+//   the user's range reaches the top of the estimate. Anything else is
+//   described as partial/uncertain, never as full coverage.
+// - No currency conversion is claimed here; figures are USD only.
+
+export const LAUNCH_MIN = 250;
+export const LAUNCH_MAX = 800;
+export const ESTIMATE_CAP = 3000;
+
+const SERVICE_BASE: Record<string, [number, number]> = {
+  brand: [250, 800],
+  content: [350, 1000],
+  performance: [400, 1200],
+  full: [1000, 3000],
+};
+const MARKET_FACTOR: Record<string, number> = { EG: 0.65, SA: 1.4, AE: 1.5 };
+const SCOPE_FACTOR: Record<string, number> = { starter: 0.8, ongoing: 1, scale: 1.5 };
+
+export const BUDGET_RANGES: Record<string, { min: number; max: number }> = {
+  low: { min: 100, max: 500 },
+  mid: { min: 500, max: 1500 },
+  high: { min: 1500, max: 3500 },
+};
+
+const round50 = (n: number) => Math.round(n / 50) * 50;
+
+export type Estimate = { min: number; max: number; per: "project" | "month" };
+
+export function estimateRange(
+  service: string,
+  market: string,
+  scope: string,
+  timeline: string,
+): Estimate | null {
+  if (!service || !market || !scope || !timeline) return null;
+  const base = SERVICE_BASE[service];
+  const marketFactor = MARKET_FACTOR[market];
+  const scopeFactor = SCOPE_FACTOR[scope];
+  if (!base || marketFactor === undefined || scopeFactor === undefined) return null;
+  const factor = marketFactor * scopeFactor;
+  const per = timeline === "monthly" ? "month" : timeline === "one-time" ? "project" : service === "brand" ? "project" : "month";
+  const max = Math.min(ESTIMATE_CAP, Math.max(LAUNCH_MAX, round50(base[1] * factor)));
+  const min = Math.min(Math.max(LAUNCH_MIN, round50(base[0] * factor)), max - 200);
+  return { min, max, per };
+}
+
+export type BudgetFit = "below" | "full" | "covers-low-end" | "may-reach-low-end" | "";
+
+export function budgetFitKind(estimate: Estimate | null, budget: string): BudgetFit {
+  if (!estimate || !budget) return "";
+  const range = BUDGET_RANGES[budget];
+  if (!range) return "";
+  if (range.max < estimate.min) return "below";
+  if (range.min >= estimate.max) return "full";
+  if (range.min >= estimate.min) return "covers-low-end";
+  return "may-reach-low-end";
+}

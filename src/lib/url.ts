@@ -16,13 +16,25 @@ export function readingTime(markdown: string) {
   return Math.max(1, Math.ceil(words / 200));
 }
 
+export function headingId(title: string) {
+  return title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "section";
+}
 export function headings(markdown: string) {
+  const seen = new Map<string, number>();
   return markdown.split("\n").flatMap((line) => {
     const match = /^(##|###)\s+(.+)$/.exec(line.trim());
     if (!match?.[1] || !match[2]) return [];
-    const title = match[2].replace(/[*_`]/g, "");
-    const id = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
-    return [{ level: match[1].length, title, id }];
+    // Plain text only: a heading written as a markdown link must not show
+    // its literal [text](url) syntax in the table of contents.
+    const title = match[2]
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/[*_`#]/g, "")
+      .trim();
+    if (!title) return [];
+    const base = headingId(title);
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    return [{ level: match[1].length, title, id: count > 1 ? `${base}-${count}` : base }];
   });
 }
 

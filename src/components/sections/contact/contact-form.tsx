@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { AnimatePresence, motion } from "motion/react";
-import { CheckCircle2, ChevronDown, Mail, X } from "lucide-react";
+import { Check, CheckCircle2, ChevronDown, Mail, X } from "lucide-react";
 import { BrandSelect, WhatsAppIcon } from "@/components/ui/brand-select";
 import type { Lang } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
@@ -9,6 +9,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { contactSchema } from "@/lib/contact";
 import { submitBrief } from "@/lib/contact.functions";
 import { trackEvent } from "@/lib/analytics";
+import { BUDGET_TO_FORM, MARKET_LABELS, SERVICE_CAPABILITIES, type ContactPrefill } from "@/lib/contact-prefill";
 
 const budgetValues = ["lean", "mid", "advanced", "not-sure"] as const;
 
@@ -51,40 +52,33 @@ const COUNTRIES: { code: string; en: string; ar: string }[] = [
   { code: "+62", en: "Indonesia", ar: "إندونيسيا" },
 ];
 
-function parseInitialBudget(initialBudget?: string) {
-  const raw = (initialBudget ?? "").trim();
-  if (!raw) return { budget: "", message: "" };
-  const lower = raw.toLowerCase();
-  const budget = lower === "lean" || lower === "low" ? "lean"
-    : lower === "mid" ? "mid"
-    : lower === "advanced" || lower === "high" ? "advanced"
-    : lower === "not-sure" ? "not-sure"
-    : /(^|[·\s])high([·\s]|$)/.test(lower) ? "advanced"
-    : /(^|[·\s])mid([·\s]|$)/.test(lower) ? "mid"
-    : /(^|[·\s])low([·\s]|$)/.test(lower) ? "lean"
-    : "";
-  const isPlainValue = (budgetValues as readonly string[]).includes(lower) || ["low", "high"].includes(lower);
-  // Legacy links carried internal codes (brand · EG · starter · low · launch);
-  // never show those to the client — drop code-like summaries entirely.
-  const looksLikeCodes = /^[a-z0-9\-·\s]+$/i.test(raw) && raw.includes("·");
-  return { budget, message: isPlainValue || looksLikeCodes ? "" : raw.slice(0, 500) };
+// Resolve calculator/plan hand-off into real control pre-selections:
+// budget chip, market radio and service checkboxes — not just textarea text.
+function resolveInitial(initial: ContactPrefill | undefined, lang: Lang) {
+  return {
+    budget: initial?.budget ? (BUDGET_TO_FORM[initial.budget] ?? "") : "",
+    market: initial?.market ? (MARKET_LABELS[initial.market]?.[lang] ?? "") : "",
+    service: initial?.service ?? "",
+    message: (initial?.summary ?? "").slice(0, 500),
+  };
 }
 
 type Brief = { name: string; brand: string; email: string; phone: string; market: string; service_needed: string; budget_range: string; message: string };
 
-export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang; capabilities: Tables<"capabilities">[]; initialBudget?: string | undefined }) {
+export function ContactForm({ lang, capabilities, initial: prefill }: { lang: Lang; capabilities: Tables<"capabilities">[]; initial?: ContactPrefill | undefined }) {
   const submit = useServerFn(submitBrief);
   const [state, setState] = useState<"idle" | "sending" | "error">("idle");
   const [message, setMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<string, string>>>({});
   const [openStep, setOpenStep] = useState(1);
+  const [completed, setCompleted] = useState<Record<number, boolean>>({});
   const [consent, setConsent] = useState(false);
   const [consentError, setConsentError] = useState(false);
-  const [countryCode, setCountryCode] = useState("+20");
+  const [countryCode, setCountryCode] = useState(prefill?.market === "SA" ? "+966" : prefill?.market === "AE" ? "+971" : "+20");
   const [popout, setPopout] = useState<{ brief: Brief; saved: boolean } | null>(null);
   const startedAt = useRef(0);
   const formRef = useRef<HTMLFormElement>(null);
-  const initial = parseInitialBudget(initialBudget);
+  const initial = resolveInitial(prefill, lang);
   useEffect(() => { startedAt.current = Date.now(); }, []);
   useEffect(() => {
     const siteKey = import.meta.env["VITE_TURNSTILE_SITE_KEY"] as string | undefined;
@@ -127,137 +121,203 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
     `${t.sum.details}: ${b.message}`,
   ].join("\n");
 
-  const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); setState("sending"); setMessage(""); setFieldErrors({});
-    const raw = Object.fromEntries(new FormData(event.currentTarget).entries()) as Record<string, string>;
-    const localPhone = (raw["phone_local"] ?? "").replace(/[\s()-]/g, "").replace(/^0+/, "");
-    const phone = `${raw["country_code"] ?? "+20"}${localPhone}`;
-    const brief: Brief = { name: raw["name"] ?? "", brand: raw["brand"] ?? "", email: raw["email"] ?? "", phone, market: raw["market"] ?? "", service_needed: [...new FormData(event.currentTarget).getAll("service_needed")].map(String).join("، "), budget_range: raw["budget_range"] ?? "", message: raw["message"] ?? "" };
-    if (!consent) { setConsentError(true); setState("error"); setMessage(lang === "en" ? "Please agree to the privacy terms so we can reply to you." : "وافق على شروط الخصوصية حتى نتمكن من الرد عليك."); setOpenStep(3); return; }
-    const parsed = contactSchema.safeParse({ ...brief, company_website: raw["company_website"] ?? "", startedAt: startedAt.current });
-    if (!parsed.success) {
-      const errors: Partial<Record<string, string>> = {};
-      for (const issue of parsed.error.issues) {
-        const field = String(issue.path[0] ?? "");
-        if (field && !errors[field]) errors[field] = fieldErrorText[field] ?? t.error;
-      }
-      setFieldErrors(errors); setState("error"); setMessage(t.error);
-      const stepOf = (f: string) => ["name","brand","phone","email"].includes(f) ? 1 : ["service_needed","market"].includes(f) ? 2 : 3;
-      if (Object.keys(errors)[0]) setOpenStep(stepOf(Object.keys(errors)[0]!));
-      const firstField = Object.keys(errors)[0];
-      const focusName = firstField === "phone" ? "phone_local" : firstField;
-      if (focusName) formRef.current?.querySelector<HTMLElement>(`[name="${focusName}"]`)?.focus({ preventScroll: false });
-      return;
-    }
-    let saved = false;
-    try {
-      const result = await submit({ data: parsed.data });
-      saved = Boolean(result.ok);
-    } catch { saved = false; }
-    if (saved) trackEvent("contact_submit");
-    setState("idle");
-    setPopout({ brief, saved });
-    formRef.current?.reset();
-    startedAt.current = Date.now();
-  };
-
-  const input = "min-h-11 w-full scroll-mt-32 rounded-xl border border-border bg-card px-4 py-3 text-base outline-none transition-colors focus:border-primary";
-  const labelClass = "mb-2 block text-base font-medium";
-  const req = <span aria-hidden className="text-primary"> *</span>;
-  const chip = "flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-primary-foreground hover:border-primary/60";
-  const errorFor = (field: string) => fieldErrors[field]
-    ? <p id={`contact-${field}-error`} role="alert" className="mt-2 text-sm text-primary">{fieldErrors[field]}</p> : null;
-  const describedBy = (field: string) => fieldErrors[field] ? `contact-${field}-error` : undefined;
-  const stepHead = (n: number, label: string) => (
-    <button type="button" onClick={() => setOpenStep(openStep === n ? 0 : n)} aria-expanded={openStep === n} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-primary/30 bg-card px-4 py-3 text-start transition-colors hover:border-primary">
-      <span dir="ltr" className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{n}</span>
-      <span className="font-display text-lg font-bold sm:text-xl">{label}</span>
-      <ChevronDown className={`ms-auto size-5 shrink-0 text-primary transition-transform duration-300 ${openStep === n ? "rotate-180" : ""}`} />
-    </button>
-  );
-  // Smooth accordion: grid-rows 0fr->1fr with Velvet ease (no layout thrash
-  // beyond the opening panel), fields stay mounted so values never reset.
-  const stepWrap = (n: number) => `grid transition-[grid-template-rows,opacity] duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] ${openStep === n ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`;
-  const stepBody = "grid gap-5 overflow-hidden rounded-2xl border border-border bg-card/40 p-4 sm:p-5";
-
-  const popMessage = popout ? buildMessage(popout.brief) : "";
-
-  // Guided steps: Continue validates the current step and names exactly
-  // which fields are still missing instead of jumping ahead blindly.
+  // --- Validation helpers -------------------------------------------------
   const stepFields: Record<number, string[]> = {
     1: ["name", "brand", "phone", "email"],
     2: ["service_needed", "market"],
     3: ["budget_range", "message"],
   };
+  const stepOf = (f: string) => (stepFields[1]!.includes(f) ? 1 : stepFields[2]!.includes(f) ? 2 : 3);
   const fieldLabel: Record<string, string> = {
     name: t.name, brand: t.brand, phone: t.phone, email: t.email,
     service_needed: t.service, market: t.market, budget_range: t.budget, message: t.message,
   };
-  const validateStep = (step: number): boolean => {
-    const form = formRef.current;
-    if (!form) return true;
+  const collect = (form: HTMLFormElement) => {
     const data = new FormData(form);
-    const localPhone = String(data.get("phone_local") ?? "").replace(/[\s()-]/g, "").replace(/^0+/, "");
+    const code = String(data.get("country_code") ?? "+20");
+    // Egyptian numbers are typed with a leading 0 locally (010…); with the
+    // +20 dial code that single zero is dropped, never all leading zeros.
+    const local = String(data.get("phone_local") ?? "").replace(/[\s()-]/g, "").replace(/^0/, "");
     const values: Record<string, string> = {
       name: String(data.get("name") ?? ""), brand: String(data.get("brand") ?? ""),
-      email: String(data.get("email") ?? ""), phone: `${data.get("country_code") ?? "+20"}${localPhone}`,
+      email: String(data.get("email") ?? ""), phone: `${code}${local}`,
       market: String(data.get("market") ?? ""),
-      service_needed: data.getAll("service_needed").map(String).join(", "),
+      service_needed: data.getAll("service_needed").map(String).join("، "),
       budget_range: String(data.get("budget_range") ?? ""), message: String(data.get("message") ?? ""),
     };
-    const parsed = contactSchema.safeParse({ ...values, company_website: "", startedAt: startedAt.current });
+    return { data, code, local, values };
+  };
+  const validateValues = (values: Record<string, string>, code: string, local: string) => {
     const errors: Partial<Record<string, string>> = {};
+    const parsed = contactSchema.safeParse({ ...values, company_website: "", startedAt: startedAt.current });
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {
         const field = String(issue.path[0] ?? "");
-        if (stepFields[step]?.includes(field) && !errors[field]) errors[field] = fieldErrorText[field] ?? t.error;
+        if (field && field in fieldLabel && !errors[field]) errors[field] = fieldErrorText[field] ?? t.error;
       }
     }
+    // Real Egyptian mobile shape: 010/011/012/015 + 8 digits (10 digits
+    // once the leading zero is dropped for +20). Other countries: 6–14 digits.
+    const phoneOk = code === "+20" ? /^1[0125]\d{8}$/.test(local) : /^\d{6,14}$/.test(local);
+    if (!phoneOk) errors["phone"] = fieldErrorText["phone"];
+    return errors;
+  };
+  const focusField = (field: string) => {
+    // Wait a frame so the target step is un-hidden before focusing.
+    requestAnimationFrame(() => {
+      const name = field === "phone" ? "phone_local" : field === "consent" ? "consent" : field;
+      formRef.current?.querySelector<HTMLElement>(`[name="${name}"]`)?.focus({ preventScroll: false });
+    });
+  };
+  const refreshCompleted = () => {
+    const form = formRef.current;
+    if (!form) return;
+    const { values, code, local } = collect(form);
+    const errors = validateValues(values, code, local);
+    setCompleted({
+      1: stepFields[1]!.every((f) => !errors[f]),
+      2: stepFields[2]!.every((f) => !errors[f]),
+      3: stepFields[3]!.every((f) => !errors[f]),
+    });
+  };
+  // Mount-only: reflect prefilled controls in the completion badges.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { refreshCompleted(); }, []);
+  const validateStep = (step: number): boolean => {
+    const form = formRef.current;
+    if (!form) return true;
+    const { values, code, local } = collect(form);
+    const all = validateValues(values, code, local);
+    const errors: Partial<Record<string, string>> = {};
+    for (const field of stepFields[step]!) if (all[field]) errors[field] = all[field];
     setFieldErrors((prev) => {
       const next = { ...prev };
-      stepFields[step]?.forEach((field) => { if (errors[field]) next[field] = errors[field]; else delete next[field]; });
+      stepFields[step]!.forEach((field) => { if (errors[field]) next[field] = errors[field]; else delete next[field]; });
       return next;
     });
+    refreshCompleted();
     const missing = Object.keys(errors);
     if (missing.length) {
       setState("error");
       setMessage(lang === "en"
         ? `Almost there — still needed: ${missing.map((f) => fieldLabel[f]).join(", ")}.`
         : `اقتربت من الإنهاء؛ ما زلنا نحتاج: ${missing.map((f) => fieldLabel[f]).join("، ")}.`);
-      const focusName = missing[0] === "phone" ? "phone_local" : missing[0];
-      if (focusName) form.querySelector<HTMLElement>(`[name="${focusName}"]`)?.focus({ preventScroll: false });
+      setOpenStep(step);
+      focusField(missing[0]!);
       return false;
     }
     setState("idle"); setMessage("");
     return true;
   };
-  const goStep = (from: number, to: number) => { if (validateStep(from)) setOpenStep(to); };
+  // No step jumping: opening a later step first validates every step
+  // before it and stops on the first incomplete one. Going back is free.
+  const requestStep = (n: number) => {
+    if (openStep === n) { setOpenStep(0); return; }
+    for (let step = 1; step < n; step++) if (!validateStep(step)) return;
+    setOpenStep(n);
+  };
+  const goStep = (from: number, to: number) => {
+    if (!validateStep(from)) return;
+    setOpenStep(to);
+    requestAnimationFrame(() => document.getElementById(`contact-step-${to}-head`)?.focus({ preventScroll: false }));
+  };
+
+  const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); setMessage("");
+    const form = event.currentTarget;
+    const { data, code, local, values } = collect(form);
+    const brief: Brief = { name: values["name"]!, brand: values["brand"]!, email: values["email"]!, phone: values["phone"]!, market: values["market"]!, service_needed: values["service_needed"]!, budget_range: values["budget_range"]!, message: values["message"]! };
+    const errors = validateValues(values, code, local);
+    if (Object.keys(errors).length || !consent) {
+      setFieldErrors(errors);
+      setConsentError(!consent);
+      setState("error");
+      const missing = Object.keys(errors);
+      setMessage(!consent && !missing.length
+        ? (lang === "en" ? "Please agree to the privacy terms so we can reply to you." : "وافق على شروط الخصوصية حتى نتمكن من الرد عليك.")
+        : t.error);
+      setOpenStep(missing.length ? stepOf(missing[0]!) : 3);
+      focusField(missing[0] ?? "consent");
+      refreshCompleted();
+      return;
+    }
+    setFieldErrors({}); setState("sending");
+    const parsed = contactSchema.safeParse({ ...brief, company_website: String(data.get("company_website") ?? ""), startedAt: startedAt.current });
+    let saved = false;
+    if (parsed.success) {
+      try {
+        const result = await submit({ data: parsed.data });
+        saved = Boolean(result.ok);
+      } catch { saved = false; }
+    }
+    if (saved) trackEvent("contact_submit");
+    setState("idle");
+    setPopout({ brief, saved });
+    form.reset();
+    setConsent(false); setConsentError(false); setOpenStep(1);
+    startedAt.current = Date.now();
+    requestAnimationFrame(refreshCompleted);
+  };
+
+  const input = "min-h-11 w-full scroll-mt-32 rounded-xl border border-border bg-card px-4 py-3 text-base outline-none transition-colors focus:border-primary";
+  // Clear red error state: red border + ring, not just coloured text.
+  const inputCls = (field: string) => fieldErrors[field] ? `${input} border-red-400 ring-1 ring-red-400/70 focus:border-red-400` : input;
+  const groupCls = (field: string) => `rounded-2xl border p-4 ${fieldErrors[field] ? "border-red-400 ring-1 ring-red-400/70" : "border-border/60"}`;
+  const labelClass = "mb-2 block text-base font-medium";
+  const req = <span aria-hidden className="text-primary"> *</span>;
+  const chip = "flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-primary-foreground hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
+  const errorFor = (field: string) => fieldErrors[field]
+    ? <p id={`contact-${field}-error`} role="alert" className="mt-2 text-sm font-medium text-red-300">{fieldErrors[field]}</p> : null;
+  const describedBy = (field: string) => fieldErrors[field] ? `contact-${field}-error` : undefined;
+  const stepHead = (n: number, label: string) => (
+    <button type="button" id={`contact-step-${n}-head`} onClick={() => requestStep(n)} aria-expanded={openStep === n} aria-controls={`contact-step-${n}-body`} className="flex min-h-14 w-full scroll-mt-32 items-center gap-3 rounded-2xl border border-primary/30 bg-card px-4 py-3 text-start transition-colors hover:border-primary">
+      <span dir="ltr" className={`grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold ${completed[n] ? "bg-primary text-primary-foreground" : "border border-primary/50 text-primary"}`}>{completed[n] ? <Check aria-hidden className="size-5" /> : n}</span>
+      <span className="font-display text-lg font-bold sm:text-xl">{label}</span>
+      {completed[n] ? <span className="text-sm font-semibold text-primary">{lang === "en" ? "Complete" : "مكتمل"}</span> : null}
+      <ChevronDown aria-hidden className={`ms-auto size-5 shrink-0 text-primary transition-transform duration-300 ${openStep === n ? "rotate-180" : ""}`} />
+    </button>
+  );
+  // Closed steps are display:none — actually folded, not just transparent
+  // or clipped — while staying mounted so entered values never reset.
+  const stepWrap = (n: number) => (openStep === n ? "grid" : "hidden");
+  const stepBody = "grid gap-5 rounded-2xl border border-border bg-card/40 p-4 sm:p-5";
+
+  const popMessage = popout ? buildMessage(popout.brief) : "";
+  // Capability ids pre-checked from the calculator's service choice.
+  const preCheckedServices = new Set<string>();
+  for (const group of SERVICE_CAPABILITIES[initial.service] ?? []) {
+    const inDiscipline = capabilities.filter((item) => item.discipline === group.discipline);
+    const hit = inDiscipline.find((item) => group.titles.includes(item.title_en) || group.titles.includes(item.title_ar)) ?? inDiscipline[0];
+    if (hit) preCheckedServices.add(hit.id);
+  }
 
   return <>
-    <form ref={formRef} onSubmit={onSubmit} className="relative grid scroll-mt-28 gap-3" noValidate>
+    <form ref={formRef} onSubmit={onSubmit} onChange={refreshCompleted} className="relative grid scroll-mt-28 gap-3" noValidate>
+      {state === "error" && message ? <p role="alert" className="rounded-2xl border border-red-400/70 bg-red-400/10 px-4 py-3 text-base font-medium text-red-200">{message}</p> : null}
       {stepHead(1, t.step1)}
-      <div className={stepWrap(1)} aria-hidden={openStep !== 1} inert={openStep !== 1}><div className={stepBody}>
+      <div id="contact-step-1-body" role="region" aria-labelledby="contact-step-1-head" className={stepWrap(1)} aria-hidden={openStep !== 1} inert={openStep !== 1}><div className={stepBody}>
       <div className="grid gap-5 sm:grid-cols-2">
-        <div><label htmlFor="contact-name" className={labelClass}>{t.name}{req}</label><input id="contact-name" required name="name" type="text" autoComplete="name" minLength={2} maxLength={100} placeholder={t.name} aria-invalid={Boolean(fieldErrors["name"])} aria-describedby={describedBy("name")} className={input} />{errorFor("name")}</div>
-        <div><label htmlFor="contact-brand" className={labelClass}>{t.brand}{req}</label><input id="contact-brand" required name="brand" type="text" autoComplete="organization" minLength={2} maxLength={120} placeholder={t.brand} aria-invalid={Boolean(fieldErrors["brand"])} aria-describedby={describedBy("brand")} className={input} />{errorFor("brand")}</div>
+        <div><label htmlFor="contact-name" className={labelClass}>{t.name}{req}</label><input id="contact-name" required name="name" type="text" autoComplete="name" minLength={2} maxLength={100} placeholder={t.name} aria-invalid={Boolean(fieldErrors["name"])} aria-describedby={describedBy("name")} className={inputCls("name")} />{errorFor("name")}</div>
+        <div><label htmlFor="contact-brand" className={labelClass}>{t.brand}{req}</label><input id="contact-brand" required name="brand" type="text" autoComplete="organization" minLength={2} maxLength={120} placeholder={t.brand} aria-invalid={Boolean(fieldErrors["brand"])} aria-describedby={describedBy("brand")} className={inputCls("brand")} />{errorFor("brand")}</div>
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="contact-phone" className={labelClass}>{t.phone}{req}</label>
           <div dir="ltr" className="flex gap-2">
-            <BrandSelect name="country_code" value={countryCode} onChange={setCountryCode} label={t.country} placeholder="+20" className="w-[9.5rem] shrink-0" options={COUNTRIES.map((c) => ({ value: c.code, label: `${c.code} ${lang === "en" ? c.en : c.ar}` }))} />
-            <input id="contact-phone" required name="phone_local" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={15} placeholder="1X XXXX XXXX" aria-invalid={Boolean(fieldErrors["phone"])} aria-describedby={describedBy("phone")} className={input} />
+            <BrandSelect name="country_code" value={countryCode} onChange={(v) => { setCountryCode(v); requestAnimationFrame(refreshCompleted); }} label={t.country} placeholder="+20" className="w-[9.5rem] shrink-0" options={COUNTRIES.map((c) => ({ value: c.code, label: `${c.code} ${lang === "en" ? c.en : c.ar}` }))} />
+            <input id="contact-phone" required name="phone_local" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={15} placeholder={countryCode === "+20" ? "10 1234 5678" : t.phone} aria-invalid={Boolean(fieldErrors["phone"])} aria-describedby={[describedBy("phone"), countryCode === "+20" ? "contact-phone-hint" : undefined].filter(Boolean).join(" ") || undefined} className={inputCls("phone")} />
           </div>
+          {countryCode === "+20" ? <p id="contact-phone-hint" className="mt-2 text-sm text-muted-foreground">{lang === "en" ? <>Egyptian mobile without the leading zero, e.g. <span dir="ltr">10 1234 5678</span>.</> : <>رقم موبايل مصري بدون صفر البداية، مثال <span dir="ltr">10 1234 5678</span>.</>}</p> : null}
           {errorFor("phone")}
         </div>
-        <div><label htmlFor="contact-email" className={labelClass}>{t.email}{req}</label><input id="contact-email" required name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder="name@example.com" dir="ltr" aria-invalid={Boolean(fieldErrors["email"])} aria-describedby={describedBy("email")} className={input} />{errorFor("email")}</div>
+        <div><label htmlFor="contact-email" className={labelClass}>{t.email}{req}</label><input id="contact-email" required name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder="name@example.com" dir="ltr" aria-invalid={Boolean(fieldErrors["email"])} aria-describedby={describedBy("email")} className={inputCls("email")} />{errorFor("email")}</div>
       </div>
 
         <button type="button" onClick={() => goStep(1, 2)} className="min-h-11 justify-self-start rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{lang === "en" ? "Continue to your project" : "تابع إلى مشروعك"}</button>
       </div></div>
       {stepHead(2, t.step2)}
-      <div className={stepWrap(2)} aria-hidden={openStep !== 2} inert={openStep !== 2}><div className={stepBody}>
-      <fieldset className="rounded-2xl border border-primary/25 bg-background/60 p-4">
+      <div id="contact-step-2-body" role="region" aria-labelledby="contact-step-2-head" className={stepWrap(2)} aria-hidden={openStep !== 2} inert={openStep !== 2}><div className={stepBody}>
+      <fieldset aria-describedby={describedBy("service_needed")} className={`${groupCls("service_needed")} bg-background/60`}>
         <legend className={labelClass}>{t.service}{req}</legend>
         <div className="grid gap-5">
           {([
@@ -269,7 +329,7 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
               <p className="eyebrow mb-2.5">{group.name}</p>
               <div className="flex flex-wrap gap-2.5">
                 {capabilities.filter((item) => item.discipline === group.discipline).map((item) => { const title = localized(item, "title", lang); return (
-                  <label key={item.id} className={chip}><input type="checkbox" name="service_needed" value={title} className="sr-only" />{title}</label>
+                  <label key={item.id} className={chip}><input type="checkbox" name="service_needed" value={title} defaultChecked={preCheckedServices.has(item.id)} className="sr-only" />{title}</label>
                 ); })}
               </div>
             </div>
@@ -277,11 +337,11 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
         </div>
         {errorFor("service_needed")}
       </fieldset>
-      <fieldset>
+      <fieldset aria-describedby={describedBy("market")} className={groupCls("market")}>
         <legend className={labelClass}>{t.market}{req}</legend>
         <div className="flex flex-wrap gap-2.5">
           {t.markets.map((market) => (
-            <label key={market} className={chip}><input type="radio" name="market" value={market} className="sr-only" />{market}</label>
+            <label key={market} className={chip}><input type="radio" required name="market" value={market} defaultChecked={initial.market === market} className="sr-only" />{market}</label>
           ))}
         </div>
         {errorFor("market")}
@@ -290,27 +350,30 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
         <button type="button" onClick={() => goStep(2, 3)} className="min-h-11 justify-self-start rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{lang === "en" ? "Continue to budget & details" : "تابع إلى الميزانية والتفاصيل"}</button>
       </div></div>
       {stepHead(3, t.step3)}
-      <div className={stepWrap(3)} aria-hidden={openStep !== 3} inert={openStep !== 3}><div className={stepBody}>
-      <fieldset>
+      <div id="contact-step-3-body" role="region" aria-labelledby="contact-step-3-head" className={stepWrap(3)} aria-hidden={openStep !== 3} inert={openStep !== 3}><div className={stepBody}>
+      <fieldset aria-describedby={describedBy("budget_range")} className={groupCls("budget_range")}>
         <legend className={labelClass}>{t.budget}{req}</legend>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {budgetValues.map((value) => (
-            <label key={value} className={chip}><input type="radio" name="budget_range" value={value} defaultChecked={initial.budget === value} className="sr-only" />{t.budgets[value]}</label>
+            <label key={value} className={chip}><input type="radio" required name="budget_range" value={value} defaultChecked={initial.budget === value} className="sr-only" /><span dir="ltr">{t.budgets[value]}</span></label>
           ))}
         </div>
         {errorFor("budget_range")}
       </fieldset>
-      <div><label htmlFor="contact-message" className={labelClass}>{t.message}{req}</label><textarea id="contact-message" required name="message" minLength={10} maxLength={2000} rows={5} defaultValue={initial.message} placeholder={t.message} aria-invalid={Boolean(fieldErrors["message"])} aria-describedby={describedBy("message")} className={input} />{errorFor("message")}</div>
+      <div><label htmlFor="contact-message" className={labelClass}>{t.message}{req}</label><textarea id="contact-message" required name="message" minLength={10} maxLength={2000} rows={5} defaultValue={initial.message} placeholder={t.message} aria-invalid={Boolean(fieldErrors["message"])} aria-describedby={describedBy("message")} className={inputCls("message")} />{errorFor("message")}</div>
+      {/* Consent + submit live inside step 3: nothing beyond the step
+          headers shows until the visitor actually reaches the end. */}
+      <label htmlFor="contact-consent" className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border bg-card/40 p-4 text-base leading-7 ${consentError ? "border-red-400 ring-1 ring-red-400/70" : "border-border"}`}>
+        <input id="contact-consent" name="consent" type="checkbox" required checked={consent} onChange={(e) => { setConsent(e.target.checked); setConsentError(false); }} aria-invalid={consentError} aria-describedby={consentError ? "contact-consent-error" : undefined} className="brand-check mt-1" />
+        <span>{req}{lang === "en" ? <> I agree that Trio Vibe may use my details to reply to this request, as described in the <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">privacy page</a>.</> : <> أوافق على استخدام Trio Vibe لبياناتي للرد على هذا الطلب، كما هو موضح في <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">صفحة الخصوصية</a>.</>}</span>
+      </label>
+      {consentError ? <p id="contact-consent-error" role="alert" className="text-sm font-medium text-red-300">{lang === "en" ? "Please tick the consent box to send your request." : "حدّد خانة الموافقة لإرسال طلبك."}</p> : null}
+      {import.meta.env["VITE_TURNSTILE_SITE_KEY"] ? <div className="cf-turnstile" data-sitekey={import.meta.env["VITE_TURNSTILE_SITE_KEY"]} data-theme="dark" /> : null}
+      {/* Submit stays enabled and validates on submit; only the sending
+          state disables it, at full contrast (no faded opacity). */}
+      <button type="submit" disabled={state === "sending"} aria-busy={state === "sending"} className="relative z-10 min-h-12 scroll-mt-32 scroll-mb-10 rounded-full bg-primary px-7 py-4 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.01] disabled:cursor-wait disabled:hover:scale-100">{state === "sending" ? t.sending : t.submit}</button>
       </div></div>
       <input name="company_website" tabIndex={-1} autoComplete="off" className="absolute -left-[10000px] h-px w-px" aria-hidden="true" />
-      {import.meta.env["VITE_TURNSTILE_SITE_KEY"] ? <div className="cf-turnstile" data-sitekey={import.meta.env["VITE_TURNSTILE_SITE_KEY"]} data-theme="dark" /> : null}
-      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border border-border bg-card/40 p-4 text-base leading-7">
-        <input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); setConsentError(false); }} aria-invalid={consentError} className="brand-check mt-1" />
-        <span>{lang === "en" ? <>I agree that Trio Vibe may use my details to reply to this request, as described in the <a href={`/${lang}/privacy`} className="font-semibold text-primary underline">privacy page</a>.</> : <>أوافق على استخدام Trio Vibe لبياناتي للرد على هذا الطلب، كما هو موضح في <a href={`/${lang}/privacy`} className="font-semibold text-primary underline">صفحة الخصوصية</a>.</>}{req}</span>
-      </label>
-      {consentError ? <p role="alert" className="text-sm text-primary">{lang === "en" ? "Please tick the consent box to send your request." : "حدّد خانة الموافقة لإرسال طلبك."}</p> : null}
-      <button type="submit" disabled={state === "sending" || !consent} className="relative z-10 min-h-12 scroll-mt-32 scroll-mb-10 rounded-full bg-primary px-7 py-4 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.01] disabled:opacity-50">{state === "sending" ? t.sending : t.submit}</button>
-      {state === "error" && message ? <p role="alert" className="text-base text-primary">{message}</p> : null}
     </form>
 
     <AnimatePresence>

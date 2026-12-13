@@ -7,12 +7,13 @@ export type BrandOption = { value: string; label: string; hint?: string };
 // Fully custom brand dropdown — never the native <select> popup, which
 // breaks the identity. Keyboard: arrows/enter/esc/home/end, type-ahead by
 // first letter, focus returns to the trigger, 44px targets, RTL aware.
-export function BrandSelect({ value, onChange, options, placeholder, label, name, className = "" }: {
+export function BrandSelect({ value, onChange, options, placeholder, label, labelId, name, className = "" }: {
   value: string;
   onChange: (value: string) => void;
   options: BrandOption[];
   placeholder: string;
   label: string;
+  labelId?: string;
   name?: string;
   className?: string;
 }) {
@@ -29,6 +30,10 @@ export function BrandSelect({ value, onChange, options, placeholder, label, name
     document.addEventListener("pointerdown", onDoc);
     return () => document.removeEventListener("pointerdown", onDoc);
   }, [open]);
+
+  useEffect(() => {
+    if (open) document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: "nearest" });
+  }, [open, active, listId]);
 
   const openList = () => { setActive(Math.max(0, options.findIndex((o) => o.value === value))); setOpen(true); };
   const choose = (option: BrandOption) => { onChange(option.value); setOpen(false); ref.current?.querySelector("button")?.focus(); };
@@ -55,7 +60,9 @@ export function BrandSelect({ value, onChange, options, placeholder, label, name
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
-        aria-label={label}
+        aria-label={labelId ? undefined : label}
+        aria-labelledby={labelId}
+        aria-activedescendant={open ? `${listId}-${active}` : undefined}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKey}
         className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border bg-background/70 px-4 py-3 text-start text-base outline-none transition-colors focus-visible:border-primary ${open ? "border-primary" : "border-border hover:border-primary/60"}`}
@@ -71,12 +78,12 @@ export function BrandSelect({ value, onChange, options, placeholder, label, name
             aria-label={label}
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.99 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.99 }}
+            exit={{ opacity: 0, pointerEvents: "none" as const }}
             transition={{ duration: reduced ? 0.01 : 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 max-h-72 overflow-y-auto rounded-2xl border border-primary/25 bg-[#171310] p-1.5 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.85)]"
+            className="mt-2 max-h-72 overflow-y-auto rounded-2xl border border-primary/25 bg-[#171310] p-1.5 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.85)]"
           >
             {options.map((option, i) => (
-              <li key={option.value} role="option" aria-selected={option.value === value}>
+              <li key={option.value} id={`${listId}-${i}`} role="option" aria-selected={option.value === value}>
                 <button
                   type="button"
                   tabIndex={-1}

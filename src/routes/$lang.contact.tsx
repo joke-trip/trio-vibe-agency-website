@@ -3,9 +3,18 @@ import { z } from "zod";
 import { getContactContent } from "@/lib/pages.functions";
 import { Contact } from "@/components/sections/contact";
 import { pageHead } from "@/components/seo/meta";
+import { parseContactPrefill } from "@/lib/contact-prefill";
 
 export const Route = createFileRoute("/$lang/contact")({
-  validateSearch: z.object({ budget: z.string().max(500).optional() }),
+  validateSearch: z.object({
+    service: z.string().max(40).optional(),
+    market: z.string().max(40).optional(),
+    scope: z.string().max(40).optional(),
+    timeline: z.string().max(40).optional(),
+    budget: z.string().max(500).optional(),
+    plan: z.string().max(40).optional(),
+    summary: z.string().max(500).optional(),
+  }),
   loader: ({ params }) => getContactContent({ data: { lang: params.lang as "en" | "ar" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
@@ -15,7 +24,7 @@ export const Route = createFileRoute("/$lang/contact")({
 });
 function ContactRoute() {
   const content = Route.useLoaderData();
-  const { budget } = Route.useSearch();
+  const search = Route.useSearch();
   const section = content.sections[0];
-  return <main className="pt-24">{section ? <Contact section={section} contact={content.contact} capabilities={content.capabilities} founders={content.founders} lang={content.lang} initialBudget={budget} /> : null}</main>;
+  return <main className="pt-24">{section ? <Contact section={section} contact={content.contact} capabilities={content.capabilities} founders={content.founders} lang={content.lang} initial={parseContactPrefill(search)} /> : null}</main>;
 }

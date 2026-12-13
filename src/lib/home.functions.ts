@@ -37,6 +37,10 @@ export const getHomeContent = createServerFn({ method: "GET" })
     ]);
     const mergedSectors = fallbackSectors.map((fb) => fixSectorName(sectors.find((r) => r.slug === fb.slug) ?? fb));
     const mergedServices = [...services, ...fallbackServices.filter((fb) => !services.some((r) => r.slug === fb.slug))];
+    const disciplineSlugs = new Set(["brand", "content", "performance"]);
+    const mergedCapabilities = [...capabilities, ...fallbackServices
+      .filter((fb) => !disciplineSlugs.has(fb.slug) && !capabilities.some((r) => r.title_en === fb.title_en))
+      .map((fb) => ({ id: `fallback-cap-${fb.slug}`, discipline: fb.discipline, title_en: fb.title_en, title_ar: fb.title_ar, description_en: fb.intro_en, description_ar: fb.intro_ar, sort_order: fb.sort_order, visible: true, created_at: fb.created_at, updated_at: fb.updated_at }))];
     const mergedArticles = articles.length ? articles : fallbackArticles.slice(0, 3);
     const mergedCategories = [...categories, ...fallbackCategories.filter((c) => !categories.some((d) => d.slug === c.slug))];
     const ids = new Set<string>();
@@ -64,36 +68,42 @@ export const getHomeContent = createServerFn({ method: "GET" })
     });
     const coverRows = mergedSectors.map((sector) => bySector.get(sector.id)?.[0]).filter(Boolean) as typeof sectorMedia;
     const wallRows: typeof sectorMedia = [];
-    for (let round = 0; round < 2; round++)
-      mergedSectors.forEach((sector) => { const row = bySector.get(sector.id)?.[round]; if (row) wallRows.push(row); });
+    mergedSectors.forEach((sector) => { const list = bySector.get(sector.id) ?? []; const row = list[1] ?? list[0]; if (row) wallRows.push(row); });
     const sectorSigned = await signMedia(supabaseAdmin, [...coverRows, ...wallRows]);
     const sectorCovers: Record<string, (typeof sectorSigned)[string]> = {};
     mergedSectors.forEach((sector, i) => { const row = coverRows[i]; if (row && sectorSigned[row.id]) sectorCovers[sector.id] = sectorSigned[row.id]!; });
     const sectorWall = wallRows.map((row) => sectorSigned[row.id]).filter(Boolean);
-    // Case covers: real archive images matched to each case's field (the
-    // stored case creatives belong to other brands, so they are not shown
-    // as if they were the client's own work).
-    const caseCoverSpec: Record<string, [string, number]> = {
-      "reflection-point": ["agency-b2b", 2],
-      "beauty-select": ["beauty-aesthetics", 2],
-      luxury: ["products-ecommerce", 2],
-      khadija: ["products-ecommerce", 3],
+    // Case covers: archive images whose CONTENT was visually verified
+    // against the Drive archive (2026-12-13), selected by storage path —
+    // never by filename or list position. The previous index picks put a
+    // teacher creative on Khadija and a Comfort Serve creative on Luxury.
+    // Verified: bf-1-1 = black/gold premium product offer (Luxury,
+    // premium retail); 3-1 = cosmetics bundle e-commerce offer with price
+    // (Khadija, e-commerce); 7- = Pure Cosmetics facial-care set
+    // (Beauty Select). Reflection Point keeps its own stored creative
+    // (alt: "Reflection Point campaign creative"). Cards label these as
+    // sector-archive images, not the client's own creative.
+    const caseCoverPath: Record<string, string> = {
+      luxury: "products-ecommerce/bf-1-1-",
+      khadija: "products-ecommerce/3-1-",
+      "beauty-select": "products-ecommerce/7-",
     };
     const caseCoverRows = cases.map((c) => {
-      const spec = caseCoverSpec[c.slug];
-      if (!spec) return undefined;
-      const sector = mergedSectors.find((x) => x.slug === spec[0]);
-      const list = sector ? bySector.get(sector.id) ?? [] : [];
-      return list[spec[1]] ?? list[0];
+      const needle = caseCoverPath[c.slug];
+      return needle ? sectorMedia.find((row) => row.storage_path.includes(needle)) : undefined;
     }).filter(Boolean) as typeof sectorMedia;
     const caseSigned = await signMedia(supabaseAdmin, caseCoverRows);
     const caseCovers: Record<string, (typeof caseSigned)[string]> = {};
-    cases.forEach((c, i) => { const row = caseCoverRows[i]; if (row && caseSigned[row.id]) caseCovers[c.slug] = caseSigned[row.id]!; });
+    cases.forEach((c) => {
+      const needle = caseCoverPath[c.slug];
+      const row = needle ? sectorMedia.find((r) => r.storage_path.includes(needle)) : undefined;
+      if (row && caseSigned[row.id]) caseCovers[c.slug] = caseSigned[row.id]!;
+    });
     return {
       ...parsed,
       logoUrl: brandUrls.get(parsed.brand.logo_path) ?? "",
       ogUrl: brandUrls.get(parsed.brand.og_path) ?? "",
-      sections, stats, cases, portfolio, capabilities, channels, pillars, steps, founders,
+      sections, stats, cases, portfolio, capabilities: mergedCapabilities, channels, pillars, steps, founders,
       toolGroups, tools, documents, services: mergedServices, sectors: mergedSectors, sectorCounts, sectorCovers, sectorWall, caseCovers, articles: mergedArticles, categories: mergedCategories, media,
       documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
     };

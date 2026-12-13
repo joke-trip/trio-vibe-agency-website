@@ -5,10 +5,14 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
   const digits = phone.replace(/\D/g, "");
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
-    const footer = document.querySelector("footer");
-    if (!footer) return;
-    const observer = new IntersectionObserver(([entry]) => setHidden(Boolean(entry?.isIntersecting)), { threshold: 0.08 });
-    observer.observe(footer);
+    const targets = [...document.querySelectorAll("footer, button[type='submit']")];
+    if (!targets.length) return;
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => { if (entry.isIntersecting) visible.add(entry.target); else visible.delete(entry.target); });
+      setHidden(visible.size > 0);
+    }, { threshold: 0.08 });
+    targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
   }, []);
   if (!digits) return null;
@@ -23,7 +27,7 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
       aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"}
     >
       <WhatsAppIcon className="size-5" />
-      {lang === "ar" ? "واتساب" : "WhatsApp"}
+      <span className="whatsapp-label">{lang === "ar" ? "واتساب" : "WhatsApp"}</span>
     </a>
   );
 }

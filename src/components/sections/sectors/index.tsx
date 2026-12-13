@@ -39,12 +39,12 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
                 ? `أعمال ${localized(sector, "name", lang)} — ${counts[sector.id] ?? 0} ${imagesWord(counts[sector.id] ?? 0, lang)}`
                 : `${localized(sector, "name", lang)} work — ${counts[sector.id] ?? 0} ${imagesWord(counts[sector.id] ?? 0, lang)}`}
             >
-              <div className="relative">
-                <MediaImage media={covers[sector.id] ?? null} lang={lang} className="aspect-[4/3]! border-b border-border" sizes="(max-width: 640px) 50vw, 25vw" />
+              {covers[sector.id] ? <div className="relative">
+                <MediaImage media={covers[sector.id]} lang={lang} className="aspect-[4/3]! border-b border-border" sizes="(max-width: 640px) 50vw, 25vw" />
                 <span className="absolute bottom-2.5 start-2.5 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
                   <span className="bidi-num">{counts[sector.id] ?? 0}</span> {imagesWord(counts[sector.id] ?? 0, lang)}
                 </span>
-              </div>
+              </div> : null}
               <div className="flex items-center justify-between gap-2 p-4">
                 <h3 className="font-display text-base font-bold leading-snug sm:text-lg">{localized(sector, "name", lang)}</h3>
                 <ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />

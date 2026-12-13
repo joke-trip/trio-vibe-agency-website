@@ -49,7 +49,7 @@ export const getInsights = createServerFn({ method: "GET" })
       !dbArticles.some((d) => d.slug_en === a.slug_en) &&
       (!categoryId || a.category_id === categoryId || categories.find((c) => c.id === categoryId)?.slug === fallbackCategories.find((c) => c.id === a.category_id)?.slug) &&
       (!data.query || `${a.title_en} ${a.title_ar} ${a.excerpt_en} ${a.excerpt_ar}`.toLowerCase().includes(data.query.toLowerCase())));
-    const deepen = (row: Tables<"articles">) => { const fb = fallbackArticles.find((a) => a.slug_en === row.slug_en); return fb && (fb.body_ar.length > row.body_ar.length || fb.body_en.length > row.body_en.length) ? { ...row, body_ar: fb.body_ar, body_en: fb.body_en, excerpt_ar: row.excerpt_ar || fb.excerpt_ar, excerpt_en: row.excerpt_en || fb.excerpt_en } : row; };
+    const deepen = (row: Tables<"articles">) => { const fb = fallbackArticles.find((a) => a.slug_en === row.slug_en); return fb ? { ...row, body_ar: fb.body_ar.length > row.body_ar.length ? fb.body_ar : row.body_ar, body_en: fb.body_en.length > row.body_en.length ? fb.body_en : row.body_en, excerpt_ar: row.excerpt_ar || fb.excerpt_ar, excerpt_en: row.excerpt_en || fb.excerpt_en, seo_title_ar: row.seo_title_ar || fb.seo_title_ar, seo_title_en: row.seo_title_en || fb.seo_title_en, seo_description_ar: row.seo_description_ar || fb.seo_description_ar, seo_description_en: row.seo_description_en || fb.seo_description_en } : row; };
     const articles = [...dbArticles.map(deepen), ...local].slice(0, 6);
     const usedCategorySlugs = new Set([...dbArticles, ...fallbackArticles].map((a) => fallbackCategories.find((c) => c.id === a.category_id)?.slug).filter(Boolean));
     const visibleCategories = categories.filter((c) => usedCategorySlugs.has(c.slug) || articles.some((a) => a.category_id === c.id));
@@ -80,7 +80,7 @@ export const getArticle = createServerFn({ method: "GET" })
     if (!articleResult.data && !localArticle) return null;
     const rawArticle: Tables<"articles"> = (articleResult.data ?? localArticle)!;
     const fbMatch = fallbackArticles.find((a) => a.slug_en === rawArticle.slug_en);
-    const article: Tables<"articles"> = fbMatch && fbMatch.body_ar.length > rawArticle.body_ar.length ? { ...rawArticle, body_ar: fbMatch.body_ar, body_en: fbMatch.body_en } : rawArticle;
+    const article: Tables<"articles"> = fbMatch ? { ...rawArticle, body_ar: fbMatch.body_ar.length > rawArticle.body_ar.length ? fbMatch.body_ar : rawArticle.body_ar, body_en: fbMatch.body_en.length > rawArticle.body_en.length ? fbMatch.body_en : rawArticle.body_en, seo_title_ar: rawArticle.seo_title_ar || fbMatch.seo_title_ar, seo_title_en: rawArticle.seo_title_en || fbMatch.seo_title_en, seo_description_ar: rawArticle.seo_description_ar || fbMatch.seo_description_ar, seo_description_en: rawArticle.seo_description_en || fbMatch.seo_description_en } : rawArticle;
     const [categories, authors, serviceLinks, sectorLinks, relatedLinks, documents, downloadSections] = await Promise.all([
       client.from("article_categories").select("*").then((r) => (r.error ? [] : r.data ?? [])),
       client.from("founders").select("*").then((r) => (r.error ? [] : r.data ?? [])),
@@ -105,11 +105,11 @@ export const getArticle = createServerFn({ method: "GET" })
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
       article,
-      category: categories.find((item) => item.id === article.category_id) ?? null,
+      category: categories.find((item) => item.id === article.category_id) ?? fallbackCategories.find((item) => item.id === article.category_id) ?? (fbMatch ? fallbackCategories.find((item) => item.id === fbMatch.category_id) ?? null : null),
       author: authors.find((item) => item.id === article.author_id) ?? null,
       cover: article.cover_media_id ? media[article.cover_media_id] ?? null : null,
       services: services.length ? services : fallbackServices.slice(0, 3),
-      sectors: sectors.length ? sectors : fallbackSectors.slice(0, 3),
+      sectors: sectors.length ? sectors : fallbackSectors.filter((s) => s.slug === articleCoverSector[article.slug_en]).concat(fallbackSectors.slice(0, 2)).filter((s, i, all) => all.findIndex((x) => x.slug === s.slug) === i).slice(0, 3),
       related: related.length ? related : fallbackArticles.filter((a) => a.slug_en !== article.slug_en).slice(0, 2),
       documents, downloadSection: downloadSections[0] ?? null,
       documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),

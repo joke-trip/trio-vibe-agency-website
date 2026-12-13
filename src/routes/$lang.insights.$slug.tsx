@@ -4,8 +4,8 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getArticle } from "@/lib/insights.functions";
 import { localized } from "@/lib/content.types";
-import { headings, readingTime, slugFor } from "@/lib/url";
-import { pageHead, jsonLd } from "@/components/seo/meta";
+import { headingId, headings, readingTime, slugFor } from "@/lib/url";
+import { marketTitle, pageHead, jsonLd } from "@/components/seo/meta";
 import { MediaImage } from "@/components/ui/media-image";
 import { Cta } from "@/components/ui/cta";
 import { Downloads } from "@/components/sections/downloads";
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/$lang/insights/$slug")({
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
     const article = loaderData?.article;
-    const title = article ? localized(article, "seo_title", lang) || localized(article, "title", lang) : "Insights — Trio Vibe";
+    const title = article ? marketTitle(localized(article, "seo_title", lang) || localized(article, "title", lang), lang) : "Insights — Trio Vibe";
     const description = article ? localized(article, "seo_description", lang) || localized(article, "excerpt", lang) : "Trio Vibe Insights";
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/insights/${params.slug}`, title, description, ...(loaderData?.cover?.src ? { image: loaderData.cover.src } : loaderData?.ogUrl ? { image: loaderData.ogUrl } : {}), type: "article" });
     return { ...head, scripts: [jsonLd({ "@context": "https://schema.org", "@graph": [
@@ -31,19 +31,36 @@ export const Route = createFileRoute("/$lang/insights/$slug")({
   component: ArticleRoute,
 });
 function normalizeMarkdown(value: string) {
-  return value.replace(/\\n/g, "\n").replace(/([^\n])\s*(#{2,3})\s+/g, "$1\n\n$2 ").replace(/^\s*(#{2,3})\s*/gm, "$1 ").trim();
+  return value
+    .replace(/\\n/g, "\n")
+    // Escaped or spaced markdown links from the CMS rendered literally as
+    // [خدماتنا](/ar/services); unescape so they become real links.
+    .replace(/\\([\[\]()#*_`])/g, "$1")
+    .replace(/\[([^\]]+)\]\s+\(([^)\s]+)\)/g, "[$1]($2)")
+    // Headings glued to the previous sentence (legacy collapsed bodies).
+    .replace(/([^\n#])\s*(#{2,3})\s+/g, "$1\n\n$2 ")
+    .replace(/^\s*(#{2,3})\s*/gm, "$1 ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
-function headingId(children: React.ReactNode) { return String(children).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, ""); }
+function nodeText(children: React.ReactNode): string {
+  if (typeof children === "string" || typeof children === "number") return String(children);
+  if (Array.isArray(children)) return children.map(nodeText).join("");
+  if (children && typeof children === "object" && "props" in children) return nodeText((children as { props: { children?: React.ReactNode } }).props.children);
+  return "";
+}
 function ArticleRoute() {
   const { lang, article, category, author, cover, services, sectors, related, documents, documentUrls, downloadSection } = Route.useLoaderData();
   const body = normalizeMarkdown(localized(article, "body", lang));
   const toc = headings(body);
+  const headingCounts = new Map<string, number>();
+  const nextHeadingId = (text: string) => { const base = headingId(text.trim()); const count = (headingCounts.get(base) ?? 0) + 1; headingCounts.set(base, count); return count > 1 ? `${base}-${count}` : base; };
   useEffect(() => { trackEvent("article_read", { language: lang }); }, [lang, article.id]);
   return <main className="container-site pb-16 pt-28 md:pt-32">
     <nav aria-label={lang === "ar" ? "مسار التنقل" : "Breadcrumb"} className="flex flex-wrap gap-2 text-xs text-muted-foreground"><a href={`/${lang}`}>Trio Vibe</a><span>/</span><a href={`/${lang}/insights`}>{lang === "ar" ? "الرؤى" : "Insights"}</a>{category ? <><span>/</span><a href={`/${lang}/insights/category/${category.slug}`}>{localized(category, "title", lang)}</a></> : null}</nav>
-    <article><header className="mt-12 max-w-5xl"><p className="eyebrow">{category ? localized(category, "title", lang) : "Insights"}</p><h1 className="mt-5 font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-[1.02]">{localized(article, "title", lang)}</h1><p className="mt-7 max-w-3xl text-lg leading-8 text-muted-foreground">{localized(article, "excerpt", lang)}</p><div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground"><a href={`/${lang}#team`} className="text-primary">{author ? localized(author, "name", lang) : "Trio Vibe"}</a><time dir="ltr">{article.published_at?.slice(0, 10)}</time><span>{lang === "ar" ? `${readingTime(body)} دقائق قراءة` : `${readingTime(body)} min read`}</span>{article.updated_at !== article.published_at ? <span>{lang === "en" ? "Updated" : "تحديث"} <time dir="ltr">{article.updated_at.slice(0, 10)}</time></span> : null}</div></header>
+    <article><header className="mt-12 max-w-5xl"><p className="eyebrow">{category ? localized(category, "title", lang) : lang === "ar" ? "الرؤى" : "Insights"}</p><h1 className="mt-5 font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-[1.02]">{localized(article, "title", lang)}</h1><p className="mt-7 max-w-3xl text-lg leading-8 text-muted-foreground">{localized(article, "excerpt", lang)}</p><div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground"><a href={`/${lang}#team`} className="text-primary">{author ? localized(author, "name", lang) : "Trio Vibe"}</a><time dir="ltr">{article.published_at?.slice(0, 10)}</time><span>{lang === "ar" ? `${readingTime(body)} ${readingTime(body) === 1 ? "دقيقة" : "دقائق"} قراءة` : `${readingTime(body)} min read`}</span>{article.updated_at !== article.published_at ? <span>{lang === "en" ? "Updated" : "تحديث"} <time dir="ltr">{article.updated_at.slice(0, 10)}</time></span> : null}</div></header>
       <div className="mt-12">{cover ? <MediaImage media={cover} lang={lang} eager className="aspect-[16/9]! rounded-2xl border border-border" /> : <div className="grid aspect-video place-items-center rounded-2xl border border-border bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.2),transparent_60%)]"><span className="font-display text-6xl text-primary">Trio Vibe</span></div>}</div>
-      <div className="mt-14 grid gap-12 lg:grid-cols-[0.28fr_0.72fr]">{toc.length > 2 ? <aside className="h-fit lg:sticky lg:top-28"><p className="eyebrow">{lang === "en" ? "On this page" : "في هذه الصفحة"}</p><ol className="mt-5 grid gap-3 text-sm text-muted-foreground">{toc.map((item) => <li key={item.id} style={{ paddingInlineStart: item.level === 3 ? "1rem" : 0 }}><a href={`#${item.id}`} className="hover:text-primary">{item.title}</a></li>)}</ol></aside> : <div />}<div className="prose-article max-w-3xl"><ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h2: ({ children }) => <h2 id={headingId(children)}>{children}</h2>, h3: ({ children }) => <h3 id={headingId(children)}>{children}</h3> }}>{body}</ReactMarkdown>{article.source_name && article.source_url ? <div className="mt-12 rounded-xl border border-border p-5 text-sm"><p className="font-semibold text-foreground">{lang === "en" ? "Original source" : "المصدر الأصلي"}</p><a href={article.source_url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-primary">{article.source_name}</a>{article.news_date ? <time className="ms-3 text-muted-foreground" dir="ltr">{article.news_date}</time> : null}</div> : null}</div></div>
+      <div className="mt-14 grid gap-12 lg:grid-cols-[0.28fr_0.72fr]">{toc.length > 2 ? <aside className="h-fit lg:sticky lg:top-28"><p className="eyebrow">{lang === "en" ? "On this page" : "في هذه الصفحة"}</p><ol className="mt-5 grid gap-3 text-sm text-muted-foreground">{toc.map((item) => <li key={item.id} style={{ paddingInlineStart: item.level === 3 ? "1rem" : 0 }}><a href={`#${item.id}`} className="hover:text-primary">{item.title}</a></li>)}</ol></aside> : <div />}<div className="prose-article max-w-3xl"><ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h2: ({ children }) => <h2 id={nextHeadingId(nodeText(children))}>{children}</h2>, h3: ({ children }) => <h3 id={nextHeadingId(nodeText(children))}>{children}</h3>, a: ({ href, children }) => <a href={href} {...(href?.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>{children}</a> }}>{body}</ReactMarkdown>{article.source_name && article.source_url ? <div className="mt-12 rounded-xl border border-border p-5 text-sm"><p className="font-semibold text-foreground">{lang === "en" ? "Original source" : "المصدر الأصلي"}</p><a href={article.source_url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-primary">{article.source_name}</a>{article.news_date ? <time className="ms-3 text-muted-foreground" dir="ltr">{article.news_date}</time> : null}</div> : null}</div></div>
     </article>
     {(services.length || sectors.length || related.length) ? <aside className="mt-14 border-t border-border pt-10"><h2 className="font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">{lang === "en" ? "Keep exploring" : "تابع الاستكشاف"}</h2><div className="mt-7 grid gap-4 md:grid-cols-2">{services.map((service) => <a key={service.id} href={`/${lang}/services/${service.slug}`} className="rounded-xl border border-border p-5 hover:border-primary">{localized(service, "title", lang)}</a>)}{sectors.map((sector) => <a key={sector.id} href={`/${lang}/work/${sector.slug}`} className="rounded-xl border border-border p-5 hover:border-primary">{localized(sector, "name", lang)}</a>)}{related.map((item) => <a key={item.id} href={`/${lang}/insights/${slugFor(item, lang)}`} className="rounded-xl border border-border p-5 hover:border-primary">{localized(item, "title", lang)}</a>)}</div></aside> : null}
     {downloadSection ? <Downloads section={downloadSection} documents={documents} urls={documentUrls} lang={lang} /> : null}
