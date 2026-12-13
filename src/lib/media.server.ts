@@ -21,11 +21,9 @@ export function publicPaths(bucket: string, paths: string[]) {
 }
 
 export async function signPaths(admin: Admin, bucket: string, paths: string[], seconds = 7200) {
-  // Public site media/documents use stable public URLs (see migration
-  // making media+documents buckets public-read). Signed URLs remain only
-  // as a fallback when SUPABASE_URL is unavailable.
-  const pub = publicPaths(bucket, paths);
-  if (pub.size) return pub;
+  // Buckets are private until the review-fixes migration is applied, so
+  // signed URLs are the working mechanism. Switch to publicPaths() only
+  // after that migration makes media+documents public-read.
   const urls = new Map<string, string>();
   const unique = [...new Set(paths.filter(Boolean))];
   for (let index = 0; index < unique.length; index += 80) {
