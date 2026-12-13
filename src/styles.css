@@ -239,7 +239,6 @@ article::after{display:none}
   p,li{font-size:1rem}
 }
 html{scroll-padding-top:5.5rem}
-section{content-visibility:auto;contain-intrinsic-size:auto 600px}
 /* touch targets */
 .lang-toggle a,.lang-toggle button{min-height:44px;display:inline-flex;align-items:center;padding-inline:.35rem}
 .filter-scroll button,.filter-scroll a{min-height:44px}
@@ -249,3 +248,27 @@ footer a{display:inline-flex;align-items:center;min-height:40px}
 :root{--muted-foreground:oklch(80% .012 60)}
 html[dir="rtl"] p,html[dir="rtl"] li{font-size:1.0625rem;line-height:1.85}
 html[dir="rtl"] .eyebrow{font-size:.82rem}
+
+/* --- Mobile type scale pass (390px): Velvet fonts, readable sizes --- */
+.stat-value,.bidi-num{font-family:"Poppins","Dubai","Readex Pro",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:640px){
+  body{font-size:17px}
+  h1{font-size:2.65rem!important;line-height:1.3!important}
+  html[dir="rtl"] h1{line-height:1.5!important;padding-block:.08em}
+  h2{font-size:2.1rem!important;line-height:1.35!important}
+  html[dir="rtl"] h2{line-height:1.55!important;padding-block:.06em}
+  h3{font-size:1.4rem!important;line-height:1.45!important}
+  html[dir="rtl"] h3{line-height:1.6!important}
+  .stat-value{font-size:2.55rem!important;line-height:1.1!important}
+  p,li{font-size:1.0625rem;line-height:1.8}
+  .text-xs{font-size:.875rem!important;line-height:1.6!important}
+  .text-sm{font-size:1rem!important;line-height:1.7!important}
+  .text-muted-foreground{color:oklch(84% .01 60)}
+  .eyebrow{font-size:.85rem}
+}
+
+/* --- Published-site cleanup: no lazy section jumps, sane spacing --- */
+section{content-visibility:visible}
+.whatsapp-float{max-width:calc(100vw - 2rem);white-space:nowrap}
+footer .container-site{text-align:start}
+@media (max-width:640px){.whatsapp-float{inset-inline-end:1rem;bottom:1rem}}

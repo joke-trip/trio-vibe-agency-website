@@ -36,7 +36,7 @@ export function PricingSection({ lang, plans, whatsapp }: { lang: "en" | "ar"; p
             <h3 className="mt-2 text-2xl font-bold">{ar ? p.name_ar : p.name_en}</h3>
             <p className="mt-2 text-base leading-7 text-muted-foreground">{ar ? p.promise_ar : p.promise_en}</p>
             <p className="mt-4 text-lg font-semibold">{p.price_from ? `${ar ? "يبدأ من" : "From"} ${p.price_from} ${cur}` : (ar ? "اطلب عرض سعر" : "Request a quote")}</p>
-            <ul className="mt-4 space-y-2">{(ar ? p.features_ar : p.features_en).map(f => <li key={f}>✓ {f}</li>)}</ul>
+            <ul className="mt-4 space-y-2">{(ar ? p.features_ar : p.features_en).map(f => <li key={f} className="flex items-start gap-2"><span aria-hidden className="text-primary">✓</span><span>{f}</span></li>)}</ul>
             <p className="mt-4 text-base leading-7 text-muted-foreground">{ar ? p.who_ar : p.who_en}</p>
           </article>))}
       </div>

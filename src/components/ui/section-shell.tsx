@@ -5,7 +5,7 @@ export function SectionShell({ id, eyebrow, title, sub, children, className = ""
   id?: string; eyebrow: string; title: string; sub?: string; children: ReactNode; className?: string;
 }) {
   return (
-    <section id={id} className={`relative py-10 sm:py-14 lg:py-20 ${className}`}>
+    <section id={id} className={`relative py-8 sm:py-12 lg:py-16 ${className}`}>
       <div className="container-site">
         <Reveal>
           <div className="mb-7 md:mb-10">
