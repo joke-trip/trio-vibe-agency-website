@@ -1220,8 +1220,6 @@ export type Database = {
         Args: { p_key: string; p_limit?: number }
         Returns: boolean
       }
-      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
-      is_editor: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       admin_role: "admin" | "editor"
