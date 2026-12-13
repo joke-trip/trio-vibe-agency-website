@@ -3,12 +3,12 @@ import type { Media } from "@/lib/content.types";
 
 // Transparent, colour-unified logo extracted from the brand's own archive
 // artwork (public/brand-logos/<slug>.svg): only the mark is visible, in
-// Trio Vibe warm white/orange, with no rectangular background. Admin media
+// one unified Trio Vibe warm white (#FFF7ED), with no rectangular background. Admin media
 // overrides keep working for grouping/naming; unknown custom slugs fall
 // back to an initial.
 export function BrandLogo({ brand, lang, size = "md" }: { brand: BrandGroup; items?: Media[]; lang: "ar" | "en"; size?: "sm" | "md" }) {
   const name = lang === "ar" ? brand.name_ar : brand.name_en;
-  const box = size === "sm" ? "h-10 w-20" : "h-16 w-32";
+  const box = size === "sm" ? "h-12 w-24" : "h-20 w-36";
   return (
     <span className={`${box} flex shrink-0 items-center justify-center`}>
       <img
