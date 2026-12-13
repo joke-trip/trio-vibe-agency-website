@@ -756,3 +756,61 @@ html[dir="rtl"] .evidence-stamp{letter-spacing:0;transform:rotate(-7deg)}
 .evidence-figure{filter:drop-shadow(0 24px 34px rgb(0 0 0/.65)) drop-shadow(0 0 26px oklch(72.3% .181 48.5/.28));animation:tvEvidenceFloat 5s ease-in-out infinite alternate}
 @keyframes tvEvidenceFloat{from{transform:translateY(-5px) rotate(-.6deg)}to{transform:translateY(7px) rotate(.6deg)}}
 @media(prefers-reduced-motion:reduce){.evidence-figure{animation:none!important}}
+
+/* Case-study dossier: one open file on the evidence board + file drawer.
+   Motion is transform/opacity only, short, and answers the user's action
+   (selecting a file); the stamp lands like a real stamp, the red thread
+   draws across, metrics stagger in. Reduced motion is handled globally. */
+.case-board{animation:caseFileIn .5s var(--ease-out) both}
+@keyframes caseFileIn{from{opacity:0;transform:translateY(14px) scale(.992)}to{opacity:1;transform:none}}
+.case-thread{transform-origin:0 50%;animation:caseThread .7s var(--ease-out) both}
+html[dir="rtl"] .case-thread{transform-origin:100% 50%}
+@keyframes caseThread{from{scale:0 1}to{scale:1 1}}
+.case-folder-tab{
+  position:absolute;top:0;inset-inline-start:1.25rem;z-index:2;pointer-events:none;
+  padding:.55rem 1.1rem .45rem;border-radius:0 0 .8rem .8rem;
+  background:linear-gradient(180deg,#f3e3c2,#e4c88f);color:#3d2c1c;
+  font-size:.78rem;font-weight:800;box-shadow:0 10px 22px -12px rgb(0 0 0/.8);
+}
+.case-stamp{animation:caseStamp .38s var(--ease-out) .28s both}
+@keyframes caseStamp{from{opacity:0;scale:1.7}to{opacity:.92;scale:1}}
+.case-photo{
+  background:linear-gradient(180deg,#f7ecd4,#ead9b4);padding:.65rem .65rem .35rem;
+  border-radius:6px;transform:rotate(-1.1deg);
+  box-shadow:0 34px 60px -28px rgb(0 0 0/.9),0 0 0 1px rgb(0 0 0/.35);
+  transition:transform .35s var(--ease-out);will-change:transform;
+}
+.case-tape{
+  position:absolute;top:-.55rem;inset-inline-end:12%;z-index:2;width:5.5rem;height:1.35rem;
+  background:linear-gradient(90deg,rgb(243 227 194/.55),rgb(243 227 194/.8),rgb(243 227 194/.5));
+  transform:rotate(4deg);border-inline:1px dashed rgb(61 44 28/.25);pointer-events:none;
+}
+.case-metric{animation:caseMetricIn .5s var(--ease-out) both}
+@keyframes caseMetricIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.case-progress{position:absolute;inset-inline:0;bottom:0;height:3px;background:rgb(255 255 255/.08)}
+.case-progress span{display:block;height:100%;background:linear-gradient(90deg,#dc2626,var(--primary));transform-origin:0 50%;transition:transform .5s var(--ease-out)}
+html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
+.case-drawer{scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.case-tab{scroll-snap-align:center;background:var(--card)}
+@media (hover:hover) and (pointer:fine){
+  .case-tab:hover img{transform:scale(1.05)}
+}
+.case-tab img{transition:transform .45s var(--ease-out)}
+@media (prefers-reduced-motion:reduce){
+  .case-board,.case-thread,.case-stamp,.case-metric{animation:none!important}
+  .case-photo{transition:none}
+}
+
+/* Before/after evidence wipe: red thread handle over the pinned photo. */
+.before-after-thread{
+  position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,transparent,#ef4444 12%,#dc2626 88%,transparent);
+  box-shadow:0 0 14px rgb(220 38 38/.7);
+}
+.before-after-handle{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  display:grid;place-items:center;width:3rem;height:3rem;border-radius:999px;
+  background:radial-gradient(circle at 35% 30%,#fca5a5,#dc2626 58%,#7f1d1d);
+  color:#fff;box-shadow:0 10px 26px -8px rgb(0 0 0/.85),0 0 0 4px rgb(220 38 38/.25);
+}
+.before-after-range{accent-color:var(--primary);cursor:pointer}

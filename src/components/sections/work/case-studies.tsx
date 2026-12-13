@@ -1,71 +1,278 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Fingerprint } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
 import { SectionShell } from "@/components/ui/section-shell";
 import { caseStudies, type CaseStudy } from "@/lib/case-studies";
 
-// Case-studies evidence board (2026-12-13): the ten cases transferred
-// from the owner's previous site, in Trio Vibe's mafia/investigation
-// identity — case-file number, red pin, evidence stamp. Scope cases
-// carry no performance claim; performance numbers stay labelled
+// Case studies as one open investigation dossier instead of ten identical
+// cards: a pinned evidence photo, red thread and stamp on the board, and a
+// compact file drawer underneath for all ten cases. Selecting a file swaps
+// the dossier in place (click, swipe, arrows or keyboard), so the section
+// stays short on mobile and desktop while every case remains one tap away.
+// Scope cases carry no performance claim; performance numbers stay labelled
 // source-reported exactly as in the source material.
-export function CaseStudyCard({ item, index, lang }: { item: CaseStudy; index: number; lang: Lang }) {
-  const ar = lang === "ar";
-  const fileNo = String(index + 1).padStart(2, "0");
-  return (
-    <a href={`/${lang}/work/case/${item.slug}`} className="spotlight card-lift group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
-      <span aria-hidden className="absolute start-4 top-4 z-10 size-2.5 rounded-full bg-red-600 shadow-[0_0_0_3px_rgba(220,38,38,0.25)]" />
-      <div className="relative overflow-hidden border-b border-border">
-        <img src={item.image} alt={ar ? item.alt_ar : item.alt_en} loading="lazy" width={1440} height={1080} className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-        <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-        <span className="absolute bottom-3 start-3 rounded-full bg-black/70 px-3 py-1 text-xs font-bold text-primary backdrop-blur">
-          {ar ? `ملف قضية ${fileNo}` : `Case file ${fileNo}`}
-        </span>
-        <span className="absolute end-3 top-3 -rotate-6 rounded border-2 border-primary/80 px-2 py-0.5 text-[11px] font-black uppercase text-primary backdrop-blur-sm">
-          {item.kind === "performance" ? (ar ? "أرقام المصدر" : "Source figures") : (ar ? "نطاق موثق" : "Verified scope")}
-        </span>
-      </div>
-      <div className="flex flex-1 flex-col p-4">
-        <p className="eyebrow">{ar ? item.sector_ar : item.sector_en} · {ar ? item.market_ar : item.market_en}</p>
-        <h3 className="mt-2 flex items-start justify-between gap-2 font-display text-lg font-bold leading-snug sm:text-xl [unicode-bidi:plaintext]">
-          {item.client}
-          <ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
-        </h3>
-        <p className="mt-1.5 font-display text-[15px] font-semibold leading-6 text-foreground/90 [unicode-bidi:plaintext]">{ar ? item.title_ar : item.title_en}</p>
-        <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground [unicode-bidi:plaintext]">{ar ? item.summary_ar : item.summary_en}</p>
-        {item.metrics.length ? (
-          <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-dashed border-border pt-3">
-            {item.metrics.slice(0, 2).map((metric) => (
-              <div key={metric.value + metric.label_en}>
-                <dd className="font-display text-xl font-black text-primary" dir="ltr"><bdi>{metric.value}</bdi></dd>
-                <dt className="mt-0.5 text-xs leading-5 text-muted-foreground">{ar ? metric.label_ar : metric.label_en}</dt>
-              </div>
-            ))}
-          </dl>
-        ) : (
-          <p className="mt-3 border-t border-dashed border-border pt-3 text-sm font-semibold text-primary">
-            {ar ? item.duration_ar : item.duration_en}
-          </p>
-        )}
-      </div>
-    </a>
-  );
-}
+type Filter = "all" | "performance" | "scope";
 
 export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string }) {
   const ar = lang === "ar";
+  const [filter, setFilter] = useState<Filter>("all");
+  const [activeSlug, setActiveSlug] = useState(caseStudies[5]!.slug);
+  const railRef = useRef<HTMLDivElement>(null);
+  const photoRef = useRef<HTMLElement>(null);
+  const dragStart = useRef<number | null>(null);
+  const dragged = useRef(false);
+
+  const visible = useMemo(
+    () => (filter === "all" ? caseStudies : caseStudies.filter((c) => c.kind === filter)),
+    [filter],
+  );
+  const activeIndex = Math.max(0, visible.findIndex((c) => c.slug === activeSlug));
+  const item = visible[activeIndex] ?? visible[0]!;
+  const fileNo = String(caseStudies.indexOf(item) + 1).padStart(2, "0");
+
+  const select = (next: CaseStudy) => setActiveSlug(next.slug);
+  const step = (delta: number) => {
+    const next = visible[(activeIndex + delta + visible.length) % visible.length]!;
+    select(next);
+  };
+  const applyFilter = (next: Filter) => {
+    setFilter(next);
+    const list = next === "all" ? caseStudies : caseStudies.filter((c) => c.kind === next);
+    if (!list.some((c) => c.slug === activeSlug)) setActiveSlug(list[0]!.slug);
+  };
+
+  // Keep the open file visible inside the drawer without moving the page.
+  useEffect(() => {
+    const rail = railRef.current;
+    const tab = rail?.querySelector<HTMLElement>(`[data-case-tab="${item.slug}"]`);
+    if (!rail || !tab || typeof rail.scrollTo !== "function") return;
+    rail.scrollTo({ left: tab.offsetLeft - rail.clientWidth / 2 + tab.clientWidth / 2, behavior: "smooth" });
+  }, [item.slug]);
+
+  // Gentle evidence-photo tilt, fine pointers only, transform written
+  // directly to the element (no React re-render per pointer move).
+  const tilt = (event: React.PointerEvent<HTMLElement>) => {
+    const el = photoRef.current;
+    if (!el || event.pointerType !== "mouse") return;
+    const rect = el.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    el.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) rotate(-1.1deg)`;
+  };
+  const untilt = () => {
+    if (photoRef.current) photoRef.current.style.transform = "";
+  };
+
+  const headlineMetrics = item.metrics.length
+    ? [item.metrics[1], item.metrics[2], item.metrics[3]].filter(Boolean)
+    : [];
+
+  const filters: { id: Filter; ar: string; en: string }[] = [
+    { id: "all", ar: "كل الملفات", en: "All files" },
+    { id: "performance", ar: "أرقام أداء", en: "Performance" },
+    { id: "scope", ar: "مواقع وتصميم", en: "Web & design" },
+  ];
+
   return (
     <SectionShell
       id="case-studies"
       eyebrow={eyebrow ?? (ar ? "الكيس ستاديز" : "Case studies")}
-      title={ar ? "ملفات قضايا حقيقية، بالأدلة والأرقام" : "Real case files, with evidence and numbers"}
+      title={ar ? "افتح ملفًا. شوف الدليل بنفسك." : "Open a file. See the evidence yourself."}
       sub={ar
-        ? "عشر حالات من أعمالنا: خمسة نطاق موقع وتصميم موثق بلا ادعاء أداء، وخمسة أرقام أداء كما وردت في مادة المصدر وموسومة بذلك. افتح أي ملف لقراءة التحدي والاستراتيجية والنتيجة."
-        : "Ten cases from our work: five verified website and design scope with no performance claim, and five with performance figures exactly as reported in the source material and labelled as such. Open any file for the challenge, strategy and result."}
+        ? "عشر قضايا على لوحة التحقيق. اختر ملفًا من الدرج، واسحب أو استخدم الأسهم للتنقل بينها."
+        : "Ten cases on the investigation board. Pick a file from the drawer, or swipe and use the arrows to move between them."}
     >
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {caseStudies.map((item, index) => (
-          <CaseStudyCard key={item.slug} item={item} index={index} lang={lang} />
-        ))}
+      <div
+        className="case-dossier"
+        onKeyDown={(event) => {
+          if (event.key === "ArrowRight") step(ar ? -1 : 1);
+          if (event.key === "ArrowLeft") step(ar ? 1 : -1);
+        }}
+      >
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={ar ? "تصفية الملفات" : "Filter files"}>
+            {filters.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={filter === f.id}
+                onClick={() => applyFilter(f.id)}
+                className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors motion-reduce:transition-none ${
+                  filter === f.id
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border text-muted-foreground hover:border-primary/60 hover:text-foreground"
+                }`}
+              >
+                {ar ? f.ar : f.en}
+                <span className="ms-1.5 text-xs opacity-75" dir="ltr">
+                  {f.id === "all" ? caseStudies.length : caseStudies.filter((c) => c.kind === f.id).length}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <p className="text-sm font-semibold text-muted-foreground" dir="ltr" aria-hidden>
+              {activeIndex + 1} / {visible.length}
+            </p>
+            <button type="button" onClick={() => step(-1)} aria-label={ar ? "الملف السابق" : "Previous file"} className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary">
+              <ArrowLeft className="size-5 rtl:-scale-x-100" />
+            </button>
+            <button type="button" onClick={() => step(1)} aria-label={ar ? "الملف التالي" : "Next file"} className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary">
+              <ArrowRight className="size-5 rtl:-scale-x-100" />
+            </button>
+          </div>
+        </div>
+
+        <article
+          key={item.slug}
+          aria-live="polite"
+          aria-label={ar ? `ملف قضية ${fileNo}: ${item.client}` : `Case file ${fileNo}: ${item.client}`}
+          className="evidence-board case-board relative overflow-hidden rounded-3xl border border-border"
+          style={{ touchAction: "pan-y" }}
+          onPointerDown={(event) => { dragStart.current = event.clientX; dragged.current = false; }}
+          onPointerMove={(event) => {
+            if (dragStart.current !== null && Math.abs(event.clientX - dragStart.current) > 10) dragged.current = true;
+          }}
+          onPointerUp={(event) => {
+            if (dragStart.current === null) return;
+            const dx = event.clientX - dragStart.current;
+            dragStart.current = null;
+            if (Math.abs(dx) < 56) return;
+            step(ar ? (dx > 0 ? 1 : -1) : dx < 0 ? 1 : -1);
+          }}
+          onPointerCancel={() => { dragStart.current = null; }}
+          onClickCapture={(event) => {
+            if (dragged.current) { event.preventDefault(); event.stopPropagation(); dragged.current = false; }
+          }}
+        >
+          <div aria-hidden className="evidence-string case-thread" />
+          <span aria-hidden className="case-folder-tab">
+            {ar ? `ملف قضية ${fileNo}` : `Case file ${fileNo}`}
+          </span>
+          <span aria-hidden className="evidence-stamp case-stamp end-4 top-5 sm:end-8">
+            {item.kind === "performance" ? (ar ? "أرقام المصدر" : "Source figures") : (ar ? "نطاق موثق" : "Verified scope")}
+          </span>
+
+          <div className="relative z-[1] grid items-center gap-5 px-4 pb-6 pt-14 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:px-12 lg:pb-9 lg:pt-16">
+            <figure
+              ref={photoRef}
+              className="case-photo relative mx-auto w-full max-w-xl"
+              onPointerMove={tilt}
+              onPointerLeave={untilt}
+            >
+              <span aria-hidden className="evidence-pin start-1/2 top-2 z-10 -translate-x-1/2 rtl:translate-x-1/2" />
+              <span aria-hidden className="case-tape" />
+              <img
+                src={item.image}
+                alt={ar ? item.alt_ar : item.alt_en}
+                width={1440}
+                height={900}
+                loading="lazy"
+                draggable={false}
+                className="aspect-[16/10] w-full select-none rounded-[4px] object-cover"
+              />
+              <figcaption className="flex items-center justify-between gap-3 px-1 pt-2.5 text-xs font-semibold text-[#3d2c1c]">
+                <span className="[unicode-bidi:plaintext]">{item.client}</span>
+                <span>{ar ? item.market_ar : item.market_en}</span>
+              </figcaption>
+            </figure>
+
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase ltr:tracking-[0.16em] text-primary">
+                {ar ? item.sector_ar : item.sector_en} · {ar ? item.duration_ar : item.duration_en}
+              </p>
+              <h3 className="mt-2 font-display text-[clamp(1.8rem,5vw,3rem)] font-black leading-[1.15] rtl:leading-[1.35] [unicode-bidi:plaintext]">
+                {item.client}
+              </h3>
+              <p className="mt-1.5 font-display text-lg font-semibold leading-7 text-foreground/92 [unicode-bidi:plaintext]">
+                {ar ? item.title_ar : item.title_en}
+              </p>
+              <p className="mt-2.5 line-clamp-3 max-w-xl text-[15px] leading-7 text-muted-foreground [unicode-bidi:plaintext]">
+                {ar ? item.summary_ar : item.summary_en}
+              </p>
+
+              {headlineMetrics.length ? (
+                <dl className="mt-5 grid grid-cols-3 gap-3 border-y border-dashed border-white/15 py-4">
+                  {headlineMetrics.map((metric, i) => (
+                    <div key={metric!.value + metric!.label_en} className="case-metric" style={{ animationDelay: `${120 + i * 90}ms` }}>
+                      <dd className="font-display text-[clamp(1.35rem,4.5vw,2.1rem)] font-black leading-none text-primary" dir="ltr">
+                        <bdi>{metric!.value}</bdi>
+                      </dd>
+                      <dt className="mt-1.5 text-[11px] leading-4 text-muted-foreground sm:text-xs sm:leading-5">
+                        {ar ? metric!.label_ar : metric!.label_en}
+                      </dt>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p className="mt-5 flex items-start gap-2.5 border-y border-dashed border-white/15 py-4 text-[15px] font-semibold leading-7">
+                  <Fingerprint aria-hidden className="mt-1 size-5 shrink-0 text-primary" />
+                  <span className="[unicode-bidi:plaintext]">{ar ? item.services_ar : item.services_en}</span>
+                </p>
+              )}
+
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <a
+                  href={`/${lang}/work/case/${item.slug}`}
+                  className="inline-flex min-h-12 items-center gap-1.5 rounded-full bg-primary px-6 font-semibold text-primary-foreground transition-transform duration-200 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:scale-100"
+                >
+                  {ar ? "افتح الملف كاملًا" : "Open the full file"}
+                  <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
+                </a>
+                <button type="button" onClick={() => step(1)} className="inline-flex min-h-12 items-center px-2 font-semibold text-primary underline-offset-4 hover:underline">
+                  {ar ? "الملف التالي" : "Next file"}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div aria-hidden className="case-progress">
+            <span style={{ transform: `scaleX(${(activeIndex + 1) / visible.length})` }} />
+          </div>
+        </article>
+
+        <div
+          ref={railRef}
+          className="case-drawer no-scrollbar mt-3 flex gap-2.5 overflow-x-auto pb-1"
+          role="group"
+          aria-label={ar ? "درج ملفات القضايا" : "Case file drawer"}
+        >
+          {visible.map((c) => {
+            const active = c.slug === item.slug;
+            const no = String(caseStudies.indexOf(c) + 1).padStart(2, "0");
+            return (
+              <button
+                key={c.slug}
+                type="button"
+                data-case-tab={c.slug}
+                aria-current={active}
+                aria-label={ar ? `افتح ملف ${no}: ${c.client}` : `Open file ${no}: ${c.client}`}
+                onClick={() => select(c)}
+                onMouseEnter={() => { if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) select(c); }}
+                onFocus={() => select(c)}
+                className={`case-tab group relative w-[8.75rem] shrink-0 overflow-hidden rounded-xl border text-start transition-[border-color,transform,opacity] duration-200 motion-reduce:transition-none sm:w-44 ${
+                  active
+                    ? "border-primary opacity-100"
+                    : "border-border opacity-70 hover:-translate-y-0.5 hover:border-primary/50 hover:opacity-100"
+                }`}
+              >
+                <span className="relative block overflow-hidden">
+                  <img src={c.image} alt="" width={352} height={198} loading="lazy" draggable={false} className="aspect-[16/9] w-full select-none object-cover" />
+                  <span aria-hidden className={`absolute start-2 top-2 size-2 rounded-full shadow-[0_0_0_3px_rgba(220,38,38,0.25)] ${active ? "bg-red-500" : "bg-red-800"}`} />
+                  <span aria-hidden className="absolute bottom-1.5 end-2 rounded bg-black/75 px-1.5 py-0.5 font-display text-[11px] font-black text-primary" dir="ltr">
+                    {no}
+                  </span>
+                </span>
+                <span className="block truncate bg-card px-2.5 py-2 text-[13px] font-bold [unicode-bidi:plaintext]">
+                  {c.client}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-2 text-center text-xs text-muted-foreground">
+          {ar ? "مرّر فوق ملف أو اسحب اللوحة — كل قضية تفتح في مكانها" : "Hover a file or swipe the board — each case opens in place"}
+        </p>
       </div>
     </SectionShell>
   );
