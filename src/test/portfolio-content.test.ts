@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { caseProfiles, portfolioSectors, portfolioServices, serviceLabels } from "@/lib/portfolio-content";
 import { caseSections } from "@/lib/master-audit-content";
 import { brandsForSector } from "@/lib/brand-groups";
-import { fallbackSectors } from "@/lib/fallback-content";
+import { fallbackSectors, sectorDetail } from "@/lib/fallback-content";
 
 describe("portfolio case profiles", () => {
   it("covers exactly the four documented cases", () => {
@@ -44,5 +44,20 @@ describe("portfolio case profiles", () => {
     }
     // Every sector carries grouped companies, so no sector box is empty.
     for (const slug of sectorSlugs) expect(brandsForSector(slug).length).toBeGreaterThan(0);
+  });
+  it("every sector has its own way-of-working description in both languages", () => {
+    const introsAr = fallbackSectors.map((s) => s.intro_ar);
+    const introsEn = fallbackSectors.map((s) => s.intro_en);
+    expect(new Set(introsAr).size).toBe(8);
+    expect(new Set(introsEn).size).toBe(8);
+    for (const sector of fallbackSectors) {
+      expect(sector.intro_ar.length).toBeGreaterThan(80);
+      expect(sector.intro_en.length).toBeGreaterThan(80);
+      const detail = sectorDetail[sector.slug]!;
+      expect(detail.focus_ar.length).toBeGreaterThan(120);
+      expect(detail.focus_en.length).toBeGreaterThan(120);
+      expect(detail.points_ar).toHaveLength(4);
+      expect(detail.points_en).toHaveLength(4);
+    }
   });
 });
