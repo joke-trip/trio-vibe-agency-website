@@ -15,12 +15,13 @@ export function Hero({ section, media, lang, contact }: { section: Tables<"secti
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 90]);
+  const y = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 26]);
+  const cardOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 1, reduced ? 1 : 0.88]);
   const lines = localized(section, "headline", lang).split(". ").map((line, index, all) => index < all.length - 1 ? `${line}.` : line);
   const [chips = ""] = localized(section, "body", lang).split("|");
   const markets = (lang === "en" ? contact.markets_en : contact.markets_ar).join(" · ");
   return (
-    <section ref={ref} id="top" className="relative flex items-center overflow-hidden pb-14 pt-28 sm:min-h-[100svh] lg:pb-20 lg:pt-32">
+    <section ref={ref} id="top" className="relative flex items-center overflow-x-clip pb-14 pt-28 sm:min-h-[100svh] lg:pb-20 lg:pt-32">
       <div aria-hidden className="hero-glow" /><div aria-hidden className="hero-glow hero-glow-b" />
       <div className="container-site grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
         <div>
@@ -38,7 +39,7 @@ export function Hero({ section, media, lang, contact }: { section: Tables<"secti
           </motion.div>
           <p className="mt-6 text-xs uppercase ltr:tracking-[0.14em] text-muted-foreground md:mt-8">{markets}</p>
         </div>
-        <motion.div style={{ y }} initial={reduced ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }} className="group relative">
+        <motion.div style={{ y, opacity: cardOpacity, willChange: "transform, opacity" }} initial={reduced ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }} className="group relative">
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
           <MediaImage media={media} lang={lang} eager className="rounded-2xl border border-border shadow-2xl" sizes="(max-width: 1024px) 100vw, 42vw" />
           <div className="absolute -bottom-4 start-4 rounded-xl glass border border-border px-4 py-3 sm:-bottom-5 sm:start-5 sm:px-5 sm:py-4"><span className="bidi-num font-display text-2xl text-primary sm:text-3xl">12×</span><p className="mt-1 text-[11px] uppercase ltr:tracking-[0.12em] text-muted-foreground">{lang === "en" ? "Documented ROAS" : "ROAS موثق"}</p></div>
