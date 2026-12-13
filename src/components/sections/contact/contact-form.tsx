@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { AnimatePresence, motion } from "motion/react";
+import { CheckCircle2, Mail, MessageCircle, X } from "lucide-react";
 import type { Lang } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
@@ -9,9 +11,45 @@ import { trackEvent } from "@/lib/analytics";
 
 const budgetValues = ["lean", "mid", "advanced", "not-sure"] as const;
 
-// The pricing page links here with ?budget=<summary> (service · market ·
-// scope · timeline · low|mid|high · plan). Map the range token to the
-// select and keep the full summary as the starting message.
+// Country dial codes: Egypt default, Gulf first, then common Arab/world.
+const COUNTRIES: { code: string; en: string; ar: string }[] = [
+  { code: "+20", en: "Egypt", ar: "مصر" },
+  { code: "+966", en: "Saudi Arabia", ar: "السعودية" },
+  { code: "+971", en: "UAE", ar: "الإمارات" },
+  { code: "+965", en: "Kuwait", ar: "الكويت" },
+  { code: "+974", en: "Qatar", ar: "قطر" },
+  { code: "+973", en: "Bahrain", ar: "البحرين" },
+  { code: "+968", en: "Oman", ar: "عُمان" },
+  { code: "+962", en: "Jordan", ar: "الأردن" },
+  { code: "+961", en: "Lebanon", ar: "لبنان" },
+  { code: "+964", en: "Iraq", ar: "العراق" },
+  { code: "+963", en: "Syria", ar: "سوريا" },
+  { code: "+970", en: "Palestine", ar: "فلسطين" },
+  { code: "+967", en: "Yemen", ar: "اليمن" },
+  { code: "+218", en: "Libya", ar: "ليبيا" },
+  { code: "+216", en: "Tunisia", ar: "تونس" },
+  { code: "+213", en: "Algeria", ar: "الجزائر" },
+  { code: "+212", en: "Morocco", ar: "المغرب" },
+  { code: "+249", en: "Sudan", ar: "السودان" },
+  { code: "+222", en: "Mauritania", ar: "موريتانيا" },
+  { code: "+252", en: "Somalia", ar: "الصومال" },
+  { code: "+253", en: "Djibouti", ar: "جيبوتي" },
+  { code: "+269", en: "Comoros", ar: "جزر القمر" },
+  { code: "+90", en: "Türkiye", ar: "تركيا" },
+  { code: "+44", en: "United Kingdom", ar: "بريطانيا" },
+  { code: "+49", en: "Germany", ar: "ألمانيا" },
+  { code: "+33", en: "France", ar: "فرنسا" },
+  { code: "+39", en: "Italy", ar: "إيطاليا" },
+  { code: "+34", en: "Spain", ar: "إسبانيا" },
+  { code: "+31", en: "Netherlands", ar: "هولندا" },
+  { code: "+1", en: "USA / Canada", ar: "أمريكا / كندا" },
+  { code: "+61", en: "Australia", ar: "أستراليا" },
+  { code: "+91", en: "India", ar: "الهند" },
+  { code: "+92", en: "Pakistan", ar: "باكستان" },
+  { code: "+60", en: "Malaysia", ar: "ماليزيا" },
+  { code: "+62", en: "Indonesia", ar: "إندونيسيا" },
+];
+
 function parseInitialBudget(initialBudget?: string) {
   const raw = (initialBudget ?? "").trim();
   if (!raw) return { budget: "", message: "" };
@@ -28,11 +66,14 @@ function parseInitialBudget(initialBudget?: string) {
   return { budget, message: isPlainValue ? "" : raw.slice(0, 500) };
 }
 
+type Brief = { name: string; brand: string; email: string; phone: string; market: string; service_needed: string; budget_range: string; message: string };
+
 export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang; capabilities: Tables<"capabilities">[]; initialBudget?: string | undefined }) {
   const submit = useServerFn(submitBrief);
-  const [state, setState] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "error">("idle");
   const [message, setMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<string, string>>>({});
+  const [popout, setPopout] = useState<{ brief: Brief; saved: boolean } | null>(null);
   const startedAt = useRef(0);
   const formRef = useRef<HTMLFormElement>(null);
   const initial = parseInitialBudget(initialBudget);
@@ -43,58 +84,161 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
     const script = document.createElement("script"); script.id = "turnstile-script"; script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js"; script.async = true;
     document.head.appendChild(script);
   }, []);
-  const labels = lang === "en"
-    ? { name: "Your name", email: "Email", phone: "Phone / WhatsApp", brand: "Brand / business", market: "Market", service: "Service needed", budget: "Budget range", message: "Where is your brand today?", submit: "Send brief", success: "Your brief is saved. We’ll read it and come back with an honest first take.", error: "Please check the highlighted fields and try again.", choose: "Choose", budgets: { lean: "Lean", mid: "Mid", advanced: "Advanced", "not-sure": "Not sure yet" } }
-    : { name: "اسمك", email: "البريد الإلكتروني", phone: "الهاتف / واتساب", brand: "العلامة / النشاط", market: "السوق", service: "الخدمة المطلوبة", budget: "الميزانية التقريبية", message: "ما وضع علامتك اليوم؟", submit: "إرسال الطلب", success: "تم حفظ طلبك. سنقرأه ونعود إليك بقراءة صادقة لما تبدأ به.", error: "راجع الحقول المحددة وحاول مرة أخرى.", choose: "اختر", budgets: { lean: "اقتصادي", mid: "متوسط", advanced: "متقدم", "not-sure": "مش متأكد لسه" } };
+  useEffect(() => {
+    if (!popout) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setPopout(null); };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [popout]);
+
+  const t = lang === "en"
+    ? { step1: "About you", step2: "Your project", step3: "Budget & details", name: "Your name", email: "Email", phone: "Phone / WhatsApp", country: "Country code", brand: "Brand / business", market: "Market", service: "Service needed", budget: "Budget range", message: "Where is your brand today? Tell us about the project.", submit: "Send my request", sending: "Sending…", error: "Please check the highlighted fields and try again.", choose: "Choose", budgets: { lean: "Lean", mid: "Mid", advanced: "Advanced", "not-sure": "Not sure yet" }, markets: ["Egypt", "Saudi Arabia", "UAE", "Other"],
+        successTitle: "Your request was sent successfully", successBody: "We saved your brief and prepared your full message below. Send it to us on WhatsApp or by email so we can reply faster.",
+        failTitle: "Your message is ready", failBody: "We couldn't save your brief automatically, so please send the full message below on WhatsApp or by email — nothing is lost.",
+        sendWhats: "Send on WhatsApp", sendMail: "Send by email", close: "Close", another: "Send another request", mailSubject: "New project request — Trio Vibe",
+        sum: { name: "Name", brand: "Brand", service: "Service", market: "Market", budget: "Budget", phone: "Phone / WhatsApp", email: "Email", details: "Project details" } }
+    : { step1: "عنك", step2: "مشروعك", step3: "الميزانية والتفاصيل", name: "اسمك", email: "البريد الإلكتروني", phone: "رقم الهاتف / واتساب", country: "كود الدولة", brand: "العلامة / النشاط", market: "السوق", service: "الخدمة المطلوبة", budget: "الميزانية التقريبية", message: "ما وضع علامتك اليوم؟ احكيلنا عن المشروع.", submit: "إرسال الطلب", sending: "جارٍ الإرسال…", error: "راجع الحقول المحددة وحاول مرة أخرى.", choose: "اختر", budgets: { lean: "اقتصادي", mid: "متوسط", advanced: "متقدم", "not-sure": "مش متأكد لسه" }, markets: ["مصر", "السعودية", "الإمارات", "أخرى"],
+        successTitle: "تم إرسال طلبك بنجاح", successBody: "حفظنا طلبك وجهزنا رسالتك كاملة تحت. ابعتهالنا على واتساب أو بالميل عشان نرد عليك أسرع.",
+        failTitle: "رسالتك جاهزة", failBody: "ما قدرناش نحفظ طلبك تلقائيًا، فابعت الرسالة الكاملة تحت على واتساب أو بالميل — مفيش حاجة ضاعت.",
+        sendWhats: "أرسل على واتساب", sendMail: "أرسل عن طريق الميل", close: "إغلاق", another: "إرسال طلب آخر", mailSubject: "طلب مشروع جديد — Trio Vibe",
+        sum: { name: "الاسم", brand: "العلامة", service: "الخدمة", market: "السوق", budget: "الميزانية", phone: "الهاتف / واتساب", email: "البريد", details: "تفاصيل المشروع" } };
   const fieldErrorText: Record<string, string> = lang === "en"
     ? { name: "Please enter your name (at least 2 characters).", email: "Please enter a valid email address.", phone: "Please enter a valid phone number.", brand: "Please enter your brand or business name.", market: "Please choose your market.", service_needed: "Please choose the service you need.", budget_range: "Please choose a budget range.", message: "Please tell us a little more (at least 10 characters)." }
     : { name: "اكتب اسمك (حرفين على الأقل).", email: "اكتب بريدًا إلكترونيًا صحيحًا.", phone: "اكتب رقم هاتف صحيحًا.", brand: "اكتب اسم العلامة أو النشاط.", market: "اختر السوق.", service_needed: "اختر الخدمة المطلوبة.", budget_range: "اختر نطاق الميزانية.", message: "اكتب تفاصيل أكثر قليلًا (١٠ أحرف على الأقل)." };
+
+  const buildMessage = (b: Brief) => [
+    lang === "en" ? "Hello Trio Vibe, I'd like to start a project." : "أهلًا Trio Vibe، عايز أبدأ مشروع.",
+    `${t.sum.name}: ${b.name}`,
+    `${t.sum.brand}: ${b.brand}`,
+    `${t.sum.service}: ${b.service_needed}`,
+    `${t.sum.market}: ${b.market}`,
+    `${t.sum.budget}: ${t.budgets[b.budget_range as keyof typeof t.budgets] ?? b.budget_range}`,
+    `${t.sum.phone}: ${b.phone}`,
+    `${t.sum.email}: ${b.email}`,
+    `${t.sum.details}: ${b.message}`,
+  ].join("\n");
+
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setState("sending"); setMessage(""); setFieldErrors({});
-    const raw = Object.fromEntries(new FormData(event.currentTarget).entries());
-    const parsed = contactSchema.safeParse({ ...raw, startedAt: startedAt.current });
+    const raw = Object.fromEntries(new FormData(event.currentTarget).entries()) as Record<string, string>;
+    const localPhone = (raw["phone_local"] ?? "").replace(/[\s()-]/g, "").replace(/^0+/, "");
+    const phone = `${raw["country_code"] ?? "+20"}${localPhone}`;
+    const brief: Brief = { name: raw["name"] ?? "", brand: raw["brand"] ?? "", email: raw["email"] ?? "", phone, market: raw["market"] ?? "", service_needed: raw["service_needed"] ?? "", budget_range: raw["budget_range"] ?? "", message: raw["message"] ?? "" };
+    const parsed = contactSchema.safeParse({ ...brief, company_website: raw["company_website"] ?? "", startedAt: startedAt.current });
     if (!parsed.success) {
       const errors: Partial<Record<string, string>> = {};
       for (const issue of parsed.error.issues) {
         const field = String(issue.path[0] ?? "");
-        if (field && !errors[field]) errors[field] = fieldErrorText[field] ?? labels.error;
+        if (field && !errors[field]) errors[field] = fieldErrorText[field] ?? t.error;
       }
-      setFieldErrors(errors); setState("error"); setMessage(labels.error);
+      setFieldErrors(errors); setState("error"); setMessage(t.error);
       const firstField = Object.keys(errors)[0];
-      if (firstField) formRef.current?.querySelector<HTMLElement>(`[name="${firstField}"]`)?.focus({ preventScroll: false });
+      const focusName = firstField === "phone" ? "phone_local" : firstField;
+      if (focusName) formRef.current?.querySelector<HTMLElement>(`[name="${focusName}"]`)?.focus({ preventScroll: false });
       return;
     }
+    let saved = false;
     try {
       const result = await submit({ data: parsed.data });
-      if (!result.ok) { setState("error"); setMessage(result.message ?? labels.error); return; }
-      setState("success"); trackEvent("contact_submit"); formRef.current?.reset();
-    } catch { setState("error"); setMessage(labels.error); }
+      saved = Boolean(result.ok);
+    } catch { saved = false; }
+    if (saved) trackEvent("contact_submit");
+    setState("idle");
+    setPopout({ brief, saved });
+    formRef.current?.reset();
+    startedAt.current = Date.now();
   };
-  const input = "w-full scroll-mt-32 rounded-xl border border-border bg-card px-4 py-3 text-sm outline-none transition-colors focus:border-primary";
-  const labelClass = "mb-2 block text-sm font-medium";
+
+  const input = "min-h-11 w-full scroll-mt-32 rounded-xl border border-border bg-card px-4 py-3 text-base outline-none transition-colors focus:border-primary";
+  const labelClass = "mb-2 block text-base font-medium";
+  const chip = "flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-primary-foreground hover:border-primary/60";
   const errorFor = (field: string) => fieldErrors[field]
-    ? <p id={`contact-${field}-error`} role="alert" className="mt-2 text-sm text-primary">{fieldErrors[field]}</p>
-    : null;
+    ? <p id={`contact-${field}-error`} role="alert" className="mt-2 text-sm text-primary">{fieldErrors[field]}</p> : null;
   const describedBy = (field: string) => fieldErrors[field] ? `contact-${field}-error` : undefined;
-  if (state === "success") return <div role="status" className="rounded-2xl border border-primary/40 bg-primary/5 p-8"><p className="font-display text-3xl text-primary">{lang === "en" ? "Brief received." : "وصلنا طلبك."}</p><p className="mt-4 text-base leading-8 text-muted-foreground">{labels.success}</p></div>;
-  return <form ref={formRef} onSubmit={onSubmit} className="relative grid scroll-mt-28 gap-5" noValidate>
-    <div className="grid gap-5 sm:grid-cols-2">
-      <div><label htmlFor="contact-name" className={labelClass}>{labels.name}</label><input id="contact-name" required name="name" type="text" autoComplete="name" minLength={2} maxLength={100} placeholder={labels.name} aria-invalid={Boolean(fieldErrors["name"])} aria-describedby={describedBy("name")} className={input} />{errorFor("name")}</div>
-      <div><label htmlFor="contact-brand" className={labelClass}>{labels.brand}</label><input id="contact-brand" required name="brand" type="text" autoComplete="organization" minLength={2} maxLength={120} placeholder={labels.brand} aria-invalid={Boolean(fieldErrors["brand"])} aria-describedby={describedBy("brand")} className={input} />{errorFor("brand")}</div>
-    </div>
-    <div className="grid gap-5 sm:grid-cols-2">
-      <div><label htmlFor="contact-email" className={labelClass}>{labels.email}</label><input id="contact-email" required name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder="name@example.com" dir="ltr" aria-invalid={Boolean(fieldErrors["email"])} aria-describedby={describedBy("email")} className={input} />{errorFor("email")}</div>
-      <div><label htmlFor="contact-phone" className={labelClass}>{labels.phone}</label><input id="contact-phone" required name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={24} placeholder="+20 ..." dir="ltr" aria-invalid={Boolean(fieldErrors["phone"])} aria-describedby={describedBy("phone")} className={input} />{errorFor("phone")}</div>
-    </div>
-    <div className="grid gap-5 sm:grid-cols-2">
-      <div><label htmlFor="contact-market" className={labelClass}>{labels.market}</label><select id="contact-market" required name="market" aria-invalid={Boolean(fieldErrors["market"])} aria-describedby={describedBy("market")} className={input} defaultValue=""><option value="" disabled>{labels.choose}</option>{(lang === "en" ? ["Egypt", "Saudi Arabia", "UAE"] : ["مصر", "السعودية", "الإمارات"]).map((market) => <option key={market}>{market}</option>)}</select>{errorFor("market")}</div>
-      <div><label htmlFor="contact-service" className={labelClass}>{labels.service}</label><select id="contact-service" required name="service_needed" aria-invalid={Boolean(fieldErrors["service_needed"])} aria-describedby={describedBy("service_needed")} className={input} defaultValue=""><option value="" disabled>{labels.choose}</option>{capabilities.map((item) => <option key={item.id} value={localized(item, "title", lang)}>{localized(item, "title", lang)}</option>)}</select>{errorFor("service_needed")}</div>
-    </div>
-    <div><label htmlFor="contact-budget" className={labelClass}>{labels.budget}</label><select id="contact-budget" required name="budget_range" aria-invalid={Boolean(fieldErrors["budget_range"])} aria-describedby={describedBy("budget_range")} className={input} defaultValue={initial.budget}><option value="" disabled>{labels.choose}</option>{budgetValues.map((value) => <option key={value} value={value}>{labels.budgets[value]}</option>)}</select>{errorFor("budget_range")}</div>
-    <div><label htmlFor="contact-message" className={labelClass}>{labels.message}</label><textarea id="contact-message" required name="message" minLength={10} maxLength={2000} rows={5} defaultValue={initial.message} placeholder={labels.message} aria-invalid={Boolean(fieldErrors["message"])} aria-describedby={describedBy("message")} className={input} />{errorFor("message")}</div>
-    <input name="company_website" tabIndex={-1} autoComplete="off" className="absolute -left-[10000px] h-px w-px" aria-hidden="true" />
-    {import.meta.env["VITE_TURNSTILE_SITE_KEY"] ? <div className="cf-turnstile" data-sitekey={import.meta.env["VITE_TURNSTILE_SITE_KEY"]} data-theme="dark" /> : null}
-    <button type="submit" disabled={state === "sending"} className="relative z-10 scroll-mt-32 scroll-mb-10 rounded-full bg-primary px-7 py-4 text-sm font-semibold text-primary-foreground disabled:opacity-50">{state === "sending" ? "…" : labels.submit}</button>
-    {state === "error" && message ? <p role="alert" className="text-sm text-primary">{message}</p> : null}
-  </form>;
+  const stepHead = (n: string, label: string) => (
+    <div className="flex items-center gap-3 pt-2"><span dir="ltr" className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{n}</span><h3 className="font-display text-xl">{label}</h3><span className="h-px flex-1 bg-border" /></div>
+  );
+
+  const popMessage = popout ? buildMessage(popout.brief) : "";
+
+  return <>
+    <form ref={formRef} onSubmit={onSubmit} className="relative grid scroll-mt-28 gap-6" noValidate>
+      {stepHead("1", t.step1)}
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div><label htmlFor="contact-name" className={labelClass}>{t.name}</label><input id="contact-name" required name="name" type="text" autoComplete="name" minLength={2} maxLength={100} placeholder={t.name} aria-invalid={Boolean(fieldErrors["name"])} aria-describedby={describedBy("name")} className={input} />{errorFor("name")}</div>
+        <div><label htmlFor="contact-brand" className={labelClass}>{t.brand}</label><input id="contact-brand" required name="brand" type="text" autoComplete="organization" minLength={2} maxLength={120} placeholder={t.brand} aria-invalid={Boolean(fieldErrors["brand"])} aria-describedby={describedBy("brand")} className={input} />{errorFor("brand")}</div>
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="contact-phone" className={labelClass}>{t.phone}</label>
+          <div dir="ltr" className="flex gap-2">
+            <select name="country_code" aria-label={t.country} defaultValue="+20" className="min-h-11 w-[8.5rem] shrink-0 rounded-xl border border-border bg-card px-2 py-3 text-base outline-none focus:border-primary">
+              {COUNTRIES.map((c) => <option key={`${c.code}-${c.en}`} value={c.code}>{c.code} {lang === "en" ? c.en : c.ar}</option>)}
+            </select>
+            <input id="contact-phone" required name="phone_local" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={15} placeholder="109 426 2726" aria-invalid={Boolean(fieldErrors["phone"])} aria-describedby={describedBy("phone")} className={input} />
+          </div>
+          {errorFor("phone")}
+        </div>
+        <div><label htmlFor="contact-email" className={labelClass}>{t.email}</label><input id="contact-email" required name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder="name@example.com" dir="ltr" aria-invalid={Boolean(fieldErrors["email"])} aria-describedby={describedBy("email")} className={input} />{errorFor("email")}</div>
+      </div>
+
+      {stepHead("2", t.step2)}
+      <fieldset>
+        <legend className={labelClass}>{t.service}</legend>
+        <div className="flex flex-wrap gap-2.5">
+          {capabilities.map((item) => { const title = localized(item, "title", lang); return (
+            <label key={item.id} className={chip}><input type="radio" name="service_needed" value={title} className="sr-only" />{title}</label>
+          ); })}
+        </div>
+        {errorFor("service_needed")}
+      </fieldset>
+      <fieldset>
+        <legend className={labelClass}>{t.market}</legend>
+        <div className="flex flex-wrap gap-2.5">
+          {t.markets.map((market) => (
+            <label key={market} className={chip}><input type="radio" name="market" value={market} className="sr-only" />{market}</label>
+          ))}
+        </div>
+        {errorFor("market")}
+      </fieldset>
+
+      {stepHead("3", t.step3)}
+      <fieldset>
+        <legend className={labelClass}>{t.budget}</legend>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {budgetValues.map((value) => (
+            <label key={value} className={chip}><input type="radio" name="budget_range" value={value} defaultChecked={initial.budget === value} className="sr-only" />{t.budgets[value]}</label>
+          ))}
+        </div>
+        {errorFor("budget_range")}
+      </fieldset>
+      <div><label htmlFor="contact-message" className={labelClass}>{t.message}</label><textarea id="contact-message" required name="message" minLength={10} maxLength={2000} rows={5} defaultValue={initial.message} placeholder={t.message} aria-invalid={Boolean(fieldErrors["message"])} aria-describedby={describedBy("message")} className={input} />{errorFor("message")}</div>
+      <input name="company_website" tabIndex={-1} autoComplete="off" className="absolute -left-[10000px] h-px w-px" aria-hidden="true" />
+      {import.meta.env["VITE_TURNSTILE_SITE_KEY"] ? <div className="cf-turnstile" data-sitekey={import.meta.env["VITE_TURNSTILE_SITE_KEY"]} data-theme="dark" /> : null}
+      <button type="submit" disabled={state === "sending"} className="relative z-10 min-h-12 scroll-mt-32 scroll-mb-10 rounded-full bg-primary px-7 py-4 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.01] disabled:opacity-50">{state === "sending" ? t.sending : t.submit}</button>
+      {state === "error" && message ? <p role="alert" className="text-base text-primary">{message}</p> : null}
+    </form>
+
+    <AnimatePresence>
+      {popout ? (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] grid place-items-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={popout.saved ? t.successTitle : t.failTitle} onClick={() => setPopout(null)}>
+          <motion.div initial={{ opacity: 0, y: 32, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.98 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }} className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl border border-primary/40 bg-background p-6 shadow-2xl sm:p-8" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4">
+              <motion.span initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.12, type: "spring", stiffness: 260, damping: 18 }} className="grid size-14 shrink-0 place-items-center rounded-full bg-primary/15 text-primary"><CheckCircle2 className="size-8" /></motion.span>
+              <button type="button" onClick={() => setPopout(null)} aria-label={t.close} className="grid size-11 shrink-0 place-items-center rounded-full border border-border hover:border-primary"><X className="size-5" /></button>
+            </div>
+            <h3 className="mt-4 font-display text-2xl sm:text-3xl">{popout.saved ? t.successTitle : t.failTitle}</h3>
+            <p className="mt-3 text-base leading-8 text-muted-foreground">{popout.saved ? t.successBody : t.failBody}</p>
+            <pre className="mt-5 whitespace-pre-wrap rounded-2xl border border-border bg-card p-4 font-sans text-base leading-7">{popMessage}</pre>
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <a href={`https://wa.me/201094262726?text=${encodeURIComponent(popMessage)}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3.5 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.02]"><MessageCircle className="size-5" />{t.sendWhats}</a>
+              <a href={`mailto:triiovibe@gmail.com?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(popMessage)}`} className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary px-5 py-3.5 text-base font-semibold text-primary transition-transform hover:scale-[1.02]"><Mail className="size-5" />{t.sendMail}</a>
+            </div>
+            <button type="button" onClick={() => setPopout(null)} className="mt-4 min-h-11 w-full rounded-full px-5 py-2.5 text-base text-muted-foreground hover:text-primary">{t.another}</button>
+          </motion.div>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  </>;
 }
