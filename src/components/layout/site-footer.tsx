@@ -20,7 +20,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
           <p className="eyebrow mb-4">{ar ? "استكشف" : "Explore"}</p>
           <div className="grid gap-1 text-sm text-muted-foreground">
             <a className={linkClass} href={`/${lang}`}>{ar ? "الرئيسية" : "Home"}</a>
-            <a className={linkClass} href={`/${lang}/work`}>{ar ? "البورتفليو" : "Portfolio"}</a>
+            <a className={linkClass} href={`/${lang}/work`}>{ar ? "Portfolio" : "Portfolio"}</a>
             <a className={linkClass} href={`/${lang}/services`}>{ar ? "الخدمات" : "Services"}</a>
             <a className={linkClass} href={`/${lang}/pricing`}>{ar ? "الأسعار" : "Pricing"}</a>
             <a className={linkClass} href={`/${lang}/insights`}>{ar ? "المقالات" : "Articles"}</a>

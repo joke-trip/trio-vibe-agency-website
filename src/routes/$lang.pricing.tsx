@@ -24,7 +24,7 @@ const defaultPlans: Plan[] = [
     promise_en: "Monthly content and campaigns, measured by results.", promise_ar: "محتوى وحملات شهرية تُقاس بالنتائج.",
     who_en: "For brands already selling.", who_ar: "لعلامات تبيع بالفعل.",
     features_en: ["Monthly content system", "Performance campaigns and media buying", "Monthly review and next steps"],
-    features_ar: ["نظام محتوى شهري", "حملات أداء وميديا باينج", "مراجعة شهرية وخطوات تالية"],
+    features_ar: ["نظام محتوى شهري", "حملات أداء وشراء إعلانات", "مراجعة شهرية وخطوات تالية"],
     price_from: null,
     most_chosen: true,
   },

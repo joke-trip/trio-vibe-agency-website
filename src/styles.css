@@ -814,3 +814,8 @@ html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
   color:#fff;box-shadow:0 10px 26px -8px rgb(0 0 0/.85),0 0 0 4px rgb(220 38 38/.25);
 }
 .before-after-range{accent-color:var(--primary);cursor:pointer}
+
+/* Offscreen sections keep every animation, just paused until they enter
+   the viewport again (transform/opacity work resumes exactly as before).
+   Set by the root IntersectionObserver; visible motion is untouched. */
+.anim-offscreen,.anim-offscreen *,.anim-offscreen *::before,.anim-offscreen *::after{animation-play-state:paused!important}

@@ -6,7 +6,7 @@ import { contactHref } from "@/lib/contact-prefill";
 import { planDetails } from "@/lib/master-audit-content";
 export type Plan = { slug: string; name_en: string; name_ar: string; promise_en?: string | undefined; promise_ar?: string | undefined; who_en?: string | undefined; who_ar?: string | undefined; features_en: string[]; features_ar: string[]; deliverables_en?: string[] | undefined; deliverables_ar?: string[] | undefined; excluded_en?: string | undefined; excluded_ar?: string | undefined; duration_en?: string | undefined; duration_ar?: string | undefined; price_from?: number | null; billing_period?: string | null; most_chosen?: boolean };
 const markets = [{ v: "EG", en: "Egypt", ar: "مصر" }, { v: "SA", en: "Saudi Arabia", ar: "السعودية" }, { v: "AE", en: "UAE", ar: "الإمارات" }];
-const services = [{ v: "brand", en: "Brand identity", ar: "الهوية البصرية" }, { v: "content", en: "Content & social", ar: "المحتوى والسوشيال" }, { v: "performance", en: "Performance & media buying", ar: "الأداء والميديا باينج" }, { v: "full", en: "Full system", ar: "نظام متكامل" }];
+const services = [{ v: "brand", en: "Brand identity", ar: "الهوية البصرية" }, { v: "content", en: "Content & social", ar: "المحتوى والسوشيال ميديا" }, { v: "performance", en: "Performance & media buying", ar: "الأداء وشراء الإعلانات" }, { v: "full", en: "Full system", ar: "نظام متكامل" }];
 // Wide, honest USD ranges calibrated to the Egyptian/Gulf market (owner
 // decision 2026-12-13): Egypt packages run lower, Gulf retainers higher.
 // Final quote is fixed in writing after a short call; ad spend is separate.
@@ -107,10 +107,10 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
               {duration ? <p><strong className="text-foreground">{ar ? "المدة: " : "Duration: "}</strong>{duration}</p> : null}
               {excluded ? <p><strong className="text-foreground">{ar ? "غير مشمول: " : "Not included: "}</strong>{excluded}</p> : null}
             </div>); })()}
-            {teaser ? null : <p className="mt-3 border-t border-border pt-3 text-sm leading-6 text-muted-foreground">{ar ? "الكميات والمواعيد تُثبّت كتابةً في العرض قبل البدء." : "Quantities and dates are fixed in writing before we start."}</p>}
             <a href={contactHref(lang, { plan: p.slug, summary: (ar ? "الباقة: " : "Plan: ") + (ar ? p.name_ar : p.name_en) + (PLAN_RANGES[p.slug] ? " (" + iso("$" + fmt(PLAN_RANGES[p.slug]!.min) + " – $" + fmt(PLAN_RANGES[p.slug]!.max)) + ")" : "") })} className={`mt-6 inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold transition-transform hover:-translate-y-0.5 ${most ? "bg-primary text-primary-foreground" : "border border-primary text-primary"}`}>{ar ? `اطلب عرض سعر لباقة ${p.name_ar}` : `Request a ${p.name_en} proposal`}</a>
           </article>); })}
       </div>
+      {teaser ? null : <p className="mt-4 text-sm leading-6 text-muted-foreground">{ar ? "الكميات والمواعيد تُثبّت كتابةً في العرض قبل البدء، لكل باقة حسب حجم العمل." : "Quantities and dates are fixed in writing in the proposal before we start, sized to each plan's scope."}</p>}
       {teaser ? (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/30 bg-card p-5 sm:p-6">
           <p className="max-w-xl text-base leading-7 text-muted-foreground">{ar ? "احسب نطاقك التقديري في صفحة الأسعار." : "Estimate your range on the pricing page."}</p>

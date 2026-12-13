@@ -64,7 +64,7 @@ export const caseProfiles: Record<string, CaseProfile> = {
     result_en: "Completed orders rose from 21 to 78 — more than three and a half times the starting point, on the same measure both times.",
     result_ar: "الطلبات المكتملة ارتفعت من 21 إلى 78، أكثر من ثلاثة أضعاف ونصف نقطة البداية، وبالمقياس نفسه في المرتين.",
     lesson_en: "In beauty, creative earns its budget when it sells. Orders first, applause later.",
-    lesson_ar: "في التجميل، الكريتيف يستحق ميزانيته حين يبيع. الطلبات أولًا، والتصفيق بعدها.",
+    lesson_ar: "في التجميل، المحتوى الإعلاني يستحق ميزانيته حين يبيع. الطلبات أولًا، والتصفيق بعدها.",
   },
   luxury: {
     sector: "premium-retail", sector_en: "Premium retail", sector_ar: "تجزئة فاخرة",

@@ -31,7 +31,7 @@ const defaultPlans: Plan[] = [
     promise_en: "Monthly content and campaigns, measured by results.", promise_ar: "محتوى وحملات شهرية تُقاس بالنتائج.",
     who_en: "For brands already selling.", who_ar: "لعلامات تبيع بالفعل.",
     features_en: ["Social media management", "Content creation", "Paid advertising & media buying"],
-    features_ar: ["إدارة السوشيال ميديا", "صناعة المحتوى", "الإعلانات المدفوعة والميديا باينج"],
+    features_ar: ["إدارة السوشيال ميديا", "صناعة المحتوى", "الإعلانات المدفوعة وشراء الإعلانات"],
     price_from: null,
   },
   {
@@ -40,7 +40,7 @@ const defaultPlans: Plan[] = [
     promise_en: "Identity, content and performance with one team.", promise_ar: "هوية ومحتوى وأداء بفريق واحد.",
     who_en: "For brands that want one accountable partner.", who_ar: "لعلامات تريد شريكًا واحدًا مسؤولًا.",
     features_en: ["Branding & marketing strategy", "Creative strategy", "Video editing & reels"],
-    features_ar: ["استراتيجية العلامة والتسويق", "استراتيجية الكريتيف", "مونتاج الفيديو والريلز"],
+    features_ar: ["استراتيجية العلامة والتسويق", "استراتيجية المحتوى الإعلاني", "مونتاج الفيديو والريلز"],
     price_from: null,
   },
 ];
@@ -59,7 +59,7 @@ export function HomePage({ content }: { content: HomeContent }) {
     {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
     {section("proof") ? <Proof compact section={section("proof")!} cases={content.cases} media={content.media} lang={lang} /> : null}
     <Partners lang={lang} />
-    <CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Case studies" : "02 — الكيس ستاديز"} />
+    <CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Case studies" : "02 — Case studies"} />
     <Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"} />
     <ServiceSlider lang={lang} />
     {section("downloads") ? <section className="container-site"><Downloads compact section={section("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}

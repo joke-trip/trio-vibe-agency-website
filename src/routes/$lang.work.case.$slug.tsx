@@ -40,7 +40,7 @@ export const Route = createFileRoute("/$lang/work/case/$slug")({
     });
     return { ...head, scripts: [
       jsonLd({ "@context": "https://schema.org", "@type": "Article", headline: item ? localized(item, "title", lang) : "Trio Vibe", description: item ? localized(item, "description", lang) : loaderData?.study ? (lang === "ar" ? loaderData.study.summary_ar : loaderData.study.summary_en) : "", inLanguage: lang, author: { "@type": "Organization", name: "Trio Vibe" }, publisher: { "@type": "Organization", name: "Trio Vibe" } }),
-      breadcrumbJsonLd(lang, loaderData?.content.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "البورتفليو" : "Portfolio", `/${lang}/work`], [item ? localized(item, "title", lang) : "", ""]]),
+      breadcrumbJsonLd(lang, loaderData?.content.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "Portfolio" : "Portfolio", `/${lang}/work`], [item ? localized(item, "title", lang) : "", ""]]),
     ] };
   },
   component: CaseRoute,
@@ -64,7 +64,7 @@ function CaseReel({ src, poster, ar }: { src: string; poster?: string | undefine
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
   if (!url) return (
     <button type="button" onClick={load} className="relative block aspect-[9/16] max-h-[560px] w-full overflow-hidden bg-black focus-visible:outline-2 focus-visible:outline-primary" aria-label={ar ? "تشغيل فيديو المشروع: قبل وبعد" : "Play project reel: before and after"}>
-      {poster ? <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" /> : null}
+      {poster ? <img src={poster} alt="" aria-hidden width={1280} height={720} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-70" /> : null}
       <span className="absolute inset-0 grid place-items-center"><span className="grid size-16 place-items-center rounded-full bg-primary text-2xl text-primary-foreground shadow-lg">{loading ? "…" : "▶"}</span></span>
     </button>
   );
@@ -82,7 +82,7 @@ function CaseRoute() {
   return (
     <main className="container-site pb-16 pt-28 sm:pt-32">
       <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="text-sm text-muted-foreground">
-        <a className="inline-flex min-h-11 items-center hover:text-primary" href={`/${lang}/work`}>{ar ? "البورتفليو" : "Portfolio"}</a>
+        <a className="inline-flex min-h-11 items-center hover:text-primary" href={`/${lang}/work`}>{ar ? "Portfolio" : "Portfolio"}</a>
         <span aria-hidden> / </span>
         <span aria-current="page" className="[unicode-bidi:plaintext]">{localized(item, "title", lang)}</span>
       </nav>
@@ -101,8 +101,8 @@ function CaseRoute() {
           </dl>
         </div> ); })() : null}
       <div className="relative mt-8 overflow-hidden rounded-3xl border border-border">
-        <MediaImage media={content.caseCovers[item.slug] ?? (item.media_id ? content.media[item.media_id] : null)} lang={lang} eager altOverride={ar ? `صورة من أرشيف القطاع لحالة ${localized(item, "title", lang)}، ليست كريتيف العميل` : `Sector-archive image for the ${localized(item, "title", lang)} case, not the client creative`} className="aspect-[16/9]!" sizes="(max-width: 768px) 100vw, 80vw" />
-        <span className="absolute end-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white/95">{ar ? "صورة من أرشيف القطاع، ليست كريتيف العميل" : "Sector-archive image, not the client's creative"}</span>
+        <MediaImage media={content.caseCovers[item.slug] ?? (item.media_id ? content.media[item.media_id] : null)} lang={lang} eager altOverride={ar ? `صورة من أرشيف القطاع لحالة ${localized(item, "title", lang)}، ليست تصميم العميل نفسه` : `Sector-archive image for the ${localized(item, "title", lang)} case, not the client creative`} className="aspect-[16/9]!" sizes="(max-width: 768px) 100vw, 80vw" />
+        <span className="absolute end-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white/95">{ar ? "صورة من أرشيف القطاع، ليست تصميم العميل نفسه" : "Sector-archive image, not the client's creative"}</span>
       </div>
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
         {caseSections(item.slug).map((section) => (
@@ -127,7 +127,7 @@ function CaseRoute() {
       </div>
       {others.length ? (
         <section className="mt-14">
-          <h2 className="font-display text-2xl font-bold sm:text-3xl">{ar ? "حالات أخرى في البورتفليو" : "More cases in the portfolio"}</h2>
+          <h2 className="font-display text-2xl font-bold sm:text-3xl">{ar ? "حالات أخرى في Portfolio" : "More cases in the portfolio"}</h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
             {others.map((other) => (
               <a key={other.id} href={`/${lang}/work/case/${other.slug}`} className="rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary">
@@ -188,7 +188,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
   return (
     <main className="container-site pb-14 pt-24 sm:pt-28">
       <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="text-sm text-muted-foreground">
-        <a className="inline-flex min-h-11 items-center hover:text-primary" href={`/${lang}/work`}>{ar ? "البورتفليو" : "Portfolio"}</a>
+        <a className="inline-flex min-h-11 items-center hover:text-primary" href={`/${lang}/work`}>{ar ? "Portfolio" : "Portfolio"}</a>
         <span aria-hidden> / </span>
         <span aria-current="page" className="[unicode-bidi:plaintext]">{study.client}</span>
       </nav>

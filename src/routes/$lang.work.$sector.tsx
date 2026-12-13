@@ -25,7 +25,7 @@ export const Route = createFileRoute("/$lang/work/$sector")({
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/work/${params.sector}`, title, description });
     return { ...head, scripts: [jsonLd({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Trio Vibe", item: `${loaderData?.siteUrl ?? ""}/${lang}` },
-      { "@type": "ListItem", position: 2, name: lang === "en" ? "Portfolio" : "البورتفليو", item: `${loaderData?.siteUrl ?? ""}/${lang}/work` },
+      { "@type": "ListItem", position: 2, name: lang === "en" ? "Portfolio" : "Portfolio", item: `${loaderData?.siteUrl ?? ""}/${lang}/work` },
       { "@type": "ListItem", position: 3, name },
     ] })] };
   },
@@ -70,7 +70,7 @@ function SectorRoute() {
   return <main className="container-site pb-16 pt-28 md:pt-32">
     <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="mb-6 flex flex-wrap gap-2 text-sm text-muted-foreground">
       <Link to="/$lang" params={{ lang }} className="inline-flex min-h-11 items-center hover:text-primary">Trio Vibe</Link><span aria-hidden>/</span>
-      <Link to="/$lang/work" params={{ lang }} className="inline-flex min-h-11 items-center hover:text-primary">{ar ? "البورتفليو" : "Portfolio"}</Link><span aria-hidden>/</span>
+      <Link to="/$lang/work" params={{ lang }} className="inline-flex min-h-11 items-center hover:text-primary">{ar ? "Portfolio" : "Portfolio"}</Link><span aria-hidden>/</span>
       <span aria-current="page" className="text-primary">{localized(sector, "name", lang)}</span>
     </nav>
     <SectorStrip sectors={initial.sectors} counts={initial.sectorCounts} lang={lang} activeSlug={sector.slug} />

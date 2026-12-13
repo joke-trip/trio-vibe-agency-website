@@ -17,10 +17,10 @@ export const Route = createFileRoute("/$lang/services/")({
       lang,
       siteUrl: loaderData?.siteUrl ?? "",
       path: `/${lang}/services`,
-      title: lang === "en" ? "Branding, Content & Media Buying Services in Egypt & Saudi Arabia — Trio Vibe" : "خدمات الهوية والمحتوى والميديا باينج في مصر والسعودية — Trio Vibe",
+      title: lang === "en" ? "Branding, Content & Media Buying Services in Egypt & Saudi Arabia — Trio Vibe" : "خدمات الهوية والمحتوى وشراء الإعلانات في مصر والسعودية — Trio Vibe",
       description: lang === "en"
         ? "Brand identity, social media design and management, video, paid advertising and media buying in Egypt and Saudi Arabia. Published ranges from $250 per project."
-        : "الهوية البصرية وتصميم وإدارة السوشيال ميديا والفيديو والإعلانات المدفوعة والميديا باينج في مصر والسعودية. نطاقات منشورة تبدأ من 250 دولارًا للمشروع.",
+        : "الهوية البصرية وتصميم وإدارة السوشيال ميديا والفيديو والإعلانات المدفوعة وشراء الإعلانات في مصر والسعودية. نطاقات منشورة تبدأ من 250 دولارًا للمشروع.",
       ...(loaderData?.ogUrl ? { image: loaderData.ogUrl } : {}),
     });
     return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "الخدمات" : "Services", ""]])] };

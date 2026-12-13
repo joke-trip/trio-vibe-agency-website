@@ -17,7 +17,7 @@ export function BrandBook({ lang }: { lang: Lang }) {
       body: ar ? "شعار برتقالي على أسود، ونسخة مختصرة للحسابات والطباعة." : "An orange mark on black, with a compact version for avatars and print.",
       visual: (
         <div className="grid place-items-center rounded-2xl bg-black p-8">
-          <img src={LOGO_DATA_URI} alt={ar ? "شعار Trio Vibe" : "Trio Vibe logo"} className="w-full max-w-56" />
+          <img src={LOGO_DATA_URI} alt={ar ? "شعار Trio Vibe" : "Trio Vibe logo"} width={987} height={293} loading="lazy" decoding="async" className="h-auto w-full max-w-56" />
         </div>
       ),
     },
@@ -50,7 +50,7 @@ export function BrandBook({ lang }: { lang: Lang }) {
       body: ar ? "شخصيات وأدلة وخيط أحمر يربط الخدمات بالنتائج، لا زخرفة بلا معنى." : "Characters, evidence and a red thread linking services to results — never decoration without meaning.",
       visual: (
         <div className="relative overflow-hidden rounded-2xl border border-border bg-black p-4">
-          <img src="/brand/evidence-board.svg" alt={ar ? "لوحة أدلة Trio Vibe" : "Trio Vibe evidence board"} className="mx-auto max-h-56 w-auto" loading="lazy" />
+          <img src="/brand/evidence-board.svg" alt={ar ? "لوحة أدلة Trio Vibe" : "Trio Vibe evidence board"} width={620} height={602} className="mx-auto h-auto max-h-56 w-auto" loading="lazy" decoding="async" />
           <BrandCharacter src="/brand/detective-pointing.svg" className="absolute -bottom-2 end-3 w-24 sm:w-32" />
         </div>
       ),
@@ -80,7 +80,7 @@ export function BrandBook({ lang }: { lang: Lang }) {
         <div className="flex gap-2" role="group" aria-label={ar ? "صفحات الهوية" : "Brand pages"}>
           {pages.map((item, index) => (
             <button key={item.title} type="button" onClick={() => setPage(index)} aria-label={`${ar ? "صفحة" : "Page"} ${index + 1}: ${item.title}`} aria-current={page === index} className={`grid h-11 min-w-11 place-items-center rounded-full px-2 focus-visible:outline-2 focus-visible:outline-primary`}>
-              <span className={`block h-1.5 rounded-full transition-all ${page === index ? "w-8 bg-primary" : "w-3 bg-border"}`} />
+              <span className={`block h-1.5 w-8 origin-center rounded-full transition-[transform,background-color] duration-300 motion-reduce:transition-none ${page === index ? "scale-x-100 bg-primary" : "scale-x-[0.375] bg-border"}`} />
             </button>
           ))}
         </div>

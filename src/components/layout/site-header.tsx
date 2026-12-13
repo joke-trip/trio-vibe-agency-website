@@ -64,7 +64,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   }, [open, close, reduced]);
 
   const labels = ar
-    ? { home: "الرئيسية", work: "البورتفليو", services: "الخدمات", pricing: "الأسعار", insights: "المقالات", contact: "تواصل", start: "ابدأ مشروعك", sectors: "البورتفليو حسب القطاع", menu: "القائمة" }
+    ? { home: "الرئيسية", work: "Portfolio", services: "الخدمات", pricing: "الأسعار", insights: "المقالات", contact: "تواصل", start: "ابدأ مشروعك", sectors: "Portfolio حسب القطاع", menu: "القائمة" }
     : { home: "Home", work: "Portfolio", services: "Services", pricing: "Pricing", insights: "Articles", contact: "Contact", start: "Start a project", sectors: "Portfolio by sector", menu: "Menu" };
   const links = [
     { label: labels.home, to: "/$lang" as const, params: { lang }, href: `/${lang}` },

@@ -1,15 +1,29 @@
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef } from "react";
 
 // Generated mafia/detective brand characters, professionally cut out with
 // rembg (isnet/human-seg) to transparent WebP in /public/brand. Interactive: tilts toward
 // mouse or finger, drifts with scroll, floats gently. Decorative by default;
 // pass `label` only when the character itself carries meaning.
+/** Intrinsic sizes of the /public/brand assets, so every <img> reserves
+ * its real aspect ratio before load (no CLS, no distortion). */
+export const BRAND_IMAGE_DIMS: Record<string, { width: number; height: number }> = {
+  "/brand/briefcase-growth.svg": { width: 760, height: 548 },
+  "/brand/bullet-target.svg": { width: 760, height: 918 },
+  "/brand/chess-queen.svg": { width: 469, height: 1000 },
+  "/brand/detective-hero.svg": { width: 760, height: 912 },
+  "/brand/detective-pointing.svg": { width: 640, height: 839 },
+  "/brand/detective-thinking.svg": { width: 760, height: 856 },
+  "/brand/evidence-board.svg": { width: 620, height: 602 },
+  "/brand/fingerprint-evidence.svg": { width: 480, height: 442 },
+};
+
 export function BrandCharacter({ src, label, tag, className = "", imgClassName = "", eager = false }: {
   src: string; label?: string; tag?: string; className?: string; imgClassName?: string; eager?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
+  const inView = useInView(ref, { amount: 0.05 });
   const mx = useMotionValue(0); const my = useMotionValue(0);
   const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-9, 9]), { stiffness: 140, damping: 16 });
   const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [7, -7]), { stiffness: 140, damping: 16 });
@@ -26,9 +40,9 @@ export function BrandCharacter({ src, label, tag, className = "", imgClassName =
     <motion.div ref={ref} onPointerMove={onPointer} onPointerLeave={reset} onPointerUp={reset}
       style={{ y, perspective: 900 }} className={`${/\b(absolute|fixed)\b/.test(className) ? "" : "relative"} select-none ${className}`}
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
-      <motion.div {...(reduced ? {} : { style: { rotateX, rotateY, transformStyle: "preserve-3d" as const }, animate: { y: [0, -8, 0] } })}
+      <motion.div {...(reduced ? {} : { style: { rotateX, rotateY, transformStyle: "preserve-3d" as const }, animate: inView ? { y: [0, -8, 0] } : { y: 0 } })}
         transition={{ repeat: Infinity, duration: 5.5, ease: "easeInOut" }}>
-        <img src={src} alt="" draggable={false} loading={eager ? "eager" : "lazy"} decoding="async"
+        <img src={src} alt={label ?? ""} width={BRAND_IMAGE_DIMS[src]?.width ?? 760} height={BRAND_IMAGE_DIMS[src]?.height ?? 912} draggable={false} loading={eager ? "eager" : "lazy"} decoding="async"
           className={`pointer-events-none h-auto w-full drop-shadow-[0_24px_44px_rgba(0,0,0,0.65)] ${imgClassName}`} />
         {tag ? (
           <span className="absolute bottom-3 start-3 -rotate-3 rounded-md border border-primary/50 bg-black/75 px-2.5 py-1 text-xs font-bold text-primary backdrop-blur-sm">

@@ -130,7 +130,7 @@ export function PortfolioUnified({ sectors, counts, cases, caseCovers, media, la
         <span>{ar ? "القطاع" : "Sector"}</span>
         <span className="normal-case ltr:tracking-normal sm:hidden">{ar ? "مرّر للمزيد ←" : "Swipe for more →"}</span>
       </p>
-      <div className={chipRow} role="tablist" aria-label={ar ? "قطاعات البورتفليو" : "Portfolio sectors"}>
+      <div className={chipRow} role="tablist" aria-label={ar ? "قطاعات Portfolio" : "Portfolio sectors"}>
         {sectors.map((s) => {
           const active = s.slug === activeSector;
           const hasCase = casesBySector.has(s.slug);
@@ -177,7 +177,7 @@ export function PortfolioUnified({ sectors, counts, cases, caseCovers, media, la
                 return (
                   <a key={item.id} id={`case-${item.slug}`} href={`/${lang}/work/case/${item.slug}`} className="spotlight card-lift group flex scroll-mt-28 flex-col overflow-hidden rounded-2xl border border-primary/40 bg-card">
                     <div className="relative overflow-hidden border-b border-border">
-                      <MediaImage media={caseCovers[item.slug] ?? (item.media_id ? media[item.media_id] : null)} lang={lang} altOverride={ar ? `صورة أرشيف قطاع، ليست كريتيف العميل — ${localized(item, "title", lang)}` : `Sector-archive image, not the client creative — ${localized(item, "title", lang)}`} className="aspect-[16/9]!" sizes="(max-width: 640px) 100vw, 50vw" />
+                      <MediaImage media={caseCovers[item.slug] ?? (item.media_id ? media[item.media_id] : null)} lang={lang} altOverride={ar ? `صورة أرشيف قطاع، ليست تصميم العميل نفسه — ${localized(item, "title", lang)}` : `Sector-archive image, not the client creative — ${localized(item, "title", lang)}`} className="aspect-[16/9]!" sizes="(max-width: 640px) 100vw, 50vw" />
                       <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                       <span className="absolute bottom-3 start-3 max-w-[88%] rounded-2xl bg-black/70 px-3 py-1.5 font-display text-sm font-bold leading-snug text-primary backdrop-blur sm:text-base" dir="auto"><bdi>{localized(item, "metric", lang)}</bdi></span>
                       <span className="absolute end-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white/95 backdrop-blur">{ar ? "حالة موثقة" : "Documented case"}</span>

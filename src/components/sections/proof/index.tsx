@@ -28,7 +28,7 @@ const RESULTS = [
     suffix: "",
     minIntegerDigits: 1,
     label_en: "Campaigns we've run",
-    label_ar: "حملة اشتغلناها",
+    label_ar: "حملة نفّذناها",
   },
   {
     id: "clients",
@@ -37,7 +37,7 @@ const RESULTS = [
     suffix: "",
     minIntegerDigits: 1,
     label_en: "Clients served",
-    label_ar: "عميل خدمناه",
+    label_ar: "عميل عملنا معه",
   },
   {
     id: "ad-spend",

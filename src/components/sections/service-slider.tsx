@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
+import { BRAND_IMAGE_DIMS } from "@/components/ui/brand-character";
 
 // "Case files" service slider: five services pinned to an evidence board,
 // tied together by the brand's red thread. Auto-advances gently, pauses on
@@ -70,19 +71,28 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
   const startX = useRef(0);
   const moved = useRef(false);
   const reducedRef = useRef(false);
+  const rootRef = useRef<HTMLElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
 
   const go = useCallback((next: number) => {
     setIndex(((next % SERVICES.length) + SERVICES.length) % SERVICES.length);
   }, []);
 
   useEffect(() => {
+    const el = rootRef.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(Boolean(entry?.isIntersecting)), { rootMargin: "80px 0px" });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
     reducedRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedRef.current || paused || dragging) return;
+    if (reducedRef.current || paused || dragging || !onScreen) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) go(index + 1);
     }, 4500);
     return () => window.clearInterval(timer);
-  }, [dragging, go, index, paused]);
+  }, [dragging, go, index, onScreen, paused]);
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     startX.current = event.clientX;
@@ -109,6 +119,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
 
   return (
     <section
+      ref={rootRef}
       id="service-files"
       aria-roledescription="carousel"
       aria-label={ar ? "خدماتنا — ملفات القضية" : "Our services — case files"}
@@ -228,6 +239,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                   <img
                     src={service.image}
                     alt=""
+                    width={BRAND_IMAGE_DIMS[service.image]?.width ?? 760} height={BRAND_IMAGE_DIMS[service.image]?.height ?? 912}
                     loading="lazy"
                     draggable={false}
                     className="evidence-figure mx-auto max-h-40 w-auto select-none object-contain sm:max-h-72 lg:max-h-80"

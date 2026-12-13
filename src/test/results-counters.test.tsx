@@ -19,7 +19,7 @@ describe("home results counters", () => {
     const { container } = render(<Proof compact section={section} cases={[]} media={{}} lang="ar" />);
 
     expect(screen.getByRole("heading", { name: "01 — النتائج" })).toBeInTheDocument();
-    for (const label of ["سنة خبرة", "حملة اشتغلناها", "عميل خدمناه", "إنفاق إعلاني"]) {
+    for (const label of ["سنة خبرة", "حملة نفّذناها", "عميل عملنا معه", "إنفاق إعلاني"]) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
     expect([...container.querySelectorAll(".sr-only")].map((node) => node.textContent)).toEqual([

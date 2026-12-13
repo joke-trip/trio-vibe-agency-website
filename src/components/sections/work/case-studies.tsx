@@ -76,10 +76,10 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
   return (
     <SectionShell
       id="case-studies"
-      eyebrow={eyebrow ?? (ar ? "الكيس ستاديز" : "Case studies")}
+      eyebrow={eyebrow ?? (ar ? "Case studies" : "Case studies")}
       title={ar ? "افتح ملفًا. شوف الدليل بنفسك." : "Open a file. See the evidence yourself."}
       sub={ar
-        ? "عشر قضايا على لوحة التحقيق. اختر ملفًا من الدرج، واسحب أو استخدم الأسهم للتنقل بينها."
+        ? "عشر قضايا على لوحة التحقيق. اختر ملف من الدرج، واسحب أو استخدم الأسهم للتنقل بينها."
         : "Ten cases on the investigation board. Pick a file from the drawer, or swipe and use the arrows to move between them."}
     >
       <div
@@ -271,7 +271,8 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
           })}
         </div>
         <p className="mt-2 text-center text-xs text-muted-foreground">
-          {ar ? "مرّر فوق ملف أو اسحب اللوحة — كل قضية تفتح في مكانها" : "Hover a file or swipe the board — each case opens in place"}
+          <span className="[@media(hover:hover)_and_(pointer:fine)]:hidden">{ar ? "اضغط ملف أو اسحب اللوحة — كل قضية تفتح في مكانها" : "Tap a file or swipe the board — each case opens in place"}</span>
+          <span className="hidden [@media(hover:hover)_and_(pointer:fine)]:inline">{ar ? "مرّر فوق ملف أو اسحب اللوحة — كل قضية تفتح في مكانها" : "Hover a file or swipe the board — each case opens in place"}</span>
         </p>
       </div>
     </SectionShell>

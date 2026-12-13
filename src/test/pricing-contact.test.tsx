@@ -95,7 +95,7 @@ describe("PricingSection calculator", () => {
 const capabilities = [
   { id: "c1", discipline: "Brand", title_en: "Brand Identity", title_ar: "الهوية البصرية" },
   { id: "c2", discipline: "Content", title_en: "Content Creation", title_ar: "صناعة المحتوى" },
-  { id: "c3", discipline: "Performance", title_en: "Media Buying", title_ar: "الميديا باينج" },
+  { id: "c3", discipline: "Performance", title_en: "Media Buying", title_ar: "شراء الإعلانات" },
 ] as unknown as Tables<"capabilities">[];
 
 describe("ContactForm", () => {
@@ -115,7 +115,7 @@ describe("ContactForm", () => {
     // Structured prefill landed on the real controls.
     expect((screen.getByLabelText("السعودية") as HTMLInputElement).checked).toBe(true);
     expect((screen.getByLabelText(/3,000/) as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByLabelText("الميديا باينج") as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByLabelText("شراء الإعلانات") as HTMLInputElement).checked).toBe(true);
     // Egyptian placeholder is a real-format example; SA market prefilled +966.
     expect(screen.getByRole("button", { name: /كود الدولة/ }).textContent).toContain("+966");
 

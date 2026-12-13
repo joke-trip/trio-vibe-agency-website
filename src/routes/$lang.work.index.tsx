@@ -8,8 +8,8 @@ export const Route = createFileRoute("/$lang/work/")({
   loader: ({ params }) => getHomeContent({ data: { lang: params.lang as "en" | "ar" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
-    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/work`, title: lang === "en" ? "Portfolio — Sectors, Companies & Documented Cases — Trio Vibe" : "البورتفليو — قطاعات وشركات وحالات موثقة — Trio Vibe", description: lang === "en" ? "Trio Vibe portfolio in one place: pick a sector and see its companies, its documented cases with challenge, strategy, execution and result, and its work images grouped by company." : "بورتفليو Trio Vibe في مكان واحد: اختر القطاع وشاهد شركاته وحالاته الموثقة بالتحدي والاستراتيجية والتنفيذ والنتيجة، وصور أعماله مجمعة بالشركة.", ...(loaderData?.ogUrl ? { image: loaderData.ogUrl } : {}) });
-    return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "البورتفليو" : "Portfolio", ""]])] };
+    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/work`, title: lang === "en" ? "Portfolio — Sectors, Companies & Documented Cases — Trio Vibe" : "Portfolio — قطاعات وشركات وحالات موثقة — Trio Vibe", description: lang === "en" ? "Trio Vibe portfolio in one place: pick a sector and see its companies, its documented cases with challenge, strategy, execution and result, and its work images grouped by company." : "Portfolio Trio Vibe في مكان واحد: اختر القطاع وشاهد شركاته وحالاته الموثقة بالتحدي والاستراتيجية والتنفيذ والنتيجة، وصور أعماله مجمعة بالشركة.", ...(loaderData?.ogUrl ? { image: loaderData.ogUrl } : {}) });
+    return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "Portfolio" : "Portfolio", ""]])] };
   },
   component: WorkRoute,
 });
@@ -18,7 +18,7 @@ function WorkRoute() {
   const ar = content.lang === "ar";
   return <main className="pt-28">
     <section className="container-site pb-16 pt-10 sm:pt-14">
-      <p className="eyebrow">{ar ? "البورتفليو" : "Portfolio"}</p>
+      <p className="eyebrow">{ar ? "Portfolio" : "Portfolio"}</p>
       <h1 className="mt-3 font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-tight">{ar ? "كل قطاع في مكانه: شركاته وحالاته وصوره" : "Every sector in one place: its companies, cases and images"}</h1>
       <p className="mt-4 max-w-3xl text-base leading-8 text-muted-foreground sm:text-lg sm:leading-9">
         {ar

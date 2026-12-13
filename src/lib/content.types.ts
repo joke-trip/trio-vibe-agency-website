@@ -123,6 +123,11 @@ const SPELLING: [RegExp, string][] = [
   [/مؤمن طارق/g, "مومن طارق"], [/عربيات/g, "السيارات"],
   [/انشاءات/g, "إنشاءات"], [/الانطلاق/g, "الانطلاق"], [/ادارة/g, "إدارة"], [/اعمال/g, "أعمال"],
   [/شغلنا/g, "أعمالنا"], [/حجم الشغل/g, "حجم العمل"],
+  // One Egypt+Gulf register: no phonetic transliteration in DB copy either.
+  [/الكيس ستاديز/g, "Case studies"], [/البورتفليو/g, "Portfolio"], [/بورتفليو/g, "Portfolio"],
+  [/الأوت دور/g, "الإعلانات الخارجية"], [/حملة اشتغلناها/g, "حملة نفّذناها"], [/عميل خدمناه/g, "عميل عملنا معه"],
+  [/ليست كريتيف العميل/g, "ليست تصميم العميل نفسه"], [/استراتيجية الكريتيف/g, "استراتيجية المحتوى الإعلاني"],
+  [/الكريتيف/g, "المحتوى الإعلاني"], [/كريتيف/g, "محتوى إعلاني"], [/الميديا باينج/g, "شراء الإعلانات"],
   [/(\d)(صورة|صور|images?\b)/g, "$1 $2"], [/©\s*(\d{4})\s*TRIO/gi, "© $1 TRIO"],
   // Collapse horizontal spaces only. Collapsing \s+ also ate the newlines
   // in article/service markdown, turning every heading into a giant block
@@ -141,7 +146,10 @@ export function cleanLegacyArabic(value: string): string {
     .replace(/عربيات/g, "السيارات")
     .replace(/ادارة اعمال|إدارة اعمال/g, "إدارة الأعمال")
     .replace(/انشاءات/g, "إنشاءات")
-    .replace(/الطبي والعيادات/g, "العيادات والرعاية الصحية");
+    .replace(/الطبي والعيادات/g, "العيادات والرعاية الصحية")
+    .replace(/الكيس ستاديز/g, "Case studies").replace(/البورتفليو|بورتفليو/g, "Portfolio")
+    .replace(/ليست كريتيف العميل/g, "ليست تصميم العميل نفسه")
+    .replace(/الكريتيف/g, "المحتوى الإعلاني").replace(/كريتيف/g, "محتوى إعلاني");
 }
 export function localized(row: object, field: string, lang: Lang): string {
   const value = (row as Record<string, unknown>)[`${field}_${lang}`];

@@ -64,7 +64,7 @@ export function Welcome3D({ lang }: { lang: Lang }) {
             <span aria-hidden className="welcome3d-orbit"><i /></span>
             <div className="welcome3d-card" dir="ltr">
               <p className="welcome3d-kicker">WELCOME TO</p>
-              <img src={LOGO_DATA_URI} alt="" width="560" height="166" fetchPriority="high" decoding="sync" className="welcome3d-logo" />
+              <img src={LOGO_DATA_URI} alt="Trio Vibe" width="560" height="166" fetchPriority="high" decoding="sync" className="welcome3d-logo" />
               <p className="welcome3d-tag">{ar ? "هوية · محتوى · نمو يقاس بالأرقام" : "Identity · Content · Growth you can measure"}</p>
               <span aria-hidden className="welcome3d-chart"><i /><i /><i /><i /><i /></span>
               <span aria-hidden className="welcome3d-sheen" />
