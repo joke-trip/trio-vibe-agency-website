@@ -19,7 +19,9 @@ import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as LangIndexRouteImport } from './routes/$lang.index'
 import { Route as LangContactRouteImport } from './routes/$lang.contact'
+import { Route as LangInsightsRouteImport } from './routes/$lang.insights'
 import { Route as LangPricingRouteImport } from './routes/$lang.pricing'
+import { Route as LangWorkRouteImport } from './routes/$lang.work'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as LangInsightsIndexRouteImport } from './routes/$lang.insights.index'
 import { Route as LangInsightsSlugRouteImport } from './routes/$lang.insights.$slug'
@@ -77,9 +79,19 @@ const LangContactRoute = LangContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => LangRoute,
 } as any)
+const LangInsightsRoute = LangInsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
+  getParentRoute: () => LangRoute,
+} as any)
 const LangPricingRoute = LangPricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
+  getParentRoute: () => LangRoute,
+} as any)
+const LangWorkRoute = LangWorkRouteImport.update({
+  id: '/work',
+  path: '/work',
   getParentRoute: () => LangRoute,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -88,14 +100,14 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const LangInsightsIndexRoute = LangInsightsIndexRouteImport.update({
-  id: '/insights/',
-  path: '/insights/',
-  getParentRoute: () => LangRoute,
+  id: '/',
+  path: '/',
+  getParentRoute: () => LangInsightsRoute,
 } as any)
 const LangInsightsSlugRoute = LangInsightsSlugRouteImport.update({
-  id: '/insights/$slug',
-  path: '/insights/$slug',
-  getParentRoute: () => LangRoute,
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => LangInsightsRoute,
 } as any)
 const LangServicesSlugRoute = LangServicesSlugRouteImport.update({
   id: '/services/$slug',
@@ -103,20 +115,20 @@ const LangServicesSlugRoute = LangServicesSlugRouteImport.update({
   getParentRoute: () => LangRoute,
 } as any)
 const LangWorkIndexRoute = LangWorkIndexRouteImport.update({
-  id: '/work/',
-  path: '/work/',
-  getParentRoute: () => LangRoute,
+  id: '/',
+  path: '/',
+  getParentRoute: () => LangWorkRoute,
 } as any)
 const LangWorkSectorRoute = LangWorkSectorRouteImport.update({
-  id: '/work/$sector',
-  path: '/work/$sector',
-  getParentRoute: () => LangRoute,
+  id: '/$sector',
+  path: '/$sector',
+  getParentRoute: () => LangWorkRoute,
 } as any)
 const LangInsightsCategoryCategoryRoute =
   LangInsightsCategoryCategoryRouteImport.update({
-    id: '/insights/category/$category',
-    path: '/insights/category/$category',
-    getParentRoute: () => LangRoute,
+    id: '/category/$category',
+    path: '/category/$category',
+    getParentRoute: () => LangInsightsRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -128,7 +140,9 @@ export interface FileRoutesByFullPath {
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$lang/contact': typeof LangContactRoute
+  '/$lang/insights': typeof LangInsightsRouteWithChildren
   '/$lang/pricing': typeof LangPricingRoute
+  '/$lang/work': typeof LangWorkRouteWithChildren
   '/admin': typeof AuthenticatedAdminRoute
   '/$lang/': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
@@ -167,7 +181,9 @@ export interface FileRoutesById {
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$lang/contact': typeof LangContactRoute
+  '/$lang/insights': typeof LangInsightsRouteWithChildren
   '/$lang/pricing': typeof LangPricingRoute
+  '/$lang/work': typeof LangWorkRouteWithChildren
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/$lang/': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
@@ -188,7 +204,9 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/sitemap.xml'
     | '/$lang/contact'
+    | '/$lang/insights'
     | '/$lang/pricing'
+    | '/$lang/work'
     | '/admin'
     | '/$lang/'
     | '/$lang/insights/$slug'
@@ -226,7 +244,9 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/sitemap.xml'
     | '/$lang/contact'
+    | '/$lang/insights'
     | '/$lang/pricing'
+    | '/$lang/work'
     | '/_authenticated/admin'
     | '/$lang/'
     | '/$lang/insights/$slug'
@@ -320,11 +340,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangContactRouteImport
       parentRoute: typeof LangRoute
     }
+    '/$lang/insights': {
+      id: '/$lang/insights'
+      path: '/insights'
+      fullPath: '/$lang/insights'
+      preLoaderRoute: typeof LangInsightsRouteImport
+      parentRoute: typeof LangRoute
+    }
     '/$lang/pricing': {
       id: '/$lang/pricing'
       path: '/pricing'
       fullPath: '/$lang/pricing'
       preLoaderRoute: typeof LangPricingRouteImport
+      parentRoute: typeof LangRoute
+    }
+    '/$lang/work': {
+      id: '/$lang/work'
+      path: '/work'
+      fullPath: '/$lang/work'
+      preLoaderRoute: typeof LangWorkRouteImport
       parentRoute: typeof LangRoute
     }
     '/_authenticated/admin': {
@@ -336,17 +370,17 @@ declare module '@tanstack/react-router' {
     }
     '/$lang/insights/': {
       id: '/$lang/insights/'
-      path: '/insights'
+      path: '/'
       fullPath: '/$lang/insights/'
       preLoaderRoute: typeof LangInsightsIndexRouteImport
-      parentRoute: typeof LangRoute
+      parentRoute: typeof LangInsightsRoute
     }
     '/$lang/insights/$slug': {
       id: '/$lang/insights/$slug'
-      path: '/insights/$slug'
+      path: '/$slug'
       fullPath: '/$lang/insights/$slug'
       preLoaderRoute: typeof LangInsightsSlugRouteImport
-      parentRoute: typeof LangRoute
+      parentRoute: typeof LangInsightsRoute
     }
     '/$lang/services/$slug': {
       id: '/$lang/services/$slug'
@@ -357,24 +391,24 @@ declare module '@tanstack/react-router' {
     }
     '/$lang/work/': {
       id: '/$lang/work/'
-      path: '/work'
+      path: '/'
       fullPath: '/$lang/work/'
       preLoaderRoute: typeof LangWorkIndexRouteImport
-      parentRoute: typeof LangRoute
+      parentRoute: typeof LangWorkRoute
     }
     '/$lang/work/$sector': {
       id: '/$lang/work/$sector'
-      path: '/work/$sector'
+      path: '/$sector'
       fullPath: '/$lang/work/$sector'
       preLoaderRoute: typeof LangWorkSectorRouteImport
-      parentRoute: typeof LangRoute
+      parentRoute: typeof LangWorkRoute
     }
     '/$lang/insights/category/$category': {
       id: '/$lang/insights/category/$category'
-      path: '/insights/category/$category'
+      path: '/category/$category'
       fullPath: '/$lang/insights/category/$category'
       preLoaderRoute: typeof LangInsightsCategoryCategoryRouteImport
-      parentRoute: typeof LangRoute
+      parentRoute: typeof LangInsightsRoute
     }
   }
 }
@@ -390,28 +424,52 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface LangInsightsRouteChildren {
+  LangInsightsSlugRoute: typeof LangInsightsSlugRoute
+  LangInsightsIndexRoute: typeof LangInsightsIndexRoute
+  LangInsightsCategoryCategoryRoute: typeof LangInsightsCategoryCategoryRoute
+}
+
+const LangInsightsRouteChildren: LangInsightsRouteChildren = {
+  LangInsightsSlugRoute: LangInsightsSlugRoute,
+  LangInsightsIndexRoute: LangInsightsIndexRoute,
+  LangInsightsCategoryCategoryRoute: LangInsightsCategoryCategoryRoute,
+}
+
+const LangInsightsRouteWithChildren = LangInsightsRoute._addFileChildren(
+  LangInsightsRouteChildren,
+)
+
+interface LangWorkRouteChildren {
+  LangWorkSectorRoute: typeof LangWorkSectorRoute
+  LangWorkIndexRoute: typeof LangWorkIndexRoute
+}
+
+const LangWorkRouteChildren: LangWorkRouteChildren = {
+  LangWorkSectorRoute: LangWorkSectorRoute,
+  LangWorkIndexRoute: LangWorkIndexRoute,
+}
+
+const LangWorkRouteWithChildren = LangWorkRoute._addFileChildren(
+  LangWorkRouteChildren,
+)
+
 interface LangRouteChildren {
   LangContactRoute: typeof LangContactRoute
+  LangInsightsRoute: typeof LangInsightsRouteWithChildren
   LangPricingRoute: typeof LangPricingRoute
+  LangWorkRoute: typeof LangWorkRouteWithChildren
   LangIndexRoute: typeof LangIndexRoute
-  LangInsightsSlugRoute: typeof LangInsightsSlugRoute
   LangServicesSlugRoute: typeof LangServicesSlugRoute
-  LangWorkSectorRoute: typeof LangWorkSectorRoute
-  LangInsightsIndexRoute: typeof LangInsightsIndexRoute
-  LangWorkIndexRoute: typeof LangWorkIndexRoute
-  LangInsightsCategoryCategoryRoute: typeof LangInsightsCategoryCategoryRoute
 }
 
 const LangRouteChildren: LangRouteChildren = {
   LangContactRoute: LangContactRoute,
+  LangInsightsRoute: LangInsightsRouteWithChildren,
   LangPricingRoute: LangPricingRoute,
+  LangWorkRoute: LangWorkRouteWithChildren,
   LangIndexRoute: LangIndexRoute,
-  LangInsightsSlugRoute: LangInsightsSlugRoute,
   LangServicesSlugRoute: LangServicesSlugRoute,
-  LangWorkSectorRoute: LangWorkSectorRoute,
-  LangInsightsIndexRoute: LangInsightsIndexRoute,
-  LangWorkIndexRoute: LangWorkIndexRoute,
-  LangInsightsCategoryCategoryRoute: LangInsightsCategoryCategoryRoute,
 }
 
 const LangRouteWithChildren = LangRoute._addFileChildren(LangRouteChildren)
