@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createPublicClient } from "@/lib/public-client.server";
 import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "@/lib/fallback-content";
+import { marketSlugs } from "@/lib/master-audit-content";
 
 function escapeXml(value: string) { return value.replace(/[<>&"']/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[char]!); }
 function latest(rows: { updated_at: string | null }[]) {
@@ -58,6 +59,7 @@ export const Route = createFileRoute("/sitemap.xml")({
     serviceSlugs.forEach((slug) => entries.push({ en: `/en/services/${slug}`, ar: `/ar/services/${slug}`, modified: services.find((s) => s.slug === slug)?.updated_at ?? fallbackServices.find((s) => s.slug === slug)?.updated_at }));
     const sectorSlugs = new Set([...sectors.map((s) => s.slug), ...fallbackSectors.map((s) => s.slug)]);
     sectorSlugs.forEach((slug) => entries.push({ en: `/en/work/${slug}`, ar: `/ar/work/${slug}`, modified: sectors.find((s) => s.slug === slug)?.updated_at ?? fallbackSectors.find((s) => s.slug === slug)?.updated_at }));
+    marketSlugs.forEach((slug) => entries.push({ en: `/en/markets/${slug}`, ar: `/ar/markets/${slug}`, modified: latest(sections) }));
     ["reflection-point", "beauty-select", "luxury", "khadija"].forEach((slug) => entries.push({ en: `/en/work/case/${slug}`, ar: `/ar/work/case/${slug}`, modified: latest(portfolio) }));
 
     const urlXml = (entry: Entry, lang: "en" | "ar") => {

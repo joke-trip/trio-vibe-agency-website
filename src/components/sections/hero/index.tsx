@@ -6,6 +6,7 @@ import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { Cta } from "@/components/ui/cta";
 import { Welcome3D } from "@/components/ui/welcome-3d";
+import { contactHref } from "@/lib/contact-prefill";
 
 // Hero reads its copy and visual from sections/media.
 // Arabic headline lines are never split into letters and never letter-spaced
@@ -35,9 +36,10 @@ export function Hero({ section, lang, contact }: { section: Tables<"sections">; 
           </motion.div>
           <motion.div initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.45 }} className="mt-8 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap">
             <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>
+            <Cta href={contactHref(lang, { summary: lang === "en" ? "I would like a short discovery call to discuss my project." : "أريد مكالمة استكشافية قصيرة لمناقشة مشروعي." })} secondary className="w-full sm:w-auto">{lang === "en" ? "Book a discovery call" : "احجز مكالمة استكشافية"}</Cta>
             <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">{lang === "en" ? "View our work" : "شاهد أعمالنا"}</Cta>
           </motion.div>
-          <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground">{lang === "en" ? "For brands in Egypt, Saudi Arabia and the UAE that want identity, content and ads pulling in one direction. Start small: tell us where your brand stands today, and we reply within one business day with the next step — no commitment." : "لعلامات في مصر والسعودية والإمارات تريد الهوية والمحتوى والإعلانات في اتجاه واحد. ابدأ بخطوة صغيرة: أخبرنا أين تقف علامتك اليوم، ونرد خلال يوم عمل واحد بالخطوة التالية — دون أي التزام."}</p>
+          <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground">{lang === "en" ? "For brands in Egypt, Saudi Arabia and the UAE that want identity, content and ads pulling in one direction. Start small: tell us where your brand stands today, and we reply within one business day to agree a short discovery call — no calendar promise, no commitment." : "لعلامات في مصر والسعودية والإمارات تريد الهوية والمحتوى والإعلانات في اتجاه واحد. ابدأ بخطوة صغيرة: أخبرنا أين تقف علامتك اليوم، ونرد خلال يوم عمل واحد للاتفاق على مكالمة استكشافية قصيرة — من غير وعد بحجز تقويم، ودون أي التزام."}</p>
           <p className="mt-6 hidden text-xs uppercase sm:block ltr:tracking-[0.14em] text-muted-foreground md:mt-8">{markets}</p>
         </div>
         <motion.div style={{ y, opacity: cardOpacity, willChange: "transform, opacity" }} initial={reduced ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }} className="group relative">

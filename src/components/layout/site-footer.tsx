@@ -9,7 +9,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
   const markets = (ar ? contact.markets_ar : contact.markets_en).join(" · ");
   return (
     <footer className="border-t border-border py-6 sm:py-12">
-      <div className="container-site grid grid-cols-2 gap-4 sm:gap-10 lg:grid-cols-[1.5fr_0.8fr_1fr_0.9fr]">
+      <div className="container-site grid grid-cols-2 gap-4 sm:gap-10 lg:grid-cols-[1.4fr_0.7fr_0.9fr_0.8fr_0.9fr]">
         <div className="col-span-2 sm:col-span-1">
           {shell.logoUrl ? <img src={shell.logoUrl} alt="Trio Vibe" className="w-44" width="987" height="293" loading="lazy" /> : <p className="font-display text-2xl font-bold text-primary">Trio Vibe</p>}
           <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">{ar ? "وكالة إبداع ونمو. الهوية والمحتوى والحملات كنظام واحد." : "Creative & growth agency. Identity, content and campaigns built as one system."}</p>
@@ -30,6 +30,14 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
           <p className="eyebrow mb-4">{ar ? "القطاعات" : "Sectors"}</p>
           <div className="grid gap-1 text-sm text-muted-foreground">
             {shell.sectors?.map((sector) => <a key={sector.slug} className={linkClass} href={`/${lang}/work/${sector.slug}`}>{ar ? sector.name_ar : sector.name_en}</a>)}
+          </div>
+        </nav>
+        <nav aria-label={ar ? "الأسواق" : "Markets"}>
+          <p className="eyebrow mb-4">{ar ? "الأسواق" : "Markets"}</p>
+          <div className="grid gap-1 text-sm text-muted-foreground">
+            <a className={linkClass} href={`/${lang}/markets/egypt`}>{ar ? "وكالة تسويق في مصر" : "Marketing agency in Egypt"}</a>
+            <a className={linkClass} href={`/${lang}/markets/saudi-arabia`}>{ar ? "وكالة تسويق في السعودية" : "Marketing agency in Saudi Arabia"}</a>
+            <a className={linkClass} href={`/${lang}/markets/uae`}>{ar ? "وكالة هوية وتسويق في الإمارات" : "Branding agency for UAE brands"}</a>
           </div>
         </nav>
         <div>

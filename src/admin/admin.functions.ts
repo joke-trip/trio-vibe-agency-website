@@ -66,7 +66,15 @@ export const saveAdminRow = createServerFn({ method: "POST" }).middleware([requi
     const role = await access(context as AuthContext); assertRole(data.table, role);
     const values: Record<string, unknown> = payloadSchema(data.table).parse(data.values);
     if (data.table === "articles" && values["status"] === "published") values["published_at"] = new Date().toISOString();
-    const result = data.id ? await (context.supabase.from(data.table) as any).update(values).eq("id", data.id).select().single() : await (context.supabase.from(data.table) as any).insert(values).select().single();
+    let result = data.id ? await (context.supabase.from(data.table) as any).update(values).eq("id", data.id).select().single() : await (context.supabase.from(data.table) as any).insert(values).select().single();
+    // Pricing deliverables/excluded/duration columns land via a later
+    // migration (db/master-audit-pricing-columns.sql). Until then, retry
+    // without them so editing a plan never breaks in admin.
+    if (result.error && data.table === "pricing_plans" && /deliverables_|excluded_|duration_/.test(result.error.message)) {
+      const legacy = { ...values };
+      for (const key of ["deliverables_en", "deliverables_ar", "excluded_en", "excluded_ar", "duration_en", "duration_ar"]) delete legacy[key];
+      result = data.id ? await (context.supabase.from(data.table) as any).update(legacy).eq("id", data.id).select().single() : await (context.supabase.from(data.table) as any).insert(legacy).select().single();
+    }
     if (result.error) throw new Error(result.error.message);
     return result.data;
   });

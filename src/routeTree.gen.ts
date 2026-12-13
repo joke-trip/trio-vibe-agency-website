@@ -27,6 +27,7 @@ import { Route as LangWorkRouteImport } from './routes/$lang.work'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as LangInsightsIndexRouteImport } from './routes/$lang.insights.index'
 import { Route as LangInsightsSlugRouteImport } from './routes/$lang.insights.$slug'
+import { Route as LangMarketsMarketRouteImport } from './routes/$lang.markets.$market'
 import { Route as LangServicesIndexRouteImport } from './routes/$lang.services.index'
 import { Route as LangServicesSlugRouteImport } from './routes/$lang.services.$slug'
 import { Route as LangWorkIndexRouteImport } from './routes/$lang.work.index'
@@ -123,6 +124,11 @@ const LangInsightsSlugRoute = LangInsightsSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => LangInsightsRoute,
 } as any)
+const LangMarketsMarketRoute = LangMarketsMarketRouteImport.update({
+  id: '/markets/$market',
+  path: '/markets/$market',
+  getParentRoute: () => LangRoute,
+} as any)
 const LangServicesIndexRoute = LangServicesIndexRouteImport.update({
   id: '/services/',
   path: '/services/',
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/$lang/': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
+  '/$lang/markets/$market': typeof LangMarketsMarketRoute
   '/$lang/services/$slug': typeof LangServicesSlugRoute
   '/$lang/work/$sector': typeof LangWorkSectorRoute
   '/$lang/insights/': typeof LangInsightsIndexRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/$lang': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
+  '/$lang/markets/$market': typeof LangMarketsMarketRoute
   '/$lang/services/$slug': typeof LangServicesSlugRoute
   '/$lang/work/$sector': typeof LangWorkSectorRoute
   '/$lang/insights': typeof LangInsightsIndexRoute
@@ -221,6 +229,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/$lang/': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
+  '/$lang/markets/$market': typeof LangMarketsMarketRoute
   '/$lang/services/$slug': typeof LangServicesSlugRoute
   '/$lang/work/$sector': typeof LangWorkSectorRoute
   '/$lang/insights/': typeof LangInsightsIndexRoute
@@ -248,6 +257,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/$lang/'
     | '/$lang/insights/$slug'
+    | '/$lang/markets/$market'
     | '/$lang/services/$slug'
     | '/$lang/work/$sector'
     | '/$lang/insights/'
@@ -270,6 +280,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/$lang'
     | '/$lang/insights/$slug'
+    | '/$lang/markets/$market'
     | '/$lang/services/$slug'
     | '/$lang/work/$sector'
     | '/$lang/insights'
@@ -296,6 +307,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/$lang/'
     | '/$lang/insights/$slug'
+    | '/$lang/markets/$market'
     | '/$lang/services/$slug'
     | '/$lang/work/$sector'
     | '/$lang/insights/'
@@ -444,6 +456,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangInsightsSlugRouteImport
       parentRoute: typeof LangInsightsRoute
     }
+    '/$lang/markets/$market': {
+      id: '/$lang/markets/$market'
+      path: '/markets/$market'
+      fullPath: '/$lang/markets/$market'
+      preLoaderRoute: typeof LangMarketsMarketRouteImport
+      parentRoute: typeof LangRoute
+    }
     '/$lang/services/': {
       id: '/$lang/services/'
       path: '/services'
@@ -540,6 +559,7 @@ interface LangRouteChildren {
   LangTermsRoute: typeof LangTermsRoute
   LangWorkRoute: typeof LangWorkRouteWithChildren
   LangIndexRoute: typeof LangIndexRoute
+  LangMarketsMarketRoute: typeof LangMarketsMarketRoute
   LangServicesSlugRoute: typeof LangServicesSlugRoute
   LangServicesIndexRoute: typeof LangServicesIndexRoute
 }
@@ -552,6 +572,7 @@ const LangRouteChildren: LangRouteChildren = {
   LangTermsRoute: LangTermsRoute,
   LangWorkRoute: LangWorkRouteWithChildren,
   LangIndexRoute: LangIndexRoute,
+  LangMarketsMarketRoute: LangMarketsMarketRoute,
   LangServicesSlugRoute: LangServicesSlugRoute,
   LangServicesIndexRoute: LangServicesIndexRoute,
 }

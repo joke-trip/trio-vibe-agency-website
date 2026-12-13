@@ -1,0 +1,105 @@
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { Check } from "lucide-react";
+import { getShellContent } from "@/lib/shell.functions";
+import { pageHead, jsonLd, breadcrumbJsonLd } from "@/components/seo/meta";
+import { marketPages } from "@/lib/master-audit-content";
+import { contactHref } from "@/lib/contact-prefill";
+import { Cta } from "@/components/ui/cta";
+import { Reveal } from "@/components/ui/reveal";
+
+// Search-intent market pages (Egypt / Saudi Arabia / UAE). Each page answers
+// one market's real question with documented proof only — no invented local
+// office, client or result, and no keyword stuffing.
+export const Route = createFileRoute("/$lang/markets/$market")({
+  loader: async ({ params }) => {
+    const page = marketPages.find((m) => m.slug === params.market);
+    if (!page) throw notFound();
+    const shell = await getShellContent({ data: { lang: params.lang as "en" | "ar" } });
+    return { shell, page };
+  },
+  head: ({ params, loaderData }) => {
+    const lang = params.lang as "en" | "ar";
+    const ar = lang === "ar";
+    const page = loaderData?.page;
+    const head = pageHead({
+      lang,
+      siteUrl: loaderData?.shell.siteUrl ?? "",
+      path: `/${lang}/markets/${params.market}`,
+      title: page ? (ar ? page.title_ar : page.title_en) : "Trio Vibe",
+      description: page ? (ar ? page.description_ar : page.description_en) : "",
+      ...(loaderData?.shell.ogUrl ? { image: loaderData.shell.ogUrl } : {}),
+    });
+    return { ...head, scripts: [
+      jsonLd({ "@context": "https://schema.org", "@type": "Service", name: page ? (ar ? page.title_ar : page.title_en) : "Trio Vibe", provider: { "@type": "Organization", name: "Trio Vibe" }, areaServed: page ? page.name_en : "", description: page ? (ar ? page.description_ar : page.description_en) : "", inLanguage: lang }),
+      jsonLd({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: (page ? (ar ? page.faq_ar : page.faq_en) : []).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }),
+      breadcrumbJsonLd(lang, loaderData?.shell.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [ar ? "الأسواق" : "Markets", `/${lang}/services`], [page ? (ar ? page.name_ar : page.name_en) : "", ""]]),
+    ] };
+  },
+  component: MarketRoute,
+});
+
+function MarketRoute() {
+  const { shell, page } = Route.useLoaderData();
+  const lang = shell.lang;
+  const ar = lang === "ar";
+  const whatsapp = (shell.contact.whatsapp || shell.contact.phone || "").replace(/\D/g, "");
+  const discovery = ar ? "أريد مكالمة استكشافية قصيرة لمناقشة مشروعي." : "I would like a short discovery call to discuss my project.";
+  const others = marketPages.filter((m) => m.slug !== page.slug);
+  return (
+    <main className="container-site pb-20 pt-28 sm:pt-36">
+      <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="text-sm text-muted-foreground">
+        <a className="inline-flex min-h-11 items-center hover:text-primary" href={`/${lang}/services`}>{ar ? "الخدمات" : "Services"}</a>
+        <span aria-hidden> / </span>
+        <span aria-current="page">{ar ? page.name_ar : page.name_en}</span>
+      </nav>
+      <p className="eyebrow mt-4">{ar ? `سوق ${page.name_ar}` : `${page.name_en} market`}</p>
+      <h1 className="mt-3 max-w-4xl font-display text-[clamp(2rem,5.5vw,3.4rem)] font-bold leading-tight">{ar ? page.headline_ar : page.headline_en}</h1>
+      <p className="mt-6 max-w-3xl text-lg leading-9 text-muted-foreground">{ar ? page.intro_ar : page.intro_en}</p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Cta href={`/${lang}/contact`}>{ar ? "ابدأ مشروعك" : "Start a project"}</Cta>
+        <Cta href={contactHref(lang, { market: page.code, summary: discovery })} secondary>{ar ? "احجز مكالمة استكشافية" : "Book a discovery call"}</Cta>
+        {whatsapp ? <Cta href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(discovery)}`} secondary>WhatsApp</Cta> : null}
+      </div>
+      <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">{ar ? "المكالمة الاستكشافية تُتفق بموعد يناسبك بعد ردنا خلال يوم عمل واحد، من غير وعد بحجز تقويم فوري." : "The discovery call is agreed at a time that suits you after we reply within one business day — no instant calendar-booking promise."}</p>
+
+      <div className="mt-12 grid gap-5 lg:grid-cols-3">
+        {(ar ? page.points_ar : page.points_en).map((point, i) => (
+          <Reveal key={point} delay={i * 0.06} className="spotlight rounded-2xl border border-border bg-card p-6">
+            <Check aria-hidden className="size-6 text-primary" />
+            <p className="mt-4 text-base leading-8">{point}</p>
+          </Reveal>
+        ))}
+      </div>
+
+      <section className="mt-12 rounded-2xl border border-primary/30 bg-card p-6 sm:p-8">
+        <h2 className="font-display text-2xl font-bold sm:text-3xl">{ar ? "الدليل قبل الكلام" : "Proof before promises"}</h2>
+        <p className="mt-3 max-w-3xl text-base leading-8 text-muted-foreground">{ar ? page.proof_ar : page.proof_en}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 font-semibold text-primary-foreground" href={`/${lang}/work`}>{ar ? "شاهد الأعمال والحالات" : "See work and cases"}</a>
+          <a className="inline-flex min-h-12 items-center rounded-full border border-primary px-6 font-semibold text-primary" href={`/${lang}/pricing`}>{ar ? "الباقات والأسعار" : "Plans and pricing"}</a>
+          <a className="inline-flex min-h-12 items-center rounded-full border border-border px-6 font-semibold" href={`/${lang}/services`}>{ar ? "كل الخدمات" : "All services"}</a>
+        </div>
+      </section>
+
+      <section className="mt-12">
+        <h2 className="font-display text-2xl font-bold sm:text-3xl">{ar ? "أسئلة يسألها عملاء هذا السوق" : "Questions clients in this market ask"}</h2>
+        <div className="mt-5 grid gap-4 lg:grid-cols-2">
+          {(ar ? page.faq_ar : page.faq_en).map(([q, a]) => (
+            <article key={q} className="rounded-2xl border border-border bg-card p-6">
+              <h3 className="font-display text-lg font-bold">{q}</h3>
+              <p className="mt-2 text-base leading-8 text-muted-foreground">{a}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <nav aria-label={ar ? "أسواق أخرى" : "Other markets"} className="mt-12 flex flex-wrap gap-3">
+        {others.map((m) => (
+          <a key={m.slug} href={`/${lang}/markets/${m.slug}`} className="inline-flex min-h-12 items-center rounded-full border border-border px-5 font-semibold transition-colors hover:border-primary hover:text-primary">
+            {ar ? `وكالة تسويق في ${m.name_ar}` : `Marketing in ${m.name_en}`}
+          </a>
+        ))}
+      </nav>
+    </main>
+  );
+}
