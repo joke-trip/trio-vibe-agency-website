@@ -6,6 +6,7 @@ import { SectionShell } from "@/components/ui/section-shell";
 import { trackEvent } from "@/lib/analytics";
 import { ContactForm } from "./contact-form";
 import type { ContactPrefill } from "@/lib/contact-prefill";
+import { BrandCharacter } from "@/components/ui/brand-character";
 
 // Contact reads channels and settings; submissions go to the private inbox.
 export function Contact({ section, contact, capabilities, founders = [], lang, initial }: { section: Tables<"sections">; contact: ContactSettings; capabilities: Tables<"capabilities">[]; founders?: Tables<"founders">[]; lang: Lang; initial?: ContactPrefill | undefined }) {
@@ -23,5 +24,5 @@ export function Contact({ section, contact, capabilities, founders = [], lang, i
           {(ar ? ["الهوية البصرية", "المحتوى", "إعلانات الأداء"] : ["Brand identity", "Content", "Performance advertising"]).map((item) => <span key={item} className="rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground">{item}</span>)}
         </div>
         <p className="mt-4 text-base leading-7 text-muted-foreground">{ar ? "ثلاثة متخصصين في الهوية والمحتوى والأداء، وفريق واحد مسؤول عن نتيجتك من أول مكالمة." : "Three specialists across identity, content and performance — one team accountable for your result from the first call."}</p>
-      </div> : null}</div><ContactForm lang={lang} capabilities={capabilities} initial={initial} /></div></SectionShell>;
+      </div> : null}<BrandCharacter src="/brand-characters/newspaper-man.svg" tag={ar ? "نقرأ السوق قبل ما نتكلم" : "We read the market first"} className="mx-auto w-52 sm:w-64" /></div><ContactForm lang={lang} capabilities={capabilities} initial={initial} /></div></SectionShell>;
 }

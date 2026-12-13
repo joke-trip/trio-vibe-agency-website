@@ -5,6 +5,7 @@ import { localized } from "@/lib/content.types";
 import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
 import { Cta } from "@/components/ui/cta";
 import { Reveal } from "@/components/ui/reveal";
+import { BrandCharacter } from "@/components/ui/brand-character";
 
 const SERVICE_SLUG: Record<string, string> = {
   "Logo Design": "logo-design", "Brand Identity": "brand-identity", "Branding Strategy": "branding-strategy",
@@ -51,6 +52,10 @@ function ServicesRoute() {
       <h1 className="mt-4 max-w-4xl font-display text-[clamp(2rem,5vw,3.4rem)] font-bold leading-tight">
         {ar ? "ثلاث مجموعات. نظام نمو واحد." : "Three groups. One growth system."}
       </h1>
+      <div className="relative">
+        <BrandCharacter src="/brand-characters/chess-board.svg" tag={ar ? "كل حركة محسوبة" : "Every move counted"} className="absolute -top-24 end-0 hidden w-56 lg:block" />
+        <BrandCharacter src="/brand-characters/ledger.svg" className="absolute end-64 top-2 hidden w-48 opacity-90 xl:block" />
+      </div>
       <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
         {ar
           ? "الهوية والمحتوى والأداء ليست خدمات منفصلة عندنا؛ كل مجموعة تدعم التي بعدها، وتتعامل مع فريق واحد مسؤول عن النتيجة."

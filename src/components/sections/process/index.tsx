@@ -1,15 +1,100 @@
-import { motion, useReducedMotion, useScroll } from "motion/react";
-import { useRef } from "react";
+import { AnimatePresence, motion, useReducedMotion, useScroll } from "motion/react";
+import { useRef, useState } from "react";
+import { Crosshair, Gift, MousePointerClick } from "lucide-react";
 import type { Lang } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { SectionShell } from "@/components/ui/section-shell";
 import { Reveal } from "@/components/ui/reveal";
+import { BrandCharacter } from "@/components/ui/brand-character";
 
-// Process is a scroll-driven timeline fed by process_steps.
+// The three suspects from Trio Vibe's own page posts: tap/hover each suspect
+// to reveal how we clear it. Real readable copy, characters are decoration.
+function Suspects({ lang }: { lang: Lang }) {
+  const ar = lang === "ar";
+  const reduced = useReducedMotion();
+  const [open, setOpen] = useState(0);
+  const suspects = [
+    { icon: Crosshair, name: ar ? "المتهم الأول: الاستهداف" : "Suspect #1: Targeting",
+      charge: ar ? "بتكلم الكل… فمحدش بيحس إنك بتكلمه." : "Talking to everyone, so no one feels spoken to.",
+      clear: ar ? "نحدد العميل الصح، نفهم احتياجاته، ونختار المنصة اللي موجود عليها فعلًا." : "We pinpoint the right customer, understand their needs, and pick the platform they actually use." },
+    { icon: Gift, name: ar ? "المتهم الثاني: العرض" : "Suspect #2: The offer",
+      charge: ar ? "المحتوى لوحده مش كفاية من غير قيمة واضحة." : "Content alone is not enough without a clear value.",
+      clear: ar ? "نقدم قيمة واضحة ونبين الفرق بينك وبين أي منافس تاني." : "We present clear value and show exactly how you differ from every competitor." },
+    { icon: MousePointerClick, name: ar ? "المتهم الثالث: CTA" : "Suspect #3: The CTA",
+      charge: ar ? "اهتمام من غير خطوة تالية صريحة بيضيع." : "Interest with no explicit next step simply evaporates.",
+      clear: ar ? "CTA صريح في مكانه الصح، يحوّل الاهتمام لقرار." : "A clear CTA in the right place, turning interest into a decision." },
+  ];
+  return (
+    <div className="relative mb-8 sm:mb-12">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow">{ar ? "ملف القضية" : "The case file"}</p>
+          <h3 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
+            {ar ? "ليه إعلانك بيجيب مشاهدات ومبيجيبش نتائج؟" : "Why do your ads get views but no results?"}
+          </h3>
+          <p className="mt-2 text-sm text-muted-foreground">{ar ? "المس كل متهم عشان تشوف بنبرّئه إزاي." : "Tap each suspect to see how we clear it."}</p>
+        </div>
+        <BrandCharacter src="/brand-characters/map-detective.svg" className="hidden w-28 shrink-0 sm:block lg:w-36" />
+      </div>
+      <svg aria-hidden viewBox="0 0 100 4" preserveAspectRatio="none" className="mt-5 h-3 w-full text-red-500/70">
+        <motion.path d="M0 2 L100 2" stroke="currentColor" strokeWidth="0.7" strokeDasharray="3 2" fill="none"
+          initial={reduced ? false : { pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, ease: "easeOut" }} />
+      </svg>
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        {suspects.map((s, i) => {
+          const Icon = s.icon; const active = open === i;
+          return (
+            <button key={s.name} type="button" aria-expanded={active}
+              onClick={() => setOpen(i)} onPointerEnter={(e) => { if (e.pointerType === "mouse") setOpen(i); }}
+              className={`group relative overflow-hidden rounded-2xl border p-4 text-start transition-colors sm:p-5 ${active ? "border-primary/70 bg-card" : "border-border bg-card/50 hover:border-primary/40"}`}>
+              <span aria-hidden className="absolute end-3 top-3 size-2.5 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.9)]" />
+              <Icon className="size-6 text-primary" />
+              <span className="mt-3 block font-display text-lg font-bold">{s.name}</span>
+              <span className="mt-1 block text-sm leading-6 text-muted-foreground">{s.charge}</span>
+              <AnimatePresence initial={false}>
+                {active ? (
+                  <motion.span initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} {...(reduced ? {} : { exit: { height: 0, opacity: 0 } })}
+                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} className="block overflow-hidden">
+                    <span className="mt-3 block border-t border-dashed border-primary/40 pt-3 text-sm font-semibold leading-6 text-primary">{s.clear}</span>
+                  </motion.span>
+                ) : null}
+              </AnimatePresence>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// Process is a scroll-driven timeline fed by process_steps, framed by the
+// detective case file and the chess queen from the brand posts.
 export function Process({ section, steps, lang }: { section: Tables<"sections">; steps: Tables<"process_steps">[]; lang: Lang }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 70%", "end 60%"] });
-  return <SectionShell id="process" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}><div ref={ref} className="relative ms-2 border-s border-border ps-6 sm:ms-4 sm:ps-8 md:ms-8 md:ps-14"><motion.div className="absolute -start-px top-0 h-full w-0.5 origin-top bg-primary" style={{ scaleY: reduced ? 1 : scrollYProgress }} />{steps.map((step, index) => <Reveal key={step.id} className="relative border-b border-border py-3 last:border-0 sm:py-9"><span className="absolute -start-[1.875rem] top-8 size-3 sm:-start-[2.375rem] sm:top-11 rounded-full border-2 border-background bg-primary md:-start-[3.875rem]" /><div className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 sm:gap-4 md:grid-cols-[0.15fr_0.3fr_0.55fr]"><span className="bidi-num font-display text-2xl text-primary sm:text-4xl">0{index + 1}</span><h3 className="font-display text-2xl sm:text-4xl">{localized(step, "title", lang)}</h3><p className="col-span-2 max-w-xl text-base leading-7 line-clamp-2 md:col-span-1 sm:line-clamp-none sm:leading-8 text-muted-foreground">{localized(step, "description", lang)}</p></div></Reveal>)}</div></SectionShell>;
+  return (
+    <SectionShell id="process" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}>
+      <Suspects lang={lang} />
+      <div className="relative">
+        <BrandCharacter src="/brand-characters/chess-queen.svg"
+          tag={lang === "en" ? "Strategy moves first" : "الاستراتيجية تتحرك أولًا"}
+          className="pointer-events-none absolute -top-6 end-0 hidden w-28 opacity-90 lg:block xl:w-36" />
+        <div ref={ref} className="relative ms-2 border-s border-border ps-6 sm:ms-4 sm:ps-8 md:ms-8 md:ps-14">
+          <motion.div className="absolute -start-px top-0 h-full w-0.5 origin-top bg-primary" style={{ scaleY: reduced ? 1 : scrollYProgress }} />
+          {steps.map((step, index) => (
+            <Reveal key={step.id} className="relative border-b border-border py-3 last:border-0 sm:py-9">
+              <span className="absolute -start-[1.875rem] top-8 size-3 rounded-full border-2 border-background bg-primary sm:-start-[2.375rem] sm:top-11 md:-start-[3.875rem]" />
+              <div className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 sm:gap-4 md:grid-cols-[0.15fr_0.3fr_0.55fr]">
+                <span className="bidi-num font-display text-2xl text-primary sm:text-4xl">0{index + 1}</span>
+                <h3 className="font-display text-2xl sm:text-4xl">{localized(step, "title", lang)}</h3>
+                <p className="col-span-2 max-w-xl text-base leading-7 text-muted-foreground line-clamp-2 sm:leading-8 sm:line-clamp-none md:col-span-1">{localized(step, "description", lang)}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </SectionShell>
+  );
 }

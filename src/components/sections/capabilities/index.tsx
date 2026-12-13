@@ -5,6 +5,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { SectionShell } from "@/components/ui/section-shell";
 import { Stagger, StaggerItem } from "@/components/ui/reveal";
 import { Downloads } from "@/components/sections/downloads";
+import { BrandCharacter } from "@/components/ui/brand-character";
 
 const SERVICE_SLUG: Record<string, string> = {
   "Logo Design": "logo-design", "Brand Identity": "brand-identity", "Branding Strategy": "branding-strategy",
@@ -19,9 +20,9 @@ const SERVICE_SLUG: Record<string, string> = {
 // 12 capabilities keep their own pages; the content-plan PDF card stays here.
 export function Capabilities({ section, downloadSection, capabilities, services, documents, documentUrls, lang }: { section: Tables<"sections">; downloadSection: Tables<"sections">; capabilities: Tables<"capabilities">[]; services: Tables<"services">[]; documents: Tables<"documents">[]; documentUrls: Record<string, string>; lang: Lang }) {
   const groups = [
-    { discipline: "Brand", slug: "brand", name: lang === "en" ? "Identity" : "هوية" },
-    { discipline: "Content", slug: "content", name: lang === "en" ? "Content" : "محتوى" },
-    { discipline: "Performance", slug: "performance", name: lang === "en" ? "Growth" : "نمو" },
+    { discipline: "Brand", slug: "brand", name: lang === "en" ? "Identity" : "هوية", character: "/brand-characters/fingerprint-mug.svg", tag: lang === "en" ? "Evidence #1" : "دليل ١" },
+    { discipline: "Content", slug: "content", name: lang === "en" ? "Content" : "محتوى", character: "/brand-characters/briefcase-offer.svg", tag: lang === "en" ? "The offer" : "العرض" },
+    { discipline: "Performance", slug: "performance", name: lang === "en" ? "Growth" : "نمو", character: "/brand-characters/burning-money.svg", tag: lang === "en" ? "No burned budget" : "لا ميزانية محروقة" },
   ];
   const total = capabilities.length;
   const sub = lang === "en"
@@ -34,7 +35,7 @@ export function Capabilities({ section, downloadSection, capabilities, services,
         if (!items.length) return null;
         const intro = localized(services.find((item) => item.discipline === group.discipline) ?? {}, "intro", lang);
         return <StaggerItem key={group.discipline} className="spotlight flex flex-col rounded-2xl border border-border bg-card p-4 sm:p-8">
-          <span className="bidi-num text-xs font-semibold text-primary">0{index + 1}</span>
+          <div className="flex items-start justify-between gap-3"><span className="bidi-num text-xs font-semibold text-primary">0{index + 1}</span><BrandCharacter src={group.character} tag={group.tag} className="w-24 shrink-0 sm:w-28" /></div>
           <h3 className="mt-2 font-display text-2xl sm:text-3xl font-bold">{group.name}</h3>
           {intro ? <p className="mt-2 hidden text-base sm:block leading-7 sm:line-clamp-none sm:leading-8 text-muted-foreground">{intro}</p> : null}
           <ul className="mt-4 grid gap-1.5 border-t border-border pt-4 sm:mt-5 sm:gap-2.5 sm:pt-5">

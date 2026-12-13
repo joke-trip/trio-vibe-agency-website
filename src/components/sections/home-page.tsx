@@ -12,6 +12,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { PricingSection, type Plan } from "@/components/pricing/pricing-section";
 import { Team } from "./team";
 import { InsightsPreview } from "./insights";
+import { BrandCharacter } from "@/components/ui/brand-character";
 
 // Default plans: no prices (price_from stays null -> "Request a quote") and no
 // invented metrics/popularity. Features mirror the real capability list.
@@ -72,6 +73,8 @@ export function HomePage({ content }: { content: HomeContent }) {
     <section id="start" className="container-site py-3 sm:py-12 lg:py-16">
       <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-6 text-center sm:px-10 sm:py-16">
         <div aria-hidden className="hero-glow" />
+        <BrandCharacter src="/brand-characters/bullet-target.svg" className="absolute end-4 top-5 w-32 opacity-90 sm:end-10 sm:w-48" />
+        <BrandCharacter src="/brand-characters/desk-detective.svg" tag={lang === "en" ? "No luck. A plan." : "لا صدفة. خطة."} className="absolute -bottom-2 start-2 hidden w-40 md:block lg:w-48" />
         <p className="eyebrow relative">{lang === "en" ? "10 — Let's build" : "10 — لنبدأ"}</p>
         <h2 className="relative mx-auto mt-4 max-w-3xl font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
           {lang === "en" ? "Your next client is scrolling right now. Be the brand they stop for." : "عميلك التالي يتصفح الآن. كن العلامة التي يتوقف عندها."}
