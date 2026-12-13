@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createPublicClient } from "@/lib/public-client.server";
+import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "@/lib/fallback-content";
 
 function escapeXml(value: string) { return value.replace(/[<>&"']/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[char]!); }
 function latest(rows: { updated_at: string | null }[]) {
@@ -43,16 +44,20 @@ export const Route = createFileRoute("/sitemap.xml")({
       { en: "/en/terms", ar: "/ar/terms" },
       { en: "/en/contact", ar: "/ar/contact", modified: sections.find((row) => row.key === "contact")?.updated_at },
     ];
-    // Insights stays out of the sitemap until something is actually published.
-    if (published.length) {
+    const allArticles = [...published, ...fallbackArticles.filter((a) => !published.some((p) => p.slug_en === a.slug_en)).map((a) => ({ slug_en: a.slug_en, slug_ar: a.slug_ar, category_id: a.category_id, updated_at: a.updated_at, published_at: a.published_at }))];
+    const allCategories = [...categories, ...fallbackCategories.filter((c) => !categories.some((d) => d.slug === c.slug))];
+    if (allArticles.length) {
+      const published = allArticles; const categories = allCategories;
       entries.push({ en: "/en/insights", ar: "/ar/insights", modified: latest(published) });
       const usedCategoryIds = new Set(published.map((article) => article.category_id).filter(Boolean));
       categories.filter((category) => usedCategoryIds.has(category.id) && category.slug)
         .forEach((category) => entries.push({ en: `/en/insights/category/${category.slug}`, ar: `/ar/insights/category/${category.slug}`, modified: category.updated_at }));
       published.forEach((article) => entries.push({ en: `/en/insights/${article.slug_en}`, ar: `/ar/insights/${article.slug_ar}`, modified: article.updated_at }));
     }
-    services.filter((service) => service.slug).forEach((service) => entries.push({ en: `/en/services/${service.slug}`, ar: `/ar/services/${service.slug}`, modified: service.updated_at }));
-    sectors.filter((sector) => sector.slug).forEach((sector) => entries.push({ en: `/en/work/${sector.slug}`, ar: `/ar/work/${sector.slug}`, modified: sector.updated_at }));
+    const serviceSlugs = new Set([...services.map((s) => s.slug), ...fallbackServices.map((s) => s.slug)]);
+    serviceSlugs.forEach((slug) => entries.push({ en: `/en/services/${slug}`, ar: `/ar/services/${slug}`, modified: services.find((s) => s.slug === slug)?.updated_at }));
+    const sectorSlugs = new Set([...sectors.map((s) => s.slug), ...fallbackSectors.map((s) => s.slug)]);
+    sectorSlugs.forEach((slug) => entries.push({ en: `/en/work/${slug}`, ar: `/ar/work/${slug}`, modified: sectors.find((s) => s.slug === slug)?.updated_at }));
 
     const urlXml = (entry: Entry, lang: "en" | "ar") => {
       const alternates = (["en", "ar"] as const)

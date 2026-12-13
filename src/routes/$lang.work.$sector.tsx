@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getSectorContent } from "@/lib/pages.functions";
 import type { Media } from "@/lib/content.types";
@@ -37,6 +37,20 @@ function SectorRoute() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [lightbox, setLightbox] = useState<number | null>(null);
+  // Switching sector reuses this component: reset gallery state to the new
+  // sector immediately (previously the old gallery stayed on screen).
+  useEffect(() => { setItems(initial.items); setPage(1); setLightbox(null); }, [initial.sector.slug, initial.items]);
+  const openLightbox = async (index: number) => {
+    setLightbox(index);
+    // Load every remaining page so the counter shows the real total.
+    let loaded = items; let p = page;
+    while (loaded.length < initial.total) {
+      const next = await fetchMore({ data: { lang, slug: sector.slug, page: p + 1 } });
+      if (!next.items.length) break;
+      loaded = [...loaded, ...next.items]; p = next.page;
+    }
+    if (loaded.length !== items.length) { setItems(loaded); setPage(p); }
+  };
   const fetchMore = useServerFn(getSectorContent);
   const more = async () => { setLoading(true); try { const next = await fetchMore({ data: { lang, slug: sector.slug, page: page + 1 } }); setItems((current) => [...current, ...next.items]); setPage(next.page); } finally { setLoading(false); } };
   const caption = (item: Media) => (ar ? item.alt_ar : item.alt_en)
@@ -57,7 +71,7 @@ function SectorRoute() {
     <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
       {items.map((item, index) => (
         <Reveal key={item.id} delay={(index % 6) * 0.04}>
-          <button type="button" onClick={() => setLightbox(index)} aria-label={caption(item)} className="group block w-full text-start">
+          <button type="button" onClick={() => void openLightbox(index)} aria-label={caption(item)} className="group block w-full text-start">
             <MediaImage media={item} lang={lang} contain className="aspect-[4/5]! rounded-xl border border-border" sizes="(max-width: 640px) 50vw, 33vw" />
             <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{caption(item)}</p>
           </button>
@@ -72,7 +86,7 @@ function SectorRoute() {
         </button>
       </div>
     ) : null}
-    <Lightbox items={items} index={lightbox} lang={lang} onClose={() => setLightbox(null)} onIndex={setLightbox} />
+    <Lightbox items={items} total={initial.total} index={lightbox} lang={lang} onClose={() => setLightbox(null)} onIndex={setLightbox} />
     <aside className="mt-20 border-t border-border pt-12">
       <h2 className="font-display text-[clamp(1.5rem,3vw,2.2rem)] font-bold">{ar ? "قطاعات أخرى" : "Other sectors"}</h2>
       <div className="mt-6 flex flex-wrap gap-2.5">

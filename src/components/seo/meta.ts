@@ -3,10 +3,14 @@ import type { Lang } from "@/lib/content.types";
 export function pageHead({ lang, siteUrl, path, title, description, image, type = "website", alternatePath }: {
   lang: Lang; siteUrl: string; path: string; title: string; description: string; image?: string; type?: string; alternatePath?: string;
 }) {
-  const canonical = new URL(path, `${siteUrl}/`).toString();
+  // Never throw when SITE_URL is unset (that 500'd service/article pages):
+  // fall back to root-relative canonicals until the domain is configured.
+  const base = /^https?:\/\//.test(siteUrl) ? `${siteUrl.replace(/\/$/, "")}/` : "https://trio-vibe.invalid/";
+  const abs = (p: string) => { const u = new URL(p, base); return base.includes(".invalid") ? u.pathname : u.toString(); };
+  const canonical = abs(path);
   const altPath = alternatePath ?? path.replace(/^\/(en|ar)/, lang === "en" ? "/ar" : "/en");
-  const alternate = new URL(altPath, `${siteUrl}/`).toString();
-  const homeEn = new URL(path.replace(/^\/(en|ar)/, "/en"), `${siteUrl}/`).toString();
+  const alternate = abs(altPath);
+  const homeEn = abs(path.replace(/^\/(en|ar)/, "/en"));
   return {
     meta: [
       { title }, { name: "description", content: description },

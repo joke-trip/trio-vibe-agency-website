@@ -7,8 +7,9 @@ import { MediaImage } from "./media-image";
 // Accessible image lightbox: Esc/backdrop close, arrow + swipe navigation,
 // focus trapped on the dialog, scroll locked, caption from the image's own
 // alt text (client/service where the data carries it, never invented).
-export function Lightbox({ items, index, lang, onClose, onIndex }: {
+export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
   items: Media[];
+  total?: number;
   index: number | null;
   lang: Lang;
   onClose: () => void;
@@ -75,7 +76,7 @@ export function Lightbox({ items, index, lang, onClose, onIndex }: {
           }}
         >
           <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3">
-            <p className="text-sm text-white/80"><span className="bidi-num">{index + 1} / {items.length}</span></p>
+            <p className="text-sm text-white/80"><span className="bidi-num" dir="ltr">{index + 1} / {total ?? items.length}</span></p>
             <button ref={closeRef} type="button" onClick={onClose} aria-label={ar ? "إغلاق" : "Close"} className="grid size-11 place-items-center rounded-full border border-white/25 text-white transition-colors hover:border-primary hover:text-primary">
               <X className="size-5" />
             </button>

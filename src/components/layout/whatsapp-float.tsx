@@ -1,4 +1,4 @@
-import { MessageCircle } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/brand-select";
 
 export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar" }) {
   const digits = phone.replace(/\D/g, "");
@@ -11,7 +11,7 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
       rel="noreferrer"
       aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"}
     >
-      <MessageCircle className="size-5" />
+      <WhatsAppIcon className="size-5" />
       {lang === "ar" ? "واتساب" : "WhatsApp"}
     </a>
   );

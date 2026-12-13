@@ -4,6 +4,7 @@ import { createPublicClient, unwrap } from "./public-client.server";
 import { parseSettings } from "./settings";
 import { signMedia, signPaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
+import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices, fixSectorName } from "./fallback-content";
 
 const input = z.object({ lang: z.enum(["en", "ar"]) });
 
@@ -34,8 +35,12 @@ export const getHomeContent = createServerFn({ method: "GET" })
       client.from("articles").select("*").eq("status", "published").eq("visible", true).order("published_at", { ascending: false }).limit(3).then(unwrap),
       client.from("article_categories").select("*").eq("visible", true).order("sort_order").then(unwrap),
     ]);
+    const mergedSectors = fallbackSectors.map((fb) => fixSectorName(sectors.find((r) => r.slug === fb.slug) ?? fb));
+    const mergedServices = [...services, ...fallbackServices.filter((fb) => !services.some((r) => r.slug === fb.slug))];
+    const mergedArticles = articles.length ? articles : fallbackArticles.slice(0, 3);
+    const mergedCategories = [...categories, ...fallbackCategories.filter((c) => !categories.some((d) => d.slug === c.slug))];
     const ids = new Set<string>();
-    [...sections, ...cases, ...portfolio, ...founders, ...articles].forEach((row) => {
+    [...sections, ...cases, ...portfolio, ...founders, ...mergedArticles].forEach((row) => {
       const mediaId = "media_id" in row ? row.media_id : row.cover_media_id;
       if (mediaId) ids.add(mediaId);
     });
@@ -57,20 +62,20 @@ export const getHomeContent = createServerFn({ method: "GET" })
       const list = bySector.get(row.sector_id) ?? [];
       list.push(row); bySector.set(row.sector_id, list);
     });
-    const coverRows = sectors.map((sector) => bySector.get(sector.id)?.[0]).filter(Boolean) as typeof sectorMedia;
+    const coverRows = mergedSectors.map((sector) => bySector.get(sector.id)?.[0]).filter(Boolean) as typeof sectorMedia;
     const wallRows: typeof sectorMedia = [];
     for (let round = 0; round < 2; round++)
-      sectors.forEach((sector) => { const row = bySector.get(sector.id)?.[round]; if (row) wallRows.push(row); });
+      mergedSectors.forEach((sector) => { const row = bySector.get(sector.id)?.[round]; if (row) wallRows.push(row); });
     const sectorSigned = await signMedia(supabaseAdmin, [...coverRows, ...wallRows]);
     const sectorCovers: Record<string, (typeof sectorSigned)[string]> = {};
-    sectors.forEach((sector, i) => { const row = coverRows[i]; if (row && sectorSigned[row.id]) sectorCovers[sector.id] = sectorSigned[row.id]!; });
+    mergedSectors.forEach((sector, i) => { const row = coverRows[i]; if (row && sectorSigned[row.id]) sectorCovers[sector.id] = sectorSigned[row.id]!; });
     const sectorWall = wallRows.map((row) => sectorSigned[row.id]).filter(Boolean);
     return {
       ...parsed,
       logoUrl: brandUrls.get(parsed.brand.logo_path) ?? "",
       ogUrl: brandUrls.get(parsed.brand.og_path) ?? "",
       sections, stats, cases, portfolio, capabilities, channels, pillars, steps, founders,
-      toolGroups, tools, documents, services, sectors, sectorCounts, sectorCovers, sectorWall, articles, categories, media,
+      toolGroups, tools, documents, services: mergedServices, sectors: mergedSectors, sectorCounts, sectorCovers, sectorWall, articles: mergedArticles, categories: mergedCategories, media,
       documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
     };
   });

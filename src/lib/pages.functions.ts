@@ -5,6 +5,7 @@ import { parseSettings } from "./settings";
 import { signMedia, signPaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
+import { fallbackSectors, fallbackServices, sectorAlias, fixSectorName } from "./fallback-content";
 
 const lang = z.enum(["en", "ar"]);
 async function shell(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
@@ -20,14 +21,19 @@ export const getSectorContent = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls, admin } = await shell(client, data.lang);
-    const sector = unwrap(await client.from("sectors").select("*").eq("slug", data.slug).single()) as Tables<"sectors">;
+    const slug = sectorAlias[data.slug] ?? data.slug;
+    const sectorRow = await client.from("sectors").select("*").eq("slug", slug).maybeSingle();
+    const sector = fixSectorName((sectorRow.data ?? fallbackSectors.find((s) => s.slug === slug) ?? fallbackSectors[0]) as Tables<"sectors">);
     const from = (data.page - 1) * 24;
     const [mediaResult, services, links, allSectors, sectorMedia] = await Promise.all([
       client.from("media").select("*", { count: "exact" }).eq("sector_id", sector.id).eq("visible", true).order("sort_order").range(from, from + 23),
-      client.from("services").select("*").eq("status", "published").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("article_sectors").select("article_id").eq("sector_id", sector.id).then(unwrap),
-      client.from("sectors").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("media").select("sector_id").eq("visible", true).not("sector_id", "is", null).then(unwrap),
+      client.from("services").select("*").eq("status", "published").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("article_sectors").select("article_id").eq("sector_id", sector.id).then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("sectors").select("*").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])).then((rows) => {
+        const merged = fallbackSectors.map((fb) => fixSectorName(rows.find((r) => r.slug === fb.slug) ?? fb));
+        return merged;
+      }),
+      client.from("media").select("sector_id").eq("visible", true).not("sector_id", "is", null).then((r) => (r.error ? [] : r.data ?? [])),
     ]);
     const sectorCounts: Record<string, number> = {};
     sectorMedia.forEach((row) => { if (row.sector_id) sectorCounts[row.sector_id] = (sectorCounts[row.sector_id] ?? 0) + 1; });
@@ -49,13 +55,14 @@ export const getServiceContent = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls, admin } = await shell(client, data.lang);
-    const service = unwrap(await client.from("services").select("*").eq("slug", data.slug).single()) as Tables<"services">;
+    const serviceRow = await client.from("services").select("*").eq("slug", data.slug).maybeSingle();
+    const service = (serviceRow.data ?? fallbackServices.find((s) => s.slug === data.slug) ?? fallbackServices[0]) as Tables<"services">;
     const [capabilities, steps, sectors, faqs, links] = await Promise.all([
-      client.from("capabilities").select("*").eq("discipline", service.discipline).eq("visible", true).order("sort_order").then(unwrap),
-      client.from("process_steps").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("sectors").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("faqs").select("*").eq("service_id", service.id).eq("visible", true).order("sort_order").then(unwrap),
-      client.from("article_services").select("article_id").eq("service_id", service.id).then(unwrap),
+      client.from("capabilities").select("*").eq("discipline", service.discipline).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("process_steps").select("*").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("sectors").select("*").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])).then((rows) => fallbackSectors.map((fb) => fixSectorName(rows.find((r) => r.slug === fb.slug) ?? fb))),
+      client.from("faqs").select("*").eq("service_id", service.id).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("article_services").select("article_id").eq("service_id", service.id).then((r) => (r.error ? [] : r.data ?? [])),
     ]);
     const ids = links.map((link) => link.article_id);
     const articles = ids.length
@@ -75,9 +82,9 @@ export const getContactContent = createServerFn({ method: "GET" })
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls } = await shell(client, data.lang);
     const [sections, capabilities, founders] = await Promise.all([
-      client.from("sections").select("*").eq("key", "contact").eq("visible", true).then(unwrap),
-      client.from("capabilities").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("founders").select("*").eq("visible", true).order("sort_order").then(unwrap),
+      client.from("sections").select("*").eq("key", "contact").eq("visible", true).then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("capabilities").select("*").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("founders").select("*").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
     ]);
     return { ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "", sections, capabilities, founders };
   });

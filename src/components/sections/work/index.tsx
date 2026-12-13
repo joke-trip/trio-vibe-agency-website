@@ -26,7 +26,18 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
   const selectSector = (slug: string) => {
     if (activeSector === slug) { setActiveSector(""); setSectorContent(null); return; }
     setActiveSector(slug);
-    startTransition(async () => setSectorContent(await fetchSector({ data: { lang, slug, page: 1 } })));
+    setSectorContent(null); setLightbox(null);
+    startTransition(async () => {
+      const first = await fetchSector({ data: { lang, slug, page: 1 } });
+      // Fetch remaining pages so lightbox counts/navigates the whole sector.
+      let all = first.items; let p = 1;
+      while (all.length < first.total && p < 10) {
+        const next = await fetchSector({ data: { lang, slug, page: p + 1 } });
+        if (!next.items.length) break;
+        all = [...all, ...next.items]; p = next.page;
+      }
+      setSectorContent({ ...first, items: all });
+    });
   };
   const categories = ["All", "Branding", "Social Media", "Video"];
   const categoryName = (value: string) => lang === "en" ? value : ({ All: "الكل", Branding: "الهوية", "Social Media": "سوشيال ميديا", Video: "فيديو" }[value] ?? value);
@@ -93,15 +104,15 @@ export function Work({ section, items, sectors, counts, media, lang, compact = f
         </a>
       </div>
     ) : <div className="mt-8" />}
-    <motion.div layout className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
-      <AnimatePresence mode="popLayout">
+    <motion.div key={activeSector || category} className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
+      <AnimatePresence mode="wait">
         {activeSector && sectorContent ? sectorContent.items.slice(0, 12).map((item, itemIndex) => <motion.button type="button" layout key={item.id} onClick={() => setLightbox(itemIndex)} aria-label={caption(item)} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="group min-w-0 text-start"><MediaImage media={item} lang={lang} contain className="aspect-[4/5]! rounded-xl border border-border" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw" /><p className="mt-2 line-clamp-2 text-[11px] leading-5 text-muted-foreground sm:mt-3 sm:text-sm">{caption(item)}</p></motion.button>) : filtered.map((item) => <motion.article layout id={`work-${item.id}`} key={item.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }} className="group min-w-0 scroll-mt-28">
           <MediaImage media={item.media_id ? media[item.media_id] : null} lang={lang} contain className="aspect-[4/3]! rounded-xl border border-border" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw" />
           <div className="pt-3 sm:pt-5"><p className="eyebrow">{categoryName(item.category)}</p><h3 className="mt-1.5 font-display text-lg leading-snug sm:mt-2 sm:text-3xl">{localized(item, "title", lang)}</h3><p className="mt-2 line-clamp-3 text-xs leading-5 text-muted-foreground sm:mt-3 sm:text-sm sm:leading-6">{localized(item, "description", lang)}</p><p className="mt-2 text-[9px] uppercase ltr:tracking-[0.1em] text-primary sm:mt-3 sm:text-[10px]">{localized(item, "tags", lang)}</p></div>
         </motion.article>)}
       </AnimatePresence>
     </motion.div>
-    {activeSector && sectorContent ? <Lightbox items={sectorContent.items.slice(0, 12)} index={lightbox} lang={lang} onClose={() => setLightbox(null)} onIndex={setLightbox} /> : null}
+    {activeSector && sectorContent ? <Lightbox items={sectorContent.items} total={sectorTotal} index={lightbox} lang={lang} onClose={() => setLightbox(null)} onIndex={setLightbox} /> : null}
     {activeSector && sectorContent && sectorTotal > 12 ? (
       <div className="mt-8 text-center">
         <a href={`/${lang}/work/${sectorContent.sector.slug}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-xs font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5">

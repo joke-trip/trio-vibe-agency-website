@@ -9,6 +9,8 @@ import { Sectors } from "./sectors";
 import { Cta } from "@/components/ui/cta";
 import { Reveal } from "@/components/ui/reveal";
 import { PricingSection, type Plan } from "@/components/pricing/pricing-section";
+import { Team } from "./team";
+import { InsightsPreview } from "./insights";
 
 // Default plans: no prices (price_from stays null -> "Request a quote") and no
 // invented metrics/popularity. Features mirror the real capability list.
@@ -62,13 +64,15 @@ export function HomePage({ content }: { content: HomeContent }) {
     {section("creative") ? <CreativeWall section={numbered("creative","04")!} items={content.portfolio} media={content.media} lang={lang} wall={content.sectorWall} sectors={content.sectors} /> : null}
     {section("capabilities") && section("downloads") ? <Capabilities section={numbered("capabilities","05")!} downloadSection={section("downloads")!} capabilities={content.capabilities} services={content.services} documents={content.documents} documentUrls={content.documentUrls} lang={lang} /> : null}
     {section("process") ? <Process section={numbered("process","06")!} steps={content.steps} lang={lang} /> : null}
-    <PricingSection teaser lang={lang} plans={defaultPlans} whatsapp={content.contact.whatsapp} />
+    {content.founders.length ? <Team section={{ eyebrow_en: "07 — The Trio", eyebrow_ar: "07 — الثلاثي", headline_en: "Meet the Trio.", headline_ar: "تعرّف على الثلاثي.", sub_en: "Three founders, one accountable team — identity, content and performance under one roof.", sub_ar: "ثلاثة مؤسسين، فريق واحد مسؤول — الهوية والمحتوى والأداء تحت سقف واحد." } as never} founders={content.founders} media={content.media} lang={lang} /> : null}
+    <PricingSection teaser lang={lang} plans={defaultPlans.map((p) => p.slug === "growth" ? { ...p, most_chosen: true } : p)} whatsapp={content.contact.whatsapp} />
+    <InsightsPreview section={{ eyebrow_en: "Insights", eyebrow_ar: "الرؤى", headline_en: "Useful reading before you spend.", headline_ar: "قراءة مفيدة قبل أن تنفق.", sub_en: "Practical notes on identity, content and performance.", sub_ar: "ملاحظات عملية عن الهوية والمحتوى والأداء." } as never} articles={content.articles} categories={content.categories} lang={lang} />
     <section id="start" className="container-site py-10 sm:py-14 lg:py-20">
       <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-12 text-center sm:px-10 sm:py-16">
         <div aria-hidden className="hero-glow" />
-        <p className="eyebrow relative">{lang === "en" ? "08 — Let's build" : "08 — لنبدأ"}</p>
+        <p className="eyebrow relative">{lang === "en" ? "09 — Let's build" : "09 — لنبدأ"}</p>
         <h2 className="relative mx-auto mt-4 max-w-3xl font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
-          {lang === "en" ? "Tell us where your brand is today." : "أخبرنا أين تقف علامتك اليوم."}
+          {lang === "en" ? "Your next client is scrolling right now. Be the brand they stop for." : "عميلك التالي يتصفح الآن. كن العلامة التي يتوقف عندها."}
         </h2>
         <p className="relative mx-auto mt-5 max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">
           {lang === "en" ? "Three short steps, country codes included, and your full message prepared for WhatsApp or email." : "ثلاث خطوات قصيرة، ورسالتك كاملة جاهزة للإرسال عبر واتساب أو البريد الإلكتروني."}

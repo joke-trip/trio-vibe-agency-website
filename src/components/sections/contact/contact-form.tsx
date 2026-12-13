@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { AnimatePresence, motion } from "motion/react";
-import { CheckCircle2, ChevronDown, Mail, MessageCircle, X } from "lucide-react";
+import { CheckCircle2, ChevronDown, Mail, X } from "lucide-react";
+import { BrandSelect, WhatsAppIcon } from "@/components/ui/brand-select";
 import type { Lang } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
@@ -79,6 +80,7 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
   const [openStep, setOpenStep] = useState(1);
   const [consent, setConsent] = useState(false);
   const [consentError, setConsentError] = useState(false);
+  const [countryCode, setCountryCode] = useState("+20");
   const [popout, setPopout] = useState<{ brief: Brief; saved: boolean } | null>(null);
   const startedAt = useRef(0);
   const formRef = useRef<HTMLFormElement>(null);
@@ -243,9 +245,7 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
         <div>
           <label htmlFor="contact-phone" className={labelClass}>{t.phone}{req}</label>
           <div dir="ltr" className="flex gap-2">
-            <select name="country_code" aria-label={t.country} defaultValue="+20" className="min-h-11 w-[8.5rem] shrink-0 rounded-xl border border-border bg-card px-2 py-3 text-base outline-none focus:border-primary">
-              {COUNTRIES.map((c) => <option key={`${c.code}-${c.en}`} value={c.code}>{c.code} {lang === "en" ? c.en : c.ar}</option>)}
-            </select>
+            <BrandSelect name="country_code" value={countryCode} onChange={setCountryCode} label={t.country} placeholder="+20" className="w-[9.5rem] shrink-0" options={COUNTRIES.map((c) => ({ value: c.code, label: `${c.code} ${lang === "en" ? c.en : c.ar}` }))} />
             <input id="contact-phone" required name="phone_local" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={15} placeholder="1X XXXX XXXX" aria-invalid={Boolean(fieldErrors["phone"])} aria-describedby={describedBy("phone")} className={input} />
           </div>
           {errorFor("phone")}
@@ -305,7 +305,7 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
       <input name="company_website" tabIndex={-1} autoComplete="off" className="absolute -left-[10000px] h-px w-px" aria-hidden="true" />
       {import.meta.env["VITE_TURNSTILE_SITE_KEY"] ? <div className="cf-turnstile" data-sitekey={import.meta.env["VITE_TURNSTILE_SITE_KEY"]} data-theme="dark" /> : null}
       <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border border-border bg-card/40 p-4 text-base leading-7">
-        <input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); setConsentError(false); }} aria-invalid={consentError} className="mt-1.5 size-5 shrink-0 accent-[oklch(72.3%_0.181_48.5)]" />
+        <input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); setConsentError(false); }} aria-invalid={consentError} className="brand-check mt-1" />
         <span>{lang === "en" ? <>I agree that Trio Vibe may use my details to reply to this request, as described in the <a href={`/${lang}/privacy`} className="font-semibold text-primary underline">privacy page</a>.</> : <>أوافق على استخدام Trio Vibe لبياناتي للرد على هذا الطلب، كما هو موضح في <a href={`/${lang}/privacy`} className="font-semibold text-primary underline">صفحة الخصوصية</a>.</>}{req}</span>
       </label>
       {consentError ? <p role="alert" className="text-sm text-primary">{lang === "en" ? "Please tick the consent box to send your request." : "حدّد خانة الموافقة لإرسال طلبك."}</p> : null}
@@ -325,7 +325,7 @@ export function ContactForm({ lang, capabilities, initialBudget }: { lang: Lang;
             <p className="mt-3 text-base leading-8 text-muted-foreground">{popout.saved ? t.successBody : t.failBody}</p>
             <pre className="mt-5 whitespace-pre-wrap rounded-2xl border border-border bg-card p-4 font-sans text-base leading-7">{popMessage}</pre>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <a href={`https://wa.me/201094262726?text=${encodeURIComponent(popMessage)}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3.5 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.02]"><MessageCircle className="size-5" />{t.sendWhats}</a>
+              <a href={`https://wa.me/201094262726?text=${encodeURIComponent(popMessage)}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3.5 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.02]"><WhatsAppIcon className="size-5" />{t.sendWhats}</a>
               <a href={`mailto:triiovibe@gmail.com?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(popMessage)}`} className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary px-5 py-3.5 text-base font-semibold text-primary transition-transform hover:scale-[1.02]"><Mail className="size-5" />{t.sendMail}</a>
             </div>
             <button type="button" onClick={() => setPopout(null)} className="mt-4 min-h-11 w-full rounded-full px-5 py-2.5 text-base text-muted-foreground hover:text-primary">{t.another}</button>

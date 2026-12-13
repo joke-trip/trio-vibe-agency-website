@@ -303,3 +303,46 @@ svg.lucide{stroke-width:1.75}
 .tv-bg-glow-b{background:radial-gradient(circle,oklch(81.2% .135 62/.28) 0%,transparent 68%)}
 .whatsapp-float{z-index:40;bottom:calc(1rem + env(safe-area-inset-bottom,0px));inset-inline-end:calc(1rem + env(safe-area-inset-right,0px))}
 @media (prefers-reduced-motion:reduce){.skeleton{animation:none}}
+
+/* --- Distinctive brand type system (2026-12-13 professional pass) --- */
+:root{
+  --font-display-en:"Space Grotesk","Manrope",system-ui,sans-serif;
+  --font-body-en:"Manrope",system-ui,sans-serif;
+  --font-accent-en:"Fraunces",Georgia,serif;
+  --font-display-ar:"Changa","Readex Pro",system-ui,sans-serif;
+  --font-body-ar:"IBM Plex Sans Arabic","Readex Pro",system-ui,sans-serif;
+}
+body{font-family:var(--font-body-en);font-size:1.0625rem;line-height:1.7}
+html[dir="rtl"] body{font-family:var(--font-body-ar);line-height:1.85}
+h1,h2,h3,.font-display{font-family:var(--font-display-en);letter-spacing:-0.015em}
+html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] .font-display{font-family:var(--font-display-ar);letter-spacing:0;line-height:1.5}
+h1{font-size:clamp(2.6rem,7.5vw,4.6rem)!important;line-height:1.08!important;font-weight:700}
+html[dir="rtl"] h1{line-height:1.35!important}
+h2{font-size:clamp(2rem,4.6vw,3.2rem)!important;line-height:1.15!important;font-weight:700}
+html[dir="rtl"] h2{line-height:1.45!important}
+h3{font-size:clamp(1.3rem,2.4vw,1.7rem);line-height:1.3}
+html[dir="rtl"] h3{line-height:1.55}
+p,li{font-size:1.0625rem}
+.eyebrow{font-family:var(--font-display-en);font-size:.78rem;font-weight:600;letter-spacing:.18em}
+html[dir="rtl"] .eyebrow{font-family:var(--font-display-ar);letter-spacing:0;font-size:.9rem}
+.headline-accent{font-family:var(--font-accent-en);font-style:italic;font-weight:600}
+html[dir="rtl"] .headline-accent{font-family:var(--font-display-ar);font-style:normal}
+.stat-value,.bidi-num{font-family:"Space Grotesk","Changa",sans-serif;font-variant-numeric:tabular-nums}
+.stat-value{font-size:clamp(2.8rem,6vw,4.2rem)!important;line-height:1!important;font-weight:700}
+[id]{scroll-margin-top:6.25rem}
+html{scroll-padding-top:6.25rem}
+/* image mask reveal */
+.mask-reveal{clip-path:inset(0 0 0 0)}
+/* cinematic loader */
+.loading-screen{background:radial-gradient(circle at 50% 42%,#1d140d 0%,#070605 68%)}
+.loading-bar{position:absolute;bottom:18vh;left:50%;transform:translateX(-50%);width:min(240px,56vw);height:2px;background:oklch(100% 0 0/.12);overflow:hidden;border-radius:99px}
+.loading-bar i{display:block;height:100%;width:100%;transform-origin:left;background:var(--gradient-orange);animation:loading-fill .95s var(--ease-premium) both}
+html[dir="rtl"] .loading-bar i{transform-origin:right}
+.loading-pct{position:absolute;bottom:calc(18vh + 1rem);left:50%;transform:translateX(-50%);font-family:"Space Grotesk",sans-serif;font-size:.8rem;letter-spacing:.3em;color:var(--brand-orange-soft)}
+@keyframes loading-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* custom checkbox/textarea brand states */
+input[type="checkbox"].brand-check{appearance:none;width:1.35rem;height:1.35rem;border-radius:.4rem;border:1.5px solid var(--border);background:var(--card);display:grid;place-content:center;cursor:pointer;transition:background .2s,border-color .2s;flex-shrink:0}
+input[type="checkbox"].brand-check::before{content:"";width:.8rem;height:.8rem;transform:scale(0);transition:transform .18s var(--ease-premium);background:var(--primary-foreground);clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%)}
+input[type="checkbox"].brand-check:checked{background:var(--primary);border-color:var(--primary)}
+input[type="checkbox"].brand-check:checked::before{transform:scale(1)}
+textarea{resize:vertical}

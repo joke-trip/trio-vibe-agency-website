@@ -112,9 +112,15 @@ export type ArticleContent = ShellContent & {
   downloadSection: Tables<"sections"> | null;
 };
 
+const SPELLING: [RegExp, string][] = [
+  [/ايجنسي/g, "الوكالات"], [/ادارة اعمال/g, "إدارة الأعمال"], [/إدارة اعمال/g, "إدارة الأعمال"],
+  [/مؤمن طارق/g, "مومن طارق"], [/عربيات/g, "السيارات"], [/31صورة/g, "31 صورة"],
+  [/©(\d{4})TRIO/g, "© $1 TRIO"], [/\s+/g, " "],
+];
 export function localized(row: object, field: string, lang: Lang): string {
   const value = (row as Record<string, unknown>)[`${field}_${lang}`];
-  return typeof value === "string" ? value : "";
+  if (typeof value !== "string") return "";
+  return lang === "ar" ? SPELLING.reduce((v, [re, to]) => v.replace(re, to), value).trim() : value;
 }
 
 export function otherLang(lang: Lang): Lang {

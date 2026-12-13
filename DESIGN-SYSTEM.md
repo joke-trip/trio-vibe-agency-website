@@ -76,3 +76,6 @@ no gold, no cream/serif template look).
 - Arabic copy: one professional human register (simple fusha), no dialect
   mixing in UI strings. Motion: transform/opacity, Velvet ease, touch 3D
   drift on hero, marquee pauses on interaction, reduced-motion respected.
+
+## Type update 2026-12-13
+Arabic display Changa/Readex Pro, Arabic body IBM Plex Sans Arabic; English display Space Grotesk, body Manrope, accent Fraunces italic. Custom brand dropdowns only (no native select), real WhatsApp glyph, cinematic loader with progress.

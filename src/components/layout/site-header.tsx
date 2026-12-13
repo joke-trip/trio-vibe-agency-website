@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowUpRight, Mail, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/brand-select";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ShellContent } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
@@ -62,13 +63,14 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   }, [open, close, reduced]);
 
   const labels = ar
-    ? { home: "الرئيسية", work: "الأعمال", services: "الخدمات", pricing: "الأسعار", contact: "تواصل", start: "ابدأ مشروعك", sectors: "الأعمال حسب القطاع", menu: "القائمة" }
-    : { home: "Home", work: "Work", services: "Services", pricing: "Pricing", contact: "Contact", start: "Start a project", sectors: "Work by sector", menu: "Menu" };
+    ? { home: "الرئيسية", work: "الأعمال", services: "الخدمات", pricing: "الأسعار", insights: "الرؤى", contact: "تواصل", start: "ابدأ مشروعك", sectors: "الأعمال حسب القطاع", menu: "القائمة" }
+    : { home: "Home", work: "Work", services: "Services", pricing: "Pricing", insights: "Insights", contact: "Contact", start: "Start a project", sectors: "Work by sector", menu: "Menu" };
   const links = [
     { label: labels.home, to: "/$lang" as const, params: { lang }, href: `/${lang}` },
     { label: labels.work, to: "/$lang/work" as const, params: { lang }, href: `/${lang}/work` },
     { label: labels.services, to: "/$lang/services" as const, params: { lang }, href: `/${lang}/services` },
     { label: labels.pricing, to: "/$lang/pricing" as const, params: { lang }, href: `/${lang}/pricing` },
+    { label: labels.insights, to: "/$lang/insights" as const, params: { lang }, href: `/${lang}/insights` },
     { label: labels.contact, to: "/$lang/contact" as const, params: { lang }, href: `/${lang}/contact` },
   ];
   const isActive = (href: string) => href === `/${lang}`
@@ -187,7 +189,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   {whatsappDigits ? (
                     <a href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card/70 px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary">
-                      <MessageCircle className="size-5 text-primary" />{ar ? "واتساب" : "WhatsApp"}
+                      <WhatsAppIcon className="size-5 text-primary" />{ar ? "واتساب" : "WhatsApp"}
                     </a>
                   ) : null}
                   {shell.contact.email ? (

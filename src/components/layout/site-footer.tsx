@@ -19,6 +19,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
             <a href={`/${lang}/work`}>{lang === "en" ? "Work" : "الأعمال"}</a>
             <a href={`/${lang}/services`}>{lang === "en" ? "Services" : "الخدمات"}</a>
             <a href={`/${lang}/pricing`}>{lang === "en" ? "Pricing" : "الأسعار"}</a>
+            <a href={`/${lang}/insights`}>{lang === "en" ? "Insights" : "الرؤى"}</a>
             <a href={`/${lang}/contact`}>{lang === "en" ? "Contact" : "تواصل"}</a>
             {shell.sectors?.length ? <span className="eyebrow mt-4">{lang === "en" ? "Sectors" : "القطاعات"}</span> : null}
             {shell.sectors?.map((sector) => <a key={sector.slug} href={`/${lang}/work/${sector.slug}`}>{lang === "ar" ? sector.name_ar : sector.name_en}</a>)}
