@@ -1,13 +1,14 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { createElement } from "react";
+import { LOGO_DATA_URI } from "@/lib/logo-data";
 
 // Instant, calm pending state: skeleton blocks in brand colors instead of a
 // blank page while the next route loads.
 function PendingSkeleton() {
   return createElement("main", { className: "container-site pt-28 pb-16", "aria-busy": "true", "aria-label": "Loading" },
-    createElement("div", { className: "pending-brand" },
-      createElement("span", { className: "wordmark" }, "Trio Vibe"),
+    createElement("div", { className: "pending-brand", dir: "ltr" },
+      createElement("img", { className: "pending-logo", src: LOGO_DATA_URI, alt: "", width: 560, height: 166 }),
       createElement("span", { className: "pending-bar" }, createElement("i"))),
     createElement("div", { className: "skeleton h-5 w-32 rounded-full" }),
     createElement("div", { className: "skeleton mt-6 h-12 w-2/3 max-w-xl rounded-2xl" }),

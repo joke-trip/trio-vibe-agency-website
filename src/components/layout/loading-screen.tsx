@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
+import { LOGO_DATA_URI } from "@/lib/logo-data";
 
-// Cinematic brand intro, once per session: logo rises out of a mask with an
-// orange flare, progress bar + percentage, then the curtain lifts. Short
-// (~1s) and fully disabled for reduced motion.
+// Cinematic brand intro, once per session: the real TRIOVIBE logo is
+// revealed with an orange flare and glow, progress bar + percentage, then
+// the curtain lifts. Short (~1.3s) and fully disabled for reduced motion.
+// The SSR shell in __root.tsx renders the same markup so the logo is on
+// screen before hydration; this component mirrors it for client use.
 let introStarted = false;
 
-export function LoadingScreen({ logoUrl }: { logoUrl: string }) {
+export function LoadingScreen({ logoUrl = LOGO_DATA_URI }: { logoUrl?: string }) {
   const [show, setShow] = useState(false);
-  const [pct, setPct] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // Once per browser session: client-side navigation and language
@@ -19,23 +21,18 @@ export function LoadingScreen({ logoUrl }: { logoUrl: string }) {
     } catch { /* storage unavailable: show once for this mount */ }
     introStarted = true;
     setShow(true);
-    const start = performance.now();
-    let frame = 0;
-    const tick = (t: number) => {
-      const p = Math.min(100, Math.round(((t - start) / 900) * 100));
-      setPct(p);
-      if (p < 100) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    const timer = setTimeout(() => setShow(false), 1150);
-    return () => { cancelAnimationFrame(frame); void timer; };
+    const timer = setTimeout(() => setShow(false), 1750);
+    return () => clearTimeout(timer);
   }, []);
   if (!show) return null;
   return (
-    <div className="loading-screen" aria-hidden="true">
+    <div className="loading-screen" aria-hidden="true" dir="ltr">
       <span className="loading-halo" />
-      <span className="loading-inner">{logoUrl ? <img src={logoUrl} alt="" /> : <span className="font-display text-4xl font-bold text-primary">Trio Vibe</span>}<span className="loading-flare" /></span>
-      <span className="loading-pct">{pct}%</span>
+      <span className="loading-inner">
+        <img className="loading-logo" src={logoUrl || LOGO_DATA_URI} alt="" width="560" height="166" fetchPriority="high" decoding="sync" />
+        <span className="loading-flare" />
+      </span>
+      <span className="loading-pct" />
       <span className="loading-bar"><i /></span>
     </div>
   );

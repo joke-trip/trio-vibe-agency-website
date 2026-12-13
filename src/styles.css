@@ -460,3 +460,232 @@ footer a{min-height:44px}
     #work .card-lift [class*="aspect-"],#sectors .card-lift [class*="aspect-"]{aspect-ratio:16/10!important}
   }
 }
+
+/* --- Loading screen repair 2026-12-13: real TRIOVIBE logo, cinematic ---
+   The SSR shell previously rendered the words "Trio Vibe" in the site
+   display font (which changed with the type system) instead of the logo.
+   Final rules below override every earlier loader pass. */
+.loading-screen{
+  position:fixed;inset:0;z-index:100;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1.1rem;padding:1.5rem;
+  background:radial-gradient(circle at 50% 42%,#20150c 0%,#0a0705 58%,#050403 100%);
+  animation:tvLoaderOut .45s var(--ease-smooth) 1.3s forwards;
+}
+.loading-screen .loading-halo{
+  position:absolute;top:50%;left:50%;width:min(560px,120vw);aspect-ratio:1;
+  transform:translate(-50%,-58%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,oklch(72.3% .181 48.5/.34) 0%,oklch(58.6% .171 39/.16) 42%,transparent 68%);
+  animation:tvLoaderHalo 1.3s var(--ease-smooth) both;
+}
+.loading-screen .loading-inner{
+  position:relative;display:block;padding:0;overflow:visible;
+  animation:none;
+}
+.loading-screen .loading-logo{
+  display:block;width:min(340px,74vw);height:auto;object-fit:contain;
+  filter:drop-shadow(0 0 18px oklch(72.3% .181 48.5/.45));
+  animation:tvLogoReveal 1.15s var(--ease-smooth) both;
+  will-change:transform,opacity,clip-path;
+}
+.loading-screen .loading-flare{
+  position:absolute;top:46%;left:0;width:100%;height:2px;opacity:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent,oklch(88% .12 70/.95) 50%,transparent);
+  box-shadow:0 0 26px 4px oklch(72.3% .181 48.5/.75);
+  animation:tvLoaderFlare 1.15s var(--ease-smooth) both;
+}
+.loading-screen .loading-pct{
+  position:static;transform:none;direction:ltr;
+  font-family:"Space Grotesk",system-ui,sans-serif;font-size:.82rem;font-weight:600;
+  letter-spacing:.32em;text-indent:.32em;color:var(--brand-orange-soft);
+  font-variant-numeric:tabular-nums;min-height:1em;
+  counter-reset:tvpct var(--tv-pct,0);
+  animation:tvLoaderFade .5s var(--ease-smooth) .25s both,tvPctCount 1.05s cubic-bezier(.65,0,.35,1) both;
+}
+.loading-screen .loading-pct::after{content:counter(tvpct) "%"}
+@property --tv-pct{syntax:"<integer>";initial-value:0;inherits:false}
+@keyframes tvPctCount{from{--tv-pct:0}to{--tv-pct:100}}
+.loading-screen .loading-bar{
+  position:static;transform:none;width:min(240px,58vw);height:3px;
+  background:oklch(100% 0 0/.14);border-radius:99px;overflow:hidden;
+  animation:tvLoaderFade .5s var(--ease-smooth) .25s both;
+}
+.loading-screen .loading-bar i{
+  display:block;height:100%;width:100%;border-radius:99px;
+  background:var(--gradient-orange);transform-origin:left center;
+  animation:loading-fill 1.05s cubic-bezier(.65,0,.35,1) both;
+}
+@keyframes tvLogoReveal{
+  0%{opacity:0;clip-path:inset(0 100% 0 0);transform:translateY(16px) scale(.96)}
+  45%{opacity:1}
+  70%{clip-path:inset(0 0 0 0);transform:translateY(0) scale(1.02)}
+  100%{opacity:1;clip-path:inset(0 0 0 0);transform:translateY(0) scale(1)}
+}
+@keyframes tvLoaderHalo{
+  0%{opacity:0;transform:translate(-50%,-58%) scale(.72)}
+  55%{opacity:1}
+  100%{opacity:.85;transform:translate(-50%,-58%) scale(1.08)}
+}
+@keyframes tvLoaderFlare{
+  0%,18%{opacity:0;transform:translateX(-55%) scaleX(.35)}
+  48%{opacity:.95;transform:translateX(0) scaleX(1)}
+  78%,100%{opacity:0;transform:translateX(55%) scaleX(.35)}
+}
+@keyframes tvLoaderFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes tvLoaderOut{to{opacity:0;visibility:hidden}}
+@media (max-width:640px){
+  .loading-screen{gap:.95rem}
+  .loading-screen .loading-logo{width:min(280px,76vw)}
+  .loading-screen .loading-bar{width:min(210px,58vw)}
+}
+/* navigation pending: same real logo, calm pulse, never the full intro */
+.pending-logo{
+  display:block;width:min(220px,56vw);height:auto;object-fit:contain;
+  filter:drop-shadow(0 0 14px oklch(72.3% .181 48.5/.4));
+  animation:tvPendingPulse 1.1s ease-in-out infinite alternate;
+}
+@keyframes tvPendingPulse{from{opacity:.55;transform:scale(.985)}to{opacity:1;transform:scale(1.015)}}
+@media (prefers-reduced-motion:reduce){
+  .loading-screen{display:none!important}
+  .loading-logo,.loading-flare,.loading-halo,.loading-pct,.loading-bar,.loading-bar i,.pending-logo{animation:none!important}
+}
+html[dir="rtl"] .loading-screen .loading-bar i{transform-origin:left center}
+
+/* --- Animated 3D welcome scene + brand counters 2026-12-13 --- */
+.welcome3d{
+  position:relative;aspect-ratio:16/10;perspective:1200px;touch-action:pan-y;
+  border-radius:1rem;overflow:visible;cursor:grab;
+}
+@media(min-width:1024px){.welcome3d{aspect-ratio:4/3}}
+.welcome3d:active{cursor:grabbing}
+.welcome3d-scene,.welcome3d-scroll{position:absolute;inset:0;transform-style:preserve-3d}
+.welcome3d-floor{
+  position:absolute;left:6%;right:6%;bottom:2%;height:46%;border-radius:50%;
+  background:
+    repeating-linear-gradient(90deg,oklch(72.3% .181 48.5/.22) 0 1px,transparent 1px 34px),
+    repeating-linear-gradient(0deg,oklch(72.3% .181 48.5/.18) 0 1px,transparent 1px 34px);
+  transform:rotateX(64deg) translateZ(-70px);
+  mask-image:radial-gradient(ellipse at center,black 30%,transparent 72%);
+}
+.welcome3d-ring{
+  position:absolute;top:50%;left:50%;border-radius:50%;pointer-events:none;
+  border:1.5px solid oklch(72.3% .181 48.5/.5);
+}
+.welcome3d-ring-a{width:min(430px,92%);aspect-ratio:1;transform:translate(-50%,-54%) rotateX(68deg) translateZ(-30px);animation:tvRingSpin 14s linear infinite}
+.welcome3d-ring-b{width:min(330px,72%);aspect-ratio:1;border-style:dashed;border-color:oklch(81.2% .135 62/.45);transform:translate(-50%,-54%) rotateX(68deg) translateZ(10px);animation:tvRingSpin 10s linear infinite reverse}
+@keyframes tvRingSpin{from{rotate:0deg}to{rotate:360deg}}
+.welcome3d-orbit{
+  position:absolute;top:50%;left:50%;width:min(460px,98%);aspect-ratio:1;border-radius:50%;
+  transform:translate(-50%,-54%) rotateX(68deg) translateZ(30px);animation:tvRingSpin 7s linear infinite;pointer-events:none;
+}
+.welcome3d-orbit i{
+  position:absolute;top:-5px;left:50%;width:11px;height:11px;border-radius:50%;
+  background:var(--brand-orange-soft);box-shadow:0 0 18px 5px oklch(72.3% .181 48.5/.8);
+}
+.welcome3d-card{
+  position:absolute;top:50%;left:50%;width:min(430px,88%);text-align:center;
+  transform:translate(-50%,-54%) translateZ(80px);
+  padding:clamp(1.1rem,4vw,2rem) clamp(1rem,4vw,2.2rem);
+  border-radius:1.25rem;border:1px solid oklch(72.3% .181 48.5/.4);
+  background:linear-gradient(150deg,oklch(22% .03 48/.92),oklch(13% .012 45/.94) 60%);
+  box-shadow:0 34px 70px -24px oklch(58.6% .171 39/.65),inset 0 1px 0 oklch(100% 0 0/.14);
+  overflow:hidden;animation:tvWelcomeFloat 5.5s ease-in-out infinite alternate;
+}
+@keyframes tvWelcomeFloat{from{margin-top:-7px}to{margin-top:7px}}
+.welcome3d-kicker{
+  font-family:"Space Grotesk",system-ui,sans-serif;font-size:clamp(.72rem,2.6vw,.95rem);
+  font-weight:700;letter-spacing:.42em;text-indent:.42em;color:var(--brand-orange-soft);
+  animation:tvKickerGlow 2.6s ease-in-out infinite alternate;
+}
+@keyframes tvKickerGlow{from{opacity:.65}to{opacity:1;text-shadow:0 0 18px oklch(72.3% .181 48.5/.9)}}
+.welcome3d-logo{display:block;width:min(320px,82%);height:auto;margin:.55rem auto 0;object-fit:contain;filter:drop-shadow(0 0 16px oklch(72.3% .181 48.5/.5))}
+.welcome3d-tag{margin-top:.7rem;font-size:clamp(.8rem,3vw,.95rem);color:oklch(88% .01 60)}
+.welcome3d-chart{display:flex;align-items:flex-end;justify-content:center;gap:7px;height:34px;margin-top:.9rem}
+.welcome3d-chart i{
+  width:16px;border-radius:4px 4px 0 0;background:var(--gradient-orange);
+  box-shadow:0 0 14px oklch(72.3% .181 48.5/.55);transform-origin:bottom;
+  animation:tvChartPulse 1.8s ease-in-out infinite alternate;
+}
+.welcome3d-chart i:nth-child(1){height:34%;animation-delay:0s}
+.welcome3d-chart i:nth-child(2){height:52%;animation-delay:.18s}
+.welcome3d-chart i:nth-child(3){height:46%;animation-delay:.36s}
+.welcome3d-chart i:nth-child(4){height:74%;animation-delay:.54s}
+.welcome3d-chart i:nth-child(5){height:100%;animation-delay:.72s}
+@keyframes tvChartPulse{from{transform:scaleY(.72)}to{transform:scaleY(1)}}
+.welcome3d-sheen{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,oklch(100% 0 0/.13) 48%,transparent 62%);
+  transform:translateX(-120%);animation:tvSheenSweep 4.6s ease-in-out infinite;
+}
+@keyframes tvSheenSweep{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+.welcome3d-chip{
+  position:absolute;padding:.42rem .85rem;border-radius:99px;white-space:nowrap;
+  font-size:.8rem;font-weight:700;color:var(--brand-orange-soft);
+  border:1px solid oklch(72.3% .181 48.5/.55);background:oklch(16% .02 45/.9);
+  box-shadow:0 14px 30px -12px oklch(58.6% .171 39/.8);
+  animation:tvChipBob 4.2s ease-in-out infinite alternate;
+}
+.welcome3d-chip-0{top:6%;inset-inline-start:5%;transform:translateZ(120px)}
+.welcome3d-chip-1{top:16%;inset-inline-end:3%;transform:translateZ(105px);animation-delay:.7s}
+.welcome3d-chip-2{bottom:13%;inset-inline-end:6%;transform:translateZ(130px);animation-delay:1.4s}
+@keyframes tvChipBob{from{margin-top:-6px}to{margin-top:8px}}
+.welcome3d-dot{position:absolute;border-radius:50%;background:var(--brand-orange-soft);box-shadow:0 0 16px 4px oklch(72.3% .181 48.5/.75);animation:tvChipBob 3.4s ease-in-out infinite alternate}
+.welcome3d-dot-a{width:9px;height:9px;top:12%;left:16%;transform:translateZ(60px)}
+.welcome3d-dot-b{width:6px;height:6px;bottom:20%;left:8%;transform:translateZ(90px);animation-delay:.5s}
+.welcome3d-dot-c{width:7px;height:7px;top:30%;right:10%;transform:translateZ(70px);animation-delay:1s}
+@media(max-width:640px){
+  .welcome3d-chip{font-size:.72rem;padding:.34rem .65rem}
+  .welcome3d-chip-2{bottom:17%}
+  .welcome3d-chart{height:26px}
+}
+/* counters: gradient numerals, glow landing, progress bar */
+.stat-counter{grid-template-rows:auto auto;row-gap:.55rem}
+.stat-reserve,.stat-live{grid-row:1}
+.stat-num{
+  background:var(--gradient-orange);background-clip:text;-webkit-background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 10px oklch(72.3% .181 48.5/.35));
+}
+.stat-counter.is-landed .stat-live{animation:tvStatLand .55s var(--ease-smooth) both}
+@keyframes tvStatLand{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+.stat-counter.is-landed .stat-num{filter:drop-shadow(0 0 20px oklch(72.3% .181 48.5/.75))}
+.stat-bar{grid-row:2;display:block;height:3px;border-radius:99px;background:oklch(100% 0 0/.13);overflow:hidden}
+.stat-bar i{display:block;height:100%;width:100%;border-radius:99px;background:var(--gradient-orange);transform-origin:left center;box-shadow:0 0 12px oklch(72.3% .181 48.5/.7)}
+html[dir="rtl"] .stat-bar i{transform-origin:right center}
+@media(prefers-reduced-motion:reduce){
+  .welcome3d-ring,.welcome3d-orbit,.welcome3d-card,.welcome3d-kicker,.welcome3d-chart i,.welcome3d-sheen,.welcome3d-chip,.welcome3d-dot{animation:none!important}
+  .stat-counter.is-landed .stat-live{animation:none!important}
+}
+
+/* --- Animated brand lights background 2026-12-13 --- */
+.tv-bg{
+  background:
+    radial-gradient(90% 60% at 80% 0%,oklch(26% .05 48/.85) 0%,transparent 60%),
+    radial-gradient(80% 55% at 10% 100%,oklch(22% .04 42/.8) 0%,transparent 60%),
+    linear-gradient(180deg,#171009 0%,#0d0906 45%,#120b06 100%);
+}
+.tv-pointer-light{
+  position:absolute;top:0;left:0;width:520px;height:520px;margin:-260px 0 0 -260px;
+  border-radius:50%;pointer-events:none;will-change:transform;
+  background:radial-gradient(circle,oklch(72.3% .181 48.5/.30) 0%,oklch(58.6% .171 39/.14) 42%,transparent 68%);
+}
+.tv-light{position:absolute;border-radius:50%;pointer-events:none;will-change:transform,opacity}
+.tv-light-a{width:340px;height:340px;top:8%;left:4%;background:radial-gradient(circle,oklch(81.2% .135 62/.34) 0%,transparent 68%);animation:tvLightDriftA 16s ease-in-out infinite alternate}
+.tv-light-b{width:260px;height:260px;top:52%;right:2%;background:radial-gradient(circle,oklch(72.3% .181 48.5/.36) 0%,transparent 68%);animation:tvLightDriftB 20s ease-in-out infinite alternate}
+.tv-light-c{width:190px;height:190px;bottom:6%;left:22%;background:radial-gradient(circle,oklch(88% .12 70/.30) 0%,transparent 68%);animation:tvLightDriftA 13s ease-in-out infinite alternate-reverse}
+@keyframes tvLightDriftA{from{transform:translate3d(0,0,0) scale(.9);opacity:.65}50%{opacity:1}to{transform:translate3d(16vw,12vh,0) scale(1.18);opacity:.8}}
+@keyframes tvLightDriftB{from{transform:translate3d(0,0,0) scale(1.12);opacity:.85}50%{opacity:.6}to{transform:translate3d(-14vw,-16vh,0) scale(.88);opacity:1}}
+.tv-beam{
+  position:absolute;top:-30%;left:55%;width:34vw;height:160%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,oklch(72.3% .181 48.5/.10) 45%,oklch(88% .12 70/.16) 50%,oklch(72.3% .181 48.5/.10) 55%,transparent);
+  transform:rotate(14deg);animation:tvBeamSweep 18s ease-in-out infinite alternate;
+}
+@keyframes tvBeamSweep{from{transform:rotate(14deg) translateX(-16vw);opacity:.55}to{transform:rotate(14deg) translateX(14vw);opacity:1}}
+@media(max-width:768px){
+  .tv-pointer-light{width:380px;height:380px;margin:-190px 0 0 -190px}
+  .tv-light-a{width:240px;height:240px}
+  .tv-light-b{width:200px;height:200px}
+  .tv-beam{width:52vw}
+}
+@media(prefers-reduced-motion:reduce){
+  .tv-light,.tv-beam{animation:none!important}
+}
