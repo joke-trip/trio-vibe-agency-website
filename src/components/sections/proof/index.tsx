@@ -12,7 +12,7 @@ import { Stagger, StaggerItem } from "@/components/ui/reveal";
 // 12x = best documented ROAS (stat/hero). 33x = the recorded *return* on the
 // Reflection Point case, labelled "Return" in its metric - a different
 // measure, not a second ROAS figure. Approved numbers are unchanged.
-export function Proof({ section, stats, cases, media, lang }: { section: Tables<"sections">; stats: Tables<"stats">[]; cases: Tables<"cases">[]; media: Record<string, Media>; lang: Lang }) {
+export function Proof({ section, stats, cases, media, lang, compact = false }: { section: Tables<"sections">; stats: Tables<"stats">[]; cases: Tables<"cases">[]; media: Record<string, Media>; lang: Lang; compact?: boolean }) {
   const rowRef = useRef<HTMLDivElement>(null);
   const ar = lang === "ar";
   const scrollRow = (dir: 1 | -1) => {
@@ -21,6 +21,15 @@ export function Proof({ section, stats, cases, media, lang }: { section: Tables<
     const rtl = getComputedStyle(el).direction === "rtl";
     el.scrollBy({ left: dir * (rtl ? -1 : 1) * Math.min(el.clientWidth * 0.85, 480), behavior: "smooth" });
   };
+  if (compact) return <section id="proof" className="relative py-10 sm:py-14"><div className="container-site">
+    <Stagger className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
+      {stats.map((stat) => <StaggerItem key={stat.id} className="spotlight border-border p-5 odd:border-e lg:border-e lg:p-8"><p className="stat-value font-display text-[clamp(1.7rem,7vw,2.9rem)] font-bold leading-none text-primary"><Counter value={Number(stat.value)} prefix={stat.prefix} suffix={stat.suffix} lang={lang} /></p><p className="mt-3 text-[10px] font-semibold uppercase ltr:tracking-[0.13em]">{localized(stat, "label", lang)}</p></StaggerItem>)}
+    </Stagger>
+    <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
+      <span className="text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-primary">{ar ? "حالات موثقة" : "Documented cases"}</span>
+      {cases.map((item) => <span key={item.id} className="flex items-center gap-3"><span className="[unicode-bidi:plaintext]">{localized(item, "title", lang)}</span><i aria-hidden className="size-1 rounded-full bg-primary/60" /></span>)}
+    </p>
+  </div></section>;
   return <SectionShell id="proof" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}>
     <Stagger className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
       {stats.map((stat) => <StaggerItem key={stat.id} className="spotlight border-border p-5 odd:border-e lg:border-e lg:p-8"><p className="stat-value font-display text-[clamp(1.7rem,7vw,2.9rem)] font-bold leading-none text-primary"><Counter value={Number(stat.value)} prefix={stat.prefix} suffix={stat.suffix} lang={lang} /></p><p className="mt-3 text-[10px] font-semibold uppercase ltr:tracking-[0.13em]">{localized(stat, "label", lang)}</p><p className="mt-2 text-xs leading-5 text-muted-foreground">{localized(stat, "note", lang)}</p></StaggerItem>)}
