@@ -8,7 +8,7 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
   const { lang, categories, articles, authors, media, total, page, query, category } = content;
   const ar = lang === "ar";
   const categoryTitle = categories.find((item) => item.slug === category);
-  const pages = Math.max(1, Math.ceil(total / 6));
+  const pages = Math.max(1, Math.ceil(total / 12));
   const grid = content.featured ? articles.filter((item) => item.id !== content.featured?.id) : articles;
   const hasFilter = Boolean(query || category);
   const href = (nextPage: number) => {

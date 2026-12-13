@@ -29,6 +29,8 @@ export function ServiceIndex({ capabilities, services, lang }: { capabilities: T
   const ar = lang === "ar";
   const reduced = useReducedMotion();
   const [active, setActive] = useState(0);
+  const [goal, setGoal] = useState("");
+  const [goalError, setGoalError] = useState(false);
   const group = GROUPS[active]!;
   const items = capabilities.filter((item) => item.discipline === group.discipline);
   const intro = localized(services.find((item) => item.discipline === group.discipline) ?? {}, "intro", lang);
@@ -62,12 +64,12 @@ export function ServiceIndex({ capabilities, services, lang }: { capabilities: T
             {...(reduced ? {} : { exit: { opacity: 0, y: -6 } })}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row">
               <div>
                 <h3 className="font-display text-3xl font-bold sm:text-4xl">{ar ? group.name_ar : group.name_en}</h3>
                 {intro ? <p className="mt-3 max-w-xl text-base leading-8 text-muted-foreground">{intro}</p> : null}
               </div>
-              <div className="shrink-0"><TrioCube active={active} lang={lang} /></div>
+              <div className="shrink-0"><TrioCube active={active} lang={lang} onSelect={setActive} /></div>
             </div>
             <p className="mt-6 text-[11px] font-semibold uppercase ltr:tracking-[0.14em] text-primary">{ar ? "ماذا تستلم" : "What you receive"}</p>
             <ol className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -89,13 +91,40 @@ export function ServiceIndex({ capabilities, services, lang }: { capabilities: T
         </AnimatePresence>
       </div>
     </div>
-    {/* Goal-first brief: start from the target, not the channel. */}
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-card px-5 py-4">
-      <p className="max-w-xl text-base font-semibold leading-7">
-        {ar ? "عندك هدف نمو، لكن خطة القنوات غير واضحة؟ أرسل السوق والجمهور والهدف، ونقترح أول خطوة قبل أي التزام كامل." : "Have a growth target but no channel plan? Send your market, audience and target, and we will recommend the first move before any full commitment."}
-      </p>
-      <Cta href={contactHref(lang, { summary: ar ? "هدفي: " : "My goal: " })}>{ar ? "ابدأ من الهدف" : "Start from the goal"}</Cta>
-    </div>
+    {/* Goal-first brief: a real field on the home page; the typed goal
+        travels into the contact form summary, not an empty label. */}
+    <form
+      className="mt-4 rounded-2xl border border-primary/30 bg-card px-5 py-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const text = goal.trim();
+        if (!text) { setGoalError(true); document.getElementById("goal-brief-input")?.focus(); return; }
+        window.location.href = contactHref(lang, { summary: ar ? `هدفي: ${text}` : `My goal: ${text}` });
+      }}
+    >
+      <label htmlFor="goal-brief-input" className="block max-w-xl text-base font-semibold leading-7">
+        {ar ? "عندك هدف نمو، لكن خطة القنوات غير واضحة؟ اكتب هدفك، ونقترح أول خطوة قبل أي التزام كامل." : "Have a growth target but no channel plan? Write your goal, and we will recommend the first move before any full commitment."}
+      </label>
+      <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+        <input
+          id="goal-brief-input"
+          name="goal"
+          type="text"
+          value={goal}
+          maxLength={300}
+          autoComplete="off"
+          aria-invalid={goalError || undefined}
+          aria-describedby={goalError ? "goal-brief-error" : undefined}
+          onChange={(e) => { setGoal(e.target.value); setGoalError(false); }}
+          placeholder={ar ? "مثال: أزود حجوزات العيادة من واتساب في السعودية" : "Example: More clinic bookings from WhatsApp in Saudi Arabia"}
+          className="min-h-12 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-base outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"
+        />
+        <button type="submit" className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          {ar ? "ابدأ من الهدف" : "Start from the goal"}
+        </button>
+      </div>
+      {goalError ? <p id="goal-brief-error" role="alert" className="mt-2 text-sm font-medium text-destructive">{ar ? "اكتب هدفك أولًا، ولو في سطر واحد." : "Write your goal first, even in one line."}</p> : null}
+    </form>
     </>
   );
 }

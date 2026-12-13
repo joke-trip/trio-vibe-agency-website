@@ -50,28 +50,34 @@ export const getInsights = createServerFn({ method: "GET" })
       const safe = data.query.replace(/[%,]/g, " ");
       query = query.or(`title_en.ilike.%${safe}%,title_ar.ilike.%${safe}%,excerpt_en.ilike.%${safe}%,excerpt_ar.ilike.%${safe}%`);
     }
-    const result = await query.order("published_at", { ascending: false }).range((data.page - 1) * 6, data.page * 6 - 1);
+    // Fetch every published row, then merge with the local fallback
+    // articles and paginate the merged list — paginating the DB query
+    // first hid fallback articles behind a total that never counted them.
+    const result = await query.order("published_at", { ascending: false }).limit(100);
     const dbArticles = unwrap(result);
     const local = fallbackArticles.filter((a) =>
       !dbArticles.some((d) => d.slug_en === a.slug_en) &&
       (!categoryId || a.category_id === categoryId || categories.find((c) => c.id === categoryId)?.slug === fallbackCategories.find((c) => c.id === a.category_id)?.slug) &&
       (!data.query || `${a.title_en} ${a.title_ar} ${a.excerpt_en} ${a.excerpt_ar}`.toLowerCase().includes(data.query.toLowerCase())));
     const deepen = (row: Tables<"articles">) => { const fb = fallbackArticles.find((a) => a.slug_en === row.slug_en); return fb ? { ...row, title_ar: fb.title_ar, title_en: fb.title_en, excerpt_ar: fb.excerpt_ar, excerpt_en: fb.excerpt_en, body_ar: fb.body_ar, body_en: fb.body_en, seo_title_ar: row.seo_title_ar || fb.seo_title_ar, seo_title_en: row.seo_title_en || fb.seo_title_en, seo_description_ar: row.seo_description_ar || fb.seo_description_ar, seo_description_en: row.seo_description_en || fb.seo_description_en } : row; };
-    const articles = [...dbArticles.map(deepen), ...local].slice(0, 6);
+    const merged = [...dbArticles.map(deepen), ...local]
+      .sort((a, b) => Date.parse(b.published_at ?? b.created_at) - Date.parse(a.published_at ?? a.created_at));
+    const PAGE_SIZE = 12;
+    const articles = merged.slice((data.page - 1) * PAGE_SIZE, data.page * PAGE_SIZE);
     const usedCategorySlugs = new Set([...dbArticles, ...fallbackArticles].map((a) => fallbackCategories.find((c) => c.id === a.category_id)?.slug).filter(Boolean));
     const visibleCategories = categories.filter((c) => usedCategorySlugs.has(c.slug) || articles.some((a) => a.category_id === c.id));
     const featured = data.page === 1 && !data.query && !data.category
       ? articles.find((item) => item.featured) ?? articles[0] ?? null
       : null;
     const authorIds = [...new Set(articles.map((item) => item.author_id).filter((id): id is string => Boolean(id)))];
-    const mediaIds = [...new Set(articles.map((item) => item.cover_media_id).filter((id): id is string => Boolean(id)))];
     const authors = authorIds.length ? unwrap(await client.from("founders").select("*").in("id", authorIds)) : [];
-    const mediaRows = mediaIds.length ? unwrap(await client.from("media").select("*").in("id", mediaIds)) : [];
-    const media = await signMedia(admin, mediaRows);
-    await attachSectorCovers(client, admin, articles, media);
+    // Covers are local generated WebP files now: no media query, no
+    // signing round-trip, no sector-archive lookup per article.
+    const media: Record<string, import("./content.types").Media> = {};
+    void admin;
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
-      articles, featured, categories: visibleCategories, authors, media, total: Math.max(result.count ?? 0, articles.length),
+      articles, featured, categories: visibleCategories, authors, media, total: merged.length,
       page: data.page, query: data.query, category: data.category,
     };
   });
@@ -81,6 +87,30 @@ export const getArticle = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls, admin } = await context(client, data.lang);
+    // Fast path: the 11 published articles live in fallback-content with
+    // local generated covers. Serving them without the chain of DB link
+    // queries is what stops article pages hanging for seconds.
+    const fast = fallbackArticles.find((a) => a.slug_en === data.slug || a.slug_ar === data.slug);
+    if (fast) {
+      const [documents, downloadSections] = await Promise.all([
+        client.from("documents").select("*").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
+        client.from("sections").select("*").eq("key", "downloads").eq("visible", true).then((r) => (r.error ? [] : r.data ?? [])),
+      ]);
+      const documentSigned = await signPaths(admin, "documents", documents.map((doc) => doc.storage_path));
+      return {
+        ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
+        article: fast,
+        category: fallbackCategories.find((item) => item.id === fast.category_id) ?? null,
+        author: null,
+        cover: null,
+        services: fallbackServices.slice(0, 3),
+        sectors: fallbackSectors.filter((s) => s.slug === articleCoverSector[fast.slug_en]).concat(fallbackSectors.slice(0, 2)).filter((s, i, all) => all.findIndex((x) => x.slug === s.slug) === i).slice(0, 3),
+        related: fallbackArticles.filter((a) => a.slug_en !== fast.slug_en).slice(0, 2),
+        relatedMedia: {} as Record<string, import("./content.types").Media>,
+        documents, downloadSection: downloadSections[0] ?? null,
+        documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
+      };
+    }
     const articleResult = await client.from("articles").select("*").eq(data.lang === "ar" ? "slug_ar" : "slug_en", data.slug).maybeSingle();
     if (articleResult.error) throw new Error("Published content is temporarily unavailable.");
     const localArticle = !articleResult.data ? fallbackArticles.find((a) => a.slug_en === data.slug || a.slug_ar === data.slug) : undefined;

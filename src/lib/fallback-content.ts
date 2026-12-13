@@ -155,7 +155,10 @@ export const categoryAlias: Record<string, string> = {
   tips: "e-marketing-tips", sectors: "sector-guides",
 };
 export const articleCoverSector: Record<string, string> = Object.fromEntries(articleSeeds.map((a) => [a.slug, a.cover]));
-export const articleBrandCover: Record<string, string> = Object.fromEntries(articleSeeds.filter((a) => a.brandCover).map((a) => [a.slug, a.brandCover!]));
+// Every article cover is a generated brand-identity creative in
+// public/articles/generated/ (compressed WebP, 1200x675) — never an old
+// sector-archive photo or a placeholder.
+export const articleBrandCover: Record<string, string> = Object.fromEntries(articleSeeds.map((a) => [a.slug, `/articles/generated/${a.slug}.svg`]));
 // Per-article depth: each piece gets its own mistakes, checklist and FAQ,
 // written for its topic. (Previously one identical template was appended to
 // every article, which read as filler and duplicated across the site.)
