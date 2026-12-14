@@ -1,6 +1,4 @@
 import type { Tables } from "@/integrations/supabase/types";
-import type { Testimonial } from "@/lib/testimonials";
-import type { ClientLogo } from "@/lib/og-client-logos";
 
 export type Lang = "en" | "ar";
 export type MediaRow = Tables<"media">;
@@ -49,11 +47,6 @@ export type ShellContent = {
   analytics: AnalyticsSettings;
 };
 export type HomeContent = ShellContent & {
-  // Phase B content, read from Supabase with the built-in copy as the fallback.
-  // Optional so older fixtures and tests keep working; a missing list renders
-  // the constant instead.
-  testimonials?: Testimonial[];
-  clientLogos?: ClientLogo[];
   sections: Tables<"sections">[];
   stats: Tables<"stats">[];
   cases: Tables<"cases">[];
