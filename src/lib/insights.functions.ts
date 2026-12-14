@@ -72,7 +72,7 @@ export const getInsights = createServerFn({ method: "GET" })
     const deepen = (row: Tables<"articles">) => { const fb = fallbackArticles.find((a) => a.slug_en === row.slug_en); return fb ? { ...row, title_ar: fb.title_ar, title_en: fb.title_en, excerpt_ar: fb.excerpt_ar, excerpt_en: fb.excerpt_en, body_ar: fb.body_ar, body_en: fb.body_en, seo_title_ar: row.seo_title_ar || fb.seo_title_ar, seo_title_en: row.seo_title_en || fb.seo_title_en, seo_description_ar: row.seo_description_ar || fb.seo_description_ar, seo_description_en: row.seo_description_en || fb.seo_description_en } : row; };
     const merged = [...dbArticles.map(deepen), ...local]
       .sort((a, b) => Date.parse(b.published_at ?? b.created_at) - Date.parse(a.published_at ?? a.created_at));
-    const PAGE_SIZE = 6;
+    const PAGE_SIZE = 9;
     const articles = merged.slice((data.page - 1) * PAGE_SIZE, data.page * PAGE_SIZE);
     const usedCategorySlugs = new Set([...dbArticles, ...fallbackArticles].map((a) => fallbackCategories.find((c) => c.id === a.category_id)?.slug).filter(Boolean));
     const visibleCategories = categories.filter((c) => usedCategorySlugs.has(c.slug) || articles.some((a) => a.category_id === c.id));

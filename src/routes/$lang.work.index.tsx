@@ -15,12 +15,12 @@ export const Route = createFileRoute("/$lang/work/")({
       path: `/${lang}/work`,
       title:
         lang === "en"
-          ? "Portfolio — Sectors, Companies & Case Studies — Trio Vibe"
-          : "معرض الأعمال — قطاعات وشركات ودراسات حالة — Trio Vibe",
+          ? "Portfolio by Service — Case Studies & Work Archive — Trio Vibe"
+          : "معرض الأعمال حسب الخدمة — دراسات حالة وأرشيف أعمال — Trio Vibe",
       description:
         lang === "en"
-          ? "Trio Vibe portfolio in one place: pick a sector, search its companies by name, and see their work images grouped by company — then open the case studies below."
-          : "معرض أعمال Trio Vibe في مكان واحد: اختر القطاع، وابحث عن شركاته بالاسم، وشاهد صور أعمالها مجمعة بكل شركة، ثم افتح دراسات الحالة تحتها.",
+          ? "Twenty Trio Vibe case studies organised by marketing strategy, branding, content and websites, followed by a visual archive by sector and company."
+          : "عشرين دراسة حالة من Trio Vibe مرتبة حسب الاستراتيجية والعلامة والمحتوى والمواقع، وبعدها أرشيف صور حسب القطاع والشركة.",
       ...(loaderData?.ogUrl ? { image: loaderData.ogUrl } : {}),
     });
     return {
@@ -42,12 +42,12 @@ export const Route = createFileRoute("/$lang/work/")({
 // sits as a direct child of <main>, so it stays stuck through both
 // sections instead of scrolling away with the first one.
 function WorkJumpNav({ ar }: { ar: boolean }) {
-  const [active, setActive] = useState<"sectors" | "cases">("sectors");
+  const [active, setActive] = useState<"sectors" | "cases">("cases");
 
   useEffect(() => {
     const update = () => {
-      const cases = document.getElementById("case-studies");
-      setActive(cases && cases.getBoundingClientRect().top <= 180 ? "cases" : "sectors");
+      const archive = document.getElementById("portfolio-sectors");
+      setActive(archive && archive.getBoundingClientRect().top <= 220 ? "sectors" : "cases");
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -65,23 +65,23 @@ function WorkJumpNav({ ar }: { ar: boolean }) {
     <div className="container-site sticky top-[4.5rem] z-40">
       <nav
         aria-label={ar ? "أقسام معرض الأعمال" : "Portfolio sections"}
-        className="flex gap-1 rounded-full border border-border bg-background/95 p-1 shadow-lg shadow-black/20 backdrop-blur"
+        className="mx-auto flex w-full gap-1 rounded-full border border-border bg-background/95 p-1 shadow-lg shadow-black/20 backdrop-blur sm:w-fit"
       >
-        <a
-          href="#portfolio-sectors"
-          aria-current={active === "sectors" ? "true" : undefined}
-          onClick={() => setActive("sectors")}
-          className={linkClass(active === "sectors")}
-        >
-          {ar ? "القطاعات والشركات" : "Sectors & companies"}
-        </a>
         <a
           href="#case-studies"
           aria-current={active === "cases" ? "true" : undefined}
           onClick={() => setActive("cases")}
           className={linkClass(active === "cases")}
         >
-          {ar ? "دراسات الحالة" : "Case studies"}
+          {ar ? "دراسات الحالة حسب الخدمة" : "Case studies by service"}
+        </a>
+        <a
+          href="#portfolio-sectors"
+          aria-current={active === "sectors" ? "true" : undefined}
+          onClick={() => setActive("sectors")}
+          className={linkClass(active === "sectors")}
+        >
+          {ar ? "أرشيف الصور حسب القطاع" : "Visual archive by sector"}
         </a>
       </nav>
     </div>
@@ -97,20 +97,28 @@ function WorkRoute() {
         <p className="eyebrow">{ar ? "معرض الأعمال" : "Portfolio"}</p>
         <h1 className="mt-3 font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-tight">
           {ar
-            ? "كل قطاع في مكانه: شركاته وصوره"
-            : "Every sector in one place: its companies and images"}
+            ? "ابدأ بالخدمة. وبعدها شوف الدليل."
+            : "Start with the service. Then inspect the evidence."}
         </h1>
         <p className="mt-4 max-w-3xl text-base leading-8 text-muted-foreground sm:text-lg sm:leading-9">
           {ar
-            ? "اختر القطاع، وابحث عن الشركة بالاسم أو صفِّ بالشركة، وشاهد صور أعمالها مجمعة تحت لوجوها واسمها. الصور تظهر تدريجيًا بزر «عرض المزيد»، وتحت القطاعات تجد دراسات حالة كاملة."
-            : "Pick a sector, search for a company by name or filter by company, and see its work images grouped under its logo and name. Images reveal gradually with “Show more”, and the full case studies sit below the sectors."}
+            ? "دراسات الحالة فوق مرتبة حسب خدماتنا الأربع: الاستراتيجية، العلامة والتصميم، المحتوى والتسويق الرقمي، والمواقع والتطبيقات. وتحتّها أرشيف صور منفصل حسب القطاع والشركة، عشان القصة ما تختلطش بالعينات البصرية."
+            : "Case studies come first, organised by our four services: strategy, branding, content and websites. Below them sits a separate visual archive by sector and company, so the story never mixes with image samples."}
         </p>
       </section>
       <WorkJumpNav ar={ar} />
+      <div className="[&>section]:scroll-mt-36">
+        <CaseStudies lang={content.lang} />
+      </div>
+      <section className="container-site pt-12" aria-labelledby="visual-archive-title">
+        <p className="eyebrow">{ar ? "أرشيف الصور" : "Visual archive"}</p>
+        <h2 id="visual-archive-title" className="mt-3 font-display text-[clamp(1.7rem,4vw,2.6rem)] font-bold leading-tight">{ar ? "عينات بصرية حسب القطاع والشركة" : "Visual samples by sector and company"}</h2>
+        <p className="mt-3 max-w-3xl leading-8 text-muted-foreground">{ar ? "ده أرشيف تنفيذ بصري، مش دراسات حالة. اختر القطاع وابحث عن الشركة وشاهد صورها مجمعة تحت اسمها ولوجوها." : "This is a visual execution archive, not case studies. Pick a sector, search a company, and see its images grouped under its name and logo."}</p>
+      </section>
       <section
         id="portfolio-sectors"
         aria-label={ar ? "قطاعات معرض الأعمال وشركاتها" : "Portfolio sectors and their companies"}
-        className="container-site scroll-mt-36 pb-16 pt-6"
+        className="container-site scroll-mt-36 pb-16 pt-10"
       >
         <PortfolioUnified
           sectors={content.sectors}
@@ -121,9 +129,6 @@ function WorkRoute() {
           lang={content.lang}
         />
       </section>
-      <div className="[&>section]:scroll-mt-36">
-        <CaseStudies lang={content.lang} />
-      </div>
     </main>
   );
 }

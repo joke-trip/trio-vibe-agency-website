@@ -7,31 +7,22 @@ describe("case-study dossier board", () => {
   it("opens one file at a time and swaps it from the drawer", () => {
     render(<CaseStudies lang="ar" />);
 
-    // Default open file is the strongest performance case.
-    expect(screen.getByRole("heading", { name: "Egypt National Expo" })).toBeInTheDocument();
-    expect(screen.getByText("4M")).toBeInTheDocument();
-    // All ten files sit in the drawer.
-    expect(screen.getAllByRole("button", { name: /افتح ملف/ })).toHaveLength(10);
-
-    fireEvent.click(screen.getByRole("button", { name: "افتح ملف 01: Zoser Tech" }));
-    expect(screen.getByRole("heading", { name: "Zoser Tech" })).toBeInTheDocument();
-    expect(screen.queryByText("4M")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "INTEXT" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /افتح ملف/ })).toHaveLength(20);
+    fireEvent.click(screen.getByRole("button", { name: /افتح ملف 01: MCC/ }));
+    expect(screen.getByRole("heading", { name: "MCC" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /افتح الملف كاملًا/ })).toHaveAttribute(
       "href",
-      "/ar/work/case/zoser-tech-egypt",
+      "/ar/work/case/mcc-security",
     );
   });
 
-  it("filters the drawer by performance and scope", () => {
+  it("filters the drawer by service area", () => {
     render(<CaseStudies lang="en" />);
-
-    fireEvent.click(screen.getByRole("button", { name: /Web & design/ }));
-    expect(screen.getAllByRole("button", { name: /Open file/ })).toHaveLength(5);
-    expect(screen.getByRole("heading", { name: "Zoser Tech" })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /Performance/ }));
-    expect(screen.getAllByRole("button", { name: /Open file/ })).toHaveLength(5);
-    expect(screen.getByRole("heading", { name: "Egypt National Expo" })).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: /Websites & Apps/ })[0]!);
+    expect(screen.getAllByRole("button", { name: /Open file/ })).toHaveLength(12);
+    fireEvent.click(screen.getAllByRole("button", { name: /Marketing & Strategy/ })[0]!);
+    expect(screen.getAllByRole("button", { name: /Open file/ })).toHaveLength(11);
   });
 });
 

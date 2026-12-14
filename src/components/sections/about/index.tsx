@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import type { Lang } from "@/lib/content.types";
 import { BrandCharacter } from "@/components/ui/brand-character";
+import { detectiveRoles } from "@/lib/detective-system";
+import { DetectiveRoleCard } from "@/components/ui/detective-role";
 import { Counter } from "@/components/ui/counter";
 import { Cta } from "@/components/ui/cta";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/reveal";
@@ -350,23 +352,11 @@ export function AboutPage({ lang }: { lang: Lang }) {
 
       <section className="container-site mt-7 sm:mt-10">
         <SectionHeading eyebrow={t.teamEyebrow} title={t.teamTitle} sub={t.teamSub} />
-        <Stagger className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-          {t.specialties.map((item, index) => {
-            const Icon = specialtyIcons[index] ?? Sparkles;
-            return (
-              <StaggerItem key={item.title} className="spotlight group relative overflow-hidden rounded-3xl border border-border bg-card/60 p-4 sm:min-h-44 sm:p-6 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7">
-                <BrandCharacter src={specialtyArt[index] ?? "/brand/evidence-board.svg"} className="pointer-events-none absolute -bottom-8 end-0 w-28 opacity-45 transition-opacity duration-300 group-hover:opacity-75" />
-                <div className="relative sm:max-w-[82%]">
-                  <span className="grid size-12 place-items-center rounded-full border border-primary/40 bg-black/45 text-primary shadow-[0_0_24px_-8px_rgba(255,122,26,0.9)]">
-                    <Icon className="size-6" />
-                  </span>
-                  <h3 className="mt-4 font-display text-lg font-bold leading-7 sm:mt-7 sm:text-2xl sm:leading-9">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground sm:mt-3 sm:text-base sm:leading-8">{item.body}</p>
-                </div>
-              </StaggerItem>
-            );
-          })}
-        </Stagger>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {detectiveRoles.map((role) => (
+            <DetectiveRoleCard key={role.id} role={role} lang={lang} compact />
+          ))}
+        </div>
       </section>
 
       <section className="container-site mt-7 sm:mt-10">

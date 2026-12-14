@@ -13,7 +13,7 @@ import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices
 const sectionCopy: Record<string, Record<string, string>> = {
   hero: { eyebrow_en: "Creative & Growth Agency", eyebrow_ar: "وكالة إبداع ونمو", headline_en: "You imagine. We create.", headline_ar: "أنت تتخيّل. نحن نصنع.", sub_en: "Strategy, identity, content, digital marketing, websites and apps in one system that brings customers, not just views — for brands in Egypt, Saudi Arabia and the UAE.", sub_ar: "استراتيجية وهوية ومحتوى وتسويق رقمي ومواقع وتطبيقات في نظام واحد يجلب عملاء، لا مجرد مشاهدات — لعلامات في مصر والسعودية والإمارات." },
   proof: { headline_en: "Numbers with cases behind them.", headline_ar: "أرقام لها حالات خلفها.", sub_en: "Documented campaign results.", sub_ar: "نتائج حملات موثقة." },
-  work: { headline_en: "Selected work.", headline_ar: "أعمال مختارة.", sub_en: "Ten case studies and 142 real pieces across eight sectors.", sub_ar: "عشر دراسات حالة و142 عملًا حقيقيًا في ثمانية قطاعات." },
+  work: { headline_en: "Selected work.", headline_ar: "أعمال مختارة.", sub_en: "Twenty case studies and 142 real pieces across eight sectors.", sub_ar: "عشرين دراسة حالة و142 عملًا حقيقيًا في ثمانية قطاعات." },
   capabilities: { headline_en: "What we do.", headline_ar: "ماذا نقدم؟", sub_en: "Strategy, brand, content, digital and web, run as one system.", sub_ar: "استراتيجية وعلامة ومحتوى ورقمي ومواقع، تُدار كنظام واحد." },
   process: { headline_en: "Diagnose first. Then build.", headline_ar: "نشخّص أولًا، ثم نبني.", sub_en: "Four phases, sized to your project.", sub_ar: "أربع مراحل، بحجم يناسب مشروعك." },
 };

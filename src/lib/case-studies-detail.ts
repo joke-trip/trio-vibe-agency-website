@@ -1,3 +1,4 @@
+import { ogCaseDetails } from "./og-case-details";
 // Full galleries, objectives, strategy steps, lessons and evidence notes
 // for the ten transferred cases, from the owner old site work and each
 // case page (owner instruction 2026-12-13). Images are the original
@@ -5,6 +6,7 @@
 export type CaseGalleryImage = { src: string; alt_en: string; alt_ar: string; caption_en: string; caption_ar: string; w: number; h: number };
 export type CaseDetail = { gallery: CaseGalleryImage[]; objectives_en: string[]; objectives_ar: string[]; steps_en: [string,string][]; steps_ar: [string,string][]; lesson_en: string; lesson_ar: string; evidence_en: string; evidence_ar: string; video?: string };
 export const caseDetails: Record<string, CaseDetail> = {
+  ...ogCaseDetails,
   "zoser-tech-egypt": {
     gallery: [
       { src: "/case-studies/zoser-tech-egypt/00-zoser-tech-egypt.svg", alt_en: "Zoser Tech copier-sales website on desktop and mobile with the maintenance hero in Arabic", alt_ar: "الموقع على الكمبيوتر والموبايل بواجهة الصيانة", caption_en: "Zoser Tech copier-sales website on desktop and mobile with the maintenance hero in Arabic", caption_ar: "الموقع على الكمبيوتر والموبايل بواجهة الصيانة", w: 1600, h: 1200 },

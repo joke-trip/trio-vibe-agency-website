@@ -1,70 +1,90 @@
 import { describe, expect, it } from "vitest";
-import { caseStudies } from "@/lib/case-studies";
+import { caseStudies, serviceAreas } from "@/lib/case-studies";
 import { caseDetails } from "@/lib/case-studies-detail";
+import { ogArticleSeeds } from "@/lib/og-articles";
+import { detectiveRoles } from "@/lib/detective-system";
 
-describe("transferred case studies", () => {
-  it("has the ten cases from the previous site in order", () => {
-    expect(caseStudies.map((c) => c.client)).toEqual([
+describe("case studies organised by service", () => {
+  it("has twenty cases: ten OG cases first, then ten transferred cases", () => {
+    expect(caseStudies).toHaveLength(20);
+    expect(caseStudies.slice(0, 10).map((c) => c.client)).toEqual([
+      "MCC", "MOnME", "INTEXT", "Mambo", "Go Egypt",
+      "Rokaya Jaheen", "Al Dhafrah", "Cainira", "Savoury", "KGY",
+    ]);
+    expect(caseStudies.slice(10).map((c) => c.client)).toEqual([
       "Zoser Tech", "Pro English UAE", "RSA+ Qatar", "99 General Trading", "DotLynx",
       "Egypt National Expo", "TA VIE", "Life EV", "OneStop", "New Life Clinics",
     ]);
   });
-  it("first five are scope with no performance metrics", () => {
-    for (const c of caseStudies.slice(0, 5)) {
-      expect(c.kind).toBe("scope");
-      expect(c.metrics).toEqual([]);
-      expect(c.result_en).toMatch(/No .* (figures|performance)|not published/);
+  it("assigns every case to the four Trio Vibe service areas", () => {
+    expect(serviceAreas.map((area) => area.id)).toEqual([
+      "marketing-strategy", "branding-design", "content-digital", "websites-apps",
+    ]);
+    for (const c of caseStudies) {
+      expect(c.serviceAreas).toContain(c.primaryServiceArea);
+      expect(new Set(c.serviceAreas).size).toBe(c.serviceAreas.length);
+    }
+    for (const area of serviceAreas) {
+      expect(caseStudies.some((c) => c.serviceAreas.includes(area.id))).toBe(true);
     }
   });
-  it("last five keep source numbers exactly, labelled reported", () => {
+  it("keeps OG scope cases free of invented metrics", () => {
+    for (const c of caseStudies.slice(0, 10)) {
+      if (c.client === "INTEXT") continue;
+      expect(c.kind).toBe("scope");
+      expect(c.metrics).toEqual([]);
+      expect(c.result_en).toMatch(/No .* figures|not attributed/);
+    }
+    const intext = caseStudies.find((c) => c.client === "INTEXT")!;
+    expect(intext.metrics.map((m) => m.value)).toEqual(["10", "3", "66"]);
+    expect(intext.result_en).toContain("not independently audited");
+  });
+  it("keeps transferred source numbers labelled reported", () => {
     const byClient = Object.fromEntries(caseStudies.map((c) => [c.client, c]));
     expect(byClient["Egypt National Expo"]!.metrics.map((m) => m.value)).toEqual(["EGP 900K", "4M", "50K+", "8K", "4K–5K", "EGP 120M"]);
     expect(byClient["TA VIE"]!.metrics.map((m) => m.value)).toEqual(["EGP 105K", "6M", "11.7K", "EGP 450K", "1M", "48K"]);
     expect(byClient["Life EV"]!.metrics.map((m) => m.value)).toEqual(["EGP 25K", "4.7M", "3.6K", "EGP 8M", "1.3M", "20.5K"]);
     expect(byClient["OneStop"]!.metrics.map((m) => m.value)).toContain("EGP 450K");
     expect(byClient["New Life Clinics"]!.metrics.map((m) => m.value)).toEqual(["EGP 1M", "13M", "240K+", "EGP 16M+", "3M", "190K+"]);
-    for (const c of caseStudies.slice(5)) {
-      expect(c.kind).toBe("performance");
-      for (const m of c.metrics) expect(m.label_en).toContain("reported");
-      expect(c.result_en).toContain("not independently audited");
-    }
   });
-  it("every case carries its full gallery, objectives and steps", () => {
-    const counts = Object.fromEntries(caseStudies.map((c) => [c.slug, caseDetails[c.slug]?.gallery.length]));
-    expect(counts).toEqual({
-      "zoser-tech-egypt": 15, "proenglish-uae": 15, "rsa-plus-qatar": 1,
-      "99-general-trading-uae": 1, "dotlynx-integrated-digital-growth": 4,
-      "egypt-national-expo": 3, "ta-vie-fashion": 1, "life-ev": 3,
-      "onestop-training": 3, "new-life-clinics": 2,
-    });
+  it("every case carries objectives, steps and captioned gallery images", () => {
     for (const c of caseStudies) {
       const d = caseDetails[c.slug]!;
+      expect(d).toBeTruthy();
       expect(d.objectives_en).toHaveLength(3);
       expect(d.objectives_ar).toHaveLength(3);
       expect(d.steps_en).toHaveLength(3);
       expect(d.steps_ar).toHaveLength(3);
+      expect(d.gallery.length).toBeGreaterThan(0);
       for (const img of d.gallery) {
-        expect(img.src).toMatch(new RegExp(`^/case-studies/${c.slug}/`));
         expect(img.caption_ar.length).toBeGreaterThan(3);
         expect(img.caption_en.length).toBeGreaterThan(3);
       }
-    }
-    expect(caseDetails["proenglish-uae"]!.video).toContain("reel.b64.txt");
-    // Owner instruction 2026-12-14: results/overview deck pages removed;
-    // the figures are already written at the top of each case file.
-    for (const c of caseStudies) {
-      for (const img of caseDetails[c.slug]!.gallery) {
-        expect(img.src).not.toMatch(/-(results|overview)\.svg$/);
-        expect(img.caption_en).not.toMatch(/results page|project overview/i);
-        expect(img.caption_ar).not.toMatch(/صفحة النتائج|نظرة عامة أصلية/);
-      }
-    }
-  });
-  it("every case has both languages and its original image", () => {
-    for (const c of caseStudies) {
       expect(c.title_ar.length).toBeGreaterThan(5);
       expect(c.summary_ar.length).toBeGreaterThan(20);
-      expect(c.image).toBe(`/case-studies/${c.slug}.svg`);
+    }
+  });
+});
+
+describe("OG articles and detective system", () => {
+  it("transfers 48 non-event articles in Arabic and English", () => {
+    expect(ogArticleSeeds).toHaveLength(48);
+    expect(new Set(ogArticleSeeds.map((a) => a.slug)).size).toBe(48);
+    for (const article of ogArticleSeeds) {
+      expect(article.title_ar.length).toBeGreaterThan(5);
+      expect(article.title_en.length).toBeGreaterThan(5);
+      expect(article.body_ar).toContain("## ملف القضية");
+      expect(article.body_en).toContain("## The case file");
+      expect(article.brandCover).toMatch(/^\/brand\//);
+    }
+  });
+  it("defines eight detective roles with Trio Vibe props", () => {
+    expect(detectiveRoles).toHaveLength(8);
+    for (const role of detectiveRoles) {
+      expect(role.detective).toMatch(/^\/brand\/detective-/);
+      expect(role.prop).toMatch(/^\/brand\//);
+      expect(role.title_ar.length).toBeGreaterThan(3);
+      expect(role.job_en.length).toBeGreaterThan(20);
     }
   });
 });

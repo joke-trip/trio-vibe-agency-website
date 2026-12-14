@@ -1,3 +1,4 @@
+import { ogCaseStudies } from "./og-case-studies";
 // Case studies transferred 2026-12-13 from the owner's previous site
 // (owner old site work) at the owner's instruction: same clients, same
 // images, same data and numbers, presented in Trio Vibe's mafia /
@@ -6,12 +7,23 @@
 // numbers exactly as reported in the source material, labelled
 // source-reported wherever they appear.
 
+export type ServiceAreaId = "marketing-strategy" | "branding-design" | "content-digital" | "websites-apps";
+
+export const serviceAreas: { id: ServiceAreaId; title_en: string; title_ar: string; body_en: string; body_ar: string }[] = [
+  { id: "marketing-strategy", title_en: "Marketing & Strategy", title_ar: "التسويق والاستراتيجية", body_en: "Research, positioning, pricing and launch decisions before serious spend.", body_ar: "بحث وتموضع وتسعير وقرارات إطلاق قبل الإنفاق الكبير." },
+  { id: "branding-design", title_en: "Branding & Design", title_ar: "العلامة والتصميم", body_en: "Naming, identity, packaging, profiles and print systems.", body_ar: "تسمية وهوية وعبوات وبروفايل وأنظمة مطبوعات." },
+  { id: "content-digital", title_en: "Content & Digital Marketing", title_ar: "المحتوى والتسويق الرقمي", body_en: "Content, social, paid media, SEO and measurement connected to demand.", body_ar: "محتوى وسوشيال وإعلانات وSEO وقياس مربوط بالطلب." },
+  { id: "websites-apps", title_en: "Websites & Apps", title_ar: "المواقع والتطبيقات", body_en: "Websites, stores and apps built around the visitor's next step.", body_ar: "مواقع ومتاجر وتطبيقات مبنية حول خطوة الزائر التالية." },
+];
+
 export type CaseMetric = { value: string; label_en: string; label_ar: string };
 
 export type CaseStudy = {
   slug: string;
   client: string;
   kind: "scope" | "performance";
+  primaryServiceArea: ServiceAreaId;
+  serviceAreas: ServiceAreaId[];
   sector_en: string; sector_ar: string;
   market_en: string; market_ar: string;
   duration_en: string; duration_ar: string;
@@ -29,7 +41,7 @@ export type CaseStudy = {
 const reach = (value: string): CaseMetric => ({ value, label_en: "reported social reach", label_ar: "وصول سوشيال مُبلَّغ في المصدر" });
 const messages = (value: string): CaseMetric => ({ value, label_en: "reported messages", label_ar: "رسالة مُبلَّغة في المصدر" });
 
-export const caseStudies: CaseStudy[] = [
+const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAreas">[] = [
   {
     slug: "zoser-tech-egypt", client: "Zoser Tech", kind: "scope",
     sector_en: "B2B office equipment", sector_ar: "معدات مكتبية للشركات",
@@ -272,6 +284,27 @@ export const caseStudies: CaseStudy[] = [
     alt_en: "New Life Clinics healthcare trust-journey campaign visual",
     alt_ar: "صورة حملة New Life Clinics لرحلة الثقة في الرعاية الصحية",
   },
+];
+
+const transferredServiceAreas: Record<string, [ServiceAreaId, ServiceAreaId[]]> = {
+  "zoser-tech-egypt": ["websites-apps", ["websites-apps", "content-digital"]],
+  "proenglish-uae": ["websites-apps", ["websites-apps"]],
+  "rsa-plus-qatar": ["websites-apps", ["websites-apps"]],
+  "99-general-trading-uae": ["websites-apps", ["websites-apps"]],
+  "dotlynx-integrated-digital-growth": ["content-digital", ["marketing-strategy", "content-digital", "websites-apps"]],
+  "egypt-national-expo": ["content-digital", ["content-digital", "websites-apps"]],
+  "ta-vie-fashion": ["content-digital", ["content-digital"]],
+  "life-ev": ["content-digital", ["branding-design", "content-digital", "websites-apps"]],
+  "onestop-training": ["content-digital", ["content-digital", "websites-apps"]],
+  "new-life-clinics": ["content-digital", ["branding-design", "content-digital"]],
+};
+
+export const caseStudies: CaseStudy[] = [
+  ...ogCaseStudies,
+  ...transferredCaseStudies.map((item) => {
+    const [primaryServiceArea, areas] = transferredServiceAreas[item.slug]!;
+    return { ...item, primaryServiceArea, serviceAreas: areas };
+  }),
 ];
 
 export const caseStudyBySlug = (slug: string) => caseStudies.find((c) => c.slug === slug);

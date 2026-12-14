@@ -3,12 +3,14 @@ import { localized } from "@/lib/content.types";
 import { articlesFoundLabel } from "@/lib/url";
 import { ArticleCard } from "./article-card";
 import { BrandCharacter } from "@/components/ui/brand-character";
+import { DetectiveRoleCard } from "@/components/ui/detective-role";
+import { detectiveRoleById } from "@/lib/detective-system";
 
 export function InsightsIndex({ content, categoryPage = false }: { content: InsightsContent; categoryPage?: boolean }) {
   const { lang, categories, articles, media, total, page, query, category } = content;
   const ar = lang === "ar";
   const categoryTitle = categories.find((item) => item.slug === category);
-  const pages = Math.max(1, Math.ceil(total / 6));
+  const pages = Math.max(1, Math.ceil(total / 9));
   const grid = content.featured ? articles.filter((item) => item.id !== content.featured?.id) : articles;
   const hasFilter = Boolean(query || category);
   const href = (nextPage: number) => {
@@ -20,9 +22,10 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
   };
   const clearHref = categoryPage && category ? `/${lang}/insights/category/${category}` : `/${lang}/insights`;
   return <main className="container-site pb-12 pt-24 md:pt-28">
-    <div className="relative"><BrandCharacter src="/brand/evidence-board.svg" className="pointer-events-none absolute -top-10 end-0 hidden w-52 opacity-90 lg:block xl:w-64" /><p className="eyebrow">{ar ? "Trio Vibe / المقالات" : "Trio Vibe / Articles"}</p>
-    <h1 className="mt-5 max-w-5xl font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-none">{categoryPage && categoryTitle ? localized(categoryTitle, "title", lang) : ar ? "مقالات تسويق عملية لعلامات مصر والسعودية والإمارات." : "Practical marketing articles for brands in Egypt, Saudi Arabia and the UAE."}</h1>
-    <p className="mt-7 max-w-2xl leading-8 text-muted-foreground">{ar ? "مقالات أصلية عملية في التسويق وتحسين محركات البحث واستخدام الذكاء الاصطناعي، بمصادر موثوقة ونصائح تطبقها مباشرة." : "Original, practical articles on marketing, SEO and using AI, with trusted sources and steps you can apply directly."}</p></div>
+    <div className="grid items-center gap-6 lg:grid-cols-[1.15fr_0.85fr]"><div><p className="eyebrow">{ar ? "Trio Vibe / المقالات" : "Trio Vibe / Articles"}</p>
+    <h1 className="mt-5 max-w-5xl font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-tight">{categoryPage && categoryTitle ? localized(categoryTitle, "title", lang) : ar ? "أفكار مفيدة، بلا ضجيج." : "Useful thinking. No marketing noise."}</h1>
+    <p className="mt-5 max-w-2xl leading-8 text-muted-foreground">{ar ? "أفكار عملية لأصحاب الشركات ومديري التسويق في مصر والسعودية والإمارات، عن قرارات لا يحلها مزيد من النشاط. كل مقال له محقق ودور ودليل وخطوة تالية." : "Practical thinking for owners and marketing leaders in Egypt, Saudi Arabia and the UAE, about decisions more activity alone will not solve. Every article has a detective, a role, evidence and a next step."}</p></div>
+    <DetectiveRoleCard role={detectiveRoleById("market-strategist")} lang={lang} compact /></div>
     <form action={`/${lang}/insights`} role="search" className="mt-8 flex flex-col gap-3 sm:flex-row">
       <label htmlFor="insights-search" className="sr-only">{ar ? "ابحث في المقالات المنشورة" : "Search published articles"}</label>
       <input id="insights-search" type="search" name="q" defaultValue={query} maxLength={100} placeholder={ar ? "ابحث في المقالات المنشورة" : "Search published articles"} className="min-h-12 w-full rounded-full border border-border bg-card px-5 py-3 text-sm outline-none focus:border-primary" />

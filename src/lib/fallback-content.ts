@@ -1,3 +1,4 @@
+import { ogArticleSeeds } from "./og-articles";
 import type { Tables } from "@/integrations/supabase/types";
 
 // Code-level fallback so no public link ever breaks when a DB row is
@@ -141,6 +142,7 @@ const articleSeeds: ArticleSeed[] = [
     cover: "agency-b2b", body_en: "## Start from the goal\n\nA good agency asks about your market, audience and target before naming channels. If the first answer is a package with no questions, the package is the product, not your growth.\n\n## Evidence to request\n\n- Cases with a named result and how it was measured.\n- Work in your sector, shown as an archive you can browse.\n- A written scope: deliverables, quantities, dates and what is excluded.\n\n## Ownership and money\n\nAd accounts, pages and the website should stay in your name. Ask what the fee covers, what ad spend covers, and what happens if you stop.\n\n## The first step\n\nSend your goal and current constraint. A serious reply recommends a first move and says what it would prove.", body_ar: "## ابدأ من الهدف\n\nالوكالة الجيدة تسأل عن سوقك وجمهورك وهدفك قبل تسمية القنوات. إذا كان أول جواب باقة بلا أسئلة، فالباقة هي المنتج لا نموّك.\n\n## الدليل الذي تطلبه\n\n- حالات بنتيجة مسماة وكيف قِيست.\n- أعمال في قطاعك معروضة كأرشيف تستطيع تصفحه.\n- نطاق مكتوب: المخرجات والكميات والمواعيد وما هو غير مشمول.\n\n## الملكية والمال\n\nحسابات الإعلانات والصفحات والموقع يجب أن تبقى باسمك. اسأل عما تغطيه الأتعاب، وما تغطيه ميزانية الإعلانات، وماذا يحدث إذا توقفت.\n\n## الخطوة الأولى\n\nأرسل هدفك وعائقك الحالي. الرد الجاد يقترح خطوة أولى ويوضح ما الذي ستثبته." },
   { slug: "clinic-lead-cost-method", cat: "sector-guides", date: "2026-12-13T11:00:00.000Z", brandCover: "/brand/fingerprint-evidence.svg", title_en: "Clinic lead cost: how to calculate it without guessing", title_ar: "تكلفة عميل العيادة المحتمل: كيف تحسبها من غير تخمين؟", excerpt_en: "No universal number exists. Here is the method that gives you yours.", excerpt_ar: "لا يوجد رقم واحد يناسب الجميع. هذه الطريقة التي تعطيك رقمك.", keyword_en: "clinic lead cost", keyword_ar: "تكلفة عميل العيادة",
     cover: "medical-clinics", body_en: "## Why quoted averages mislead\n\nLead cost moves with city, specialty, offer and how qualified a lead must be. A number copied from another clinic cannot plan your budget.\n\n## The method\n\n1. Define a qualified lead: right area, right service, reachable, and intending to book.\n2. Track spend, conversations and bookings separately; do not merge them.\n3. Divide spend by qualified leads, then by actual bookings. The second number is the one that pays salaries.\n\n## What lowers it\n\nA clearer offer, faster replies, and content that answers price and visit questions before the chat starts.\n\n## Next step\n\nRun one small test with clean tracking before comparing any agency quote.", body_ar: "## لماذا تضلل المتوسطات المنقولة؟\n\nتكلفة العميل المحتمل تتحرك حسب المدينة والتخصص والعرض ودرجة التأهيل المطلوبة. رقم منسوخ من عيادة أخرى لا يخطط ميزانيتك.\n\n## الطريقة\n\n1. عرّف العميل المؤهل: منطقة صحيحة، خدمة صحيحة، يمكن الوصول إليه، وينوي الحجز.\n2. تتبع الإنفاق والمحادثات والحجوزات منفصلة، ولا تدمجها.\n3. اقسم الإنفاق على العملاء المؤهلين، ثم على الحجوزات الفعلية. الرقم الثاني هو الذي يدفع الرواتب.\n\n## ما الذي يخفضها؟\n\nعرض أوضح، ردود أسرع، ومحتوى يجيب عن أسئلة السعر والزيارة قبل بدء المحادثة.\n\n## الخطوة التالية\n\nشغّل اختبارًا صغيرًا واحدًا بتتبع نظيف قبل مقارنة أي عرض وكالة." },
+  ...ogArticleSeeds,
 ];
 export const fallbackCategories = [
   ["seo", "SEO", "تحسين محركات البحث"],
@@ -176,7 +178,17 @@ export const articleLinks: Record<string, { service: string; sector: string; mar
   "choose-marketing-agency-egypt-gulf": { service: "marketing-strategy", sector: "agency-b2b", market: "uae", related: ["seo-ai-search-people-first", "logo-vs-brand-identity"] },
   "clinic-lead-cost-method": { service: "media-buying", sector: "medical-clinics", market: "egypt", related: ["social-media-for-clinics", "read-meta-ads-results"] },
 };
-export const articleBrandCover: Record<string, string> = Object.fromEntries(articleSeeds.map((a) => [a.slug, `/articles/generated/${a.slug}.svg`]));
+for (const [index, article] of ogArticleSeeds.entries()) {
+  const sameCategory = ogArticleSeeds.filter((item) => item.cat === article.cat && item.slug !== article.slug);
+  articleLinks[article.slug] = {
+    service: article.role === "brand-architect" ? "brand-identity" : article.role === "experience-designer" ? "marketing-strategy" : article.role === "media-planner" ? "media-buying" : article.role === "content-producer" || article.role === "community-builder" ? "social-media-management" : "marketing-strategy",
+    sector: "agency-b2b",
+    market: index % 3 === 0 ? "egypt" : index % 3 === 1 ? "saudi-arabia" : "uae",
+    related: sameCategory.slice(0, 2).map((item) => item.slug),
+  };
+}
+
+export const articleBrandCover: Record<string, string> = Object.fromEntries(articleSeeds.map((a) => [a.slug, a.brandCover && ogArticleSeeds.some((og) => og.slug === a.slug) ? a.brandCover : `/articles/generated/${a.slug}.svg`]));
 // Per-article depth: each piece gets its own mistakes, checklist and FAQ,
 // written for its topic. (Previously one identical template was appended to
 // every article, which read as filler and duplicated across the site.)

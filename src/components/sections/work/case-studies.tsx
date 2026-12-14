@@ -1,8 +1,8 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Fingerprint } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, Fingerprint, LayoutGrid, Megaphone, MonitorSmartphone, Shapes } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
 import { SectionShell } from "@/components/ui/section-shell";
-import { caseStudies, type CaseStudy } from "@/lib/case-studies";
+import { caseStudies, serviceAreas, type CaseStudy, type ServiceAreaId } from "@/lib/case-studies";
 import { localSrcSet, localThumb } from "@/lib/responsive-image";
 
 // Case studies as one open investigation dossier instead of ten identical
@@ -12,19 +12,20 @@ import { localSrcSet, localThumb } from "@/lib/responsive-image";
 // stays short on mobile and desktop while every case remains one tap away.
 // Scope cases carry no performance claim; performance numbers stay labelled
 // source-reported exactly as in the source material.
-type Filter = "all" | "performance" | "scope";
+type Filter = "all" | ServiceAreaId;
+const areaIcons = { "marketing-strategy": Compass, "branding-design": Shapes, "content-digital": Megaphone, "websites-apps": MonitorSmartphone } as const;
 
 export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string }) {
   const ar = lang === "ar";
   const [filter, setFilter] = useState<Filter>("all");
-  const [activeSlug, setActiveSlug] = useState(caseStudies[5]!.slug);
+  const [activeSlug, setActiveSlug] = useState(caseStudies[2]!.slug);
   const railRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLElement>(null);
   const dragStart = useRef<number | null>(null);
   const dragged = useRef(false);
 
   const visible = useMemo(
-    () => (filter === "all" ? caseStudies : caseStudies.filter((c) => c.kind === filter)),
+    () => (filter === "all" ? caseStudies : caseStudies.filter((c) => c.serviceAreas.includes(filter))),
     [filter],
   );
   const activeIndex = Math.max(
@@ -41,7 +42,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
   };
   const applyFilter = (next: Filter) => {
     setFilter(next);
-    const list = next === "all" ? caseStudies : caseStudies.filter((c) => c.kind === next);
+    const list = next === "all" ? caseStudies : caseStudies.filter((c) => c.serviceAreas.includes(next));
     if (!list.some((c) => c.slug === activeSlug)) setActiveSlug(list[0]!.slug);
   };
 
@@ -74,11 +75,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
     ? [item.metrics[1], item.metrics[2], item.metrics[3]].filter(Boolean)
     : [];
 
-  const filters: { id: Filter; ar: string; en: string }[] = [
-    { id: "all", ar: "كل الملفات", en: "All files" },
-    { id: "performance", ar: "أرقام أداء", en: "Performance" },
-    { id: "scope", ar: "مواقع وتصميم", en: "Web & design" },
-  ];
+  const activeArea = serviceAreas.find((area) => area.id === filter);
 
   return (
     <SectionShell
@@ -87,8 +84,8 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
       title={ar ? "افتح ملفًا. شاهد الدليل بنفسك." : "Open a file. See the evidence yourself."}
       sub={
         ar
-          ? "عشر دراسات حالة على لوحة التحقيق. اختر ملفًا من الدرج، واسحب أو استخدم الأسهم للتنقل بينها."
-          : "Ten case studies on the investigation board. Pick a file from the drawer, or swipe and use the arrows to move between them."
+          ? "عشرين دراسة حالة مرتبة حسب خدماتنا الأربع. ابدأ بالخدمة اللي محتاجها، وكل ملف يوضح خدمته الأساسية والخدمات المرتبطة بيه."
+          : "Twenty case studies organised by our four service areas. Start with the service you need; each file shows its primary and connected services."
       }
     >
       <div
@@ -98,31 +95,28 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
           if (event.key === "ArrowLeft") step(ar ? 1 : -1);
         }}
       >
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div
-            className="flex flex-wrap gap-1.5"
-            role="group"
-            aria-label={ar ? "تصفية الملفات" : "Filter files"}
-          >
-            {filters.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                aria-pressed={filter === f.id}
-                onClick={() => applyFilter(f.id)}
-                className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors motion-reduce:transition-none ${
-                  filter === f.id ? "btn-chip-active" : "btn-chip"
-                }`}
-              >
-                {ar ? f.ar : f.en}
-                <span className="ms-1.5 text-xs opacity-75" dir="ltr">
-                  {f.id === "all"
-                    ? caseStudies.length
-                    : caseStudies.filter((c) => c.kind === f.id).length}
-                </span>
+        <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-label={ar ? "أقسام دراسات الحالة حسب الخدمة" : "Case-study service areas"}>
+          {serviceAreas.map((area) => {
+            const Icon = areaIcons[area.id];
+            const count = caseStudies.filter((c) => c.serviceAreas.includes(area.id)).length;
+            return (
+              <button key={area.id} type="button" aria-pressed={filter === area.id} onClick={() => applyFilter(filter === area.id ? "all" : area.id)} className={`min-h-11 rounded-2xl border p-4 text-start transition-colors ${filter === area.id ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/60"}`}>
+                <span className="flex items-center justify-between gap-2"><Icon aria-hidden className="size-5 text-primary" /><span className="text-xs font-bold text-muted-foreground" dir="ltr">{count}</span></span>
+                <span className="mt-2 block font-display font-bold">{ar ? area.title_ar : area.title_en}</span>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{ar ? area.body_ar : area.body_en}</span>
               </button>
-            ))}
-          </div>
+            );
+          })}
+        </div>
+        <p className="mb-3 text-sm leading-6 text-muted-foreground" role="status">
+          {activeArea
+            ? ar ? `تعرض الآن ملفات ${activeArea.title_ar}. بعض المشروعات تظهر في أكثر من قسم لأنها جمعت أكثر من خدمة.` : `Showing ${activeArea.title_en} files. Integrated projects can appear in more than one area.`
+            : ar ? "كل الملفات ظاهرة. اختر خدمة لتضييق الدليل على احتياجك." : "All files are visible. Choose a service to narrow the evidence to your need."}
+        </p>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" aria-pressed={filter === "all"} onClick={() => applyFilter("all")} className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors motion-reduce:transition-none ${filter === "all" ? "btn-chip-active" : "btn-chip"}`}>
+            {ar ? "كل الملفات" : "All files"} <span className="ms-1.5 text-xs opacity-75" dir="ltr">{caseStudies.length}</span>
+          </button>
           <div className="flex items-center gap-2">
             <p className="text-sm font-semibold text-muted-foreground" dir="ltr" aria-hidden>
               {activeIndex + 1} / {visible.length}
@@ -238,6 +232,14 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 {ar ? item.summary_ar : item.summary_en}
               </p>
 
+              <div className="mt-4 flex flex-wrap gap-1.5" aria-label={ar ? "خدمات هذا الملف" : "Services in this file"}>
+                {item.serviceAreas.map((areaId) => {
+                  const area = serviceAreas.find((a) => a.id === areaId)!;
+                  const Icon = areaIcons[areaId];
+                  return <span key={areaId} className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold ${areaId === item.primaryServiceArea ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}><Icon aria-hidden className="size-3.5" />{ar ? area.title_ar : area.title_en}{areaId === item.primaryServiceArea ? (ar ? " · الأساسية" : " · primary") : ""}</span>;
+                })}
+              </div>
+
               {headlineMetrics.length ? (
                 <dl className="mt-5 grid grid-cols-3 gap-3 border-y border-dashed border-white/15 py-4">
                   {headlineMetrics.map((metric, i) => (
@@ -344,8 +346,9 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                     {no}
                   </span>
                 </span>
-                <span className="block truncate bg-card px-2.5 py-2 text-[13px] font-bold [unicode-bidi:plaintext]">
-                  {c.client}
+                <span className="block bg-card px-2.5 py-2">
+                  <span className="block truncate text-[13px] font-bold [unicode-bidi:plaintext]">{c.client}</span>
+                  <span className="mt-0.5 block truncate text-[11px] font-medium text-muted-foreground">{ar ? serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_ar : serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_en}</span>
                 </span>
               </button>
             );

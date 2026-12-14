@@ -61,7 +61,7 @@ export const Route = createFileRoute("/sitemap.xml")({
     const sectorSlugs = new Set([...sectors.map((s) => s.slug), ...fallbackSectors.map((s) => s.slug)]);
     sectorSlugs.forEach((slug) => entries.push({ en: `/en/work/${slug}`, ar: `/ar/work/${slug}`, modified: sectors.find((s) => s.slug === slug)?.updated_at ?? fallbackSectors.find((s) => s.slug === slug)?.updated_at }));
     marketSlugs.forEach((slug) => entries.push({ en: `/en/markets/${slug}`, ar: `/ar/markets/${slug}`, modified: latest(sections) }));
-    ["zoser-tech-egypt", "proenglish-uae", "rsa-plus-qatar", "99-general-trading-uae", "dotlynx-integrated-digital-growth", "egypt-national-expo", "ta-vie-fashion", "life-ev", "onestop-training", "new-life-clinics"].forEach((slug) => entries.push({ en: `/en/work/case/${slug}`, ar: `/ar/work/case/${slug}`, modified: latest(portfolio) }));
+    ["mcc-security", "monme-cafe", "intext-contracting", "mambo-juices", "go-egypt-app", "rokaya-jaheen", "al-dhafrah-rental", "cainira-natural", "savoury-hospitality", "kgy-pastry", "zoser-tech-egypt", "proenglish-uae", "rsa-plus-qatar", "99-general-trading-uae", "dotlynx-integrated-digital-growth", "egypt-national-expo", "ta-vie-fashion", "life-ev", "onestop-training", "new-life-clinics"].forEach((slug) => entries.push({ en: `/en/work/case/${slug}`, ar: `/ar/work/case/${slug}`, modified: latest(portfolio) }));
 
     const urlXml = (entry: Entry, lang: "en" | "ar") => {
       const alternates = (["en", "ar"] as const)
