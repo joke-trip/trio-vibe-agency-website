@@ -5,17 +5,14 @@ import { budgetFitKind, estimateRange, planRecommendation, recommendedPlanSlug }
 import { contactHref } from "@/lib/contact-prefill";
 import { planDetails } from "@/lib/master-audit-content";
 import { trackEvent } from "@/lib/analytics";
+import { PLAN_RANGES } from "@/lib/pricing-ranges";
+export { PLAN_RANGES };
 export type Plan = { slug: string; name_en: string; name_ar: string; promise_en?: string | undefined; promise_ar?: string | undefined; who_en?: string | undefined; who_ar?: string | undefined; features_en: string[]; features_ar: string[]; deliverables_en?: string[] | undefined; deliverables_ar?: string[] | undefined; excluded_en?: string | undefined; excluded_ar?: string | undefined; duration_en?: string | undefined; duration_ar?: string | undefined; price_from?: number | null; billing_period?: string | null; most_chosen?: boolean };
 const markets = [{ v: "EG", en: "Egypt", ar: "مصر" }, { v: "SA", en: "Saudi Arabia", ar: "السعودية" }, { v: "AE", en: "UAE", ar: "الإمارات" }];
 const services = [{ v: "brand", en: "Brand identity", ar: "الهوية البصرية" }, { v: "content", en: "Content & social", ar: "المحتوى والسوشيال ميديا" }, { v: "performance", en: "Performance & media buying", ar: "الأداء وشراء الإعلانات" }, { v: "full", en: "Full system", ar: "نظام متكامل" }];
 // Wide, honest USD ranges calibrated to the Egyptian/Gulf market (owner
 // decision 2026-12-13): Egypt packages run lower, Gulf retainers higher.
 // Final quote is fixed in the written proposal; ad spend is separate.
-export const PLAN_RANGES: Record<string, { min: number; max: number; per: "project" | "month" }> = {
-  launch: { min: 250, max: 800, per: "project" },
-  growth: { min: 400, max: 1200, per: "month" },
-  partner: { min: 1000, max: 3000, per: "month" },
-};
 const fmt = (n: number) => n.toLocaleString("en-US");
 export function PricingSection({ lang, plans, whatsapp, teaser = false, headingLevel = 2 }: { lang: "en" | "ar"; plans: Plan[]; whatsapp?: string; teaser?: boolean; headingLevel?: 1 | 2 }) {
   const ar = lang === "ar";

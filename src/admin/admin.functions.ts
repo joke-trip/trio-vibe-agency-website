@@ -8,7 +8,9 @@ import { resolvePaths } from "@/lib/media.server";
 type AuthContext = { supabase: any; userId: string; claims: Record<string, unknown> };
 async function access(context: AuthContext, mfa = true) {
   if (mfa && context.claims["aal"] !== "aal2") throw new Error("A verified second factor is required.");
-  const { data, error } = await context.supabase.from("admin_users").select("role,email,active").or(`user_id.eq.${context.userId},email.eq.${String(context.claims["email"] ?? "")}`).eq("active", true).limit(1).maybeSingle();
+  const email = String(context.claims["email"] ?? "");
+  const byId = await context.supabase.from("admin_users").select("role,email,active").eq("user_id", context.userId).eq("active", true).limit(1).maybeSingle();
+  const { data, error } = byId.data || !email ? byId : await context.supabase.from("admin_users").select("role,email,active").eq("email", email).eq("active", true).limit(1).maybeSingle();
   if (error || !data) throw new Error("This account is not on the admin allowlist.");
   return data.role as "admin" | "editor";
 }

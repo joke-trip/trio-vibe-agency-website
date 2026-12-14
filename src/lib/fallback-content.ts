@@ -29,7 +29,7 @@ export const sectorAlias: Record<string, string> = { agency: "agency-b2b", chari
 // its own way of working immediately after publish.
 export function fixSectorName<T extends { slug?: string; name_ar?: string; intro_en?: string; intro_ar?: string }>(row: T): T {
   const hit = fallbackSectors.find((s) => s.slug === row.slug);
-  return hit ? { ...row, name_ar: hit.name_ar, intro_en: hit.intro_en, intro_ar: hit.intro_ar } : row;
+  return hit ? { ...row, name_ar: row.name_ar || hit.name_ar, intro_en: row.intro_en || hit.intro_en, intro_ar: row.intro_ar || hit.intro_ar } : row;
 }
 
 const serviceRows: [string, string, string, string, string, string][] = [
