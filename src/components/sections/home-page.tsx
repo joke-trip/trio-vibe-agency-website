@@ -11,6 +11,7 @@ import { Cta } from "@/components/ui/cta";
 import { Reveal } from "@/components/ui/reveal";
 import { PricingSection, type Plan } from "@/components/pricing/pricing-section";
 import { AboutTeaser } from "./about";
+import { Testimonials } from "./testimonials";
 import { BrandCharacter } from "@/components/ui/brand-character";
 
 // Default plans: no prices (price_from stays null -> "Request a quote") and no
@@ -65,6 +66,7 @@ export function HomePage({ content }: { content: HomeContent }) {
     {section("downloads") ? <section className="container-site"><Downloads compact section={section("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}
     {section("process") ? <div className="defer-section"><Process section={numbered("process","05")!} steps={content.steps} lang={lang} /></div> : null}
     <div className="defer-section"><AboutTeaser lang={lang} /></div>
+    <div className="defer-section"><Testimonials lang={lang} /></div>
     <div className="defer-section"><PricingSection teaser lang={lang} plans={defaultPlans.map((p) => p.slug === "growth" ? { ...p, most_chosen: true } : p)} whatsapp={content.contact.whatsapp} /></div>
     <section id="start" className="container-site py-3 sm:py-8 lg:py-10">
       <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-6 text-center sm:px-10 sm:py-10">
