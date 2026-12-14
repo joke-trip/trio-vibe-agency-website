@@ -1106,3 +1106,46 @@ input,select,textarea{font-variant-numeric:tabular-nums lining-nums}
 @media(prefers-reduced-motion:reduce){
   .hero-detective-flash-tap,.hero-detective-bullet-tap{animation:none!important;opacity:0!important}
 }
+
+/* --- Realistic-gun detective + pinch-zoom reflow safety (2026-12-14) ---
+   Muzzle sits at 99% x / 29.6% y of the cut-out artwork. On mobile the
+   figure lives in a reserved strip below the welcome card and fires up
+   at the target pinned on the card's lower edge, so it never covers the
+   card or its animation. Desktop keeps the large side figure. */
+.hero-detective-flash{left:101%;top:29.6%;width:34%}
+.hero-detective-thread{left:101%;top:29.6%;width:62%}
+.hero-detective-bullet-track{left:101%;top:28.8%;width:62%}
+.hero-detective-target{left:172%;top:14%;width:30%}
+@media(max-width:1023px){
+  .hero-detective-thread{width:150%;rotate:-52deg}
+  .hero-detective-bullet-track{width:150%;rotate:-52deg}
+  .hero-detective-target{left:188%;top:-72%;width:44%}
+  .hero-detective-flash{width:42%}
+}
+/* Zoom must never break the page: double-tap zoom is off (pinch zoom
+   stays fully enabled for accessibility), and the layout reflows
+   cleanly down to the narrow widths pinch/accessibility zoom creates. */
+html,body,a,button{touch-action:manipulation}
+@media(max-width:640px){
+  .welcome3d-chip-0{inset-inline-start:3%}
+  .welcome3d-chip-1{inset-inline-end:3%}
+  .welcome3d-chip-2{inset-inline-end:4%}
+}
+@media(max-width:420px){
+  h1{font-size:clamp(1.75rem,11vw,2.6rem)!important;line-height:1.25!important}
+  h2{font-size:clamp(1.45rem,8.5vw,2rem)!important}
+  .stat-value{font-size:clamp(1.45rem,9.5vw,2.3rem)!important}
+  .hdr-logo{width:6.5rem!important}
+  .welcome3d-chip{font-size:.66rem;padding:.28rem .55rem}
+}
+@media(max-width:300px){
+  .container-site{width:min(100% - 1.25rem,80rem)}
+  .hdr-logo{width:5.25rem!important}
+  .hdr-lang{padding-inline:.25rem}
+  .welcome3d-chip{display:none}
+  .hero-detective{width:5rem}
+  .stat-value{font-size:1.35rem!important}
+  p,li{font-size:.95rem}
+}
+@media(min-width:1024px){.hero-detective-flash{width:22%}}
+h1,h2,h3,.headline-accent{overflow-wrap:normal;word-break:normal}

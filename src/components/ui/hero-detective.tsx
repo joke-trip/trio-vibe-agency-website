@@ -8,7 +8,7 @@ import type { Lang } from "@/lib/content.types";
  * hero he steps in, recoils and fires — muzzle flash, tracer bullet and a
  * target that lights up on the welcome card. Tap/click (or Enter) fires
  * again. Transform/opacity only; fully static for reduced motion.
- * Mobile: compact figure tucked over the card corner. Desktop: large
+ * Mobile: compact figure in a reserved strip below the card, firing up at the target so it never covers card content. Desktop: large
  * figure stepping in from the side. The scene mirrors in RTL so the gun
  * always points into the card, never off-screen.
  */
@@ -19,8 +19,8 @@ export function HeroDetective({ lang, progress }: { lang: Lang; progress: Motion
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Scroll choreography: step in -> aim -> fire (flash) -> bullet -> target.
-  const x = useSpring(useTransform(progress, [0, 0.45, 1], reduced ? [0, 0, 0] : [-26, 0, 14]), { stiffness: 90, damping: 18 });
-  const y = useTransform(progress, [0, 1], reduced ? [0, 0] : [16, -20]);
+  const x = useSpring(useTransform(progress, [0, 0.45, 1], reduced ? [0, 0, 0] : [-12, 0, 8]), { stiffness: 90, damping: 18 });
+  const y = useTransform(progress, [0, 1], reduced ? [0, 0] : [8, -10]);
   const rotate = useTransform(progress, [0, 0.3, 0.38, 0.5, 1], reduced ? [0, 0, 0, 0, 0] : [2.5, 0, -2.2, 0.6, -1]);
   const flashOpacity = useTransform(progress, [0.3, 0.36, 0.44], reduced ? [0, 0, 0] : [0, 1, 0]);
   const flashScale = useTransform(progress, [0.3, 0.38, 0.46], reduced ? [1, 1, 1] : [0.4, 1.25, 0.7]);
@@ -45,26 +45,21 @@ export function HeroDetective({ lang, progress }: { lang: Lang; progress: Motion
       onPointerEnter={(e) => { if (e.pointerType === "mouse") fire(); }}
       aria-label={ar ? "المحقق يصيب الهدف — اضغط ليطلق مرة أخرى" : "The detective hits the target — press to fire again"}
       style={{ x, y, rotate, willChange: "transform" }}
-      className="hero-detective group absolute -bottom-8 start-0 z-10 w-32 cursor-pointer select-none sm:w-40 lg:-start-24 lg:-bottom-14 lg:w-72"
+      className="hero-detective group absolute -bottom-[7.5rem] start-0 z-10 w-24 cursor-pointer select-none sm:-bottom-36 sm:w-32 lg:-start-24 lg:-bottom-14 lg:w-72"
     >
       {/* Mirrored in RTL so the pistol points into the welcome card. */}
       <span className="hero-detective-scene relative block rtl:-scale-x-100">
         <img
-          src="/brand/detective-pointing.svg"
+          src="/brand/detective-gun.svg"
           alt=""
           width={640}
-          height={839}
+          height={889}
           draggable={false}
           loading="eager"
           decoding="async"
           className="pointer-events-none h-auto w-full drop-shadow-[0_24px_44px_rgba(0,0,0,0.65)]"
         />
-        {/* Pistol in the pointing hand */}
-        <svg aria-hidden viewBox="0 0 120 64" className="hero-detective-gun pointer-events-none absolute">
-          <path d="M6 22h78l4-6h18v10H92l-3 8H58l-4 24H34l6-24H18l-4 8H6z" fill="#0d0a07" stroke="oklch(72.3% .181 48.5/.85)" strokeWidth="1.8" strokeLinejoin="round" />
-          <rect x="100" y="14" width="14" height="7" rx="2" fill="#241a10" stroke="oklch(81.2% .135 62)" strokeWidth="1.6" />
-          <circle cx="52" cy="30" r="4" fill="oklch(72.3% .181 48.5)" />
-        </svg>
+        {/* Realistic pistol is part of the cut-out artwork itself. */}
         {/* Muzzle flash: scroll-driven outer, tap-fired inner */}
         <motion.span aria-hidden style={{ opacity: flashOpacity, scale: flashScale }} className="hero-detective-flash pointer-events-none absolute">
           <span className="hero-detective-flash-star" />
