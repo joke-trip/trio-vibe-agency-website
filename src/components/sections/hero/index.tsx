@@ -1,6 +1,6 @@
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ArrowDown } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ContactSettings, Lang, Media } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
@@ -8,37 +8,96 @@ import { Cta } from "@/components/ui/cta";
 import { Welcome3D } from "@/components/ui/welcome-3d";
 import { HeroDetective } from "@/components/ui/hero-detective";
 
-// Hero reads its copy and visual from sections/media.
-// Arabic headline lines are never split into letters and never letter-spaced
-// (tracking is ltr-only; styles.css also forces letter-spacing:0 in RTL), so
-// connected Arabic glyphs and the sentence-final period stay in place.
+// Hero: headline rises line by line (CSS animation, content visible even
+// without JS), then a lit 3-stage case file — identity / content / growth —
+// cycles in sync with the Welcome scene chips. Arabic lines are never
+// split into letters and never letter-spaced.
+const STAGE_MS = 2800;
 export function Hero({ section, lang, contact }: { section: Tables<"sections">; media?: Media | undefined; lang: Lang; contact: ContactSettings }) {
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
+  const inView = useInView(ref, { amount: 0.25 });
+  const [stage, setStage] = useState(0);
+  const [paused, setPaused] = useState(false);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 26]);
   const cardOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 1, reduced ? 1 : 0.88]);
   const lines = localized(section, "headline", lang).split(". ").map((line, index, all) => index < all.length - 1 ? `${line}.` : line);
   const markets = (lang === "en" ? contact.markets_en : contact.markets_ar).join(" · ");
+  const stages = lang === "en"
+    ? [
+        { label: "Identity", desc: "A mark people recognize" },
+        { label: "Content", desc: "Content that sells" },
+        { label: "Growth", desc: "Campaigns measured in numbers" },
+      ]
+    : [
+        { label: "هوية", desc: "علامة يتعرّف عليها الناس" },
+        { label: "محتوى", desc: "محتوى يبيع" },
+        { label: "نمو", desc: "حملات تُقاس بالأرقام" },
+      ];
+
+  useEffect(() => {
+    if (reduced || paused || !inView) return;
+    const id = setInterval(() => setStage((s) => (s + 1) % stages.length), STAGE_MS);
+    return () => clearInterval(id);
+  }, [reduced, paused, inView, stage, stages.length]);
+
   return (
-    <section ref={ref} id="top" className="relative flex items-center overflow-x-clip pb-4 pt-[4.5rem] sm:pb-10 sm:pt-24 sm:min-h-[92svh] lg:pb-16 lg:pt-28">
+    <section ref={ref} id="top" className="relative flex items-center overflow-x-clip pb-4 pt-24 sm:pb-10 sm:pt-28 sm:min-h-[92svh] lg:pb-16 lg:pt-32">
       <div aria-hidden className="hero-glow" /><div aria-hidden className="hero-glow hero-glow-b" />
       <div className="container-site grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
         <div>
-          <motion.p initial={false} animate={{ opacity: 1 }} transition={{ duration: 0.45 }} className="eyebrow mb-5 md:mb-8">{localized(section, "eyebrow", lang)}</motion.p>
-          <h1 className="font-display text-[clamp(2.2rem,8.5vw,3rem)] font-bold leading-[1.26] rtl:leading-[1.45]">
-            {lines.map((line, index) => <span key={line} className="block overflow-hidden pb-[0.16em] -mb-[0.1em]"><motion.span className={index === lines.length - 1 ? "headline-accent block" : "block"} initial={false} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.82, delay: 0.05 + index * 0.075, ease: [0.16, 1, 0.3, 1] }}>{line}</motion.span></span>)}
+          <p className="eyebrow hero-fade mb-4 md:mb-8" style={{ animationDelay: "0.05s" }}>{localized(section, "eyebrow", lang)}</p>
+          <h1 className="font-display text-[clamp(2rem,8.5vw,3rem)] font-bold leading-[1.26] rtl:leading-[1.45]">
+            {lines.map((line, index) => (
+              <span key={line} className="block overflow-hidden pb-[0.16em] -mb-[0.1em]">
+                <span className={`hero-line block ${index === lines.length - 1 ? "headline-accent" : ""}`} style={{ animationDelay: `${0.12 + index * 0.16}s` }}>{line}</span>
+              </span>
+            ))}
           </h1>
-          <motion.p initial={false} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.5 }} className="mt-5 max-w-xl text-base leading-8 text-muted-foreground md:mt-7 md:text-lg">{localized(section, "sub", lang)}</motion.p>
-          <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.45 }} className="mt-8 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap">
+          <p className="hero-fade mt-4 max-w-xl text-base leading-7 text-muted-foreground md:mt-7 md:text-lg md:leading-8" style={{ animationDelay: "0.55s" }}>{localized(section, "sub", lang)}</p>
+          <div className="hero-fade mt-6 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:mt-8 sm:flex sm:flex-wrap" style={{ animationDelay: "0.7s" }}>
             <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>
             <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">{lang === "en" ? "View our work" : "شاهد أعمالنا"}</Cta>
-          </motion.div>
-          <p className="mt-5 text-sm text-muted-foreground">{markets} · {lang === "en" ? "We reply within one business day." : "نرد خلال يوم عمل واحد."}</p>
+          </div>
+          <p className="hero-fade mt-4 text-sm text-muted-foreground" style={{ animationDelay: "0.82s" }}>{markets} · {lang === "en" ? "We reply within one business day." : "نرد خلال يوم عمل واحد."}</p>
+
+          <ol
+            className="hero-fade mt-6 grid grid-cols-3 gap-2 sm:mt-8 sm:gap-3"
+            style={{ animationDelay: "0.95s" }}
+            aria-label={lang === "en" ? "How we work: identity, content, growth" : "كيف نعمل: هوية، محتوى، نمو"}
+            onPointerEnter={() => setPaused(true)}
+            onPointerLeave={() => setPaused(false)}
+            onFocus={() => setPaused(true)}
+            onBlur={() => setPaused(false)}
+          >
+            {stages.map((item, index) => {
+              const active = index === stage;
+              return (
+                <li key={item.label}>
+                  <button
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setStage(index)}
+                    className={`hero-stage relative block min-h-11 w-full overflow-hidden rounded-xl border px-3 py-2.5 text-start transition-[border-color,background-color,box-shadow,opacity] duration-500 ${active ? "is-active border-primary/70 bg-primary/10 shadow-[0_0_24px_-6px_oklch(72.3%_0.181_48.5/0.8)]" : "border-border bg-card/40 opacity-60 hover:opacity-90"}`}
+                  >
+                    <span aria-hidden dir="ltr" className={`block text-[0.65rem] font-bold tabular-nums ${active ? "text-primary" : "text-muted-foreground"}`}>0{index + 1}</span>
+                    <span className={`mt-0.5 block font-display text-base font-bold leading-tight sm:text-lg ${active ? "text-foreground" : ""}`}>{item.label}</span>
+                    <span className="mt-1 hidden text-xs leading-5 text-muted-foreground sm:block">{item.desc}</span>
+                    {active && !reduced && !paused ? (
+                      <span key={`bar-${stage}`} aria-hidden className="hero-stage-bar" style={{ animationDuration: `${STAGE_MS}ms` }} />
+                    ) : active ? (
+                      <span aria-hidden className="hero-stage-bar is-full" />
+                    ) : null}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
         </div>
         <motion.div style={{ y, opacity: cardOpacity, willChange: "transform, opacity" }} initial={false} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }} className="group relative mb-32 sm:mb-40 lg:mb-0">
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
-          <Welcome3D lang={lang} />
+          <Welcome3D lang={lang} stage={stage} />
           <HeroDetective lang={lang} progress={scrollYProgress} />
         </motion.div>
       </div>

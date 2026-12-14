@@ -22,6 +22,8 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [open, setOpen] = useState(false);
   const [shrunk, setShrunk] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const lastY = useRef(0);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [thread, setThread] = useState({ x: 0, w: 0, show: false });
   const reduced = useReducedMotion();
@@ -31,12 +33,30 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   const navRef = useRef<HTMLElement>(null);
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
 
+  // Floating simple header: hides while scrolling down, returns the
+  // moment the client scrolls up (or reaches the top / focuses it).
   useEffect(() => {
-    const onScroll = () => setShrunk(window.scrollY > 40);
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const y = window.scrollY;
+        const delta = y - lastY.current;
+        setShrunk(y > 40);
+        if (y < 90) setHidden(false);
+        else if (delta > 6 && y > 170) setHidden(true);
+        else if (delta < -6) setHidden(false);
+        if (Math.abs(delta) > 2) lastY.current = y;
+      });
+    };
+    lastY.current = window.scrollY;
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+  useEffect(() => { if (open) setHidden(false); }, [open]);
   useEffect(() => setOpen(false), [pathname]);
 
   const close = useCallback(() => {
@@ -184,11 +204,17 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     <header
       ref={headerRef}
       onPointerMove={onHeaderPointerMove}
-      className={`site-header fixed inset-x-0 top-0 z-50 transition-[background-color,padding,border-color] duration-500 ${open ? "is-open border-transparent bg-transparent py-2" : shrunk ? "is-shrunk glass border-b border-border py-2" : "border-b border-transparent py-3 md:py-4"}`}
+      onFocus={() => setHidden(false)}
+      className={`site-header pointer-events-none fixed inset-x-0 top-0 z-50 ${open ? "is-open" : shrunk ? "is-shrunk" : ""}`}
     >
-      <span aria-hidden className="hdr-glow" />
-      <span aria-hidden className="hdr-thread-line" />
-      <div className="container-site relative flex items-center justify-between gap-3 md:gap-5">
+      <div className="container-site">
+        <div
+          className={`hdr-bar pointer-events-auto relative mt-3 flex items-center justify-between gap-3 rounded-2xl border px-3 py-2 transition-[transform,opacity,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none md:gap-5 md:px-4 ${hidden && !open ? "-translate-y-[150%] opacity-0" : "translate-y-0 opacity-100"} ${open ? "border-transparent bg-transparent shadow-none" : shrunk ? "border-border bg-background/85 shadow-[0_18px_44px_-18px_rgb(0_0_0/0.85)] backdrop-blur-xl" : "border-border/60 bg-background/55 backdrop-blur-md"}`}
+          aria-hidden={hidden && !open ? true : undefined}
+          {...(hidden && !open ? { inert: true } as Record<string, unknown> : {})}
+        >
+          <span aria-hidden className="hdr-glow" />
+          <span aria-hidden className="hdr-thread-line" />
         <Link to="/$lang" params={{ lang }} aria-label={localized({ name_en: shell.brand.name_en, name_ar: shell.brand.name_ar }, "name", lang)} className="hdr-logo relative z-[60] flex min-h-11 w-28 min-w-0 shrink items-center min-[400px]:w-32 sm:w-40 md:w-44 md:shrink-0 lg:w-32 xl:w-44">
           <img src={shell.logoUrl ?? LOGO_DATA_URI} alt="Trio Vibe" width="987" height="293" fetchPriority="high" className="h-auto w-full" />
           <span aria-hidden className="hdr-logo-pin" />
@@ -243,6 +269,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
             </span>
           </button>
         </div>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -256,7 +283,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               exit={{ opacity: 0 }}
               transition={{ duration: reduced ? 0 : 0.3 }}
               onClick={close}
-              tabIndex={-1} aria-hidden="true" className="fixed inset-0 z-40 cursor-default bg-black/60 backdrop-blur-md lg:hidden"
+              tabIndex={-1} aria-hidden="true" className="pointer-events-auto fixed inset-0 z-40 cursor-default bg-black/60 backdrop-blur-md lg:hidden"
             />
             <motion.nav
               ref={drawerRef}
@@ -267,7 +294,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               animate={{ opacity: 1, x: 0, clipPath: "inset(0 0 0% 0)" }}
               exit={reduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
               transition={{ duration: reduced ? 0 : 0.34, ease }}
-              className="mobile-menu hdr-menu fixed inset-0 z-50 flex h-dvh flex-col overflow-y-auto bg-background/92 px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(5.5rem+env(safe-area-inset-top))] backdrop-blur-xl sm:px-8 lg:hidden"
+              className="mobile-menu hdr-menu pointer-events-auto fixed inset-0 z-50 flex h-dvh flex-col overflow-y-auto bg-background/92 px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(5.5rem+env(safe-area-inset-top))] backdrop-blur-xl sm:px-8 lg:hidden"
             >
               <div aria-hidden dir="ltr" className="hdr-tape">
                 <span className="hdr-tape-track">

@@ -11,7 +11,7 @@ import { LOGO_DATA_URI } from "@/lib/logo-data";
  * mobile feels alive without input. Transform/opacity only; fully static
  * for reduced motion.
  */
-export function Welcome3D({ lang }: { lang: Lang }) {
+export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
   const ar = lang === "ar";
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
@@ -48,6 +48,7 @@ export function Welcome3D({ lang }: { lang: Lang }) {
       ref={ref}
       role="img"
       aria-label={ar ? "مشهد ثلاثي الأبعاد متحرك: مرحبًا بكم في Trio Vibe" : "Animated 3D scene: Welcome to Trio Vibe"}
+      data-stage={stage}
       className={`welcome3d${inView ? "" : " welcome3d-paused"}`}
       onPointerMove={onPointer}
       onPointerDown={onPointer}
@@ -70,7 +71,7 @@ export function Welcome3D({ lang }: { lang: Lang }) {
               <span aria-hidden className="welcome3d-sheen" />
             </div>
             {chips.map((chip, i) => (
-              <span key={chip} aria-hidden className={`welcome3d-chip welcome3d-chip-${i}`}>{chip}</span>
+              <span key={chip} aria-hidden className={`welcome3d-chip welcome3d-chip-${i}${i === stage ? " is-active" : ""}`}>{chip}</span>
             ))}
             <span aria-hidden className="welcome3d-dot welcome3d-dot-a" />
             <span aria-hidden className="welcome3d-dot welcome3d-dot-b" />
