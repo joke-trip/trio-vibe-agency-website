@@ -217,7 +217,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         >
           <span aria-hidden className="hdr-glow" />
           <span aria-hidden className="hdr-thread-line" />
-        <Link to="/$lang" params={{ lang }} aria-label={localized({ name_en: shell.brand.name_en, name_ar: shell.brand.name_ar }, "name", lang)} className="hdr-logo relative z-[60] flex min-h-11 w-28 min-w-0 shrink items-center min-[400px]:w-32 sm:w-40 md:w-44 md:shrink-0 lg:w-32 xl:w-44">
+        <Link to="/$lang" params={{ lang }} aria-label={localized({ name_en: shell.brand.name_en, name_ar: shell.brand.name_ar }, "name", lang)} className="hdr-logo relative z-[60] flex min-h-11 w-28 min-w-0 shrink items-center min-[400px]:w-32 sm:w-40 md:w-44 md:shrink-0 lg:w-28 xl:w-44">
           <img src={shell.logoUrl || LOGO_DATA_URI} alt="Trio Vibe" width="987" height="293" fetchPriority="high" className="h-auto w-full" />
           <span aria-hidden className="hdr-logo-pin" />
         </Link>
@@ -253,7 +253,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
             <span aria-hidden className="hdr-lang-pin" />
             <LanguageToggle lang={lang} path={pathname} />
           </span>
-          <span className="hidden lg:block"><Cta href={`/${lang}/contact`}>{labels.start}</Cta></span>
+          <span className="hidden xl:block"><Cta href={`/${lang}/contact`}>{labels.start}</Cta></span>
           <button
             ref={toggleRef}
             type="button"

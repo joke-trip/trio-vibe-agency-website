@@ -163,7 +163,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
     if (paused || dragging || !onScreen) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) go(index + 1);
-    }, 6500);
+    }, 11000);
     return () => window.clearInterval(timer);
   }, [dragging, go, index, onScreen, paused]);
 

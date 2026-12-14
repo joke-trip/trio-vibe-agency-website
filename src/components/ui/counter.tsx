@@ -23,9 +23,9 @@ export function Counter({
   delay?: number;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { amount: 0.6 });
+  const inView = useInView(ref, { amount: 0.6, once: true });
   const reduced = useReducedMotion();
-  const [display, setDisplay] = useState(reduced ? value : 0);
+  const [display, setDisplay] = useState(value);
   const [landed, setLanded] = useState(false);
 
   useEffect(() => {
@@ -34,11 +34,7 @@ export function Counter({
       setLanded(true);
       return;
     }
-    if (!inView) {
-      setDisplay(0);
-      setLanded(false);
-      return;
-    }
+    if (!inView) return;
     const controls = animate(0, value, {
       duration: 1.7,
       delay,

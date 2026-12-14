@@ -127,7 +127,7 @@ export function Hero({
             style={{ animationDelay: "0.82s" }}
           >
             {markets} ·{" "}
-            {lang === "en" ? "We reply within one business day." : "نرد خلال يوم عمل واحد."}
+            {lang === "en" ? "The diagnostic reviews your current picture; we reply within one business day with the right starting point." : "التشخيص يراجع صورتك الحالية، ونرد خلال يوم عمل واحد بنقطة البداية المناسبة."}
           </p>
 
           <ol
