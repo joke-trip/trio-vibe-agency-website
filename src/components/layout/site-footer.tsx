@@ -46,7 +46,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
           <p className="eyebrow mb-4">{ar ? "تواصل" : "Contact"}</p>
           <div className="grid gap-1 text-sm text-muted-foreground">
             {contact.email ? <a className={linkClass} href={`mailto:${contact.email}`} dir="ltr">{contact.email}</a> : null}
-            {contact.whatsapp ? <a className={linkClass} href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click")} dir="ltr">{contact.phone_display}</a> : null}
+            {contact.whatsapp ? <a className={linkClass} href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click", { location: "footer" })} dir="ltr">{contact.phone_display}</a> : null}
             {contact.instagram_url ? <a className={linkClass} href={contact.instagram_url} target="_blank" rel="noopener noreferrer" dir="ltr">{contact.instagram_handle}</a> : null}
           </div>
           <p className="eyebrow mb-4 mt-8">{ar ? "قانوني" : "Legal"}</p>

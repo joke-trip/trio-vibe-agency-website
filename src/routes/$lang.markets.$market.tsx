@@ -1,4 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { trackEvent } from "@/lib/analytics";
 import { Check } from "lucide-react";
 import { getShellContent } from "@/lib/shell.functions";
 import { pageHead, jsonLd, breadcrumbJsonLd } from "@/components/seo/meta";
@@ -58,7 +59,7 @@ function MarketRoute() {
       <div className="mt-8 flex flex-wrap gap-3">
         <Cta href={`/${lang}/contact`}>{ar ? "ابدأ مشروعك" : "Start a project"}</Cta>
         <Cta href={contactHref(lang, { market: page.code, summary: discovery })} secondary>{ar ? "احجز مكالمة استكشافية" : "Book a discovery call"}</Cta>
-        {whatsapp ? <Cta href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(discovery)}`} secondary>WhatsApp</Cta> : null}
+        {whatsapp ? <Cta href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(discovery)}`} onClick={() => trackEvent("whatsapp_click", { location: "market_page" })} secondary>WhatsApp</Cta> : null}
       </div>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">{ar ? "نرد خلال يوم عمل واحد ونتفق على موعد المكالمة." : "We reply within one business day and agree a call time."}</p>
 

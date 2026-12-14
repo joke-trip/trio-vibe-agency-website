@@ -7,6 +7,8 @@ import type { Tables } from "@/integrations/supabase/types";
 import { Cta } from "@/components/ui/cta";
 import { Welcome3D } from "@/components/ui/welcome-3d";
 import { HeroDetective } from "@/components/ui/hero-detective";
+import { contactHref } from "@/lib/contact-prefill";
+import { trackEvent } from "@/lib/analytics";
 
 // Hero: the Welcome card is the main hero and the first thing on the page;
 // below it the agency section — headline rises line by line (CSS animation,
@@ -64,9 +66,9 @@ export function Hero({ section, lang, contact }: { section: Tables<"sections">; 
               </span>
             ))}
           </h1>
-          <p className="hero-fade mx-auto mt-4 max-w-xl text-base leading-7 text-muted-foreground md:mt-4 md:text-lg md:leading-8" style={{ animationDelay: "0.55s" }}>{localized(section, "sub", lang)}</p>
+          <p className="hero-fade mx-auto mt-4 max-w-xl text-base leading-7 text-muted-foreground md:mt-4 md:text-lg md:leading-8" style={{ animationDelay: "0.55s" }}>{lang === "en" ? "We turn identity, content and ads into one system that brings customers, not just views — for clinics, real estate, e-commerce and service brands in Egypt, Saudi Arabia and the UAE." : "نحوّل الهوية والمحتوى والإعلانات إلى نظام واحد يجلب عملاء، لا مجرد مشاهدات — للعيادات والعقارات والتجارة الإلكترونية وعلامات الخدمات في مصر والسعودية والإمارات."}</p>
           <div className="hero-fade mt-5 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:mt-6 sm:flex sm:flex-wrap sm:justify-center" style={{ animationDelay: "0.7s" }}>
-            <Cta href={`/${lang}/contact`} className="hero-cta w-full sm:w-auto">{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>
+            <Cta href={contactHref(lang, { intent: "diagnostic" })} onClick={() => trackEvent("diagnostic_click", { location: "hero" })} className="hero-cta w-full sm:w-auto">{lang === "en" ? "Book a marketing diagnostic" : "احجز تشخيصًا تسويقيًا"}</Cta>
             <Cta href={`/${lang}/work`} secondary className="hero-cta w-full sm:w-auto">{lang === "en" ? "View our work" : "شاهد أعمالنا"}</Cta>
           </div>
           <p className="hero-fade mt-4 text-sm text-muted-foreground" style={{ animationDelay: "0.82s" }}>{markets} · {lang === "en" ? "We reply within one business day." : "نرد خلال يوم عمل واحد."}</p>

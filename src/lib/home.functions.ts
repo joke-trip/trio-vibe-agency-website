@@ -11,7 +11,7 @@ import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices
 // Applied over DB rows so the published site reflects it immediately;
 // db/seed.sql carries the same text for fresh installs.
 const sectionCopy: Record<string, Record<string, string>> = {
-  hero: { eyebrow_en: "Creative & Growth Agency", eyebrow_ar: "وكالة إبداع ونمو", headline_en: "You imagine. We create.", headline_ar: "أنت تتخيّل. نحن نصنع.", sub_en: "Identity, content and campaigns for brands in Egypt, Saudi Arabia and the UAE.", sub_ar: "هوية ومحتوى وحملات لعلامات في مصر والسعودية والإمارات." },
+  hero: { eyebrow_en: "Creative & Growth Agency", eyebrow_ar: "وكالة إبداع ونمو", headline_en: "You imagine. We create.", headline_ar: "أنت تتخيّل. نحن نصنع.", sub_en: "We turn identity, content and ads into one system that brings customers, not just views — for clinics, real estate, e-commerce and service brands in Egypt, Saudi Arabia and the UAE.", sub_ar: "نحوّل الهوية والمحتوى والإعلانات إلى نظام واحد يجلب عملاء، لا مجرد مشاهدات — للعيادات والعقارات والتجارة الإلكترونية وعلامات الخدمات في مصر والسعودية والإمارات." },
   proof: { headline_en: "Numbers with cases behind them.", headline_ar: "أرقام لها حالات خلفها.", sub_en: "Documented campaign results.", sub_ar: "نتائج حملات موثقة." },
   work: { headline_en: "Selected work.", headline_ar: "أعمال مختارة.", sub_en: "Ten case studies and 142 real pieces across eight sectors.", sub_ar: "عشر دراسات حالة و142 عملًا حقيقيًا في ثمانية قطاعات." },
   capabilities: { headline_en: "What we do.", headline_ar: "ماذا نقدم؟", sub_en: "Identity, content and performance, run as one system.", sub_ar: "هوية ومحتوى وأداء، تُدار كنظام واحد." },

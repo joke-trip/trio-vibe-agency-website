@@ -8,6 +8,7 @@ import { caseDetails } from "@/lib/case-studies-detail";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { BeforeAfter, beforeAfterPairs } from "@/components/sections/work/before-after";
+import { trackEvent } from "@/lib/analytics";
 
 export const Route = createFileRoute("/$lang/work/case/$slug")({
   loader: async ({ params }) => {
@@ -73,6 +74,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
   const prev = caseStudies[(index - 1 + caseStudies.length) % caseStudies.length]!;
   const next = caseStudies[(index + 1) % caseStudies.length]!;
   const [open, setOpen] = useState<number | null>(null);
+  useEffect(() => { trackEvent("case_study_open", { case: study.slug, language: lang }); }, [study.slug, lang]);
   const close = useCallback(() => setOpen(null), []);
   const step = useCallback((d: number) => setOpen((v) => (v === null ? v : (v + d + gallery.length) % gallery.length)), [gallery.length]);
   useEffect(() => {
@@ -234,10 +236,14 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
         </p>
       </section>
 
-      <div className="mt-8 flex flex-wrap gap-3">
-        <a href={`/${lang}/contact`} className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary">{ar ? "ابدأ مشروعك" : "Start a project"}</a>
-        <a href={contactHref(lang, { summary: ar ? `أريد مناقشة مشروع مشابه لحالة ${study.client}.` : `I would like to discuss a project similar to the ${study.client} case.` })} className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary">{ar ? "احجز مكالمة استكشافية" : "Book a discovery call"}</a>
-      </div>
+      <section aria-label={ar ? "الخطوة التالية" : "Next step"} className="mt-8 rounded-2xl border border-primary/40 bg-primary/5 p-5 sm:p-6">
+        <h2 className="font-display text-2xl font-bold">{ar ? "تواجه مشكلة مشابهة؟" : "Facing a similar problem?"}</h2>
+        <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">{ar ? "احجز تشخيصًا تسويقيًا: نراجع وضع علامتك الحالي ونقترح أول خطوة وما الذي ستثبته، قبل أي التزام بباقة." : "Book a marketing diagnostic: we review where your brand stands and propose a first move and what it would prove, before any package commitment."}</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <a href={contactHref(lang, { intent: "diagnostic", summary: ar ? `أريد تشخيصًا تسويقيًا لمشكلة مشابهة لحالة ${study.client}.` : `I would like a marketing diagnostic for a problem similar to the ${study.client} case.` })} onClick={() => trackEvent("diagnostic_click", { location: "case_study", case: study.slug })} className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary">{ar ? "احجز تشخيصًا تسويقيًا" : "Book a marketing diagnostic"}</a>
+          <a href={`/${lang}/contact`} className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary">{ar ? "ابدأ مشروعك" : "Start a project"}</a>
+        </div>
+      </section>
 
       <nav aria-label={ar ? "التنقل بين ملفات القضايا" : "Case file navigation"} className="mt-10 grid gap-3 sm:grid-cols-2">
         <a href={`/${lang}/work/case/${prev.slug}`} className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary">

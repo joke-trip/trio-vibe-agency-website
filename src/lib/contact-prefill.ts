@@ -12,6 +12,7 @@ export type ContactPrefill = {
   scope?: string | undefined;
   timeline?: string | undefined;
   plan?: string | undefined;
+  intent?: string | undefined;
   summary?: string | undefined;
 };
 
@@ -20,6 +21,7 @@ const MARKETS = ["EG", "SA", "AE"];
 const SCOPES = ["starter", "ongoing", "scale"];
 const TIMELINES = ["one-time", "monthly", "unsure"];
 const PLANS = ["launch", "growth", "partner"];
+const INTENTS = ["diagnostic"];
 
 // Calculator budget codes -> contact-form budget values.
 export const BUDGET_TO_FORM: Record<string, string> = {
@@ -72,6 +74,7 @@ export function parseContactPrefill(raw: ContactPrefill): ContactPrefill {
     scope: pick(raw.scope, SCOPES),
     timeline: pick(raw.timeline, TIMELINES),
     plan: pick(raw.plan, PLANS),
+    intent: pick(raw.intent, INTENTS),
     summary: summary || (looksLikeCodes ? "" : legacySummary) || undefined,
   };
 }
@@ -79,7 +82,7 @@ export function parseContactPrefill(raw: ContactPrefill): ContactPrefill {
 /** Build the /contact href the calculator and plan cards link to. */
 export function contactHref(lang: string, prefill: ContactPrefill): string {
   const params = new URLSearchParams();
-  for (const key of ["service", "market", "scope", "timeline", "budget", "plan", "summary"] as const) {
+  for (const key of ["service", "market", "scope", "timeline", "budget", "plan", "intent", "summary"] as const) {
     const value = prefill[key];
     if (value) params.set(key, value);
   }

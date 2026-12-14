@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { trackEvent } from "@/lib/analytics";
 import { Outlet, Link, createRootRouteWithContext, useRouter, HeadContent, Scripts, useRouterState, type ErrorComponentProps } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -53,7 +54,7 @@ function NotFoundComponent() {
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link to="/$lang" params={{ lang }} className="inline-flex min-h-12 items-center rounded-full px-6 py-3 font-semibold btn-primary">{ar ? "العودة إلى الرئيسية" : "Back to Trio Vibe"}</Link>
         <a href={`/${lang}/insights`} className="inline-flex min-h-12 items-center rounded-full px-6 py-3 btn-secondary">{ar ? "تصفح المقالات" : "Browse articles"}</a>
-        <a href={`https://wa.me/201094262726?text=${encodeURIComponent(ar ? "أهلًا Trio Vibe، وصلت لصفحة غير موجودة وأرغب في الاستفسار عن مشروع." : "Hello Trio Vibe, I landed on a missing page and would like to ask about a project.")}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center rounded-full px-6 py-3 font-semibold btn-secondary">{ar ? "اسألنا على واتساب" : "Ask us on WhatsApp"}</a>
+        <a href={`https://wa.me/201094262726?text=${encodeURIComponent(ar ? "أهلًا Trio Vibe، وصلت لصفحة غير موجودة وأرغب في الاستفسار عن مشروع." : "Hello Trio Vibe, I landed on a missing page and would like to ask about a project.")}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click", { location: "not_found" })} className="inline-flex min-h-12 items-center rounded-full px-6 py-3 font-semibold btn-secondary">{ar ? "اسألنا على واتساب" : "Ask us on WhatsApp"}</a>
       </div>
     </div></main>
     <ChromeFooter lang={lang} /></div>;

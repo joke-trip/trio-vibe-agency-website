@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { trackEvent } from "@/lib/analytics";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronDown, Mail } from "lucide-react";
@@ -340,7 +341,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 <Cta href={`/${lang}/contact`} className="w-full">{labels.start}</Cta>
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   {whatsappDigits ? (
-                    <a href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-card/70 px-4 text-sm font-semibold btn-secondary">
+                    <a href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click", { location: "mobile_menu" })} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-card/70 px-4 text-sm font-semibold btn-secondary">
                       <WhatsAppIcon className="size-5 text-primary" />{ar ? "واتساب" : "WhatsApp"}
                     </a>
                   ) : null}

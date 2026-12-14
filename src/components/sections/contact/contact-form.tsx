@@ -59,6 +59,7 @@ function resolveInitial(initial: ContactPrefill | undefined, lang: Lang) {
     budget: initial?.budget ? (BUDGET_TO_FORM[initial.budget] ?? "") : "",
     market: initial?.market ? (MARKET_LABELS[initial.market]?.[lang] ?? "") : "",
     service: initial?.service ?? "",
+    diagnostic: initial?.intent === "diagnostic",
     // Calculator summary stays separate and editable — never dumped into
     // the client's own message box.
     message: "",
@@ -81,6 +82,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   const [popout, setPopout] = useState<{ brief: Brief; saved: boolean } | null>(null);
   const [review, setReview] = useState<Record<string, string> | null>(null);
   const startedAt = useRef(0);
+  const startedRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const initial = resolveInitial(prefill, lang);
   useEffect(() => { startedAt.current = Date.now(); }, []);
@@ -235,6 +237,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   };
   const goStep = (from: number, to: number) => {
     if (!validateStep(from)) return;
+    trackEvent("contact_form_step_complete", { step: from });
     if (to === 4 && formRef.current) setReview(collect(formRef.current).values);
     setOpenStep(to);
     requestAnimationFrame(() => document.getElementById(`contact-step-${to}-head`)?.focus({ preventScroll: false }));
@@ -268,7 +271,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         saved = Boolean(result.ok);
       } catch { saved = false; }
     }
-    if (saved) trackEvent("contact_submit");
+    if (saved) trackEvent("contact_submit", { intent: initial.diagnostic ? "diagnostic" : "project" });
     setState("idle");
     setPopout({ brief, saved });
     form.reset();
@@ -310,7 +313,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   }
 
   return <>
-    <form ref={formRef} onSubmit={onSubmit} onChange={(e) => { refreshCompleted(); const name = (e.target as unknown as HTMLInputElement).name; const field = name === "phone_local" ? "phone" : name; if (field && fieldErrors[field]) { const { values, code, local } = collect(e.currentTarget); const errs = validateValues(values, code, local); if (!errs[field]) setFieldErrors((prev) => { const next = { ...prev }; delete next[field]; return next; }); } }} className="relative grid scroll-mt-28 gap-3" noValidate>
+    <form ref={formRef} onSubmit={onSubmit} onFocus={() => { if (!startedRef.current) { startedRef.current = true; trackEvent("contact_form_start", { intent: initial.diagnostic ? "diagnostic" : "project" }); } }} onChange={(e) => { refreshCompleted(); const name = (e.target as unknown as HTMLInputElement).name; const field = name === "phone_local" ? "phone" : name; if (field && fieldErrors[field]) { const { values, code, local } = collect(e.currentTarget); const errs = validateValues(values, code, local); if (!errs[field]) setFieldErrors((prev) => { const next = { ...prev }; delete next[field]; return next; }); } }} className="relative grid scroll-mt-28 gap-3" noValidate>
       {state === "error" && message ? <p role="alert" className="rounded-2xl border border-red-400/70 bg-red-400/10 px-4 py-3 text-base font-medium text-red-200">{message}</p> : null}
       {stepHead(1, t.step1)}
       <div id="contact-step-1-body" role="region" aria-labelledby="contact-step-1-head" className={stepWrap(1)} aria-hidden={openStep !== 1} inert={openStep !== 1}><div className={stepBody}>
@@ -354,7 +357,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
             </div>
           ))}
         </div>
-        <div className="mt-5"><label className={chip}><input type="checkbox" name="service_needed" value={lang === "en" ? "Not sure yet — help me decide" : "لست متأكدًا بعد — ساعدوني في الاختيار"} className="sr-only" />{lang === "en" ? "Not sure yet — help me decide" : "لست متأكدًا بعد — ساعدوني في الاختيار"}</label></div>
+        <div className="mt-5"><label className={chip}><input type="checkbox" name="service_needed" value={lang === "en" ? "Marketing diagnostic — help me decide" : "تشخيص تسويقي — ساعدوني في الاختيار"} defaultChecked={initial.diagnostic} className="sr-only" />{lang === "en" ? "Not sure yet — help me decide" : "لست متأكدًا بعد — ساعدوني في الاختيار"}</label></div>
         {errorFor("service_needed")}
       </fieldset>
       <fieldset aria-describedby={describedBy("market")} className={groupCls("market")}>
@@ -381,6 +384,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         {errorFor("budget_range")}
       </fieldset>
       <div><label htmlFor="contact-message" className={labelClass}>{t.message}</label><textarea id="contact-message" name="message" maxLength={2000} rows={5} defaultValue={initial.message} placeholder={t.message} aria-invalid={fieldErrors["message"] ? true : undefined} aria-describedby={describedBy("message")} className={inputCls("message")} />{errorFor("message")}</div>
+      {initial.diagnostic && !initial.summary ? <input type="hidden" name="summary_prefill" value={lang === "en" ? "Request: marketing diagnostic." : "الطلب: تشخيص تسويقي."} /> : null}
       {initial.summary ? <div className="rounded-2xl border border-primary/30 bg-background/60 p-4">
         <label htmlFor="contact-summary" className={labelClass}>{lang === "en" ? "Your calculator summary (editable)" : "ملخص الحاسبة الخاص بك (قابل للتحرير)"}</label>
         <textarea id="contact-summary" name="summary_prefill" rows={4} defaultValue={initial.summary} className={input} />
@@ -428,7 +432,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
             {popout.saved ? <ol className="mt-4 list-decimal space-y-1.5 ps-5 text-sm leading-6 text-muted-foreground"><li>{lang === "en" ? "We review your brief and reply within one business day on the phone/WhatsApp or email you left." : "نراجع طلبك ونرد خلال يوم عمل واحد على الهاتف/واتساب أو البريد الذي تركته."}</li><li>{lang === "en" ? "A short call fixes scope, final price and currency in writing." : "مكالمة قصيرة تثبّت حجم العمل والسعر النهائي وعملته كتابةً."}</li></ol> : null}
             <pre className="mt-5 whitespace-pre-wrap rounded-2xl border border-border bg-card p-4 font-sans text-base leading-7">{popMessage}</pre>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <a href={`https://wa.me/201094262726?text=${encodeURIComponent(popMessage)}`} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold btn-primary"><WhatsAppIcon className="size-5" />{t.sendWhats}</a>
+              <a href={`https://wa.me/201094262726?text=${encodeURIComponent(popMessage)}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click", { location: "contact_success" })} className="flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold btn-primary"><WhatsAppIcon className="size-5" />{t.sendWhats}</a>
               <a href={`mailto:triiovibe@gmail.com?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(popMessage)}`} className="flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold btn-secondary"><Mail className="size-5" />{t.sendMail}</a>
             </div>
             <p className="mt-4 text-xs leading-6 text-muted-foreground">{lang === "en" ? <>Your details are used only to reply to this request — see the <a className="font-semibold text-primary underline" href={`/${lang}/privacy`}>privacy page</a>.</> : <>بياناتك تُستخدم للرد على هذا الطلب فقط — راجع <a className="font-semibold text-primary underline" href={`/${lang}/privacy`}>صفحة الخصوصية</a>.</>}</p>

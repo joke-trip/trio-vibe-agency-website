@@ -13,6 +13,7 @@ export const Route = createFileRoute("/$lang/contact")({
     timeline: z.string().max(40).optional(),
     budget: z.string().max(500).optional(),
     plan: z.string().max(40).optional(),
+    intent: z.string().max(40).optional(),
     summary: z.string().max(500).optional(),
   }),
   loader: ({ params }) => getContactContent({ data: { lang: params.lang as "en" | "ar" } }),

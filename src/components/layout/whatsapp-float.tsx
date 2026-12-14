@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { WhatsAppIcon } from "@/components/ui/brand-select";
+import { trackEvent } from "@/lib/analytics";
 
 export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar" }) {
   const digits = phone.replace(/\D/g, "");
@@ -32,6 +33,7 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
       rel="noopener noreferrer"
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
+      onClick={() => trackEvent("whatsapp_click", { location: "float" })}
       aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"}
     >
       <span aria-hidden className="whatsapp-disc">

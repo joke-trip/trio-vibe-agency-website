@@ -46,8 +46,14 @@ export const getInsights = createServerFn({ method: "GET" })
     const categories = [...normalized, ...fallbackCategories.filter((c) => !normalized.some((d) => d.slug === c.slug))];
     const categoryId = data.category ? categories.find((item) => item.slug === data.category)?.id : undefined;
     if (data.category && !categoryId) return null;
+    // Fallback-only categories (seo, ai-marketing) carry local ids like
+    // "fallback-cat-seo". Sending one to the uuid category_id column makes
+    // Postgres reject the query and the whole category page 500s, so only
+    // real DB category ids filter the DB query; fallback articles below
+    // are matched by slug instead.
+    const dbCategoryId = categoryId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(categoryId) ? categoryId : undefined;
     let query = client.from("articles").select("*", { count: "exact" }).eq("status", "published").eq("visible", true);
-    if (categoryId) query = query.eq("category_id", categoryId);
+    if (dbCategoryId) query = query.eq("category_id", dbCategoryId);
     if (data.query) {
       const safe = data.query.replace(/[%,]/g, " ");
       query = query.or(`title_en.ilike.%${safe}%,title_ar.ilike.%${safe}%,excerpt_en.ilike.%${safe}%,excerpt_ar.ilike.%${safe}%`);
@@ -56,7 +62,9 @@ export const getInsights = createServerFn({ method: "GET" })
     // articles and paginate the merged list — paginating the DB query
     // first hid fallback articles behind a total that never counted them.
     const result = await query.order("published_at", { ascending: false }).limit(100);
-    const dbArticles = unwrap(result);
+    // A fallback-only category has no DB rows of its own; unfiltered DB
+    // articles must not leak into it.
+    const dbArticles = data.category && !dbCategoryId ? [] : unwrap(result);
     const local = fallbackArticles.filter((a) =>
       !dbArticles.some((d) => d.slug_en === a.slug_en) &&
       (!categoryId || a.category_id === categoryId || categories.find((c) => c.id === categoryId)?.slug === fallbackCategories.find((c) => c.id === a.category_id)?.slug) &&
