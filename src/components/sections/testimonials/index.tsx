@@ -2,7 +2,6 @@ import { ArrowLeft, ArrowRight, Pause, Play, Quote } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
 import { Reveal } from "@/components/ui/reveal";
-import { BrandCharacter } from "@/components/ui/brand-character";
 
 // Twelve client testimonials transferred from the owner's previous agency
 // site (ogagencye.com) with permission, Arabic and English as published
@@ -17,6 +16,9 @@ export const TESTIMONIALS = [
     name_ar: "محمود أسامة",
     role_en: "CEO, Fitness Reps",
     role_ar: "الرئيس التنفيذي، Fitness Reps",
+    image: "/client-logos/fitness-reps-fitness-gym-logo.svg",
+    image_alt_en: "Fitness Reps client thumbnail from the original portfolio",
+    image_alt_ar: "صورة مصغرة لعميل Fitness Reps من البورتفليو الأصلي",
   },
   {
     quote_en:
@@ -27,6 +29,9 @@ export const TESTIMONIALS = [
     name_ar: "مينا لويس",
     role_en: "CEO, INNOV HR",
     role_ar: "الرئيس التنفيذي، INNOV HR",
+    image: "/client-logos/innov-hr-solutions-logo.svg",
+    image_alt_en: "INNOV HR client thumbnail from the original portfolio",
+    image_alt_ar: "صورة مصغرة لعميل INNOV HR من البورتفليو الأصلي",
   },
   {
     quote_en:
@@ -37,6 +42,9 @@ export const TESTIMONIALS = [
     name_ar: "م. أحمد القديحي",
     role_en: "Art Creator",
     role_ar: "Art Creator",
+    image: "/client-logos/art-creator-decorations-models-saudi-logo.svg",
+    image_alt_en: "Art Creator client thumbnail from the original portfolio",
+    image_alt_ar: "صورة مصغرة لعميل Art Creator من البورتفليو الأصلي",
   },
   {
     quote_en:
@@ -47,6 +55,9 @@ export const TESTIMONIALS = [
     name_ar: "د. عمرو سعيد",
     role_en: "Bin Cure",
     role_ar: "Bin Cure",
+    image: "/client-logos/dr-amr-saeed-pain-treatment-logo.svg",
+    image_alt_en: "Dr. Amr Saeed client thumbnail from the original portfolio",
+    image_alt_ar: "صورة مصغرة لعميل Dr. Amr Saeed من البورتفليو الأصلي",
   },
   {
     quote_en:
@@ -57,6 +68,9 @@ export const TESTIMONIALS = [
     name_ar: "عبدالله سعفان",
     role_en: "Kanera",
     role_ar: "Kanera",
+    image: "/case-studies/kanera/kanera-card-480.svg",
+    image_alt_en: "Kanera client thumbnail from the original portfolio",
+    image_alt_ar: "صورة مصغرة لعميل Kanera من البورتفليو الأصلي",
   },
   {
     quote_en:
@@ -67,6 +81,9 @@ export const TESTIMONIALS = [
     name_ar: "م. خطاب الهزاع",
     role_en: "Al Hazza Group & Al Taj Mills",
     role_ar: "مجموعة الهزاع ومطاحن التاج",
+    image: "/client-logos/al-hazaa-flour-mills-logo.svg",
+    image_alt_en: "Al Hazza Group client thumbnail from the original portfolio",
+    image_alt_ar: "صورة مصغرة لعميل Al Hazza Group من البورتفليو الأصلي",
   },
   {
     quote_en:
@@ -77,16 +94,21 @@ export const TESTIMONIALS = [
     name_ar: "حمد الرماحي",
     role_en: "Al Rimah Al Awali (Sayyib)",
     role_ar: "الرماح العوالي (صيّب)",
+    image: "/client-logos/sayyib-cleaning-personal-care-products-logo.svg",
+    image_alt_en: "Sayyib client thumbnail from the original portfolio",
+    image_alt_ar: "صورة مصغرة لعميل Sayyib من البورتفليو الأصلي",
   },
   {
     quote_en:
       "A partner who thinks with you before executing, and who tells you no when they have a reason. That’s rare among agencies.",
-    quote_ar:
-      "شريك بيفكر معاك قبل ما ينفّذ، وبيقولك لأ لما يكون عنده سبب. ده نادر في الوكالات.",
+    quote_ar: "شريك بيفكر معاك قبل ما ينفّذ، وبيقولك لأ لما يكون عنده سبب. ده نادر في الوكالات.",
     name_en: "Eng. Yasser El Sheikh",
     name_ar: "م. ياسر الشيخ",
     role_en: "KGY & Shulqi",
     role_ar: "KGY وShulqi",
+    image: "/case-studies/kgy/kgy-card-480.svg",
+    image_alt_en: "KGY client thumbnail from the original portfolio",
+    image_alt_ar: "صورة مصغرة لعميل KGY من البورتفليو الأصلي",
   },
   {
     quote_en:
@@ -97,6 +119,9 @@ export const TESTIMONIALS = [
     name_ar: "أحمد صقر",
     role_en: "CEO, KGY & Shulqi",
     role_ar: "الرئيس التنفيذي، KGY وShulqi",
+    image: "/case-studies/kgy/kgy-card-480.svg",
+    image_alt_en: "KGY client thumbnail from the original portfolio",
+    image_alt_ar: "صورة مصغرة لعميل KGY من البورتفليو الأصلي",
   },
   {
     quote_en:
@@ -107,6 +132,9 @@ export const TESTIMONIALS = [
     name_ar: "م. أحمد عوض",
     role_en: "Owner, Mother Made & LivingWell",
     role_ar: "مالك Mother Made وLivingWell",
+    image: "/client-logos/mother-made-beauty-care-products-logo.svg",
+    image_alt_en: "Mother Made client thumbnail from the original portfolio",
+    image_alt_ar: "صورة مصغرة لعميل Mother Made من البورتفليو الأصلي",
   },
   {
     quote_en:
@@ -117,6 +145,9 @@ export const TESTIMONIALS = [
     name_ar: "هاني نزار",
     role_en: "Founder, Savoury & Pistachio",
     role_ar: "مؤسس Savoury وPistachio",
+    image: "/client-logos/pistachio-oriental-western-sweets-ice-cream-logo.svg",
+    image_alt_en: "Pistachio client thumbnail from the original portfolio",
+    image_alt_ar: "صورة مصغرة لعميل Pistachio من البورتفليو الأصلي",
   },
   {
     quote_en:
@@ -127,6 +158,9 @@ export const TESTIMONIALS = [
     name_ar: "ممدوح عناني",
     role_en: "Owner, Jouri, Fitness Reps, Five Senses & View Clinics",
     role_ar: "مالك جوري وFitness Reps وFive Senses وعيادات View",
+    image: "/client-logos/jouri-ward-restaurant-cafe-logo.svg",
+    image_alt_en: "Ward Jouri client thumbnail from the original portfolio",
+    image_alt_ar: "صورة مصغرة لعميل Ward Jouri من البورتفليو الأصلي",
   },
 ] as const;
 
@@ -142,8 +176,9 @@ export function Testimonials({ lang }: { lang: Lang }) {
   const ar = lang === "ar";
   const [index, setIndex] = useState(0);
   const [userPaused, setUserPaused] = useState(false);
+  const [expanded, setExpanded] = useState<number | null>(null);
   const [interactionPaused, setInteractionPaused] = useState(false);
-  const paused = userPaused || interactionPaused;
+  const paused = userPaused || interactionPaused || expanded !== null;
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
   const startX = useRef(0);
@@ -180,10 +215,15 @@ export function Testimonials({ lang }: { lang: Lang }) {
       if (heights.length) setTrackHeight(Math.max(...heights));
     };
     measure();
+    const observer = "ResizeObserver" in window ? new ResizeObserver(measure) : undefined;
+    slideRefs.current.slice(index, index + perView).forEach((el) => el && observer?.observe(el));
     window.addEventListener("resize", measure);
     document.fonts?.ready.then(measure).catch(() => undefined);
-    return () => window.removeEventListener("resize", measure);
-  }, [index, perView]);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [index, perView, expanded]);
 
   const go = useCallback(
     (next: number) => {
@@ -244,7 +284,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
   };
 
   const controlClass =
-    "grid size-12 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary";
+    "grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary";
   const lastVisible = Math.min(index + perView, TESTIMONIALS.length);
 
   return (
@@ -253,7 +293,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
       id="testimonials"
       aria-roledescription="carousel"
       aria-label={ar ? "شهادات العملاء" : "Client testimonials"}
-      className="container-site py-3 sm:py-7 lg:py-9"
+      className="container-site py-5 sm:py-7"
       onMouseEnter={() => setInteractionPaused(true)}
       onMouseLeave={() => setInteractionPaused(false)}
       onFocus={() => setInteractionPaused(true)}
@@ -263,24 +303,143 @@ export function Testimonials({ lang }: { lang: Lang }) {
         if (event.key === "ArrowLeft") go(ar ? index + 1 : index - 1);
       }}
     >
-      <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-5 py-6 sm:px-8 sm:py-9 lg:px-10">
-        <div aria-hidden className="hero-glow" />
-        {/* Evidence-board dressing: red pin + string across the file card */}
-        <span aria-hidden className="absolute start-8 top-6 size-3 rounded-full bg-red-600 shadow-[0_0_0_4px_rgba(220,38,38,0.18)]" />
-        <span aria-hidden className="absolute start-9 top-8 h-px w-40 -rotate-6 bg-red-600/60 sm:w-64" />
-        <BrandCharacter
-          src="/brand/fingerprint-evidence.svg"
-          className="absolute -bottom-4 end-2 w-24 opacity-80 sm:end-8 sm:w-36"
-        />
-        <div className="relative flex flex-wrap items-end justify-between gap-4">
+      <Reveal className="relative">
+        <div className="relative flex items-end justify-between gap-3">
           <div>
-            <p className="eyebrow">{ar ? "شهادات من ملف القضية" : "Testimonies from the case file"}</p>
-            <h2 className="mt-3 font-display text-[clamp(1.7rem,4.5vw,2.6rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
+            <p className="eyebrow">
+              {ar ? "شهادات من ملف القضية" : "Testimonies from the case file"}
+            </p>
+            <h2 className="mt-2 font-display text-[1.35rem] sm:text-[clamp(1.55rem,4vw,2.25rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
               {ar ? "بكلمات عملائنا" : "In our clients’ words"}
             </h2>
           </div>
+        </div>
+
+        <div
+          className="relative mt-4 overflow-hidden transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          style={{
+            touchAction: "pan-y",
+            cursor: dragging ? "grabbing" : "grab",
+            height: trackHeight,
+          }}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+        >
+          <div
+            data-testid="testimonials-track"
+            className={`flex w-full items-start ${dragging ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"} motion-reduce:transition-none`}
+            dir="ltr"
+            style={{ transform: `translateX(calc(${(-index * 100) / perView}% + ${dragX}px))` }}
+          >
+            {TESTIMONIALS.map((item, i) => {
+              const visible = i >= index && i < index + perView;
+              return (
+                <figure
+                  key={item.name_en}
+                  ref={(el) => {
+                    slideRefs.current[i] = el;
+                  }}
+                  role="group"
+                  dir={ar ? "rtl" : "ltr"}
+                  aria-roledescription="slide"
+                  aria-label={
+                    ar
+                      ? `${i + 1} من ${TESTIMONIALS.length}: ${item.name_ar}`
+                      : `${i + 1} of ${TESTIMONIALS.length}: ${item.name_en}`
+                  }
+                  aria-hidden={!visible}
+                  className="w-full shrink-0 pe-2 sm:pe-3 lg:w-1/2 xl:w-1/3"
+                >
+                  <div className="flex h-full flex-col rounded-2xl border border-border/80 bg-card/80 p-4 shadow-[0_12px_32px_rgba(0,0,0,0.18)] sm:p-5">
+                    <figcaption className="flex items-center gap-3">
+                      <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-1.5 ring-1 ring-black/10">
+                        <img
+                          src={item.image}
+                          alt={ar ? item.image_alt_ar : item.image_alt_en}
+                          width={56}
+                          height={56}
+                          loading="lazy"
+                          className="max-h-full max-w-full object-contain"
+                        />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate font-display text-base font-bold sm:text-lg">
+                          {ar ? item.name_ar : item.name_en}
+                        </span>
+                        <span className="mt-0.5 block text-[13px] leading-5 text-muted-foreground">
+                          {ar ? item.role_ar : item.role_en}
+                        </span>
+                      </span>
+                      <Quote
+                        aria-hidden
+                        className="ms-auto size-5 shrink-0 text-primary rtl:-scale-x-100"
+                      />
+                    </figcaption>
+                    <blockquote
+                      className={`mt-3 text-[15px] leading-7 text-foreground/95 sm:text-base sm:leading-7 ${
+                        expanded === i ? "" : "line-clamp-5 lg:line-clamp-6"
+                      }`}
+                    >
+                      {ar ? item.quote_ar : item.quote_en}
+                    </blockquote>
+                    {(ar ? item.quote_ar : item.quote_en).length > 260 ? (
+                      <button
+                        type="button"
+                        onPointerDown={(event) => event.stopPropagation()}
+                        onClick={() => setExpanded(expanded === i ? null : i)}
+                        aria-expanded={expanded === i}
+                        className="mt-2 min-h-11 self-start text-sm font-bold text-primary underline-offset-4 hover:underline"
+                      >
+                        {expanded === i
+                          ? ar
+                            ? "إخفاء باقي الشهادة"
+                            : "Show less"
+                          : ar
+                            ? "اقرأ الشهادة كاملة"
+                            : "Read full testimonial"}
+                      </button>
+                    ) : null}
+                  </div>
+                </figure>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="relative mt-2 flex items-center gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-1">
+            {TESTIMONIALS.map((item, i) => {
+              const inView = i >= index && i < index + perView;
+              return (
+                <button
+                  key={item.name_en}
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-label={
+                    ar ? `اذهب إلى شهادة ${item.name_ar}` : `Go to ${item.name_en}’s testimonial`
+                  }
+                  aria-current={inView}
+                  className="group grid min-h-11 flex-1 place-items-center px-0.5"
+                >
+                  <span
+                    className={`block h-2 w-full rounded-full transition-colors motion-reduce:transition-none ${
+                      inView
+                        ? "bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.8)]"
+                        : "bg-white/15 group-hover:bg-white/35"
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
           <div className="flex items-center gap-2">
-            <span aria-hidden dir="ltr" className="me-1 text-sm font-bold tabular-nums text-muted-foreground">
+            <span
+              aria-hidden
+              dir="ltr"
+              className="me-1 hidden text-sm font-bold tabular-nums text-muted-foreground sm:block"
+            >
               {perView > 1
                 ? `${String(index + 1).padStart(2, "0")}–${String(lastVisible).padStart(2, "0")} / ${TESTIMONIALS.length}`
                 : `${String(index + 1).padStart(2, "0")} / ${TESTIMONIALS.length}`}
@@ -319,84 +478,6 @@ export function Testimonials({ lang }: { lang: Lang }) {
             </button>
           </div>
         </div>
-
-        <div
-          className="relative mt-2 overflow-hidden transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-          style={{
-            touchAction: "pan-y",
-            cursor: dragging ? "grabbing" : "grab",
-            height: trackHeight,
-          }}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-        >
-          <div
-            data-testid="testimonials-track"
-            className={`flex w-full items-start ${dragging ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"} motion-reduce:transition-none`}
-            dir="ltr"
-            style={{ transform: `translateX(calc(${(-index * 100) / perView}% + ${dragX}px))` }}
-          >
-            {TESTIMONIALS.map((item, i) => {
-              const visible = i >= index && i < index + perView;
-              return (
-                <figure
-                  key={item.name_en}
-                  ref={(el) => {
-                    slideRefs.current[i] = el;
-                  }}
-                  role="group"
-                  dir={ar ? "rtl" : "ltr"}
-                  aria-roledescription="slide"
-                  aria-label={
-                    ar
-                      ? `${i + 1} من ${TESTIMONIALS.length}: ${item.name_ar}`
-                      : `${i + 1} of ${TESTIMONIALS.length}: ${item.name_en}`
-                  }
-                  aria-hidden={!visible}
-                  className="flex w-full shrink-0 flex-col pe-2 pt-4 sm:pe-4 lg:w-1/2 lg:pe-8 xl:w-1/3"
-                >
-                  <Quote aria-hidden className="size-7 shrink-0 text-primary rtl:-scale-x-100" />
-                  <blockquote className="mt-3 max-w-3xl text-lg leading-9 text-foreground sm:text-xl sm:leading-10 lg:text-base lg:leading-8">
-                    {ar ? item.quote_ar : item.quote_en}
-                  </blockquote>
-                  <figcaption className="mt-5 max-w-3xl border-t border-border pt-4">
-                    <p className="font-display text-lg font-bold">{ar ? item.name_ar : item.name_en}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">{ar ? item.role_ar : item.role_en}</p>
-                  </figcaption>
-                </figure>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="relative mt-1 flex items-center gap-1">
-          {TESTIMONIALS.map((item, i) => {
-            const inView = i >= index && i < index + perView;
-            return (
-              <button
-                key={item.name_en}
-                type="button"
-                onClick={() => goTo(i)}
-                aria-label={ar ? `اذهب إلى شهادة ${item.name_ar}` : `Go to ${item.name_en}’s testimonial`}
-                aria-current={inView}
-                className="group grid min-h-12 flex-1 place-items-center px-0.5"
-              >
-                <span
-                  className={`block h-2 w-full rounded-full transition-colors motion-reduce:transition-none ${
-                    inView
-                      ? "bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.8)]"
-                      : "bg-white/15 group-hover:bg-white/35"
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </div>
-        <p className="relative text-center text-xs text-muted-foreground">
-          {ar ? "اسحب أو استخدم الأسهم للتنقل بين الشهادات" : "Drag or use the arrows to move between testimonies"}
-        </p>
       </Reveal>
     </section>
   );
