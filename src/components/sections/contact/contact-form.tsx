@@ -283,7 +283,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   const groupCls = (field: string) => `rounded-2xl border p-4 ${fieldErrors[field] ? "border-red-400 ring-1 ring-red-400/70" : "border-border/60"}`;
   const labelClass = "mb-2 block text-base font-medium";
   const req = <span aria-hidden className="text-primary"> *</span>;
-  const chip = "flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors has-checked:border-primary has-checked:bg-primary has-checked:font-semibold has-checked:text-primary-foreground hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
+  const chip = "flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors has-checked:border-primary has-checked:bg-[linear-gradient(120deg,oklch(81.2%_.135_62),oklch(72.3%_.181_48.5)_55%,oklch(64%_.19_42))] has-checked:font-semibold has-checked:text-primary-foreground has-checked:shadow-[0_12px_28px_-12px_oklch(72.3%_.181_48.5/.85)] hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
   const errorFor = (field: string) => fieldErrors[field]
     ? <p id={`contact-${field}-error`} role="alert" className="mt-2 text-sm font-medium text-red-300">{fieldErrors[field]}</p> : null;
   const describedBy = (field: string) => fieldErrors[field] ? `contact-${field}-error` : undefined;
@@ -332,7 +332,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
       </div>
 
       <p className="text-sm text-muted-foreground">{lang === "en" ? "Phone/WhatsApp or email — one is enough. Leave whichever you actually check." : "الهاتف/واتساب أو البريد — واحد منهما يكفي. اترك ما تتفقده فعلًا."}</p>
-        <button type="button" onClick={() => goStep(1, 2)} className="min-h-11 justify-self-start rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{lang === "en" ? "Continue to your project" : "تابع إلى مشروعك"}</button>
+        <button type="button" onClick={() => goStep(1, 2)} className="min-h-11 justify-self-start rounded-full px-5 py-2.5 text-sm font-semibold btn-secondary">{lang === "en" ? "Continue to your project" : "تابع إلى مشروعك"}</button>
       </div></div>
       {stepHead(2, t.step2)}
       <div id="contact-step-2-body" role="region" aria-labelledby="contact-step-2-head" className={stepWrap(2)} aria-hidden={openStep !== 2} inert={openStep !== 2}><div className={stepBody}>
@@ -367,7 +367,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         {errorFor("market")}
       </fieldset>
 
-        <button type="button" onClick={() => goStep(2, 3)} className="min-h-11 justify-self-start rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{lang === "en" ? "Continue to budget & details" : "تابع إلى الميزانية والتفاصيل"}</button>
+        <button type="button" onClick={() => goStep(2, 3)} className="min-h-11 justify-self-start rounded-full px-5 py-2.5 text-sm font-semibold btn-secondary">{lang === "en" ? "Continue to budget & details" : "تابع إلى الميزانية والتفاصيل"}</button>
       </div></div>
       {stepHead(3, t.step3)}
       <div id="contact-step-3-body" role="region" aria-labelledby="contact-step-3-head" className={stepWrap(3)} aria-hidden={openStep !== 3} inert={openStep !== 3}><div className={stepBody}>
@@ -386,7 +386,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         <textarea id="contact-summary" name="summary_prefill" rows={4} defaultValue={initial.summary} className={input} />
         <p className="mt-2 text-sm text-muted-foreground">{lang === "en" ? "Sent separately from your project details. Edit or clear it freely." : "يُرسل منفصلًا عن تفاصيل مشروعك. عدّله أو احذفه بحرية."}</p>
       </div> : null}
-      <button type="button" onClick={() => goStep(3, 4)} className="min-h-11 justify-self-start rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{lang === "en" ? "Review before sending" : "راجع قبل الإرسال"}</button>
+      <button type="button" onClick={() => goStep(3, 4)} className="min-h-11 justify-self-start rounded-full px-5 py-2.5 text-sm font-semibold btn-secondary">{lang === "en" ? "Review before sending" : "راجع قبل الإرسال"}</button>
       </div></div>
       {stepHead(4, t.step4)}
       <div id="contact-step-4-body" role="region" aria-labelledby="contact-step-4-head" className={stepWrap(4)} aria-hidden={openStep !== 4} inert={openStep !== 4}><div className={stepBody}>
@@ -395,7 +395,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
           <div key={field} className="flex items-start justify-between gap-3 rounded-xl border border-border bg-background/60 px-4 py-3">
             <div className="min-w-0"><dt className="text-sm font-semibold text-muted-foreground">{fieldLabel[field]}</dt>
             <dd className="mt-1 whitespace-pre-wrap break-words text-base">{field === "budget_range" ? (t.budgets[review[field] as keyof typeof t.budgets] ?? review[field]) : (review[field] || (lang === "en" ? "— not provided —" : "— غير مُدخل —"))}</dd></div>
-            <button type="button" onClick={() => setOpenStep(step)} className="min-h-11 shrink-0 rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary">{lang === "en" ? "Edit" : "تعديل"}</button>
+            <button type="button" onClick={() => setOpenStep(step)} className="min-h-11 shrink-0 rounded-full px-4 py-2 text-sm font-semibold btn-secondary">{lang === "en" ? "Edit" : "تعديل"}</button>
           </div>))}
       </dl> : <p className="text-base text-muted-foreground">{lang === "en" ? "Complete the earlier steps to review your request here." : "أكمل الخطوات السابقة لمراجعة طلبك هنا."}</p>}
       <div className="rounded-2xl border border-border bg-background/60 p-4 text-base leading-7 text-muted-foreground">
@@ -410,7 +410,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
       {import.meta.env["VITE_TURNSTILE_SITE_KEY"] ? <div className="cf-turnstile" data-sitekey={import.meta.env["VITE_TURNSTILE_SITE_KEY"]} data-theme="dark" /> : null}
       {/* Submit stays enabled and validates on submit; only the sending
           state disables it, at full contrast (no faded opacity). */}
-      <button type="submit" disabled={state === "sending"} aria-busy={state === "sending"} className="relative z-10 min-h-12 scroll-mt-32 scroll-mb-10 rounded-full bg-primary px-7 py-4 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.01] disabled:cursor-wait disabled:hover:scale-100">{state === "sending" ? t.sending : t.submit}</button>
+      <button type="submit" disabled={state === "sending"} aria-busy={state === "sending"} className="relative z-10 min-h-12 scroll-mt-32 scroll-mb-10 rounded-full px-7 py-4 text-base font-semibold disabled:cursor-wait disabled:hover:scale-100 btn-primary">{state === "sending" ? t.sending : t.submit}</button>
       </div></div>
       <input name="company_website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
     </form>
@@ -428,8 +428,8 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
             {popout.saved ? <ol className="mt-4 list-decimal space-y-1.5 ps-5 text-sm leading-6 text-muted-foreground"><li>{lang === "en" ? "We review your brief and reply within one business day on the phone/WhatsApp or email you left." : "نراجع طلبك ونرد خلال يوم عمل واحد على الهاتف/واتساب أو البريد الذي تركته."}</li><li>{lang === "en" ? "A short call fixes scope, final price and currency in writing." : "مكالمة قصيرة تثبّت حجم العمل والسعر النهائي وعملته كتابةً."}</li></ol> : null}
             <pre className="mt-5 whitespace-pre-wrap rounded-2xl border border-border bg-card p-4 font-sans text-base leading-7">{popMessage}</pre>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <a href={`https://wa.me/201094262726?text=${encodeURIComponent(popMessage)}`} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3.5 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.02]"><WhatsAppIcon className="size-5" />{t.sendWhats}</a>
-              <a href={`mailto:triiovibe@gmail.com?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(popMessage)}`} className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary px-5 py-3.5 text-base font-semibold text-primary transition-transform hover:scale-[1.02]"><Mail className="size-5" />{t.sendMail}</a>
+              <a href={`https://wa.me/201094262726?text=${encodeURIComponent(popMessage)}`} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold btn-primary"><WhatsAppIcon className="size-5" />{t.sendWhats}</a>
+              <a href={`mailto:triiovibe@gmail.com?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(popMessage)}`} className="flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold btn-secondary"><Mail className="size-5" />{t.sendMail}</a>
             </div>
             <p className="mt-4 text-xs leading-6 text-muted-foreground">{lang === "en" ? <>Your details are used only to reply to this request — see the <a className="font-semibold text-primary underline" href={`/${lang}/privacy`}>privacy page</a>.</> : <>بياناتك تُستخدم للرد على هذا الطلب فقط — راجع <a className="font-semibold text-primary underline" href={`/${lang}/privacy`}>صفحة الخصوصية</a>.</>}</p>
             <button type="button" onClick={() => setPopout(null)} className="mt-4 min-h-11 w-full rounded-full px-5 py-2.5 text-base text-muted-foreground hover:text-primary">{t.another}</button>

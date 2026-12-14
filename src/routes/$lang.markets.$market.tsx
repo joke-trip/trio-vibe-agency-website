@@ -75,9 +75,9 @@ function MarketRoute() {
         <h2 className="font-display text-2xl font-bold sm:text-3xl">{ar ? "الدليل" : "Proof"}</h2>
         <p className="mt-3 max-w-3xl text-base leading-8 text-muted-foreground">{ar ? page.proof_ar : page.proof_en}</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <a className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 font-semibold text-primary-foreground" href={`/${lang}/work`}>{ar ? "شاهد Portfolio والحالات" : "See the portfolio and cases"}</a>
-          <a className="inline-flex min-h-12 items-center rounded-full border border-primary px-6 font-semibold text-primary" href={`/${lang}/pricing`}>{ar ? "الباقات والأسعار" : "Plans and pricing"}</a>
-          <a className="inline-flex min-h-12 items-center rounded-full border border-border px-6 font-semibold" href={`/${lang}/services`}>{ar ? "كل الخدمات" : "All services"}</a>
+          <a className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary" href={`/${lang}/work`}>{ar ? "شاهد Portfolio والحالات" : "See the portfolio and cases"}</a>
+          <a className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary" href={`/${lang}/pricing`}>{ar ? "الباقات والأسعار" : "Plans and pricing"}</a>
+          <a className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary" href={`/${lang}/services`}>{ar ? "كل الخدمات" : "All services"}</a>
         </div>
       </section>
 
@@ -95,7 +95,7 @@ function MarketRoute() {
 
       <nav aria-label={ar ? "أسواق أخرى" : "Other markets"} className="mt-12 flex flex-wrap gap-3">
         {others.map((m) => (
-          <a key={m.slug} href={`/${lang}/markets/${m.slug}`} className="inline-flex min-h-12 items-center rounded-full border border-border px-5 font-semibold transition-colors hover:border-primary hover:text-primary">
+          <a key={m.slug} href={`/${lang}/markets/${m.slug}`} className="inline-flex min-h-12 items-center rounded-full px-5 font-semibold btn-secondary">
             {ar ? `وكالة تسويق في ${m.name_ar}` : `Marketing in ${m.name_en}`}
           </a>
         ))}

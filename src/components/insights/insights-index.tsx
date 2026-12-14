@@ -26,12 +26,12 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
     <form action={`/${lang}/insights`} role="search" className="mt-12 flex flex-col gap-3 sm:flex-row">
       <label htmlFor="insights-search" className="sr-only">{ar ? "ابحث في المقالات المنشورة" : "Search published articles"}</label>
       <input id="insights-search" type="search" name="q" defaultValue={query} maxLength={100} placeholder={ar ? "ابحث في المقالات المنشورة" : "Search published articles"} className="min-h-12 w-full rounded-full border border-border bg-card px-5 py-3 text-sm outline-none focus:border-primary" />
-      <button type="submit" className="min-h-12 rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground">{ar ? "بحث" : "Search"}</button>
-      {query ? <a href={clearHref} className="inline-flex min-h-12 items-center justify-center rounded-full border border-border px-6 py-3 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary">{ar ? "مسح البحث" : "Clear search"}</a> : null}
+      <button type="submit" className="min-h-12 rounded-full px-7 py-3 text-sm font-semibold btn-primary">{ar ? "بحث" : "Search"}</button>
+      {query ? <a href={clearHref} className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm text-muted-foreground btn-secondary">{ar ? "مسح البحث" : "Clear search"}</a> : null}
     </form>
     <nav className="mt-8 flex flex-wrap gap-2" aria-label={ar ? "تصنيفات المقالات" : "Article categories"}>
-      <a href={`/${lang}/insights`} aria-current={!category ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs ${!category ? "border-primary text-primary" : "border-border text-muted-foreground"}`}>{ar ? "الكل" : "All"}</a>
-      {categories.map((item) => <a key={item.id} href={`/${lang}/insights/category/${item.slug}`} aria-current={category === item.slug ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs ${category === item.slug ? "border-primary text-primary" : "border-border text-muted-foreground"}`}>{localized(item, "title", lang)}</a>)}
+      <a href={`/${lang}/insights`} aria-current={!category ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs ${!category ? "btn-chip-active" : "btn-chip"}`}>{ar ? "الكل" : "All"}</a>
+      {categories.map((item) => <a key={item.id} href={`/${lang}/insights/category/${item.slug}`} aria-current={category === item.slug ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs ${category === item.slug ? "btn-chip-active" : "btn-chip"}`}>{localized(item, "title", lang)}</a>)}
     </nav>
     {hasFilter && articles.length ? <p role="status" className="mt-8 text-sm text-muted-foreground">{ar ? <>{articlesFoundLabel(total, lang)}{query ? <> عن «{query}»</> : null}{categoryTitle ? <> في {localized(categoryTitle, "title", lang)}</> : null}.</> : <>{articlesFoundLabel(total, lang)}{query ? <> for “{query}”</> : null}{categoryTitle ? <> in {localized(categoryTitle, "title", lang)}</> : null}.</>}</p> : null}
     {content.featured ? <div className="mt-10"><ArticleCard article={content.featured} categories={categories} authors={authors} media={media} lang={lang} featured /></div> : null}
@@ -41,14 +41,14 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
         <h2 className="font-display text-3xl">{hasFilter ? (ar ? "لا نتائج مطابقة." : "No matching articles.") : (ar ? "لا توجد مقالات منشورة هنا بعد." : "No published articles here yet.")}</h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-muted-foreground">{query ? (ar ? <>لم نجد مقالًا عن «{query}». جرّب كلمة أقصر، أو تصفح التصنيفات التالية.</> : <>Nothing matched “{query}”. Try a shorter word, or browse the categories below.</>) : categoryTitle ? (ar ? <>لا مقالات منشورة في {localized(categoryTitle, "title", lang)} بعد. جرّب تصنيفًا آخر.</> : <>No published articles in {localized(categoryTitle, "title", lang)} yet. Try another category.</>) : (ar ? "ستظهر المقالات الجديدة بعد المراجعة التحريرية والنشر." : "New work will appear after editorial review and publishing.")}</p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
-          {hasFilter ? <a href={`/${lang}/insights`} className="inline-flex min-h-11 items-center rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground">{ar ? "مسح البحث والتصنيف" : "Clear search and category"}</a> : null}
-          {categories.map((item) => <a key={item.id} href={`/${lang}/insights/category/${item.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 py-2 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary">{localized(item, "title", lang)}</a>)}
+          {hasFilter ? <a href={`/${lang}/insights`} className="inline-flex min-h-11 items-center rounded-full px-6 py-2.5 text-sm font-semibold btn-primary">{ar ? "مسح البحث والتصنيف" : "Clear search and category"}</a> : null}
+          {categories.map((item) => <a key={item.id} href={`/${lang}/insights/category/${item.slug}`} className="inline-flex min-h-11 items-center rounded-full px-4 py-2 text-xs text-muted-foreground btn-secondary">{localized(item, "title", lang)}</a>)}
         </div>
       </div>}
     {pages > 1 ? <nav aria-label={ar ? "صفحات المقالات" : "Article pages"} className="mt-12 flex items-center justify-center gap-4">
-      {page > 1 ? <a className="inline-flex min-h-11 items-center rounded-full border border-border px-5 py-2" href={href(page - 1)}>{ar ? "السابق" : "Previous"}</a> : <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-full border border-border px-5 py-2 opacity-40">{ar ? "السابق" : "Previous"}</span>}
+      {page > 1 ? <a className="inline-flex min-h-11 items-center rounded-full px-5 py-2 btn-secondary" href={href(page - 1)}>{ar ? "السابق" : "Previous"}</a> : <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-full px-5 py-2 opacity-40 btn-secondary">{ar ? "السابق" : "Previous"}</span>}
       <span dir="ltr">{page} / {pages}</span>
-      {page < pages ? <a className="inline-flex min-h-11 items-center rounded-full border border-border px-5 py-2" href={href(page + 1)}>{ar ? "التالي" : "Next"}</a> : <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-full border border-border px-5 py-2 opacity-40">{ar ? "التالي" : "Next"}</span>}
+      {page < pages ? <a className="inline-flex min-h-11 items-center rounded-full px-5 py-2 btn-secondary" href={href(page + 1)}>{ar ? "التالي" : "Next"}</a> : <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-full px-5 py-2 opacity-40 btn-secondary">{ar ? "التالي" : "Next"}</span>}
     </nav> : null}
   </main>;
 }

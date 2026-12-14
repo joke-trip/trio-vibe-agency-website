@@ -99,8 +99,8 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 onClick={() => applyFilter(f.id)}
                 className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors motion-reduce:transition-none ${
                   filter === f.id
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border text-muted-foreground hover:border-primary/60 hover:text-foreground"
+                    ? "btn-chip-active"
+                    : "btn-chip"
                 }`}
               >
                 {ar ? f.ar : f.en}
@@ -214,7 +214,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <a
                   href={`/${lang}/work/case/${item.slug}`}
-                  className="inline-flex min-h-12 items-center gap-1.5 rounded-full bg-primary px-6 font-semibold text-primary-foreground transition-transform duration-200 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:scale-100"
+                  className="inline-flex min-h-12 items-center gap-1.5 rounded-full px-6 font-semibold btn-primary"
                 >
                   {ar ? "افتح الملف كاملًا" : "Open the full file"}
                   <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />

@@ -107,14 +107,14 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
               {duration ? <p><strong className="text-foreground">{ar ? "المدة: " : "Duration: "}</strong>{duration}</p> : null}
               {excluded ? <p><strong className="text-foreground">{ar ? "غير مشمول: " : "Not included: "}</strong>{excluded}</p> : null}
             </div>); })()}
-            <a href={contactHref(lang, { plan: p.slug, summary: (ar ? "الباقة: " : "Plan: ") + (ar ? p.name_ar : p.name_en) + (PLAN_RANGES[p.slug] ? " (" + iso("$" + fmt(PLAN_RANGES[p.slug]!.min) + " – $" + fmt(PLAN_RANGES[p.slug]!.max)) + ")" : "") })} className={`mt-6 inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold transition-transform hover:-translate-y-0.5 ${most ? "bg-primary text-primary-foreground" : "border border-primary text-primary"}`}>{ar ? `اطلب عرض سعر لباقة ${p.name_ar}` : `Request a ${p.name_en} proposal`}</a>
+            <a href={contactHref(lang, { plan: p.slug, summary: (ar ? "الباقة: " : "Plan: ") + (ar ? p.name_ar : p.name_en) + (PLAN_RANGES[p.slug] ? " (" + iso("$" + fmt(PLAN_RANGES[p.slug]!.min) + " – $" + fmt(PLAN_RANGES[p.slug]!.max)) + ")" : "") })} className={`mt-6 inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold transition-transform hover:-translate-y-0.5 ${most ? "btn-primary" : "btn-secondary"}`}>{ar ? `اطلب عرض سعر لباقة ${p.name_ar}` : `Request a ${p.name_en} proposal`}</a>
           </article>); })}
       </div>
       {teaser ? null : <p className="mt-4 text-sm leading-6 text-muted-foreground">{ar ? "الكميات والمواعيد تُثبّت كتابةً في العرض قبل البدء، لكل باقة حسب حجم العمل." : "Quantities and dates are fixed in writing in the proposal before we start, sized to each plan's scope."}</p>}
       {teaser ? (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/30 bg-card p-5 sm:p-6">
           <p className="max-w-xl text-base leading-7 text-muted-foreground">{ar ? "احسب نطاقك التقديري في صفحة الأسعار." : "Estimate your range on the pricing page."}</p>
-          <a href={`/${lang}/pricing`} className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5">{ar ? "احسب ميزانيتك" : "Estimate my budget"}</a>
+          <a href={`/${lang}/pricing`} className="inline-flex min-h-12 items-center rounded-full px-6 py-3 font-semibold btn-primary">{ar ? "احسب ميزانيتك" : "Estimate my budget"}</a>
         </div>
       ) : (
       <div className="mt-8 rounded-2xl border border-border bg-card p-6">
@@ -134,8 +134,8 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
         {budgetFit ? <p className="mt-2 text-base font-medium text-primary">{budgetFit}</p> : null}
         <p className="mt-2 text-sm leading-7 text-muted-foreground">{ar ? "النطاق يتغير حسب الخدمة والسوق وحجم العمل. السعر النهائي يُثبّت كتابةً قبل البدء." : "The range moves with service, market and scope. The final price is fixed in writing before we start."}</p>
         <p className="mt-1 text-base leading-7 text-muted-foreground">{ar ? "ميزانية الإعلانات منفصلة عن أتعابنا." : "Ad spend is separate from our fee."}</p>
-        <div className="mt-4 flex flex-wrap gap-3"><a className="inline-flex min-h-12 items-center rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground" href={contactHref(lang, { service, market, scope, timeline, budget: budget || undefined, plan: recommended?.slug, summary })}>{ar ? "أرسل طلبي" : "Send my request"}</a>
-        {whatsapp && <a className="inline-flex min-h-12 items-center rounded-full border border-border px-5 py-3" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(summary)}`}><WhatsAppIcon className="me-2 inline size-5" />WhatsApp</a>}</div>
+        <div className="mt-4 flex flex-wrap gap-3"><a className="inline-flex min-h-12 items-center rounded-full px-5 py-3 font-semibold btn-primary" href={contactHref(lang, { service, market, scope, timeline, budget: budget || undefined, plan: recommended?.slug, summary })}>{ar ? "أرسل طلبي" : "Send my request"}</a>
+        {whatsapp && <a className="inline-flex min-h-12 items-center rounded-full px-5 py-3 btn-secondary" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(summary)}`}><WhatsAppIcon className="me-2 inline size-5" />WhatsApp</a>}</div>
         </>}
         </div>
       </div>

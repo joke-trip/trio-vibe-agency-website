@@ -1246,3 +1246,80 @@ html[dir="rtl"] .hero-stage-bar{transform-origin:right center}
   .whatsapp-float .whatsapp-label{display:flex}
   .whatsapp-float svg{width:1.25rem;height:1.25rem}
 }
+
+/* --- Detective shot rework + unified buttons (2026-12-14) ---
+   Detective: figure clear of the card; mobile fires diagonally up to a
+   target on the card's lower edge, desktop fires horizontally to a
+   target on the card's side edge. Muzzle at 99% x / 29.6% y of artwork.
+   Buttons: one family site-wide matching the hero CTAs — primary
+   gradient + red evidence pin + sheen, secondary glass, chips. */
+.hero-detective-enter{animation:tvDetectiveIn .9s cubic-bezier(.16,1,.3,1) .35s both}
+@keyframes tvDetectiveIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+.hero-detective-figure{animation:tvDetectiveFloat 3.8s ease-in-out infinite alternate}
+@keyframes tvDetectiveFloat{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.hero-detective-flash{left:101%;top:29.6%;width:27%}
+.hero-detective-flash-star{background:radial-gradient(circle,#fff7e0 0 14%,oklch(88% .12 70) 34%,oklch(72.3% .181 48.5/.8) 55%,transparent 72%);
+  clip-path:polygon(50% 0,58% 38%,100% 50%,58% 62%,50% 100%,42% 62%,0 50%,42% 38%)}
+.hero-detective-flash-tap{animation:tvMuzzleTap .34s cubic-bezier(.22,1,.36,1) both}
+@keyframes tvMuzzleTap{0%{opacity:0;scale:.4}22%{opacity:1;scale:1.15}100%{opacity:0;scale:.65}}
+.hero-detective-thread{left:101%;top:29.6%;width:84%;height:2px;rotate:-28deg;transform-origin:left center;
+  background:linear-gradient(90deg,oklch(62% .22 25/.95),oklch(62% .22 25/.3));border-radius:99px}
+.hero-detective-thread-tap{animation:tvThreadTap .75s cubic-bezier(.22,1,.36,1) both}
+@keyframes tvThreadTap{0%{transform:scaleX(0);opacity:0}35%{transform:scaleX(1);opacity:.65}75%{opacity:.65}100%{transform:scaleX(1);opacity:0}}
+.hero-detective-bullet-track{left:101%;top:calc(29.6% - 2px);width:84%;height:4px;rotate:-28deg;transform-origin:left center}
+.hero-detective-bullet{display:block;width:22%;height:4px;border-radius:99px;
+  background:linear-gradient(90deg,transparent,#fff3d6);box-shadow:0 0 12px 2px oklch(72.3% .181 48.5/.8)}
+.hero-detective-bullet-tap{position:absolute;inset-inline-start:0;top:0;animation:tvBulletTap .42s cubic-bezier(.16,1,.3,1) both}
+@keyframes tvBulletTap{0%{transform:translateX(0);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translateX(355%);opacity:0}}
+.hero-detective-target{left:155%;top:-10%;width:36%}
+.hero-detective-impact{position:absolute;inset:0;border:2px solid oklch(88% .12 70/.95);border-radius:50%;
+  animation:tvImpact .55s cubic-bezier(.16,1,.3,1) both}
+@keyframes tvImpact{0%{transform:scale(.55);opacity:0}30%{opacity:1}100%{transform:scale(1.65);opacity:0}}
+@media(min-width:1024px){
+  .hero-detective-flash{width:16%}
+  .hero-detective-thread{width:23%;rotate:0deg}
+  .hero-detective-bullet-track{width:23%;rotate:0deg}
+  .hero-detective-target{left:123%;top:22%;width:21%}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-detective-enter,.hero-detective-figure{animation:none!important}
+  .hero-detective-flash-tap,.hero-detective-bullet-tap,.hero-detective-thread-tap,.hero-detective-impact{animation:none!important;opacity:0!important}
+}
+
+/* Unified button family (hero CTA language, site-wide) */
+.btn-primary,.btn-secondary,.btn-chip,.btn-chip-active{
+  position:relative;isolation:isolate;overflow:hidden;border-radius:999px;
+  font-family:var(--font-display-en,inherit);font-weight:700;
+  transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .45s cubic-bezier(.16,1,.3,1),border-color .45s cubic-bezier(.16,1,.3,1),background-color .45s cubic-bezier(.16,1,.3,1),color .3s ease}
+html[dir="rtl"] .btn-primary,html[dir="rtl"] .btn-secondary,html[dir="rtl"] .btn-chip,html[dir="rtl"] .btn-chip-active{font-family:var(--font-display-ar,inherit)}
+.btn-primary,.btn-chip-active{
+  border:1px solid oklch(90% .06 70/.55);color:var(--primary-foreground,#1a0e04);
+  background:linear-gradient(120deg,oklch(81.2% .135 62),oklch(72.3% .181 48.5) 55%,oklch(64% .19 42));
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.35),0 16px 36px -14px oklch(72.3% .181 48.5/.8)}
+.btn-primary::before{content:"";position:absolute;top:.45rem;inset-inline-start:.7rem;width:.42rem;height:.42rem;border-radius:50%;
+  background:oklch(55% .21 25);box-shadow:0 0 0 2px rgb(0 0 0/.35),0 0 10px oklch(55% .21 25/.9);z-index:1}
+.btn-primary::after{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(115deg,transparent 32%,rgb(255 255 255/.32) 50%,transparent 68%);
+  transform:translateX(-110%);transition:transform .65s cubic-bezier(.16,1,.3,1)}
+html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
+.btn-secondary,.btn-chip{
+  border:1px solid oklch(72.3% .181 48.5/.45);color:var(--foreground);
+  background:rgb(255 255 255/.04);backdrop-filter:blur(8px);
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.08),0 14px 32px -20px rgb(0 0 0/.9)}
+.btn-chip{color:var(--muted-foreground)}
+@media(hover:hover) and (pointer:fine){
+  .btn-primary:hover,.btn-chip-active:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgb(255 255 255/.4),0 20px 44px -14px oklch(72.3% .181 48.5/.95)}
+  .btn-primary:hover::after,html[dir="rtl"] .btn-primary:hover::after{transform:translateX(110%)}
+  html[dir="rtl"] .btn-primary:hover::after{transform:translateX(-110%)}
+  .btn-secondary:hover,.btn-chip:hover{transform:translateY(-2px);border-color:oklch(72.3% .181 48.5/.85);color:var(--foreground);
+    box-shadow:inset 0 1px 0 rgb(255 255 255/.1),0 0 26px -8px oklch(72.3% .181 48.5/.75)}
+}
+.btn-primary:active,.btn-secondary:active,.btn-chip:active,.btn-chip-active:active{transform:scale(.97)}
+.btn-primary:focus-visible,.btn-secondary:focus-visible,.btn-chip:focus-visible,.btn-chip-active:focus-visible{
+  outline:2px solid var(--primary);outline-offset:2px}
+.btn-primary:disabled,.btn-secondary:disabled{opacity:.55;cursor:not-allowed;transform:none}
+@media(prefers-reduced-motion:reduce){
+  .btn-primary,.btn-secondary,.btn-chip,.btn-chip-active{transition:none}
+  .btn-primary::after{display:none}
+  .btn-primary:hover,.btn-secondary:hover,.btn-chip:hover{transform:none}
+}

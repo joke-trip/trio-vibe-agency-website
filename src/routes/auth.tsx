@@ -36,6 +36,6 @@ function AuthPage() {
     <div className="mt-3 text-end"><button type="button" disabled={busy} onClick={() => void forgotPassword()} className="text-xs text-primary hover:underline disabled:opacity-50">Forgot password?</button></div>
     {error ? <p role="alert" className="mt-4 text-sm text-primary">{error}</p> : null}
     {notice ? <p role="status" className="mt-4 text-sm leading-6 text-muted-foreground">{notice}</p> : null}
-    <button disabled={busy} className="mt-7 w-full rounded-full bg-primary px-6 py-3 text-sm text-primary-foreground disabled:opacity-50">{busy ? "Working…" : "Sign in"}</button>
+    <button disabled={busy} className="mt-7 w-full rounded-full px-6 py-3 text-sm disabled:opacity-50 btn-primary">{busy ? "Working…" : "Sign in"}</button>
   </form></main>;
 }

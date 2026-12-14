@@ -119,7 +119,7 @@ export function ServiceIndex({ capabilities, services, lang }: { capabilities: T
           placeholder={ar ? "مثال: أزود حجوزات العيادة من واتساب في السعودية" : "Example: More clinic bookings from WhatsApp in Saudi Arabia"}
           className="min-h-12 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-base outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"
         />
-        <button type="submit" className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+        <button type="submit" className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 font-semibold btn-primary">
           {ar ? "ابدأ من الهدف" : "Start from the goal"}
         </button>
       </div>

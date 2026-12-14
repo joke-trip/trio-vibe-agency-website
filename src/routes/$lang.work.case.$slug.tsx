@@ -123,7 +123,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
 
       <nav aria-label={ar ? "أقسام الحالة" : "Case sections"} className="no-scrollbar sticky top-[4.5rem] z-30 -mx-1 mt-6 flex gap-1.5 overflow-x-auto bg-background/85 px-1 py-2 backdrop-blur">
         {sections.map((s, i) => (
-          <a key={s.id} href={`#${s.id}`} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border px-3.5 text-sm font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-primary">
+          <a key={s.id} href={`#${s.id}`} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold text-muted-foreground btn-secondary">
             <span aria-hidden className="text-[11px] font-black text-primary" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
             {ar ? s.ar : s.en}
           </a>
@@ -235,8 +235,8 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
       </section>
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <a href={`/${lang}/contact`} className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 font-semibold text-primary-foreground">{ar ? "ابدأ مشروعك" : "Start a project"}</a>
-        <a href={contactHref(lang, { summary: ar ? `أريد مناقشة مشروع مشابه لحالة ${study.client}.` : `I would like to discuss a project similar to the ${study.client} case.` })} className="inline-flex min-h-12 items-center rounded-full border border-primary px-6 font-semibold text-primary">{ar ? "احجز مكالمة استكشافية" : "Book a discovery call"}</a>
+        <a href={`/${lang}/contact`} className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary">{ar ? "ابدأ مشروعك" : "Start a project"}</a>
+        <a href={contactHref(lang, { summary: ar ? `أريد مناقشة مشروع مشابه لحالة ${study.client}.` : `I would like to discuss a project similar to the ${study.client} case.` })} className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary">{ar ? "احجز مكالمة استكشافية" : "Book a discovery call"}</a>
       </div>
 
       <nav aria-label={ar ? "التنقل بين ملفات القضايا" : "Case file navigation"} className="mt-10 grid gap-3 sm:grid-cols-2">

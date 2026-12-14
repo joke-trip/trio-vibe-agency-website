@@ -58,7 +58,7 @@ export function BeforeAfter({ pairs, lang }: { pairs: BeforeAfterPair[]; lang: L
               aria-pressed={i === pairIndex}
               onClick={() => { setPairIndex(i); setPos(50); }}
               className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors motion-reduce:transition-none ${
-                i === pairIndex ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary/60 hover:text-foreground"
+                i === pairIndex ? "btn-chip-active" : "btn-chip"
               }`}
             >
               {ar ? p.label_ar : p.label_en}

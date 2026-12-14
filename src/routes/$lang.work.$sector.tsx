@@ -87,9 +87,9 @@ function SectorRoute() {
     {groups.length ? <div className="mt-10">
       <p className="mb-3 text-xs font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "تصفح حسب الشركة" : "Browse by company"}</p>
       <div className="filter-scroll no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label={ar ? "فلترة حسب الشركة" : "Filter by company"}>
-        <button type="button" aria-pressed={!brandFilter} onClick={() => setBrandFilter("")} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${!brandFilter ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary"}`}>{ar ? "كل الشركات" : "All companies"} · <span className="bidi-num">{items.length}</span></button>
+        <button type="button" aria-pressed={!brandFilter} onClick={() => setBrandFilter("")} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${!brandFilter ? "btn-chip-active" : "btn-chip"}`}>{ar ? "كل الشركات" : "All companies"} · <span className="bidi-num">{items.length}</span></button>
         {groups.map(({ brand, items: brandItems }) => (
-          <button key={brand.slug} type="button" aria-pressed={brandFilter === brand.slug} onClick={() => setBrandFilter(brandFilter === brand.slug ? "" : brand.slug)} className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border py-1.5 pe-4 ps-1.5 text-xs font-semibold transition-colors ${brandFilter === brand.slug ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary"}`}>
+          <button key={brand.slug} type="button" aria-pressed={brandFilter === brand.slug} onClick={() => setBrandFilter(brandFilter === brand.slug ? "" : brand.slug)} className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border py-1.5 pe-4 ps-1.5 text-xs font-semibold transition-colors ${brandFilter === brand.slug ? "btn-chip-active" : "btn-chip"}`}>
             <BrandLogo brand={brand} items={brandItems} lang={lang} size="xs" />
             <span dir="auto">{ar ? brand.name_ar : brand.name_en}</span>
             <span className="bidi-num opacity-80">{brandItems.length}</span>
@@ -138,7 +138,7 @@ function SectorRoute() {
       <h2 className="font-display text-[clamp(1.5rem,3vw,2.2rem)] font-bold">{ar ? "قطاعات أخرى" : "Other sectors"}</h2>
       <div className="mt-6 flex flex-wrap gap-2.5">
         {others.map((item) => (
-          <Link key={item.id} to="/$lang/work/$sector" params={{ lang, sector: item.slug }} className="flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium transition-colors hover:border-primary hover:text-primary">
+          <Link key={item.id} to="/$lang/work/$sector" params={{ lang, sector: item.slug }} className="flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 py-2 text-sm font-medium btn-secondary">
             {localized(item, "name", lang)}<span className="bidi-num text-xs text-primary">{initial.sectorCounts[item.id] ?? 0}</span>
           </Link>
         ))}

@@ -73,7 +73,7 @@ export function SectorStrip({ sectors, counts, lang, activeSlug }: {
         to="/$lang/work"
         params={{ lang }}
         aria-current={!activeSlug ? "page" : undefined}
-        className={`flex min-h-11 shrink-0 snap-start items-center whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors ${!activeSlug ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary hover:text-primary"}`}
+        className={`flex min-h-11 shrink-0 snap-start items-center whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors ${!activeSlug ? "btn-chip-active" : "btn-chip"}`}
       >
         {ar ? "كل الأعمال" : "All work"}
       </Link>
@@ -83,7 +83,7 @@ export function SectorStrip({ sectors, counts, lang, activeSlug }: {
           to="/$lang/work/$sector"
           params={{ lang, sector: sector.slug }}
           aria-current={activeSlug === sector.slug ? "page" : undefined}
-          className={`flex min-h-11 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors ${activeSlug === sector.slug ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary hover:text-primary"}`}
+          className={`flex min-h-11 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors ${activeSlug === sector.slug ? "btn-chip-active" : "btn-chip"}`}
         >
           {localized(sector, "name", lang)}
           <span className="bidi-num text-xs opacity-80">{counts[sector.id] ?? 0}</span>

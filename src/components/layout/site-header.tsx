@@ -339,12 +339,12 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 <Cta href={`/${lang}/contact`} className="w-full">{labels.start}</Cta>
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   {whatsappDigits ? (
-                    <a href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card/70 px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary">
+                    <a href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-card/70 px-4 text-sm font-semibold btn-secondary">
                       <WhatsAppIcon className="size-5 text-primary" />{ar ? "واتساب" : "WhatsApp"}
                     </a>
                   ) : null}
                   {shell.contact.email ? (
-                    <a href={`mailto:${shell.contact.email}`} className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card/70 px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary">
+                    <a href={`mailto:${shell.contact.email}`} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-card/70 px-4 text-sm font-semibold btn-secondary">
                       <Mail className="size-5 text-primary" />{ar ? "البريد" : "Email"}
                     </a>
                   ) : null}
@@ -360,7 +360,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                           to="/$lang/work/$sector"
                           params={{ lang, sector: sector.slug }}
                           aria-current={pathname === `/${lang}/work/${sector.slug}` ? "page" : undefined}
-                          className="hdr-sector-chip flex min-h-11 items-center gap-2 rounded-full border border-border bg-card/70 px-4 py-2 text-sm font-medium transition-colors hover:border-primary hover:text-primary"
+                          className="hdr-sector-chip flex min-h-11 items-center gap-2 rounded-full bg-card/70 px-4 py-2 text-sm font-medium btn-secondary"
                         >
                           <span aria-hidden dir="ltr" className="hdr-case-no">{caseNo(sectorIndex)}</span>
                           {ar ? sector.name_ar : sector.name_en}

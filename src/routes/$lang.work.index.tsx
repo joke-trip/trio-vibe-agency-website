@@ -59,7 +59,7 @@ function WorkJumpNav({ ar }: { ar: boolean }) {
   }, []);
 
   const linkClass = (isActive: boolean) =>
-    `flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-full px-2 py-2 text-center text-[0.8rem] transition-colors min-[400px]:text-sm sm:flex-none sm:px-6 ${isActive ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground hover:text-primary"}`;
+    `flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-full px-2 py-2 text-center text-[0.8rem] transition-colors min-[400px]:text-sm sm:flex-none sm:px-6 ${isActive ? "btn-chip-active font-semibold" : "btn-chip"}`;
 
   return (
     <div className="container-site sticky top-[4.5rem] z-40">

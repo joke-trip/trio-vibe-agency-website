@@ -226,7 +226,7 @@ export function PortfolioUnified({
   const chipRow =
     "filter-scroll no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0";
   const chipClass = (active: boolean) =>
-    `min-h-11 shrink-0 snap-start whitespace-nowrap rounded-full border px-4 py-2 text-sm transition-colors ${active ? "border-primary bg-primary font-semibold text-primary-foreground" : "border-border text-muted-foreground hover:border-primary hover:text-primary"}`;
+    `min-h-11 shrink-0 snap-start whitespace-nowrap rounded-full border px-4 py-2 text-sm transition-colors ${active ? "border-primary bg-primary font-semibold text-primary-foreground" : "btn-chip"}`;
 
   const imageGrid = (groupItems: Media[], key: string, moreLabel: string) => {
     const shown = shownCount(key, groupItems.length);
@@ -263,7 +263,7 @@ export function PortfolioUnified({
                 type="button"
                 aria-expanded={shown > PAGE_SIZE}
                 onClick={() => showMore(key, groupItems.length)}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:w-auto"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold sm:w-auto btn-secondary"
               >
                 {moreLabel}
                 <span className="bidi-num text-xs opacity-80">
@@ -276,7 +276,7 @@ export function PortfolioUnified({
                 type="button"
                 aria-expanded
                 onClick={() => showLess(key)}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-border px-6 text-sm font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-primary sm:w-auto"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-muted-foreground sm:w-auto btn-secondary"
               >
                 {ar ? "عرض أقل" : "Show less"}
                 <ChevronDown className="size-4 rotate-180" aria-hidden />
@@ -340,7 +340,7 @@ export function PortfolioUnified({
             </div>
             <a
               href={`/${lang}/work/${sector.slug}`}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold btn-secondary"
             >
               {ar ? "صفحة القطاع كاملة" : "Full sector page"}
               <ArrowUpRight className="size-4 rtl:-scale-x-100" />
@@ -368,7 +368,7 @@ export function PortfolioUnified({
               <button
                 type="button"
                 onClick={() => void load(activeSector)}
-                className="mt-4 inline-flex min-h-11 items-center rounded-full border border-primary px-5 text-sm font-semibold text-primary"
+                className="mt-4 inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold btn-secondary"
               >
                 {ar ? "حاول مرة أخرى" : "Try again"}
               </button>
@@ -518,7 +518,7 @@ export function PortfolioUnified({
                         type="button"
                         aria-pressed={onlyThis}
                         onClick={() => applyBrandFilter(onlyThis ? "" : brand.slug)}
-                        className="col-span-2 inline-flex min-h-11 w-full items-center justify-center rounded-full border border-border px-4 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-primary sm:col-auto sm:w-auto"
+                        className="col-span-2 inline-flex min-h-11 w-full items-center justify-center rounded-full px-4 text-xs font-semibold text-muted-foreground sm:col-auto sm:w-auto btn-secondary"
                       >
                         {onlyThis
                           ? ar
@@ -564,7 +564,7 @@ export function PortfolioUnified({
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="mt-4 inline-flex min-h-11 items-center rounded-full border border-primary px-5 text-sm font-semibold text-primary"
+                    className="mt-4 inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold btn-secondary"
                   >
                     {ar ? "إظهار كل الشركات" : "Show all companies"}
                   </button>
@@ -598,7 +598,7 @@ export function PortfolioUnified({
         </p>
         <a
           href={`/${lang}/contact`}
-          className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 font-semibold text-primary-foreground"
+          className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary"
         >
           {ar ? "ابدأ مشروعك" : "Start a project"}
         </a>

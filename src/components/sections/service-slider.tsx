@@ -227,7 +227,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                   <a
                     href={`/${lang}/contact?summary=${encodeURIComponent(ar ? `مهتم بخدمة: ${service.title_ar}` : `Interested in: ${service.title_en}`)}`}
                     tabIndex={i === index ? 0 : -1}
-                    className="mt-8 inline-flex min-h-12 items-center rounded-full bg-primary px-6 font-semibold text-primary-foreground transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:scale-100"
+                    className="mt-8 inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary"
                   >
                     {ar ? "افتح هذا الملف" : "Open this file"}
                   </a>

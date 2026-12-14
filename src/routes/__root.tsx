@@ -21,7 +21,7 @@ function ChromeLinks({ lang }: { lang: "en" | "ar" }) {
       <a href={`/${lang}`} className="font-display text-xl font-bold text-primary">Trio Vibe</a>
       <nav aria-label={ar ? "التنقل الرئيسي" : "Main navigation"} className="flex flex-wrap gap-1 text-sm text-muted-foreground">
         {links.map(([href, label]) => <a key={href} href={href} className="flex min-h-11 items-center rounded-full px-3 transition-colors hover:text-primary">{label}</a>)}
-        <a href={ar ? "/en" : "/ar"} hrefLang={ar ? "en" : "ar"} className="flex min-h-11 items-center rounded-full border border-border px-3 transition-colors hover:border-primary hover:text-primary">{ar ? "English" : "العربية"}</a>
+        <a href={ar ? "/en" : "/ar"} hrefLang={ar ? "en" : "ar"} className="flex min-h-11 items-center rounded-full px-3 btn-secondary">{ar ? "English" : "العربية"}</a>
       </nav>
     </div></header>
   </>;
@@ -51,9 +51,9 @@ function NotFoundComponent() {
       <h1 className="mt-5 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">{ar ? "هذه الصفحة غير موجودة." : "This page moved on."}</h1>
       <p className="mt-4 text-muted-foreground">{ar ? "ربما تغير الرابط. Portfolio والخدمات والمقالات ما زالت هنا." : "The link may have changed. The portfolio, services and articles are still here."}</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Link to="/$lang" params={{ lang }} className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">{ar ? "العودة إلى الرئيسية" : "Back to Trio Vibe"}</Link>
-        <a href={`/${lang}/insights`} className="inline-flex min-h-12 items-center rounded-full border border-border px-6 py-3">{ar ? "تصفح المقالات" : "Browse articles"}</a>
-        <a href={`https://wa.me/201094262726?text=${encodeURIComponent(ar ? "أهلًا Trio Vibe، وصلت لصفحة غير موجودة وأرغب في الاستفسار عن مشروع." : "Hello Trio Vibe, I landed on a missing page and would like to ask about a project.")}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center rounded-full border border-primary px-6 py-3 font-semibold text-primary">{ar ? "اسألنا على واتساب" : "Ask us on WhatsApp"}</a>
+        <Link to="/$lang" params={{ lang }} className="inline-flex min-h-12 items-center rounded-full px-6 py-3 font-semibold btn-primary">{ar ? "العودة إلى الرئيسية" : "Back to Trio Vibe"}</Link>
+        <a href={`/${lang}/insights`} className="inline-flex min-h-12 items-center rounded-full px-6 py-3 btn-secondary">{ar ? "تصفح المقالات" : "Browse articles"}</a>
+        <a href={`https://wa.me/201094262726?text=${encodeURIComponent(ar ? "أهلًا Trio Vibe، وصلت لصفحة غير موجودة وأرغب في الاستفسار عن مشروع." : "Hello Trio Vibe, I landed on a missing page and would like to ask about a project.")}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center rounded-full px-6 py-3 font-semibold btn-secondary">{ar ? "اسألنا على واتساب" : "Ask us on WhatsApp"}</a>
       </div>
     </div></main>
     <ChromeFooter lang={lang} /></div>;
@@ -71,8 +71,8 @@ function ErrorComponent({ reset }: ErrorComponentProps) {
       <h1 className="mt-4 font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{ar ? "تعذر تحميل المحتوى." : "The content could not load."}</h1>
       <p className="mt-5 leading-7 text-muted-foreground">{ar ? "حاول مرة أخرى. إذا كانت خدمة المحتوى متوقفة، فلن نعرض نصًا بديلًا وهميًا مكانها." : "Please try again. If the content service is offline, no placeholder copy is shown in its place."}</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <button onClick={() => { router.invalidate(); reset(); }} className="min-h-12 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">{ar ? "حاول مرة أخرى" : "Try again"}</button>
-        <a href={`/${lang}`} className="inline-flex min-h-12 items-center rounded-full border border-border px-6 py-3">{ar ? "الرئيسية" : "Home"}</a>
+        <button onClick={() => { router.invalidate(); reset(); }} className="min-h-12 rounded-full px-6 py-3 font-semibold btn-primary">{ar ? "حاول مرة أخرى" : "Try again"}</button>
+        <a href={`/${lang}`} className="inline-flex min-h-12 items-center rounded-full px-6 py-3 btn-secondary">{ar ? "الرئيسية" : "Home"}</a>
       </div>
     </div></main>
     <ChromeFooter lang={lang} /></div>;

@@ -55,7 +55,7 @@ export function CreativeWall({ section, items, media, lang, wall = [], sectors =
         </div>
       </div>
       <div className="mt-5 flex justify-center">
-        <button type="button" onClick={() => setPaused((v) => !v)} aria-pressed={paused} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-5 text-sm font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-primary">
+        <button type="button" onClick={() => setPaused((v) => !v)} aria-pressed={paused} className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold text-muted-foreground btn-secondary">
           {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
           {paused ? (ar ? "تشغيل الحائط المتحرك" : "Play the moving wall") : (ar ? "إيقاف الحائط المتحرك" : "Pause the moving wall")}
         </button>
