@@ -146,7 +146,7 @@ export function MediaLibrary() {
                 <p className="mt-1 truncate text-sm text-muted-foreground" dir="rtl">{row.alt_ar || "(بدون نص بديل)"}</p>
                 <p className="mt-2 truncate text-xs text-muted-foreground">{row.storage_path}{row.width && row.height ? ` · ${row.width}×${row.height}` : ""}{row.section ? ` · ${row.section}` : ""}</p>
                 {missingAlt(row) ? <p className="mt-2 flex items-center gap-1 text-xs text-primary"><AlertTriangle className="size-3" /> Missing alt text</p> : null}
-                <button type="button" onClick={() => void copy(url || row.signedUrl || "")} className="mt-3 flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs hover:text-primary">
+                <button type="button" onClick={() => void copy(row.signedUrl || url || "")} className="mt-3 flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs hover:text-primary">
                   <Copy className="size-3" /> Copy public URL
                 </button>
               </figcaption>
@@ -164,7 +164,7 @@ export function MediaLibrary() {
               <p className="truncate text-sm font-medium">{doc.title_en ?? doc.storage_path} <span className="text-xs uppercase text-muted-foreground">({doc.language})</span></p>
               <p className="mt-1 truncate text-xs text-muted-foreground">{doc.storage_path}{doc.file_size ? ` · ${doc.file_size}` : ""}</p>
             </div>
-            <button type="button" onClick={() => void copy(publicUrl("documents", doc.storage_path))} className="flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs hover:text-primary"><Copy className="size-3" /> Copy public URL</button>
+            <button type="button" onClick={() => void copy((doc as any).signedUrl || publicUrl("documents", doc.storage_path))} className="flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs hover:text-primary"><Copy className="size-3" /> Copy public URL</button>
             <label className="cursor-pointer rounded-full bg-primary px-4 py-2 text-xs text-primary-foreground">
               Replace PDF
               <input type="file" accept="application/pdf" className="sr-only" disabled={busy} onChange={(e) => { void onReplace(doc.id, e.target.files?.[0] ?? null); e.target.value = ""; }} />

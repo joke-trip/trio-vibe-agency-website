@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createPublicClient, unwrap } from "./public-client.server";
 import { parseSettings } from "./settings";
-import { mediaPaths, publicPaths, toMedia } from "./media.server";
+import { resolveMedia, resolvePaths } from "./media.server";
 import type { MediaRow, SettingsRow } from "./content.types";
 import { requestSiteUrl } from "./server-context";
 import { isRemovedMedia } from "./brand-groups";
@@ -21,13 +21,9 @@ const sectionCopy: Record<string, Record<string, string>> = {
 
 const input = z.object({ lang: z.enum(["en", "ar"]) });
 
-// Public buckets (media/documents are public-read): stable public URLs,
-// never signed ones — signed URLs change every request and defeat CDN /
-// browser caching. No storage round trips to build them.
-function publicMedia(rows: MediaRow[]) {
-  const urls = publicPaths("media", mediaPaths(rows));
-  return Object.fromEntries(rows.map((row) => [row.id, toMedia(row, urls)]));
-}
+// Bucket visibility is NOT assumed: signed URLs first, public fallback
+// (resolveMedia/resolvePaths). Public URLs alone broke images live when
+// the buckets turned out private.
 
 // Columns the home/work/services templates actually read. brand_slug is
 // included for the removed-brand filter; if that column has not landed
@@ -101,10 +97,11 @@ async function loadHomeContent(lang: "en" | "ar") {
     const allMedia = unwrap(mediaResult) as unknown as MediaRow[];
     const sectorMediaRaw = allMedia.filter((row) => row.sector_id);
     const mediaRows = allMedia.filter((row) => ids.has(row.id));
-    const media = publicMedia(mediaRows);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const media = await resolveMedia(supabaseAdmin, mediaRows);
     const parsed = parseSettings(settings, data.lang, requestSiteUrl(process.env["SITE_URL"]));
-    const brandUrls = publicPaths("media", [parsed.brand.logo_path, parsed.brand.og_path]);
-    const documentSigned = publicPaths("documents", documents.map((doc) => doc.storage_path));
+    const brandUrls = await resolvePaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]);
+    const documentSigned = await resolvePaths(supabaseAdmin, "documents", documents.map((doc) => doc.storage_path));
     const sectorMedia = sectorMediaRaw.filter((row) => !isRemovedMedia(row));
     const sectorCounts: Record<string, number> = {};
     sectorMedia.forEach((row) => {
@@ -121,7 +118,7 @@ async function loadHomeContent(lang: "en" | "ar") {
     const coverRows = mergedSectors.map((sector) => bySector.get(sector.id)?.[0]).filter(Boolean) as typeof sectorMedia;
     const wallRows: typeof sectorMedia = [];
     mergedSectors.forEach((sector) => { const list = bySector.get(sector.id) ?? []; const row = list[1] ?? list[0]; if (row) wallRows.push(row); });
-    const sectorSigned = publicMedia([...coverRows, ...wallRows]);
+    const sectorSigned = await resolveMedia(supabaseAdmin, [...coverRows, ...wallRows]);
     const sectorCovers: Record<string, (typeof sectorSigned)[string]> = {};
     mergedSectors.forEach((sector, i) => { const row = coverRows[i]; if (row && sectorSigned[row.id]) sectorCovers[sector.id] = sectorSigned[row.id]!; });
     const sectorWall = wallRows.map((row) => sectorSigned[row.id]).filter(Boolean);

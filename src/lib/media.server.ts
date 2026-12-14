@@ -81,3 +81,20 @@ export async function signMedia(admin: Admin, rows: MediaRow[]) {
   const urls = await signPaths(admin, "media", mediaPaths(rows));
   return Object.fromEntries(rows.map((row) => [row.id, toMedia(row, urls)]));
 }
+
+// Bucket-visibility-proof URLs: signed first (works when the bucket is
+// private), public URL as fallback for any path signing could not cover
+// (works when the bucket is public-read). Never assume bucket visibility:
+// publishing public URLs before confirming public-read broke images live.
+export async function resolvePaths(admin: Admin, bucket: string, paths: string[], seconds = 7200) {
+  const urls = await signPaths(admin, bucket, paths, seconds);
+  for (const [path, url] of publicPaths(bucket, paths)) {
+    if (!urls.has(path)) urls.set(path, url);
+  }
+  return urls;
+}
+
+export async function resolveMedia(admin: Admin, rows: MediaRow[]) {
+  const urls = await resolvePaths(admin, "media", mediaPaths(rows));
+  return Object.fromEntries(rows.map((row) => [row.id, toMedia(row, urls)]));
+}

@@ -406,7 +406,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
             className={`hdr-logo relative z-[60] flex min-h-11 min-w-0 shrink items-center md:shrink-0 ${shrunk && !open ? "w-24 min-[400px]:w-28 sm:w-36 md:w-40 lg:w-28 xl:w-40" : "w-28 min-[400px]:w-32 sm:w-40 md:w-44 lg:w-32 xl:w-44"}`}
           >
             <img
-              src={shell.logoUrl || LOGO_DATA_URI}
+              src={shell.logoUrl || LOGO_DATA_URI} onError={(e) => { if (e.currentTarget.src !== LOGO_DATA_URI) e.currentTarget.src = LOGO_DATA_URI; }}
               alt="Trio Vibe"
               width="987"
               height="293"

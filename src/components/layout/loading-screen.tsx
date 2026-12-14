@@ -33,7 +33,7 @@ export function LoadingScreen({ logoUrl = LOGO_DATA_URI }: { logoUrl?: string })
       <span className="loading-inner">
         <img
           className="loading-logo"
-          src={logoUrl || LOGO_DATA_URI}
+          src={logoUrl || LOGO_DATA_URI} onError={(e) => { if (e.currentTarget.src !== LOGO_DATA_URI) e.currentTarget.src = LOGO_DATA_URI; }}
           alt="Trio Vibe"
           width="480"
           height="142"

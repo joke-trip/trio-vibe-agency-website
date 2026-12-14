@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createPublicClient, unwrap } from "./public-client.server";
 import { parseSettings } from "./settings";
-import { mediaPaths, publicPaths, toMedia } from "./media.server";
+import { resolveMedia, resolvePaths } from "./media.server";
 import type { MediaRow, SettingsRow } from "./content.types";
 import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
@@ -10,16 +10,12 @@ import { isRemovedMedia } from "./brand-groups";
 import { articleCoverSector, fallbackArticles, fallbackSectors, fallbackServices, priceRangeFor, sectorAlias, fixSectorName } from "./fallback-content";
 
 const lang = z.enum(["en", "ar"]);
-// Public buckets: stable public URLs, never signed (cacheable, and no
-// storage round trip per page).
-function publicMedia(rows: MediaRow[]) {
-  const urls = publicPaths("media", mediaPaths(rows));
-  return Object.fromEntries(rows.map((row) => [row.id, toMedia(row, urls)]));
-}
+// Bucket visibility is NOT assumed: signed first, public fallback.
 async function shell(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
   const settings = unwrap(await client.from("site_settings").select("key,value")) as SettingsRow[];
   const parsed = parseSettings(settings, language, requestSiteUrl(process.env["SITE_URL"]));
-  const urls = publicPaths("media", [parsed.brand.logo_path, parsed.brand.og_path]);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const urls = await resolvePaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]);
   return { parsed, urls };
 }
 
@@ -67,7 +63,8 @@ export const getSectorContent = createServerFn({ method: "GET" })
       : [];
     const articles = dbArticles.length ? dbArticles
       : fallbackArticles.filter((a) => articleCoverSector[a.slug_en] === sector.slug).slice(0, 2);
-    const signedMedia = publicMedia(rows);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const signedMedia = await resolveMedia(supabaseAdmin, rows);
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
       sector, sectors: allSectors, sectorCounts, items: rows.map((row) => signedMedia[row.id]!), total: rows.length,
@@ -125,7 +122,8 @@ export const getServiceContent = createServerFn({ method: "GET" })
         answer_ar: "مكالمة قصيرة، ثم نطاق وسعر ومواعيد مكتوبة قبل الإنتاج." },
     ] as Tables<"faqs">[];
     const mediaRows = unwrap(await client.from("media").select("*").in("section", ["hero", "positioning"]));
-    const media = publicMedia(mediaRows);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const media = await resolveMedia(supabaseAdmin, mediaRows);
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
       service, capabilities, steps, sectors, articles, faqs: serviceFaqs, media,

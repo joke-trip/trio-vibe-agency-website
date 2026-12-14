@@ -12,7 +12,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
     <footer className="border-t border-border py-6 sm:py-12">
       <div className="container-site grid grid-cols-2 gap-4 sm:gap-10 lg:grid-cols-[1.4fr_0.7fr_0.9fr_0.8fr_0.9fr]">
         <div className="col-span-2 sm:col-span-1">
-          <img src={shell.logoUrl || LOGO_DATA_URI} alt="Trio Vibe" className="w-44" width="987" height="293" loading="lazy" />
+          <img src={shell.logoUrl || LOGO_DATA_URI} onError={(e) => { if (e.currentTarget.src !== LOGO_DATA_URI) e.currentTarget.src = LOGO_DATA_URI; }} alt="Trio Vibe" className="w-44" width="987" height="293" loading="lazy" />
           <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">{ar ? "هوية ومحتوى وحملات، بفريق واحد." : "Identity, content and campaigns. One team."}</p>
           <p className="mt-4 flex flex-wrap items-baseline gap-x-1.5 text-xs text-primary">
             {markets.map((market, index) => (
