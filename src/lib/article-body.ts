@@ -99,6 +99,11 @@ function extractSectionTitles(text: string): { text: string; titles: string[] } 
 }
 
 export function normalizeArticleBody(raw: string, lang: Lang): string {
+  // The transferred bodies end with a templated "Keep investigating"
+  // tail whose links were assigned mechanically. The article route now
+  // renders a topical Keep-exploring aside (article-links.ts), so the
+  // stale in-body tail is dropped instead of duplicating it.
+  raw = raw.replace(/\n#{1,3}\s*(Keep investigating|كمّل التحقيق|كمل التحقيق)[\s\S]*$/i, "");
   let text = raw
     .replace(/\r\n?/g, "\n")
     .replace(/\\n/g, "\n")

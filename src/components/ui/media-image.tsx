@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Lang, Media } from "@/lib/content.types";
 import { cleanLegacyArabic } from "@/lib/content.types";
 
@@ -25,7 +26,8 @@ export function MediaImage({ media, lang, className = "", imageClassName = "", e
   media?: Media | null | undefined; lang: Lang; className?: string | undefined; imageClassName?: string | undefined; eager?: boolean | undefined; contain?: boolean | undefined; textSafe?: boolean | undefined; aspectRatio?: string | null | undefined; ratio?: MediaRatio | undefined; sizes?: string | undefined;
   altOverride?: string | undefined; altFallback?: string | undefined; focalOverride?: string | undefined;
 }) {
-  if (!media?.src) return <div className={`relative grid aspect-[4/3] w-full max-w-full place-items-center overflow-hidden bg-[radial-gradient(120%_120%_at_50%_0%,oklch(26%_0.02_45),oklch(16%_0.01_45))] ${className}`} role="img" aria-label={altOverride ?? (lang === "en" ? "Image unavailable" : "الصورة غير متاحة")}><span aria-hidden className="absolute start-4 top-4 size-[0.42rem] rounded-full bg-[oklch(55%_0.21_25)] shadow-[0_0_0_2px_rgb(0_0_0/0.35),0_0_10px_oklch(55%_0.21_25/0.9)]" /><span dir="ltr" className="font-display text-sm font-bold tracking-[0.3em] text-primary/70" aria-hidden="true">TRIO VIBE</span></div>;
+  const [failed, setFailed] = useState(false);
+  if (!media?.src || failed) return <div className={`relative grid aspect-[4/3] w-full max-w-full place-items-center overflow-hidden bg-[radial-gradient(120%_120%_at_50%_0%,oklch(26%_0.02_45),oklch(16%_0.01_45))] ${className}`} role="img" aria-label={altOverride ?? (lang === "en" ? "Image unavailable" : "الصورة غير متاحة")}><span aria-hidden className="absolute start-4 top-4 size-[0.42rem] rounded-full bg-[oklch(55%_0.21_25)] shadow-[0_0_0_2px_rgb(0_0_0/0.35),0_0_10px_oklch(55%_0.21_25/0.9)]" /><span dir="ltr" className="font-display text-sm font-bold tracking-[0.3em] text-primary/70" aria-hidden="true">TRIO VIBE</span></div>;
   // Bulk rows often have empty alt or legacy spellings (ايجنسي/عربيات);
   // never fall back to a camera filename as the accessible name.
   const rawAlt = (lang === "ar" ? media.alt_ar : media.alt_en)?.trim() ?? "";
@@ -52,8 +54,10 @@ export function MediaImage({ media, lang, className = "", imageClassName = "", e
         <img
           src={media.src} alt={finalAlt} width={media.width} height={media.height}
           loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "low"} decoding="async"
-          className={`h-full w-full ${fitContain ? `object-contain object-center ${textSafe ? "p-2 sm:p-3" : ""}` : "object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035] motion-reduce:transition-none"} ${imageClassName}`}
+          className={`h-full w-full ${fitContain ? `object-contain object-center ${textSafe ? "p-2 sm:p-3" : ""}` : "object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.035] motion-reduce:transition-none"} ${imageClassName}`}
           style={{ objectPosition }}
+          ref={(node) => { if (node?.complete && node.naturalWidth === 0) setFailed(true); }}
+          onError={() => setFailed(true)}
         />
       </picture>
     </div>

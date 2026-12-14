@@ -72,8 +72,8 @@ describe("localized identity covers for the five performance cases", () => {
   it("ships distinct EN/AR cover files (master + 480) for card and gallery", () => {
     for (const slug of slugs) {
       const c = caseStudies.find((x) => x.slug === slug)!;
-      expect(c.image).toBe(`/case-studies/${slug}.svg`);
-      expect(c.image_ar).toBe(`/case-studies/${slug}-ar.svg`);
+      expect(c.image).toBe(`/case-studies/${slug}/00-${slug}.svg`);
+      expect(c.image_ar).toBe(`/case-studies/${slug}/00-${slug}-ar.svg`);
       expect(caseCoverImage(c, true)).toBe(c.image_ar);
       expect(caseCoverImage(c, false)).toBe(c.image);
       const cover = caseDetails[slug]!.gallery[0]!;

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/integrations/supabase/types";
 import type { Media, MediaRow } from "./content.types";
+import { createPublicClient } from "./public-client.server";
 
 type Admin = SupabaseClient<Database>;
 type Derivative = { webp?: string; avif?: string };
@@ -38,33 +39,43 @@ export function warnIfServiceKeyMissing(): boolean {
   return true;
 }
 
-export async function signPaths(admin: Admin, bucket: string, paths: string[], seconds = 7200) {
-  // Bucket visibility is not assumed: signed URLs first (works when
-  // private), public fallback in resolvePaths (works when public).
+async function signWith(client: Admin, bucket: string, unique: string[], seconds: number) {
   const urls = new Map<string, string>();
-  const unique = [...new Set(paths.filter(Boolean))];
-  if (!unique.length) return urls;
-  if (warnIfServiceKeyMissing()) return urls;
   const chunks: string[][] = [];
   for (let index = 0; index < unique.length; index += 80) chunks.push(unique.slice(index, index + 80));
-  // All signing chunks in parallel instead of one round trip at a time.
   const results = await Promise.all(chunks.map(async (chunk) => {
     try {
-      const result = await admin.storage.from(bucket).createSignedUrls(chunk, seconds);
+      const result = await client.storage.from(bucket).createSignedUrls(chunk, seconds);
       if (!result.error) return result.data;
-      console.warn(`[media] Signing ${chunk.length} path(s) in bucket "${bucket}" failed; falling back to public URLs for them.`);
-    } catch {
-      console.warn(`[media] Signing ${chunk.length} path(s) in bucket "${bucket}" threw; falling back to public URLs for them.`);
-    }
+    } catch { /* fall through to public fallback */ }
     return null;
   }));
-  // Signing failure must never 500 the page: content renders without
-  // those images (empty srcs are filtered by components / logo fallback).
   for (const data of results)
     (data ?? []).forEach((item) => {
       if (item.path && item.signedUrl) urls.set(item.path, item.signedUrl);
     });
   return urls;
+}
+
+export async function signPaths(admin: Admin, bucket: string, paths: string[], seconds = 7200, fallbackClient?: Admin) {
+  const unique = [...new Set(paths.filter(Boolean))];
+  if (!unique.length) return new Map<string, string>();
+  if (!warnIfServiceKeyMissing()) {
+    const urls = await signWith(admin, bucket, unique, seconds);
+    if (urls.size) return urls;
+    console.warn(`[media] Signing in bucket "${bucket}" returned no URLs; falling back to public URLs.`);
+    return urls;
+  }
+  // No service key (local dev): try signing with the publishable key.
+  // It grants nothing new — RLS/storage policies still govern — and it
+  // only helps when an anon SELECT policy exists on storage.objects.
+  // Media bucket only; documents stay service-key/public as before.
+  if (bucket !== "media") return new Map<string, string>();
+  const url = process.env["SUPABASE_URL"] ?? "";
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? "";
+  const client = fallbackClient ?? (url && key ? (createPublicClient(url, key) as Admin) : null);
+  if (!client) return new Map<string, string>();
+  return signWith(client, bucket, unique, seconds);
 }
 
 export function mediaPaths(rows: MediaRow[]) {
@@ -102,21 +113,23 @@ export function toMedia(row: MediaRow, urls: Map<string, string>): Media {
   };
 }
 
-export async function signMedia(admin: Admin, rows: MediaRow[]) {
-  const urls = await signPaths(admin, "media", mediaPaths(rows));
+export async function signMedia(_admin: Admin, rows: MediaRow[]) {
+  // Public images use stable CDN URLs; signing them would defeat
+  // browser/CDN caching. Kept name for existing callers.
+  const urls = publicPaths("media", mediaPaths(rows));
   return Object.fromEntries(rows.map((row) => [row.id, toMedia(row, urls)]));
 }
 
-// Bucket-visibility-proof URLs: signed first (works when the bucket is
-// private), public URL as fallback for any path signing could not cover
-// (works when the bucket is public-read). Never assume bucket visibility:
-// publishing public URLs before confirming public-read broke images live.
+// Public/private split (owner decision):
+// - `media` bucket is public-read: images get stable public CDN URLs
+//   (cacheable, no expiry, no signing round trips).
+// - `documents` (and any other bucket) stays private: signed URLs
+//   only, never a public fallback that would leak or break.
+// Run db/public-media-private-documents-audit-logs.sql so bucket
+// visibility and storage policies match this split.
 export async function resolvePaths(admin: Admin, bucket: string, paths: string[], seconds = 7200) {
-  const urls = await signPaths(admin, bucket, paths, seconds);
-  for (const [path, url] of publicPaths(bucket, paths)) {
-    if (!urls.has(path)) urls.set(path, url);
-  }
-  return urls;
+  if (bucket === "media") return publicPaths(bucket, paths);
+  return signPaths(admin, bucket, paths, seconds);
 }
 
 export async function resolveMedia(admin: Admin, rows: MediaRow[]) {

@@ -1,7 +1,3 @@
-import { cn } from "@/lib/utils";
-
-function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("animate-pulse rounded-md bg-primary/10", className)} {...props} />;
-}
-
-export { Skeleton };
+// Removed in final cleanup: unused shadcn template (no importers).
+// Re-add with the shadcn CLI if a future surface needs it.
+export {};

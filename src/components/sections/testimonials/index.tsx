@@ -389,7 +389,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
           <div
             ref={trackRef}
             data-testid="testimonials-track"
-            className={`flex w-full items-stretch ${dragging ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"} motion-reduce:transition-none`}
+            className={`flex w-full items-stretch ${dragging ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"} motion-reduce:transition-none`}
             dir="ltr"
             style={{ transform: baseTransform }}
           >

@@ -1,5 +1,3 @@
-import * as AspectRatioPrimitive from "@radix-ui/react-aspect-ratio";
-
-const AspectRatio = AspectRatioPrimitive.Root;
-
-export { AspectRatio };
+// Removed in final cleanup: unused shadcn template (no importers).
+// Re-add with the shadcn CLI if a future surface needs it.
+export {};

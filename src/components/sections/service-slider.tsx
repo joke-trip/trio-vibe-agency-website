@@ -43,7 +43,7 @@ const SERVICES = [
     title_ar: "المواقع والتطبيقات",
     body_en: "Websites, landing pages, online stores and apps built around the visitor's next step, then maintained.",
     body_ar: "مواقع وصفحات هبوط ومتاجر وتطبيقات مبنية حول خطوة الزائر التالية، مع متابعة وصيانة.",
-    tags: [["website-design-development","Websites","مواقع"],["landing-pages","Landing pages","صفحات هبوط"],["ecommerce","E-commerce","متاجر إلكترونية"],["mobile-apps","Mobile apps","تطبيقات"],["website-maintenance-hosting","Maintenance","صيانة"],["website-maintenance-hosting","Hosting","استضافة"]],
+    tags: [["website-design-development","Websites","مواقع"],["landing-pages","Landing pages","صفحات هبوط"],["ecommerce","E-commerce","متاجر إلكترونية"],["mobile-apps","Mobile apps","تطبيقات"],["website-maintenance-hosting","Maintenance & hosting","صيانة واستضافة"]],
     image: "/brand/detective-mobile.svg", href: "websites-apps",
   },
 ] as const;
@@ -194,7 +194,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
         >
           <div aria-hidden className="evidence-string" />
           <div
-            className={`flex w-full ${dragging ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"} motion-reduce:transition-none`}
+            className={`flex w-full ${dragging ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"} motion-reduce:transition-none`}
             dir="ltr"
             style={{ transform: `translateX(calc(${-index * 100}% + ${dragX}px))` }}
           >

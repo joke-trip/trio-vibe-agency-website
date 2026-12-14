@@ -7,47 +7,52 @@ function fakeAdmin(result: { data: unknown; error: unknown }) {
   } as never;
 }
 
-describe("resolvePaths bucket visibility", () => {
+describe("resolvePaths public media / private documents", () => {
   afterEach(() => {
     delete process.env["SUPABASE_URL"];
     delete process.env["SUPABASE_SERVICE_ROLE_KEY"];
+    delete process.env["SUPABASE_PUBLISHABLE_KEY"];
     vi.restoreAllMocks();
   });
 
-  it("prefers signed URLs (private bucket)", async () => {
+  it("media images get stable public CDN URLs, never signed", async () => {
     process.env["SUPABASE_URL"] = "https://example.supabase.co";
     process.env["SUPABASE_SERVICE_ROLE_KEY"] = "test-key";
-    const admin = fakeAdmin({ data: [{ path: "a/b.jpg", signedUrl: "https://example.supabase.co/storage/v1/object/sign/media/a/b.jpg?token=x" }], error: null });
-    const urls = await resolvePaths(admin, "media", ["a/b.jpg"]);
-    expect(urls.get("a/b.jpg")).toContain("/object/sign/");
+    const createSignedUrls = vi.fn(async () => ({ data: [], error: null }));
+    const admin = { storage: { from: () => ({ createSignedUrls }) } } as never;
+    const urls = await resolvePaths(admin, "media", ["a/b c.jpg"]);
+    expect(urls.get("a/b c.jpg")).toBe("https://example.supabase.co/storage/v1/object/public/media/a/b%20c.jpg");
+    expect(createSignedUrls).not.toHaveBeenCalled();
   });
 
-  it("falls back to public URL when signing fails (public bucket)", async () => {
+  it("documents stay signed, never public", async () => {
+    process.env["SUPABASE_URL"] = "https://example.supabase.co";
+    process.env["SUPABASE_SERVICE_ROLE_KEY"] = "test-key";
+    const admin = fakeAdmin({ data: [{ path: "plan.pdf", signedUrl: "https://example.supabase.co/storage/v1/object/sign/documents/plan.pdf?token=x" }], error: null });
+    const urls = await resolvePaths(admin, "documents", ["plan.pdf"]);
+    expect(urls.get("plan.pdf")).toContain("/object/sign/documents/");
+    expect(urls.get("plan.pdf")).not.toContain("/object/public/");
+  });
+
+  it("documents get no public fallback when signing fails", async () => {
     process.env["SUPABASE_URL"] = "https://example.supabase.co";
     process.env["SUPABASE_SERVICE_ROLE_KEY"] = "test-key";
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const admin = fakeAdmin({ data: null, error: { message: "nope" } });
-    const urls = await resolvePaths(admin, "media", ["a/b c.jpg"]);
-    expect(urls.get("a/b c.jpg")).toBe("https://example.supabase.co/storage/v1/object/public/media/a/b%20c.jpg");
+    const urls = await resolvePaths(admin, "documents", ["plan.pdf"]);
+    expect(urls.has("plan.pdf")).toBe(false);
   });
 
-  it("warns clearly (without any value) when SUPABASE_SERVICE_ROLE_KEY is missing", async () => {
+  it("signs with publishable fallback when service key is missing", async () => {
     vi.resetModules();
     const fresh = await import("@/lib/media.server");
     process.env["SUPABASE_URL"] = "https://example.supabase.co";
     delete process.env["SUPABASE_SERVICE_ROLE_KEY"];
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const createSignedUrls = vi.fn(async () => ({ data: [], error: null }));
-    const admin = { storage: { from: () => ({ createSignedUrls }) } } as never;
-    const urls = await fresh.resolvePaths(admin, "media", ["a/b.jpg"]);
-    // No signing attempt, public fallback still returned, one clear warning.
-    expect(createSignedUrls).not.toHaveBeenCalled();
-    expect(urls.get("a/b.jpg")).toContain("/object/public/");
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(String(warn.mock.calls[0]![0])).toContain("SUPABASE_SERVICE_ROLE_KEY is not set");
-    // Once per isolate, not once per request.
-    await fresh.resolvePaths(admin, "media", ["a/c.jpg"]);
-    expect(warn).toHaveBeenCalledTimes(1);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const admin = fakeAdmin({ data: null, error: { message: "no key" } });
+    const fallback = fakeAdmin({ data: [{ path: "a/b.jpg", signedUrl: "https://example.supabase.co/storage/v1/object/sign/media/a/b.jpg?token=x" }], error: null });
+    const urls = await fresh.signPaths(admin, "media", ["a/b.jpg"], 7200, fallback);
+    expect(urls.get("a/b.jpg")).toContain("/object/sign/");
   });
 
   it("signs chunks in parallel", async () => {

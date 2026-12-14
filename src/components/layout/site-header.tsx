@@ -251,7 +251,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         onMouseEnter={() => setHoverIndex(index)}
         onFocus={() => setHoverIndex(index)}
         onClick={hasDrop ? () => setDropClosed(true) : undefined}
-        className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-1 text-[0.85rem] font-medium transition-colors duration-300 hover:text-foreground focus-visible:text-foreground xl:px-3.5 xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
+        className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[0.85rem] font-medium transition-colors duration-300 hover:text-foreground focus-visible:text-foreground xl:px-3.5 xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
       >
         {/* Case-file numbers return at xl; hiding them at lg is what buys
             the width for the start CTA without clipping any label. */}

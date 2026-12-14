@@ -124,14 +124,6 @@ export function Hero({
               </span>
             ))}
           </h1>
-          <p
-            className="hero-sub hero-fade mx-auto mt-1.5 max-w-xl text-[0.95rem] leading-6 text-muted-foreground sm:text-base sm:leading-7 md:mt-3 md:text-lg md:leading-8"
-            style={{ animationDelay: "0.55s" }}
-          >
-            {lang === "en"
-              ? "Identity, content and ads as one system that brings customers, not just views — clinics, beauty, e-commerce and services in Egypt, Saudi Arabia and the UAE."
-              : "الهوية والمحتوى والإعلانات في نظام واحد بيجيب عملاء، مش مجرد مشاهدات — للعيادات والتجميل والتجارة الإلكترونية والخدمات في مصر والسعودية والإمارات."}
-          </p>
           <div
             className="hero-fade mt-2 grid grid-cols-1 gap-2 sm:mt-4 sm:flex sm:flex-wrap sm:justify-center sm:gap-3"
             style={{ animationDelay: "0.7s" }}
@@ -147,6 +139,14 @@ export function Hero({
               {lang === "en" ? "View our work" : "شوف أعمالنا"}
             </Cta>
           </div>
+          <p
+            className="hero-sub hero-fade mx-auto mt-3 max-w-xl text-[0.95rem] leading-6 text-muted-foreground sm:text-base sm:leading-7 md:mt-3 md:text-lg md:leading-8"
+            style={{ animationDelay: "0.55s" }}
+          >
+            {lang === "en"
+              ? "Identity, content and ads as one system that brings customers, not just views — clinics, beauty, e-commerce and services in Egypt, Saudi Arabia and the UAE."
+              : "الهوية والمحتوى والإعلانات في نظام واحد بيجيب عملاء، مش مجرد مشاهدات — للعيادات والتجميل والتجارة الإلكترونية والخدمات في مصر والسعودية والإمارات."}
+          </p>
           {/* What the diagnostic actually returns — no free/duration claim:
               the starting point and first fix, a reply within one business
               day, and no package commitment. */}

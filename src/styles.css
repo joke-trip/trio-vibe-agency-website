@@ -1784,3 +1784,22 @@ footer a{min-height:44px}
   #top .hero-main .welcome3d-chart{height:24px}
   #top .hero-cta{min-height:3.25rem}
 }
+
+/* --- Final unification pass: one ease, service-file motion, touch --- */
+:root{--ease-premium:var(--ease-out);--dur-micro:.3s;--dur-ui:.5s;--dur-reveal:.82s;--dur-slide:.7s}
+.welcome3d-chip{pointer-events:none}
+.service-file{position:relative}
+.service-file::before{content:"";position:absolute;inset-inline:1rem;top:0;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,#dc2626,var(--primary),transparent);opacity:.85}
+.service-card{animation:serviceCardIn .65s var(--ease-out) both;animation-delay:var(--service-delay,0ms)}
+@keyframes serviceCardIn{from{opacity:.25;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media (max-width:640px) and (max-height:760px){
+  .welcome3d-chart{display:none}
+  .welcome3d{padding-block:.65rem}
+  .hero-sub{line-height:1.55}
+}
+@media (hover:none){
+  button,[role="button"],summary{min-height:44px}
+  nav a,footer a{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){.service-card{animation:none!important}}
+a,button,summary{min-height:45px}

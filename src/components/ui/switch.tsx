@@ -1,27 +1,3 @@
-import * as React from "react";
-import * as SwitchPrimitives from "@radix-ui/react-switch";
-
-import { cn } from "@/lib/utils";
-
-const Switch = React.forwardRef<
-  React.ElementRef<typeof SwitchPrimitives.Root>,
-  React.ComponentPropsWithoutRef<typeof SwitchPrimitives.Root>
->(({ className, ...props }, ref) => (
-  <SwitchPrimitives.Root
-    className={cn(
-      "peer relative after:absolute after:-inset-3.5 after:content-[''] inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-primary/40 bg-black/60 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-55 data-[state=checked]:border-orange-200/50 data-[state=checked]:bg-[linear-gradient(120deg,oklch(84%_0.125_64),oklch(69%_0.185_44))]",
-      className,
-    )}
-    {...props}
-    ref={ref}
-  >
-    <SwitchPrimitives.Thumb
-      className={cn(
-        "pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg ring-0 transition-transform data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0 rtl:data-[state=checked]:-translate-x-5",
-      )}
-    />
-  </SwitchPrimitives.Root>
-));
-Switch.displayName = SwitchPrimitives.Root.displayName;
-
-export { Switch };
+// Removed in final cleanup: unused shadcn template (no importers).
+// Re-add with the shadcn CLI if a future surface needs it.
+export {};
