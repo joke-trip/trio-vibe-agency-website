@@ -40,8 +40,8 @@ function ServicesRoute() {
         {ar ? "خدماتنا" : "Our services"}
       </h1>
       <div className="relative">
-        <BrandCharacter src="/brand/chess-queen.svg" tag={ar ? "كل حركة محسوبة" : "Every move counted"} className="pointer-events-none absolute -top-36 end-0 hidden w-48 lg:block" />
-        <BrandCharacter src="/brand/detective-casefile.svg" className="pointer-events-none absolute -top-28 end-56 hidden w-40 opacity-90 xl:block" />
+        <BrandCharacter src="/brand/prop-magnifier.svg" tag={ar ? "كل حركة محسوبة" : "Every move counted"} className="pointer-events-none absolute -top-36 end-0 hidden w-48 lg:block" />
+        <BrandCharacter src="/brand/detective-stop.svg" className="pointer-events-none absolute -top-28 end-56 hidden w-40 opacity-90 xl:block" />
       </div>
       <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
         {ar
@@ -50,13 +50,43 @@ function ServicesRoute() {
       </p>
       <section aria-label={ar ? "اختار حسب المشكلة" : "Choose by problem"} className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {[
-          { href: `/${lang}/services/marketing-strategy`, title: ar ? "أصرف ولا أعرف أين أبدأ" : "I spend and do not know where to start", text: ar ? "باب التسويق والاستراتيجية: جمهور وتموضع وعرض وخطة قنوات تُحسم قبل الإنتاج أو الإنفاق." : "Marketing & Strategy door: audience, positioning, offer and channel plan decided before production or spend." },
+          { href: `/${lang}/services/strategy`, title: ar ? "أصرف ولا أعرف أين أبدأ" : "I spend and do not know where to start", text: ar ? "باب التسويق والاستراتيجية: جمهور وتموضع وعرض وخطة قنوات تُحسم قبل الإنتاج أو الإنفاق." : "Marketing & Strategy door: audience, positioning, offer and channel plan decided before production or spend." },
           { href: `/${lang}/services/brand`, title: ar ? "شكلي لا يشبه سعري" : "My look does not match my price", text: ar ? "باب العلامة والتصميم: شعار ونظام بصري وقواعد يستطيع فريقك اتباعها." : "Brand & Design door: logo, visual system and rules your team can follow." },
           { href: `/${lang}/services/content`, title: ar ? "أنشر ولا يحدث شيء" : "I post and nothing happens", text: ar ? "باب المحتوى والتسويق الرقمي: خطة وتصميم وفيديو وحملات مدفوعة تُقاس بالمحادثات والطلبات." : "Content & Digital Marketing door: plan, design, video and paid campaigns measured by conversations and orders." },
-          { href: contactHref(lang, { service: "full", summary: ar ? "أبدأ بخدمة: المواقع والتطبيقات" : "Starting with: Websites & Apps" }), title: ar ? "أحتاج موقعًا أو تطبيقًا يبيع" : "I need a website or app that sells", text: ar ? "باب المواقع والتطبيقات: موقع شركة أو متجر أو تطبيق، بنطاق مكتوب قبل البناء." : "Websites & Apps door: a company site, store or app, with a written scope before build." },
+          { href: `/${lang}/services/websites-apps`, title: ar ? "أحتاج موقعًا أو تطبيقًا يبيع" : "I need a website or app that sells", text: ar ? "باب المواقع والتطبيقات: موقع شركة أو متجر أو تطبيق، بنطاق مكتوب قبل البناء." : "Websites & Apps door: a company site, store or app, with a written scope before build." },
         ].map((item) => <a key={item.href} href={item.href} className="rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary"><h2 className="font-display text-xl font-bold">{item.title}</h2><p className="mt-3 leading-7 text-muted-foreground">{item.text}</p></a>)}
       </section>
       <div className="mt-12"><ServiceIndex capabilities={content.capabilities} services={content.services} lang={lang} /><BrandBook lang={lang} /></div>
+      <section aria-label={ar ? "من أين نبدأ؟" : "Where do we start?"} className="mt-16">
+        <h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{ar ? "من أين نبدأ؟" : "Where do we start?"}</h2>
+        <p className="mt-3 max-w-2xl leading-8 text-muted-foreground">{ar ? "اختار موقفك، وهنرتب الخدمات اللي تخدمه بترتيب التنفيذ." : "Pick your situation and we sequence the services that serve it."}</p>
+        <div className="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {[
+            { title: ar ? "بدء نشاط جديد" : "Starting a new business", links: [["market-research", ar ? "أبحاث السوق" : "Market research"], ["naming-verbal-identity", ar ? "التسمية" : "Naming"], ["brand-identity", ar ? "الهوية البصرية" : "Visual identity"], ["website-design-development", ar ? "الموقع" : "Website"]] },
+            { title: ar ? "نمو نشاط قائم" : "Growing an existing business", links: [["marketing-audits", ar ? "مراجعة شاملة" : "Full audit"], ["content-creation", ar ? "المحتوى" : "Content"], ["media-buying", ar ? "شراء الإعلانات" : "Media buying"], ["analytics-conversion", ar ? "التحليلات" : "Analytics"]] },
+            { title: ar ? "دخول سوق جديد" : "Entering a new market", links: [["launch-market-entry", ar ? "استراتيجية الدخول" : "Entry strategy"], ["customer-research", ar ? "أبحاث العملاء" : "Customer research"], ["local-seo", ar ? "السيو المحلي" : "Local SEO"], ["social-media-ads", ar ? "إعلانات السوشيال" : "Social ads"]] },
+            { title: ar ? "البيع للشركات B2B" : "Selling to businesses (B2B)", links: [["branding-strategy", ar ? "التموضع" : "Positioning"], ["company-profiles-presentations", ar ? "بروفايل الشركة" : "Company profile"], ["seo", "SEO"], ["customer-communications", ar ? "تواصل العملاء" : "Customer communications"]] },
+            { title: ar ? "تجديد العلامة" : "Renewing the brand", links: [["marketing-audits", ar ? "مراجعة العلامة" : "Brand audit"], ["brand-identity", ar ? "الهوية البصرية" : "Visual identity"], ["packaging-design", ar ? "العبوات" : "Packaging"], ["interior-space-design", ar ? "حضور العلامة في المكان" : "Brand space"]] },
+            { title: ar ? "مشروع محدد أم فريق مستمر؟" : "One project or an ongoing team?", links: [["outsourced-marketing-team", ar ? "فريق تسويق خارجي" : "Outsourced team"], ["social-media-management", ar ? "إدارة السوشيال" : "Social management"], ["website-maintenance-hosting", ar ? "صيانة واستضافة" : "Maintenance & hosting"]] },
+          ].map((s) => (
+            <article key={s.title} className="rounded-2xl border border-border bg-card p-6">
+              <h3 className="font-display text-xl font-bold">{s.title}</h3>
+              <ul className="mt-4 space-y-1">{s.links.map(([slug, label]) => <li key={slug}><a href={`/${lang}/services/${slug}`} className="inline-flex min-h-11 items-center text-primary hover:underline">{label}</a></li>)}</ul>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section aria-label={ar ? "أسئلة شائعة" : "FAQ"} className="mt-16">
+        <h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{ar ? "أسئلة قبل ما تبدأ" : "Questions before you start"}</h2>
+        <div className="mt-6">
+          {[
+            [ar ? "هل أقدر أطلب خدمة واحدة بس؟" : "Can I order a single service?", ar ? "أيوه. كل خدمة لها نطاق مكتوب مستقل، ونربطها بباقي المنظومة لو احتجت بعدين." : "Yes. Every service has its own written scope, and we connect it to the wider system later if needed."],
+            [ar ? "هل البحث لازم دائمًا؟" : "Is research always required?", ar ? "لا. نبدأ بالبحث لما القرار كبير أو السوق جديد؛ والخدمات الواضحة تبدأ بنطاق مباشر." : "No. Research leads when the decision is large or the market is new; clear services start with a direct scope."],
+            [ar ? "كيف يُتفق على النطاق؟" : "How is scope agreed?", ar ? "مكالمة قصيرة، ثم نطاق وسعر ومواعيد مكتوبة قبل التنفيذ." : "A short call, then scope, price and dates in writing before execution."],
+            [ar ? "بتشتغلوا في مصر والخليج؟" : "Do you work in Egypt and the Gulf?", ar ? "أيوه، مصر والسعودية والإمارات، مع تكييف اللغة والعروض والدليل لكل سوق." : "Yes — Egypt, Saudi Arabia and the UAE, adapting language, offers and proof per market."],
+          ].map(([q, a]) => <details key={q} className="border-b border-border py-5"><summary className="flex min-h-11 cursor-pointer items-center font-semibold">{q}</summary><p className="mt-3 max-w-3xl leading-7 text-muted-foreground">{a}</p></details>)}
+        </div>
+      </section>
       <div className="mt-16 rounded-2xl border border-primary/30 p-8 md:flex md:items-center md:justify-between">
         <div>
           <h2 className="font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">

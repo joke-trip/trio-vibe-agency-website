@@ -1,4 +1,5 @@
 import { ogArticleSeeds } from "./og-articles";
+import { ogServices, ogServiceIncludes } from "./og-services";
 import type { Tables } from "@/integrations/supabase/types";
 
 // Code-level fallback so no public link ever breaks when a DB row is
@@ -46,6 +47,9 @@ const serviceRows: [string, string, string, string, string, string][] = [
   ["media-buying", "Performance", "Media Buying", "شراء الإعلانات", "Budgets managed by return across Meta, TikTok, Snapchat and Google.", "ميزانيات تُدار بالعائد عبر Meta وTikTok وSnapchat وGoogle."],
   ["creative-strategy", "Performance", "Creative Strategy", "استراتيجية المحتوى الإعلاني", "Offers and hooks built from your numbers.", "عروض وبدايات إعلان مبنية على أرقامك."],
   ["marketing-strategy", "Performance", "Marketing Strategy", "استراتيجية التسويق", "One plan: audience, channels, and what to fix first.", "خطة واحدة: الجمهور والقنوات وما يجب إصلاحه أولًا."],
+  ["strategy", "Strategy", "Marketing & Strategy", "التسويق والاستراتيجية", "Research, audits, positioning, pricing and launch decisions made before serious spend begins.", "بحث وتدقيق وتموضع وتسعير وقرارات إطلاق تُحسم قبل الإنفاق الكبير."],
+  ["websites-apps", "Web", "Websites & Apps", "المواقع والتطبيقات", "Websites, landing pages, online stores and apps built around the visitor's next step, then maintained.", "مواقع وصفحات هبوط ومتاجر وتطبيقات مبنية حول خطوة الزائر التالية، مع متابعة وصيانة."],
+  ...ogServices.map((s): [string, string, string, string, string, string] => [s.slug, s.discipline, s.title_en, s.title_ar, s.intro_en, s.intro_ar]),
 ];
 // Deliverables for each service itself, not its whole discipline. The
 // service template renders these under "What's included"; discipline pages
@@ -64,6 +68,10 @@ export const serviceIncludes: Record<string, { en: string[]; ar: string[] }> = {
   "creative-strategy": { en: ["Angles and offers derived from your numbers and reviews", "Hook bank for video, static and carousel formats", "A testing order: what to try first and why", "Losing angles documented so they are not repeated"], ar: ["زوايا وعروض مستمدة من أرقامك وتقييمات عملائك", "بنك بدايات إعلان للفيديو والثابت والكاروسيل", "ترتيب اختبار: ما تجربه أولًا ولماذا", "توثيق الزوايا الخاسرة حتى لا تتكرر"] },
   "marketing-strategy": { en: ["Audience, funnel and channel mix in one document", "What to fix first, ranked by impact on revenue", "Offer and pricing read against your market", "A 90-day execution order your team can follow"], ar: ["الجمهور والقمع ومزيج القنوات في مستند واحد", "ما تصلحه أولًا مرتبًا حسب أثره على الإيراد", "قراءة للعرض والسعر مقابل سوقك", "ترتيب تنفيذ لتسعين يومًا يستطيع فريقك اتباعه"] },
 };
+
+for (const s of ogServices) serviceIncludes[s.slug] = ogServiceIncludes(s);
+serviceIncludes["strategy"] = { en: ["Market and competitor research", "Customer research and segmentation", "Marketing, brand and CX audits", "Pricing, launch and market-entry decisions"], ar: ["أبحاث السوق والمنافسين", "أبحاث العملاء والشرائح", "مراجعة التسويق والعلامة وتجربة العميل", "قرارات التسعير والإطلاق ودخول الأسواق"] };
+serviceIncludes["websites-apps"] = { en: ["Website design and development", "Landing pages for campaigns", "E-commerce development", "Mobile apps, maintenance and hosting"], ar: ["تصميم وتطوير المواقع", "صفحات هبوط للحملات", "تطوير المتاجر الإلكترونية", "تطبيقات الهاتف والصيانة والاستضافة"] };
 
 export const fallbackServices = serviceRows.map(([slug, discipline, title_en, title_ar, intro_en, intro_ar], i) => ({
   id: `fallback-service-${slug}`, slug, discipline, title_en, title_ar, intro_en, intro_ar,
@@ -94,6 +102,9 @@ ${(serviceIncludes[slug]?.ar ?? []).map((x) => `- ${x}`).join("\n") || "- نطا
 // Approved published ranges only (Launch / Growth / Partner). Duration is
 // fixed in the written proposal per scope; no invented timelines here.
 export function priceRangeFor(discipline: string, lang: "en" | "ar") {
+  if (discipline === "Strategy" || discipline === "Web") return lang === "ar"
+    ? { plan: "نطاق مكتوب", range: "يُسعّر قبل البدء", note: "النطاق والمدة والسعر تُثبّت كتابةً قبل أي التزام." }
+    : { plan: "Written scope", range: "quoted before start", note: "Scope, timeline and price are fixed in writing before any commitment." };
   if (discipline === "Brand") return lang === "ar"
     ? { plan: "الانطلاق (Launch)", range: "250–800 دولار للمشروع", note: "المدة تُثبّت كتابةً قبل البدء." }
     : { plan: "Launch", range: "$250–800 per project", note: "Timeline is fixed in writing before work starts." };

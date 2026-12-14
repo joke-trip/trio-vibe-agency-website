@@ -96,7 +96,7 @@ export const caseDetails: Record<string, CaseDetail> = {
   },
   "egypt-national-expo": {
     gallery: [
-      { src: "/case-studies/egypt-national-expo/00-egypt-national-expo.svg", alt_en: "Red and blue 3D pixel system representing the integrated Egypt National Expo campaign", alt_ar: "صورة داعمة ثلاثية الأبعاد للحملة، ليست دليلًا", caption_en: "Red and blue 3D pixel system representing the integrated Egypt National Expo campaign", caption_ar: "صورة داعمة ثلاثية الأبعاد للحملة، ليست دليلًا", w: 1600, h: 1200 },
+      { src: "/case-studies/egypt-national-expo/00-egypt-national-expo.svg", alt_en: "Trio Vibe detective case-file artwork for the Egypt National Expo campaign", alt_ar: "تصميم ملف قضية بهوية Trio Vibe للحملة", caption_en: "Trio Vibe detective case-file artwork for the Egypt National Expo campaign", caption_ar: "تصميم ملف قضية بهوية Trio Vibe للحملة", w: 1600, h: 1200 },
       { src: "/case-studies/egypt-national-expo/01-ene-social-01.svg", alt_en: "Egypt National Expo social campaign artwork from the supplied portfolio", alt_ar: "عمل حملة سوشيال ميديا من ملف الأعمال المسلّم", caption_en: "Egypt National Expo social campaign artwork from the supplied portfolio", caption_ar: "عمل حملة سوشيال ميديا من ملف الأعمال المسلّم", w: 1600, h: 899 },
       { src: "/case-studies/egypt-national-expo/02-ene-social-02.svg", alt_en: "Additional Egypt National Expo campaign creative from the supplied portfolio", alt_ar: "محتوى إعلاني إضافي للحملة من ملف الأعمال المسلّم", caption_en: "Additional Egypt National Expo campaign creative from the supplied portfolio", caption_ar: "محتوى إعلاني إضافي للحملة من ملف الأعمال المسلّم", w: 1600, h: 899 },
     ],
@@ -105,22 +105,22 @@ export const caseDetails: Record<string, CaseDetail> = {
     steps_en: [["Build recognition first", "Explain the event, exhibitors and visitor value before increasing sales-led communication."], ["Connect online and offline reach", "Social, PR and outdoor as one launch story, not unrelated placements."], ["Create a measurable destination", "Event website capturing traffic and enquiries while signals informed the remaining launch."]],
     steps_ar: [["بناء المعرفة أولًا", "شرح الحدث والعارضين وقيمة الزيارة قبل زيادة التواصل البيعي."], ["ربط الوصول عبر الإنترنت وخارجه", "سوشيال ميديا وعلاقات عامة وإعلانات خارجية كقصة إطلاق واحدة لا مواضع منفصلة."], ["وجهة قابلة للقياس", "موقع حدث يلتقط الزيارات والاستفسارات وإشاراته توجه باقي الإطلاق."]],
     lesson_en: "A short event launch becomes more accountable when story, media, destination and post-lead objective are designed together from the start.", lesson_ar: "إطلاق حدث قصير يصبح أكثر قابلية للمساءلة لما القصة والوسائط والوجهة وهدف ما بعد العميل المحتمل تُصمم معًا من البداية.",
-    evidence_en: "Campaign artwork from the supplied portfolio. The 3D hero is a supporting visual, not campaign evidence. Figures above are source-reported, not independently audited.", evidence_ar: "عمل حملة من ملف الأعمال المسلّم. الصورة ثلاثية الأبعاد داعمة وليست دليل حملة. الأرقام أعلاه مُبلَّغة في المصدر وليست مدققة مستقلًا.",
+    evidence_en: "Campaign artwork from the supplied portfolio; the cover is Trio Vibe detective identity artwork. Figures above are source-reported, not independently audited.", evidence_ar: "عمل حملة من ملف الأعمال المسلّم؛ والغلاف تصميم بهوية محقق Trio Vibe. الأرقام أعلاه مُبلَّغة في المصدر وليست مدققة مستقلًا.",
   },
   "ta-vie-fashion": {
     gallery: [
-      { src: "/case-studies/ta-vie-fashion/00-ta-vie-fashion.svg", alt_en: "3D fashion retail display built from red, blue and transparent pixels for TA VIE", alt_ar: "صورة داعمة ثلاثية الأبعاد، ليست دليلًا", caption_en: "3D fashion retail display built from red, blue and transparent pixels for TA VIE", caption_ar: "صورة داعمة ثلاثية الأبعاد، ليست دليلًا", w: 1600, h: 1200 },
+      { src: "/case-studies/ta-vie-fashion/00-ta-vie-fashion.svg", alt_en: "Trio Vibe detective case-file artwork for TA VIE fashion", alt_ar: "تصميم ملف قضية بهوية Trio Vibe", caption_en: "Trio Vibe detective case-file artwork for TA VIE fashion", caption_ar: "تصميم ملف قضية بهوية Trio Vibe", w: 1600, h: 1200 },
     ],
     objectives_en: ["Increase brand awareness", "Generate online sales conversations", "Support visits to the physical store"],
     objectives_ar: ["زيادة الوعي بالعلامة", "توليد محادثات مبيعات أونلاين", "دعم زيارات المتجر الفعلي"],
     steps_en: [["Establish a recognisable presence", "Consistent social storytelling introducing the brand and its style."], ["Create an emotional connection", "Content around fashion's role in the customer's day, not isolated product posts."], ["Shift investment with maturity", "From balanced awareness-and-sales to sales-weighted after the audience base developed; first six months balanced."]],
     steps_ar: [["حضور معروف", "سرد على السوشيال ميديا ثابت يقدم العلامة وأسلوبها."], ["ارتباط عاطفي", "محتوى حول دور الأزياء في يوم العميلة لا منشورات منتجات معزولة."], ["تحويل الاستثمار مع النضج", "من توازن وعي ومبيعات في أول ستة أشهر إلى ترجيح المبيعات بعد بناء الجمهور."]],
     lesson_en: "When a retailer starts without a website, social content, community conversations and a clear order route are one operating journey.", lesson_ar: "لما متجر يبدأ بلا موقع، محتوى السوشيال ميديا ومحادثات المجتمع ومسار طلب واضح رحلة تشغيل واحدة.",
-    evidence_en: "No separate creative gallery was supplied, so none is invented; the image shown is a supporting visual. Figures above are source-reported, not independently audited.", evidence_ar: "لم يُسلّم معرض منفصل للمحتوى الإعلاني فلا نخترعه؛ والصورة المعروضة داعمة. الأرقام أعلاه مُبلَّغة في المصدر وليست مدققة مستقلًا.",
+    evidence_en: "No separate creative gallery was supplied, so none is invented; the cover is Trio Vibe detective identity artwork. Figures above are source-reported, not independently audited.", evidence_ar: "لم يُسلّم معرض منفصل للمحتوى الإعلاني فلا نخترعه؛ والغلاف تصميم بهوية محقق Trio Vibe. الأرقام أعلاه مُبلَّغة في المصدر وليست مدققة مستقلًا.",
   },
   "life-ev": {
     gallery: [
-      { src: "/case-studies/life-ev/00-life-ev.svg", alt_en: "3D electric vehicle and connected digital touchpoints created for the Life EV case study", alt_ar: "صورة داعمة ثلاثية الأبعاد، ليست دليلًا", caption_en: "3D electric vehicle and connected digital touchpoints created for the Life EV case study", caption_ar: "صورة داعمة ثلاثية الأبعاد، ليست دليلًا", w: 1600, h: 1200 },
+      { src: "/case-studies/life-ev/00-life-ev.svg", alt_en: "Trio Vibe detective case-file artwork for the Life EV campaign", alt_ar: "تصميم ملف قضية بهوية Trio Vibe", caption_en: "Trio Vibe detective case-file artwork for the Life EV campaign", caption_ar: "تصميم ملف قضية بهوية Trio Vibe", w: 1600, h: 1200 },
       { src: "/case-studies/life-ev/01-life-ev-social.svg", alt_en: "Life EV social media artwork from the supplied portfolio", alt_ar: "عمل سوشيال ميديا ميديا من ملف الأعمال المسلّم", caption_en: "Life EV social media artwork from the supplied portfolio", caption_ar: "عمل سوشيال ميديا ميديا من ملف الأعمال المسلّم", w: 1600, h: 899 },
       { src: "/case-studies/life-ev/02-life-ev-website.svg", alt_en: "Life EV website presentation from the supplied portfolio", alt_ar: "عرض موقع Life EV من ملف الأعمال المسلّم", caption_en: "Life EV website presentation from the supplied portfolio", caption_ar: "عرض موقع Life EV من ملف الأعمال المسلّم", w: 1600, h: 899 },
     ],
@@ -133,7 +133,7 @@ export const caseDetails: Record<string, CaseDetail> = {
   },
   "onestop-training": {
     gallery: [
-      { src: "/case-studies/onestop-training/00-onestop-training.svg", alt_en: "3D learning pathway made from connected pixels for the OneStop Training case study", alt_ar: "صورة داعمة ثلاثية الأبعاد، ليست دليلًا", caption_en: "3D learning pathway made from connected pixels for the OneStop Training case study", caption_ar: "صورة داعمة ثلاثية الأبعاد، ليست دليلًا", w: 1600, h: 1200 },
+      { src: "/case-studies/onestop-training/00-onestop-training.svg", alt_en: "Trio Vibe detective case-file artwork for the OneStop learning pathway", alt_ar: "تصميم ملف قضية بهوية Trio Vibe", caption_en: "Trio Vibe detective case-file artwork for the OneStop learning pathway", caption_ar: "تصميم ملف قضية بهوية Trio Vibe", w: 1600, h: 1200 },
       { src: "/case-studies/onestop-training/01-onestop-social.svg", alt_en: "OneStop education campaign artwork from the supplied portfolio", alt_ar: "عمل حملة تعليم من ملف الأعمال المسلّم", caption_en: "OneStop education campaign artwork from the supplied portfolio", caption_ar: "عمل حملة تعليم من ملف الأعمال المسلّم", w: 1600, h: 899 },
       { src: "/case-studies/onestop-training/02-onestop-website.svg", alt_en: "OneStop website presentation from the supplied portfolio", alt_ar: "عرض موقع OneStop من ملف الأعمال المسلّم", caption_en: "OneStop website presentation from the supplied portfolio", caption_ar: "عرض موقع OneStop من ملف الأعمال المسلّم", w: 1600, h: 899 },
     ],
@@ -146,7 +146,7 @@ export const caseDetails: Record<string, CaseDetail> = {
   },
   "new-life-clinics": {
     gallery: [
-      { src: "/case-studies/new-life-clinics/00-new-life-clinics.svg", alt_en: "3D healthcare trust journey built from connected red and blue pixels for New Life Clinics", alt_ar: "صورة داعمة ثلاثية الأبعاد، ليست دليلًا", caption_en: "3D healthcare trust journey built from connected red and blue pixels for New Life Clinics", caption_ar: "صورة داعمة ثلاثية الأبعاد، ليست دليلًا", w: 1600, h: 1200 },
+      { src: "/case-studies/new-life-clinics/00-new-life-clinics.svg", alt_en: "Trio Vibe detective case-file artwork for the New Life Clinics trust journey", alt_ar: "تصميم ملف قضية بهوية Trio Vibe", caption_en: "Trio Vibe detective case-file artwork for the New Life Clinics trust journey", caption_ar: "تصميم ملف قضية بهوية Trio Vibe", w: 1600, h: 1200 },
       { src: "/case-studies/new-life-clinics/01-new-life-social.svg", alt_en: "New Life Clinics social media artwork from the supplied portfolio", alt_ar: "عمل سوشيال ميديا ميديا من ملف الأعمال المسلّم", caption_en: "New Life Clinics social media artwork from the supplied portfolio", caption_ar: "عمل سوشيال ميديا ميديا من ملف الأعمال المسلّم", w: 1600, h: 899 },
     ],
     objectives_en: ["Generate appointment enquiries", "Build the doctor's personal brand", "Support clinic traffic and service awareness"],

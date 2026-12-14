@@ -10,10 +10,10 @@ import { BrandBook } from "@/components/sections/brand-book";
 // listing its real capabilities and linking to the service pages. The full
 // 12 capabilities keep their own pages; the content-plan PDF card stays here.
 export function Capabilities({ section, downloadSection, capabilities, services, documents, documentUrls, lang }: { section: Tables<"sections">; downloadSection: Tables<"sections">; capabilities: Tables<"capabilities">[]; services: Tables<"services">[]; documents: Tables<"documents">[]; documentUrls: Record<string, string>; lang: Lang }) {
-  const total = capabilities.length;
+  void capabilities;
   const sub = lang === "en"
-    ? `${total} services across identity, content and performance.`
-    : `${total} خدمة في الهوية والمحتوى والأداء.`;
+    ? `37 services across strategy, brand, content and websites & apps.`
+    : `37 خدمة في الاستراتيجية والعلامة والمحتوى والمواقع والتطبيقات.`;
   return <SectionShell id="capabilities" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={sub}>
     <ServiceIndex capabilities={capabilities} services={services} lang={lang} />
     <BrandBook lang={lang} />

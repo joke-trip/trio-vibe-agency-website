@@ -16,9 +16,8 @@ const SERVICES = [
     title_ar: "التسويق والاستراتيجية",
     body_en: "Research, audits, positioning, pricing and launch decisions made before serious spend begins.",
     body_ar: "دراسة وتدقيق وتموضع وتسعير وقرارات إطلاق تتحسم قبل ما يبدأ الإنفاق الكبير.",
-    tags_en: ["Market research", "Customer segmentation", "Audits", "Pricing", "Market entry", "Outsourced team"],
-    tags_ar: ["دراسة السوق", "تقسيم العملاء", "تدقيق", "تسعير", "دخول سوق", "فريق تسويق خارجي"],
-    image: "/brand/detective-board.svg",
+    tags: [["market-research","Market research","أبحاث السوق"],["customer-research","Customer segmentation","تقسيم العملاء"],["marketing-audits","Audits","تدقيق"],["pricing-strategy","Pricing","تسعير"],["launch-market-entry","Market entry","دخول سوق"],["outsourced-marketing-team","Outsourced team","فريق تسويق خارجي"]],
+    image: "/brand/detective-magnifier.svg", href: "strategy",
   },
   {
     id: "branding-design",
@@ -26,9 +25,8 @@ const SERVICES = [
     title_ar: "العلامة والتصميم",
     body_en: "From the idea behind the brand to identity, packaging, profiles and print files ready to use.",
     body_ar: "من فكرة العلامة إلى الهوية والعبوات والبروفايل وملفات الطباعة الجاهزة للاستخدام.",
-    tags_en: ["Positioning", "Naming", "Visual identity", "Packaging", "Profiles", "Print design"],
-    tags_ar: ["تموضع", "اختيار الاسم", "هوية بصرية", "عبوات", "بروفايل شركة", "تصميم مطبوعات"],
-    image: "/brand/fingerprint-evidence.svg",
+    tags: [["branding-strategy","Positioning","تموضع"],["naming-verbal-identity","Naming","اختيار الاسم"],["brand-identity","Visual identity","هوية بصرية"],["packaging-design","Packaging","عبوات"],["company-profiles-presentations","Profiles","بروفايل شركة"],["print-design-production","Print design","تصميم مطبوعات"]],
+    image: "/brand/detective-lapel.svg", href: "brand",
   },
   {
     id: "content-digital",
@@ -36,9 +34,8 @@ const SERVICES = [
     title_ar: "المحتوى والتسويق الرقمي",
     body_en: "Content, social, paid media, SEO, retention and analytics connected to one measurable goal.",
     body_ar: "محتوى وسوشيال ميديا وإعلانات وSEO واحتفاظ وقياس، كلها مربوطة بهدف واحد قابل للقياس.",
-    tags_en: ["Creative content", "Photo & video", "Social media", "Media buying", "SEO", "CRM & analytics"],
-    tags_ar: ["محتوى إبداعي", "تصوير وفيديو", "سوشيال ميديا", "شراء إعلانات", "SEO", "متابعة العملاء والقياس"],
-    image: "/brand/bullet-target.svg",
+    tags: [["content-creation","Creative content","محتوى إبداعي"],["photo-video-production","Photo & video","تصوير وفيديو"],["social-media-management","Social media","سوشيال ميديا"],["media-buying","Media buying","شراء إعلانات"],["seo","SEO","SEO"],["analytics-conversion","CRM & analytics","متابعة العملاء والقياس"]],
+    image: "/brand/detective-notes.svg", href: "content",
   },
   {
     id: "websites-apps",
@@ -46,9 +43,8 @@ const SERVICES = [
     title_ar: "المواقع والتطبيقات",
     body_en: "Websites, landing pages, online stores and apps built around the visitor's next step, then maintained.",
     body_ar: "مواقع وصفحات هبوط ومتاجر وتطبيقات مبنية حول خطوة الزائر التالية، مع متابعة وصيانة.",
-    tags_en: ["Websites", "Landing pages", "E-commerce", "Mobile apps", "Maintenance", "Hosting"],
-    tags_ar: ["مواقع", "صفحات هبوط", "متاجر إلكترونية", "تطبيقات", "صيانة", "استضافة"],
-    image: "/brand/evidence-board.svg",
+    tags: [["website-design-development","Websites","مواقع"],["landing-pages","Landing pages","صفحات هبوط"],["ecommerce","E-commerce","متاجر إلكترونية"],["mobile-apps","Mobile apps","تطبيقات"],["website-maintenance-hosting","Maintenance","صيانة"],["website-maintenance-hosting","Hosting","استضافة"]],
+    image: "/brand/detective-mobile.svg", href: "websites-apps",
   },
 ] as const;
 
@@ -233,17 +229,16 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                     {ar ? service.body_ar : service.body_en}
                   </p>
                   <ul className="mt-6 flex flex-wrap gap-2" aria-label={ar ? "تشمل" : "Includes"}>
-                    {(ar ? service.tags_ar : service.tags_en).map((tag) => (
-                      <li
-                        key={tag}
-                        className="rounded-full border border-primary/35 bg-background/50 px-3.5 py-1.5 text-sm font-semibold"
-                      >
-                        {tag}
+                    {service.tags.map(([slug, en, arTag]) => (
+                      <li key={slug + en}>
+                        <a href={`/${lang}/services/${slug}`} tabIndex={i === index ? 0 : -1} className="inline-flex min-h-11 items-center rounded-full border border-primary/35 bg-background/50 px-3.5 py-1.5 text-sm font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
+                          {ar ? arTag : en}
+                        </a>
                       </li>
                     ))}
                   </ul>
                   <a
-                    href={`/${lang}/contact?summary=${encodeURIComponent(ar ? `مهتم بخدمة: ${service.title_ar}` : `Interested in: ${service.title_en}`)}`}
+                    href={`/${lang}/services/${service.href}`}
                     tabIndex={i === index ? 0 : -1}
                     className="mt-8 inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary"
                   >

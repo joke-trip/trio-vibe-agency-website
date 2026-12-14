@@ -2,49 +2,82 @@ import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import type { Lang } from "@/lib/content.types";
-import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { contactHref } from "@/lib/contact-prefill";
 import { Cta } from "@/components/ui/cta";
 import { TrioCube } from "@/components/sections/trio-cube";
 
-const SERVICE_SLUG: Record<string, string> = {
-  "Logo Design": "logo-design", "Brand Identity": "brand-identity", "Branding Strategy": "branding-strategy",
-  "Social Media Design": "social-media-design", "Social Media Management": "social-media-management",
-  "Content Creation": "content-creation", "Video Editing": "video-editing", "Reels / Short-form": "reels-short-form",
-  "Paid Advertising": "paid-advertising", "Media Buying": "media-buying",
-  "Creative Strategy": "creative-strategy", "Marketing Strategy": "marketing-strategy",
-};
 
-// One four-door service map, used everywhere the index appears:
-// 1) Marketing & Strategy  2) Brand & Design
-// 3) Content & Digital Marketing  4) Websites & Apps
-// Doors 1-3 list the real published capabilities by title; door 4 has no
-// capability rows or priced page yet, so it is a clear contact door with
-// scope fixed in writing — no invented page, price or quantity.
-const GROUPS = [
-  { key: "strategy", code: "performance", detail: "marketing-strategy", name_en: "Marketing & Strategy", name_ar: "التسويق والاستراتيجية",
-    intro_en: "Audience, positioning, offer and channel plan decided before production or spend — including marketing, brand and creative strategy.",
-    intro_ar: "الجمهور والتموضع والعرض وخطة القنوات تُحسم قبل الإنتاج أو الإنفاق — وتشمل استراتيجية التسويق والعلامة والمحتوى الإعلاني.",
-    titles: ["Marketing Strategy", "Branding Strategy", "Creative Strategy"], extra: [] as { en: string; ar: string }[] },
-  { key: "brand", code: "brand", detail: "brand", name_en: "Brand & Design", name_ar: "العلامة والتصميم",
-    intro_en: "How your business looks and sounds: logo, identity system and design rules your team can reuse.",
-    intro_ar: "شكل نشاطك وصوته: شعار ونظام هوية وقواعد تصميم يستطيع فريقك إعادة استخدامها.",
-    titles: ["Logo Design", "Brand Identity", "Social Media Design"], extra: [] as { en: string; ar: string }[] },
-  { key: "content", code: "content", detail: "content", name_en: "Content & Digital Marketing", name_ar: "المحتوى والتسويق الرقمي",
-    intro_en: "Content, social management, video and paid campaigns in one direction, measured by conversations and orders.",
-    intro_ar: "محتوى وإدارة سوشيال ميديا وفيديو وحملات مدفوعة في اتجاه واحد، تُقاس بالمحادثات والطلبات.",
-    titles: ["Content Creation", "Social Media Management", "Video Editing", "Reels / Short-form", "Paid Advertising", "Media Buying"], extra: [] as { en: string; ar: string }[] },
-  { key: "web", code: "full", detail: "", name_en: "Websites & Apps", name_ar: "المواقع والتطبيقات",
-    intro_en: "A company website, online store or app scoped in writing first: pages or screens, content, ownership and launch steps agreed before build.",
-    intro_ar: "موقع شركة أو متجر إلكتروني أو تطبيق يُحدد نطاقه كتابةً أولًا: الصفحات أو الشاشات والمحتوى والملكية وخطوات الإطلاق تُتفق قبل البناء.",
-    titles: [] as string[], extra: [
-      { en: "Company website", ar: "موقع شركة" },
-      { en: "Online store", ar: "متجر إلكتروني" },
-      { en: "Web or mobile app", ar: "تطبيق ويب أو موبايل" },
-      { en: "Landing pages for campaigns", ar: "صفحات هبوط للحملات" },
+// Full services taxonomy transferred from the owner's previous site:
+// 4 groups, 37 sub-services (24 primary + 13 nested), Events & parties
+// excluded, plus Trio Vibe's own social-media-design and
+// creative-strategy kept as differentiators. Every item is a real link
+// to its own service page — no dead tags, no contact-door substitutes.
+type Item = { slug: string; en: string; ar: string; nested?: boolean };
+const GROUPS: { key: string; code: string; detail: string; name_en: string; name_ar: string; intro_en: string; intro_ar: string; image: string; items: Item[] }[] = [
+  { key: "strategy", code: "strategy", detail: "strategy", name_en: "Marketing & Strategy", name_ar: "التسويق والاستراتيجية", image: "/brand/detective-magnifier.svg",
+    intro_en: "Research, audits, positioning, pricing and launch decisions made before serious spend begins.",
+    intro_ar: "بحث وتدقيق وتموضع وتسعير وقرارات إطلاق تُحسم قبل الإنفاق الكبير.",
+    items: [
+      { slug: "market-research", en: "Market & Competitor Research", ar: "أبحاث السوق والمنافسين" },
+      { slug: "customer-research", en: "Customer Research & Segmentation", ar: "أبحاث العملاء والشرائح" },
+      { slug: "marketing-audits", en: "Marketing, Brand & CX Audits", ar: "مراجعة التسويق والعلامة وتجربة العميل" },
+      { slug: "marketing-strategy", en: "Marketing Strategy & Planning", ar: "الاستراتيجية والخطط التسويقية" },
+      { slug: "pricing-strategy", en: "Pricing Strategy", ar: "استراتيجية التسعير", nested: true },
+      { slug: "launch-market-entry", en: "Launch & Market Entry Strategy", ar: "استراتيجية الإطلاق ودخول الأسواق" },
+      { slug: "outsourced-marketing-team", en: "Outsourced Marketing Team", ar: "فريق تسويق خارجي" },
     ] },
-] as const;
+  { key: "brand", code: "brand", detail: "brand", name_en: "Branding & Design", name_ar: "العلامة والتصميم", image: "/brand/detective-lapel.svg",
+    intro_en: "From the idea behind the brand to identity, packaging, profiles and print files ready to use.",
+    intro_ar: "من فكرة العلامة إلى الهوية والعبوات والبروفايل وملفات الطباعة الجاهزة.",
+    items: [
+      { slug: "branding-strategy", en: "Brand Strategy & Positioning", ar: "استراتيجية العلامة والتموضع" },
+      { slug: "naming-verbal-identity", en: "Naming & Verbal Identity", ar: "التسمية والهوية اللفظية" },
+      { slug: "brand-identity", en: "Visual Identity Design", ar: "تصميم الهوية البصرية" },
+      { slug: "logo-design", en: "Logo Design", ar: "تصميم اللوجو", nested: true },
+      { slug: "interior-space-design", en: "Interior & Brand Space Design", ar: "تصميم المساحات وحضور العلامة في المكان" },
+      { slug: "packaging-design", en: "Packaging Design", ar: "تصميم العبوات والتغليف" },
+      { slug: "company-profiles-presentations", en: "Company Profiles & Presentations", ar: "بروفايلات الشركات والعروض التقديمية" },
+      { slug: "pitch-deck-design", en: "Pitch Deck Design", ar: "تصميم عروض المستثمرين", nested: true },
+      { slug: "print-design-production", en: "Print Design & Production", ar: "تصميم وتنفيذ المطبوعات" },
+    ] },
+  { key: "content", code: "content", detail: "content", name_en: "Content & Digital Marketing", name_ar: "المحتوى والتسويق الرقمي", image: "/brand/detective-notes.svg",
+    intro_en: "Content, social, paid media, SEO, retention and analytics connected to one measurable goal.",
+    intro_ar: "محتوى وسوشيال ميديا وإعلانات وSEO واحتفاظ وقياس، مربوطة بهدف واحد قابل للقياس.",
+    items: [
+      { slug: "content-creation", en: "Content & Creative", ar: "المحتوى والأفكار الإبداعية" },
+      { slug: "social-media-design", en: "Social Media Design", ar: "تصميم السوشيال ميديا" },
+      { slug: "creative-strategy", en: "Creative Strategy", ar: "استراتيجية المحتوى الإعلاني" },
+      { slug: "photo-video-production", en: "Photography & Video Production", ar: "التصوير وإنتاج الفيديو" },
+      { slug: "motion-graphics", en: "Motion Graphics", ar: "الموشن جرافيك", nested: true },
+      { slug: "ugc-content-production", en: "UGC Content Production", ar: "إنتاج محتوى UGC", nested: true },
+      { slug: "video-editing", en: "Video Editing", ar: "مونتاج الفيديو", nested: true },
+      { slug: "reels-short-form", en: "Reels / Short-form", ar: "ريلز وفيديو قصير", nested: true },
+      { slug: "social-media-management", en: "Social Media Management", ar: "إدارة السوشيال ميديا" },
+      { slug: "paid-advertising", en: "Advertising Campaigns", ar: "الحملات الإعلانية" },
+      { slug: "media-buying", en: "Media Buying", ar: "شراء الميديا" },
+      { slug: "google-ads", en: "Google Ads Management", ar: "إدارة إعلانات Google", nested: true },
+      { slug: "social-media-ads", en: "Social Media Advertising", ar: "إعلانات السوشيال ميديا", nested: true },
+      { slug: "tv-radio-outdoor-advertising", en: "TV, Radio & Outdoor Advertising", ar: "إعلانات التلفزيون والراديو والخارجية", nested: true },
+      { slug: "seo", en: "SEO", ar: "السيو (تحسين محركات البحث)" },
+      { slug: "local-seo", en: "Local SEO", ar: "السيو المحلي", nested: true },
+      { slug: "technical-seo", en: "Technical SEO", ar: "السيو التقني", nested: true },
+      { slug: "customer-communications", en: "Customer Communications, Automation & Retention", ar: "تواصل العملاء والأتمتة والاحتفاظ" },
+      { slug: "email-marketing", en: "Email Marketing", ar: "التسويق بالبريد الإلكتروني", nested: true },
+      { slug: "whatsapp-marketing", en: "WhatsApp Marketing", ar: "التسويق عبر واتساب", nested: true },
+      { slug: "analytics-conversion", en: "Marketing Analytics & Conversion Optimisation", ar: "التحليلات وتحسين التحويل" },
+    ] },
+  { key: "web", code: "web", detail: "websites-apps", name_en: "Websites & Apps", name_ar: "المواقع والتطبيقات", image: "/brand/detective-mobile.svg",
+    intro_en: "Websites, landing pages, online stores and apps built around the visitor's next step, then maintained.",
+    intro_ar: "مواقع وصفحات هبوط ومتاجر وتطبيقات مبنية حول خطوة الزائر التالية، مع متابعة وصيانة.",
+    items: [
+      { slug: "website-design-development", en: "Website Design & Development", ar: "تصميم وتطوير المواقع" },
+      { slug: "landing-pages", en: "Landing Page Design", ar: "تصميم صفحات الهبوط", nested: true },
+      { slug: "ecommerce", en: "E-commerce Development", ar: "تطوير المتاجر الإلكترونية" },
+      { slug: "mobile-apps", en: "Mobile App Development", ar: "تطوير تطبيقات الهاتف" },
+      { slug: "website-maintenance-hosting", en: "Website Maintenance & Hosting", ar: "صيانة واستضافة المواقع" },
+    ] },
+];
 
 // Interactive service index: preview follows hover, focus and touch alike
 // (never hover-only), deliverables are the real numbered capabilities, and
@@ -56,9 +89,8 @@ export function ServiceIndex({ capabilities, services, lang }: { capabilities: T
   const [goal, setGoal] = useState("");
   const [goalError, setGoalError] = useState(false);
   const group = GROUPS[active]!;
-  const items = group.titles
-    .map((title) => capabilities.find((item) => item.title_en === title))
-    .filter((item): item is Tables<"capabilities"> => Boolean(item));
+  const items = group.items;
+  void capabilities;
   const intro = ar ? group.intro_ar : group.intro_en;
   void services;
   const summary = ar ? `أبدأ بخدمة: ${group.name_ar}` : `Starting with: ${group.name_en}`;
@@ -96,24 +128,15 @@ export function ServiceIndex({ capabilities, services, lang }: { capabilities: T
                 <h3 className="font-display text-3xl font-bold sm:text-4xl">{ar ? group.name_ar : group.name_en}</h3>
                 {intro ? <p className="mt-3 max-w-xl text-base leading-8 text-muted-foreground">{intro}</p> : null}
               </div>
-              <div className="shrink-0"><TrioCube active={Math.min(active, 2)} lang={lang} onSelect={(i) => setActive(i)} /></div>
+              <div className="flex shrink-0 items-end gap-2"><img src={group.image} alt="" aria-hidden width={300} height={760} loading="lazy" decoding="async" className="hidden h-44 w-auto object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)] sm:block lg:h-56" /><TrioCube active={Math.min(active, 2)} lang={lang} onSelect={(i) => setActive(i)} /></div>
             </div>
-            <p className="mt-6 text-xs font-semibold uppercase ltr:tracking-[0.14em] text-primary">{ar ? "ماذا تستلم" : "What you receive"}</p>
+            <p className="mt-6 text-xs font-semibold uppercase ltr:tracking-[0.14em] text-primary">{ar ? "كل خدمات هذا الملف" : "All services in this file"}</p>
             <ol className="mt-3 grid gap-2 sm:grid-cols-2">
               {items.map((item, index) => (
-                <li key={item.id}>
-                  <a href={`/${lang}/services/${SERVICE_SLUG[item.title_en] ?? group.detail}`} className="group flex min-h-12 items-center gap-3 rounded-xl border border-border px-3 py-2 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">
+                <li key={item.slug} className={item.nested ? "sm:ps-5" : ""}>
+                  <a href={`/${lang}/services/${item.slug}`} className={`group flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary ${item.nested ? "border-border/60 bg-background/40" : "border-border"}`}>
                     <span className="bidi-num grid size-7 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary">{index + 1}</span>
-                    <span className="flex-1 text-sm font-medium leading-6">{localized(item, "title", lang)}</span>
-                    <ArrowUpRight className="size-4 shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100" />
-                  </a>
-                </li>
-              ))}
-              {group.extra.map((item, index) => (
-                <li key={item.en}>
-                  <a href={contactHref(lang, { service: group.code, summary: ar ? `أبدأ بخدمة: ${group.name_ar} — ${item.ar}` : `Starting with: ${group.name_en} — ${item.en}` })} className="group flex min-h-12 items-center gap-3 rounded-xl border border-border px-3 py-2 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">
-                    <span className="bidi-num grid size-7 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary">{items.length + index + 1}</span>
-                    <span className="flex-1 text-sm font-medium leading-6">{ar ? item.ar : item.en}</span>
+                    <span className={`flex-1 leading-6 ${item.nested ? "text-[13px] text-muted-foreground" : "text-sm font-medium"}`}>{ar ? item.ar : item.en}</span>
                     <ArrowUpRight className="size-4 shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100" />
                   </a>
                 </li>

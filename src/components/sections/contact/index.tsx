@@ -20,5 +20,5 @@ export function Contact({ section, contact, capabilities, lang, initial }: { sec
         </div>
         <p className="mt-4 text-base leading-7 text-muted-foreground">{ar ? "هوية ومحتوى وأداء، وفريق واحد مسؤول عن النتيجة." : "Identity, content and performance. One team accountable for the result."}</p>
         <a href={`/${lang}/about`} className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary hover:underline">{ar ? "تعرّف علينا" : "Meet Trio Vibe"}</a>
-      </div><BrandCharacter src="/brand/detective-chatbot.svg" tag={ar ? "نقرأ السوق أولًا" : "We read the market first"} className="mx-auto w-52 sm:w-64" /></div><ContactForm lang={lang} capabilities={capabilities} initial={initial} /></div></SectionShell>;
+      </div><BrandCharacter src="/brand/detective-notes.svg" tag={ar ? "نقرأ السوق أولًا" : "We read the market first"} className="mx-auto w-52 sm:w-64" /></div><ContactForm lang={lang} capabilities={capabilities} initial={initial} /></div></SectionShell>;
 }
