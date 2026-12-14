@@ -1974,3 +1974,11 @@ a,button,summary{min-height:45px}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: var(--motion-time-2) !important; animation-iteration-count: 1 !important; transition-duration: var(--motion-time-2) !important; scroll-behavior: auto !important; }
 }
+
+/* Stage 7 accessibility/layout */
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+@media (max-width: 480px) {
+  button, a[role="button"], input, select, textarea { min-height: 44px; }
+  html, body { overflow-x: clip; }
+}
