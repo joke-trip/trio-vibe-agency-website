@@ -448,7 +448,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   // Diagnostic path only: brand and budget are optional and say so,
   // instead of carrying the required asterisk.
   const optionalTag = <span className="text-sm font-normal text-muted-foreground"> ({t.optional})</span>;
-  const chip = "flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors has-checked:border-primary has-checked:bg-[linear-gradient(120deg,oklch(81.2%_.135_62),oklch(72.3%_.181_48.5)_55%,oklch(64%_.19_42))] has-checked:font-semibold has-checked:text-primary-foreground has-checked:shadow-[0_12px_28px_-12px_oklch(72.3%_.181_48.5/.85)] hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
+  const chip = "flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors has-checked:border-primary has-checked:bg-[linear-gradient(120deg,oklch(84%_.125_64),oklch(76%_.17_52)_55%,oklch(69%_.185_44))] has-checked:font-semibold has-checked:text-primary-foreground has-checked:shadow-[0_12px_28px_-12px_oklch(72.3%_.181_48.5/.85)] hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
   // Reserved error slot: the line is always there (empty = nbsp), so an
   // error appearing/clearing never pushes the form up or down.
   const errorFor = (field: string) => (
@@ -535,10 +535,15 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         <legend className={labelClass}>{t.service}{req}</legend>
         <div className="grid gap-5">
           {([
-            { discipline: "Brand", name: lang === "en" ? "Identity" : "هوية" },
-            { discipline: "Content", name: lang === "en" ? "Content" : "محتوى" },
+            { discipline: "Strategy", name: lang === "en" ? "Marketing & Strategy" : "التسويق والاستراتيجية" },
+            { discipline: "Brand", name: lang === "en" ? "Brand & Design" : "العلامة والتصميم" },
+            { discipline: "Content", name: lang === "en" ? "Content & Digital Marketing" : "المحتوى والتسويق الرقمي" },
             { discipline: "Performance", name: lang === "en" ? "Growth" : "نمو" },
-          ]).map((group) => (
+            { discipline: "Web", name: lang === "en" ? "Websites & Apps" : "المواقع والتطبيقات" },
+            ...[...new Set(capabilities.map((item) => item.discipline))]
+              .filter((discipline) => !["Strategy", "Brand", "Content", "Performance", "Web"].includes(discipline))
+              .map((discipline) => ({ discipline, name: discipline })),
+          ]).filter((group) => capabilities.some((item) => item.discipline === group.discipline)).map((group) => (
             <div key={group.discipline}>
               <p className="eyebrow mb-2.5">{group.name}</p>
               <div className="flex flex-wrap gap-2.5">

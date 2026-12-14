@@ -1,8 +1,8 @@
 // Pure budget-calculator logic, shared by the pricing UI and its tests.
 //
 // Honesty rules (owner decision 2026-12-13, review fixes):
-// - The estimate never undercuts the published Launch plan ($250–800):
-//   the floor is $250 and the ceiling of the range is at least $800.
+// - A project estimate never undercuts Launch ($250–800); a monthly
+//   estimate never undercuts Growth ($400–1,200).
 // - The estimate never exceeds the widest published ceiling ($3,000).
 // - A budget *range* only "fully covers" the estimate when the bottom of
 //   the user's range reaches the top of the estimate. Anything else is
@@ -11,6 +11,8 @@
 
 export const LAUNCH_MIN = 250;
 export const LAUNCH_MAX = 800;
+export const GROWTH_MIN = 400;
+export const GROWTH_MAX = 1200;
 export const ESTIMATE_CAP = 3000;
 
 export const SERVICE_BASE: Record<string, [number, number]> = {
@@ -48,8 +50,10 @@ export function estimateRange(
   if (!base || marketFactor === undefined || scopeFactor === undefined) return null;
   const factor = marketFactor * scopeFactor;
   const per = timeline === "monthly" ? "month" : timeline === "one-time" ? "project" : service === "brand" ? "project" : "month";
-  const max = Math.min(ESTIMATE_CAP, Math.max(LAUNCH_MAX, round50(base[1] * factor)));
-  const min = Math.min(Math.max(LAUNCH_MIN, round50(base[0] * factor)), max - 200);
+  const floor = per === "month" ? GROWTH_MIN : LAUNCH_MIN;
+  const rangeCeiling = per === "month" ? GROWTH_MAX : LAUNCH_MAX;
+  const max = Math.min(ESTIMATE_CAP, Math.max(rangeCeiling, round50(base[1] * factor)));
+  const min = Math.min(Math.max(floor, round50(base[0] * factor)), max - 200);
   return { min, max, per };
 }
 

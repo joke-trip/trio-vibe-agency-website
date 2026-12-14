@@ -75,9 +75,9 @@ function MarketRoute() {
       <section className="mt-12 rounded-2xl border border-primary/30 bg-card p-6 sm:p-8">
         <h2 className="font-display text-2xl font-bold sm:text-3xl">{ar ? "الدليل" : "Proof"}</h2>
         <p className="mt-3 max-w-3xl text-base leading-8 text-muted-foreground">{ar ? page.proof_ar : page.proof_en}</p>
-        <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">{ar ? "أسواقنا الأساسية المعلنة هي مصر والسعودية والإمارات. الحالتان القطريتان المعروضتان في معرض الأعمال عمل سابق خارج هذه الأسواق الأساسية، ومعروضتان كدليل على طريقة العمل لا كسوق معلن." : "Our declared core markets are Egypt, Saudi Arabia and the UAE. The two Qatar cases shown in the portfolio are previous work outside those core markets, shown as evidence of method, not as a declared market."}</p>
+        <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">{ar ? "أسواقنا الأساسية المعلنة هي مصر والسعودية والإمارات. الحالتين القطريتين اللي في معرض الأعمال شغل سابق بره الأسواق دي، ومعروضين كدليل على طريقة الشغل، مش كسوق معلن." : "Our declared core markets are Egypt, Saudi Arabia and the UAE. The two Qatar cases shown in the portfolio are previous work outside those core markets, shown as evidence of method, not as a declared market."}</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <a className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary" href={`/${lang}/work`}>{ar ? "شاهد معرض الأعمال والحالات" : "See the portfolio and cases"}</a>
+          <a className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary" href={`/${lang}/work`}>{ar ? "شوف معرض الأعمال والحالات" : "See the portfolio and cases"}</a>
           <a className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary" href={`/${lang}/pricing`}>{ar ? "الباقات والأسعار" : "Plans and pricing"}</a>
           <a className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary" href={`/${lang}/services`}>{ar ? "كل الخدمات" : "All services"}</a>
         </div>

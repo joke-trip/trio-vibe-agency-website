@@ -264,6 +264,7 @@ function RootComponent() {
   const router = useRouter();
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(pointer: coarse)").matches) return;
     let cleanup: (() => void) | undefined;
     let cancelled = false;
     // Smooth-scroll is not needed for the first screen; load it at idle

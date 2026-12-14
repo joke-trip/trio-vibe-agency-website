@@ -45,8 +45,8 @@ export const MARKET_LABELS: Record<string, { en: string; ar: string }> = {
 // capability per discipline). If a title is missing from the DB rows the
 // form falls back to the first capability of that discipline.
 export const SERVICE_CAPABILITIES: Record<string, { discipline: string; titles: string[] }[]> = {
-  strategy: [{ discipline: "Performance", titles: ["Marketing Strategy", "استراتيجية التسويق"] }],
-  web: [{ discipline: "Content", titles: ["Content Creation", "صناعة المحتوى"] }],
+  strategy: [{ discipline: "Strategy", titles: ["Marketing Strategy", "استراتيجية التسويق", "أبحاث السوق والمنافسين"] }],
+  web: [{ discipline: "Web", titles: ["Website Design & Development", "تصميم وتطوير المواقع"] }],
   brand: [{ discipline: "Brand", titles: ["Brand Identity", "الهوية البصرية"] }],
   content: [{ discipline: "Content", titles: ["Content Creation", "صناعة المحتوى", "Social Media Management", "إدارة السوشيال ميديا"] }],
   performance: [{ discipline: "Performance", titles: ["Media Buying", "الميديا باينج", "ميديا باينج", "Paid Advertising", "الإعلانات المدفوعة"] }],

@@ -68,19 +68,18 @@ export function Hero({
       ref={ref}
       id="top"
       data-hero-paused={welcomePaused ? "true" : undefined}
-      style={{ paddingTop: "var(--hero-pt)" }}
-      className="relative overflow-x-clip pb-5 [--hero-pt:calc(6rem+env(safe-area-inset-top))] min-[641px]:[--hero-pt:calc(7.5rem+env(safe-area-inset-top))] sm:pb-8 lg:pb-10"
+      className="relative overflow-x-clip pb-5 sm:pb-8 lg:pb-10"
     >
       <div aria-hidden className="hero-glow" />
       <div aria-hidden className="hero-glow hero-glow-b" />
       <div className="container-site">
         {/* Main hero: the Welcome card is the first thing on the page. */}
         <motion.div
-          style={{ y, opacity: cardOpacity, marginBottom: "var(--hero-mb)" }}
+          style={{ y, opacity: cardOpacity }}
           initial={false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="hero-main group relative mx-auto w-full [--hero-mb:calc(var(--det-h)+1.25rem)] lg:[--hero-mb:4.5rem]"
+          className="hero-main group relative mx-auto w-full"
         >
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
           <Welcome3D
@@ -118,7 +117,7 @@ export function Hero({
           >
             {lang === "en"
               ? "Identity, content and ads as one system that brings customers, not just views — clinics, beauty, e-commerce and services in Egypt, Saudi Arabia and the UAE."
-              : "الهوية والمحتوى والإعلانات في نظام واحد يجلب عملاء، لا مجرد مشاهدات — عيادات وتجميل وتجارة إلكترونية وخدمات في مصر والسعودية والإمارات."}
+              : "الهوية والمحتوى والإعلانات في نظام واحد بيجيب عملاء، مش مجرد مشاهدات — للعيادات والتجميل والتجارة الإلكترونية والخدمات في مصر والسعودية والإمارات."}
           </p>
           <div
             className="hero-fade mt-2.5 grid grid-cols-1 gap-2 sm:mt-4 sm:flex sm:flex-wrap sm:justify-center sm:gap-3"
@@ -144,7 +143,7 @@ export function Hero({
           >
             {lang === "en"
               ? "The diagnostic reviews your current picture. Within one business day you get the starting point and the first fix — no package commitment."
-              : "التشخيص يراجع وضعك الحالي، وخلال يوم عمل واحد توصلك نقطة البداية وأول إصلاح — من غير التزام بباقة."}
+              : "هنراجع وضعك الحالي، وخلال يوم عمل واحد توصلك نقطة البداية وأول حاجة محتاجة تتصلح — من غير التزام بباقة."}
           </p>
           {/* One proof line in the first screen; the full counters follow
               in section 01. Owner figures, unchanged. */}
@@ -223,12 +222,12 @@ export function Hero({
                     type="button"
                     aria-pressed={active}
                     onClick={() => setStage(index)}
-                    className={`hero-stage relative block min-h-11 w-full overflow-hidden rounded-xl border px-3 py-2.5 text-start transition-[border-color,background-color,box-shadow,opacity] duration-500 ${active ? "is-active border-primary/70 bg-primary/10 shadow-[0_0_24px_-6px_oklch(72.3%_0.181_48.5/0.8)]" : "border-border bg-card/20 hover:bg-card/50"}`}
+                    className={`hero-stage relative block min-h-11 w-full overflow-hidden rounded-xl border px-3 py-2.5 text-start transition-[border-color,background-color,opacity] duration-500 ${active ? "is-active border-primary/70 bg-primary/10 shadow-[0_0_24px_-6px_oklch(72.3%_0.181_48.5/0.8)]" : "border-border bg-card/20 hover:bg-card/50"}`}
                   >
                     <span
                       aria-hidden
                       dir="ltr"
-                      className={`block text-[0.65rem] font-bold tabular-nums ${active ? "text-primary" : "text-muted-foreground"}`}
+                      className={`block text-xs font-bold tabular-nums ${active ? "text-primary" : "text-muted-foreground"}`}
                     >
                       0{index + 1}
                     </span>

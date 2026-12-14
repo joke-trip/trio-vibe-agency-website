@@ -205,7 +205,7 @@ export function HeroDetective({
           </span>
         </motion.span>
       </span>
-      <span className="hero-detective-label absolute bottom-1 start-1 block -rotate-2 whitespace-nowrap rounded-md border border-primary/50 bg-black/75 px-2 py-0.5 text-[11px] font-bold text-primary backdrop-blur-sm sm:text-xs lg:bottom-4 lg:start-5 lg:px-2.5 lg:py-1 lg:text-xs">
+      <span className="hero-detective-label absolute bottom-1 start-1 block -rotate-2 whitespace-nowrap rounded-md border border-primary/50 bg-black/75 px-2 py-0.5 text-xs font-bold text-primary backdrop-blur-sm sm:text-xs lg:bottom-4 lg:start-5 lg:px-2.5 lg:py-1 lg:text-xs">
         {ar ? "ملف القضية: نموّك" : "Case file: your growth"}
       </span>
     </motion.button>

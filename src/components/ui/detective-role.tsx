@@ -38,7 +38,7 @@ export function DetectiveRoleCard({
           />
         </div>
         <div className="min-w-0 pb-2">
-          <p className="text-[11px] font-black uppercase tracking-[0.16em] text-primary rtl:tracking-normal">
+          <p className="text-xs font-black uppercase tracking-[0.16em] text-primary rtl:tracking-normal">
             {ar ? "ملف المحقق" : "Detective file"}
           </p>
           <h3 className="mt-1 font-display text-xl font-black leading-tight sm:text-2xl">
@@ -59,7 +59,7 @@ export function DetectiveRoleCard({
 export function DetectiveRoleBadge({ role, lang }: { role: DetectiveRole; lang: Lang }) {
   const ar = lang === "ar";
   return (
-    <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-primary/40 bg-black/70 py-1 pe-3 ps-1 text-[11px] font-bold text-primary backdrop-blur-sm">
+    <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-primary/40 bg-black/70 py-1 pe-3 ps-1 text-xs font-bold text-primary backdrop-blur-sm">
       <img src={role.detective} alt="" aria-hidden width={48} height={56} loading="lazy" decoding="async" className="h-7 w-6 object-contain" />
       {ar ? role.title_ar : role.title_en}
     </span>

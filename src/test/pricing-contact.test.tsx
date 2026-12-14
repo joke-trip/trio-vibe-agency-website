@@ -18,8 +18,8 @@ describe("budget calculator logic", () => {
         for (const scope of ["starter", "ongoing", "scale"])
           for (const timeline of ["one-time", "monthly", "unsure"]) {
             const est = estimateRange(service, market, scope, timeline)!;
-            expect(est.min).toBeGreaterThanOrEqual(250);
-            expect(est.max).toBeGreaterThanOrEqual(800);
+            expect(est.min).toBeGreaterThanOrEqual(est.per === "month" ? 400 : 250);
+            expect(est.max).toBeGreaterThanOrEqual(est.per === "month" ? 1200 : 800);
             expect(est.max).toBeLessThanOrEqual(3000);
             expect(est.min).toBeLessThan(est.max);
           }

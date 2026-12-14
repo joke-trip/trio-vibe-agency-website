@@ -130,7 +130,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
       <nav aria-label={ar ? "أقسام الحالة" : "Case sections"} className="no-scrollbar -mx-1 mt-6 flex gap-1.5 overflow-x-auto px-1 py-2">
         {sections.map((s, i) => (
           <a key={s.id} href={`#${s.id}`} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold text-muted-foreground btn-secondary">
-            <span aria-hidden className="text-[11px] font-black text-primary" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
+            <span aria-hidden className="text-xs font-black text-primary" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
             {ar ? s.ar : s.en}
           </a>
         ))}

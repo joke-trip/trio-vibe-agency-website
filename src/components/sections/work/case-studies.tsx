@@ -237,7 +237,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 {item.serviceAreas.map((areaId) => {
                   const area = serviceAreas.find((a) => a.id === areaId)!;
                   const Icon = areaIcons[areaId];
-                  return <span key={areaId} className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold ${areaId === item.primaryServiceArea ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}><Icon aria-hidden className="size-3.5" />{ar ? area.title_ar : area.title_en}{areaId === item.primaryServiceArea ? (ar ? " · الأساسية" : " · primary") : ""}</span>;
+                  return <span key={areaId} className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold ${areaId === item.primaryServiceArea ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}><Icon aria-hidden className="size-3.5" />{ar ? area.title_ar : area.title_en}{areaId === item.primaryServiceArea ? (ar ? " · الأساسية" : " · primary") : ""}</span>;
                 })}
               </div>
 
@@ -255,7 +255,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                       >
                         <bdi>{metric!.value}</bdi>
                       </dd>
-                      <dt className="mt-1.5 text-[11px] leading-4 text-muted-foreground sm:text-xs sm:leading-5">
+                      <dt className="mt-1.5 text-xs leading-4 text-muted-foreground sm:text-xs sm:leading-5">
                         {ar ? metric!.label_ar : metric!.label_en}
                       </dt>
                     </div>
@@ -339,7 +339,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                   />
                   <span
                     aria-hidden
-                    className="absolute bottom-1.5 end-2 rounded bg-black/75 px-1.5 py-0.5 font-display text-[11px] font-black text-primary"
+                    className="absolute bottom-1.5 end-2 rounded bg-black/75 px-1.5 py-0.5 font-display text-xs font-black text-primary"
                     dir="ltr"
                   >
                     {no}
@@ -347,7 +347,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 </span>
                 <span className="block bg-card px-2.5 py-2">
                   <span className="block truncate text-[13px] font-bold [unicode-bidi:plaintext]">{c.client}</span>
-                  <span className="mt-0.5 block truncate text-[11px] font-medium text-muted-foreground">{ar ? serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_ar : serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_en}</span>
+                  <span className="mt-0.5 block truncate text-xs font-medium text-muted-foreground">{ar ? serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_ar : serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_en}</span>
                 </span>
               </button>
             );

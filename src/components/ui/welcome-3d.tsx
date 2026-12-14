@@ -101,8 +101,7 @@ export function Welcome3D({
     <div
       ref={ref}
       data-stage={stage}
-      style={{ paddingBlock: "var(--scene-py)" }}
-      className={`welcome3d [--scene-py:1.25rem] min-[641px]:[--scene-py:1.75rem]${paused ? " welcome3d-paused" : ""}`}
+      className={`welcome3d${paused ? " welcome3d-paused" : ""}`}
       onPointerMove={onPointer}
       onPointerDown={onPointer}
       onPointerLeave={(e) => {
@@ -131,8 +130,7 @@ export function Welcome3D({
             <i />
           </span>
           <div
-            className="welcome3d-card [--welcome-card-w:min(560px,90.9vw,100%)] min-[641px]:[--welcome-card-w:min(560px,94%)] lg:[--welcome-card-w:min(640px,92%)]"
-            style={{ width: "var(--welcome-card-w)" }}
+            className="welcome3d-card"
             dir="ltr"
           >
             <p
