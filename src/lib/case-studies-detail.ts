@@ -4,7 +4,7 @@ import { ogCaseDetails } from "./og-case-details";
 // case page (owner instruction 2026-12-13). Images are the original
 // files re-hosted compressed; captions translated EN/AR.
 export type CaseGalleryImage = { src: string; alt_en: string; alt_ar: string; caption_en: string; caption_ar: string; w: number; h: number };
-export type CaseDetail = { gallery: CaseGalleryImage[]; objectives_en: string[]; objectives_ar: string[]; steps_en: [string,string][]; steps_ar: [string,string][]; lesson_en: string; lesson_ar: string; evidence_en: string; evidence_ar: string; video?: string };
+export type CaseDetail = { gallery: CaseGalleryImage[]; objectives_en: string[]; objectives_ar: string[]; steps_en: [string,string][]; steps_ar: [string,string][]; lesson_en: string; lesson_ar: string; evidence_en?: string; evidence_ar?: string; video?: string; sections_en?: { title: string; paras: string[] }[]; sections_ar?: { title: string; paras: string[] }[] };
 export const caseDetails: Record<string, CaseDetail> = {
   ...ogCaseDetails,
   "zoser-tech-egypt": {

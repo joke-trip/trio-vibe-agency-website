@@ -1,4 +1,6 @@
 import type { CaseDetail } from "./case-studies-detail";
+import { ogCaseGallery } from "./og-case-gallery";
+import { ogCaseSections } from "./og-case-sections";
 
 const img = (src: string, en: string, ar: string) => ({
   src, alt_en: en, alt_ar: ar, caption_en: en, caption_ar: ar, w: 800, h: 600,
@@ -10,16 +12,14 @@ const detail = (
   lesson_en: string, lesson_ar: string,
 ): CaseDetail => ({
   gallery, objectives_en, objectives_ar, steps_en, steps_ar, lesson_en, lesson_ar,
-  evidence_en: "Work images and scope transferred from the owner's previous portfolio. No result is claimed beyond what the source case published.",
-  evidence_ar: "صور العمل والنطاق منقولان من بورتفليو المالك السابق. لا تُدّعى نتيجة beyond ما نشره المصدر.".replace("beyond", "أكثر مما"),
 });
 
 export const ogCaseDetails: Record<string, CaseDetail> = {
   "mcc-security": detail([
-    img("https://ogagencye.com/assets/images/work/mcc/mcc-hero-800.webp", "MCC owl-eye identity", "هوية MCC بعين البومة"),
-    img("https://ogagencye.com/assets/images/work/mcc/mcc-mcc-company-profile-mockup-800.webp", "MCC company profile", "بروفايل شركة MCC"),
-    img("https://ogagencye.com/assets/images/work/mcc/mcc-mcc-website-clean-800.webp", "MCC website direction", "اتجاه موقع MCC"),
-    img("https://ogagencye.com/assets/images/work/mcc/mcc-mcc-social-posts-800.webp", "MCC social templates", "قوالب سوشيال MCC"),
+    img("/case-studies/mcc/mcc-hero.svg", "MCC owl-eye identity", "هوية MCC بعين البومة"),
+    img("/case-studies/mcc/mcc-mcc-company-profile-mockup.svg", "MCC company profile", "بروفايل شركة MCC"),
+    img("/case-studies/mcc/mcc-mcc-website-clean.svg", "MCC website direction", "اتجاه موقع MCC"),
+    img("/case-studies/mcc/mcc-mcc-social-posts.svg", "MCC social templates", "قوالب سوشيال MCC"),
   ], ["Move MCC from installer language to trusted-partner positioning", "Make vigilance ownable in one visual idea", "Carry the system into sales, field and digital touchpoints"],
   ["نقل MCC من لغة المنفّذ إلى تموضع الشريك الموثوق", "جعل اليقظة فكرة بصرية خاصة", "نقل النظام إلى نقاط البيع والميدان والرقمي"],
   [["Research the gap", "Competitor language, customer needs, pricing logic and marketing plan."], ["Set the position", "A watchful integrator, not a reseller."], ["Build the system", "Identity, profile, social direction and website journey."]],
@@ -27,10 +27,10 @@ export const ogCaseDetails: Record<string, CaseDetail> = {
   "In security, the brand must prove vigilance before the first camera is installed.",
   "في الأمن، يجب أن تثبت العلامة اليقظة قبل تركيب أول كاميرا."),
   "monme-cafe": detail([
-    img("https://ogagencye.com/assets/images/work/mon-me/mon-me-hero-800.webp", "MOnME café counter and packaging", "كاونتر وعبوات MOnME"),
-    img("https://ogagencye.com/assets/images/work/mon-me/mon-me-09-guidelines-book-800.webp", "MOnME brand guidelines", "دليل هوية MOnME"),
-    img("https://ogagencye.com/assets/images/work/mon-me/mon-me-10-packaging-family-800.webp", "MOnME packaging family", "عائلة عبوات MOnME"),
-    img("https://ogagencye.com/assets/images/work/mon-me/mon-me-15-storefront-800.webp", "MOnME storefront", "واجهة MOnME"),
+    img("/case-studies/mon-me/mon-me-hero.svg", "MOnME café counter and packaging", "كاونتر وعبوات MOnME"),
+    img("/case-studies/mon-me/mon-me-09-guidelines-book.svg", "MOnME brand guidelines", "دليل هوية MOnME"),
+    img("/case-studies/mon-me/mon-me-10-packaging-family.svg", "MOnME packaging family", "عائلة عبوات MOnME"),
+    img("/case-studies/mon-me/mon-me-15-storefront.svg", "MOnME storefront", "واجهة MOnME"),
   ], ["Escape the one-product name", "Price the range from cost and value", "Make café, packaging and social feel like one brand"],
   ["الخروج من اسم المنتج الواحد", "تسعير النطاق من التكلفة والقيمة", "جعل الكافيه والعبوات والسوشيال علامة واحدة"],
   [["Reposition", "Dessert-first café, not a molten-cake shop."], ["Name and price", "MOnME, with each line priced deliberately."], ["Build and launch", "Identity, packaging, café applications and digital launch."]],
@@ -38,9 +38,9 @@ export const ogCaseDetails: Record<string, CaseDetail> = {
   "A name should leave room for the business the owners actually want to build.",
   "الاسم يجب أن يترك مساحة للبيزنس الذي يريد الملاك بناءه فعلًا."),
   "intext-contracting": detail([
-    img("https://ogagencye.com/assets/images/work/intext/intext-hero-800.webp", "INTEXT engineers reviewing plans", "مهندسو INTEXT يراجعون مخططات"),
-    img("https://ogagencye.com/assets/images/work/intext/intext-in-02-separate-trades-800.webp", "Six specialist trades shown apart", "ست حرف متخصصة منفصلة"),
-    img("https://ogagencye.com/assets/images/work/intext/intext-01-cover-800.webp", "INTEXT company profile cover", "غلاف بروفايل INTEXT"),
+    img("/case-studies/intext/intext-hero.svg", "INTEXT engineers reviewing plans", "مهندسو INTEXT يراجعون مخططات"),
+    img("/case-studies/intext/intext-in-02-separate-trades.svg", "Six specialist trades shown apart", "ست حرف متخصصة منفصلة"),
+    img("/case-studies/intext/intext-01-cover.svg", "INTEXT company profile cover", "غلاف بروفايل INTEXT"),
   ], ["Stop trade-by-trade comparison", "Sell one accountable outdoor system", "Prove capability before the first meeting ends"],
   ["إيقاف المقارنة حرفة بحرفة", "بيع نظام خارجي واحد بمسؤولية واضحة", "إثبات القدرة قبل انتهاء أول اجتماع"],
   [["Name the problem", "Strong capability was invisible to buyers."], ["Set one promise", "Many disciplines, one point of accountability."], ["Prove it on paper", "A 66-page profile built around buyer questions."]],
@@ -48,10 +48,10 @@ export const ogCaseDetails: Record<string, CaseDetail> = {
   "B2B proof works when it answers the buyer's risk, not only lists capability.",
   "دليل الشركات ينجح حين يجيب عن مخاطرة المشتري، لا حين يسرد القدرات فقط."),
   "mambo-juices": detail([
-    img("https://ogagencye.com/assets/images/work/mambo/mambo-hero-800.webp", "Mambo juice cup", "كوب عصير Mambo"),
-    img("https://ogagencye.com/assets/images/work/mambo/mambo-mb-10-drinks-lineup-800.webp", "Mambo drinks range", "نطاق مشروبات Mambo"),
-    img("https://ogagencye.com/assets/images/work/mambo/mambo-mb-17-menu-board-800.webp", "Mambo menu board", "لوحة منيو Mambo"),
-    img("https://ogagencye.com/assets/images/work/mambo/mambo-mb-18-printed-menu-800.webp", "Mambo printed menu", "منيو Mambo المطبوع"),
+    img("/case-studies/mambo/mambo-hero.svg", "Mambo juice cup", "كوب عصير Mambo"),
+    img("/case-studies/mambo/mambo-mb-10-drinks-lineup.svg", "Mambo drinks range", "نطاق مشروبات Mambo"),
+    img("/case-studies/mambo/mambo-mb-17-menu-board.svg", "Mambo menu board", "لوحة منيو Mambo"),
+    img("/case-studies/mambo/mambo-mb-18-printed-menu.svg", "Mambo printed menu", "منيو Mambo المطبوع"),
   ], ["Make the cup recognisable in hand", "Organise the drinks range clearly", "Design menu and pricing together"],
   ["جعل الكوب معروفًا في اليد", "تنظيم نطاق المشروبات بوضوح", "تصميم المنيو والتسعير معًا"],
   [["Build the identity", "Summer colour, friendly type and tropical pattern."], ["Shape the range", "Each drink keeps its colour inside one cup system."], ["Price the menu", "Choice speed and business logic in the same board."]],
@@ -59,10 +59,10 @@ export const ogCaseDetails: Record<string, CaseDetail> = {
   "For a juice brand, packaging, menu and price are one buying moment.",
   "لعلامة عصير، العبوة والمنيو والسعر لحظة شراء واحدة."),
   "go-egypt-app": detail([
-    img("https://ogagencye.com/assets/images/work/go-egypt/go-egypt-hero-800.webp", "Go Egypt rider and car", "راكب وسيارة Go Egypt"),
-    img("https://ogagencye.com/assets/images/work/go-egypt/go-egypt-ge-case-15-800.webp", "Go Egypt strategy wall", "جدار استراتيجية Go Egypt"),
-    img("https://ogagencye.com/assets/images/work/go-egypt/go-egypt-ge-case-23-800.webp", "Go Egypt identity spread", "صفحات هوية Go Egypt"),
-    img("https://ogagencye.com/assets/images/work/go-egypt/go-egypt-ge-case-24-800.webp", "Go Egypt brand book", "كتاب علامة Go Egypt"),
+    img("/case-studies/go-egypt/go-egypt-hero.svg", "Go Egypt rider and car", "راكب وسيارة Go Egypt"),
+    img("/case-studies/go-egypt/go-egypt-ge-case-15.svg", "Go Egypt strategy wall", "جدار استراتيجية Go Egypt"),
+    img("/case-studies/go-egypt/go-egypt-ge-case-23.svg", "Go Egypt identity spread", "صفحات هوية Go Egypt"),
+    img("/case-studies/go-egypt/go-egypt-ge-case-24.svg", "Go Egypt brand book", "كتاب علامة Go Egypt"),
   ], ["Understand rider and driver together", "Name a service people can say and find", "Connect app, campaign and operations"],
   ["فهم الراكب والسائق معًا", "تسمية خدمة سهلة النطق والبحث", "ربط التطبيق والحملة والتشغيل"],
   [["Research and model", "Movement, riders, drivers and the business model."], ["Name and identify", "Go Egypt carried into app, cars and team."], ["Launch and operate", "Campaign, social, production and follow-through."]],
@@ -70,10 +70,10 @@ export const ogCaseDetails: Record<string, CaseDetail> = {
   "A service brand is judged in operations, not only in the launch campaign.",
   "علامة الخدمة تُحاكم في التشغيل، لا في حملة الإطلاق فقط."),
   "rokaya-jaheen": detail([
-    img("https://ogagencye.com/assets/images/work/rokaya-jaheen/rokaya-jaheen-hero-800.webp", "Rokaya Jaheen atelier", "أتيليه Rokaya Jaheen"),
-    img("https://ogagencye.com/assets/images/work/rokaya-jaheen/rokaya-jaheen-03-logo-gold-800.webp", "Rokaya Jaheen gold needle logo", "شعار إبرة Rokaya Jaheen الذهبي"),
-    img("https://ogagencye.com/assets/images/work/rokaya-jaheen/rokaya-jaheen-17-canvas-tote-800.webp", "Rokaya Jaheen canvas tote", "حقيبة قماش Rokaya Jaheen"),
-    img("https://ogagencye.com/assets/images/work/rokaya-jaheen/rokaya-jaheen-19-boutique-facade-800.webp", "Rokaya Jaheen storefront", "واجهة Rokaya Jaheen"),
+    img("/case-studies/rokaya-jaheen/rokaya-jaheen-hero.svg", "Rokaya Jaheen atelier", "أتيليه Rokaya Jaheen"),
+    img("/case-studies/rokaya-jaheen/rokaya-jaheen-03-logo-gold.svg", "Rokaya Jaheen gold needle logo", "شعار إبرة Rokaya Jaheen الذهبي"),
+    img("/case-studies/rokaya-jaheen/rokaya-jaheen-17-canvas-tote.svg", "Rokaya Jaheen canvas tote", "حقيبة قماش Rokaya Jaheen"),
+    img("/case-studies/rokaya-jaheen/rokaya-jaheen-19-boutique-facade.svg", "Rokaya Jaheen storefront", "واجهة Rokaya Jaheen"),
   ], ["Make craft visible in the mark", "Carry calm refinement into packaging", "Keep photography and social in one voice"],
   ["إظهار الحرفة في العلامة", "نقل الرقي الهادئ إلى العبوات", "إبقاء التصوير والسوشيال بصوت واحد"],
   [["Define the look", "Natural fabrics, pleats and calm tones."], ["Stitch the name", "Arabic calligraphy with a gold needle."], ["Extend the system", "Labels, packaging, photography, social and campaigns."]],
@@ -81,10 +81,10 @@ export const ogCaseDetails: Record<string, CaseDetail> = {
   "Luxury detail only works when every touchpoint repeats it calmly.",
   "تفاصيل الفخامة تنجح حين تكررها كل نقطة تواصل بهدوء."),
   "al-dhafrah-rental": detail([
-    img("https://ogagencye.com/assets/images/work/al-dhafrah/al-dhafrah-hero-800.webp", "Al Dhafrah storefront and fleet", "واجهة وأسطول Al Dhafrah"),
-    img("https://ogagencye.com/assets/images/work/al-dhafrah/al-dhafrah-05-identity-board-800.webp", "Al Dhafrah identity board", "لوحة هوية Al Dhafrah"),
-    img("https://ogagencye.com/assets/images/work/al-dhafrah/al-dhafrah-07-profile-book-800.webp", "Al Dhafrah company profile", "بروفايل Al Dhafrah"),
-    img("https://ogagencye.com/assets/images/work/al-dhafrah/al-dhafrah-09-website-800.webp", "Al Dhafrah booking website", "موقع حجز Al Dhafrah"),
+    img("/case-studies/al-dhafrah/al-dhafrah-hero.svg", "Al Dhafrah storefront and fleet", "واجهة وأسطول Al Dhafrah"),
+    img("/case-studies/al-dhafrah/al-dhafrah-05-identity-board.svg", "Al Dhafrah identity board", "لوحة هوية Al Dhafrah"),
+    img("/case-studies/al-dhafrah/al-dhafrah-07-profile-book.svg", "Al Dhafrah company profile", "بروفايل Al Dhafrah"),
+    img("/case-studies/al-dhafrah/al-dhafrah-09-website.svg", "Al Dhafrah booking website", "موقع حجز Al Dhafrah"),
   ], ["Find a distinct place in Dubai rental", "Redraw the mark with motion", "Connect profile, booking site and street presence"],
   ["إيجاد مكان مميز في تأجير دبي", "إعادة رسم العلامة بالحركة", "ربط البروفايل وموقع الحجز وحضور الشارع"],
   [["Research", "Market, customers and competitors first."], ["Rebrand", "Red curve, charcoal and clear type."], ["Apply everywhere", "Profile, website, SEO, signage and uniforms."]],
@@ -92,10 +92,10 @@ export const ogCaseDetails: Record<string, CaseDetail> = {
   "In a crowded rental market, recognition must survive from key fob to highway.",
   "في سوق تأجير مزدحم، يجب أن يصمد التمييز من ميدالية المفتاح إلى الطريق السريع."),
   "cainira-natural": detail([
-    img("https://ogagencye.com/assets/images/work/kanera/kanera-hero-800.webp", "Cainira products in an orchard", "منتجات Cainira في بستان"),
-    img("https://ogagencye.com/assets/images/work/kanera/kanera-06-product-family-800.webp", "Cainira product family", "عائلة منتجات Cainira"),
-    img("https://ogagencye.com/assets/images/work/kanera/kanera-18-campaign-key-visual-800.webp", "Cainira campaign visual", "صورة حملة Cainira"),
-    img("https://ogagencye.com/assets/images/work/kanera/kanera-22-store-exterior-800.webp", "Cainira storefront", "واجهة متجر Cainira"),
+    img("/case-studies/kanera/kanera-hero.svg", "Cainira products in an orchard", "منتجات Cainira في بستان"),
+    img("/case-studies/kanera/kanera-06-product-family.svg", "Cainira product family", "عائلة منتجات Cainira"),
+    img("/case-studies/kanera/kanera-18-campaign-key-visual.svg", "Cainira campaign visual", "صورة حملة Cainira"),
+    img("/case-studies/kanera/kanera-22-store-exterior.svg", "Cainira storefront", "واجهة متجر Cainira"),
   ], ["Build trust at the shelf", "Organise range and pricing steps", "Carry one origin into social and ads"],
   ["بناء الثقة على الرف", "تنظيم النطاق وخطوات التسعير", "نقل أصل واحد إلى السوشيال والإعلانات"],
   [["Research entry", "Buying places, comparisons and shelf review."], ["Name the orchard", "Many plants, one origin."], ["Build demand", "Packaging, photography, social, ads and store."]],
@@ -103,10 +103,10 @@ export const ogCaseDetails: Record<string, CaseDetail> = {
   "Natural products need a system of trust, not only a natural-looking label.",
   "المنتجات الطبيعية تحتاج نظام ثقة، لا ملصقًا يبدو طبيعيًا فقط."),
   "savoury-hospitality": detail([
-    img("https://ogagencye.com/assets/images/work/savoury/savoury-hero-800.webp", "Savoury dining room", "قاعة طعام Savoury"),
-    img("https://ogagencye.com/assets/images/work/savoury/savoury-04-naming-desk-800.webp", "Savoury naming work", "عمل تسمية Savoury"),
-    img("https://ogagencye.com/assets/images/work/savoury/savoury-09-table-applications-800.webp", "Savoury table applications", "تطبيقات مائدة Savoury"),
-    img("https://ogagencye.com/assets/images/work/savoury/savoury-20-story-800.webp", "Savoury social story", "قصة سوشيال Savoury"),
+    img("/case-studies/savoury/savoury-hero.svg", "Savoury dining room", "قاعة طعام Savoury"),
+    img("/case-studies/savoury/savoury-04-naming-desk.svg", "Savoury naming work", "عمل تسمية Savoury"),
+    img("/case-studies/savoury/savoury-09-table-applications.svg", "Savoury table applications", "تطبيقات مائدة Savoury"),
+    img("/case-studies/savoury/savoury-20-story.svg", "Savoury social story", "قصة سوشيال Savoury"),
   ], ["Turn an idea into a named company", "Signal hospitality in the identity", "Plan marketing, website and social together"],
   ["تحويل فكرة إلى شركة مسماة", "إظهار الضيافة في الهوية", "تخطيط التسويق والموقع والسوشيال معًا"],
   [["Research", "UAE F&B market, customers and competitors."], ["Name and identify", "Savoury, with the O as a plate."], ["Plan and publish", "Marketing plan, website and social management."]],
@@ -114,10 +114,10 @@ export const ogCaseDetails: Record<string, CaseDetail> = {
   "Hospitality brands should feel like the experience before the guest sits down.",
   "علامات الضيافة يجب أن تشبه التجربة قبل أن يجلس الضيف."),
   "kgy-pastry": detail([
-    img("https://ogagencye.com/assets/images/work/kgy/kgy-hero-800.webp", "KGY pastry box and range", "علبة ونطاق حلويات KGY"),
-    img("https://ogagencye.com/assets/images/work/kgy/kgy-kg-24-brand-guidelines-800.webp", "KGY brand guidelines", "دليل هوية KGY"),
-    img("https://ogagencye.com/assets/images/work/kgy/kgy-kg-25-company-profile-800.webp", "KGY company profile", "بروفايل KGY"),
-    img("https://ogagencye.com/assets/images/work/kgy/kgy-kg-40-closing-800.webp", "KGY full range", "نطاق KGY الكامل"),
+    img("/case-studies/kgy/kgy-hero.svg", "KGY pastry box and range", "علبة ونطاق حلويات KGY"),
+    img("/case-studies/kgy/kgy-kg-24-brand-guidelines.svg", "KGY brand guidelines", "دليل هوية KGY"),
+    img("/case-studies/kgy/kgy-kg-25-company-profile.svg", "KGY company profile", "بروفايل KGY"),
+    img("/case-studies/kgy/kgy-kg-40-closing.svg", "KGY full range", "نطاق KGY الكامل"),
   ], ["Speak to venues and families in one identity", "Build a route to the second order", "Connect pricing, packaging and content"],
   ["مخاطبة الأماكن والعائلات بهوية واحدة", "بناء طريق إلى الطلب الثاني", "ربط التسعير والعبوات والمحتوى"],
   [["Segment buyers", "Trade venues and home buyers separately."], ["Plan go-to-market", "Reach, taste, fulfil, earn the repeat."], ["Build the brand", "Identity, packaging, profile, photography and social."]],
@@ -125,3 +125,13 @@ export const ogCaseDetails: Record<string, CaseDetail> = {
   "Trade marketing is won at the reorder, not the first tasting.",
   "تسويق التجارة يُكسب عند إعادة الطلب، لا عند أول تذوق."),
 };
+
+// Full galleries and chapter content replace the earlier 4-image summary
+// galleries: every image and section from the source case pages.
+for (const [slug, detail] of Object.entries(ogCaseDetails)) {
+  if (ogCaseGallery[slug]) detail.gallery = ogCaseGallery[slug];
+  if (ogCaseSections[slug]) {
+    detail.sections_en = ogCaseSections[slug].en;
+    detail.sections_ar = ogCaseSections[slug].ar;
+  }
+}

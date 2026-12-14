@@ -75,6 +75,8 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
   const prev = caseStudies[(index - 1 + caseStudies.length) % caseStudies.length]!;
   const next = caseStudies[(index + 1) % caseStudies.length]!;
   const [open, setOpen] = useState<number | null>(null);
+  const [shown, setShown] = useState(24);
+  const story = (ar ? detail?.sections_ar : detail?.sections_en) ?? [];
   useEffect(() => { trackEvent("case_study_open", { case: study.slug, language: lang }); }, [study.slug, lang]);
   const close = useCallback(() => setOpen(null), []);
   const step = useCallback((d: number) => setOpen((v) => (v === null ? v : (v + d + gallery.length) % gallery.length)), [gallery.length]);
@@ -98,6 +100,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
     { id: "strategy", ar: "الاستراتيجية", en: "Strategy" },
     { id: "execution", ar: "التنفيذ", en: "Execution" },
     { id: "result", ar: "النتيجة", en: "Result" },
+    ...(story.length ? [{ id: "story", ar: "القصة كاملة", en: "Full story" }] : []),
     ...(gallery.length ? [{ id: "gallery", ar: "المعرض", en: "Gallery" }] : []),
     { id: "evidence", ar: "حدود الدليل", en: "Evidence limits" },
   ];
@@ -199,6 +202,22 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
         {detail ? <p className="mt-3 max-w-3xl border-t border-dashed border-border pt-3 text-[15px] font-medium leading-7 [unicode-bidi:plaintext]">{ar ? detail.lesson_ar : detail.lesson_en}</p> : null}
       </section>
 
+      {story.length ? (
+        <section id="story" className="mt-10 scroll-mt-28">
+          {heading("story", ar ? "القصة كاملة، فصلًا فصلًا" : "The full story, chapter by chapter")}
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {story.map((s) => (
+              <article key={s.title} className="rounded-2xl border border-border bg-card p-5">
+                <h3 className="font-display text-base font-bold text-primary [unicode-bidi:plaintext]">{s.title}</h3>
+                {s.paras.map((p) => (
+                  <p key={p.slice(0, 40)} className="mt-2 text-[15px] leading-7 text-muted-foreground [unicode-bidi:plaintext]">{p}</p>
+                ))}
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {detail && gallery.length ? (
         <section id="gallery" aria-label={ar ? "معرض صور الحالة" : "Case gallery"} className="mt-10 scroll-mt-28">
           <div className="flex items-baseline justify-between gap-3">
@@ -206,7 +225,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
             <p className="text-sm text-muted-foreground">{gallery.length} {ar ? "صورة" : "images"}</p>
           </div>
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {gallery.map((img, i) => (
+            {gallery.slice(0, shown).map((img, i) => (
               <li key={img.src}>
                 <button type="button" onClick={() => setOpen(i)} aria-label={`${ar ? "تكبير" : "Enlarge"}: ${ar ? img.caption_ar : img.caption_en}`} className="group block w-full overflow-hidden rounded-xl border border-border bg-card text-start focus-visible:outline-2 focus-visible:outline-primary">
                   <span className="relative block overflow-hidden">
@@ -218,13 +237,20 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
               </li>
             ))}
           </ul>
+          {shown < gallery.length ? (
+            <button type="button" onClick={() => setShown(gallery.length)} className="mt-5 inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary">
+              {ar ? `إظهار كل الصور (${gallery.length})` : `Show all ${gallery.length} images`}
+            </button>
+          ) : null}
           {detail.video ? (
             <figure className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
               <CaseReel src={detail.video} poster={gallery[0]?.src} ar={ar} />
               <figcaption className="px-3 py-2 text-xs leading-5 text-muted-foreground">{ar ? "فيديو المشروع: قبل وبعد إعادة التصميم" : "Project reel: before and after the redesign"}</figcaption>
             </figure>
           ) : null}
-          <p className="mt-3 text-sm leading-6 text-muted-foreground [unicode-bidi:plaintext]">{ar ? detail.evidence_ar : detail.evidence_en}</p>
+          {(ar ? detail.evidence_ar : detail.evidence_en) ? (
+            <p className="mt-3 text-sm leading-6 text-muted-foreground [unicode-bidi:plaintext]">{ar ? detail.evidence_ar : detail.evidence_en}</p>
+          ) : null}
         </section>
       ) : null}
 
