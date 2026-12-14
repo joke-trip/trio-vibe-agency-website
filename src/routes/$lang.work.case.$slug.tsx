@@ -5,8 +5,7 @@ import { pageHead, jsonLd, breadcrumbJsonLd } from "@/components/seo/meta";
 import { localized } from "@/lib/content.types";
 import { contactHref } from "@/lib/contact-prefill";
 import { caseStudies, caseStudyBySlug } from "@/lib/case-studies";
-import { caseDetails, type CaseDetail } from "@/lib/case-studies-detail";
-import { getWorkCase } from "@/lib/work.functions";
+import { caseDetails } from "@/lib/case-studies-detail";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { BeforeAfter, beforeAfterPairs } from "@/components/sections/work/before-after";
@@ -15,10 +14,9 @@ import { trackEvent } from "@/lib/analytics";
 export const Route = createFileRoute("/$lang/work/case/$slug")({
   loader: async ({ params }) => {
     const content = await getHomeContent({ data: { lang: params.lang as "en" | "ar" } });
-    // The database wins; the built-in copy is the fallback inside loadWorkCase.
-    const workCase = await getWorkCase({ data: { slug: params.slug } });
-    if (!workCase) throw notFound();
-    return { content, study: workCase.study, detail: workCase.detail };
+    const study = caseStudyBySlug(params.slug);
+    if (!study) throw notFound();
+    return { content, study };
   },
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
@@ -64,13 +62,13 @@ function CaseReel({ src, poster, ar }: { src: string; poster?: string | undefine
 }
 
 function CaseRoute() {
-  const { content, study, detail } = Route.useLoaderData();
-  return <TransferredCase study={study} detail={detail} lang={content.lang} />;
+  const { content, study } = Route.useLoaderData();
+  return <TransferredCase study={study} lang={content.lang} />;
 }
 
-function TransferredCase({ study, detail: detailProp, lang }: { study: NonNullable<ReturnType<typeof caseStudyBySlug>>; detail?: CaseDetail; lang: "en" | "ar" }) {
+function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof caseStudyBySlug>>; lang: "en" | "ar" }) {
   const ar = lang === "ar";
-  const detail = detailProp ?? caseDetails[study.slug];
+  const detail = caseDetails[study.slug];
   const gallery = detail?.gallery ?? [];
   const pairs = beforeAfterPairs(gallery);
   const index = caseStudies.findIndex((c) => c.slug === study.slug);

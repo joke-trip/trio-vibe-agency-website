@@ -7,7 +7,6 @@ import type { Lang } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { contactSchema } from "@/lib/contact";
-import { describeError } from "@/lib/log-error";
 import { submitBrief } from "@/lib/contact.functions";
 import { trackEvent } from "@/lib/analytics";
 import { BUDGET_TO_FORM, MARKET_LABELS, SERVICE_CAPABILITIES, type ContactPrefill } from "@/lib/contact-prefill";
@@ -266,17 +265,11 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
     setFieldErrors({}); setState("sending");
     const parsed = contactSchema.safeParse({ ...brief, company_website: String(data.get("company_website") ?? ""), startedAt: startedAt.current });
     let saved = false;
-    if (!parsed.success) console.error("[contact] client validation failed:", parsed.error.issues);
     if (parsed.success) {
       try {
         const result = await submit({ data: parsed.data });
         saved = Boolean(result.ok);
-        // Visitors keep the friendly popout; the real reason goes to the console.
-        if (!result.ok) console.error("[contact] the server did not save the brief:", result.message ?? "(no message returned)");
-      } catch (cause) {
-        console.error("[contact] submit threw:", describeError(cause));
-        saved = false;
-      }
+      } catch { saved = false; }
     }
     if (saved) trackEvent("contact_submit", { intent: initial.diagnostic ? "diagnostic" : "project" });
     setState("idle");

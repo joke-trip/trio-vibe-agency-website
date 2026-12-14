@@ -6,12 +6,10 @@ import { signMedia, signPaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
 import { isRemovedMedia } from "./brand-groups";
 import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices, fixSectorName } from "./fallback-content";
-import { loadClientLogos, loadTestimonials } from "./work-content";
 
-// Fallback section copy (2026-12-13): short, Egypt+Gulf Arabic, no filler.
-// Used only to fill a field the database row leaves empty. The database wins
-// whenever it has text, so a headline edited in /admin always reaches the
-// site. db/seed.sql carries the same text for fresh installs.
+// Cleaned section copy (2026-12-13): short, Egypt+Gulf Arabic, no filler.
+// Applied over DB rows so the published site reflects it immediately;
+// db/seed.sql carries the same text for fresh installs.
 const sectionCopy: Record<string, Record<string, string>> = {
   hero: { eyebrow_en: "Creative & Growth Agency", eyebrow_ar: "وكالة إبداع ونمو", headline_en: "You imagine. We create.", headline_ar: "أنت تتخيّل. نحن نصنع.", sub_en: "Strategy, identity, content, digital marketing, websites and apps in one system that brings customers, not just views — for brands in Egypt, Saudi Arabia and the UAE.", sub_ar: "استراتيجية وهوية ومحتوى وتسويق رقمي ومواقع وتطبيقات في نظام واحد يجلب عملاء، لا مجرد مشاهدات — لعلامات في مصر والسعودية والإمارات." },
   proof: { headline_en: "Numbers with cases behind them.", headline_ar: "أرقام لها حالات خلفها.", sub_en: "Documented campaign results.", sub_ar: "نتائج حملات موثقة." },
@@ -55,11 +53,8 @@ export const getHomeContent = createServerFn({ method: "GET" })
     const mergedCapabilities = [...capabilities, ...fallbackServices
       .filter((fb) => !disciplineSlugs.has(fb.slug) && !capabilities.some((r) => r.title_en === fb.title_en))
       .map((fb) => ({ id: `fallback-cap-${fb.slug}`, discipline: fb.discipline, title_en: fb.title_en, title_ar: fb.title_ar, description_en: fb.intro_en, description_ar: fb.intro_ar, sort_order: fb.sort_order, visible: true, created_at: fb.created_at, updated_at: fb.updated_at }))];
-    // Database articles first; the code list only fills what the database lacks.
-    const mergedArticles = [...articles, ...fallbackArticles.filter((fb) => !articles.some((a) => a.slug_en === fb.slug_en))].slice(0, 3);
+    const mergedArticles = [...fallbackArticles.slice(0, 3), ...articles.filter((a) => !fallbackArticles.some((fb) => fb.slug_en === a.slug_en))].slice(0, 3);
     const mergedCategories = [...categories, ...fallbackCategories.filter((c) => !categories.some((d) => d.slug === c.slug))];
-    // Phase B tables, with the built-in copy as the fallback when empty.
-    const [testimonials, clientLogos] = await Promise.all([loadTestimonials(client), loadClientLogos(client)]);
     const ids = new Set<string>();
     [...sections.filter((s) => s.key !== "team"), ...cases, ...portfolio, ...mergedArticles].forEach((row) => {
       const mediaId = "media_id" in row ? row.media_id : row.cover_media_id;
@@ -95,17 +90,7 @@ export const getHomeContent = createServerFn({ method: "GET" })
       ...parsed,
       logoUrl: brandUrls.get(parsed.brand.logo_path) ?? "",
       ogUrl: brandUrls.get(parsed.brand.og_path) ?? "",
-      sections: sections.filter((s) => s.key !== "team").map((s) => {
-        const fallback = sectionCopy[s.key];
-        if (!fallback) return s;
-        const merged: Record<string, unknown> = { ...s };
-        for (const [field, text] of Object.entries(fallback)) {
-          const current = merged[field];
-          if (typeof current !== "string" || current.trim() === "") merged[field] = text;
-        }
-        return merged as unknown as typeof s;
-      }), stats, cases: [], portfolio, capabilities: mergedCapabilities, channels, pillars, steps,
-      testimonials, clientLogos,
+      sections: sections.filter((s) => s.key !== "team").map((s) => sectionCopy[s.key] ? { ...s, ...sectionCopy[s.key] } : s), stats, cases: [], portfolio, capabilities: mergedCapabilities, channels, pillars, steps,
       toolGroups, tools, documents, services: mergedServices, sectors: mergedSectors, sectorCounts, sectorCovers, sectorWall, caseCovers, articles: mergedArticles, categories: mergedCategories, media,
       documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
     };
