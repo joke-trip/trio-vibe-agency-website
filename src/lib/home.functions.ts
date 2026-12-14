@@ -6,6 +6,7 @@ import { signMedia, signPaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
 import { isRemovedMedia } from "./brand-groups";
 import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices, fixSectorName } from "./fallback-content";
+import { loadClientLogos, loadTestimonials } from "./work-content";
 
 // Fallback section copy (2026-12-13): short, Egypt+Gulf Arabic, no filler.
 // Used only to fill a field the database row leaves empty. The database wins
@@ -57,6 +58,8 @@ export const getHomeContent = createServerFn({ method: "GET" })
     // Database articles first; the code list only fills what the database lacks.
     const mergedArticles = [...articles, ...fallbackArticles.filter((fb) => !articles.some((a) => a.slug_en === fb.slug_en))].slice(0, 3);
     const mergedCategories = [...categories, ...fallbackCategories.filter((c) => !categories.some((d) => d.slug === c.slug))];
+    // Phase B tables, with the built-in copy as the fallback when empty.
+    const [testimonials, clientLogos] = await Promise.all([loadTestimonials(client), loadClientLogos(client)]);
     const ids = new Set<string>();
     [...sections.filter((s) => s.key !== "team"), ...cases, ...portfolio, ...mergedArticles].forEach((row) => {
       const mediaId = "media_id" in row ? row.media_id : row.cover_media_id;
@@ -102,6 +105,7 @@ export const getHomeContent = createServerFn({ method: "GET" })
         }
         return merged as unknown as typeof s;
       }), stats, cases: [], portfolio, capabilities: mergedCapabilities, channels, pillars, steps,
+      testimonials, clientLogos,
       toolGroups, tools, documents, services: mergedServices, sectors: mergedSectors, sectorCounts, sectorCovers, sectorWall, caseCovers, articles: mergedArticles, categories: mergedCategories, media,
       documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
     };

@@ -136,7 +136,7 @@ function WorkRoute() {
           {ar ? "شركات أخرى عملنا معها" : "More businesses we have worked with"}
         </h2>
         <ul className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-          {ogClientLogos.map((logo) => (
+          {(content.clientLogos?.length ? content.clientLogos : ogClientLogos).map((logo) => (
             <li key={logo.src} className="flex h-24 items-center justify-center rounded-2xl border border-border bg-[#f4f1ea] p-3">
               <img src={logo.src} alt={ar ? logo.alt_ar : logo.alt_en} width={logo.w} height={logo.h} loading="lazy" decoding="async" className="max-h-full w-auto max-w-full object-contain" />
             </li>

@@ -68,7 +68,7 @@ export function HomePage({ content }: { content: HomeContent }) {
     {section("downloads") ? <section className="container-site"><Downloads compact section={section("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}
     {section("process") ? <div className="defer-section"><Process section={numbered("process","06")!} steps={content.steps} lang={lang} /></div> : null}
     <div className="defer-section"><AboutTeaser lang={lang} /></div>
-    <div className="defer-section"><Testimonials lang={lang} /></div>
+    <div className="defer-section"><Testimonials lang={lang} items={content.testimonials} /></div>
     <div className="defer-section"><PricingSection teaser lang={lang} plans={defaultPlans.map((p) => p.slug === "growth" ? { ...p, most_chosen: true } : p)} whatsapp={content.contact.whatsapp} /></div>
     <div className="defer-section"><HomeGuidance lang={lang} /></div>
     <section id="start" className="container-site py-3 sm:py-8 lg:py-10">

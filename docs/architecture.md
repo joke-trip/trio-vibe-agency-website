@@ -101,3 +101,45 @@ verified second factor (`aal2`), enrolled by the app itself on first visit to
   the public key, but the mechanism is wrong.
 - Storage buckets are private, so images use signed links that expire after two
   hours.
+
+## Phase B: the content tables
+
+Seven tables carry content that used to live only in code:
+
+| Table | Rows after the import | Read by |
+|---|---|---|
+| `testimonials` | 12 | the home page testimonials block |
+| `client_logos` | 68 | the work index logo wall |
+| `work_cases` | 20 | not yet, see below |
+| `work_case_sections` | 150 | not yet, see below |
+| `work_case_steps` | about 30 | not yet, see below |
+| `work_case_gallery` | 400 or more | not yet, see below |
+| `work_case_metrics` | a handful | not yet, see below |
+
+Created by `supabase/migrations/20261214130000_phase_b_content_tables.sql`.
+Additive and idempotent; it creates tables, grants, read policies and indexes,
+and touches nothing that already exists.
+
+Writes are not granted to anon or authenticated on these tables. The admin
+saves them through the server with the service role, after the same allowlist
+and verified-second-factor check every other admin action uses, because that
+check does not depend on which schema holds `is_editor()`.
+
+The one-time import lives in `src/admin/import.functions.ts` and appears in
+`/admin` as "Import built-in content". It inserts with `on conflict do nothing`
+and never updates, so a second run cannot duplicate a row or undo an edit.
+Testimonials have no natural unique key, so they are seeded only when the table
+is empty.
+
+`src/lib/content-seed.ts` turns the built-in copy into rows, and
+`src/lib/work-content.ts` turns rows back into the view model. The test
+`src/test/content-seed.test.ts` round-trips the two and fails if the table path
+would ever render something different from the code path.
+
+**Still reading code on purpose:** the twenty case pages
+(`src/routes/$lang.work.case.$slug.tsx`) read `case-studies.ts` and
+`case-studies-detail.ts` directly inside the component. Switching them means
+moving that data into the route loader and passing it through three
+sub-components, which can change what the page renders. The data is imported
+and editable in the admin, and each of those collections says so in its header.
+The switch happens as its own reviewed step.
