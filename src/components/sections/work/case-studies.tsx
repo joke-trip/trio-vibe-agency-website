@@ -26,7 +26,10 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
     () => (filter === "all" ? caseStudies : caseStudies.filter((c) => c.kind === filter)),
     [filter],
   );
-  const activeIndex = Math.max(0, visible.findIndex((c) => c.slug === activeSlug));
+  const activeIndex = Math.max(
+    0,
+    visible.findIndex((c) => c.slug === activeSlug),
+  );
   const item = visible[activeIndex] ?? visible[0]!;
   const fileNo = String(caseStudies.indexOf(item) + 1).padStart(2, "0");
 
@@ -46,7 +49,10 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
     const rail = railRef.current;
     const tab = rail?.querySelector<HTMLElement>(`[data-case-tab="${item.slug}"]`);
     if (!rail || !tab || typeof rail.scrollTo !== "function") return;
-    rail.scrollTo({ left: tab.offsetLeft - rail.clientWidth / 2 + tab.clientWidth / 2, behavior: "smooth" });
+    rail.scrollTo({
+      left: tab.offsetLeft - rail.clientWidth / 2 + tab.clientWidth / 2,
+      behavior: "smooth",
+    });
   }, [item.slug]);
 
   // Gentle evidence-photo tilt, fine pointers only, transform written
@@ -78,9 +84,11 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
       id="case-studies"
       eyebrow={eyebrow ?? (ar ? "دراسات الحالة" : "Case studies")}
       title={ar ? "افتح ملفًا. شاهد الدليل بنفسك." : "Open a file. See the evidence yourself."}
-      sub={ar
-        ? "عشر دراسات حالة على لوحة التحقيق. اختر ملفًا من الدرج، واسحب أو استخدم الأسهم للتنقل بينها."
-        : "Ten case studies on the investigation board. Pick a file from the drawer, or swipe and use the arrows to move between them."}
+      sub={
+        ar
+          ? "عشر دراسات حالة على لوحة التحقيق. اختر ملفًا من الدرج، واسحب أو استخدم الأسهم للتنقل بينها."
+          : "Ten case studies on the investigation board. Pick a file from the drawer, or swipe and use the arrows to move between them."
+      }
     >
       <div
         className="case-dossier"
@@ -90,7 +98,11 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
         }}
       >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label={ar ? "تصفية الملفات" : "Filter files"}>
+          <div
+            className="flex flex-wrap gap-1.5"
+            role="group"
+            aria-label={ar ? "تصفية الملفات" : "Filter files"}
+          >
             {filters.map((f) => (
               <button
                 key={f.id}
@@ -98,14 +110,14 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 aria-pressed={filter === f.id}
                 onClick={() => applyFilter(f.id)}
                 className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors motion-reduce:transition-none ${
-                  filter === f.id
-                    ? "btn-chip-active"
-                    : "btn-chip"
+                  filter === f.id ? "btn-chip-active" : "btn-chip"
                 }`}
               >
                 {ar ? f.ar : f.en}
                 <span className="ms-1.5 text-xs opacity-75" dir="ltr">
-                  {f.id === "all" ? caseStudies.length : caseStudies.filter((c) => c.kind === f.id).length}
+                  {f.id === "all"
+                    ? caseStudies.length
+                    : caseStudies.filter((c) => c.kind === f.id).length}
                 </span>
               </button>
             ))}
@@ -114,10 +126,20 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
             <p className="text-sm font-semibold text-muted-foreground" dir="ltr" aria-hidden>
               {activeIndex + 1} / {visible.length}
             </p>
-            <button type="button" onClick={() => step(-1)} aria-label={ar ? "الملف السابق" : "Previous file"} className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary">
+            <button
+              type="button"
+              onClick={() => step(-1)}
+              aria-label={ar ? "الملف السابق" : "Previous file"}
+              className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+            >
               <ArrowLeft className="size-5 rtl:-scale-x-100" />
             </button>
-            <button type="button" onClick={() => step(1)} aria-label={ar ? "الملف التالي" : "Next file"} className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary">
+            <button
+              type="button"
+              onClick={() => step(1)}
+              aria-label={ar ? "الملف التالي" : "Next file"}
+              className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+            >
               <ArrowRight className="size-5 rtl:-scale-x-100" />
             </button>
           </div>
@@ -126,12 +148,18 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
         <article
           key={item.slug}
           aria-live="polite"
-          aria-label={ar ? `ملف قضية ${fileNo}: ${item.client}` : `Case file ${fileNo}: ${item.client}`}
+          aria-label={
+            ar ? `ملف قضية ${fileNo}: ${item.client}` : `Case file ${fileNo}: ${item.client}`
+          }
           className="evidence-board case-board relative overflow-hidden rounded-3xl border border-border"
           style={{ touchAction: "pan-y" }}
-          onPointerDown={(event) => { dragStart.current = event.clientX; dragged.current = false; }}
+          onPointerDown={(event) => {
+            dragStart.current = event.clientX;
+            dragged.current = false;
+          }}
           onPointerMove={(event) => {
-            if (dragStart.current !== null && Math.abs(event.clientX - dragStart.current) > 10) dragged.current = true;
+            if (dragStart.current !== null && Math.abs(event.clientX - dragStart.current) > 10)
+              dragged.current = true;
           }}
           onPointerUp={(event) => {
             if (dragStart.current === null) return;
@@ -140,9 +168,15 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
             if (Math.abs(dx) < 56) return;
             step(ar ? (dx > 0 ? 1 : -1) : dx < 0 ? 1 : -1);
           }}
-          onPointerCancel={() => { dragStart.current = null; }}
+          onPointerCancel={() => {
+            dragStart.current = null;
+          }}
           onClickCapture={(event) => {
-            if (dragged.current) { event.preventDefault(); event.stopPropagation(); dragged.current = false; }
+            if (dragged.current) {
+              event.preventDefault();
+              event.stopPropagation();
+              dragged.current = false;
+            }
           }}
         >
           <div aria-hidden className="evidence-string case-thread" />
@@ -150,7 +184,13 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
             {ar ? `ملف قضية ${fileNo}` : `Case file ${fileNo}`}
           </span>
           <span aria-hidden className="evidence-stamp case-stamp end-4 top-5 sm:end-8">
-            {item.kind === "performance" ? (ar ? "أرقام المصدر" : "Source figures") : (ar ? "نطاق موثق" : "Verified scope")}
+            {item.kind === "performance"
+              ? ar
+                ? "أرقام المصدر"
+                : "Source figures"
+              : ar
+                ? "نطاق موثق"
+                : "Verified scope"}
           </span>
 
           <div className="relative z-[1] grid items-center gap-5 px-4 pb-6 pt-14 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:px-12 lg:pb-9 lg:pt-16">
@@ -160,7 +200,10 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               onPointerMove={tilt}
               onPointerLeave={untilt}
             >
-              <span aria-hidden className="evidence-pin start-1/2 top-2 z-10 -translate-x-1/2 rtl:translate-x-1/2" />
+              <span
+                aria-hidden
+                className="evidence-pin start-1/2 top-2 z-10 -translate-x-1/2 rtl:translate-x-1/2"
+              />
               <span aria-hidden className="case-tape" />
               <img
                 src={item.image}
@@ -194,8 +237,15 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               {headlineMetrics.length ? (
                 <dl className="mt-5 grid grid-cols-3 gap-3 border-y border-dashed border-white/15 py-4">
                   {headlineMetrics.map((metric, i) => (
-                    <div key={metric!.value + metric!.label_en} className="case-metric" style={{ animationDelay: `${120 + i * 90}ms` }}>
-                      <dd className="font-display text-[clamp(1.35rem,4.5vw,2.1rem)] font-black leading-none text-primary" dir="ltr">
+                    <div
+                      key={metric!.value + metric!.label_en}
+                      className="case-metric"
+                      style={{ animationDelay: `${120 + i * 90}ms` }}
+                    >
+                      <dd
+                        className="font-display text-[clamp(1.35rem,4.5vw,2.1rem)] font-black leading-none text-primary"
+                        dir="ltr"
+                      >
                         <bdi>{metric!.value}</bdi>
                       </dd>
                       <dt className="mt-1.5 text-[11px] leading-4 text-muted-foreground sm:text-xs sm:leading-5">
@@ -207,7 +257,9 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               ) : (
                 <p className="mt-5 flex items-start gap-2.5 border-y border-dashed border-white/15 py-4 text-[15px] font-semibold leading-7">
                   <Fingerprint aria-hidden className="mt-1 size-5 shrink-0 text-primary" />
-                  <span className="[unicode-bidi:plaintext]">{ar ? item.services_ar : item.services_en}</span>
+                  <span className="[unicode-bidi:plaintext]">
+                    {ar ? item.services_ar : item.services_en}
+                  </span>
                 </p>
               )}
 
@@ -219,7 +271,11 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                   {ar ? "افتح الملف كاملًا" : "Open the full file"}
                   <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
                 </a>
-                <button type="button" onClick={() => step(1)} className="inline-flex min-h-12 items-center px-2 font-semibold text-primary underline-offset-4 hover:underline">
+                <button
+                  type="button"
+                  onClick={() => step(1)}
+                  className="inline-flex min-h-12 items-center px-2 font-semibold text-primary underline-offset-4 hover:underline"
+                >
                   {ar ? "الملف التالي" : "Next file"}
                 </button>
               </div>
@@ -248,7 +304,9 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 aria-current={active}
                 aria-label={ar ? `افتح ملف ${no}: ${c.client}` : `Open file ${no}: ${c.client}`}
                 onClick={() => select(c)}
-                onMouseEnter={() => { if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) select(c); }}
+                onMouseEnter={() => {
+                  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) select(c);
+                }}
                 onFocus={() => select(c)}
                 className={`case-tab group relative w-[8.75rem] shrink-0 overflow-hidden rounded-xl border text-start transition-[border-color,transform,opacity] duration-200 motion-reduce:transition-none sm:w-44 ${
                   active
@@ -257,9 +315,28 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 }`}
               >
                 <span className="relative block overflow-hidden">
-                  <img src={c.image} alt={ar ? `عمل ${c.client} في دراسة حالة Trio Vibe` : `${c.client} work in a Trio Vibe case study`} width={352} height={198} loading="lazy" draggable={false} className="aspect-[16/9] w-full select-none object-cover" />
-                  <span aria-hidden className={`absolute start-2 top-2 size-2 rounded-full shadow-[0_0_0_3px_rgba(220,38,38,0.25)] ${active ? "bg-red-500" : "bg-red-800"}`} />
-                  <span aria-hidden className="absolute bottom-1.5 end-2 rounded bg-black/75 px-1.5 py-0.5 font-display text-[11px] font-black text-primary" dir="ltr">
+                  <img
+                    src={c.image}
+                    alt={
+                      ar
+                        ? `عمل ${c.client} في دراسة حالة Trio Vibe`
+                        : `${c.client} work in a Trio Vibe case study`
+                    }
+                    width={352}
+                    height={198}
+                    loading="lazy"
+                    draggable={false}
+                    className="aspect-[16/9] w-full select-none object-cover"
+                  />
+                  <span
+                    aria-hidden
+                    className={`absolute start-2 top-2 size-2 rounded-full shadow-[0_0_0_3px_rgba(220,38,38,0.25)] ${active ? "bg-red-500" : "bg-red-800"}`}
+                  />
+                  <span
+                    aria-hidden
+                    className="absolute bottom-1.5 end-2 rounded bg-black/75 px-1.5 py-0.5 font-display text-[11px] font-black text-primary"
+                    dir="ltr"
+                  >
                     {no}
                   </span>
                 </span>
@@ -271,8 +348,9 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
           })}
         </div>
         <p className="mt-2 text-center text-xs text-muted-foreground">
-          <span className="[@media(hover:hover)_and_(pointer:fine)]:hidden">{ar ? "اضغط ملف أو اسحب اللوحة — كل قضية تفتح في مكانها" : "Tap a file or swipe the board — each case opens in place"}</span>
-          <span className="hidden [@media(hover:hover)_and_(pointer:fine)]:inline">{ar ? "مرّر فوق ملف أو اسحب اللوحة — كل قضية تفتح في مكانها" : "Hover a file or swipe the board — each case opens in place"}</span>
+          {ar
+            ? "اضغط أي ملف أو اسحب اللوحة — كل قضية تُفتح في مكانها"
+            : "Select a file or swipe the board — each case opens in place"}
         </p>
       </div>
     </SectionShell>

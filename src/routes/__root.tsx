@@ -1,6 +1,15 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { trackEvent } from "@/lib/analytics";
-import { Outlet, Link, createRootRouteWithContext, useRouter, HeadContent, Scripts, useRouterState, type ErrorComponentProps } from "@tanstack/react-router";
+import {
+  Outlet,
+  Link,
+  createRootRouteWithContext,
+  useRouter,
+  HeadContent,
+  Scripts,
+  useRouterState,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import appCss from "../styles.css?url";
@@ -17,47 +26,119 @@ function ChromeLinks({ lang }: { lang: "en" | "ar" }) {
     [`/${lang}/insights`, ar ? "المقالات" : "Articles"],
     [`/${lang}/contact`, ar ? "تواصل" : "Contact"],
   ];
-  return <>
-    <header className="border-b border-border"><div className="container-site flex min-h-16 flex-wrap items-center justify-between gap-3 py-3">
-      <a href={`/${lang}`} className="font-display text-xl font-bold text-primary">Trio Vibe</a>
-      <nav aria-label={ar ? "التنقل الرئيسي" : "Main navigation"} className="flex flex-wrap gap-1 text-sm text-muted-foreground">
-        {links.map(([href, label]) => <a key={href} href={href} className="flex min-h-11 items-center rounded-full px-3 transition-colors hover:text-primary">{label}</a>)}
-        <a href={ar ? "/en" : "/ar"} hrefLang={ar ? "en" : "ar"} className="flex min-h-11 items-center rounded-full px-3 btn-secondary">{ar ? "English" : "العربية"}</a>
-      </nav>
-    </div></header>
-  </>;
+  return (
+    <>
+      <header className="border-b border-border">
+        <div className="container-site flex min-h-16 flex-wrap items-center justify-between gap-3 py-3">
+          <a href={`/${lang}`} className="font-display text-xl font-bold text-primary">
+            Trio Vibe
+          </a>
+          <nav
+            aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}
+            className="flex flex-wrap gap-1 text-sm text-muted-foreground"
+          >
+            {links.map(([href, label]) => (
+              <a
+                key={href}
+                href={href}
+                className="flex min-h-11 items-center rounded-full px-3 transition-colors hover:text-primary"
+              >
+                {label}
+              </a>
+            ))}
+            <a
+              href={ar ? "/en" : "/ar"}
+              hrefLang={ar ? "en" : "ar"}
+              className="flex min-h-11 items-center rounded-full px-3 btn-secondary"
+            >
+              {ar ? "English" : "العربية"}
+            </a>
+          </nav>
+        </div>
+      </header>
+    </>
+  );
 }
 function ChromeFooter({ lang }: { lang: "en" | "ar" }) {
   const ar = lang === "ar";
-  return <footer className="border-t border-border py-8"><div className="container-site flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-    <span>© {new Date().getFullYear()} Trio Vibe</span>
-    <nav aria-label={ar ? "روابط قانونية" : "Legal links"} className="flex flex-wrap gap-1">
-      <a href={`/${lang}/privacy`} className="flex min-h-11 items-center px-3 hover:text-primary">{ar ? "سياسة الخصوصية" : "Privacy policy"}</a>
-      <a href={`/${lang}/terms`} className="flex min-h-11 items-center px-3 hover:text-primary">{ar ? "الشروط والأحكام" : "Terms"}</a>
-      <a href={`/${lang}/contact`} className="flex min-h-11 items-center px-3 hover:text-primary">{ar ? "تواصل" : "Contact"}</a>
-    </nav>
-  </div></footer>;
+  return (
+    <footer className="border-t border-border py-8">
+      <div className="container-site flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+        <span>© {new Date().getFullYear()} Trio Vibe</span>
+        <nav aria-label={ar ? "روابط قانونية" : "Legal links"} className="flex flex-wrap gap-1">
+          <a
+            href={`/${lang}/privacy`}
+            className="flex min-h-11 items-center px-3 hover:text-primary"
+          >
+            {ar ? "سياسة الخصوصية" : "Privacy policy"}
+          </a>
+          <a href={`/${lang}/terms`} className="flex min-h-11 items-center px-3 hover:text-primary">
+            {ar ? "الشروط والأحكام" : "Terms"}
+          </a>
+          <a
+            href={`/${lang}/contact`}
+            className="flex min-h-11 items-center px-3 hover:text-primary"
+          >
+            {ar ? "تواصل" : "Contact"}
+          </a>
+        </nav>
+      </div>
+    </footer>
+  );
 }
 function useLangTitle(title: string) {
-  useEffect(() => { document.title = title; }, [title]);
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
 }
 function NotFoundComponent() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const lang = pathname.startsWith("/ar") ? "ar" : "en";
   const ar = lang === "ar";
   useLangTitle(ar ? "الصفحة غير موجودة — Trio Vibe" : "Page not found — Trio Vibe");
-  return <div className="flex min-h-screen flex-col bg-background"><ChromeLinks lang={lang} />
-    <main className="grid flex-1 place-items-center px-6 py-16 text-center"><div>
-      <p className="font-display text-9xl text-primary">404</p>
-      <h1 className="mt-5 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">{ar ? "هذه الصفحة غير موجودة." : "This page moved on."}</h1>
-      <p className="mt-4 text-muted-foreground">{ar ? "ربما تغير الرابط. معرض الأعمال والخدمات والمقالات ما زالت هنا." : "The link may have changed. The portfolio, services and articles are still here."}</p>
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Link to="/$lang" params={{ lang }} className="inline-flex min-h-12 items-center rounded-full px-6 py-3 font-semibold btn-primary">{ar ? "العودة إلى الرئيسية" : "Back to Trio Vibe"}</Link>
-        <a href={`/${lang}/insights`} className="inline-flex min-h-12 items-center rounded-full px-6 py-3 btn-secondary">{ar ? "تصفح المقالات" : "Browse articles"}</a>
-        <a href={`https://wa.me/201094262726?text=${encodeURIComponent(ar ? "أهلًا Trio Vibe، وصلت لصفحة غير موجودة وأرغب في الاستفسار عن مشروع." : "Hello Trio Vibe, I landed on a missing page and would like to ask about a project.")}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click", { location: "not_found" })} className="inline-flex min-h-12 items-center rounded-full px-6 py-3 font-semibold btn-secondary">{ar ? "اسألنا على واتساب" : "Ask us on WhatsApp"}</a>
-      </div>
-    </div></main>
-    <ChromeFooter lang={lang} /></div>;
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <ChromeLinks lang={lang} />
+      <main className="grid flex-1 place-items-center px-6 py-16 text-center">
+        <div>
+          <p className="font-display text-9xl text-primary">404</p>
+          <h1 className="mt-5 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">
+            {ar ? "هذه الصفحة غير موجودة." : "This page moved on."}
+          </h1>
+          <p className="mt-4 text-muted-foreground">
+            {ar
+              ? "ربما تغير الرابط. معرض الأعمال والخدمات والمقالات ما زالت هنا."
+              : "The link may have changed. The portfolio, services and articles are still here."}
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link
+              to="/$lang"
+              params={{ lang }}
+              className="inline-flex min-h-12 items-center rounded-full px-6 py-3 font-semibold btn-primary"
+            >
+              {ar ? "العودة إلى الرئيسية" : "Back to Trio Vibe"}
+            </Link>
+            <a
+              href={`/${lang}/insights`}
+              className="inline-flex min-h-12 items-center rounded-full px-6 py-3 btn-secondary"
+            >
+              {ar ? "تصفح المقالات" : "Browse articles"}
+            </a>
+            <a
+              href={`https://wa.me/201094262726?text=${encodeURIComponent(ar ? "أهلًا Trio Vibe، وصلت لصفحة غير موجودة وأرغب في الاستفسار عن مشروع." : "Hello Trio Vibe, I landed on a missing page and would like to ask about a project.")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent("whatsapp_click", { location: "not_found" })}
+              className="inline-flex min-h-12 items-center rounded-full px-6 py-3 font-semibold btn-secondary"
+            >
+              {ar ? "اسألنا على واتساب" : "Ask us on WhatsApp"}
+            </a>
+          </div>
+        </div>
+      </main>
+      <ChromeFooter lang={lang} />
+    </div>
+  );
 }
 
 function ErrorComponent({ reset }: ErrorComponentProps) {
@@ -66,26 +147,60 @@ function ErrorComponent({ reset }: ErrorComponentProps) {
   const lang = pathname.startsWith("/ar") ? "ar" : "en";
   const ar = lang === "ar";
   useLangTitle(ar ? "تعذر تحميل المحتوى — Trio Vibe" : "Content could not load — Trio Vibe");
-  return <div className="flex min-h-screen flex-col bg-background"><ChromeLinks lang={lang} />
-    <main className="grid flex-1 place-items-center px-6 py-16 text-center"><div className="max-w-lg">
-      <p className="eyebrow">Trio Vibe</p>
-      <h1 className="mt-4 font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{ar ? "تعذر تحميل المحتوى." : "The content could not load."}</h1>
-      <p className="mt-5 leading-7 text-muted-foreground">{ar ? "حاول مرة أخرى. إذا كانت خدمة المحتوى متوقفة، فلن نعرض نصًا بديلًا وهميًا مكانها." : "Please try again. If the content service is offline, no placeholder copy is shown in its place."}</p>
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <button onClick={() => { router.invalidate(); reset(); }} className="min-h-12 rounded-full px-6 py-3 font-semibold btn-primary">{ar ? "حاول مرة أخرى" : "Try again"}</button>
-        <a href={`/${lang}`} className="inline-flex min-h-12 items-center rounded-full px-6 py-3 btn-secondary">{ar ? "الرئيسية" : "Home"}</a>
-      </div>
-    </div></main>
-    <ChromeFooter lang={lang} /></div>;
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <ChromeLinks lang={lang} />
+      <main className="grid flex-1 place-items-center px-6 py-16 text-center">
+        <div className="max-w-lg">
+          <p className="eyebrow">Trio Vibe</p>
+          <h1 className="mt-4 font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">
+            {ar ? "تعذر تحميل المحتوى." : "The content could not load."}
+          </h1>
+          <p className="mt-5 leading-7 text-muted-foreground">
+            {ar
+              ? "حاول مرة أخرى. إذا كانت خدمة المحتوى متوقفة، فلن نعرض نصًا بديلًا وهميًا مكانها."
+              : "Please try again. If the content service is offline, no placeholder copy is shown in its place."}
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <button
+              onClick={() => {
+                router.invalidate();
+                reset();
+              }}
+              className="min-h-12 rounded-full px-6 py-3 font-semibold btn-primary"
+            >
+              {ar ? "حاول مرة أخرى" : "Try again"}
+            </button>
+            <a
+              href={`/${lang}`}
+              className="inline-flex min-h-12 items-center rounded-full px-6 py-3 btn-secondary"
+            >
+              {ar ? "الرئيسية" : "Home"}
+            </a>
+          </div>
+        </div>
+      </main>
+      <ChromeFooter lang={lang} />
+    </div>
+  );
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    meta: [{ charSet: "utf-8" }, { name: "viewport", content: "width=device-width, initial-scale=1" }, { property: "og:site_name", content: "Trio Vibe" }],
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { property: "og:site_name", content: "Trio Vibe" },
+    ],
     links: [
-      { rel: "stylesheet", href: appCss }, { rel: "icon", type: "image/png", href: "/favicon.png" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" }, { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Changa:wght@500;600;700;800&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Readex+Pro:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" },
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Changa:wght@500;600;700;800&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Readex+Pro:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -97,7 +212,47 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const arabic = pathname.startsWith("/ar");
-  return <html lang={arabic ? "ar" : "en"} dir={arabic ? "rtl" : "ltr"} suppressHydrationWarning><head><HeadContent /><style dangerouslySetInnerHTML={{ __html: ".loading-screen{overflow:clip;position:fixed;inset:0;z-index:100;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;padding:1.5rem;background:radial-gradient(circle at 50% 42%,#20150c 0%,#0a0705 58%,#050403 100%);animation:tvLoaderOut .35s cubic-bezier(.22,1,.36,1) .85s forwards}.loading-screen .loading-halo{position:absolute;top:50%;left:50%;width:min(560px,120vw);aspect-ratio:1;transform:translate(-50%,-58%);border-radius:50%;background:radial-gradient(circle,rgba(249,115,22,.34) 0%,rgba(194,65,12,.16) 42%,transparent 68%);animation:tvLoaderHalo .9s cubic-bezier(.22,1,.36,1) both}.loading-screen .loading-inner{position:relative;display:block}.loading-screen .loading-logo{display:block;width:min(340px,74vw);height:auto;object-fit:contain;filter:drop-shadow(0 0 18px rgba(249,115,22,.45));animation:tvLogoReveal .8s cubic-bezier(.22,1,.36,1) both}@media(max-width:640px){.loading-screen .loading-logo{width:min(280px,76vw)}}.loading-screen .loading-flare{position:absolute;top:46%;left:0;width:100%;height:2px;opacity:0;background:linear-gradient(90deg,transparent,rgba(254,215,170,.95) 50%,transparent);box-shadow:0 0 26px 4px rgba(249,115,22,.75);animation:tvLoaderFlare .8s cubic-bezier(.22,1,.36,1) both}.loading-screen .loading-pct{font-family:'Space Grotesk',system-ui,sans-serif;font-size:.82rem;font-weight:600;letter-spacing:.32em;text-indent:.32em;color:#fdba74;font-variant-numeric:tabular-nums;min-height:1em;counter-reset:tvpct var(--tv-pct,0);animation:tvPctCount .75s cubic-bezier(.65,0,.35,1) both}.loading-screen .loading-pct::after{content:counter(tvpct) '%'}@property --tv-pct{syntax:'<integer>';initial-value:0;inherits:false}.loading-screen .loading-bar{width:min(240px,58vw);height:3px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden}.loading-screen .loading-bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(100deg,#fdba74,#f97316 45%,#c2410c);transform-origin:left center;animation:loading-fill .75s cubic-bezier(.65,0,.35,1) both}@keyframes tvLogoReveal{0%{opacity:0;clip-path:inset(0 100% 0 0);transform:translateY(16px) scale(.96)}45%{opacity:1}70%{clip-path:inset(0 0 0 0);transform:translateY(0) scale(1.02)}100%{opacity:1;clip-path:inset(0 0 0 0);transform:none}}@keyframes tvLoaderHalo{0%{opacity:0;transform:translate(-50%,-58%) scale(.72)}55%{opacity:1}100%{opacity:.85;transform:translate(-50%,-58%) scale(1.08)}}@keyframes tvLoaderFlare{0%,18%{opacity:0;transform:translateX(-55%) scaleX(.35)}48%{opacity:.95;transform:none}78%,100%{opacity:0;transform:translateX(55%) scaleX(.35)}}@keyframes tvPctCount{from{--tv-pct:0}to{--tv-pct:100}}@keyframes loading-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes tvLoaderOut{to{opacity:0;visibility:hidden}}@media(prefers-reduced-motion:reduce){.loading-screen{display:none!important}}" }} /></head><body><div className="loading-screen" aria-hidden="true" dir="ltr" suppressHydrationWarning><span className="loading-halo" /><span className="loading-inner"><img className="loading-logo" src={LOGO_DATA_URI} alt="Trio Vibe" width="560" height="166" fetchPriority="high" decoding="sync" /><span className="loading-flare" /></span><span className="loading-bar"><i /></span></div><script dangerouslySetInnerHTML={{ __html: "try{var s=document.currentScript.previousElementSibling;if(sessionStorage.getItem('tv-intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches){s.style.display='none'}else{sessionStorage.setItem('tv-intro-seen','1')}}catch(e){}" }} />{children}<Scripts /></body></html>;
+  return (
+    <html lang={arabic ? "ar" : "en"} dir={arabic ? "rtl" : "ltr"} suppressHydrationWarning>
+      <head>
+        <HeadContent />
+        <style
+          dangerouslySetInnerHTML={{
+            __html:
+              ".loading-screen{overflow:clip;position:fixed;inset:0;z-index:100;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;padding:1.5rem;background:radial-gradient(circle at 50% 42%,#20150c 0%,#0a0705 58%,#050403 100%);animation:tvLoaderOut .35s cubic-bezier(.22,1,.36,1) .85s forwards}.loading-screen .loading-halo{position:absolute;top:50%;left:50%;width:min(560px,120vw);aspect-ratio:1;transform:translate(-50%,-58%);border-radius:50%;background:radial-gradient(circle,rgba(249,115,22,.34) 0%,rgba(194,65,12,.16) 42%,transparent 68%);animation:tvLoaderHalo .9s cubic-bezier(.22,1,.36,1) both}.loading-screen .loading-inner{position:relative;display:block}.loading-screen .loading-logo{display:block;width:min(340px,74vw);height:auto;object-fit:contain;filter:drop-shadow(0 0 18px rgba(249,115,22,.45));animation:tvLogoReveal .8s cubic-bezier(.22,1,.36,1) both}@media(max-width:640px){.loading-screen .loading-logo{width:min(280px,76vw)}}.loading-screen .loading-flare{position:absolute;top:46%;left:0;width:100%;height:2px;opacity:0;background:linear-gradient(90deg,transparent,rgba(254,215,170,.95) 50%,transparent);box-shadow:0 0 26px 4px rgba(249,115,22,.75);animation:tvLoaderFlare .8s cubic-bezier(.22,1,.36,1) both}.loading-screen .loading-pct{font-family:'Space Grotesk',system-ui,sans-serif;font-size:.82rem;font-weight:600;letter-spacing:.32em;text-indent:.32em;color:#fdba74;font-variant-numeric:tabular-nums;min-height:1em;counter-reset:tvpct var(--tv-pct,0);animation:tvPctCount .75s cubic-bezier(.65,0,.35,1) both}.loading-screen .loading-pct::after{content:counter(tvpct) '%'}@property --tv-pct{syntax:'<integer>';initial-value:0;inherits:false}.loading-screen .loading-bar{width:min(240px,58vw);height:3px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden}.loading-screen .loading-bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(100deg,#fdba74,#f97316 45%,#c2410c);transform-origin:left center;animation:loading-fill .75s cubic-bezier(.65,0,.35,1) both}@keyframes tvLogoReveal{0%{opacity:0;clip-path:inset(0 100% 0 0);transform:translateY(16px) scale(.96)}45%{opacity:1}70%{clip-path:inset(0 0 0 0);transform:translateY(0) scale(1.02)}100%{opacity:1;clip-path:inset(0 0 0 0);transform:none}}@keyframes tvLoaderHalo{0%{opacity:0;transform:translate(-50%,-58%) scale(.72)}55%{opacity:1}100%{opacity:.85;transform:translate(-50%,-58%) scale(1.08)}}@keyframes tvLoaderFlare{0%,18%{opacity:0;transform:translateX(-55%) scaleX(.35)}48%{opacity:.95;transform:none}78%,100%{opacity:0;transform:translateX(55%) scaleX(.35)}}@keyframes tvPctCount{from{--tv-pct:0}to{--tv-pct:100}}@keyframes loading-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes tvLoaderOut{to{opacity:0;visibility:hidden}}@media(prefers-reduced-motion:reduce){.loading-screen{display:none!important}}",
+          }}
+        />
+      </head>
+      <body>
+        <div className="loading-screen" aria-hidden="true" dir="ltr" suppressHydrationWarning>
+          <span className="loading-halo" />
+          <span className="loading-inner">
+            <img
+              className="loading-logo"
+              src={LOGO_DATA_URI}
+              alt="Trio Vibe"
+              width="560"
+              height="166"
+              fetchPriority="high"
+              decoding="sync"
+            />
+            <span className="loading-flare" />
+          </span>
+          <span className="loading-bar">
+            <i />
+          </span>
+        </div>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var s=document.currentScript.previousElementSibling;if(sessionStorage.getItem('tv-intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches){s.style.display='none'}else{sessionStorage.setItem('tv-intro-seen','1')}}catch(e){}",
+          }}
+        />
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
 }
 
 function RootComponent() {
@@ -106,14 +261,35 @@ function RootComponent() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let cleanup: (() => void) | undefined;
-    import("lenis").then(({ default: Lenis }) => {
-      const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
-      let frame = 0;
-      const raf = (time: number) => { lenis.raf(time); frame = requestAnimationFrame(raf); };
-      frame = requestAnimationFrame(raf);
-      cleanup = () => { cancelAnimationFrame(frame); lenis.destroy(); };
-    }).catch(() => undefined);
-    return () => cleanup?.();
+    let cancelled = false;
+    // Smooth-scroll is not needed for the first screen; load it at idle
+    // so it stays off the hero/LCP path.
+    const start = () => {
+      if (cancelled) return;
+      import("lenis")
+        .then(({ default: Lenis }) => {
+          const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
+          let frame = 0;
+          const raf = (time: number) => {
+            lenis.raf(time);
+            frame = requestAnimationFrame(raf);
+          };
+          frame = requestAnimationFrame(raf);
+          cleanup = () => {
+            cancelAnimationFrame(frame);
+            lenis.destroy();
+          };
+        })
+        .catch(() => undefined);
+    };
+    const idle = window.requestIdleCallback?.(start, { timeout: 2500 });
+    const timer = idle === undefined ? window.setTimeout(start, 1200) : undefined;
+    return () => {
+      cancelled = true;
+      if (idle !== undefined) window.cancelIdleCallback?.(idle);
+      if (timer !== undefined) window.clearTimeout(timer);
+      cleanup?.();
+    };
   }, []);
   // Pause animations only while their section is offscreen; every visible
   // animation keeps running exactly as designed. The CSS class covers
@@ -134,7 +310,10 @@ function RootComponent() {
         if (!target || !section.contains(target)) continue;
         if (target.closest("header, .loading-screen")) continue;
         if (offscreen) {
-          if (animation.playState === "running") { animation.pause(); pausedByUs.add(animation); }
+          if (animation.playState === "running") {
+            animation.pause();
+            pausedByUs.add(animation);
+          }
         } else if (pausedByUs.delete(animation) && animation.playState === "paused") {
           animation.play();
         }
@@ -150,7 +329,9 @@ function RootComponent() {
       { rootMargin: "120px 0px" },
     );
     const timer = window.setTimeout(() => {
-      document.querySelectorAll("main section, main article, footer").forEach((el) => observer.observe(el));
+      document
+        .querySelectorAll("main section, main article, footer")
+        .forEach((el) => observer.observe(el));
     }, 1500);
     return () => {
       window.clearTimeout(timer);
@@ -160,8 +341,19 @@ function RootComponent() {
       pausedByUs.clear();
     };
   }, [pathname]);
-  useEffect(() => supabase.auth.onAuthStateChange((event) => {
-    if (["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) router.invalidate();
-  }).data.subscription.unsubscribe, [router]);
-  return <QueryClientProvider client={queryClient}><BackgroundGlow /><div className="relative z-[1]"><Outlet /></div></QueryClientProvider>;
+  useEffect(
+    () =>
+      supabase.auth.onAuthStateChange((event) => {
+        if (["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) router.invalidate();
+      }).data.subscription.unsubscribe,
+    [router],
+  );
+  return (
+    <QueryClientProvider client={queryClient}>
+      <BackgroundGlow />
+      <div className="relative z-[1]">
+        <Outlet />
+      </div>
+    </QueryClientProvider>
+  );
 }

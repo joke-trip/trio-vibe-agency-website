@@ -18,7 +18,9 @@ export function LoadingScreen({ logoUrl = LOGO_DATA_URI }: { logoUrl?: string })
     try {
       if (sessionStorage.getItem("tv-intro-seen")) return;
       sessionStorage.setItem("tv-intro-seen", "1");
-    } catch { /* storage unavailable: show once for this mount */ }
+    } catch {
+      /* storage unavailable: show once for this mount */
+    }
     introStarted = true;
     setShow(true);
     const timer = setTimeout(() => setShow(false), 1050);
@@ -29,10 +31,20 @@ export function LoadingScreen({ logoUrl = LOGO_DATA_URI }: { logoUrl?: string })
     <div className="loading-screen" aria-hidden="true" dir="ltr">
       <span className="loading-halo" />
       <span className="loading-inner">
-        <img className="loading-logo" src={logoUrl || LOGO_DATA_URI} alt="Trio Vibe" width="560" height="166" fetchPriority="high" decoding="sync" />
+        <img
+          className="loading-logo"
+          src={logoUrl || LOGO_DATA_URI}
+          alt="Trio Vibe"
+          width="480"
+          height="142"
+          fetchPriority="high"
+          decoding="sync"
+        />
         <span className="loading-flare" />
       </span>
-      <span className="loading-bar"><i /></span>
+      <span className="loading-bar">
+        <i />
+      </span>
     </div>
   );
 }

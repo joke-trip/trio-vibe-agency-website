@@ -27,19 +27,57 @@ export function HeroDetective({ lang, progress }: { lang: Lang; progress: Motion
   const recoilDir = ar ? 1 : -1;
 
   // Gentle parallax as the hero scrolls away; the shot itself is early.
-  const x = useSpring(useTransform(progress, [0, 1], reduced ? [0, 0] : [0, recoilDir * -10]), { stiffness: 90, damping: 20 });
-  const y = useSpring(useTransform(progress, [0, 1], reduced ? [0, 0] : [0, -14]), { stiffness: 90, damping: 20 });
+  const x = useSpring(useTransform(progress, [0, 1], reduced ? [0, 0] : [0, recoilDir * -10]), {
+    stiffness: 90,
+    damping: 20,
+  });
+  const y = useSpring(useTransform(progress, [0, 1], reduced ? [0, 0] : [0, -14]), {
+    stiffness: 90,
+    damping: 20,
+  });
   // Recoil pivots at the gun hand, not the figure centre.
-  const recoilX = useTransform(progress, [0.055, 0.075, 0.13], reduced ? [0, 0, 0] : [0, recoilDir * 7, 0]);
-  const recoilRotate = useTransform(progress, [0.055, 0.075, 0.14], reduced ? [0, 0, 0] : [0, recoilDir * 2.2, 0]);
+  const recoilX = useTransform(
+    progress,
+    [0.055, 0.075, 0.13],
+    reduced ? [0, 0, 0] : [0, recoilDir * 7, 0],
+  );
+  const recoilRotate = useTransform(
+    progress,
+    [0.055, 0.075, 0.14],
+    reduced ? [0, 0, 0] : [0, recoilDir * 2.2, 0],
+  );
   const flashOpacity = useTransform(progress, [0.06, 0.075, 0.11], reduced ? [0, 0, 0] : [0, 1, 0]);
-  const flashScale = useTransform(progress, [0.06, 0.08, 0.11], reduced ? [1, 1, 1] : [0.45, 1.15, 0.65]);
-  const bulletTravel = useTransform(progress, [0.085, 0.16], reduced ? ["0%", "0%"] : ["0%", "355%"]);
-  const bulletOpacity = useTransform(progress, [0.08, 0.095, 0.155, 0.175], reduced ? [0, 0, 0, 0] : [0, 1, 1, 0]);
+  const flashScale = useTransform(
+    progress,
+    [0.06, 0.08, 0.11],
+    reduced ? [1, 1, 1] : [0.45, 1.15, 0.65],
+  );
+  const bulletTravel = useTransform(
+    progress,
+    [0.085, 0.16],
+    reduced ? ["0%", "0%"] : ["0%", "355%"],
+  );
+  const bulletOpacity = useTransform(
+    progress,
+    [0.08, 0.095, 0.155, 0.175],
+    reduced ? [0, 0, 0, 0] : [0, 1, 1, 0],
+  );
   const threadScale = useTransform(progress, [0.09, 0.17], reduced ? [0, 0] : [0, 1]);
-  const threadOpacity = useTransform(progress, [0.09, 0.17, 0.34, 0.5], reduced ? [0, 0, 0, 0] : [0, 0.65, 0.65, 0]);
-  const targetScale = useTransform(progress, [0.14, 0.17, 0.24], reduced ? [1, 1, 1] : [0.82, 1.22, 1]);
-  const targetOpacity = useTransform(progress, [0, 0.14, 0.17], reduced ? [0.9, 0.9, 0.9] : [0.45, 0.6, 1]);
+  const threadOpacity = useTransform(
+    progress,
+    [0.09, 0.17, 0.34, 0.5],
+    reduced ? [0, 0, 0, 0] : [0, 0.65, 0.65, 0],
+  );
+  const targetScale = useTransform(
+    progress,
+    [0.14, 0.17, 0.24],
+    reduced ? [1, 1, 1] : [0.82, 1.22, 1],
+  );
+  const targetOpacity = useTransform(
+    progress,
+    [0, 0.14, 0.17],
+    reduced ? [0.9, 0.9, 0.9] : [0.45, 0.6, 1],
+  );
 
   const fire = () => {
     if (reduced) return;
@@ -59,14 +97,25 @@ export function HeroDetective({ lang, progress }: { lang: Lang; progress: Motion
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setFiring(0), 750);
   };
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
 
   return (
     <motion.button
       type="button"
       onClick={fire}
-      onPointerEnter={(e) => { if (e.pointerType === "mouse") fire(); }}
-      aria-label={ar ? "المحقق يصيب الهدف — اضغط ليطلق مرة أخرى" : "The detective hits the target — press to fire again"}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") fire();
+      }}
+      aria-label={
+        ar
+          ? "المحقق يصيب الهدف — اضغط ليطلق مرة أخرى"
+          : "The detective hits the target — press to fire again"
+      }
       style={{ x, y }}
       className="hero-detective group absolute -bottom-24 start-0 z-10 w-20 cursor-pointer select-none sm:-bottom-28 sm:w-28 lg:-start-32 lg:-bottom-8 lg:w-56"
     >
@@ -80,34 +129,72 @@ export function HeroDetective({ lang, progress }: { lang: Lang; progress: Motion
           <span className="hero-detective-scene relative block rtl:-scale-x-100">
             <img
               src="/brand/detective-gun.svg"
-              alt={ar ? "محقق Trio Vibe يصيب هدف النمو" : "Trio Vibe detective hitting the growth target"}
+              alt={
+                ar
+                  ? "محقق Trio Vibe يصيب هدف النمو"
+                  : "Trio Vibe detective hitting the growth target"
+              }
               width={640}
               height={889}
               draggable={false}
               loading="eager"
+              fetchPriority="low"
               decoding="async"
               className="hero-detective-figure pointer-events-none h-auto w-full drop-shadow-[0_24px_44px_rgba(0,0,0,0.65)]"
             />
             {/* Red evidence thread from muzzle to target (fades after the hit) */}
-            <motion.span aria-hidden style={{ scaleX: threadScale, opacity: threadOpacity }} className="hero-detective-thread pointer-events-none absolute" />
-            {firing > 0 ? <span key={`t${firing}`} aria-hidden className="hero-detective-thread hero-detective-thread-tap pointer-events-none absolute" /> : null}
+            <motion.span
+              aria-hidden
+              style={{ scaleX: threadScale, opacity: threadOpacity }}
+              className="hero-detective-thread pointer-events-none absolute"
+            />
+            {firing > 0 ? (
+              <span
+                key={`t${firing}`}
+                aria-hidden
+                className="hero-detective-thread hero-detective-thread-tap pointer-events-none absolute"
+              />
+            ) : null}
             {/* Travelling tracer bullet */}
-            <motion.span aria-hidden style={{ opacity: bulletOpacity }} className="hero-detective-bullet-track pointer-events-none absolute">
+            <motion.span
+              aria-hidden
+              style={{ opacity: bulletOpacity }}
+              className="hero-detective-bullet-track pointer-events-none absolute"
+            >
               <motion.span style={{ x: bulletTravel }} className="hero-detective-bullet" />
-              {firing > 0 ? <span key={`b${firing}`} className="hero-detective-bullet hero-detective-bullet-tap" /> : null}
+              {firing > 0 ? (
+                <span
+                  key={`b${firing}`}
+                  className="hero-detective-bullet hero-detective-bullet-tap"
+                />
+              ) : null}
             </motion.span>
             {/* Muzzle flash: scroll-driven outer, tap-fired inner */}
-            <motion.span aria-hidden style={{ opacity: flashOpacity, scale: flashScale }} className="hero-detective-flash pointer-events-none absolute">
+            <motion.span
+              aria-hidden
+              style={{ opacity: flashOpacity, scale: flashScale }}
+              className="hero-detective-flash pointer-events-none absolute"
+            >
               <span className="hero-detective-flash-star" />
             </motion.span>
             {firing > 0 ? (
-              <span key={firing} aria-hidden className="hero-detective-flash hero-detective-flash-tap pointer-events-none absolute">
+              <span
+                key={firing}
+                aria-hidden
+                className="hero-detective-flash hero-detective-flash-tap pointer-events-none absolute"
+              >
                 <span className="hero-detective-flash-star" />
               </span>
             ) : null}
             {/* Target pinned on the card edge, clear of its content */}
-            <motion.span aria-hidden style={{ scale: targetScale, opacity: targetOpacity }} className="hero-detective-target pointer-events-none absolute">
-              <i /><i /><b />
+            <motion.span
+              aria-hidden
+              style={{ scale: targetScale, opacity: targetOpacity }}
+              className="hero-detective-target pointer-events-none absolute"
+            >
+              <i />
+              <i />
+              <b />
               {firing > 0 ? <span key={`r${firing}`} className="hero-detective-impact" /> : null}
             </motion.span>
           </span>

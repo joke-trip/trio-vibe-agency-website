@@ -1182,14 +1182,14 @@ html[dir="rtl"] .hero-stage-bar{transform-origin:right center}
 @supports (animation-timeline: view()){
   @media (prefers-reduced-motion: no-preference){
     .reveal-anim{animation:tvRevealUp .82s cubic-bezier(.16,1,.3,1) both;
-      animation-timeline:view();animation-range:entry 0% entry 42%}
-    .stagger-anim>.stagger-item:nth-child(2){animation-range:entry 4% entry 46%}
-    .stagger-anim>.stagger-item:nth-child(3){animation-range:entry 8% entry 50%}
-    .stagger-anim>.stagger-item:nth-child(4){animation-range:entry 12% entry 54%}
-    .stagger-anim>.stagger-item:nth-child(n+5){animation-range:entry 16% entry 58%}
+      animation-timeline:view();animation-range:entry 0% entry 20%}
+    .stagger-anim>.stagger-item:nth-child(2){animation-range:entry 2% entry 22%}
+    .stagger-anim>.stagger-item:nth-child(3){animation-range:entry 4% entry 24%}
+    .stagger-anim>.stagger-item:nth-child(4){animation-range:entry 6% entry 26%}
+    .stagger-anim>.stagger-item:nth-child(n+5){animation-range:entry 8% entry 28%}
   }
 }
-@keyframes tvRevealUp{from{transform:translateY(26px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes tvRevealUp{from{transform:translateY(14px);opacity:.35}to{transform:translateY(0);opacity:1}}
 
 /* Main-hero Welcome card (2026-12-14): the card leads the page, larger
    and wider than the old side column; the agency section follows below. */
@@ -1219,7 +1219,7 @@ html[dir="rtl"] .hero-stage-bar{transform-origin:right center}
 }
 
 /* Hero-first spacing + brand CTAs + header icons (2026-12-14) */
-@media(max-width:1023px){#top{padding-top:9.75rem}}
+@media(max-width:1023px){#top{padding-top:9.25rem}}
 .hero-cta{min-height:3.5rem;padding-inline:1.9rem;font-size:1rem}
 .cta-pin{position:absolute;top:.45rem;inset-inline-start:.7rem;width:.42rem;height:.42rem;border-radius:50%;
   background:oklch(55% .21 25);box-shadow:0 0 0 2px rgb(0 0 0/.35),0 0 10px oklch(55% .21 25/.9)}
