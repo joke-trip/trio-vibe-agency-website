@@ -70,7 +70,21 @@ export const getInsights = createServerFn({ method: "GET" })
       !dbArticles.some((d) => d.slug_en === a.slug_en) &&
       (!categoryId || a.category_id === categoryId || categories.find((c) => c.id === categoryId)?.slug === fallbackCategories.find((c) => c.id === a.category_id)?.slug) &&
       (!data.query || `${a.title_en} ${a.title_ar} ${a.excerpt_en} ${a.excerpt_ar}`.toLowerCase().includes(data.query.toLowerCase())));
-    const deepen = (row: Tables<"articles">) => { const fb = fallbackArticles.find((a) => a.slug_en === row.slug_en); return fb ? { ...row, title_ar: fb.title_ar, title_en: fb.title_en, excerpt_ar: fb.excerpt_ar, excerpt_en: fb.excerpt_en, body_ar: fb.body_ar, body_en: fb.body_en, seo_title_ar: row.seo_title_ar || fb.seo_title_ar, seo_title_en: row.seo_title_en || fb.seo_title_en, seo_description_ar: row.seo_description_ar || fb.seo_description_ar, seo_description_en: row.seo_description_en || fb.seo_description_en } : row; };
+    // The database row wins. The code copy only fills a field the row leaves
+    // blank, so an article edited in /admin is never overwritten here.
+    const preferDb = (dbValue: string | null | undefined, fallbackValue: string) => (typeof dbValue === "string" && dbValue.trim() !== "" ? dbValue : fallbackValue);
+    const deepen = (row: Tables<"articles">) => {
+      const fb = fallbackArticles.find((a) => a.slug_en === row.slug_en);
+      if (!fb) return row;
+      return {
+        ...row,
+        title_ar: preferDb(row.title_ar, fb.title_ar), title_en: preferDb(row.title_en, fb.title_en),
+        excerpt_ar: preferDb(row.excerpt_ar, fb.excerpt_ar), excerpt_en: preferDb(row.excerpt_en, fb.excerpt_en),
+        body_ar: preferDb(row.body_ar, fb.body_ar), body_en: preferDb(row.body_en, fb.body_en),
+        seo_title_ar: preferDb(row.seo_title_ar, fb.seo_title_ar), seo_title_en: preferDb(row.seo_title_en, fb.seo_title_en),
+        seo_description_ar: preferDb(row.seo_description_ar, fb.seo_description_ar), seo_description_en: preferDb(row.seo_description_en, fb.seo_description_en),
+      };
+    };
     const merged = [...dbArticles.map(deepen), ...local]
       .sort((a, b) => Date.parse(b.published_at ?? b.created_at) - Date.parse(a.published_at ?? a.created_at));
     const PAGE_SIZE = 9;
