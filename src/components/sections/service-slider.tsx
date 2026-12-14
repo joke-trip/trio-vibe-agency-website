@@ -122,7 +122,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
       onMouseEnter={() => setInteractionPaused(true)}
       onMouseLeave={() => setInteractionPaused(false)}
       onFocus={() => setInteractionPaused(true)}
-      onBlur={() => setInteractionPaused(false)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setInteractionPaused(false); }}
       onKeyDown={(event) => {
         if ((event.target as HTMLElement).closest("button, a, input, textarea, select")) return;
         if (event.key === "ArrowRight") go(ar ? index - 1 : index + 1);

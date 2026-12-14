@@ -202,29 +202,29 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         failTitle: "Your message is ready", failBody: "We couldn't save your brief automatically, so please send the full message below on WhatsApp or by email — nothing is lost.",
         sendWhats: "Send on WhatsApp", sendMail: "Send by email", close: "Close", another: "Send another request", mailSubject: "New project request — Trio Vibe",
         sum: { name: "Name", brand: "Brand", service: "Service", market: "Market", budget: "Budget", phone: "Phone / WhatsApp", email: "Email", details: "Project details" } }
-    : { step1: "عنك", step2: "مشروعك", step3: "الميزانية والتفاصيل", step4: "المراجعة والإرسال", name: "اسمك", email: "البريد الإلكتروني", phone: "رقم الهاتف / واتساب", country: "كود الدولة", brand: "العلامة / النشاط", market: "السوق", service: "الخدمات المطلوبة (اختار كل اللي ينطبق)", budget: "الميزانية التقريبية", message: "علامتك واقفة فين النهاردة؟ احكي لنا عن مشروعك (اختياري — ولو لسه مش متأكد، عادي).", submit: "إرسال الطلب", sending: "جارٍ الإرسال…", error: "راجع الحقول المحددة وحاول تاني.", turnstileError: "كمّل خطوة التحقق الأمني وحاول تبعت تاني.", choose: "اختار", budgets: { lean: "$250–800", mid: "$400–1,200", advanced: "$1,000–3,000", "not-sure": "غير متأكد بعد" }, markets: ["مصر", "السعودية", "الإمارات", "أخرى"], optional: "اختياري", placeholders: { name: "مثال: أحمد سامي", brand: "مثال: نور للعناية بالبشرة", phone: "50 123 4567", message: "مثال: نبيع منتجات عناية بالبشرة أونلاين في مصر، والإعلانات تجيب زيارات لكن الطلبات قليلة، وعايزين نصلح ده قبل التوسع." },
-        successTitle: "تم إرسال طلبك بنجاح", successBody: "حفظنا طلبك — هذا يكفي ولا يلزمك شيء آخر. نهدف للرد خلال يوم عمل واحد. وإن فضّلت، يمكنك أيضًا إرسال الرسالة نفسها عبر واتساب أو البريد بالأسفل.",
-        failTitle: "رسالتك جاهزة", failBody: "تعذّر حفظ طلبك تلقائيًا، فأرسل الرسالة الكاملة بالأسفل عبر واتساب أو البريد الإلكتروني؛ لم يضع شيء.",
-        sendWhats: "أرسل على واتساب", sendMail: "أرسل بالبريد الإلكتروني", close: "إغلاق", another: "إرسال طلب آخر", mailSubject: "طلب مشروع جديد — Trio Vibe",
+    : { step1: "عنك", step2: "مشروعك", step3: "الميزانية والتفاصيل", step4: "المراجعة والإرسال", name: "اسمك", email: "البريد الإلكتروني", phone: "رقم الهاتف / واتساب", country: "كود الدولة", brand: "العلامة / اسم نشاطك", market: "السوق", service: "الخدمات اللي محتاجها (اختار كل اللي ينطبق)", budget: "ميزانيتك التقريبية", message: "علامتك واقفة فين النهاردة؟ احكي لنا عن مشروعك (اختياري — لو لسه مش متأكد، عادي).", submit: "إرسال الطلب", sending: "بنرسل طلبك…", error: "راجع الخانات اللي عليها علامة حمرا وحاول تاني.", turnstileError: "كمّل خطوة التحقق الأمني وبعدين ابعت تاني.", choose: "اختار", budgets: { lean: "$250–800", mid: "$400–1,200", advanced: "$1,000–3,000", "not-sure": "غير متأكد بعد" }, markets: ["مصر", "السعودية", "الإمارات", "أخرى"], optional: "اختياري", placeholders: { name: "مثال: أحمد سامي", brand: "مثال: نور للعناية بالبشرة", phone: "50 123 4567", message: "مثال: نبيع منتجات عناية بالبشرة أونلاين في مصر، والإعلانات تجيب زيارات لكن الطلبات قليلة، وعايزين نصلح ده قبل التوسع." },
+        successTitle: "وصلنا طلبك بنجاح", successBody: "حفظنا طلبك، وكده كفاية ومش مطلوب منك حاجة تانية. هنرد خلال يوم عمل واحد. ولو حابب، تقدر تبعت نفس الرسالة واتساب أو إيميل من تحت.",
+        failTitle: "رسالتك جاهزة للإرسال", failBody: "معرفناش نحفظ طلبك تلقائيًا، فابعت الرسالة كاملة من تحت واتساب أو إيميل، ومفيش حاجة ضاعت.",
+        sendWhats: "ابعت على واتساب", sendMail: "ابعت بالإيميل", close: "إغلاق", another: "ابعت طلب تاني", mailSubject: "طلب مشروع جديد — Trio Vibe",
         sum: { name: "الاسم", brand: "العلامة", service: "الخدمة", market: "السوق", budget: "الميزانية", phone: "الهاتف / واتساب", email: "البريد", details: "تفاصيل المشروع" } };
   const fieldErrorText: Record<string, string> = lang === "en"
     ? { name: "Please enter your name (at least 2 characters).", email: "Please enter a valid email address.", phone: "Please enter a valid phone number.", brand: initial.diagnostic ? "Brand is optional — leave it blank, or enter at least 2 characters." : "Please enter your brand or business name.", market: "Please choose your market.", service_needed: "Please choose at least one service.", budget_range: "Please choose a budget range.", message: "Your message is too long — please keep it to 2,000 characters or less." }
-    : { name: "اكتب اسمك (حرفين على الأقل).", email: "اكتب بريد إلكتروني صحيح.", phone: "اكتب رقم هاتف صحيح.", brand: initial.diagnostic ? "العلامة اختيارية؛ سيبها فاضية أو اكتب حرفين على الأقل." : "اكتب اسم العلامة أو النشاط.", market: "اختار السوق.", service_needed: "اختار خدمة واحدة على الأقل.", budget_range: "اختار نطاق الميزانية.", message: "رسالتك طويلة؛ اختصرها إلى 2000 حرف أو أقل." };
+    : { name: "اكتب اسمك (حرفين على الأقل).", email: "اكتب بريد إلكتروني صحيح.", phone: "اكتب رقم هاتف صحيح.", brand: initial.diagnostic ? "العلامة اختيارية؛ سيبها فاضية أو اكتب حرفين على الأقل." : "اكتب اسم العلامة أو النشاط.", market: "اختار السوق اللي هتشتغل فيه.", service_needed: "اختار خدمة واحدة على الأقل.", budget_range: "اختار نطاق ميزانيتك.", message: "رسالتك طويلة؛ اختصرها إلى 2000 حرف أو أقل." };
 
   // One diagnostic definition everywhere in this form: a review with a
   // reply within one business day naming the starting point and the
   // first fix. No free-call promise and no invented duration or price.
   const diagnosticNext = lang === "en"
     ? "We review your current position and reply within one business day with the starting point and the first fix."
-    : "نراجع وضعك الحالي ونرد خلال يوم عمل واحد بنقطة البداية وأول إصلاح.";
+    : "هنراجع وضعك الحالي ونرد خلال يوم عمل واحد بنقطة البداية وأول حاجة محتاجة تتصلح.";
   const successBody = initial.diagnostic
     ? (lang === "en"
       ? `We saved your diagnostic request — that is enough, nothing else is required. ${diagnosticNext} If you prefer, you can also send the same message on WhatsApp or by email below.`
-      : `حفظنا طلب التشخيص — هذا يكفي ولا يلزمك شيء آخر. ${diagnosticNext} وإن فضّلت، يمكنك أيضًا إرسال الرسالة نفسها عبر واتساب أو البريد بالأسفل.`)
+      : `حفظنا طلب التشخيص، وكده كفاية ومش مطلوب منك حاجة تانية. ${diagnosticNext} ولو حابب، تقدر تبعت نفس الرسالة واتساب أو إيميل من تحت.`)
     : t.successBody;
 
   const buildMessage = (b: Brief) => [
-    lang === "en" ? "Hello Trio Vibe, I'd like to start a project." : "أهلًا Trio Vibe، أرغب في بدء مشروع.",
+    lang === "en" ? "Hello Trio Vibe, I'd like to start a project." : "أهلًا Trio Vibe، حابب أبدأ مشروع.",
     `${t.sum.name}: ${b.name}`,
     ...(b.brand ? [`${t.sum.brand}: ${b.brand}`] : []),
     `${t.sum.service}: ${b.service_needed}`,
@@ -279,7 +279,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
       const phoneOk = code === "+20" ? /^1[0125]\d{8}$/.test(local) : /^\d{6,14}$/.test(local);
       if (!phoneOk) errors["phone"] = fieldErrorText["phone"];
     } else if (!values["email"]) {
-      errors["phone"] = lang === "en" ? "Leave a phone/WhatsApp number or an email — one is enough for us to reply." : "اترك رقم هاتف/واتساب أو بريدًا إلكترونيًا — واحد منهما يكفي لنرد عليك.";
+      errors["phone"] = lang === "en" ? "Leave a phone/WhatsApp number or an email — one is enough for us to reply." : "سيب رقم هاتف/واتساب أو بريد إلكتروني، واحد منهم كفاية عشان نرد عليك.";
       delete errors["email"];
     } else {
       delete errors["phone"];
@@ -327,7 +327,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
       setState("error");
       setMessage(lang === "en"
         ? `Almost there — still needed: ${missing.map((f) => fieldLabel[f]).join(", ")}.`
-        : `اقتربت من الإنهاء؛ ما زلنا نحتاج: ${missing.map((f) => fieldLabel[f]).join("، ")}.`);
+        : `قربت تخلص، لسه ناقص: ${missing.map((f) => fieldLabel[f]).join("، ")}.`);
       setOpenStep(step);
       focusField(missing[0]!);
       return false;
@@ -363,7 +363,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
       setState("error");
       const missing = Object.keys(errors);
       setMessage(!consent && !missing.length
-        ? (lang === "en" ? "Please agree to the privacy terms so we can reply to you." : "وافق على شروط الخصوصية حتى نتمكن من الرد عليك.")
+        ? (lang === "en" ? "Please agree to the privacy terms so we can reply to you." : "وافق على شروط الخصوصية عشان نقدر نرد عليك.")
         : t.error);
       setOpenStep(missing.length ? stepOf(missing[0]!) : 4);
       focusField(missing[0] ?? "consent");
@@ -449,8 +449,11 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   // instead of carrying the required asterisk.
   const optionalTag = <span className="text-sm font-normal text-muted-foreground"> ({t.optional})</span>;
   const chip = "flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors has-checked:border-primary has-checked:bg-[linear-gradient(120deg,oklch(81.2%_.135_62),oklch(72.3%_.181_48.5)_55%,oklch(64%_.19_42))] has-checked:font-semibold has-checked:text-primary-foreground has-checked:shadow-[0_12px_28px_-12px_oklch(72.3%_.181_48.5/.85)] hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
-  const errorFor = (field: string) => fieldErrors[field]
-    ? <p id={`contact-${field}-error`} role="alert" className="mt-2 text-sm font-medium text-red-300">{fieldErrors[field]}</p> : null;
+  // Reserved error slot: the line is always there (empty = nbsp), so an
+  // error appearing/clearing never pushes the form up or down.
+  const errorFor = (field: string) => (
+    <p id={`contact-${field}-error`} role={fieldErrors[field] ? "alert" : undefined} aria-hidden={!fieldErrors[field]} className="mt-1.5 min-h-5 text-sm font-medium leading-5 text-red-300">{fieldErrors[field] ?? "\u00a0"}</p>
+  );
   const describedBy = (field: string) => fieldErrors[field] ? `contact-${field}-error` : undefined;
   const stepHead = (n: number, label: string) => (
     <button type="button" id={`contact-step-${n}-head`} onClick={() => requestStep(n)} aria-expanded={openStep === n} aria-controls={`contact-step-${n}-body`} className="flex min-h-14 w-full scroll-mt-32 items-center gap-3 rounded-2xl border border-primary/30 bg-card px-4 py-3 text-start transition-colors hover:border-primary">
@@ -463,7 +466,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   // Closed steps are display:none — actually folded, not just transparent
   // or clipped — while staying mounted so entered values never reset.
   const stepWrap = (n: number) => (openStep === n ? "grid" : "hidden");
-  const stepBody = "grid gap-5 rounded-2xl border border-border bg-card/40 p-4 sm:p-5";
+  const stepBody = "grid gap-4 rounded-2xl border border-border bg-card/40 p-4 sm:p-5";
 
   const popMessage = popout ? buildMessage(popout.brief) : "";
   // Capability ids pre-checked from the calculator's service choice.
@@ -476,14 +479,41 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
 
   return <>
     <form ref={formRef} onSubmit={onSubmit} onFocus={() => { if (!startedRef.current) { startedRef.current = true; trackEvent("contact_form_start", { intent: initial.diagnostic ? "diagnostic" : "project" }); } }} onChange={(e) => { refreshCompleted(); const name = (e.target as unknown as HTMLInputElement).name; const field = name === "phone_local" ? "phone" : name; if (field && fieldErrors[field]) { const { values, code, local } = collect(e.currentTarget); const errs = validateValues(values, code, local); if (!errs[field]) setFieldErrors((prev) => { const next = { ...prev }; delete next[field]; return next; }); } }} className="relative grid scroll-mt-28 gap-3" noValidate>
-      {state === "error" && message ? <p role="alert" className="rounded-2xl border border-red-400/70 bg-red-400/10 px-4 py-3 text-base font-medium text-red-200">{message}</p> : null}
+      {/* Step indicator + progress: where you are, what is done, how far
+          is left. Non-interactive on purpose — the step heads below are
+          the controls, and they validate before moving (no jumping). */}
+      <div className="rounded-2xl border border-border bg-card/60 px-3.5 py-3 sm:px-4">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-bold">{lang === "en" ? `Step ${openStep === 0 ? 1 : openStep} of 4` : `خطوة ${openStep === 0 ? 1 : openStep} من 4`}</p>
+          <p className="text-sm font-medium text-muted-foreground">{[1, 2, 3].filter((n) => completed[n]).length === 3 ? (lang === "en" ? "Almost done — review and send" : "قربت تخلص، راجع وابعت") : (lang === "en" ? "4 short steps" : "4 خطوات قصيرة")}</p>
+        </div>
+        <ol className="mt-2.5 grid grid-cols-4 gap-1.5" aria-label={lang === "en" ? "Form steps" : "خطوات النموذج"}>
+          {(lang === "en" ? ["About you", "Project", "Budget", "Review"] : ["عنك", "مشروعك", "الميزانية", "المراجعة"]).map((label, i) => {
+            const n = i + 1;
+            const current = (openStep === 0 ? 1 : openStep) === n;
+            return (
+              <li key={label} aria-current={current ? "step" : undefined} className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1.5 text-center ${current ? "border-primary bg-primary/10 text-foreground" : completed[n] ? "border-primary/40 text-primary" : "border-border text-muted-foreground"}`}>
+                <span dir="ltr" className={`grid size-6 place-items-center rounded-full text-xs font-bold ${completed[n] ? "bg-primary text-primary-foreground" : current ? "bg-primary text-primary-foreground" : "border border-border"}`}>{completed[n] ? <Check aria-hidden className="size-3.5" /> : n}</span>
+                <span className="text-[13px] font-semibold leading-4">{label}</span>
+              </li>
+            );
+          })}
+        </ol>
+        <div role="progressbar" aria-label={lang === "en" ? "Form progress" : "تقدم النموذج"} aria-valuemin={1} aria-valuemax={4} aria-valuenow={openStep === 0 ? 1 : openStep} className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/10">
+          <div className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${((openStep === 0 ? 1 : openStep) / 4) * 100}%` }} />
+        </div>
+      </div>
+      {/* Reserved slot: the summary error never pushes the steps down. */}
+      <div aria-live="polite" className="min-h-12">
+        {state === "error" && message ? <p role="alert" className="flex min-h-12 items-center rounded-2xl border border-red-400/70 bg-red-400/10 px-4 py-2.5 text-base font-medium leading-6 text-red-200">{message}</p> : null}
+      </div>
       {stepHead(1, t.step1)}
       <div id="contact-step-1-body" role="region" aria-labelledby="contact-step-1-head" className={stepWrap(1)} aria-hidden={openStep !== 1} inert={openStep !== 1}><div className={stepBody}>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div><label htmlFor="contact-name" className={labelClass}>{t.name}{req}</label><input id="contact-name" required name="name" type="text" autoComplete="name" minLength={2} maxLength={100} placeholder={t.placeholders.name} aria-invalid={fieldErrors["name"] ? true : undefined} aria-describedby={describedBy("name")} className={inputCls("name")} />{errorFor("name")}</div>
         <div><label htmlFor="contact-brand" className={labelClass}>{t.brand}{initial.diagnostic ? optionalTag : req}</label><input id="contact-brand" required={!initial.diagnostic} name="brand" type="text" autoComplete="organization" minLength={initial.diagnostic ? undefined : 2} maxLength={120} placeholder={t.placeholders.brand} aria-invalid={fieldErrors["brand"] ? true : undefined} aria-describedby={describedBy("brand")} className={inputCls("brand")} />{errorFor("brand")}</div>
       </div>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="contact-phone" className={labelClass}>{t.phone}</label>
           <div dir="ltr" className="flex gap-2">
@@ -496,8 +526,8 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         <div><label htmlFor="contact-email" className={labelClass}>{t.email}</label><input id="contact-email" name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder="name@example.com" dir="ltr" aria-invalid={fieldErrors["email"] ? true : undefined} aria-describedby={describedBy("email")} className={inputCls("email")} />{errorFor("email")}</div>
       </div>
 
-      <p className="text-sm text-muted-foreground">{lang === "en" ? "Phone/WhatsApp or email — one is enough. Leave whichever you actually check." : "الهاتف/واتساب أو البريد — واحد منهما يكفي. اترك ما تتفقده فعلًا."}</p>
-        <button type="button" onClick={() => goStep(1, 2)} className="min-h-11 justify-self-start rounded-full px-5 py-2.5 text-sm font-semibold btn-secondary">{lang === "en" ? "Continue to your project" : "تابع إلى مشروعك"}</button>
+      <p className="text-sm text-muted-foreground">{lang === "en" ? "Phone/WhatsApp or email — one is enough. Leave whichever you actually check." : "هاتف/واتساب أو بريد إلكتروني، واحد منهم كفاية. سيب اللي بتتابعه فعلًا."}</p>
+        <button type="button" onClick={() => goStep(1, 2)} className="min-h-12 w-full rounded-full px-6 py-3 text-base font-bold btn-primary sm:w-auto sm:justify-self-start">{lang === "en" ? "Continue to your project" : "تابع إلى مشروعك"}</button>
       </div></div>
       {stepHead(2, t.step2)}
       <div id="contact-step-2-body" role="region" aria-labelledby="contact-step-2-head" className={stepWrap(2)} aria-hidden={openStep !== 2} inert={openStep !== 2}><div className={stepBody}>
@@ -532,7 +562,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         {errorFor("market")}
       </fieldset>
 
-        <button type="button" onClick={() => goStep(2, 3)} className="min-h-11 justify-self-start rounded-full px-5 py-2.5 text-sm font-semibold btn-secondary">{lang === "en" ? "Continue to budget & details" : "تابع إلى الميزانية والتفاصيل"}</button>
+        <button type="button" onClick={() => goStep(2, 3)} className="min-h-12 w-full rounded-full px-6 py-3 text-base font-bold btn-primary sm:w-auto sm:justify-self-start">{lang === "en" ? "Continue to budget & details" : "تابع إلى الميزانية والتفاصيل"}</button>
       </div></div>
       {stepHead(3, t.step3)}
       <div id="contact-step-3-body" role="region" aria-labelledby="contact-step-3-head" className={stepWrap(3)} aria-hidden={openStep !== 3} inert={openStep !== 3}><div className={stepBody}>
@@ -545,14 +575,14 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         </div>
         {errorFor("budget_range")}
       </fieldset>
-      <div><label htmlFor="contact-message" className={labelClass}>{t.message}</label><textarea id="contact-message" name="message" maxLength={2000} rows={5} defaultValue={initial.message} placeholder={t.placeholders.message} aria-invalid={fieldErrors["message"] ? true : undefined} aria-describedby={[describedBy("message"), "contact-message-hint"].filter(Boolean).join(" ")} className={inputCls("message")} /><p id="contact-message-hint" className="mt-2 text-sm text-muted-foreground">{lang === "en" ? "Optional — a short note is fine, or leave it blank. Up to 2,000 characters." : "اختياري — ملحوظة قصيرة تكفي، أو سيبه فاضي. حتى 2000 حرف."}</p>{errorFor("message")}</div>
+      <div><label htmlFor="contact-message" className={labelClass}>{t.message}</label><textarea id="contact-message" name="message" maxLength={2000} rows={5} defaultValue={initial.message} placeholder={t.placeholders.message} aria-invalid={fieldErrors["message"] ? true : undefined} aria-describedby={[describedBy("message"), "contact-message-hint"].filter(Boolean).join(" ")} className={inputCls("message")} /><p id="contact-message-hint" className="mt-2 text-sm text-muted-foreground">{lang === "en" ? "Optional — a short note is fine, or leave it blank. Up to 2,000 characters." : "اختياري — سطرين كفاية، أو سيبه فاضي. لحد 2000 حرف."}</p>{errorFor("message")}</div>
       {initial.diagnostic && !initial.summary ? <input type="hidden" name="summary_prefill" value={lang === "en" ? "Request: marketing diagnostic — review and reply within one business day with the starting point and the first fix." : "الطلب: تشخيص تسويقي — مراجعة ورد خلال يوم عمل واحد بنقطة البداية وأول إصلاح."} /> : null}
       {initial.summary ? <div className="rounded-2xl border border-primary/30 bg-background/60 p-4">
         <label htmlFor="contact-summary" className={labelClass}>{lang === "en" ? "Your calculator summary (editable)" : "ملخص الحاسبة الخاص بك (قابل للتحرير)"}</label>
         <textarea id="contact-summary" name="summary_prefill" rows={4} defaultValue={initial.summary} className={input} />
-        <p className="mt-2 text-sm text-muted-foreground">{lang === "en" ? "Sent separately from your project details. Edit or clear it freely." : "يُرسل منفصلًا عن تفاصيل مشروعك. عدّله أو احذفه بحرية."}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{lang === "en" ? "Sent separately from your project details. Edit or clear it freely." : "بيتبعت لوحده بعيد عن تفاصيل مشروعك، وتقدر تعدّله أو تمسحه."}</p>
       </div> : null}
-      <button type="button" onClick={() => goStep(3, 4)} className="min-h-11 justify-self-start rounded-full px-5 py-2.5 text-sm font-semibold btn-secondary">{lang === "en" ? "Review before sending" : "راجع قبل الإرسال"}</button>
+      <button type="button" onClick={() => goStep(3, 4)} className="min-h-12 w-full rounded-full px-6 py-3 text-base font-bold btn-primary sm:w-auto sm:justify-self-start">{lang === "en" ? "Review before sending" : "راجع قبل الإرسال"}</button>
       </div></div>
       {stepHead(4, t.step4)}
       <div id="contact-step-4-body" role="region" aria-labelledby="contact-step-4-head" className={stepWrap(4)} aria-hidden={openStep !== 4} inert={openStep !== 4}><div className={stepBody}>
@@ -563,25 +593,26 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
             <dd className="mt-1 whitespace-pre-wrap break-words text-base">{field === "budget_range" ? ((t.budgets[review[field] as keyof typeof t.budgets] ?? review[field]) || (lang === "en" ? "— not provided —" : "— غير مُدخل —")) : (review[field] || (lang === "en" ? "— not provided —" : "— غير مُدخل —"))}</dd></div>
             <button type="button" onClick={() => setOpenStep(step)} className="min-h-11 shrink-0 rounded-full px-4 py-2 text-sm font-semibold btn-secondary">{lang === "en" ? "Edit" : "تعديل"}</button>
           </div>))}
-      </dl> : <p className="text-base text-muted-foreground">{lang === "en" ? "Complete the earlier steps to review your request here." : "أكمل الخطوات السابقة لمراجعة طلبك هنا."}</p>}
+      </dl> : <p className="text-base text-muted-foreground">{lang === "en" ? "Complete the earlier steps to review your request here." : "كمّل الخطوات اللي قبلها عشان تراجع طلبك هنا."}</p>}
       <div className="rounded-2xl border border-border bg-background/60 p-4 text-base leading-7 text-muted-foreground">
         <p>{initial.diagnostic
-          ? (lang === "en" ? `What happens next: ${diagnosticNext}` : `ما الذي يحدث بعد الإرسال؟ ${diagnosticNext}`)
-          : (lang === "en" ? "What happens next: we review your brief and aim to reply within one business day on the phone/WhatsApp or email you left. A short call then fixes scope, final price and currency in writing before any work starts." : "ما الذي يحدث بعد الإرسال؟ نراجع طلبك ونهدف للرد خلال يوم عمل واحد على الهاتف/واتساب أو البريد الذي تركته. ثم تثبّت مكالمة قصيرة حجم العمل والسعر النهائي وعملته كتابةً قبل بدء أي عمل.")}</p>
-        <p className="mt-2">{lang === "en" ? <>Your details are used only to reply to this request, are never sold, and you can ask us to delete them any time — see the <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">privacy page</a>.</> : <>بياناتك تُستخدم للرد على هذا الطلب فقط، ولا تُباع أبدًا، ويمكنك طلب حذفها في أي وقت — راجع <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">صفحة الخصوصية</a>.</>}</p>
+          ? (lang === "en" ? `What happens next: ${diagnosticNext}` : `إيه اللي هيحصل بعد ما تبعت؟ ${diagnosticNext}`)
+          : (lang === "en" ? "What happens next: we review your brief and aim to reply within one business day on the phone/WhatsApp or email you left. A short call then fixes scope, final price and currency in writing before any work starts." : "إيه اللي هيحصل بعد ما تبعت؟ هنراجع طلبك ونرد خلال يوم عمل واحد على الهاتف/واتساب أو البريد اللي سيبته. وبعدها مكالمة قصيرة نثبّت فيها حجم الشغل والسعر النهائي وعملته كتابةً قبل ما نبدأ أي شغل.")}</p>
+        <p className="mt-2">{lang === "en" ? <>Your details are used only to reply to this request, are never sold, and you can ask us to delete them any time — see the <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">privacy page</a>.</> : <>بياناتك بتتستخدم للرد على الطلب ده بس، ومش بتتباع أبدًا، وتقدر تطلب حذفها في أي وقت — راجع <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">صفحة الخصوصية</a>.</>}</p>
       </div>
       <label htmlFor="contact-consent" className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border bg-card/40 p-4 text-base leading-7 ${consentError ? "border-red-400 ring-1 ring-red-400/70" : "border-border"}`}>
         <input id="contact-consent" name="consent" type="checkbox" required checked={consent} onChange={(e) => { setConsent(e.target.checked); setConsentError(false); }} aria-invalid={consentError ? true : undefined} aria-describedby={consentError ? "contact-consent-error" : undefined} className="brand-check mt-1" />
-        <span>{req}{lang === "en" ? <> I agree that Trio Vibe may use my details to reply to this request, as described in the <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">privacy page</a>.</> : <> أوافق على استخدام Trio Vibe لبياناتي للرد على هذا الطلب، كما هو موضح في <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">صفحة الخصوصية</a>.</>}</span>
+        <span>{req}{lang === "en" ? <> I agree that Trio Vibe may use my details to reply to this request, as described in the <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">privacy page</a>.</> : <> أوافق إن Trio Vibe تستخدم بياناتي للرد على الطلب ده، زي ما هو موضح في <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">صفحة الخصوصية</a>.</>}</span>
       </label>
-      {consentError ? <p id="contact-consent-error" role="alert" className="text-sm font-medium text-red-300">{lang === "en" ? "Please tick the consent box to send your request." : "علّم على خانة الموافقة عشان تبعت طلبك."}</p> : null}
+      <p id="contact-consent-error" role={consentError ? "alert" : undefined} aria-hidden={!consentError} className="min-h-5 text-sm font-medium leading-5 text-red-300">{consentError ? (lang === "en" ? "Please tick the consent box to send your request." : "علّم على خانة الموافقة عشان تبعت طلبك.") : "\u00a0"}</p>
       {turnstileSiteKey ? <div>
         <div ref={turnstileRef} tabIndex={-1} role="group" aria-label={lang === "en" ? "Security check" : "التحقق الأمني"} aria-invalid={turnstileError ? true : undefined} aria-describedby={turnstileError ? "contact-turnstile-error" : undefined} className="min-h-[65px] scroll-mt-32 outline-none" />
-        {turnstileError ? <p id="contact-turnstile-error" role="alert" className="mt-2 text-sm font-medium text-red-300">{t.turnstileError}</p> : null}
+        <p id="contact-turnstile-error" role={turnstileError ? "alert" : undefined} aria-hidden={!turnstileError} className="mt-1.5 min-h-5 text-sm font-medium leading-5 text-red-300">{turnstileError ? t.turnstileError : "\u00a0"}</p>
       </div> : null}
       {/* Submit stays enabled and validates on submit; only the sending
           state disables it, at full contrast (no faded opacity). */}
-      <button type="submit" disabled={state === "sending"} aria-busy={state === "sending"} className="relative z-10 min-h-12 scroll-mt-32 scroll-mb-10 rounded-full px-7 py-4 text-base font-semibold disabled:cursor-wait disabled:hover:scale-100 btn-primary">{state === "sending" ? t.sending : t.submit}</button>
+      <button type="submit" disabled={state === "sending"} aria-busy={state === "sending"} className="relative z-10 min-h-14 w-full scroll-mt-32 scroll-mb-10 rounded-full px-7 py-4 text-lg font-bold disabled:cursor-wait disabled:hover:scale-100 btn-primary">{state === "sending" ? t.sending : t.submit}</button>
+      <p className="text-center text-sm text-muted-foreground">{lang === "en" ? "We reply within one business day. No commitment before a written scope." : "هنرد خلال يوم عمل واحد، ومفيش التزام قبل نطاق مكتوب."}</p>
       </div></div>
       <input name="company_website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
     </form>
@@ -604,7 +635,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
               <a href={`https://wa.me/201094262726?text=${encodeURIComponent(popMessage)}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click", { location: "contact_success" })} className="flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold btn-primary"><WhatsAppIcon className="size-5" />{t.sendWhats}</a>
               <a href={`mailto:triiovibe@gmail.com?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(popMessage)}`} className="flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold btn-secondary"><Mail className="size-5" />{t.sendMail}</a>
             </div>
-            <p className="mt-4 text-xs leading-6 text-muted-foreground">{lang === "en" ? <>Your details are used only to reply to this request — see the <a className="font-semibold text-primary underline" href={`/${lang}/privacy`}>privacy page</a>.</> : <>بياناتك تُستخدم للرد على هذا الطلب فقط — راجع <a className="font-semibold text-primary underline" href={`/${lang}/privacy`}>صفحة الخصوصية</a>.</>}</p>
+            <p className="mt-4 text-xs leading-6 text-muted-foreground">{lang === "en" ? <>Your details are used only to reply to this request — see the <a className="font-semibold text-primary underline" href={`/${lang}/privacy`}>privacy page</a>.</> : <>بياناتك بتتستخدم للرد على الطلب ده بس — راجع <a className="font-semibold text-primary underline" href={`/${lang}/privacy`}>صفحة الخصوصية</a>.</>}</p>
             <button type="button" onClick={() => setPopout(null)} className="mt-4 min-h-11 w-full rounded-full px-5 py-2.5 text-base text-muted-foreground hover:text-primary">{t.another}</button>
           </motion.div>
         </motion.div>

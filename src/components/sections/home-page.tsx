@@ -80,11 +80,17 @@ export function HomePage({ content }: { content: HomeContent }) {
   const unnumbered = (key: string) => { const s = section(key); return s ? { ...s, eyebrow_en: strip(s.eyebrow_en), eyebrow_ar: strip(s.eyebrow_ar) } : s; };
   return <main className="home-page">
     {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
-    {section("proof") ? <Proof compact section={section("proof")!} cases={content.cases} media={content.media} lang={lang} /> : null}
-    <div className="defer-section" data-defer="partners"><Partners lang={lang} /></div>
-    <div className="defer-section" data-defer="cases"><CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Case studies" : "02 — دراسات الحالة"} /></div>
-    <div className="defer-section" data-defer="testimonials"><Testimonials lang={lang} /></div>
-    <div className="defer-section" data-defer="sectors"><Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"} /></div>
+    {/* One proof cluster, not five separate proof blocks: results, brand
+        logos, cases, testimonies and sectors keep every item and their
+        order, but share one frame and tighter inner spacing so the
+        evidence reads once, in sequence, instead of repeating itself. */}
+    <section aria-label={lang === "en" ? "Proof: results, brands, cases, testimonies and sectors" : "الإثبات: النتائج والعلامات ودراسات الحالة وآراء العملاء والقطاعات"} className="border-y border-border/60 bg-card/20 [&_section]:py-2 sm:[&_section]:py-3">
+      {section("proof") ? <Proof compact section={section("proof")!} cases={content.cases} media={content.media} lang={lang} /> : null}
+      <div className="defer-section" data-defer="partners"><Partners lang={lang} /></div>
+      <div className="defer-section" data-defer="cases"><CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Case studies" : "02 — دراسات الحالة"} /></div>
+      <div className="defer-section" data-defer="testimonials"><Testimonials lang={lang} /></div>
+      <div className="defer-section" data-defer="sectors"><Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"} /></div>
+    </section>
     <div className="defer-section" data-defer="situations"><HomeSituations lang={lang} /></div>
     <div className="defer-section" data-defer="services"><ServiceSlider lang={lang} /></div>
     <div className="defer-section" data-defer="pricing"><PricingSection teaser lang={lang} plans={defaultPlans.map((p) => p.slug === "growth" ? { ...p, most_chosen: true } : p)} whatsapp={content.contact.whatsapp} /></div>
@@ -93,8 +99,8 @@ export function HomePage({ content }: { content: HomeContent }) {
     {section("downloads") ? <section className="container-site py-2 sm:py-3"><Downloads compact section={unnumbered("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}
     <div className="defer-section" data-defer="guidance"><HomeGuidance lang={lang} /></div>
     <HomeArticles lang={lang} />
-    <section id="start" className="container-site py-3 sm:py-7 lg:py-9">
-      <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-5 py-6 text-center sm:px-10 sm:py-9">
+    <section id="start" className="container-site py-2 sm:py-5 lg:py-7">
+      <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-4 py-5 text-center sm:px-10 sm:py-8">
         <div aria-hidden className="hero-glow" />
         <BrandCharacter src="/brand/prop-exhibit-tag.svg" className="absolute end-4 top-5 w-24 opacity-90 sm:end-10 sm:w-48" />
         <BrandCharacter src="/brand/detective-approaching.svg" tag={lang === "en" ? "Your move." : "دورك الآن."} className="absolute -bottom-2 start-2 hidden w-40 md:block lg:w-48" />
@@ -105,7 +111,7 @@ export function HomePage({ content }: { content: HomeContent }) {
         <p className="relative mx-auto mt-3 max-w-2xl text-base leading-7 text-muted-foreground sm:mt-4 sm:text-lg sm:leading-8">
           {lang === "en" ? "No commitment before a written scope." : "من غير أي التزام قبل نطاق مكتوب."}
         </p>
-        <div className="relative mt-5 flex flex-wrap justify-center gap-3 sm:mt-7">
+        <div className="relative mt-4 flex flex-wrap justify-center gap-2.5 sm:mt-6 sm:gap-3">
           <Cta href={`/${lang}/contact`}>{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>
           <Cta href={`/${lang}/work`} secondary>{lang === "en" ? "View our work" : "شوف أعمالنا"}</Cta>
         </div>
@@ -124,8 +130,8 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
     .filter((seed): seed is (typeof ogArticleSeeds)[number] => Boolean(seed));
   if (!picks.length) return null;
   return (
-    <section className="container-site py-3 sm:py-5" aria-label={ar ? "مقالات من ملف القضية" : "Articles from the case file"}>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <section className="container-site py-2 sm:py-4" aria-label={ar ? "مقالات من ملف القضية" : "Articles from the case file"}>
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2.5">
         <div>
           <p className="eyebrow">{ar ? "من ملف القضية" : "From the case file"}</p>
           <h2 className="mt-2 font-display text-[clamp(1.5rem,3vw,2.2rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
@@ -142,7 +148,7 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
             className="group flex min-w-[82%] snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/50 sm:min-w-[55%] md:min-w-0">
             <img src={seed.brandCover} alt="" width={960} height={540} loading="lazy" decoding="async"
               className="aspect-[16/9] w-full object-cover" />
-            <span className="flex flex-1 flex-col p-4">
+            <span className="flex flex-1 flex-col p-3.5 sm:p-4">
               <span className="font-display text-base font-bold leading-snug">{ar ? seed.title_ar : seed.title_en}</span>
               <span className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{ar ? seed.excerpt_ar : seed.excerpt_en}</span>
               <span className="mt-3 text-sm font-bold text-primary">{ar ? "اقرأ المقال" : "Read the article"}</span>

@@ -52,24 +52,38 @@ export function preferredLanguage(acceptLanguage: string | null | undefined): La
   return "ar";
 }
 
-// Arabic counted-noun grammar: 1 دقيقة، 2 دقيقتان، 3–10 دقائق، 11+ دقيقة.
-// "2 دقائق" and "وجدنا 1 مقالًا" were the visible tells.
+// Arabic counted-noun grammar via CLDR plural categories, so every
+// range is right, not just 1/2/3-10/11+: 1 دقيقة، 2 دقيقتان،
+// 3-10 (and 103-110) دقائق، 11-99 دقيقةً, 100+ دقيقة. "2 دقائق" and
+// "وجدنا 100 مقالًا" were the visible tells.
+const arabicPlural = new Intl.PluralRules("ar");
+export function formatNumber(value: number, lang: Lang) {
+  return new Intl.NumberFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB").format(value);
+}
 export function readingTimeLabel(minutes: number, lang: Lang) {
-  if (lang === "en") return `${minutes} min read`;
-  if (minutes === 1) return "دقيقة قراءة واحدة";
-  if (minutes === 2) return "دقيقتا قراءة";
-  if (minutes <= 10) return `${minutes} دقائق قراءة`;
-  return `${minutes} دقيقة قراءة`;
+  if (lang === "en") return `${formatNumber(minutes, lang)} min read`;
+  switch (arabicPlural.select(minutes)) {
+    case "one": return "دقيقة قراءة واحدة";
+    case "two": return "دقيقتا قراءة";
+    case "few": return `${formatNumber(minutes, lang)} دقائق قراءة`;
+    default: return `${formatNumber(minutes, lang)} دقيقة قراءة`;
+  }
 }
 export function articlesFoundLabel(total: number, lang: Lang) {
-  if (lang === "en") return `${total} article${total === 1 ? "" : "s"} found`;
-  if (total === 1) return "وجدنا مقالًا واحدًا";
-  if (total === 2) return "وجدنا مقالين";
-  if (total <= 10) return `وجدنا ${total} مقالات`;
-  return `وجدنا ${total} مقالًا`;
+  if (lang === "en") return `${formatNumber(total, lang)} article${total === 1 ? "" : "s"} found`;
+  switch (arabicPlural.select(total)) {
+    case "zero": return "لم نجد مقالات";
+    case "one": return "وجدنا مقالًا واحدًا";
+    case "two": return "وجدنا مقالين";
+    case "few": return `وجدنا ${formatNumber(total, lang)} مقالات`;
+    case "many": return `وجدنا ${formatNumber(total, lang)} مقالًا`;
+    default: return `وجدنا ${formatNumber(total, lang)} مقال`;
+  }
 }
 // Arabic month names with Western digits (the site's numeral style),
 // bidi-isolated by callers via <bdi> where inline with RTL text.
 export function formatDate(iso: string, lang: Lang) {
-  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "short", year: "numeric" }).format(date);
 }

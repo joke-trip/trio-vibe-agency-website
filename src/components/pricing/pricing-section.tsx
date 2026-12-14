@@ -81,6 +81,12 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
     !scope && (ar ? "حجم العمل" : "scope"),
     !timeline && (ar ? "المدة" : "timeline"),
   ].filter(Boolean) as string[];
+  const chosenCount = 4 - missing.length;
+  const firstMissingField = !service ? "calc-field-service" : !market ? "calc-field-market" : !scope ? "calc-field-scope" : !timeline ? "calc-field-timeline" : null;
+  const focusFirstMissing = () => {
+    if (!firstMissingField) return;
+    document.querySelector<HTMLElement>(`#${firstMissingField} button`)?.focus({ preventScroll: false });
+  };
   // Mobile plan carousel: which card is in view, for the progress dots.
   // RTL scrollLeft runs negative in modern browsers, hence Math.abs.
   const plansRef = useRef<HTMLDivElement>(null);
@@ -107,12 +113,12 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
     estimateText, 
   ].filter(Boolean).join("\n");
   return (
-    <section id="pricing" className={`container-site py-4 sm:py-7 lg:py-9 ${teaser ? "pricing-teaser" : ""}`}>
+    <section id="pricing" className={`container-site py-3 sm:py-5 lg:py-7 ${teaser ? "pricing-teaser" : ""}`}>
       <p className="eyebrow">{teaser ? (ar ? "06 — الأسعار" : "06 — Pricing") : (ar ? "الأسعار" : "Pricing")}</p>
       {headingLevel === 1 ? <h1 className="mt-3 font-display font-bold">{ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}</h1> : <h2 className="mt-3 font-display font-bold">{ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}</h2>}
       <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">{ar ? "حسابات الإعلانات والصفحات والموقع تبقى باسمك، ونعمل من خلال الصلاحيات التي تمنحها. ميزانية الإعلانات منفصلة عن أتعابنا." : "Ad accounts, pages and your website stay in your name; we work through the access you grant. Ad spend is separate from our fee."}</p>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{ar ? "الأسعار المعروضة بالدولار الأمريكي لأغراض المقارنة. العرض النهائي يُصدر كتابةً بعملة سوقك — الجنيه المصري أو الريال السعودي أو الدرهم الإماراتي — مع توضيح أي ضرائب أو رسوم قبل بدء العمل، وميزانية الإعلانات منفصلة عن أتعاب الوكالة." : "Prices shown are in US dollars for comparison. Your final proposal is issued in writing in your market currency — Egyptian pounds, Saudi riyals or UAE dirhams — with any taxes or fees stated before work starts, and ad spend stays separate from our agency fee."}</p>
-      <div ref={plansRef} onScroll={onPlansScroll} className="-mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 pt-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
+      <div ref={plansRef} onScroll={onPlansScroll} className="-mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 pt-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
         {plans.map(p => { const most = p.most_chosen ?? p.slug === "growth"; return (
           <article key={p.slug} className={`card-lift relative flex w-[80vw] max-w-sm shrink-0 snap-start flex-col md:w-auto md:max-w-none rounded-2xl border bg-card p-5 sm:p-6 ${most ? "border-primary shadow-[0_24px_50px_-24px_oklch(72.3%_0.181_48.5/0.55)]" : "border-border"}`}>
             {most ? <span className="absolute -top-3.5 start-5 rounded-full bg-[linear-gradient(120deg,oklch(81.2%_0.135_62),oklch(72.3%_0.181_48.5))] px-3 py-1 text-xs font-bold text-primary-foreground shadow-[0_10px_24px_-10px_oklch(72.3%_0.181_48.5/0.9)]">{ar ? "موصى بها" : "Recommended"}</span> : null}
@@ -150,7 +156,7 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
             <div className="mt-auto pt-6"><a onClick={() => trackEvent("pricing_plan_click", { plan: p.slug })} href={contactHref(lang, { plan: p.slug, summary: (ar ? "الباقة: " : "Plan: ") + (ar ? p.name_ar : p.name_en) + (PLAN_RANGES[p.slug] ? " (" + iso("$" + fmt(PLAN_RANGES[p.slug]!.min) + " – $" + fmt(PLAN_RANGES[p.slug]!.max)) + ")" : "") })} className={`inline-flex min-h-12 w-full items-center justify-center rounded-full px-6 font-semibold transition-transform hover:-translate-y-0.5 ${most ? "btn-primary" : "btn-secondary"}`}>{ar ? `اطلب عرض لباقة ${p.name_ar}` : `Request a ${p.name_en} proposal`}</a></div>
           </article>); })}
       </div>
-      <p className="mt-4 max-w-3xl text-sm leading-6 text-muted-foreground">{ar ? "النطاقات بتتداخل لأن حجم الشغل مختلف: الانطلاق مشروع مرة واحدة، والنمو شغل شهري، والشريك يشمل كل ما في النمو وفوقه مسؤولية أوسع عن الهوية والمحتوى والأداء. الرقم داخل النطاق يتحرك حسب الخدمة والسوق وحجم العمل." : "The ranges overlap because the scope differs: Launch is a one-time project, Growth is monthly work, and Partner includes everything in Growth plus wider accountability for identity, content and performance. Where you land inside a range moves with service, market and scope."}</p>
+      <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">{ar ? "النطاقات بتتداخل لأن حجم الشغل مختلف: الانطلاق مشروع مرة واحدة، والنمو شغل شهري، والشريك يشمل كل ما في النمو وفوقه مسؤولية أوسع عن الهوية والمحتوى والأداء. الرقم داخل النطاق يتحرك حسب الخدمة والسوق وحجم العمل." : "The ranges overlap because the scope differs: Launch is a one-time project, Growth is monthly work, and Partner includes everything in Growth plus wider accountability for identity, content and performance. Where you land inside a range moves with service, market and scope."}</p>
       {/* Swipe progress for the mobile card row; the grid needs none. */}
       <div className="mt-1 flex items-center justify-center gap-1 md:hidden" role="group" aria-label={ar ? "تقدم باقات الأسعار" : "Pricing plans progress"}>
         {plans.map((p, i) => (
@@ -174,25 +180,40 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
           <a href={`/${lang}/pricing`} className="inline-flex min-h-12 items-center rounded-full px-6 py-3 font-semibold btn-primary">{ar ? "احسب ميزانيتك" : "Estimate my budget"}</a>
         </div>
       ) : (
-      <div className="mt-6 rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <h2 className="text-2xl font-bold">{ar ? "حدد ميزانيتك" : "Set your budget"}</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div><span id="calc-service-label" className="mb-1.5 block text-sm font-semibold">{ar ? "الخدمة" : "Service"}</span><BrandSelect value={service} onChange={setService} label={ar ? "الخدمة" : "Service"} labelId="calc-service-label" placeholder={ar ? "اختار الخدمة" : "Choose a service"} options={services.map(s => ({ value: s.v, label: ar ? s.ar : s.en }))} /></div>
-          <div><span id="calc-market-label" className="mb-1.5 block text-sm font-semibold">{ar ? "السوق" : "Market"}</span><BrandSelect value={market} onChange={setMarket} label={ar ? "السوق" : "Market"} labelId="calc-market-label" placeholder={ar ? "اختار السوق" : "Choose a market"} options={markets.map(m => ({ value: m.v, label: ar ? m.ar : m.en }))} /></div>
-          <div><span id="calc-scope-label" className="mb-1.5 block text-sm font-semibold">{ar ? "حجم العمل" : "Scope"}</span><BrandSelect value={scope} onChange={setScope} label={ar ? "حجم العمل" : "Scope"} labelId="calc-scope-label" placeholder={ar ? "اختار حجم العمل" : "Choose scope"} options={[{value:"starter",label:ar?"بداية":"Starter"},{value:"ongoing",label:ar?"مستمر":"Ongoing"},{value:"scale",label:ar?"توسع":"Scale"}]} /></div>
-          <div><span id="calc-timeline-label" className="mb-1.5 block text-sm font-semibold">{ar ? "المدة" : "Timeline"}</span><BrandSelect value={timeline} onChange={setTimeline} label={ar ? "المدة" : "Timeline"} labelId="calc-timeline-label" placeholder={ar ? "اختار المدة" : "Choose timeline"} options={[{value:"one-time",label:ar?"مشروع مرة واحدة":"One-time project"},{value:"monthly",label:ar?"شهري":"Monthly"},{value:"unsure",label:ar?"غير متأكد بعد":"Not sure"}]} /></div>
+      <div className="mt-4 rounded-2xl border border-border bg-card p-4 sm:p-6">
+        <h2 className="text-2xl font-bold">{ar ? "احسب ميزانيتك" : "Set your budget"}</h2>
+        <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{ar ? "اختار الخدمة والسوق وحجم العمل والمدة، والنطاق التقديري هيظهر تحت على طول." : "Choose service, market, scope and timeline — the estimated range appears below right away."}</p>
+        <div className="mt-3 flex items-center gap-3">
+          <div role="progressbar" aria-label={ar ? "تقدم اختيارات الحاسبة" : "Calculator choices progress"} aria-valuemin={0} aria-valuemax={4} aria-valuenow={chosenCount} className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+            <div className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${(chosenCount / 4) * 100}%` }} />
+          </div>
+          <span className="shrink-0 text-sm font-bold tabular-nums text-primary">{ar ? `اخترت ${chosenCount} من 4` : `${chosenCount} of 4 chosen`}</span>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div id="calc-field-service" className="scroll-mt-28"><span id="calc-service-label" className="mb-1.5 block text-sm font-semibold">{ar ? "الخدمة" : "Service"}</span><BrandSelect value={service} onChange={setService} label={ar ? "الخدمة" : "Service"} labelId="calc-service-label" placeholder={ar ? "اختار الخدمة" : "Choose a service"} options={services.map(s => ({ value: s.v, label: ar ? s.ar : s.en }))} /></div>
+          <div id="calc-field-market" className="scroll-mt-28"><span id="calc-market-label" className="mb-1.5 block text-sm font-semibold">{ar ? "السوق" : "Market"}</span><BrandSelect value={market} onChange={setMarket} label={ar ? "السوق" : "Market"} labelId="calc-market-label" placeholder={ar ? "اختار السوق" : "Choose a market"} options={markets.map(m => ({ value: m.v, label: ar ? m.ar : m.en }))} /></div>
+          <div id="calc-field-scope" className="scroll-mt-28"><span id="calc-scope-label" className="mb-1.5 block text-sm font-semibold">{ar ? "حجم العمل" : "Scope"}</span><BrandSelect value={scope} onChange={setScope} label={ar ? "حجم العمل" : "Scope"} labelId="calc-scope-label" placeholder={ar ? "اختار حجم العمل" : "Choose scope"} options={[{value:"starter",label:ar?"بداية":"Starter"},{value:"ongoing",label:ar?"مستمر":"Ongoing"},{value:"scale",label:ar?"توسع":"Scale"}]} /></div>
+          <div id="calc-field-timeline" className="scroll-mt-28"><span id="calc-timeline-label" className="mb-1.5 block text-sm font-semibold">{ar ? "المدة" : "Timeline"}</span><BrandSelect value={timeline} onChange={setTimeline} label={ar ? "المدة" : "Timeline"} labelId="calc-timeline-label" placeholder={ar ? "اختار المدة" : "Choose timeline"} options={[{value:"one-time",label:ar?"مشروع مرة واحدة":"One-time project"},{value:"monthly",label:ar?"شهري":"Monthly"},{value:"unsure",label:ar?"غير متأكد بعد":"Not sure"}]} /></div>
           {/* Budget spans both columns so the 5-field grid has no empty cell. */}
           <div className="sm:col-span-2"><span id="calc-budget-label" className="mb-1.5 block text-sm font-semibold">{ar ? "نطاق ميزانيتك (اختياري)" : "Your budget range (optional)"}</span><BrandSelect value={budget} onChange={setBudget} label={ar ? "نطاق ميزانيتك (اختياري)" : "Your budget range (optional)"} labelId="calc-budget-label" placeholder={ar ? "اختار نطاق الميزانية" : "Choose a budget range"} options={[{value:"",label:ar?"غير متأكد بعد":"Not sure yet"},{value:"low",label:iso("$250 – $800")},{value:"mid",label:iso("$400 – $1,200")},{value:"high",label:iso("$1,000 – $3,000")}]} /></div>
         </div>
-        <div className="mt-6" aria-live="polite">
-        {!complete ? <p className="text-base text-muted-foreground">{ar ? `اختار ${missing.join(" و")} عشان يظهر النطاق الرقمي التقديري وزر الإرسال.` : `Choose ${missing.join(", ")} to see the numeric estimate and the send button.`}</p> : <>
-        {recommended && <p className="font-semibold">{ar ? "الباقة الأنسب مبدئيًا:" : "Initial recommended plan:"} {ar ? recommended.name_ar : recommended.name_en}</p>}
-        <p className="mt-2 font-display text-xl font-bold text-primary">{estimateText}</p>
-        {budgetFit ? <p className="mt-2 text-base font-medium text-primary">{budgetFit}</p> : null}
-        <p className="mt-2 text-sm leading-7 text-muted-foreground">{ar ? "النطاق يتغير حسب الخدمة والسوق وحجم العمل. السعر النهائي يُثبّت كتابةً قبل البدء." : "The range moves with service, market and scope. The final price is fixed in writing before we start."}</p>
-        <p className="mt-1 text-base leading-7 text-muted-foreground">{ar ? "ميزانية الإعلانات منفصلة عن أتعابنا." : "Ad spend is separate from our fee."}</p>
-        <div className="mt-4 flex flex-wrap gap-3"><a className="inline-flex min-h-12 items-center rounded-full px-5 py-3 font-semibold btn-primary" href={contactHref(lang, { service, market, scope, timeline, budget: budget || undefined, plan: recommended?.slug, summary })}>{ar ? "أرسل طلبي" : "Send my request"}</a>
-        {whatsapp && <a onClick={() => trackEvent("whatsapp_click", { location: "pricing_calculator" })} className="inline-flex min-h-12 items-center rounded-full px-5 py-3 btn-secondary" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(summary)}`}><WhatsAppIcon className="me-2 inline size-5" />WhatsApp</a>}</div>
+        {/* Result is always on screen: reserved space (no jump when it
+            fills in) and sticky to the bottom of the viewport while the
+            calculator card is in view, so the estimate and its button
+            never scroll away on mobile. */}
+        {complete ? <div className="mt-4 space-y-1.5">
+          {budgetFit ? <p className="text-base font-medium text-primary">{budgetFit}</p> : null}
+          <p className="text-sm leading-6 text-muted-foreground">{ar ? "النطاق بيتغير حسب الخدمة والسوق وحجم العمل، والسعر النهائي بيتثبت كتابةً قبل ما نبدأ. ميزانية الإعلانات منفصلة عن أتعابنا." : "The range moves with service, market and scope. The final price is fixed in writing before we start, and ad spend is separate from our fee."}</p>
+        </div> : null}
+        <div aria-live="polite" className="sticky bottom-3 z-20 mt-4 rounded-2xl border border-primary/45 bg-background/95 p-4 shadow-[0_18px_44px_-16px_rgba(0,0,0,0.85)] backdrop-blur">
+        {!complete ? <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="min-h-12 text-base leading-6 text-muted-foreground">{ar ? `لسه ناقص: ${missing.join(" و")}. كمّل الاختيارات عشان يظهر النطاق التقديري وزر الإرسال هنا.` : `Still needed: ${missing.join(", ")}. Finish the choices and the estimate and send button appear here.`}</p>
+          <button type="button" onClick={focusFirstMissing} className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full px-6 py-3 text-base font-bold btn-primary">{ar ? "كمّل الاختيارات" : "Finish the choices"}</button>
+        </div> : <>
+        {recommended && <p className="text-sm font-semibold text-muted-foreground">{ar ? "الباقة الأنسب مبدئيًا:" : "Initial recommended plan:"} <span className="text-foreground">{ar ? recommended.name_ar : recommended.name_en}</span></p>}
+        <p className="mt-1 min-h-8 font-display text-xl font-bold leading-8 text-primary sm:text-2xl">{estimateText}</p>
+        <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3"><a className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full px-6 py-3 text-base font-bold btn-primary sm:flex-none sm:px-8" href={contactHref(lang, { service, market, scope, timeline, budget: budget || undefined, plan: recommended?.slug, summary })}>{ar ? "أرسل طلبي" : "Send my request"}</a>
+        {whatsapp && <a onClick={() => trackEvent("whatsapp_click", { location: "pricing_calculator" })} className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-base font-semibold btn-secondary" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(summary)}`}><WhatsAppIcon className="me-2 inline size-5" />WhatsApp</a>}</div>
         </>}
         </div>
       </div>

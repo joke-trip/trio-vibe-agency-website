@@ -57,8 +57,16 @@ export function Welcome3D({
     mass: 0.5,
   });
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const scrollRotate = useTransform(scrollYProgress, [0, 1], [reduced || userPaused ? 0 : -2, reduced || userPaused ? 0 : 2]);
-  const layerY = useTransform(scrollYProgress, [0, 1], [reduced || userPaused ? 0 : 6, reduced || userPaused ? 0 : -6]);
+  const scrollRotate = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [reduced || userPaused ? 0 : -2, reduced || userPaused ? 0 : 2],
+  );
+  const layerY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [reduced || userPaused ? 0 : 6, reduced || userPaused ? 0 : -6],
+  );
   const chips = ar ? ["الهوية", "المحتوى", "النمو"] : ["Identity", "Content", "Growth"];
   const [touched, setTouched] = useState(false);
   const paused = userPaused || !inView;
@@ -93,7 +101,8 @@ export function Welcome3D({
     <div
       ref={ref}
       data-stage={stage}
-      className={`welcome3d${paused ? " welcome3d-paused" : ""}`}
+      style={{ paddingBlock: "var(--scene-py)" }}
+      className={`welcome3d [--scene-py:1.25rem] min-[641px]:[--scene-py:1.75rem]${paused ? " welcome3d-paused" : ""}`}
       onPointerMove={onPointer}
       onPointerDown={onPointer}
       onPointerLeave={(e) => {
@@ -109,7 +118,11 @@ export function Welcome3D({
       >
         <motion.div
           className="welcome3d-scroll"
-          style={reduced || userPaused ? {} : { rotateZ: scrollRotate, y: layerY, transformStyle: "preserve-3d" }}
+          style={
+            reduced || userPaused
+              ? {}
+              : { rotateZ: scrollRotate, y: layerY, transformStyle: "preserve-3d" }
+          }
         >
           <span aria-hidden className="welcome3d-floor" />
           <span aria-hidden className="welcome3d-ring welcome3d-ring-a" />
@@ -117,8 +130,15 @@ export function Welcome3D({
           <span aria-hidden className="welcome3d-orbit">
             <i />
           </span>
-          <div className="welcome3d-card" dir="ltr">
-            <p className={`welcome3d-kicker${ar ? " welcome3d-kicker-ar" : ""}`} dir={ar ? "rtl" : "ltr"}>
+          <div
+            className="welcome3d-card [--welcome-card-w:min(560px,90.9vw,100%)] min-[641px]:[--welcome-card-w:min(560px,94%)] lg:[--welcome-card-w:min(640px,92%)]"
+            style={{ width: "var(--welcome-card-w)" }}
+            dir="ltr"
+          >
+            <p
+              className={`welcome3d-kicker${ar ? " welcome3d-kicker-ar" : ""}`}
+              dir={ar ? "rtl" : "ltr"}
+            >
               {ar ? "أهلًا بيك في" : "WELCOME TO"}
             </p>
             <img
@@ -176,9 +196,13 @@ export function Welcome3D({
           px.set(0.5);
           py.set(0.5);
         }}
-        className="absolute bottom-3 start-3 z-20 grid size-11 place-items-center rounded-full border border-primary/45 bg-black/60 text-primary backdrop-blur-sm transition-colors hover:border-primary hover:text-foreground"
+        className="absolute bottom-3 start-3 z-20 grid size-11 place-items-center rounded-full border border-primary/45 bg-black/60 text-primary backdrop-blur-sm transition-colors hover:border-primary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
-        {userPaused ? <Play aria-hidden className="size-5" /> : <Pause aria-hidden className="size-5" />}
+        {userPaused ? (
+          <Play aria-hidden className="size-5" />
+        ) : (
+          <Pause aria-hidden className="size-5" />
+        )}
       </button>
     </div>
   );

@@ -22,9 +22,9 @@
   --color-ring: var(--ring);
   --color-orange-soft: var(--brand-orange-soft);
   --color-orange-deep: var(--brand-orange-deep);
-  --font-sans: "Poppins", "Dubai", "Readex Pro", system-ui, sans-serif;
-  --font-display: "Poppins", "Dubai", "Readex Pro", system-ui, sans-serif;
-  --font-arabic: "Dubai", "Readex Pro", system-ui, sans-serif;
+  --font-sans: "Manrope", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Changa", system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Changa", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -64,10 +64,10 @@
   body {
     background: var(--background);
     color: var(--foreground);
-    font-family: "Poppins", "Dubai", "Readex Pro", system-ui, sans-serif;
+    font-family: "Manrope", "IBM Plex Sans Arabic", system-ui, sans-serif;
     overflow-x: clip;
   }
-  html[dir="rtl"] body { font-family: "Dubai", "Readex Pro", system-ui, sans-serif; }
+  html[dir="rtl"] body { font-family: "Manrope", "IBM Plex Sans Arabic", system-ui, sans-serif; }
   ::selection { background: var(--primary); color: var(--primary-foreground); }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
   img { max-width: 100%; }
@@ -87,7 +87,7 @@
 }
 @utility headline-accent {
   color: var(--primary);
-  font-family: "Lora", "Readex Pro", serif;
+  font-family: "Space Grotesk", "Changa", sans-serif;
   font-style: italic;
   font-weight: 400;
 }
@@ -99,16 +99,16 @@
 @utility prose-article {
   color: var(--muted-foreground);
   line-height: 1.85;
-  & h2 { color: var(--foreground); font-size: clamp(1.65rem, 3vw, 2.4rem); line-height: 1.2; margin: 3rem 0 1rem; }
-  & h3 { color: var(--foreground); font-size: 1.3rem; margin: 2rem 0 0.75rem; }
-  & p { margin: 1rem 0; }
+  & h2 { color: var(--foreground); font-size: clamp(1.3rem, 2vw, 1.65rem); line-height: 1.4; margin: 2.2rem 0 0.7rem; font-weight: 700; }
+  & h3 { color: var(--foreground); font-size: 1.1rem; line-height: 1.45; margin: 1.6rem 0 0.5rem; }
+  & p { margin: 1rem 0; font-size: 1.0625rem; line-height: 1.95; }
   & ul, & ol { padding-inline-start: 1.5rem; margin: 1rem 0; }
-  & li { margin: 0.5rem 0; }
+  & li { margin: 0.5rem 0; font-size: 1.0625rem; line-height: 1.95; }
   & a { color: var(--primary); text-decoration: underline; }
   & blockquote { border-inline-start: 2px solid var(--primary); padding-inline-start: 1rem; }
 }
 
-html[dir="rtl"] .headline-accent { font-family: "Dubai", "Readex Pro", sans-serif; font-weight: 700; font-style: normal; background: var(--gradient-orange); background-clip: text; color: transparent; }
+html[dir="rtl"] .headline-accent { font-family: "Changa", "IBM Plex Sans Arabic", sans-serif; font-weight: 700; font-style: normal; background: var(--gradient-orange); background-clip: text; color: transparent; }
 html[dir="rtl"] .ltr { direction: ltr; unicode-bidi: isolate; }
 
 @keyframes marquee-ltr { to { transform: translateX(-50%); } }
@@ -123,8 +123,7 @@ html[dir="rtl"] .marquee-track { animation-name: marquee-rtl; }
 }
 
 /* --- Review fixes: Arabic, mobile, loading, language toggle --- */
-html[dir="rtl"] *, html[dir="rtl"] .eyebrow { letter-spacing: 0 !important; }
-html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3 { line-height: 1.35; }
+html[dir="rtl"] *, html[dir="rtl"] .eyebrow { letter-spacing: 0; }
 .bidi-num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -147,7 +146,6 @@ img { height: auto; object-fit: cover; }
 /* --- Sections pass: mobile spacing, overflow, Arabic headings --- */
 html, body { overflow-x: clip; max-width: 100%; }
 img, picture, video { max-width: 100%; }
-html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3 { line-height: 1.4; }
 @media (max-width: 640px) {
   .container-site { width: min(100% - 2rem, 80rem); }
   .eyebrow { font-size: 0.65rem; }
@@ -156,14 +154,14 @@ html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3 { line-height: 1.4; }
 
 /* --- Velvet Frame motion/type system, TrioVibe orange identity --- */
 :root{
-  --font-ar:"Dubai","Readex Pro",system-ui,sans-serif;
-  --font-en:"Poppins",system-ui,sans-serif;
+  --font-ar:"Space Grotesk","Changa",system-ui,sans-serif;
+  --font-en:"Space Grotesk","Manrope",system-ui,sans-serif;
   --ease-out:cubic-bezier(0.16,1,0.3,1);
   --ease-smooth:cubic-bezier(0.22,1,0.36,1);
   --dur-appear:.4s; --dur-fade:.55s; --dur-text:.82s; --dur-zoom:.9s;
 }
-h1,h2,h3,.font-display{font-family:var(--font-en);font-weight:700}
-html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] .font-display{font-family:var(--font-ar);font-weight:700;line-height:1.45;padding-block:.06em}
+h1,h2,h3,.font-display{font-family:var(--font-en)}
+html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] .font-display{font-family:var(--font-ar)}
 html[dir="rtl"] body{line-height:1.7}
 /* living background: dot grid + breathing orange glow (Velvet halo, orange) */
 body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
@@ -237,7 +235,6 @@ article::after{display:none}
   body{font-size:17px;line-height:1.65}
   html[dir="rtl"] body{line-height:1.8}
   .eyebrow{font-size:.78rem}
-  p,li{font-size:1rem}
 }
 html{scroll-padding-top:5.5rem}
 /* touch targets */
@@ -247,23 +244,12 @@ footer a{display:inline-flex;align-items:center;min-height:40px}
 
 /* --- Home review fixes: readable Arabic body, tighter rhythm --- */
 :root{--muted-foreground:oklch(80% .012 60)}
-html[dir="rtl"] p,html[dir="rtl"] li{font-size:1.0625rem;line-height:1.85}
 html[dir="rtl"] .eyebrow{font-size:.82rem}
 
 /* --- Mobile type scale pass (390px): Velvet fonts, readable sizes --- */
-.stat-value,.bidi-num{font-family:"Poppins","Dubai","Readex Pro",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat-value,.bidi-num{font-family:"Space Grotesk","Manrope",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (max-width:640px){
   body{font-size:17px}
-  h1{font-size:2.65rem!important;line-height:1.3!important}
-  html[dir="rtl"] h1{line-height:1.5!important;padding-block:.08em}
-  h2{font-size:2.1rem!important;line-height:1.35!important}
-  html[dir="rtl"] h2{line-height:1.55!important;padding-block:.06em}
-  h3{font-size:1.4rem!important;line-height:1.45!important}
-  html[dir="rtl"] h3{line-height:1.6!important}
-  .stat-value{font-size:2.55rem!important;line-height:1.1!important}
-  p,li{font-size:1.0625rem;line-height:1.8}
-  .text-xs{font-size:.875rem!important;line-height:1.6!important}
-  .text-sm{font-size:1rem!important;line-height:1.7!important}
   .text-muted-foreground{color:oklch(84% .01 60)}
   .eyebrow{font-size:.85rem}
 }
@@ -283,7 +269,7 @@ footer .container-site{text-align:start}
 @media (prefers-reduced-motion:reduce){.tv-bg-glow{animation:none!important}}
 
 /* --- Restructure + animation pass (Emil/GSAP principles, Velvet ease) --- */
-.card-lift{transition:transform .45s var(--ease-out),border-color .45s var(--ease-out),box-shadow .45s var(--ease-out)}
+.card-lift{transition:transform .45s var(--ease-out),border-color .45s var(--ease-out)}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
   .card-lift:hover{transform:translateY(-5px);border-color:oklch(72.3% .181 48.5/.55);box-shadow:0 22px 44px -22px oklch(72.3% .181 48.5/.35)}
   .card-lift:hover img{transform:scale(1.035)}
@@ -297,8 +283,7 @@ svg.lucide{stroke-width:1.75}
 /* --- Professional pass: sectors, menu, lightbox, counters, glow --- */
 .stat-tail{font-size:.5em;font-weight:700;color:var(--brand-orange-soft)}
 .stat-sym{font-size:.72em;font-weight:700;color:var(--brand-orange-soft)}
-.skeleton{background:linear-gradient(100deg,var(--card) 40%,oklch(24% .016 45) 50%,var(--card) 60%);background-size:200% 100%;animation:skeleton-shimmer 1.4s ease-in-out infinite}
-@keyframes skeleton-shimmer{from{background-position:180% 0}to{background-position:-20% 0}}
+.skeleton{background:linear-gradient(120deg,var(--card) 30%,oklch(24% .016 45) 55%,var(--card) 80%)}
 .marquee-viewport:hover .marquee-track,.marquee-viewport:focus-within .marquee-track,.marquee-viewport:active .marquee-track{animation-play-state:paused}
 .tv-bg-glow{background:radial-gradient(circle,oklch(72.3% .181 48.5/.42) 0%,oklch(58.6% .171 39/.20) 42%,transparent 68%)}
 .tv-bg-glow-b{background:radial-gradient(circle,oklch(81.2% .135 62/.28) 0%,transparent 68%)}
@@ -309,27 +294,19 @@ svg.lucide{stroke-width:1.75}
 :root{
   --font-display-en:"Space Grotesk","Manrope",system-ui,sans-serif;
   --font-body-en:"Manrope",system-ui,sans-serif;
-  --font-accent-en:"Fraunces",Georgia,serif;
-  --font-display-ar:"Changa","Readex Pro",system-ui,sans-serif;
-  --font-body-ar:"IBM Plex Sans Arabic","Readex Pro",system-ui,sans-serif;
+  --font-display-ar:"Space Grotesk","Changa",system-ui,sans-serif;
+  --font-body-ar:"Manrope","IBM Plex Sans Arabic",system-ui,sans-serif;
 }
 body{font-family:var(--font-body-en);font-size:1.0625rem;line-height:1.7}
 html[dir="rtl"] body{font-family:var(--font-body-ar);line-height:1.85}
-h1,h2,h3,.font-display{font-family:var(--font-display-en);letter-spacing:-0.015em}
-html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] .font-display{font-family:var(--font-display-ar);letter-spacing:0;line-height:1.5}
-h1{font-size:clamp(2.6rem,7.5vw,4.6rem)!important;line-height:1.08!important;font-weight:700}
-html[dir="rtl"] h1{line-height:1.35!important}
-h2{font-size:clamp(2rem,4.6vw,3.2rem)!important;line-height:1.15!important;font-weight:700}
-html[dir="rtl"] h2{line-height:1.45!important}
-h3{font-size:clamp(1.3rem,2.4vw,1.7rem);line-height:1.3}
-html[dir="rtl"] h3{line-height:1.55}
-p,li{font-size:1.0625rem}
+h1,h2,h3,.font-display{font-family:var(--font-display-en)}
+html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] .font-display{font-family:var(--font-display-ar)}
 .eyebrow{font-family:var(--font-display-en);font-size:.78rem;font-weight:600;letter-spacing:.18em}
 html[dir="rtl"] .eyebrow{font-family:var(--font-display-ar);letter-spacing:0;font-size:.9rem}
-.headline-accent{font-family:var(--font-accent-en);font-style:italic;font-weight:600}
+.headline-accent{font-family:var(--font-display-en);font-style:normal;font-weight:700}
 html[dir="rtl"] .headline-accent{font-family:var(--font-display-ar);font-style:normal}
 .stat-value,.bidi-num{font-family:"Space Grotesk","Changa",sans-serif;font-variant-numeric:tabular-nums}
-.stat-value{font-size:clamp(2.8rem,6vw,4.2rem)!important;line-height:1!important;font-weight:700}
+.stat-value{font-size:clamp(2.8rem,6vw,4.2rem);line-height:1;font-weight:700}
 [id]{scroll-margin-top:7rem}
 html{scroll-padding-top:7rem}
 /* image mask reveal */
@@ -349,11 +326,7 @@ input[type="checkbox"].brand-check:checked::before{transform:scale(1)}
 textarea{resize:vertical}
 
 /* --- Desktop review fixes --- */
-.prose-article h2{font-size:clamp(1.35rem,2.2vw,1.8rem)!important;line-height:1.35!important;margin:2.4rem 0 .8rem;font-weight:700}
-html[dir="rtl"] .prose-article h2{line-height:1.55!important}
-.prose-article h3{font-size:1.15rem!important;line-height:1.45!important;margin:1.8rem 0 .6rem}
-.prose-article p,.prose-article li{font-size:1.0625rem;line-height:1.9}
-.skeleton{background:linear-gradient(100deg,oklch(20% .014 45) 40%,oklch(30% .05 48/.55) 50%,oklch(20% .014 45) 60%);background-size:200% 100%;border:1px solid oklch(72.3% .181 48.5/.14)}
+.skeleton{background:linear-gradient(120deg,oklch(20% .014 45) 30%,oklch(30% .05 48/.55) 55%,oklch(20% .014 45) 80%);border:1px solid oklch(72.3% .181 48.5/.14)}
 .pending-brand{display:grid;place-items:center;gap:1rem;padding:3rem 0 2rem;text-align:center}
 .pending-brand .wordmark{font-family:var(--font-display-en);font-size:clamp(1.8rem,5vw,2.6rem);font-weight:700;color:var(--primary);letter-spacing:.02em}
 .pending-bar{width:min(240px,56vw);height:3px;border-radius:99px;background:oklch(100% 0 0/.12);overflow:hidden}
@@ -369,11 +342,10 @@ html[dir="rtl"] .prose-article h2{line-height:1.55!important}
 @media (max-width:640px){
   .whatsapp-float{width:52px;height:52px;min-height:52px;padding:0;justify-content:center;border-radius:999px;font-size:0;gap:0}
   .whatsapp-float svg{width:26px;height:26px}
-  .stat-value{font-size:clamp(1.9rem,9vw,2.4rem)!important;white-space:nowrap}
+  .stat-value{font-size:clamp(1.9rem,9vw,2.4rem);white-space:nowrap}
   .stat-tail{font-size:.45em}
   section{padding-block:1.25rem}
   .container-site section{padding-block:0}
-  h2{font-size:1.85rem!important}
   .card-lift p{line-height:1.7}
 }
 
@@ -381,8 +353,8 @@ html[dir="rtl"] .prose-article h2{line-height:1.55!important}
 @media (max-width:640px){
   #work .grid{grid-template-columns:1fr 1fr!important;gap:.75rem!important}
   #work .card-lift>div:last-child{padding:.8rem!important}
-  #work .card-lift h3{font-size:1rem!important;line-height:1.5!important}
-  #work .card-lift p{font-size:.85rem!important;line-height:1.6!important}
+  #work .card-lift h3{font-size:1rem;line-height:1.5}
+  #work .card-lift p{font-size:.85rem;line-height:1.6}
   #sectors .grid{gap:.6rem!important}
   #capabilities .grid{gap:.75rem!important}
   #process li,#process .grid{gap:.6rem!important}
@@ -396,12 +368,12 @@ html[dir="rtl"] .prose-article h2{line-height:1.55!important}
 @media (max-width:640px){
   #capabilities article,#capabilities .rounded-2xl{padding:1rem!important}
   #capabilities li,#capabilities a{min-height:44px}
-  #capabilities p{font-size:.9rem!important;line-height:1.65!important}
+  #capabilities p{font-size:.9rem;line-height:1.65}
   #team .grid{grid-template-columns:repeat(3,1fr)!important;gap:.6rem!important}
-  #team h3{font-size:.95rem!important}
-  #team p{font-size:.8rem!important;line-height:1.55!important}
+  #team h3{font-size:.95rem}
+  #team p{font-size:.8rem;line-height:1.55}
   #process .grid{padding-block:.8rem!important}
-  #process p{font-size:.92rem!important;line-height:1.65!important}
+  #process p{font-size:.92rem;line-height:1.65}
   .pricing-teaser article ul{display:none!important}
   .pricing-teaser .grid{gap:.8rem!important}
   #sectors .aspect-\[4\/3\],#sectors [class*="aspect-"]{aspect-ratio:4/3!important}
@@ -412,10 +384,7 @@ html[dir="rtl"] .prose-article h2{line-height:1.55!important}
 :root{--muted-foreground:oklch(84% .012 60)}
 .text-muted-foreground{color:oklch(86% .01 60)}
 .prose-article{color:oklch(88% .008 60);max-width:72ch}
-.prose-article h2{font-size:clamp(1.3rem,2vw,1.65rem)!important;line-height:1.4!important;margin:2.2rem 0 .7rem}
-html[dir="rtl"] .prose-article h2{line-height:1.6!important}
-.prose-article h3{font-size:1.1rem!important;margin:1.6rem 0 .5rem}
-.prose-article p,.prose-article li{font-size:1.0625rem;line-height:1.95}
+html[dir="rtl"] .prose-article h2{line-height:1.6}
 .prose-article ul{list-style:disc;padding-inline-start:1.4rem}
 .prose-article a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
 .bidi-num,.price-range,[dir="ltr"]{unicode-bidi:isolate}
@@ -723,8 +692,8 @@ h1,h2,h3,p,li,a,span{overflow-wrap:break-word}
 .grid > * { min-width: 0; }
 .marquee-track { max-width: none; }
 
-@media (max-height:900px){.mobile-menu{padding-top:calc(4.75rem + env(safe-area-inset-top))}.mobile-menu>div:first-of-type a{min-height:3rem!important;padding-top:.3rem;padding-bottom:.3rem;font-size:1.45rem!important}.mobile-menu .menu-sectors{padding-top:.55rem;padding-bottom:.55rem}.mobile-menu .menu-sectors .eyebrow{margin-bottom:.4rem}.mobile-menu .menu-sectors a{min-height:2.25rem!important;font-size:.8rem!important;padding:.25rem .75rem}}
-@media (max-height:700px){.mobile-menu{padding-top:calc(4.25rem + env(safe-area-inset-top))}.mobile-menu>div:first-of-type a{min-height:2.75rem!important;font-size:1.25rem!important}.mobile-menu .menu-sectors .eyebrow{display:none}}
+@media (max-height:900px){.mobile-menu{padding-top:calc(4.75rem + env(safe-area-inset-top))}.mobile-menu>div:first-of-type a{min-height:3rem;padding-top:.3rem;padding-bottom:.3rem;font-size:1.45rem}.mobile-menu .menu-sectors{padding-top:.55rem;padding-bottom:.55rem}.mobile-menu .menu-sectors .eyebrow{margin-bottom:.4rem}.mobile-menu .menu-sectors a{min-height:2.25rem;font-size:.8rem;padding:.25rem .75rem}}
+@media (max-height:700px){.mobile-menu{padding-top:calc(4.25rem + env(safe-area-inset-top))}.mobile-menu>div:first-of-type a{min-height:2.75rem;font-size:1.25rem}.mobile-menu .menu-sectors .eyebrow{display:none}}
 
 /* Service case-files slider: evidence board, red thread, pins and stamp. */
 .evidence-board{
@@ -793,7 +762,7 @@ html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
 .case-drawer{scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .case-tab{scroll-snap-align:center;background:var(--card)}
 @media (hover:hover) and (pointer:fine){
-  .case-tab:hover img{transform:scale(1.05)}
+  .case-tab:hover img{transform:scale(1.02)}
 }
 .case-tab img{transition:transform .45s var(--ease-out)}
 @media (prefers-reduced-motion:reduce){
@@ -880,7 +849,7 @@ html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
 }
 .hdr-link:hover::before,.hdr-link:focus-visible::before,.hdr-link.is-active::before{opacity:1;transform:scale(1)}
 .hdr-case-no{
-  font-family:"Space Grotesk","Poppins",system-ui,sans-serif;
+  font-family:"Space Grotesk","Manrope",system-ui,sans-serif;
   font-size:.6rem;font-weight:700;line-height:1;letter-spacing:.08em;
   color:var(--hdr-red-bright);font-variant-numeric:tabular-nums;
   transform:translateY(-.42em);
@@ -1006,11 +975,11 @@ html[dir="rtl"] .hdr-tape-track{letter-spacing:0}
 .hdr-sector-chip[aria-current="page"]{border-color:var(--primary);color:var(--primary)}
 /* keep the short-viewport compaction working with the new menu structure */
 @media(max-height:900px){
-  .hdr-menu .hdr-menu-link{min-height:3rem!important;padding-top:.3rem;padding-bottom:.3rem;font-size:1.45rem!important}
+  .hdr-menu .hdr-menu-link{min-height:3rem;padding-top:.3rem;padding-bottom:.3rem;font-size:1.45rem}
   .hdr-tape-track{padding:.3rem 0;font-size:.7rem}
 }
 @media(max-height:700px){
-  .hdr-menu .hdr-menu-link{min-height:2.75rem!important;font-size:1.25rem!important}
+  .hdr-menu .hdr-menu-link{min-height:2.75rem;font-size:1.25rem}
   .hdr-tape{display:none}
 }
 @media(prefers-reduced-motion:reduce){
@@ -1035,7 +1004,6 @@ h1,h2,h3{overflow-wrap:normal;word-break:normal}
   .welcome3d-chip-1{inset-inline-end:2%;transform:translateZ(38px)}
   .welcome3d-chip-2{inset-inline-end:3%;transform:translateZ(46px)}
 }
-@media(max-width:640px){html[dir="rtl"] h1,html[dir="rtl"] h2{line-height:1.4}}
 
 /* --- Numerals pass (2026-12-14): one numeral voice in both languages ---
    Western digits beside Arabic were rendering in Changa / IBM Plex Sans
@@ -1046,8 +1014,8 @@ h1,h2,h3{overflow-wrap:normal;word-break:normal}
    through to the Arabic faces. No markup change, every inline count,
    price, date and metric inherits it. */
 :root{
-  --font-display-ar:"Space Grotesk","Changa","Readex Pro",system-ui,sans-serif;
-  --font-body-ar:"Manrope","IBM Plex Sans Arabic","Readex Pro",system-ui,sans-serif;
+  --font-display-ar:"Space Grotesk","Changa",system-ui,sans-serif;
+  --font-body-ar:"Manrope","IBM Plex Sans Arabic",system-ui,sans-serif;
 }
 html[dir="rtl"] body{font-family:var(--font-body-ar)}
 html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] .font-display{font-family:var(--font-display-ar)}
@@ -1132,9 +1100,7 @@ html,body,a,button{touch-action:manipulation}
   .welcome3d-chip-2{inset-inline-end:4%}
 }
 @media(max-width:420px){
-  h1{font-size:clamp(1.75rem,11vw,2.6rem)!important;line-height:1.25!important}
-  h2{font-size:clamp(1.45rem,8.5vw,2rem)!important}
-  .stat-value{font-size:clamp(1.45rem,9.5vw,2.3rem)!important}
+  .stat-value{font-size:clamp(1.45rem,9.5vw,2.3rem)}
   .hdr-logo{width:6.5rem!important}
   .welcome3d-chip{font-size:.66rem;padding:.28rem .55rem}
 }
@@ -1144,8 +1110,7 @@ html,body,a,button{touch-action:manipulation}
   .hdr-lang{padding-inline:.25rem}
   .welcome3d-chip{display:none}
   .hero-detective{width:5rem}
-  .stat-value{font-size:1.35rem!important}
-  p,li{font-size:.95rem}
+  .stat-value{font-size:1.35rem}
 }
 @media(min-width:1024px){.hero-detective-flash{width:22%}}
 h1,h2,h3,.headline-accent{overflow-wrap:normal;word-break:normal}
@@ -1164,7 +1129,7 @@ h1,h2,h3,.headline-accent{overflow-wrap:normal;word-break:normal}
 html[dir="rtl"] .hero-stage-bar{transform-origin:right center}
 .hero-stage-bar.is-full{animation:none;transform:scaleX(1)}
 @keyframes tvStageBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.welcome3d-chip{transition:opacity .5s var(--ease-out),box-shadow .5s var(--ease-out),border-color .5s var(--ease-out),background-color .5s var(--ease-out)}
+.welcome3d-chip{transition:opacity .5s var(--ease-out),border-color .5s var(--ease-out),background-color .5s var(--ease-out)}
 .welcome3d-chip:not(.is-active){opacity:.55}
 .welcome3d-chip.is-active{opacity:1;color:#fff;border-color:oklch(81.2% .135 62/.95);
   background:linear-gradient(150deg,oklch(58.6% .171 39/.92),oklch(38% .12 35/.94));
@@ -1383,7 +1348,7 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
 /* Below-the-fold sections: skip rendering work until near the viewport. */
 .defer-section{content-visibility:auto;contain-intrinsic-size:auto 560px}
 @media(prefers-reduced-motion:reduce){.defer-section{content-visibility:visible}}
-.brand-logo-plate img{width:100%!important;height:100%!important;object-fit:contain}
+.brand-logo-plate img{width:100%;height:100%;object-fit:contain}
 
 /* --- Review fixes round 1+2 (2026-12-14): first mobile screen, header CTA
    from lg, calmer infinite motion on phones. Welcome card stays first
@@ -1399,8 +1364,8 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
   .hero-main .welcome3d-chart{height:14px;margin-top:.45rem}
   .hero-main .welcome3d-kicker{font-size:.78rem}
   .hero-main .welcome3d-kicker-ar{font-size:.95rem}
-  #top h1{font-size:2rem!important;line-height:1.3!important}
-  html[dir="rtl"] #top h1{line-height:1.42!important}
+  #top h1{font-size:2rem;line-height:1.3}
+  html[dir="rtl"] #top h1{line-height:1.42}
   .hero-cta{min-height:3rem;padding-inline:1.15rem}
   /* tighter home rhythm on phones; inner pages keep their spacing */
   .home-page section{padding-block:.8rem}
@@ -1468,9 +1433,9 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
 .welcome3d-kicker,.welcome3d-tag{width:fit-content;max-width:100%;margin-inline:auto}
 /* Welcome pause stops every hero animation, detective included. */
 .welcome3d-paused *,.hero-detective-paused,.hero-detective-paused *{animation-play-state:paused!important}
-#top .hero-sub{font-size:1.02rem!important;line-height:1.65!important}
-#top .hero-note{font-size:.92rem!important;line-height:1.6!important}
-#top .hero-proof{font-size:.95rem!important;line-height:1.55!important}
+#top .hero-sub{font-size:1.02rem;line-height:1.65}
+#top .hero-note{font-size:.92rem;line-height:1.6}
+#top .hero-proof{font-size:.95rem;line-height:1.55}
 
 @media(max-width:640px){
   /* Header bar bottom is ~83px; scene starts at 98px and the compact
@@ -1493,11 +1458,11 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
   /* Eyebrow never below 12px on phones, either language. */
   .eyebrow{font-size:max(12px,.8rem)}
   html[dir="rtl"] .eyebrow{font-size:max(12px,.88rem)}
-  #top h1{font-size:1.9rem!important;line-height:1.28!important}
-  html[dir="rtl"] #top h1{line-height:1.4!important}
-  #top .hero-sub{font-size:.92rem!important;line-height:1.58!important;margin-top:.5rem}
-  #top .hero-note{font-size:.85rem!important;line-height:1.52!important;margin-top:.65rem}
-  #top .hero-proof{font-size:.88rem!important;line-height:1.5!important;margin-top:.5rem}
+  #top h1{font-size:1.9rem;line-height:1.28}
+  html[dir="rtl"] #top h1{line-height:1.4}
+  #top .hero-sub{font-size:.92rem;line-height:1.58;margin-top:.5rem}
+  #top .hero-note{font-size:.85rem;line-height:1.52;margin-top:.65rem}
+  #top .hero-proof{font-size:.88rem;line-height:1.5;margin-top:.5rem}
   .hero-cta{min-height:3.25rem;padding-inline:.7rem;font-size:.92rem;line-height:1.35}
 }
 @media(min-width:641px) and (max-width:1023px){
@@ -1526,8 +1491,8 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
   .hero-main .welcome3d-chip-0{top:-10px;inset-inline-start:4%;transform:translateZ(36px)}
   .hero-main .welcome3d-chip-1{top:-10px;inset-inline-end:4%;transform:translateZ(36px)}
   .hero-main .welcome3d-chip-2{bottom:-20px;inset-inline-end:5%;transform:translateZ(36px)}
-  #top h1{font-size:clamp(2.6rem,4vw,3.4rem)!important;line-height:1.12!important}
-  html[dir="rtl"] #top h1{line-height:1.38!important}
+  #top h1{font-size:clamp(2.6rem,4vw,3.4rem);line-height:1.12}
+  html[dir="rtl"] #top h1{line-height:1.38}
   #top .hero-note{margin-top:.65rem}
   #top .hero-proof{margin-top:.5rem}
 }
@@ -1585,7 +1550,7 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
    the page headline, all h2s were one huge size regardless of the
    size their component asked for, and an eyebrow used as a heading
    (proof "01 — Results") rendered at the same 30.6/32px because the
-   global h1/h2 !important rules beat the layered eyebrow utility.
+   old global heading rules beat the layered eyebrow utility.
    One scale now, clearly stepped at every width (px):
      width        360/390   768    1024    1440
      hero h1       30.4     35.3    41.6    54.4   (#top rules above)
@@ -1593,39 +1558,37 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
      h2            23.2     23.2    28.7    36.8
      h3            19.2     19.2    24.6    30.4
      eyebrow h.    12.8/14.1 (ar) at every width
-   Secondary headings that ask for a small size in markup (text-xl
-   card titles, text-sm/base/lg/xl h3s, the small clamp h2s) get
-   exactly that size back instead of the section size. Prose-article
-   and #work/#team scoped rules keep winning on specificity.
+   The scale lives in @layer base, so secondary headings that ask for
+   a small size in markup (text-xl card titles, text-sm/base/lg/xl
+   h3s, the small clamp h2s) get exactly that size from their utility
+   with no !important restore hacks. Prose-article and #work/#team
+   scoped rules keep winning on specificity.
    Hero spacing is untouched: #top h1 keeps its measured mobile
    size, so the card/eyebrow/headline gaps do not move. */
-h1{font-size:clamp(2.1rem,4.6vw,3.4rem)!important;line-height:1.15!important}
-html[dir="rtl"] h1{line-height:1.38!important}
-h2{font-size:clamp(1.45rem,2.8vw,2.3rem)!important;line-height:1.22!important}
-html[dir="rtl"] h2{line-height:1.42!important}
-h3{font-size:clamp(1.2rem,2.4vw,1.9rem)!important;line-height:1.3!important}
-html[dir="rtl"] h3{line-height:1.5!important}
-/* Small page titles (admin, sign-in, error) stay small. */
-h1.text-\[clamp\(1\.4rem\,2\.8vw\,2\.1rem\)\]{font-size:clamp(1.4rem,2.8vw,2.1rem)!important}
-h1.text-\[clamp\(1\.6rem\,3\.4vw\,2\.6rem\)\]{font-size:clamp(1.6rem,3.4vw,2.6rem)!important}
-/* Secondary h2s: restore the size the component asked for. */
-h2.text-xl{font-size:1.25rem!important}
-h2.text-\[clamp\(1\.35rem\,2\.6vw\,2rem\)\]{font-size:clamp(1.35rem,2.6vw,2rem)!important}
-h2.text-\[clamp\(1\.4rem\,2\.8vw\,2\.1rem\)\]{font-size:clamp(1.4rem,2.8vw,2.1rem)!important}
-h2.text-\[clamp\(1\.5rem\,3vw\,2\.2rem\)\]{font-size:clamp(1.5rem,3vw,2.2rem)!important}
-@media(max-width:640px){h2.text-\[1\.35rem\]{font-size:1.35rem!important}}
-/* Secondary h3s (sector names, pillars, card titles) stay card-sized. */
-h3.text-sm{font-size:.875rem!important}
-h3.text-base{font-size:1rem!important}
-h3.text-lg{font-size:1.125rem!important}
-h3.text-xl{font-size:1.25rem!important}
-/* An eyebrow is a label, never a display heading, on any element. */
-h1.eyebrow,h2.eyebrow,h3.eyebrow{font-size:.8rem!important;line-height:1.5!important;font-weight:600}
-html[dir="rtl"] h1.eyebrow,html[dir="rtl"] h2.eyebrow,html[dir="rtl"] h3.eyebrow{font-size:.88rem!important}
+@layer base{
+  /* One heading scale. In the base layer, so a component's own text-*
+     utility always wins without !important restore hacks; headings with
+     no size class get the scale. Arabic gets taller line-height and a
+     touch of block padding so diacritics never clip. */
+  h1{font-size:clamp(2.1rem,4.6vw,3.4rem);line-height:1.15;font-weight:700;letter-spacing:-0.015em;text-wrap:balance}
+  h2{font-size:clamp(1.45rem,2.8vw,2.3rem);line-height:1.22;font-weight:700;letter-spacing:-0.015em;text-wrap:balance}
+  h3{font-size:clamp(1.2rem,2.4vw,1.9rem);line-height:1.3;font-weight:700;text-wrap:balance}
+  h4{font-size:1.125rem;line-height:1.4;font-weight:700}
+  h5{font-size:1rem;line-height:1.45;font-weight:600}
+  h6{font-size:.875rem;line-height:1.5;font-weight:600}
+  html[dir="rtl"] h1{line-height:1.38;letter-spacing:0;padding-block:.04em}
+  html[dir="rtl"] h2{line-height:1.42;letter-spacing:0;padding-block:.04em}
+  html[dir="rtl"] h3,html[dir="rtl"] h4{line-height:1.5;letter-spacing:0;padding-block:.03em}
+  p,li{font-size:1.0625rem}
+  html[dir="rtl"] p,html[dir="rtl"] li{line-height:1.85}
+  @media(max-width:300px){p,li{font-size:.95rem}}
+  bdi{unicode-bidi:isolate}
+  time{font-variant-numeric:tabular-nums lining-nums}
+}
 /* Hero headline: same measured mobile size as before this round. */
 @media(max-width:640px){
-  #top h1{font-size:1.9rem!important;line-height:1.28!important}
-  html[dir="rtl"] #top h1{line-height:1.4!important}
+  #top h1{font-size:1.9rem;line-height:1.28}
+  html[dir="rtl"] #top h1{line-height:1.4}
   /* Sectors on phones: same visible snap row, slightly narrower
      cards and no reserved title height, so the section is shorter
      without hiding any sector. */
@@ -1653,7 +1616,7 @@ html[dir="rtl"] h1.eyebrow,html[dir="rtl"] h2.eyebrow,html[dir="rtl"] h3.eyebrow
 @media(min-width:641px){.home-page #top,#top{padding-top:calc(7.5rem + env(safe-area-inset-top))}}
 /* Living orange background inside the hero, every width. */
 #top::before{
-  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  content:"";position:absolute;inset:-12%;z-index:0;pointer-events:none;
   background:
     radial-gradient(58% 46% at 82% 8%,oklch(72.3% .181 48.5/.30),transparent 70%),
     radial-gradient(52% 42% at 8% 30%,oklch(58.6% .171 39/.24),transparent 70%),
@@ -1662,8 +1625,8 @@ html[dir="rtl"] h1.eyebrow,html[dir="rtl"] h2.eyebrow,html[dir="rtl"] h3.eyebrow
   animation:tvHeroBgDrift 14s ease-in-out infinite alternate;
 }
 @keyframes tvHeroBgDrift{
-  from{background-position:0% 0%,100% 20%,50% 100%;opacity:.75}
-  to{background-position:55% 35%,35% 65%,80% 55%;opacity:1}
+  from{transform:translate3d(-2%,-1%,0) scale(1);opacity:.75}
+  to{transform:translate3d(2%,1%,0) scale(1.06);opacity:1}
 }
 #top .container-site{position:relative;z-index:1}
 #top .hero-glow{display:block;animation:tvHaloPulse 6s ease-in-out infinite alternate}

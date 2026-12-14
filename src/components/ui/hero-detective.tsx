@@ -61,11 +61,7 @@ export function HeroDetective({
     [0.06, 0.08, 0.11],
     still ? [1, 1, 1] : [0.45, 1.15, 0.65],
   );
-  const bulletTravel = useTransform(
-    progress,
-    [0.085, 0.16],
-    still ? ["0%", "0%"] : ["0%", "355%"],
-  );
+  const bulletTravel = useTransform(progress, [0.085, 0.16], still ? ["0%", "0%"] : ["0%", "355%"]);
   const bulletOpacity = useTransform(
     progress,
     [0.08, 0.095, 0.155, 0.175],
@@ -126,7 +122,7 @@ export function HeroDetective({
           : "The detective hits the target — press to fire again"
       }
       style={{ x, y }}
-      className={`hero-detective group absolute z-10 cursor-pointer select-none${paused ? " hero-detective-paused" : ""}`}
+      className={`hero-detective group absolute z-10 min-h-11 min-w-11 cursor-pointer select-none rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary${paused ? " hero-detective-paused" : ""}`}
     >
       <span className="hero-detective-enter block">
         <motion.span

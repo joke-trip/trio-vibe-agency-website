@@ -194,7 +194,8 @@ export function Testimonials({ lang }: { lang: Lang }) {
   const [expanded, setExpanded] = useState<number | null>(null);
   const [interactionPaused, setInteractionPaused] = useState(false);
   const paused = userPaused || interactionPaused || expanded !== null;
-  const [dragX, setDragX] = useState(0);
+  const dragXRef = useRef(0);
+  const trackRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
   const startX = useRef(0);
   const moved = useRef(false);
@@ -297,9 +298,11 @@ export function Testimonials({ lang }: { lang: Lang }) {
     return () => window.clearInterval(timer);
   }, [ar, dragging, go, index, onScreen, paused, perView]);
 
+  const baseTransform = `translateX(${(-index * 100) / perView}%)`;
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     startX.current = event.clientX;
     moved.current = false;
+    dragXRef.current = 0;
     setDragging(true);
     event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -307,21 +310,28 @@ export function Testimonials({ lang }: { lang: Lang }) {
     if (!dragging) return;
     const dx = event.clientX - startX.current;
     if (Math.abs(dx) > 6) moved.current = true;
-    setDragX(dx);
+    dragXRef.current = dx;
+    // Write the transform directly: state here would re-render the whole
+    // carousel on every pointermove frame.
+    if (trackRef.current) {
+      trackRef.current.style.transform = `translateX(calc(${(-index * 100) / perView}% + ${dx}px))`;
+    }
   };
   const endDrag = () => {
     if (!dragging) return;
+    const dragX = dragXRef.current;
     // In RTL the next testimony sits to the left, so a rightward drag advances.
     const advance = ar ? dragX > 48 : dragX < -48;
     const back = ar ? dragX < -48 : dragX > 48;
     if (advance) go(index + 1);
     else if (back) go(index - 1);
-    setDragX(0);
+    dragXRef.current = 0;
+    if (trackRef.current) trackRef.current.style.transform = baseTransform;
     setDragging(false);
   };
 
   const controlClass =
-    "grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary";
+    "grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
   const lastVisible = Math.min(index + perView, TESTIMONIALS.length);
 
   return (
@@ -331,10 +341,14 @@ export function Testimonials({ lang }: { lang: Lang }) {
       aria-roledescription="carousel"
       aria-label={ar ? "شهادات العملاء" : "Client testimonials"}
       className="container-site py-4 sm:py-7"
-      onMouseEnter={() => setInteractionPaused(true)}
-      onMouseLeave={() => setInteractionPaused(false)}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "touch") setInteractionPaused(true);
+      }}
+      onPointerLeave={() => setInteractionPaused(false)}
       onFocus={() => setInteractionPaused(true)}
-      onBlur={() => setInteractionPaused(false)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node)) setInteractionPaused(false);
+      }}
       onKeyDown={(event) => {
         if ((event.target as HTMLElement).closest("button, a, input, textarea, select")) return;
         if (event.key === "ArrowRight") go(ar ? index - 1 : index + 1);
@@ -354,7 +368,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
         </div>
 
         <div
-          className="relative mt-4 min-h-[19rem] select-none overflow-hidden transition-[height] duration-500 sm:min-h-[18rem] lg:min-h-[20rem] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          className="relative mt-4 min-h-[19rem] select-none overflow-hidden sm:min-h-[18rem] lg:min-h-[20rem]"
           style={{
             touchAction: "pan-y",
             cursor: dragging ? "grabbing" : "grab",
@@ -373,10 +387,11 @@ export function Testimonials({ lang }: { lang: Lang }) {
           }}
         >
           <div
+            ref={trackRef}
             data-testid="testimonials-track"
             className={`flex w-full items-stretch ${dragging ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"} motion-reduce:transition-none`}
             dir="ltr"
-            style={{ transform: `translateX(calc(${(-index * 100) / perView}% + ${dragX}px))` }}
+            style={{ transform: baseTransform }}
           >
             {TESTIMONIALS.map((item, i) => {
               const visible = i >= index && i < index + perView;
@@ -445,7 +460,9 @@ export function Testimonials({ lang }: { lang: Lang }) {
                     >
                       {ar ? item.quote_ar : item.quote_en}
                     </blockquote>
-                    {expanded === i || quoteOverflow[i] || (ar ? item.quote_ar : item.quote_en).length > 170 ? (
+                    {expanded === i ||
+                    quoteOverflow[i] ||
+                    (ar ? item.quote_ar : item.quote_en).length > 170 ? (
                       <button
                         type="button"
                         onPointerDown={(event) => event.stopPropagation()}
@@ -509,6 +526,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
             <button
               type="button"
               onClick={() => setUserPaused((value) => !value)}
+              aria-pressed={userPaused}
               aria-label={
                 userPaused
                   ? ar
@@ -524,7 +542,15 @@ export function Testimonials({ lang }: { lang: Lang }) {
             </button>
             <button
               type="button"
-              onClick={() => { go(index - 1); setAnnouncement(ar ? TESTIMONIALS[(index - 1 + TESTIMONIALS.length) % TESTIMONIALS.length]!.name_ar : TESTIMONIALS[(index - 1 + TESTIMONIALS.length) % TESTIMONIALS.length]!.name_en); }}
+              onClick={() => {
+                go(index - 1);
+                setAnnouncement(
+                  ar
+                    ? TESTIMONIALS[(index - 1 + TESTIMONIALS.length) % TESTIMONIALS.length]!.name_ar
+                    : TESTIMONIALS[(index - 1 + TESTIMONIALS.length) % TESTIMONIALS.length]!
+                        .name_en,
+                );
+              }}
               aria-label={ar ? "الشهادة السابقة" : "Previous testimonial"}
               className={controlClass}
             >
@@ -532,7 +558,14 @@ export function Testimonials({ lang }: { lang: Lang }) {
             </button>
             <button
               type="button"
-              onClick={() => { go(index + 1); setAnnouncement(ar ? TESTIMONIALS[(index + 1) % TESTIMONIALS.length]!.name_ar : TESTIMONIALS[(index + 1) % TESTIMONIALS.length]!.name_en); }}
+              onClick={() => {
+                go(index + 1);
+                setAnnouncement(
+                  ar
+                    ? TESTIMONIALS[(index + 1) % TESTIMONIALS.length]!.name_ar
+                    : TESTIMONIALS[(index + 1) % TESTIMONIALS.length]!.name_en,
+                );
+              }}
               aria-label={ar ? "الشهادة التالية" : "Next testimonial"}
               className={controlClass}
             >
@@ -545,7 +578,9 @@ export function Testimonials({ lang }: { lang: Lang }) {
             ? "الشهادات بكلمات العملاء نفسها، ونطاق الشغل المذكور فيها يعكس وقت تنفيذها."
             : "Quotes are the clients’ own words; the scope they mention reflects the work at the time."}
         </p>
-        <span className="sr-only" aria-live="polite">{announcement}</span>
+        <span className="sr-only" aria-live="polite">
+          {announcement}
+        </span>
       </Reveal>
     </section>
   );

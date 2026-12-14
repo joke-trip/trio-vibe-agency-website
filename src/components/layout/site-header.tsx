@@ -23,8 +23,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [open, setOpen] = useState(false);
   const [shrunk, setShrunk] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const lastY = useRef(0);
+  const [dropClosed, setDropClosed] = useState(false);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [thread, setThread] = useState({ x: 0, w: 0, show: false });
   const reduced = useReducedMotion();
@@ -34,8 +33,9 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   const navRef = useRef<HTMLElement>(null);
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
 
-  // Floating simple header: hides while scrolling down, returns the
-  // moment the client scrolls up (or reaches the top / focuses it).
+  // Sticky header: it never hides on scroll (nav + CTA stay reachable,
+  // focus is never dropped); past 40px it shrinks — tighter bar padding,
+  // smaller logo, closer to the top — while every target stays >= 44px.
   useEffect(() => {
     let ticking = false;
     const onScroll = () => {
@@ -43,28 +43,13 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
       ticking = true;
       requestAnimationFrame(() => {
         ticking = false;
-        const y = window.scrollY;
-        const delta = y - lastY.current;
-        // Never hide (and inert) the bar while keyboard focus is
-        // inside it: that drops focus to <body> mid-navigation.
-        if (headerRef.current?.contains(document.activeElement)) {
-          setHidden(false);
-          lastY.current = y;
-          return;
-        }
-        setShrunk(y > 40);
-        if (y < 90) setHidden(false);
-        else if (delta > 6 && y > 170) setHidden(true);
-        else if (delta < -6) setHidden(false);
-        if (Math.abs(delta) > 2) lastY.current = y;
+        setShrunk(window.scrollY > 40);
       });
     };
-    lastY.current = window.scrollY;
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  useEffect(() => { if (open) setHidden(false); }, [open]);
   useEffect(() => setOpen(false), [pathname]);
 
   const close = useCallback(() => {
@@ -77,19 +62,26 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const drawer = drawerRef.current;
-    const focusables = () => drawer
-      ? [...drawer.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")]
-      : [];
+    const focusables = () =>
+      drawer ? [...drawer.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")] : [];
     const timer = setTimeout(() => focusables()[0]?.focus(), reduced ? 0 : 320);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { close(); return; }
+      if (e.key === "Escape") {
+        close();
+        return;
+      }
       if (e.key !== "Tab") return;
       const items = [toggleRef.current, ...focusables()].filter(Boolean) as HTMLElement[];
       if (!items.length) return;
       const first = items[0]!;
       const last = items[items.length - 1]!;
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => {
@@ -100,20 +92,69 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   }, [open, close, reduced]);
 
   const labels = ar
-    ? { home: "الرئيسية", work: "معرض الأعمال", services: "الخدمات", about: "من نحن", pricing: "الأسعار", insights: "المقالات", contact: "تواصل", start: "ابدأ مشروعك", sectors: "معرض الأعمال حسب القطاع", menu: "القائمة", allWork: "كل ملفات معرض الأعمال", files: "ملفات", tape: "أدلة — ملفات القضايا — TRIO VIBE — ", skip: "تخطَّ إلى المحتوى" }
-    : { home: "Home", work: "Portfolio", services: "Services", about: "About us", pricing: "Pricing", insights: "Articles", contact: "Contact", start: "Start a project", sectors: "Portfolio by sector", menu: "Menu", allWork: "All Portfolio files", files: "files", tape: "EVIDENCE — CASE FILES — TRIO VIBE — ", skip: "Skip to content" };
+    ? {
+        home: "الرئيسية",
+        work: "معرض الأعمال",
+        services: "الخدمات",
+        about: "من نحن",
+        pricing: "الأسعار",
+        insights: "المقالات",
+        contact: "تواصل",
+        start: "ابدأ مشروعك",
+        sectors: "معرض الأعمال حسب القطاع",
+        menu: "القائمة",
+        allWork: "كل ملفات معرض الأعمال",
+        files: "ملفات",
+        tape: "أدلة — ملفات القضايا — TRIO VIBE — ",
+        skip: "تخطَّ إلى المحتوى",
+      }
+    : {
+        home: "Home",
+        work: "Portfolio",
+        services: "Services",
+        about: "About us",
+        pricing: "Pricing",
+        insights: "Articles",
+        contact: "Contact",
+        start: "Start a project",
+        sectors: "Portfolio by sector",
+        menu: "Menu",
+        allWork: "All Portfolio files",
+        files: "files",
+        tape: "EVIDENCE — CASE FILES — TRIO VIBE — ",
+        skip: "Skip to content",
+      };
   const links = [
     { label: labels.home, to: "/$lang" as const, params: { lang }, href: `/${lang}` },
     { label: labels.work, to: "/$lang/work" as const, params: { lang }, href: `/${lang}/work` },
-    { label: labels.services, to: "/$lang/services" as const, params: { lang }, href: `/${lang}/services` },
+    {
+      label: labels.services,
+      to: "/$lang/services" as const,
+      params: { lang },
+      href: `/${lang}/services`,
+    },
     { label: labels.about, to: "/$lang/about" as const, params: { lang }, href: `/${lang}/about` },
-    { label: labels.pricing, to: "/$lang/pricing" as const, params: { lang }, href: `/${lang}/pricing` },
-    { label: labels.insights, to: "/$lang/insights" as const, params: { lang }, href: `/${lang}/insights` },
-    { label: labels.contact, to: "/$lang/contact" as const, params: { lang }, href: `/${lang}/contact` },
+    {
+      label: labels.pricing,
+      to: "/$lang/pricing" as const,
+      params: { lang },
+      href: `/${lang}/pricing`,
+    },
+    {
+      label: labels.insights,
+      to: "/$lang/insights" as const,
+      params: { lang },
+      href: `/${lang}/insights`,
+    },
+    {
+      label: labels.contact,
+      to: "/$lang/contact" as const,
+      params: { lang },
+      href: `/${lang}/contact`,
+    },
   ];
-  const isActive = (href: string) => href === `/${lang}`
-    ? pathname === href || pathname === `${href}/`
-    : pathname.startsWith(href);
+  const isActive = (href: string) =>
+    href === `/${lang}` ? pathname === href || pathname === `${href}/` : pathname.startsWith(href);
   const activeIndex = links.findIndex((link) => isActive(link.href));
   const targetIndex = hoverIndex ?? activeIndex;
   const caseNo = (index: number) => String(index + 1).padStart(2, "0");
@@ -126,7 +167,10 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     const measure = () => {
       const el = targetIndex >= 0 ? linkRefs.current[targetIndex] : null;
       const nav = navRef.current;
-      if (!el || !nav) { setThread((t) => ({ ...t, show: false })); return; }
+      if (!el || !nav) {
+        setThread((t) => ({ ...t, show: false }));
+        return;
+      }
       // Rects relative to the nav (links sit inside relative wrappers, so
       // offsetLeft would be wrapper-relative); divide out the shrunk scale.
       const navRect = nav.getBoundingClientRect();
@@ -155,34 +199,51 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     const hasDrop = link.href === `/${lang}/work` && sectors.length > 0;
     const anchor = (
       <Link
-        ref={(el) => { linkRefs.current[index] = el; }}
+        ref={(el) => {
+          linkRefs.current[index] = el;
+        }}
         to={link.to}
         params={link.params}
         aria-current={active ? "page" : undefined}
         aria-haspopup={hasDrop ? "true" : undefined}
-        aria-expanded={hasDrop ? hoverIndex === index : undefined}
+        aria-expanded={hasDrop ? hoverIndex === index && !dropClosed : undefined}
         onMouseEnter={() => setHoverIndex(index)}
         onFocus={() => setHoverIndex(index)}
-        onKeyDown={(e) => {
-          if (hasDrop && e.key === "Escape") {
-            setHoverIndex(null);
-            e.currentTarget.blur();
-          }
-        }}
         className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-1 text-[0.85rem] font-medium transition-colors duration-300 hover:text-foreground focus-visible:text-foreground xl:px-3.5 xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
       >
         {/* Case-file numbers return at xl; hiding them at lg is what buys
             the width for the start CTA without clipping any label. */}
-        <span aria-hidden dir="ltr" className="hdr-case-no hidden xl:block">{caseNo(index)}</span>
+        <span aria-hidden dir="ltr" className="hdr-case-no hidden xl:block">
+          {caseNo(index)}
+        </span>
         <span>{link.label}</span>
         {hasDrop ? <ChevronDown aria-hidden className="hdr-chevron size-3.5 shrink-0" /> : null}
       </Link>
     );
-    if (!hasDrop) return <span key={link.href} className="relative flex">{anchor}</span>;
+    if (!hasDrop)
+      return (
+        <span key={link.href} className="relative flex">
+          {anchor}
+        </span>
+      );
     return (
-      <span key={link.href} className="hdr-has-drop relative flex">
+      <span
+        key={link.href}
+        className="hdr-has-drop relative flex"
+        onMouseLeave={() => setDropClosed(false)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropClosed(false);
+        }}
+      >
         {anchor}
-        <span className="hdr-dropdown" role="group" aria-label={labels.sectors}>
+        <span
+          className="hdr-dropdown"
+          role="group"
+          aria-label={labels.sectors}
+          style={
+            dropClosed ? { opacity: 0, visibility: "hidden", pointerEvents: "none" } : undefined
+          }
+        >
           <span className="hdr-dropdown-panel">
             <span aria-hidden className="hdr-drop-pin hdr-drop-pin-a" />
             <span aria-hidden className="hdr-drop-pin hdr-drop-pin-b" />
@@ -206,9 +267,16 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                   className="hdr-drop-row group/row flex min-h-11 items-center gap-3 px-4 text-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:text-foreground"
                 >
                   <span aria-hidden className="hdr-drop-dot" />
-                  <span aria-hidden dir="ltr" className="hdr-case-no">{caseNo(sectorIndex)}</span>
-                  <span className="min-w-0 flex-1 truncate">{ar ? sector.name_ar : sector.name_en}</span>
-                  <ArrowUpRight aria-hidden className="size-4 shrink-0 text-primary opacity-0 transition-opacity duration-200 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 rtl:-scale-x-100" />
+                  <span aria-hidden dir="ltr" className="hdr-case-no">
+                    {caseNo(sectorIndex)}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {ar ? sector.name_ar : sector.name_en}
+                  </span>
+                  <ArrowUpRight
+                    aria-hidden
+                    className="size-4 shrink-0 text-primary opacity-0 transition-opacity duration-200 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 rtl:-scale-x-100"
+                  />
                 </Link>
               ))}
             </span>
@@ -222,7 +290,6 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     <header
       ref={headerRef}
       onPointerMove={onHeaderPointerMove}
-      onFocus={() => setHidden(false)}
       className={`site-header pointer-events-none fixed inset-x-0 top-0 z-50 ${open ? "is-open" : shrunk ? "is-shrunk" : ""}`}
     >
       {/* Skip link: pages render <main> without an id (routes are outside
@@ -243,67 +310,117 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
       </a>
       <div className="container-site">
         <div
-          style={{ marginTop: "calc(0.75rem + env(safe-area-inset-top))" }}
-          className={`hdr-bar pointer-events-auto relative z-[60] flex items-center justify-between gap-3 rounded-2xl border px-3 py-2 transition-[transform,opacity,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-5 xl:px-4 ${hidden && !open ? "-translate-y-[150%] opacity-0" : "translate-y-0 opacity-100"} ${open ? "border-transparent bg-transparent shadow-none" : shrunk ? "border-border bg-background/85 shadow-[0_18px_44px_-18px_rgb(0_0_0/0.85)] backdrop-blur-xl" : "border-border/60 bg-background/55 backdrop-blur-md"}`}
-          aria-hidden={hidden && !open ? true : undefined}
-          {...(hidden && !open ? { inert: true } as Record<string, unknown> : {})}
+          style={{
+            marginTop:
+              shrunk && !open
+                ? "calc(0.5rem + env(safe-area-inset-top))"
+                : "calc(0.75rem + env(safe-area-inset-top))",
+          }}
+          className={`hdr-bar pointer-events-auto relative z-[60] flex items-center justify-between gap-3 rounded-2xl border px-3 transition-[padding,margin,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-5 xl:px-4 ${shrunk && !open ? "py-1" : "py-2"} ${open ? "border-transparent bg-transparent shadow-none" : shrunk ? "border-border bg-background/85 shadow-[0_18px_44px_-18px_rgb(0_0_0/0.85)] backdrop-blur-xl" : "border-border/60 bg-background/55 backdrop-blur-md"}`}
         >
           <span aria-hidden className="hdr-glow" />
           <span aria-hidden className="hdr-thread-line" />
-        <Link to="/$lang" params={{ lang }} aria-label={localized({ name_en: shell.brand.name_en, name_ar: shell.brand.name_ar }, "name", lang)} className="hdr-logo relative z-[60] flex min-h-11 w-28 min-w-0 shrink items-center min-[400px]:w-32 sm:w-40 md:w-44 md:shrink-0 lg:w-32 xl:w-44">
-          <img src={shell.logoUrl || LOGO_DATA_URI} alt="Trio Vibe" width="987" height="293" fetchPriority="auto" decoding="async" className="h-auto w-full" />
-          <span aria-hidden className="hdr-logo-pin" />
-        </Link>
-
-        <nav
-          ref={navRef}
-          className="hdr-nav relative hidden items-center gap-0.5 lg:flex xl:gap-1"
-          aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}
-          onMouseLeave={() => setHoverIndex(null)}
-          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverIndex(null); }}
-        >
-          <span
-            aria-hidden
-            className="hdr-thread"
-            style={{
-              opacity: thread.show ? 1 : 0,
-              transform: `translateX(${thread.x + 10}px) scaleX(${Math.max(thread.w - 20, 0) / 100})`,
-            }}
-          />
-          <span
-            aria-hidden
-            className="hdr-pin"
-            style={{
-              opacity: thread.show ? 1 : 0,
-              transform: `translateX(${thread.x + thread.w / 2}px) translateX(-50%)`,
-            }}
-          />
-          {links.map(renderDesktopLink)}
-        </nav>
-
-        <div className="relative z-[60] flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-2 xl:gap-3">
-          <span className="hdr-lang rounded-full border border-border bg-background/60 px-1.5 backdrop-blur-sm">
-            <span aria-hidden className="hdr-lang-pin" />
-            <LanguageToggle lang={lang} path={pathname} />
-          </span>
-          <span className="hidden lg:block"><Cta href={`/${lang}/contact`} className="hdr-cta whitespace-nowrap">{labels.start}</Cta></span>
-          <button
-            ref={toggleRef}
-            type="button"
-            onClick={() => (open ? close() : setOpen(true))}
-            className="hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-primary/40 bg-[linear-gradient(150deg,oklch(22%_0.03_48/0.9),oklch(13%_0.012_45/0.9))] shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_26px_-12px_oklch(72.3%_0.181_48.5/0.8)] backdrop-blur-md transition-[border-color,box-shadow,transform] duration-300 hover:border-primary/75 active:scale-95 lg:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? (ar ? "إغلاق القائمة" : "Close menu") : (ar ? "فتح القائمة" : "Open menu")}
+          <Link
+            to="/$lang"
+            params={{ lang }}
+            aria-label={localized(
+              { name_en: shell.brand.name_en, name_ar: shell.brand.name_ar },
+              "name",
+              lang,
+            )}
+            className={`hdr-logo relative z-[60] flex min-h-11 min-w-0 shrink items-center transition-[width] duration-300 motion-reduce:transition-none md:shrink-0 ${shrunk && !open ? "w-24 min-[400px]:w-28 sm:w-36 md:w-40 lg:w-28 xl:w-40" : "w-28 min-[400px]:w-32 sm:w-40 md:w-44 lg:w-32 xl:w-44"}`}
           >
-            <span aria-hidden className="hdr-burger-pin" />
-            <span aria-hidden className="relative block h-4 w-5">
-              <motion.span className="absolute inset-x-0 top-0 h-[2.5px] rounded-full bg-foreground" animate={open ? { y: 7, rotate: 45 } : { y: 0, rotate: 0 }} transition={{ duration: reduced ? 0 : 0.3, ease }} />
-              <motion.span className="absolute end-0 top-[7px] h-[2.5px] w-[68%] rounded-full bg-primary shadow-[0_0_10px_oklch(72.3%_0.181_48.5/0.9)]" animate={open ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }} transition={{ duration: reduced ? 0 : 0.2, ease }} />
-              <motion.span className="absolute bottom-0 end-0 h-[2.5px] w-[84%] rounded-full bg-orange-soft" animate={open ? { y: -7, rotate: -45 } : { y: 0, rotate: 0 }} transition={{ duration: reduced ? 0 : 0.3, ease }} />
+            <img
+              src={shell.logoUrl || LOGO_DATA_URI}
+              alt="Trio Vibe"
+              width="987"
+              height="293"
+              fetchPriority="auto"
+              decoding="async"
+              className="h-auto w-full"
+            />
+            <span aria-hidden className="hdr-logo-pin" />
+          </Link>
+
+          <nav
+            ref={navRef}
+            className="hdr-nav relative hidden items-center gap-0.5 lg:flex xl:gap-1"
+            aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}
+            onMouseLeave={() => setHoverIndex(null)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverIndex(null);
+            }}
+            onKeyDown={(e) => {
+              // Escape closes the Portfolio dropdown from the trigger or
+              // any row inside it, and focus returns to the trigger.
+              if (e.key !== "Escape") return;
+              if (!(e.target as HTMLElement).closest(".hdr-has-drop")) return;
+              e.preventDefault();
+              setDropClosed(true);
+              setHoverIndex(null);
+              linkRefs.current[links.findIndex((l) => l.href === `/${lang}/work`)]?.focus();
+            }}
+          >
+            <span
+              aria-hidden
+              className="hdr-thread"
+              style={{
+                opacity: thread.show ? 1 : 0,
+                transform: `translateX(${thread.x + 10}px) scaleX(${Math.max(thread.w - 20, 0) / 100})`,
+              }}
+            />
+            <span
+              aria-hidden
+              className="hdr-pin"
+              style={{
+                opacity: thread.show ? 1 : 0,
+                transform: `translateX(${thread.x + thread.w / 2}px) translateX(-50%)`,
+              }}
+            />
+            {links.map(renderDesktopLink)}
+          </nav>
+
+          <div className="relative z-[60] flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-2 xl:gap-3">
+            <span className="hdr-lang rounded-full border border-border bg-background/60 px-1.5 backdrop-blur-sm">
+              <span aria-hidden className="hdr-lang-pin" />
+              <LanguageToggle lang={lang} path={pathname} />
             </span>
-          </button>
-        </div>
+            <span className="hidden lg:block">
+              <Cta href={`/${lang}/contact`} className="hdr-cta whitespace-nowrap">
+                {labels.start}
+              </Cta>
+            </span>
+            <button
+              ref={toggleRef}
+              type="button"
+              onClick={() => (open ? close() : setOpen(true))}
+              className="hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-primary/40 bg-[linear-gradient(150deg,oklch(22%_0.03_48/0.9),oklch(13%_0.012_45/0.9))] shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_26px_-12px_oklch(72.3%_0.181_48.5/0.8)] backdrop-blur-md transition-[border-color,box-shadow,transform] duration-300 hover:border-primary/75 active:scale-95 lg:hidden"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={
+                open ? (ar ? "إغلاق القائمة" : "Close menu") : ar ? "فتح القائمة" : "Open menu"
+              }
+            >
+              <span aria-hidden className="hdr-burger-pin" />
+              <span aria-hidden className="relative block h-4 w-5">
+                <motion.span
+                  className="absolute inset-x-0 top-0 h-[2.5px] rounded-full bg-foreground"
+                  animate={open ? { y: 7, rotate: 45 } : { y: 0, rotate: 0 }}
+                  transition={{ duration: reduced ? 0 : 0.3, ease }}
+                />
+                <motion.span
+                  className="absolute end-0 top-[7px] h-[2.5px] w-[68%] rounded-full bg-primary shadow-[0_0_10px_oklch(72.3%_0.181_48.5/0.9)]"
+                  animate={open ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
+                  transition={{ duration: reduced ? 0 : 0.2, ease }}
+                />
+                <motion.span
+                  className="absolute bottom-0 end-0 h-[2.5px] w-[84%] rounded-full bg-orange-soft"
+                  animate={open ? { y: -7, rotate: -45 } : { y: 0, rotate: 0 }}
+                  transition={{ duration: reduced ? 0 : 0.3, ease }}
+                />
+              </span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -318,14 +435,20 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               exit={{ opacity: 0 }}
               transition={{ duration: reduced ? 0 : 0.3 }}
               onClick={close}
-              tabIndex={-1} aria-hidden="true" className="pointer-events-auto fixed inset-0 z-40 cursor-default bg-black/60 backdrop-blur-md lg:hidden"
+              tabIndex={-1}
+              aria-hidden="true"
+              className="pointer-events-auto fixed inset-0 z-40 cursor-default bg-black/60 backdrop-blur-md lg:hidden"
             />
             <motion.nav
               ref={drawerRef}
               id="mobile-menu"
               aria-label={ar ? "تنقل الجوال" : "Mobile navigation"}
               data-lenis-prevent
-              initial={reduced ? { opacity: 0 } : { opacity: 0, x: ar ? "-8%" : "8%", clipPath: "inset(0 0 100% 0)" }}
+              initial={
+                reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, x: ar ? "-8%" : "8%", clipPath: "inset(0 0 100% 0)" }
+              }
               animate={{ opacity: 1, x: 0, clipPath: "inset(0 0 0% 0)" }}
               exit={reduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
               transition={{ duration: reduced ? 0 : 0.34, ease }}
@@ -358,7 +481,9 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                       className={`hdr-menu-link group relative flex min-h-14 items-center gap-3 border-b border-border py-3 ps-9 font-display text-[1.75rem] font-bold leading-tight ${isActive(link.href) ? "is-active text-primary" : ""}`}
                     >
                       <span aria-hidden className="hdr-menu-pin" />
-                      <span aria-hidden dir="ltr" className="hdr-case-no hdr-case-no-menu">{caseNo(index)}</span>
+                      <span aria-hidden dir="ltr" className="hdr-case-no hdr-case-no-menu">
+                        {caseNo(index)}
+                      </span>
                       <span className="min-w-0 flex-1">{link.label}</span>
                       <ArrowUpRight className="size-6 shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100" />
                     </Link>
@@ -371,38 +496,55 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 transition={{ delay: reduced ? 0 : 0.38, duration: 0.45, ease }}
                 className="mt-6"
               >
-                <Cta href={`/${lang}/contact`} className="w-full">{labels.start}</Cta>
+                <Cta href={`/${lang}/contact`} className="w-full">
+                  {labels.start}
+                </Cta>
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   {whatsappDigits ? (
-                    <a href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click", { location: "mobile_menu" })} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-card/70 px-4 text-sm font-semibold btn-secondary">
-                      <WhatsAppIcon className="size-5 text-primary" />{ar ? "واتساب" : "WhatsApp"}
+                    <a
+                      href={`https://wa.me/${whatsappDigits}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackEvent("whatsapp_click", { location: "mobile_menu" })}
+                      className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-card/70 px-4 text-sm font-semibold btn-secondary"
+                    >
+                      <WhatsAppIcon className="size-5 text-primary" />
+                      {ar ? "واتساب" : "WhatsApp"}
                     </a>
                   ) : null}
                   {shell.contact.email ? (
-                    <a href={`mailto:${shell.contact.email}`} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-card/70 px-4 text-sm font-semibold btn-secondary">
-                      <Mail className="size-5 text-primary" />{ar ? "البريد" : "Email"}
+                    <a
+                      href={`mailto:${shell.contact.email}`}
+                      className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-card/70 px-4 text-sm font-semibold btn-secondary"
+                    >
+                      <Mail className="size-5 text-primary" />
+                      {ar ? "البريد" : "Email"}
                     </a>
                   ) : null}
                 </div>
               </motion.div>
               {sectors.length ? (
-                  <div className="menu-sectors border-b border-border py-4">
-                    <p className="eyebrow mb-3">{labels.sectors}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {sectors.map((sector, sectorIndex) => (
-                        <Link
-                          key={sector.slug}
-                          to="/$lang/work/$sector"
-                          params={{ lang, sector: sector.slug }}
-                          aria-current={pathname === `/${lang}/work/${sector.slug}` ? "page" : undefined}
-                          className="hdr-sector-chip flex min-h-11 items-center gap-2 rounded-full bg-card/70 px-4 py-2 text-sm font-medium btn-secondary"
-                        >
-                          <span aria-hidden dir="ltr" className="hdr-case-no">{caseNo(sectorIndex)}</span>
-                          {ar ? sector.name_ar : sector.name_en}
-                        </Link>
-                      ))}
-                    </div>
+                <div className="menu-sectors border-b border-border py-4">
+                  <p className="eyebrow mb-3">{labels.sectors}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {sectors.map((sector, sectorIndex) => (
+                      <Link
+                        key={sector.slug}
+                        to="/$lang/work/$sector"
+                        params={{ lang, sector: sector.slug }}
+                        aria-current={
+                          pathname === `/${lang}/work/${sector.slug}` ? "page" : undefined
+                        }
+                        className="hdr-sector-chip flex min-h-11 items-center gap-2 rounded-full bg-card/70 px-4 py-2 text-sm font-medium btn-secondary"
+                      >
+                        <span aria-hidden dir="ltr" className="hdr-case-no">
+                          {caseNo(sectorIndex)}
+                        </span>
+                        {ar ? sector.name_ar : sector.name_en}
+                      </Link>
+                    ))}
                   </div>
+                </div>
               ) : null}
             </motion.nav>
           </>

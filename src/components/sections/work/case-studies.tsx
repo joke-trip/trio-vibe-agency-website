@@ -176,7 +176,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
         >
           <div aria-hidden className="evidence-string case-thread" />
           <span aria-hidden className="case-folder-tab">
-            {ar ? `ملف قضية ${fileNo}` : `Case file ${fileNo}`}
+            {ar ? <>ملف قضية <bdi dir="ltr">{fileNo}</bdi></> : <>Case file <bdi dir="ltr">{fileNo}</bdi></>}
           </span>
           <span aria-hidden className="evidence-stamp case-stamp end-4 top-5 sm:end-8">
             {item.kind === "performance"
@@ -209,20 +209,21 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 width={1440}
                 height={900}
                 loading="lazy"
+                decoding="async"
                 draggable={false}
-                className="aspect-[16/10] w-full select-none rounded-[4px] object-cover"
+                className="aspect-[16/10] w-full select-none rounded-[4px] bg-[radial-gradient(120%_120%_at_50%_0%,oklch(26%_0.02_45),oklch(16%_0.01_45))] object-contain object-center"
               />
               <figcaption className="flex items-center justify-between gap-3 px-1 pt-2.5 text-xs font-semibold text-[#3d2c1c]">
                 <span className="[unicode-bidi:plaintext]">{item.client}</span>
-                <span>{ar ? item.market_ar : item.market_en}</span>
+                <span className="[unicode-bidi:plaintext]">{ar ? item.market_ar : item.market_en}</span>
               </figcaption>
             </figure>
 
             <div className="min-w-0">
-              <p className="text-xs font-bold uppercase ltr:tracking-[0.16em] text-primary">
+              <p className="text-xs font-bold uppercase ltr:tracking-[0.16em] text-primary [unicode-bidi:plaintext]">
                 {ar ? item.sector_ar : item.sector_en} · {ar ? item.duration_ar : item.duration_en}
               </p>
-              <h3 className="mt-2 font-display text-[clamp(1.8rem,5vw,3rem)] font-black leading-[1.15] rtl:leading-[1.35] [unicode-bidi:plaintext]">
+              <h3 className="mt-2 font-display text-[clamp(1.5rem,3.5vw,2.25rem)] font-black leading-[1.15] rtl:leading-[1.35] [unicode-bidi:plaintext]">
                 {item.client}
               </h3>
               <p className="mt-1.5 font-display text-lg font-semibold leading-7 text-foreground/92 [unicode-bidi:plaintext]">
@@ -327,8 +328,10 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                     width={352}
                     height={198}
                     loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
                     draggable={false}
-                    className="aspect-[16/9] w-full select-none object-cover"
+                    className="aspect-[16/9] w-full select-none bg-[radial-gradient(120%_120%_at_50%_0%,oklch(26%_0.02_45),oklch(16%_0.01_45))] object-contain object-center"
                   />
                   <span
                     aria-hidden

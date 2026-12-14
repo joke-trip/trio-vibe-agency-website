@@ -208,12 +208,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const arabic = pathname.startsWith("/ar");
-  // Language-specific font sets: Arabic pages never download Fraunces,
-  // English pages never download Changa/IBM Plex Sans Arabic, and
-  // unused weights (Readex Pro entirely) are gone.
+  // Language-specific variable fonts, max two per language: Arabic
+  // pages load Changa + IBM Plex Sans Arabic (plus Space Grotesk +
+  // Manrope for Latin/digits); English pages load only Space Grotesk +
+  // Manrope. Variable ranges replace per-weight files.
   const fontHref = arabic
-    ? "https://fonts.googleapis.com/css2?family=Changa:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Manrope:wght@400;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
-    : "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600&family=Manrope:wght@400;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap";
+    ? "https://fonts.googleapis.com/css2?family=Changa:wght@600..800&family=IBM+Plex+Sans+Arabic:wght@400..700&family=Manrope:wght@400..800&family=Space+Grotesk:wght@500..700&display=swap"
+    : "https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Space+Grotesk:wght@500..700&display=swap";
   return (
     <html lang={arabic ? "ar" : "en"} dir={arabic ? "rtl" : "ltr"} suppressHydrationWarning>
       <head>
@@ -237,7 +238,7 @@ function RootShell({ children }: { children: ReactNode }) {
               width="560"
               height="166"
               fetchPriority="high"
-              decoding="sync"
+              decoding="async"
             />
             <span className="loading-flare" />
           </span>

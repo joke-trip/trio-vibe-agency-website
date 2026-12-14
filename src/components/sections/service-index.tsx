@@ -27,7 +27,7 @@ type Item = { slug: string; en: string; ar: string; nested?: boolean };
 const GROUPS: { key: string; code: string; detail: string; name_en: string; name_ar: string; intro_en: string; intro_ar: string; image: string; items: Item[] }[] = [
   { key: "strategy", code: "strategy", detail: "strategy", name_en: "Marketing & Strategy", name_ar: "التسويق والاستراتيجية", image: "/brand/detective-magnifier.svg",
     intro_en: "Research, audits, positioning, pricing and launch decisions made before serious spend begins.",
-    intro_ar: "بحث وتدقيق وتموضع وتسعير وقرارات إطلاق تُحسم قبل الإنفاق الكبير.",
+    intro_ar: "بحث ومراجعة وتحديد مكانك في السوق والتسعير وقرارات الإطلاق، قبل ما تصرف مبلغ كبير.",
     items: [
       { slug: "market-research", en: "Market & Competitor Research", ar: "أبحاث السوق والمنافسين" },
       { slug: "customer-research", en: "Customer Research & Segmentation", ar: "أبحاث العملاء والشرائح" },
@@ -39,7 +39,7 @@ const GROUPS: { key: string; code: string; detail: string; name_en: string; name
     ] },
   { key: "brand", code: "brand", detail: "brand", name_en: "Branding & Design", name_ar: "العلامة والتصميم", image: "/brand/detective-lapel.svg",
     intro_en: "From the idea behind the brand to identity, packaging, profiles and print files ready to use.",
-    intro_ar: "من فكرة العلامة إلى الهوية والعبوات والبروفايل وملفات الطباعة الجاهزة.",
+    intro_ar: "من فكرة البراند للهوية والتغليف والبروفايل وملفات الطباعة الجاهزة للاستخدام.",
     items: [
       { slug: "branding-strategy", en: "Brand Strategy & Positioning", ar: "استراتيجية العلامة والتموضع" },
       { slug: "naming-verbal-identity", en: "Naming & Verbal Identity", ar: "التسمية والهوية اللفظية" },
@@ -53,7 +53,7 @@ const GROUPS: { key: string; code: string; detail: string; name_en: string; name
     ] },
   { key: "content", code: "content", detail: "content", name_en: "Content & Digital Marketing", name_ar: "المحتوى والتسويق الرقمي", image: "/brand/detective-notes.svg",
     intro_en: "Content, social, paid media, SEO, retention and analytics connected to one measurable goal.",
-    intro_ar: "محتوى وسوشيال ميديا وإعلانات وSEO واحتفاظ وقياس، مربوطة بهدف واحد قابل للقياس.",
+    intro_ar: "محتوى وسوشيال ميديا وإعلانات وسيو ومتابعة للعملاء وقياس، كلها مربوطة بهدف واحد نقدر نقيسه.",
     items: [
       { slug: "content-creation", en: "Content & Creative", ar: "المحتوى والأفكار الإبداعية" },
       { slug: "social-media-design", en: "Social Media Design", ar: "تصميم السوشيال ميديا" },
@@ -79,7 +79,7 @@ const GROUPS: { key: string; code: string; detail: string; name_en: string; name
     ] },
   { key: "web", code: "web", detail: "websites-apps", name_en: "Websites & Apps", name_ar: "المواقع والتطبيقات", image: "/brand/detective-mobile.svg",
     intro_en: "Websites, landing pages, online stores and apps built around the visitor's next step, then maintained.",
-    intro_ar: "مواقع وصفحات هبوط ومتاجر وتطبيقات مبنية حول خطوة الزائر التالية، مع متابعة وصيانة.",
+    intro_ar: "مواقع وصفحات هبوط ومتاجر وتطبيقات مبنية على خطوة الزائر اللي بعدها، مع متابعة وصيانة.",
     items: [
       { slug: "website-design-development", en: "Website Design & Development", ar: "تصميم وتطوير المواقع" },
       { slug: "landing-pages", en: "Landing Page Design", ar: "تصميم صفحات الهبوط", nested: true },
@@ -176,7 +176,7 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
   if (variant === "compact") {
     return (
       <>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {GROUPS.map((group, groupIndex) => (
             <motion.article
               key={group.key}
@@ -184,7 +184,7 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
               transition={{ duration: 0.4, delay: groupIndex * 0.05, ease: [0.16, 1, 0.3, 1] }}
-              className="spotlight relative overflow-hidden rounded-3xl border border-border bg-card p-5 sm:p-6"
+              className="spotlight relative overflow-hidden rounded-3xl border border-border bg-card p-4 sm:p-6"
             >
               <div className="flex items-start gap-4">
                 <div className="min-w-0 flex-1">
@@ -192,9 +192,9 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
                   <h3 className="mt-2 font-display text-2xl font-bold leading-tight">{ar ? group.name_ar : group.name_en}</h3>
                   <p className="mt-2 text-sm leading-7 text-muted-foreground">{ar ? group.intro_ar : group.intro_en}</p>
                 </div>
-                <img src={group.image} alt="" aria-hidden width={300} height={760} loading="lazy" decoding="async" className="h-28 w-auto shrink-0 object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)] sm:h-36" />
+                <img src={group.image} alt="" aria-hidden width={300} height={760} loading="lazy" decoding="async" className="h-24 w-auto shrink-0 object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)] sm:h-36" />
               </div>
-              <ul className="mt-4 flex flex-wrap gap-2">
+              <ul className="mt-3 flex flex-wrap gap-2">
                 {group.items.filter((item) => !item.nested).slice(0, 4).map((item) => (
                   <li key={item.slug}>
                     <a href={`/${lang}/services/${item.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-border px-3 py-2 text-sm font-medium transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
@@ -203,7 +203,7 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
                   </li>
                 ))}
               </ul>
-              <a href={`/${lang}/services#services-${group.key}`} className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <a href={`/${lang}/services#services-${group.key}`} className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                 {ar ? `شوف كل خدمات الملف (${group.items.length})` : `See all ${group.items.length} services in this file`}
                 <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
               </a>
@@ -211,7 +211,7 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
           ))}
         </div>
         <form
-          className="mt-4 rounded-2xl border border-primary/30 bg-card px-5 py-4"
+          className="mt-3 rounded-2xl border border-primary/30 bg-card px-4 py-4 sm:px-5"
           onSubmit={(e) => {
             e.preventDefault();
             const text = goal.trim();
@@ -226,7 +226,7 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
             <input id="goal-brief-input" name="goal" type="text" value={goal} maxLength={300} autoComplete="off" aria-invalid={goalError || undefined} aria-describedby={goalError ? "goal-brief-error" : undefined} onChange={(e) => { setGoal(e.target.value); setGoalError(false); }} placeholder={ar ? "مثال: أزود حجوزات العيادة من واتساب في السعودية" : "Example: More clinic bookings from WhatsApp in Saudi Arabia"} className="min-h-12 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-base outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus-visible:ring-2 focus-visible:ring-primary" />
             <button type="submit" className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 font-semibold btn-primary">{ar ? "ابدأ من الهدف" : "Start from the goal"}</button>
           </div>
-          {goalError ? <p id="goal-brief-error" role="alert" className="mt-2 text-sm font-medium text-destructive">{ar ? "اكتب هدفك أولًا، ولو في سطر واحد." : "Write your goal first, even in one line."}</p> : null}
+          <p id="goal-brief-error" role={goalError ? "alert" : undefined} aria-hidden={!goalError} className="mt-2 min-h-5 text-sm font-medium text-destructive">{goalError ? (ar ? "اكتب هدفك في سطر واحد على الأقل." : "Write your goal first, even in one line.") : "\u00a0"}</p>
         </form>
       </>
     );
@@ -250,7 +250,7 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
         ))}
       </nav>
 
-      <div className="mt-6 space-y-6 lg:space-y-8">
+      <div className="mt-4 space-y-4 lg:space-y-6">
         {GROUPS.map((group, groupIndex) => {
           const summary = ar ? `أبدأ بخدمة: ${group.name_ar}` : `Starting with: ${group.name_en}`;
           return (
@@ -262,18 +262,18 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="spotlight scroll-mt-28 overflow-hidden rounded-3xl border border-border bg-card p-5 sm:p-8"
+              className="spotlight scroll-mt-28 overflow-hidden rounded-3xl border border-border bg-card p-4 sm:p-7"
             >
               <div className="flex items-start gap-4 sm:gap-6">
                 <div className="min-w-0 flex-1">
                   <p className="bidi-num text-xs font-bold text-primary">
                     0{groupIndex + 1} <span className="text-muted-foreground">/ 04</span>
                   </p>
-                  <h3 id={`services-${group.key}-title`} className="mt-2 font-display text-3xl font-bold leading-tight sm:text-4xl">
+                  <h3 id={`services-${group.key}-title`} className="mt-1.5 font-display text-[1.65rem] font-bold leading-tight sm:text-4xl">
                     {ar ? group.name_ar : group.name_en}
                   </h3>
-                  <p className="mt-3 max-w-xl text-base leading-8 text-muted-foreground">{ar ? group.intro_ar : group.intro_en}</p>
-                  <p className="mt-3 text-sm font-semibold text-primary">
+                  <p className="mt-2 max-w-xl text-base leading-7 text-muted-foreground">{ar ? group.intro_ar : group.intro_en}</p>
+                  <p className="mt-2 text-sm font-semibold text-primary">
                     {ar ? `${group.items.length} خدمة في هذا الملف` : `${group.items.length} services in this file`}
                   </p>
                 </div>
@@ -286,19 +286,21 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
                   height={760}
                   loading="lazy"
                   decoding="async"
-                  className="h-32 w-auto shrink-0 object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)] sm:h-44 lg:h-52"
+                  className="h-28 w-auto shrink-0 object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)] sm:h-44 lg:h-52"
                 />
               </div>
 
-              <ol className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <ol className="mt-4 grid gap-2.5 sm:mt-5 sm:grid-cols-2 sm:gap-3 xl:grid-cols-3">
                 {group.items.map((item) => {
                   const Icon = ICONS[item.slug] ?? Sparkles;
                   return (
-                    <li key={item.slug} className={item.nested ? "sm:ps-4" : ""}>
+                    <li key={item.slug} className={item.nested ? "ps-4 sm:ps-5" : ""}>
                       <a
                         href={`/${lang}/services/${item.slug}`}
-                        className={`group flex h-full min-h-11 items-start gap-3 rounded-2xl border p-4 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                          item.nested ? "border-dashed border-border bg-background/50" : "border-border bg-background/20"
+                        className={`group flex h-full min-h-11 items-start gap-3 rounded-2xl border transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                          item.nested
+                            ? "relative border-dashed border-primary/35 bg-primary/[0.05] p-3.5 ps-4 before:absolute before:inset-y-3 before:start-0 before:w-1 before:rounded-full before:bg-primary/80"
+                            : "border-border bg-background/20 p-4"
                         }`}
                       >
                         <span className={`grid shrink-0 place-items-center rounded-xl bg-primary/15 text-primary ${item.nested ? "size-9" : "size-11"}`}>
@@ -308,7 +310,7 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
                           <span className={`flex flex-wrap items-center gap-x-2 gap-y-1 leading-6 ${item.nested ? "text-sm font-semibold" : "text-base font-bold"}`}>
                             {ar ? item.ar : item.en}
                             {item.nested ? (
-                              <span className="rounded-full border border-primary/40 px-2 py-0.5 text-[11px] font-semibold leading-4 text-primary">
+                              <span className="shrink-0 rounded-full border border-primary/50 bg-primary/15 px-2 py-0.5 text-xs font-bold leading-4 text-primary">
                                 {ar ? "خدمة فرعية" : "Sub-service"}
                               </span>
                             ) : null}
@@ -322,7 +324,7 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
                 })}
               </ol>
 
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="mt-4 flex flex-wrap gap-2.5 sm:mt-5 sm:gap-3">
                 <Cta href={contactHref(lang, { service: group.code, summary })}>{ar ? `ابدأ بـ${group.name_ar}` : `Start with ${group.name_en}`}</Cta>
                 <Cta href={`/${lang}/services/${group.detail}`} secondary>{ar ? "تفاصيل الخدمة" : "Service details"}</Cta>
               </div>
@@ -334,7 +336,7 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
       {/* Goal-first brief: a real field; the typed goal travels into the
           contact form summary, not an empty label. */}
       <form
-        className="mt-6 rounded-2xl border border-primary/30 bg-card px-5 py-4"
+        className="mt-4 rounded-2xl border border-primary/30 bg-card px-4 py-4 sm:px-5"
         onSubmit={(e) => {
           e.preventDefault();
           const text = goal.trim();
@@ -363,7 +365,7 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
             {ar ? "ابدأ من الهدف" : "Start from the goal"}
           </button>
         </div>
-        {goalError ? <p id="goal-brief-error" role="alert" className="mt-2 text-sm font-medium text-destructive">{ar ? "اكتب هدفك أولًا، ولو في سطر واحد." : "Write your goal first, even in one line."}</p> : null}
+        <p id="goal-brief-error" role={goalError ? "alert" : undefined} aria-hidden={!goalError} className="mt-2 min-h-5 text-sm font-medium text-destructive">{goalError ? (ar ? "اكتب هدفك في سطر واحد على الأقل." : "Write your goal first, even in one line.") : "\u00a0"}</p>
       </form>
     </>
   );

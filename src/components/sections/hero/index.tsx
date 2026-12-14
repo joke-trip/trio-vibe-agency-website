@@ -68,18 +68,19 @@ export function Hero({
       ref={ref}
       id="top"
       data-hero-paused={welcomePaused ? "true" : undefined}
-      className="relative overflow-x-clip pb-5 pt-24 sm:pb-8 sm:pt-28 lg:pb-10 lg:pt-24"
+      style={{ paddingTop: "var(--hero-pt)" }}
+      className="relative overflow-x-clip pb-5 [--hero-pt:calc(6rem+env(safe-area-inset-top))] min-[641px]:[--hero-pt:calc(7.5rem+env(safe-area-inset-top))] sm:pb-8 lg:pb-10"
     >
       <div aria-hidden className="hero-glow" />
       <div aria-hidden className="hero-glow hero-glow-b" />
       <div className="container-site">
         {/* Main hero: the Welcome card is the first thing on the page. */}
         <motion.div
-          style={{ y, opacity: cardOpacity }}
+          style={{ y, opacity: cardOpacity, marginBottom: "var(--hero-mb)" }}
           initial={false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="hero-main group relative mx-auto w-full"
+          className="hero-main group relative mx-auto w-full [--hero-mb:calc(var(--det-h)+1.25rem)] lg:[--hero-mb:4.5rem]"
         >
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
           <Welcome3D
@@ -94,7 +95,7 @@ export function Hero({
         {/* Then the agency section: headline, CTAs and the lit stages. */}
         <div className="reveal-anim mx-auto max-w-3xl text-center">
           <p
-            className="eyebrow hero-fade mx-auto mb-1.5 w-fit justify-center md:mb-3"
+            className="eyebrow hero-fade mx-auto mb-1 w-fit justify-center md:mb-3"
             style={{ animationDelay: "0.05s" }}
           >
             {localized(section, "eyebrow", lang)}
@@ -112,7 +113,7 @@ export function Hero({
             ))}
           </h1>
           <p
-            className="hero-sub hero-fade mx-auto mt-2 max-w-xl text-[0.95rem] leading-6 text-muted-foreground sm:text-base sm:leading-7 md:mt-3 md:text-lg md:leading-8"
+            className="hero-sub hero-fade mx-auto mt-1.5 max-w-xl text-[0.95rem] leading-6 text-muted-foreground sm:text-base sm:leading-7 md:mt-3 md:text-lg md:leading-8"
             style={{ animationDelay: "0.55s" }}
           >
             {lang === "en"
@@ -120,7 +121,7 @@ export function Hero({
               : "الهوية والمحتوى والإعلانات في نظام واحد يجلب عملاء، لا مجرد مشاهدات — عيادات وتجميل وتجارة إلكترونية وخدمات في مصر والسعودية والإمارات."}
           </p>
           <div
-            className="hero-fade mt-3 grid grid-cols-1 gap-2.5 sm:mt-4 sm:flex sm:flex-wrap sm:justify-center sm:gap-3"
+            className="hero-fade mt-2.5 grid grid-cols-1 gap-2 sm:mt-4 sm:flex sm:flex-wrap sm:justify-center sm:gap-3"
             style={{ animationDelay: "0.7s" }}
           >
             <Cta
@@ -138,7 +139,7 @@ export function Hero({
               the starting point and first fix, a reply within one business
               day, and no package commitment. */}
           <p
-            className="hero-note hero-fade mx-auto mt-3 max-w-xl text-sm leading-6 text-muted-foreground"
+            className="hero-note hero-fade mx-auto mt-2.5 max-w-xl text-sm leading-6 text-muted-foreground"
             style={{ animationDelay: "0.82s" }}
           >
             {lang === "en"
@@ -148,20 +149,28 @@ export function Hero({
           {/* One proof line in the first screen; the full counters follow
               in section 01. Owner figures, unchanged. */}
           <p
-            className="hero-proof hero-fade mt-2 text-sm font-semibold text-foreground"
+            className="hero-proof hero-fade mt-1.5 text-sm font-semibold text-foreground"
             style={{ animationDelay: "0.88s" }}
           >
-            <span dir="ltr" className="bidi-num text-primary">+121</span>{" "}
+            <span dir="ltr" className="bidi-num text-primary">
+              +121
+            </span>{" "}
             {lang === "en" ? "campaigns run" : "حملة نفّذناها"}
-            <span aria-hidden className="mx-2 text-primary">·</span>
-            <span dir="ltr" className="bidi-num text-primary">+95</span>{" "}
+            <span aria-hidden className="mx-2 text-primary">
+              ·
+            </span>
+            <span dir="ltr" className="bidi-num text-primary">
+              +95
+            </span>{" "}
             {lang === "en" ? "clients served" : "عميل عملنا معه"}
-            <span aria-hidden className="mx-2 hidden text-primary sm:inline">·</span>
+            <span aria-hidden className="mx-2 hidden text-primary sm:inline">
+              ·
+            </span>
             <span className="hidden font-normal text-muted-foreground sm:inline">{markets}</span>
           </p>
 
           <div
-            className="hero-fade mx-auto mt-4 flex max-w-2xl items-center justify-between gap-3 sm:mt-6"
+            className="hero-fade mx-auto mt-3 flex max-w-2xl items-center justify-between gap-3 sm:mt-6"
             style={{ animationDelay: "0.92s" }}
           >
             <p className="text-xs font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
@@ -180,7 +189,7 @@ export function Hero({
                     : "إيقاف تدوير المراحل"
               }
               onClick={() => setUserPaused((v) => !v)}
-              className="grid size-11 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+              className="grid size-11 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {userPaused ? (
                 <Play aria-hidden className="size-5" />
@@ -197,10 +206,14 @@ export function Hero({
                 ? "How we work: identity, content, growth"
                 : "كيف نعمل: هوية، محتوى، نمو"
             }
-            onPointerEnter={() => setHoverPaused(true)}
+            onPointerEnter={(e) => {
+              if (e.pointerType !== "touch") setHoverPaused(true);
+            }}
             onPointerLeave={() => setHoverPaused(false)}
             onFocus={() => setHoverPaused(true)}
-            onBlur={() => setHoverPaused(false)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverPaused(false);
+            }}
           >
             {stages.map((item, index) => {
               const active = index === stage;

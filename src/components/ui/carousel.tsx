@@ -1,6 +1,6 @@
 import * as React from "react";
 import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,13 @@ type CarouselContextProps = {
   scrollNext: () => void;
   canScrollPrev: boolean;
   canScrollNext: boolean;
+  paused: boolean;
+  togglePaused: () => void;
 } & CarouselProps;
+
+// Embla's autoplay plugin is optional and not bundled here; when a caller
+// passes it, pause/play drive it through this narrow shape.
+type AutoplayPlugin = { stop: () => void; play: () => void };
 
 const CarouselContext = React.createContext<CarouselContextProps | null>(null);
 
@@ -41,95 +47,150 @@ function useCarousel() {
 const Carousel = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & CarouselProps
->(({ orientation = "horizontal", opts, setApi, plugins, className, children, ...props }, ref) => {
-  const [carouselRef, api] = useEmblaCarousel(
+>(
+  (
     {
-      ...opts,
-      axis: orientation === "horizontal" ? "x" : "y",
+      orientation = "horizontal",
+      opts,
+      setApi,
+      plugins,
+      className,
+      children,
+      onPointerEnter,
+      onPointerLeave,
+      onFocus,
+      onBlur,
+      ...props
     },
-    plugins,
-  );
-  const [canScrollPrev, setCanScrollPrev] = React.useState(false);
-  const [canScrollNext, setCanScrollNext] = React.useState(false);
+    ref,
+  ) => {
+    const [carouselRef, api] = useEmblaCarousel(
+      {
+        ...opts,
+        axis: orientation === "horizontal" ? "x" : "y",
+      },
+      plugins,
+    );
+    const [canScrollPrev, setCanScrollPrev] = React.useState(false);
+    const [canScrollNext, setCanScrollNext] = React.useState(false);
+    // Autoplay (when a caller supplies the plugin) pauses on hover, on
+    // keyboard focus inside, for reduced motion, and via the pause button.
+    const [userPaused, setUserPaused] = React.useState(false);
+    const [interactionPaused, setInteractionPaused] = React.useState(false);
+    const [hasAutoplay, setHasAutoplay] = React.useState(false);
+    const paused = userPaused || interactionPaused;
+    const togglePaused = React.useCallback(() => setUserPaused((v) => !v), []);
 
-  const onSelect = React.useCallback((api: CarouselApi) => {
-    if (!api) {
-      return;
-    }
-
-    setCanScrollPrev(api.canScrollPrev());
-    setCanScrollNext(api.canScrollNext());
-  }, []);
-
-  const scrollPrev = React.useCallback(() => {
-    api?.scrollPrev();
-  }, [api]);
-
-  const scrollNext = React.useCallback(() => {
-    api?.scrollNext();
-  }, [api]);
-
-  const handleKeyDown = React.useCallback(
-    (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        scrollPrev();
-      } else if (event.key === "ArrowRight") {
-        event.preventDefault();
-        scrollNext();
+    const onSelect = React.useCallback((api: CarouselApi) => {
+      if (!api) {
+        return;
       }
-    },
-    [scrollPrev, scrollNext],
-  );
 
-  React.useEffect(() => {
-    if (!api || !setApi) {
-      return;
-    }
+      setCanScrollPrev(api.canScrollPrev());
+      setCanScrollNext(api.canScrollNext());
+    }, []);
 
-    setApi(api);
-  }, [api, setApi]);
+    const scrollPrev = React.useCallback(() => {
+      api?.scrollPrev();
+    }, [api]);
 
-  React.useEffect(() => {
-    if (!api) {
-      return;
-    }
+    const scrollNext = React.useCallback(() => {
+      api?.scrollNext();
+    }, [api]);
 
-    onSelect(api);
-    api.on("reInit", onSelect);
-    api.on("select", onSelect);
+    const handleKeyDown = React.useCallback(
+      (event: React.KeyboardEvent<HTMLDivElement>) => {
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          scrollPrev();
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          scrollNext();
+        }
+      },
+      [scrollPrev, scrollNext],
+    );
 
-    return () => {
-      api?.off("select", onSelect);
-    };
-  }, [api, onSelect]);
+    React.useEffect(() => {
+      if (!api || !setApi) {
+        return;
+      }
 
-  return (
-    <CarouselContext.Provider
-      value={{
-        carouselRef,
-        api: api,
-        opts,
-        orientation: orientation || (opts?.axis === "y" ? "vertical" : "horizontal"),
-        scrollPrev,
-        scrollNext,
-        canScrollPrev,
-        canScrollNext,
-      }}
-    >
-      <div
-        ref={ref}
-        onKeyDownCapture={handleKeyDown}
-        className={cn("relative", className)}
-        role="region"
-        aria-roledescription="carousel"
-        {...props}
+      setApi(api);
+    }, [api, setApi]);
+
+    React.useEffect(() => {
+      if (!api) return;
+      const autoplay = (api.plugins() as { autoplay?: AutoplayPlugin }).autoplay;
+      setHasAutoplay(Boolean(autoplay));
+      if (!autoplay) return;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (paused || reduced) autoplay.stop();
+      else autoplay.play();
+    }, [api, paused]);
+
+    React.useEffect(() => {
+      if (!api) {
+        return;
+      }
+
+      onSelect(api);
+      api.on("reInit", onSelect);
+      api.on("select", onSelect);
+
+      return () => {
+        api?.off("select", onSelect);
+      };
+    }, [api, onSelect]);
+
+    return (
+      <CarouselContext.Provider
+        value={{
+          carouselRef,
+          api: api,
+          opts,
+          orientation: orientation || (opts?.axis === "y" ? "vertical" : "horizontal"),
+          scrollPrev,
+          scrollNext,
+          canScrollPrev,
+          canScrollNext,
+          paused,
+          togglePaused,
+        }}
       >
-        {children}
-      </div>
-    </CarouselContext.Provider>
-  );
-});
+        <div
+          ref={ref}
+          onKeyDownCapture={handleKeyDown}
+          onPointerEnter={(event) => {
+            if (event.pointerType !== "touch") setInteractionPaused(true);
+            onPointerEnter?.(event);
+          }}
+          onPointerLeave={(event) => {
+            setInteractionPaused(false);
+            onPointerLeave?.(event);
+          }}
+          onFocus={(event) => {
+            setInteractionPaused(true);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+              setInteractionPaused(false);
+            }
+            onBlur?.(event);
+          }}
+          className={cn("relative", className)}
+          role="region"
+          aria-roledescription="carousel"
+          {...props}
+        >
+          {children}
+          {hasAutoplay ? <CarouselPauseButton className="absolute end-2 top-2 z-10" /> : null}
+        </div>
+      </CarouselContext.Provider>
+    );
+  },
+);
 Carousel.displayName = "Carousel";
 
 const CarouselContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
@@ -184,7 +245,7 @@ const CarouselPrevious = React.forwardRef<HTMLButtonElement, React.ComponentProp
         variant={variant}
         size={size}
         className={cn(
-          "absolute  h-8 w-8 rounded-full",
+          "absolute size-11 rounded-full",
           orientation === "horizontal"
             ? "-left-12 top-1/2 -translate-y-1/2"
             : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
@@ -194,7 +255,7 @@ const CarouselPrevious = React.forwardRef<HTMLButtonElement, React.ComponentProp
         onClick={scrollPrev}
         {...props}
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="size-5" />
         <span className="sr-only">Previous slide</span>
       </Button>
     );
@@ -212,7 +273,7 @@ const CarouselNext = React.forwardRef<HTMLButtonElement, React.ComponentProps<ty
         variant={variant}
         size={size}
         className={cn(
-          "absolute h-8 w-8 rounded-full",
+          "absolute size-11 rounded-full",
           orientation === "horizontal"
             ? "-right-12 top-1/2 -translate-y-1/2"
             : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
@@ -222,13 +283,31 @@ const CarouselNext = React.forwardRef<HTMLButtonElement, React.ComponentProps<ty
         onClick={scrollNext}
         {...props}
       >
-        <ArrowRight className="h-4 w-4" />
+        <ArrowRight className="size-5" />
         <span className="sr-only">Next slide</span>
       </Button>
     );
   },
 );
 CarouselNext.displayName = "CarouselNext";
+
+function CarouselPauseButton({ className }: { className?: string }) {
+  const { paused, togglePaused } = useCarousel();
+  return (
+    <button
+      type="button"
+      onClick={togglePaused}
+      aria-pressed={paused}
+      aria-label={paused ? "Play carousel" : "Pause carousel"}
+      className={cn(
+        "grid size-11 place-items-center rounded-full border border-border bg-background/70 text-muted-foreground backdrop-blur-sm transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+        className,
+      )}
+    >
+      {paused ? <Play aria-hidden className="size-5" /> : <Pause aria-hidden className="size-5" />}
+    </button>
+  );
+}
 
 export {
   type CarouselApi,
@@ -237,4 +316,5 @@ export {
   CarouselItem,
   CarouselPrevious,
   CarouselNext,
+  CarouselPauseButton,
 };
