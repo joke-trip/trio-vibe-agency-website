@@ -172,8 +172,8 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
       { value: "EGP 120M", label_en: "reported value of booked units", label_ar: "قيمة وحدات محجوزة مُبلَّغة في المصدر" },
     ],
     image: "/case-studies/egypt-national-expo.svg",
-    alt_en: "Egypt National Expo integrated real-estate exhibition campaign visual",
-    alt_ar: "صورة حملة Egypt National Expo المتكاملة للمعرض العقاري",
+    alt_en: "Egypt National Expo integrated real-estate exhibition detective case-file artwork",
+    alt_ar: "غلاف ملف قضية Trio Vibe لحملة Egypt National Expo المتكاملة للمعرض العقاري",
   },
   {
     slug: "ta-vie-fashion", client: "TA VIE", kind: "performance",
@@ -199,8 +199,8 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
       { value: "48K", label_en: "reported page likes", label_ar: "إعجاب صفحة مُبلَّغ في المصدر" },
     ],
     image: "/case-studies/ta-vie-fashion.svg",
-    alt_en: "TA VIE fashion social-commerce campaign visual",
-    alt_ar: "صورة حملة TA VIE للتجارة عبر السوشيال في الأزياء",
+    alt_en: "TA VIE fashion social-commerce detective case-file artwork",
+    alt_ar: "غلاف ملف قضية Trio Vibe لحملة TA VIE للتجارة عبر السوشيال في الأزياء",
   },
   {
     slug: "life-ev", client: "Life EV", kind: "performance",
@@ -226,8 +226,8 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
       { value: "20.5K", label_en: "reported page likes", label_ar: "إعجاب صفحة مُبلَّغ في المصدر" },
     ],
     image: "/case-studies/life-ev.svg",
-    alt_en: "Life EV electric-vehicle awareness campaign visual",
-    alt_ar: "صورة حملة Life EV للوعي بالسيارات الكهربائية",
+    alt_en: "Life EV electric-vehicle awareness detective case-file artwork",
+    alt_ar: "غلاف ملف قضية Trio Vibe لحملة Life EV للوعي بالسيارات الكهربائية",
   },
   {
     slug: "onestop-training", client: "OneStop", kind: "performance",
@@ -254,8 +254,8 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
       { value: "20K", label_en: "reported page likes", label_ar: "إعجاب صفحة مُبلَّغ في المصدر" },
     ],
     image: "/case-studies/onestop-training.svg",
-    alt_en: "OneStop education marketing campaign visual",
-    alt_ar: "صورة حملة OneStop لتسويق التعليم",
+    alt_en: "OneStop education marketing detective case-file artwork",
+    alt_ar: "غلاف ملف قضية Trio Vibe لحملة OneStop لتسويق التعليم",
   },
   {
     slug: "new-life-clinics", client: "New Life Clinics", kind: "performance",
@@ -281,8 +281,8 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
       { value: "190K+", label_en: "reported page likes", label_ar: "إعجاب صفحة مُبلَّغ في المصدر" },
     ],
     image: "/case-studies/new-life-clinics.svg",
-    alt_en: "New Life Clinics healthcare trust-journey campaign visual",
-    alt_ar: "صورة حملة New Life Clinics لرحلة الثقة في الرعاية الصحية",
+    alt_en: "New Life Clinics healthcare trust-journey detective case-file artwork",
+    alt_ar: "غلاف ملف قضية Trio Vibe لحملة New Life Clinics لرحلة الثقة في الرعاية الصحية",
   },
 ];
 
