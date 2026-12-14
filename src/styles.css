@@ -1350,3 +1350,24 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
 .welcome3d-chip:not(.is-active){opacity:.94}
 @media(min-width:1024px){.hero-main .welcome3d{aspect-ratio:16/7.4}}
 @media(max-width:640px){.hero-main .welcome3d-chip-2{bottom:6%;inset-inline-end:10%}}
+
+/* Card clear of the fixed header (2026-12-14): the Welcome card is
+   taller than its scene and centred at -54%, so its tilted top corner
+   slid under the floating header bar on mobile and desktop. Give the
+   hero real top clearance and make the card itself a little shorter;
+   the tighter margins under the card (hero component) keep both CTAs
+   inside the first mobile screen. */
+@media(max-width:1023px){
+  #top{padding-top:8rem}
+  .hero-main .welcome3d-card{padding:.85rem 1rem}
+  .hero-main .welcome3d-logo{width:min(300px,76%)}
+  .hero-main .welcome3d-tag{margin-top:.45rem}
+  .hero-main .welcome3d-chart{height:20px;margin-top:.55rem}
+}
+@media(min-width:1024px){
+  #top{padding-top:10rem}
+  .hero-main .welcome3d-card{padding:1.4rem 2rem}
+  .hero-main .welcome3d-logo{width:min(400px,80%)}
+  .hero-main .welcome3d-tag{margin-top:.5rem}
+  .hero-main .welcome3d-chart{height:26px;margin-top:.65rem}
+}

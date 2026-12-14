@@ -72,7 +72,7 @@ export function Hero({
           initial={false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="hero-main group relative mx-auto mb-14 w-full max-w-4xl sm:mb-20 lg:mb-6 lg:max-w-[44rem]"
+          className="hero-main group relative mx-auto mb-8 w-full max-w-4xl sm:mb-10 lg:mb-2 lg:max-w-[40rem]"
         >
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
           <Welcome3D lang={lang} stage={stage} />
@@ -82,12 +82,12 @@ export function Hero({
         {/* Then the agency section: headline, CTAs and the lit stages. */}
         <div className="reveal-anim mx-auto max-w-3xl text-center">
           <p
-            className="eyebrow hero-fade mb-4 justify-center md:mb-6"
+            className="eyebrow hero-fade mb-2 justify-center md:mb-3"
             style={{ animationDelay: "0.05s" }}
           >
             {localized(section, "eyebrow", lang)}
           </p>
-          <h1 className="font-display text-[clamp(2.1rem,8.5vw,3.4rem)] lg:text-[2.75rem] font-bold leading-[1.26] rtl:leading-[1.45]">
+          <h1 className="font-display text-[clamp(2.1rem,8.5vw,3.4rem)] lg:text-[2.5rem] font-bold leading-[1.26] rtl:leading-[1.45]">
             {lines.map((line, index) => (
               <span key={line} className="block overflow-hidden pb-[0.16em] -mb-[0.1em]">
                 <span
@@ -100,7 +100,7 @@ export function Hero({
             ))}
           </h1>
           <p
-            className="hero-fade mx-auto mt-4 max-w-xl text-base leading-7 text-muted-foreground md:mt-4 md:text-lg md:leading-8"
+            className="hero-fade mx-auto mt-2 max-w-xl text-base leading-7 text-muted-foreground md:mt-3 md:text-lg md:leading-8"
             style={{ animationDelay: "0.55s" }}
           >
             {lang === "en"
@@ -108,7 +108,7 @@ export function Hero({
               : "نحوّل الهوية والمحتوى والإعلانات إلى نظام واحد يجلب عملاء، لا مجرد مشاهدات — للعيادات والعقارات والتجارة الإلكترونية وعلامات الخدمات في مصر والسعودية والإمارات."}
           </p>
           <div
-            className="hero-fade mt-4 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:mt-6 sm:flex sm:flex-wrap sm:justify-center"
+            className="hero-fade mt-3 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:mt-4 sm:flex sm:flex-wrap sm:justify-center"
             style={{ animationDelay: "0.7s" }}
           >
             <Cta
