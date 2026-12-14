@@ -1,0 +1,61 @@
+# Motion inventory
+
+Keyframes: 55
+
+- marquee-ltr
+- marquee-rtl
+- loading-in
+- loading-out
+- tvGlowBreathe
+- tvHaloPulse
+- tvIntroZoom
+- tvFlare
+- loading-fill
+- pending-slide
+- tvPctCount
+- tvLogoReveal
+- tvLoaderHalo
+- tvLoaderFlare
+- tvLoaderFade
+- tvLoaderOut
+- tvPendingPulse
+- tvRingSpin
+- tvWelcomeFloat
+- tvKickerGlow
+- tvChartPulse
+- tvSheenSweep
+- tvChipBob
+- tvStatLand
+- tvLightDriftA
+- tvLightDriftB
+- tvBeamSweep
+- tvEvidenceFloat
+- caseFileIn
+- caseThread
+- caseStamp
+- caseMetricIn
+- hdrTape
+- tvMuzzleTap
+- tvBulletTap
+- tvHeroLine
+- tvHeroFade
+- tvStageBar
+- tvRevealUp
+- tvOnlinePulse
+- tvDetectiveIn
+- tvDetectiveFloat
+- tvMuzzleTap
+- tvThreadTap
+- tvBulletTap
+- tvImpact
+- tvWelcomeFloat
+- tvChipBob
+- tvHeroBgDrift
+- tvWelcomeFloat
+- tvChipBob
+- tvDetectiveFloat
+- tvEyebrowDraw
+- tvRevealUp
+- serviceCardIn
+
+Rules: transform/opacity only for animated properties; box-shadow/backdrop-filter are static states, never transitioned. Offscreen ambient animation is paused by Reveal/IntersectionObserver patterns and the global reduced-motion fallback at the end of styles.css. Durations/easing resolve through --motion-time-* / --ease-* tokens and src/lib/motion.ts.

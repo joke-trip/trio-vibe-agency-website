@@ -232,7 +232,7 @@ export function ServiceIndex({ capabilities, services, lang, variant: _variant =
                     <li key={item.slug} className={`service-card ${item.nested ? "ps-3 sm:ps-5" : ""}`} style={{ "--service-delay": `${Math.min(itemIndex, 8) * 45}ms` } as CSSProperties}>
                       <a
                         href={`/${lang}/services/${item.slug}`}
-                        className={`group flex h-full min-h-11 items-start gap-3 rounded-2xl border transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-[0_18px_36px_-20px_oklch(72.3%_0.181_48.5/0.8)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                        className={`group flex h-full min-h-11 items-start gap-3 rounded-2xl border transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-[0_18px_36px_-20px_oklch(72.3%_0.181_48.5/0.8)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                           item.nested
                             ? "relative border-dashed border-primary/35 bg-primary/[0.05] p-3.5 ps-4 before:absolute before:inset-y-3 before:start-0 before:w-1 before:rounded-full before:bg-primary/80"
                             : "border-border bg-background/20 p-4"

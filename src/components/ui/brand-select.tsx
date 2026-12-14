@@ -62,7 +62,7 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
         aria-activedescendant={open ? `${listId}-${active}` : undefined}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKey}
-        className={`flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border bg-black/55 px-4 py-3 text-start text-base shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md transition-[border-color,box-shadow] duration-300 hover:shadow-[0_0_24px_-12px_oklch(72.3%_0.181_48.5/0.75)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${open ? "border-primary" : "border-border hover:border-primary/60"}`}
+        className={`flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border bg-black/55 px-4 py-3 text-start text-base shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md transition-[border-color] duration-300 hover:shadow-[0_0_24px_-12px_oklch(72.3%_0.181_48.5/0.75)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${open ? "border-primary" : "border-border hover:border-primary/60"}`}
       >
         <span className={`min-w-0 truncate ${selected ? "font-medium" : "text-muted-foreground"}`}>{selected?.label ?? placeholder}</span>
         <ChevronDown aria-hidden className={`size-5 shrink-0 text-primary transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
