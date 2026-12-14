@@ -29,7 +29,10 @@ export const submitBrief = createServerFn({ method: "POST" })
       name: data.name, email: data.email, phone: data.phone, brand: data.brand, market: data.market, service_needed: data.service_needed,
       budget_range: data.budget_range, message: data.message,
     });
-    if (error) return { ok: false as const, message: "We couldn't save your brief. Please try WhatsApp instead." };
+    if (error) {
+      console.error("Contact brief save failed", { code: error.code, message: error.message });
+      return { ok: false as const, message: "We couldn't save your brief. Please try WhatsApp instead." };
+    }
     const webhook = process.env["CONTACT_NOTIFICATION_WEBHOOK"];
     if (webhook) {
       await fetch(webhook, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "new_brief", name: data.name, email: data.email, phone: data.phone, market: data.market, service_needed: data.service_needed, budget_range: data.budget_range }) }).catch(() => undefined);
