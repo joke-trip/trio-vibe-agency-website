@@ -35,6 +35,7 @@ import { Route as LangWorkIndexRouteImport } from './routes/$lang.work.index'
 import { Route as LangWorkSectorRouteImport } from './routes/$lang.work.$sector'
 import { Route as LangInsightsCategoryCategoryRouteImport } from './routes/$lang.insights.category.$category'
 import { Route as LangWorkCaseSlugRouteImport } from './routes/$lang.work.case.$slug'
+import { Route as AuthenticatedAdminWorkSlugRouteImport } from './routes/_authenticated/admin.work.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -166,6 +167,12 @@ const LangWorkCaseSlugRoute = LangWorkCaseSlugRouteImport.update({
   path: '/case/$slug',
   getParentRoute: () => LangWorkRoute,
 } as any)
+const AuthenticatedAdminWorkSlugRoute =
+  AuthenticatedAdminWorkSlugRouteImport.update({
+    id: '/work/$slug',
+    path: '/work/$slug',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -182,7 +189,7 @@ export interface FileRoutesByFullPath {
   '/$lang/privacy': typeof LangPrivacyRoute
   '/$lang/terms': typeof LangTermsRoute
   '/$lang/work': typeof LangWorkRouteWithChildren
-  '/admin': typeof AuthenticatedAdminRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/$lang/': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
   '/$lang/markets/$market': typeof LangMarketsMarketRoute
@@ -193,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/$lang/work/': typeof LangWorkIndexRoute
   '/$lang/insights/category/$category': typeof LangInsightsCategoryCategoryRoute
   '/$lang/work/case/$slug': typeof LangWorkCaseSlugRoute
+  '/admin/work/$slug': typeof AuthenticatedAdminWorkSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -206,7 +214,7 @@ export interface FileRoutesByTo {
   '/$lang/pricing': typeof LangPricingRoute
   '/$lang/privacy': typeof LangPrivacyRoute
   '/$lang/terms': typeof LangTermsRoute
-  '/admin': typeof AuthenticatedAdminRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/$lang': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
   '/$lang/markets/$market': typeof LangMarketsMarketRoute
@@ -217,6 +225,7 @@ export interface FileRoutesByTo {
   '/$lang/work': typeof LangWorkIndexRoute
   '/$lang/insights/category/$category': typeof LangInsightsCategoryCategoryRoute
   '/$lang/work/case/$slug': typeof LangWorkCaseSlugRoute
+  '/admin/work/$slug': typeof AuthenticatedAdminWorkSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -235,7 +244,7 @@ export interface FileRoutesById {
   '/$lang/privacy': typeof LangPrivacyRoute
   '/$lang/terms': typeof LangTermsRoute
   '/$lang/work': typeof LangWorkRouteWithChildren
-  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/$lang/': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
   '/$lang/markets/$market': typeof LangMarketsMarketRoute
@@ -246,6 +255,7 @@ export interface FileRoutesById {
   '/$lang/work/': typeof LangWorkIndexRoute
   '/$lang/insights/category/$category': typeof LangInsightsCategoryCategoryRoute
   '/$lang/work/case/$slug': typeof LangWorkCaseSlugRoute
+  '/_authenticated/admin/work/$slug': typeof AuthenticatedAdminWorkSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -275,6 +285,7 @@ export interface FileRouteTypes {
     | '/$lang/work/'
     | '/$lang/insights/category/$category'
     | '/$lang/work/case/$slug'
+    | '/admin/work/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -299,6 +310,7 @@ export interface FileRouteTypes {
     | '/$lang/work'
     | '/$lang/insights/category/$category'
     | '/$lang/work/case/$slug'
+    | '/admin/work/$slug'
   id:
     | '__root__'
     | '/'
@@ -327,6 +339,7 @@ export interface FileRouteTypes {
     | '/$lang/work/'
     | '/$lang/insights/category/$category'
     | '/$lang/work/case/$slug'
+    | '/_authenticated/admin/work/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -524,15 +537,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangWorkCaseSlugRouteImport
       parentRoute: typeof LangWorkRoute
     }
+    '/_authenticated/admin/work/$slug': {
+      id: '/_authenticated/admin/work/$slug'
+      path: '/work/$slug'
+      fullPath: '/admin/work/$slug'
+      preLoaderRoute: typeof AuthenticatedAdminWorkSlugRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
   }
 }
 
+interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminWorkSlugRoute: typeof AuthenticatedAdminWorkSlugRoute
+}
+
+const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminWorkSlugRoute: AuthenticatedAdminWorkSlugRoute,
+}
+
+const AuthenticatedAdminRouteWithChildren =
+  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
+
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
 }
 
 const AuthenticatedRouteRouteWithChildren =

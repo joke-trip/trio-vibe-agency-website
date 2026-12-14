@@ -42,10 +42,12 @@ export const getAdminSession = createServerFn({ method: "GET" }).middleware([req
 });
 
 export const getAdminData = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ table: z.enum(tableNames as [AdminTable, ...AdminTable[]]) }))
+  .inputValidator(z.object({ table: z.enum(tableNames as [AdminTable, ...AdminTable[]]), caseSlug: z.string().min(1).max(120).optional() }))
   .handler(async ({ data, context }) => {
     const role = await access(context as AuthContext); assertRole(data.table, role);
-    const query = (context.supabase as any).from(data.table).select("*").limit(250);
+    const filterColumn = data.caseSlug ? (data.table === "work_cases" ? "slug" : "case_slug") : null;
+    const base = (context.supabase as any).from(data.table).select("*").limit(250);
+    const query = filterColumn ? base.eq(filterColumn, data.caseSlug) : base;
     const { data: rows, error } = await ("sort" in registry[data.table] && registry[data.table].sort ? query.order("sort_order") : query.order("created_at", { ascending: false }));
     if (error) {
       console.error(`[admin] load ${data.table} failed:`, describeError(error));
