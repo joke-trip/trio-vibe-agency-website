@@ -4,7 +4,7 @@ import { getHomeContent } from "@/lib/home.functions";
 import { pageHead, jsonLd, breadcrumbJsonLd } from "@/components/seo/meta";
 import { localized } from "@/lib/content.types";
 import { contactHref } from "@/lib/contact-prefill";
-import { caseStudies, caseStudyBySlug } from "@/lib/case-studies";
+import { caseCoverImage, caseStudies, caseStudyBySlug } from "@/lib/case-studies";
 import { caseDetails } from "@/lib/case-studies-detail";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -221,7 +221,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
       {detail && gallery.length ? (
         <section id="gallery" aria-label={ar ? "معرض صور الحالة" : "Case gallery"} className="mt-10 scroll-mt-28">
           <div className="flex items-baseline justify-between gap-3">
-            {heading("gallery", ar ? "المعرض — الأدلة بالصور" : "Gallery — evidence in pictures")}
+            {heading("gallery", ar ? "المعرض — أعمال من المشروع" : "Gallery — work from the project")}
             <p className="text-sm text-muted-foreground">{gallery.length} {ar ? "صورة" : "images"}</p>
           </div>
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -229,7 +229,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
               <li key={img.src}>
                 <button type="button" onClick={() => setOpen(i)} aria-label={`${ar ? "تكبير" : "Enlarge"}: ${ar ? img.caption_ar : img.caption_en}`} className="group block w-full overflow-hidden rounded-xl border border-border bg-card text-start focus-visible:outline-2 focus-visible:outline-primary">
                   <span className="relative block overflow-hidden">
-                    <img src={img.src} srcSet={localSrcSet(img.src)} sizes="(max-width: 640px) 50vw, 25vw" alt={ar ? img.alt_ar : img.alt_en} width={img.w} height={img.h} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "auto" : "low"} decoding="async" className="aspect-[4/3] w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none" />
+                    <img src={ar && img.src_ar ? img.src_ar : img.src} srcSet={localSrcSet(ar && img.src_ar ? img.src_ar : img.src)} sizes="(max-width: 640px) 50vw, 25vw" alt={ar ? img.alt_ar : img.alt_en} width={img.w} height={img.h} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "auto" : "low"} decoding="async" className="aspect-[4/3] w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none" />
                     <span aria-hidden className="absolute start-2.5 top-2.5 size-2 rounded-full bg-red-600 shadow-[0_0_0_3px_rgba(220,38,38,0.25)]" />
                   </span>
                   <span className="block px-3 py-2 text-xs leading-5 text-muted-foreground [unicode-bidi:plaintext]">{ar ? img.caption_ar : img.caption_en}</span>
@@ -244,7 +244,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
           ) : null}
           {detail.video ? (
             <figure className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
-              <CaseReel src={detail.video} poster={gallery[0]?.src} ar={ar} />
+              <CaseReel src={detail.video} poster={ar && gallery[0]?.src_ar ? gallery[0].src_ar : gallery[0]?.src} ar={ar} />
               <figcaption className="px-3 py-2 text-xs leading-5 text-muted-foreground">{ar ? "فيديو المشروع: قبل وبعد إعادة التصميم" : "Project reel: before and after the redesign"}</figcaption>
             </figure>
           ) : null}
@@ -279,10 +279,10 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
             <span className="block text-xs font-bold uppercase text-muted-foreground ltr:tracking-[0.14em]">{ar ? "الملف السابق" : "Previous file"}</span>
             <span className="block truncate font-display text-lg font-bold [unicode-bidi:plaintext]">{prev.client}</span>
           </span>
-          <img src={localThumb(prev.image)} alt={ar ? `دراسة حالة ${prev.client}` : `${prev.client} case study`} width={96} height={54} loading="lazy" className="ms-auto aspect-[16/9] w-20 shrink-0 rounded-lg object-cover" />
+          <img src={localThumb(caseCoverImage(prev, ar))} alt={ar ? prev.alt_ar : prev.alt_en} width={96} height={54} loading="lazy" className="ms-auto aspect-[16/9] w-20 shrink-0 rounded-lg object-cover" />
         </a>
         <a href={`/${lang}/work/case/${next.slug}`} className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary">
-          <img src={localThumb(next.image)} alt={ar ? `دراسة حالة ${next.client}` : `${next.client} case study`} width={96} height={54} loading="lazy" className="aspect-[16/9] w-20 shrink-0 rounded-lg object-cover" />
+          <img src={localThumb(caseCoverImage(next, ar))} alt={ar ? next.alt_ar : next.alt_en} width={96} height={54} loading="lazy" className="aspect-[16/9] w-20 shrink-0 rounded-lg object-cover" />
           <span className="min-w-0">
             <span className="block text-xs font-bold uppercase text-muted-foreground ltr:tracking-[0.14em]">{ar ? "الملف التالي" : "Next file"}</span>
             <span className="block truncate font-display text-lg font-bold [unicode-bidi:plaintext]">{next.client}</span>
@@ -298,7 +298,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
             <button type="button" onClick={close} aria-label={ar ? "إغلاق" : "Close"} className="inline-flex size-11 items-center justify-center rounded-full border border-white/30 hover:border-primary"><X className="size-5" /></button>
           </div>
           <figure className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col items-center justify-center" onClick={(e) => e.stopPropagation()}>
-            <img src={current.src.replace("-480.", "-960.")} srcSet={localSrcSet(current.src)} sizes="100vw" alt={ar ? current.alt_ar : current.alt_en} width={current.w} height={current.h} className="max-h-[78vh] w-auto max-w-full rounded-xl object-contain" />
+            <img src={(ar && current.src_ar ? current.src_ar : current.src).replace("-480.", "-960.")} srcSet={localSrcSet(ar && current.src_ar ? current.src_ar : current.src)} sizes="100vw" alt={ar ? current.alt_ar : current.alt_en} width={current.w} height={current.h} className="max-h-[78vh] w-auto max-w-full rounded-xl object-contain" />
             <figcaption className="mt-3 max-w-3xl text-center text-sm leading-6 text-white/85 [unicode-bidi:plaintext]">{ar ? current.caption_ar : current.caption_en}</figcaption>
           </figure>
           <div className="mx-auto flex w-full max-w-5xl justify-between" onClick={(e) => e.stopPropagation()}>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { caseStudies, serviceAreas } from "@/lib/case-studies";
+import { existsSync } from "node:fs";
+import { caseCoverImage, caseStudies, serviceAreas } from "@/lib/case-studies";
 import { caseDetails } from "@/lib/case-studies-detail";
 import { ogArticleSeeds } from "@/lib/og-articles";
 import { detectiveRoles } from "@/lib/detective-system";
@@ -62,6 +63,41 @@ describe("case studies organised by service", () => {
       }
       expect(c.title_ar.length).toBeGreaterThan(5);
       expect(c.summary_ar.length).toBeGreaterThan(20);
+    }
+  });
+});
+
+describe("localized identity covers for the five performance cases", () => {
+  const slugs = ["egypt-national-expo", "ta-vie-fashion", "life-ev", "onestop-training", "new-life-clinics"];
+  it("ships distinct EN/AR cover files (master + 480) for card and gallery", () => {
+    for (const slug of slugs) {
+      const c = caseStudies.find((x) => x.slug === slug)!;
+      expect(c.image).toBe(`/case-studies/${slug}.svg`);
+      expect(c.image_ar).toBe(`/case-studies/${slug}-ar.svg`);
+      expect(caseCoverImage(c, true)).toBe(c.image_ar);
+      expect(caseCoverImage(c, false)).toBe(c.image);
+      const cover = caseDetails[slug]!.gallery[0]!;
+      expect(cover.src).toBe(`/case-studies/${slug}/00-${slug}.svg`);
+      expect(cover.src_ar).toBe(`/case-studies/${slug}/00-${slug}-ar.svg`);
+      expect([cover.w, cover.h]).toEqual([1600, 1200]);
+      for (const f of [c.image, c.image_ar!, cover.src, cover.src_ar!]) {
+        expect(existsSync(`public${f}`), f).toBe(true);
+        expect(existsSync(`public${f.replace(/\.svg$/, "-480.svg")}`), `${f} 480`).toBe(true);
+      }
+    }
+  });
+  it("labels the covers as Trio Vibe artwork, never client evidence", () => {
+    for (const slug of slugs) {
+      const c = caseStudies.find((x) => x.slug === slug)!;
+      const d = caseDetails[slug]!;
+      const cover = d.gallery[0]!;
+      expect(c.alt_en).toMatch(/cover artwork/i);
+      expect(c.alt_en).toMatch(/not client documentation/i);
+      expect(c.alt_ar).toContain("ليس مستندًا من العميل");
+      expect(cover.caption_en).toMatch(/not client evidence/i);
+      expect(cover.caption_ar).toContain("ليس دليلًا");
+      expect(d.evidence_en).toMatch(/not client evidence/i);
+      expect(d.evidence_ar).toContain("ليس دليلًا من العميل");
     }
   });
 });

@@ -67,6 +67,7 @@ export function Hero({
     <section
       ref={ref}
       id="top"
+      data-hero-paused={welcomePaused ? "true" : undefined}
       className="relative overflow-x-clip pb-5 pt-24 sm:pb-8 sm:pt-28 lg:pb-10 lg:pt-24"
     >
       <div aria-hidden className="hero-glow" />
@@ -78,7 +79,7 @@ export function Hero({
           initial={false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="hero-main group relative mx-auto mb-[5.75rem] w-full max-w-4xl sm:mb-[6.5rem] lg:mb-[4.5rem] lg:max-w-[40rem]"
+          className="hero-main group relative mx-auto w-full"
         >
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
           <Welcome3D
@@ -119,7 +120,7 @@ export function Hero({
               : "الهوية والمحتوى والإعلانات في نظام واحد يجلب عملاء، لا مجرد مشاهدات — عيادات وتجميل وتجارة إلكترونية وخدمات في مصر والسعودية والإمارات."}
           </p>
           <div
-            className="hero-fade mt-3 grid grid-cols-2 gap-2 sm:mt-4 sm:flex sm:flex-wrap sm:justify-center sm:gap-3"
+            className="hero-fade mt-3 grid grid-cols-1 gap-2.5 sm:mt-4 sm:flex sm:flex-wrap sm:justify-center sm:gap-3"
             style={{ animationDelay: "0.7s" }}
           >
             <Cta

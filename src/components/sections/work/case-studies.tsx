@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, Fingerprint, LayoutGrid, 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
 import { SectionShell } from "@/components/ui/section-shell";
-import { caseStudies, serviceAreas, type CaseStudy, type ServiceAreaId } from "@/lib/case-studies";
+import { caseCoverImage, caseStudies, serviceAreas, type CaseStudy, type ServiceAreaId } from "@/lib/case-studies";
 import { localSrcSet, localThumb } from "@/lib/responsive-image";
 
 // Case studies as one open investigation dossier instead of ten identical
@@ -201,8 +201,8 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               />
               <span aria-hidden className="case-tape" />
               <img
-                src={item.image}
-                srcSet={localSrcSet(item.image)}
+                src={caseCoverImage(item, ar)}
+                srcSet={localSrcSet(caseCoverImage(item, ar))}
                 sizes="(max-width: 640px) 92vw, 576px"
                 fetchPriority="low"
                 alt={ar ? item.alt_ar : item.alt_en}
@@ -322,12 +322,8 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               >
                 <span className="relative block overflow-hidden">
                   <img
-                    src={localThumb(c.image)}
-                    alt={
-                      ar
-                        ? `عمل ${c.client} في دراسة حالة Trio Vibe`
-                        : `${c.client} work in a Trio Vibe case study`
-                    }
+                    src={localThumb(caseCoverImage(c, ar))}
+                    alt={ar ? c.alt_ar : c.alt_en}
                     width={352}
                     height={198}
                     loading="lazy"

@@ -126,7 +126,7 @@ export function HeroDetective({
           : "The detective hits the target — press to fire again"
       }
       style={{ x, y }}
-      className={`hero-detective group absolute -bottom-16 start-0 z-10 w-[3.25rem] cursor-pointer select-none sm:-bottom-20 sm:w-14 lg:-start-32 lg:-bottom-14 lg:w-48${paused ? " hero-detective-paused" : ""}`}
+      className={`hero-detective group absolute z-10 cursor-pointer select-none${paused ? " hero-detective-paused" : ""}`}
     >
       <span className="hero-detective-enter block">
         <motion.span
@@ -209,7 +209,7 @@ export function HeroDetective({
           </span>
         </motion.span>
       </span>
-      <span className="hero-detective-label absolute bottom-1 start-1 hidden -rotate-2 whitespace-nowrap sm:block rounded-md border border-primary/50 bg-black/75 px-2 py-0.5 text-[11px] font-bold text-primary backdrop-blur-sm sm:text-xs lg:bottom-4 lg:start-5 lg:px-2.5 lg:py-1 lg:text-xs">
+      <span className="hero-detective-label absolute bottom-1 start-1 block -rotate-2 whitespace-nowrap rounded-md border border-primary/50 bg-black/75 px-2 py-0.5 text-[11px] font-bold text-primary backdrop-blur-sm sm:text-xs lg:bottom-4 lg:start-5 lg:px-2.5 lg:py-1 lg:text-xs">
         {ar ? "ملف القضية: نموّك" : "Case file: your growth"}
       </span>
     </motion.button>

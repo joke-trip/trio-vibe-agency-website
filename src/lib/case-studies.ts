@@ -35,6 +35,8 @@ export type CaseStudy = {
   result_en: string; result_ar: string;
   metrics: CaseMetric[];
   image: string;
+  /** Localized cover variant (Arabic layout/text) when the cover carries text. */
+  image_ar?: string;
   alt_en: string; alt_ar: string;
 };
 
@@ -172,8 +174,9 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
       { value: "EGP 120M", label_en: "reported value of booked units", label_ar: "قيمة وحدات محجوزة مُبلَّغة في المصدر" },
     ],
     image: "/case-studies/egypt-national-expo.svg",
-    alt_en: "Egypt National Expo integrated real-estate exhibition detective case-file artwork",
-    alt_ar: "غلاف ملف قضية Trio Vibe لحملة Egypt National Expo المتكاملة للمعرض العقاري",
+    image_ar: "/case-studies/egypt-national-expo-ar.svg",
+    alt_en: "Trio Vibe cover artwork for Egypt National Expo: the black-on-black detective welcoming visitors over a night skyline — identity artwork, not client documentation",
+    alt_ar: "غلاف تعريفي بهوية Trio Vibe لحالة Egypt National Expo: المحقق بالأسود يرحّب بالزوار فوق أفق مدينة ليلي — تصميم هوية، ليس مستندًا من العميل",
   },
   {
     slug: "ta-vie-fashion", client: "TA VIE", kind: "performance",
@@ -199,8 +202,9 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
       { value: "48K", label_en: "reported page likes", label_ar: "إعجاب صفحة مُبلَّغ في المصدر" },
     ],
     image: "/case-studies/ta-vie-fashion.svg",
-    alt_en: "TA VIE fashion social-commerce detective case-file artwork",
-    alt_ar: "غلاف ملف قضية Trio Vibe لحملة TA VIE للتجارة عبر السوشيال في الأزياء",
+    image_ar: "/case-studies/ta-vie-fashion-ar.svg",
+    alt_en: "Trio Vibe cover artwork for TA VIE: the black-on-black detective adjusting his lapel beside a fedora — identity artwork, not client documentation",
+    alt_ar: "غلاف تعريفي بهوية Trio Vibe لحالة TA VIE: المحقق بالأسود يعدّل ياقة معطفه بجانب قبعة فيدورا — تصميم هوية، ليس مستندًا من العميل",
   },
   {
     slug: "life-ev", client: "Life EV", kind: "performance",
@@ -226,8 +230,9 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
       { value: "20.5K", label_en: "reported page likes", label_ar: "إعجاب صفحة مُبلَّغ في المصدر" },
     ],
     image: "/case-studies/life-ev.svg",
-    alt_en: "Life EV electric-vehicle awareness detective case-file artwork",
-    alt_ar: "غلاف ملف قضية Trio Vibe لحملة Life EV للوعي بالسيارات الكهربائية",
+    image_ar: "/case-studies/life-ev-ar.svg",
+    alt_en: "Trio Vibe cover artwork for Life EV: the black-on-black detective walking toward the viewer past an outlined lightning bolt — identity artwork, not client documentation",
+    alt_ar: "غلاف تعريفي بهوية Trio Vibe لحالة Life EV: المحقق بالأسود يتقدم نحو المشاهد بجانب صاعقة مرسومة بخط — تصميم هوية، ليس مستندًا من العميل",
   },
   {
     slug: "onestop-training", client: "OneStop", kind: "performance",
@@ -254,8 +259,9 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
       { value: "20K", label_en: "reported page likes", label_ar: "إعجاب صفحة مُبلَّغ في المصدر" },
     ],
     image: "/case-studies/onestop-training.svg",
-    alt_en: "OneStop education marketing detective case-file artwork",
-    alt_ar: "غلاف ملف قضية Trio Vibe لحملة OneStop لتسويق التعليم",
+    image_ar: "/case-studies/onestop-training-ar.svg",
+    alt_en: "Trio Vibe cover artwork for OneStop: the black-on-black detective pointing along ascending learning steps and a skeleton key — identity artwork, not client documentation",
+    alt_ar: "غلاف تعريفي بهوية Trio Vibe لحالة OneStop: المحقق بالأسود يشير إلى درجات تعلّم صاعدة ومفتاح قديم — تصميم هوية، ليس مستندًا من العميل",
   },
   {
     slug: "new-life-clinics", client: "New Life Clinics", kind: "performance",
@@ -281,8 +287,9 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
       { value: "190K+", label_en: "reported page likes", label_ar: "إعجاب صفحة مُبلَّغ في المصدر" },
     ],
     image: "/case-studies/new-life-clinics.svg",
-    alt_en: "New Life Clinics healthcare trust-journey detective case-file artwork",
-    alt_ar: "غلاف ملف قضية Trio Vibe لحملة New Life Clinics لرحلة الثقة في الرعاية الصحية",
+    image_ar: "/case-studies/new-life-clinics-ar.svg",
+    alt_en: "Trio Vibe cover artwork for New Life Clinics: the black-on-black detective taking notes beside a vintage telephone and a pulse line — identity artwork, not client documentation",
+    alt_ar: "غلاف تعريفي بهوية Trio Vibe لحالة New Life Clinics: المحقق بالأسود يدوّن ملاحظات بجانب هاتف قديم وخط نبض — تصميم هوية، ليس مستندًا من العميل",
   },
 ];
 
@@ -306,5 +313,8 @@ export const caseStudies: CaseStudy[] = [
     return { ...item, primaryServiceArea, serviceAreas: areas };
   }),
 ];
+
+/** Cover for the active language: Arabic variant when one exists. */
+export const caseCoverImage = (c: CaseStudy, ar: boolean) => (ar && c.image_ar ? c.image_ar : c.image);
 
 export const caseStudyBySlug = (slug: string) => caseStudies.find((c) => c.slug === slug);

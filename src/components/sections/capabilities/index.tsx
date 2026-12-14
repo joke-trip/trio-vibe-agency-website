@@ -12,10 +12,10 @@ import { BrandBook } from "@/components/sections/brand-book";
 export function Capabilities({ section, downloadSection, capabilities, services, documents, documentUrls, lang }: { section: Tables<"sections">; downloadSection: Tables<"sections">; capabilities: Tables<"capabilities">[]; services: Tables<"services">[]; documents: Tables<"documents">[]; documentUrls: Record<string, string>; lang: Lang }) {
   void capabilities;
   const sub = lang === "en"
-    ? `37 services across strategy, brand, content and websites & apps.`
-    : `37 خدمة في الاستراتيجية والعلامة والمحتوى والمواقع والتطبيقات.`;
+    ? `42 services across strategy, brand, content and websites & apps.`
+    : `42 خدمة في الاستراتيجية والعلامة والمحتوى والمواقع والتطبيقات.`;
   return <SectionShell id="capabilities" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={sub}>
-    <ServiceIndex capabilities={capabilities} services={services} lang={lang} />
+    <ServiceIndex capabilities={capabilities} services={services} lang={lang} variant="compact" />
     <BrandBook lang={lang} />
     <Downloads section={downloadSection} documents={documents} urls={documentUrls} lang={lang} />
   </SectionShell>;

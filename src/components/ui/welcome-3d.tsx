@@ -46,12 +46,12 @@ export function Welcome3D({
   };
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
-  const rotateY = useSpring(useTransform(px, [0, 1], [-3.5, 3.5]), {
+  const rotateY = useSpring(useTransform(px, [0, 1], [-5, 5]), {
     stiffness: 120,
     damping: 16,
     mass: 0.5,
   });
-  const rotateX = useSpring(useTransform(py, [0, 1], [3, -3]), {
+  const rotateX = useSpring(useTransform(py, [0, 1], [4.5, -4.5]), {
     stiffness: 120,
     damping: 16,
     mass: 0.5,

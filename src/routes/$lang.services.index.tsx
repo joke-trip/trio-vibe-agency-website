@@ -3,8 +3,6 @@ import { getHomeContent } from "@/lib/home.functions";
 import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
 import { Cta } from "@/components/ui/cta";
 import { ServiceIndex } from "@/components/sections/service-index";
-import { BrandBook } from "@/components/sections/brand-book";
-import { BrandCharacter } from "@/components/ui/brand-character";
 import { contactHref } from "@/lib/contact-prefill";
 
 // Services index: one four-door map — Marketing & Strategy, Brand &
@@ -39,10 +37,6 @@ function ServicesRoute() {
       <h1 className="mt-4 max-w-4xl font-display text-[clamp(2rem,5vw,3.4rem)] font-bold leading-tight">
         {ar ? "خدماتنا" : "Our services"}
       </h1>
-      <div className="relative">
-        <BrandCharacter src="/brand/prop-magnifier.svg" tag={ar ? "كل حركة محسوبة" : "Every move counted"} className="pointer-events-none absolute -top-36 end-0 hidden w-48 lg:block" />
-        <BrandCharacter src="/brand/detective-stop.svg" className="pointer-events-none absolute -top-28 end-56 hidden w-40 opacity-90 xl:block" />
-      </div>
       <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
         {ar
           ? "أربعة أبواب واضحة: التسويق والاستراتيجية، العلامة والتصميم، المحتوى والتسويق الرقمي، والمواقع والتطبيقات — بفريق واحد مسؤول عن النتيجة، لعلامات في مصر والسعودية والإمارات. اختار حسب المشكلة اللي قدامك، مش حسب اسم الخدمة."
@@ -56,7 +50,7 @@ function ServicesRoute() {
           { href: `/${lang}/services/websites-apps`, title: ar ? "أحتاج موقعًا أو تطبيقًا يبيع" : "I need a website or app that sells", text: ar ? "باب المواقع والتطبيقات: موقع شركة أو متجر أو تطبيق، بنطاق مكتوب قبل البناء." : "Websites & Apps door: a company site, store or app, with a written scope before build." },
         ].map((item) => <a key={item.href} href={item.href} className="rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary"><h2 className="font-display text-xl font-bold">{item.title}</h2><p className="mt-3 leading-7 text-muted-foreground">{item.text}</p></a>)}
       </section>
-      <div className="mt-12"><ServiceIndex capabilities={content.capabilities} services={content.services} lang={lang} /><BrandBook lang={lang} /></div>
+      <div className="mt-12"><ServiceIndex capabilities={content.capabilities} services={content.services} lang={lang} /></div>
       <section aria-label={ar ? "من أين نبدأ؟" : "Where do we start?"} className="mt-16">
         <h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">{ar ? "من أين نبدأ؟" : "Where do we start?"}</h2>
         <p className="mt-3 max-w-2xl leading-8 text-muted-foreground">{ar ? "اختار موقفك، وهنرتب الخدمات اللي تخدمه بترتيب التنفيذ." : "Pick your situation and we sequence the services that serve it."}</p>

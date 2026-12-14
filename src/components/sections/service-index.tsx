@@ -1,18 +1,28 @@
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import {
+  ArrowUpRight, Building2, CalendarRange, Camera, ChartColumnIncreasing,
+  CircleDollarSign, Clapperboard, ClipboardCheck, Compass, FileText, Film,
+  LayoutGrid, Lightbulb, Mail, MapPin, Megaphone, MessageCircle,
+  MessagesSquare, MonitorSmartphone, MousePointerClick, Package, Palette,
+  PenTool, Presentation, Printer, Radio, Rocket, Scissors, Search,
+  SearchCheck, ServerCog, Settings, Share2, ShoppingCart, Smartphone,
+  Sparkles, Tag, Target, Type, Users, UsersRound, type LucideIcon,
+} from "lucide-react";
 import type { Lang } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { contactHref } from "@/lib/contact-prefill";
+import { ogServiceBySlug } from "@/lib/og-services";
 import { Cta } from "@/components/ui/cta";
-import { TrioCube } from "@/components/sections/trio-cube";
 
-
-// Full services taxonomy transferred from the owner's previous site:
-// 4 groups, 37 sub-services (24 primary + 13 nested), Events & parties
-// excluded, plus Trio Vibe's own social-media-design and
-// creative-strategy kept as differentiators. Every item is a real link
-// to its own service page — no dead tags, no contact-door substitutes.
+// Full services taxonomy transferred from the owner's previous site
+// (ogagencye.com: five areas incl. Events & Exhibitions; events/parties
+// excluded here, leaving four groups in the old site's order), plus Trio
+// Vibe's own social-media-design and creative-strategy kept as
+// differentiators. All four groups render open, in sequence — no tabs
+// hiding services, no hover-only reveal, no 3-face cube standing in for
+// a fourth group. Every item is a real link to its own service page with
+// a Lucide icon and a short description in both languages.
 type Item = { slug: string; en: string; ar: string; nested?: boolean };
 const GROUPS: { key: string; code: string; detail: string; name_en: string; name_ar: string; intro_en: string; intro_ar: string; image: string; items: Item[] }[] = [
   { key: "strategy", code: "strategy", detail: "strategy", name_en: "Marketing & Strategy", name_ar: "التسويق والاستراتيجية", image: "/brand/detective-magnifier.svg",
@@ -79,111 +89,282 @@ const GROUPS: { key: string; code: string; detail: string; name_en: string; name
     ] },
 ];
 
-// Interactive service index: preview follows hover, focus and touch alike
-// (never hover-only), deliverables are the real numbered capabilities, and
-// each CTA pre-fills the contact form with that service.
-export function ServiceIndex({ capabilities, services, lang }: { capabilities: Tables<"capabilities">[]; services: Tables<"services">[]; lang: Lang }) {
+// One semantically matched Lucide icon per service (decorative beside
+// visible text, so aria-hidden at render).
+const ICONS: Record<string, LucideIcon> = {
+  "market-research": Search,
+  "customer-research": Users,
+  "marketing-audits": ClipboardCheck,
+  "marketing-strategy": Compass,
+  "pricing-strategy": Tag,
+  "launch-market-entry": Rocket,
+  "outsourced-marketing-team": UsersRound,
+  "branding-strategy": Target,
+  "naming-verbal-identity": Type,
+  "brand-identity": Palette,
+  "logo-design": PenTool,
+  "interior-space-design": Building2,
+  "packaging-design": Package,
+  "company-profiles-presentations": FileText,
+  "pitch-deck-design": Presentation,
+  "print-design-production": Printer,
+  "content-creation": Sparkles,
+  "social-media-design": LayoutGrid,
+  "creative-strategy": Lightbulb,
+  "photo-video-production": Camera,
+  "motion-graphics": Clapperboard,
+  "ugc-content-production": Smartphone,
+  "video-editing": Scissors,
+  "reels-short-form": Film,
+  "social-media-management": CalendarRange,
+  "paid-advertising": Megaphone,
+  "media-buying": CircleDollarSign,
+  "google-ads": MousePointerClick,
+  "social-media-ads": Share2,
+  "tv-radio-outdoor-advertising": Radio,
+  "seo": SearchCheck,
+  "local-seo": MapPin,
+  "technical-seo": Settings,
+  "customer-communications": MessagesSquare,
+  "email-marketing": Mail,
+  "whatsapp-marketing": MessageCircle,
+  "analytics-conversion": ChartColumnIncreasing,
+  "website-design-development": MonitorSmartphone,
+  "landing-pages": MousePointerClick,
+  "ecommerce": ShoppingCart,
+  "mobile-apps": Smartphone,
+  "website-maintenance-hosting": ServerCog,
+};
+
+// Short descriptions for the services that predate the transferred
+// taxonomy; wording mirrors their existing service-page intros in
+// fallback-content. Transferred services read theirs from og-services.
+const EXTRA_INTROS: Record<string, { en: string; ar: string }> = {
+  "marketing-strategy": { en: "One plan: audience, channels, and what to fix first.", ar: "خطة واحدة: الجمهور والقنوات وما يجب إصلاحه أولًا." },
+  "branding-strategy": { en: "Audience, positioning and message, decided before design.", ar: "الجمهور والتموضع والرسالة، تُحسم قبل التصميم." },
+  "brand-identity": { en: "Type, colour and layout rules for every post, package and sign.", ar: "خطوط وألوان وقواعد تخطيط لكل منشور وعبوة ولافتة." },
+  "logo-design": { en: "A clear mark, from storefront sign to small avatar.", ar: "شعار واضح، من لافتة المحل إلى صورة الحساب الصغيرة." },
+  "content-creation": { en: "Copy and visuals built around what your audience stops for.", ar: "كتابة وتصميم مبنيان على ما يوقف جمهورك فعلًا." },
+  "social-media-design": { en: "A feed designed as one set, not post by post.", ar: "فيد مصمم كمجموعة واحدة، لا منشورًا بعد منشور." },
+  "creative-strategy": { en: "Offers and hooks built from your numbers.", ar: "عروض وبدايات إعلان مبنية على أرقامك." },
+  "video-editing": { en: "Editing that holds attention past the first seconds.", ar: "مونتاج يحافظ على الانتباه بعد أول ثوانٍ." },
+  "reels-short-form": { en: "Short vertical video, written to hold attention.", ar: "فيديو رأسي قصير مكتوب ليحافظ على انتباه المشاهد." },
+  "social-media-management": { en: "Planning, publishing and replies, every month.", ar: "تخطيط ونشر وردود، كل شهر." },
+  "paid-advertising": { en: "Campaigns measured by orders and conversations.", ar: "حملات تُقاس بالطلبات والمحادثات." },
+  "media-buying": { en: "Budgets managed by return across Meta, TikTok, Snapchat and Google.", ar: "ميزانيات تُدار بالعائد عبر Meta وTikTok وSnapchat وGoogle." },
+};
+
+function itemIntro(item: Item, ar: boolean): string {
+  const transferred = ogServiceBySlug.get(item.slug);
+  if (transferred) return ar ? transferred.intro_ar : transferred.intro_en;
+  const extra = EXTRA_INTROS[item.slug];
+  return extra ? (ar ? extra.ar : extra.en) : "";
+}
+
+
+export function ServiceIndex({ capabilities, services, lang, variant = "full" }: { capabilities: Tables<"capabilities">[]; services: Tables<"services">[]; lang: Lang; variant?: "full" | "compact" }) {
   const ar = lang === "ar";
   const reduced = useReducedMotion();
-  const [active, setActive] = useState(0);
   const [goal, setGoal] = useState("");
   const [goalError, setGoalError] = useState(false);
-  const group = GROUPS[active]!;
-  const items = group.items;
   void capabilities;
-  const intro = ar ? group.intro_ar : group.intro_en;
   void services;
-  const summary = ar ? `أبدأ بخدمة: ${group.name_ar}` : `Starting with: ${group.name_en}`;
+
+  // Homepage door map: the full 42-service catalogue lives on the services
+  // page in old-site sequence. Home shows the four doors only, so the
+  // homepage does not become a second services page.
+  if (variant === "compact") {
+    return (
+      <>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {GROUPS.map((group, groupIndex) => (
+            <motion.article
+              key={group.key}
+              initial={reduced ? false : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.4, delay: groupIndex * 0.05, ease: [0.16, 1, 0.3, 1] }}
+              className="spotlight relative overflow-hidden rounded-3xl border border-border bg-card p-5 sm:p-6"
+            >
+              <div className="flex items-start gap-4">
+                <div className="min-w-0 flex-1">
+                  <p className="bidi-num text-xs font-bold text-primary">0{groupIndex + 1} <span className="text-muted-foreground">/ 04</span></p>
+                  <h3 className="mt-2 font-display text-2xl font-bold leading-tight">{ar ? group.name_ar : group.name_en}</h3>
+                  <p className="mt-2 text-sm leading-7 text-muted-foreground">{ar ? group.intro_ar : group.intro_en}</p>
+                </div>
+                <img src={group.image} alt="" aria-hidden width={300} height={760} loading="lazy" decoding="async" className="h-28 w-auto shrink-0 object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)] sm:h-36" />
+              </div>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {group.items.filter((item) => !item.nested).slice(0, 4).map((item) => (
+                  <li key={item.slug}>
+                    <a href={`/${lang}/services/${item.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-border px-3 py-2 text-sm font-medium transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                      {ar ? item.ar : item.en}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <a href={`/${lang}/services#services-${group.key}`} className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                {ar ? `شوف كل خدمات الملف (${group.items.length})` : `See all ${group.items.length} services in this file`}
+                <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
+              </a>
+            </motion.article>
+          ))}
+        </div>
+        <form
+          className="mt-4 rounded-2xl border border-primary/30 bg-card px-5 py-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const text = goal.trim();
+            if (!text) { setGoalError(true); document.getElementById("goal-brief-input")?.focus(); return; }
+            window.location.href = contactHref(lang, { summary: ar ? `هدفي: ${text}` : `My goal: ${text}` });
+          }}
+        >
+          <label htmlFor="goal-brief-input" className="block max-w-xl text-base font-semibold leading-7">
+            {ar ? "عندك هدف نمو، لكن خطة القنوات غير واضحة؟ اكتب هدفك، ونقترح أول خطوة قبل أي التزام كامل." : "Have a growth target but no channel plan? Write your goal, and we will recommend the first move before any full commitment."}
+          </label>
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+            <input id="goal-brief-input" name="goal" type="text" value={goal} maxLength={300} autoComplete="off" aria-invalid={goalError || undefined} aria-describedby={goalError ? "goal-brief-error" : undefined} onChange={(e) => { setGoal(e.target.value); setGoalError(false); }} placeholder={ar ? "مثال: أزود حجوزات العيادة من واتساب في السعودية" : "Example: More clinic bookings from WhatsApp in Saudi Arabia"} className="min-h-12 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-base outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus-visible:ring-2 focus-visible:ring-primary" />
+            <button type="submit" className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 font-semibold btn-primary">{ar ? "ابدأ من الهدف" : "Start from the goal"}</button>
+          </div>
+          {goalError ? <p id="goal-brief-error" role="alert" className="mt-2 text-sm font-medium text-destructive">{ar ? "اكتب هدفك أولًا، ولو في سطر واحد." : "Write your goal first, even in one line."}</p> : null}
+        </form>
+      </>
+    );
+  }
+
   return (
     <>
-    <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8">
-      <div role="tablist" aria-label={ar ? "فهرس الخدمات" : "Service index"} className="grid grid-cols-2 gap-2 lg:grid-cols-1 lg:gap-3">
-        {GROUPS.map((item, index) => (
-          <button
-            key={item.key}
-            type="button"
-            role="tab"
-            aria-selected={active === index}
-            onClick={() => setActive(index)}
-            onMouseEnter={() => setActive(index)}
-            onFocus={() => setActive(index)}
-            className={`min-h-14 rounded-2xl border px-3 py-3 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-5 lg:min-h-20 ${active === index ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/60"}`}
-          >
-            <span className="bidi-num block text-xs font-semibold text-primary">0{index + 1}</span>
-            <span className="mt-1 block font-display text-lg font-bold sm:text-2xl lg:text-3xl">{ar ? item.name_ar : item.name_en}</span>
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" className="spotlight relative overflow-hidden rounded-3xl border border-border bg-card p-5 sm:p-8">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
+      {/* Anchor jump-nav: all four groups stay visible below; these links
+          only scroll, they never hide or swap content. */}
+      <nav aria-label={ar ? "مجموعات الخدمات" : "Service groups"} className="flex flex-wrap gap-2">
+        {GROUPS.map((group, index) => (
+          <a
             key={group.key}
-            initial={reduced ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            {...(reduced ? {} : { exit: { opacity: 0, y: -6 } })}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            href={`#services-${group.key}`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row">
-              <div>
-                <h3 className="font-display text-3xl font-bold sm:text-4xl">{ar ? group.name_ar : group.name_en}</h3>
-                {intro ? <p className="mt-3 max-w-xl text-base leading-8 text-muted-foreground">{intro}</p> : null}
+            <span className="bidi-num text-xs font-bold text-primary">0{index + 1}</span>
+            {ar ? group.name_ar : group.name_en}
+            <span className="bidi-num rounded-full bg-primary/15 px-2 py-0.5 text-xs font-bold text-primary">{group.items.length}</span>
+          </a>
+        ))}
+      </nav>
+
+      <div className="mt-6 space-y-6 lg:space-y-8">
+        {GROUPS.map((group, groupIndex) => {
+          const summary = ar ? `أبدأ بخدمة: ${group.name_ar}` : `Starting with: ${group.name_en}`;
+          return (
+            <motion.section
+              key={group.key}
+              id={`services-${group.key}`}
+              aria-labelledby={`services-${group.key}-title`}
+              initial={reduced ? false : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className="spotlight scroll-mt-28 overflow-hidden rounded-3xl border border-border bg-card p-5 sm:p-8"
+            >
+              <div className="flex items-start gap-4 sm:gap-6">
+                <div className="min-w-0 flex-1">
+                  <p className="bidi-num text-xs font-bold text-primary">
+                    0{groupIndex + 1} <span className="text-muted-foreground">/ 04</span>
+                  </p>
+                  <h3 id={`services-${group.key}-title`} className="mt-2 font-display text-3xl font-bold leading-tight sm:text-4xl">
+                    {ar ? group.name_ar : group.name_en}
+                  </h3>
+                  <p className="mt-3 max-w-xl text-base leading-8 text-muted-foreground">{ar ? group.intro_ar : group.intro_en}</p>
+                  <p className="mt-3 text-sm font-semibold text-primary">
+                    {ar ? `${group.items.length} خدمة في هذا الملف` : `${group.items.length} services in this file`}
+                  </p>
+                </div>
+                {/* Detective stays visible on mobile too — smaller, never hidden. */}
+                <img
+                  src={group.image}
+                  alt=""
+                  aria-hidden
+                  width={300}
+                  height={760}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-32 w-auto shrink-0 object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)] sm:h-44 lg:h-52"
+                />
               </div>
-              <div className="flex shrink-0 items-end gap-2"><img src={group.image} alt="" aria-hidden width={300} height={760} loading="lazy" decoding="async" className="hidden h-44 w-auto object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)] sm:block lg:h-56" /><TrioCube active={Math.min(active, 2)} lang={lang} onSelect={(i) => setActive(i)} /></div>
-            </div>
-            <p className="mt-6 text-xs font-semibold uppercase ltr:tracking-[0.14em] text-primary">{ar ? "كل خدمات هذا الملف" : "All services in this file"}</p>
-            <ol className="mt-3 grid gap-2 sm:grid-cols-2">
-              {items.map((item, index) => (
-                <li key={item.slug} className={item.nested ? "sm:ps-5" : ""}>
-                  <a href={`/${lang}/services/${item.slug}`} className={`group flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary ${item.nested ? "border-border/60 bg-background/40" : "border-border"}`}>
-                    <span className="bidi-num grid size-7 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary">{index + 1}</span>
-                    <span className={`flex-1 leading-6 ${item.nested ? "text-[13px] text-muted-foreground" : "text-sm font-medium"}`}>{ar ? item.ar : item.en}</span>
-                    <ArrowUpRight className="size-4 shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100" />
-                  </a>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Cta href={contactHref(lang, { service: group.code, summary })}>{ar ? `ابدأ بـ${group.name_ar}` : `Start with ${group.name_en}`}</Cta>
-              {group.detail ? <Cta href={`/${lang}/services/${group.detail}`} secondary>{ar ? "تفاصيل الخدمة" : "Service details"}</Cta> : <Cta href={contactHref(lang, { service: group.code, summary })} secondary>{ar ? "اطلب نطاقًا مكتوبًا" : "Request a written scope"}</Cta>}
-            </div>
-          </motion.div>
-        </AnimatePresence>
+
+              <ol className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {group.items.map((item) => {
+                  const Icon = ICONS[item.slug] ?? Sparkles;
+                  return (
+                    <li key={item.slug} className={item.nested ? "sm:ps-4" : ""}>
+                      <a
+                        href={`/${lang}/services/${item.slug}`}
+                        className={`group flex h-full min-h-11 items-start gap-3 rounded-2xl border p-4 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                          item.nested ? "border-dashed border-border bg-background/50" : "border-border bg-background/20"
+                        }`}
+                      >
+                        <span className={`grid shrink-0 place-items-center rounded-xl bg-primary/15 text-primary ${item.nested ? "size-9" : "size-11"}`}>
+                          <Icon aria-hidden className={item.nested ? "size-4" : "size-5"} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className={`flex flex-wrap items-center gap-x-2 gap-y-1 leading-6 ${item.nested ? "text-sm font-semibold" : "text-base font-bold"}`}>
+                            {ar ? item.ar : item.en}
+                            {item.nested ? (
+                              <span className="rounded-full border border-primary/40 px-2 py-0.5 text-[11px] font-semibold leading-4 text-primary">
+                                {ar ? "خدمة فرعية" : "Sub-service"}
+                              </span>
+                            ) : null}
+                          </span>
+                          <span className="mt-1 block text-sm leading-6 text-muted-foreground">{itemIntro(item, ar)}</span>
+                        </span>
+                        <ArrowUpRight aria-hidden className="mt-1 size-4 shrink-0 text-primary rtl:-scale-x-100" />
+                      </a>
+                    </li>
+                  );
+                })}
+              </ol>
+
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Cta href={contactHref(lang, { service: group.code, summary })}>{ar ? `ابدأ بـ${group.name_ar}` : `Start with ${group.name_en}`}</Cta>
+                <Cta href={`/${lang}/services/${group.detail}`} secondary>{ar ? "تفاصيل الخدمة" : "Service details"}</Cta>
+              </div>
+            </motion.section>
+          );
+        })}
       </div>
-    </div>
-    {/* Goal-first brief: a real field on the home page; the typed goal
-        travels into the contact form summary, not an empty label. */}
-    <form
-      className="mt-4 rounded-2xl border border-primary/30 bg-card px-5 py-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const text = goal.trim();
-        if (!text) { setGoalError(true); document.getElementById("goal-brief-input")?.focus(); return; }
-        window.location.href = contactHref(lang, { summary: ar ? `هدفي: ${text}` : `My goal: ${text}` });
-      }}
-    >
-      <label htmlFor="goal-brief-input" className="block max-w-xl text-base font-semibold leading-7">
-        {ar ? "عندك هدف نمو، لكن خطة القنوات غير واضحة؟ اكتب هدفك، ونقترح أول خطوة قبل أي التزام كامل." : "Have a growth target but no channel plan? Write your goal, and we will recommend the first move before any full commitment."}
-      </label>
-      <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-        <input
-          id="goal-brief-input"
-          name="goal"
-          type="text"
-          value={goal}
-          maxLength={300}
-          autoComplete="off"
-          aria-invalid={goalError || undefined}
-          aria-describedby={goalError ? "goal-brief-error" : undefined}
-          onChange={(e) => { setGoal(e.target.value); setGoalError(false); }}
-          placeholder={ar ? "مثال: أزود حجوزات العيادة من واتساب في السعودية" : "Example: More clinic bookings from WhatsApp in Saudi Arabia"}
-          className="min-h-12 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-base outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"
-        />
-        <button type="submit" className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 font-semibold btn-primary">
-          {ar ? "ابدأ من الهدف" : "Start from the goal"}
-        </button>
-      </div>
-      {goalError ? <p id="goal-brief-error" role="alert" className="mt-2 text-sm font-medium text-destructive">{ar ? "اكتب هدفك أولًا، ولو في سطر واحد." : "Write your goal first, even in one line."}</p> : null}
-    </form>
+
+      {/* Goal-first brief: a real field; the typed goal travels into the
+          contact form summary, not an empty label. */}
+      <form
+        className="mt-6 rounded-2xl border border-primary/30 bg-card px-5 py-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const text = goal.trim();
+          if (!text) { setGoalError(true); document.getElementById("goal-brief-input")?.focus(); return; }
+          window.location.href = contactHref(lang, { summary: ar ? `هدفي: ${text}` : `My goal: ${text}` });
+        }}
+      >
+        <label htmlFor="goal-brief-input" className="block max-w-xl text-base font-semibold leading-7">
+          {ar ? "عندك هدف نمو، لكن خطة القنوات غير واضحة؟ اكتب هدفك، ونقترح أول خطوة قبل أي التزام كامل." : "Have a growth target but no channel plan? Write your goal, and we will recommend the first move before any full commitment."}
+        </label>
+        <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+          <input
+            id="goal-brief-input"
+            name="goal"
+            type="text"
+            value={goal}
+            maxLength={300}
+            autoComplete="off"
+            aria-invalid={goalError || undefined}
+            aria-describedby={goalError ? "goal-brief-error" : undefined}
+            onChange={(e) => { setGoal(e.target.value); setGoalError(false); }}
+            placeholder={ar ? "مثال: أزود حجوزات العيادة من واتساب في السعودية" : "Example: More clinic bookings from WhatsApp in Saudi Arabia"}
+            className="min-h-12 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-base outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"
+          />
+          <button type="submit" className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 font-semibold btn-primary">
+            {ar ? "ابدأ من الهدف" : "Start from the goal"}
+          </button>
+        </div>
+        {goalError ? <p id="goal-brief-error" role="alert" className="mt-2 text-sm font-medium text-destructive">{ar ? "اكتب هدفك أولًا، ولو في سطر واحد." : "Write your goal first, even in one line."}</p> : null}
+      </form>
     </>
   );
 }
