@@ -59,7 +59,7 @@ export function HomePage({ content }: { content: HomeContent }) {
     {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
     {section("proof") ? <Proof compact section={section("proof")!} cases={content.cases} media={content.media} lang={lang} /> : null}
     <Partners lang={lang} />
-    <CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Case studies" : "02 — Case studies"} />
+    <CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Case studies" : "02 — دراسات الحالة"} />
     <Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"} />
     <ServiceSlider lang={lang} />
     {section("downloads") ? <section className="container-site"><Downloads compact section={section("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}

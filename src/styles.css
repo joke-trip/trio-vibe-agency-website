@@ -1323,3 +1323,24 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
   .btn-primary::after{display:none}
   .btn-primary:hover,.btn-secondary:hover,.btn-chip:hover{transform:none}
 }
+
+/* Review fixes 2026-12-14 (domain excluded): shorter hero, chips inside
+   the screen and near the card, WhatsApp never covering copy on phones. */
+@media(max-width:1023px){#top{padding-top:6.5rem}}
+.hero-main .welcome3d{aspect-ratio:16/9.4}
+@media(min-width:1024px){
+  .hero-main .welcome3d{aspect-ratio:16/7.6}
+  .hero-main .welcome3d-chip-0{top:7%;inset-inline-start:10%}
+  .hero-main .welcome3d-chip-1{top:15%;inset-inline-end:11%}
+  .hero-main .welcome3d-chip-2{bottom:13%;inset-inline-end:12%}
+}
+@media(max-width:640px){
+  .hero-main .welcome3d-chip{font-size:.68rem;padding:.3rem .58rem;z-index:6}
+  .hero-main .welcome3d-chip-0{top:5%;inset-inline-start:9%;transform:translateZ(120px)}
+  .hero-main .welcome3d-chip-1{top:5%;inset-inline-end:10%;transform:translateZ(115px)}
+  .hero-main .welcome3d-chip-2{bottom:10%;inset-inline-end:11%;transform:translateZ(125px)}
+  .whatsapp-float{width:52px;height:52px;min-height:52px;padding:0;justify-content:center;border-radius:999px;gap:0}
+  .whatsapp-float .whatsapp-label{display:none}
+  .whatsapp-float .cta-pin{display:none}
+  footer{padding-bottom:5.5rem}
+}

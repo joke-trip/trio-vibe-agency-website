@@ -25,7 +25,7 @@ export const Route = createFileRoute("/$lang/work/$sector")({
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/work/${params.sector}`, title, description });
     return { ...head, scripts: [jsonLd({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Trio Vibe", item: `${loaderData?.siteUrl ?? ""}/${lang}` },
-      { "@type": "ListItem", position: 2, name: lang === "en" ? "Portfolio" : "Portfolio", item: `${loaderData?.siteUrl ?? ""}/${lang}/work` },
+      { "@type": "ListItem", position: 2, name: lang === "en" ? "Portfolio" : "معرض الأعمال", item: `${loaderData?.siteUrl ?? ""}/${lang}/work` },
       { "@type": "ListItem", position: 3, name },
     ] })] };
   },
@@ -70,7 +70,7 @@ function SectorRoute() {
   return <main className="container-site pb-16 pt-28 md:pt-32">
     <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="mb-6 flex flex-wrap gap-2 text-sm text-muted-foreground">
       <Link to="/$lang" params={{ lang }} className="inline-flex min-h-11 items-center hover:text-primary">Trio Vibe</Link><span aria-hidden>/</span>
-      <Link to="/$lang/work" params={{ lang }} className="inline-flex min-h-11 items-center hover:text-primary">{ar ? "Portfolio" : "Portfolio"}</Link><span aria-hidden>/</span>
+      <Link to="/$lang/work" params={{ lang }} className="inline-flex min-h-11 items-center hover:text-primary">{ar ? "معرض الأعمال" : "Portfolio"}</Link><span aria-hidden>/</span>
       <span aria-current="page" className="text-primary">{localized(sector, "name", lang)}</span>
     </nav>
     <SectorStrip sectors={initial.sectors} counts={initial.sectorCounts} lang={lang} activeSlug={sector.slug} />
@@ -138,7 +138,7 @@ function SectorRoute() {
       <h2 className="font-display text-[clamp(1.5rem,3vw,2.2rem)] font-bold">{ar ? "قطاعات أخرى" : "Other sectors"}</h2>
       <div className="mt-6 flex flex-wrap gap-2.5">
         {others.map((item) => (
-          <Link key={item.id} to="/$lang/work/$sector" params={{ lang, sector: item.slug }} className="flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 py-2 text-sm font-medium btn-secondary">
+          <Link key={item.id} to="/$lang/work/$sector" params={{ lang, sector: item.slug }} className="flex min-h-11 items-center gap-2.5 rounded-full bg-card px-4 py-2 text-sm font-medium btn-secondary">
             {localized(item, "name", lang)}<span className="bidi-num text-xs text-primary">{initial.sectorCounts[item.id] ?? 0}</span>
           </Link>
         ))}

@@ -44,11 +44,11 @@ export function Hero({ section, lang, contact }: { section: Tables<"sections">; 
   }, [reduced, paused, inView, stage, stages.length]);
 
   return (
-    <section ref={ref} id="top" className="relative overflow-x-clip pb-10 pt-36 sm:pb-14 sm:pt-32 lg:pb-20 lg:pt-32">
+    <section ref={ref} id="top" className="relative overflow-x-clip pb-10 pt-24 sm:pb-14 sm:pt-28 lg:pb-16 lg:pt-28">
       <div aria-hidden className="hero-glow" /><div aria-hidden className="hero-glow hero-glow-b" />
       <div className="container-site">
         {/* Main hero: the Welcome card is the first thing on the page. */}
-        <motion.div style={{ y, opacity: cardOpacity, willChange: "transform, opacity" }} initial={false} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }} className="hero-main group relative mx-auto mb-32 w-full max-w-4xl sm:mb-40 lg:mb-24 lg:max-w-5xl">
+        <motion.div style={{ y, opacity: cardOpacity, willChange: "transform, opacity" }} initial={false} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }} className="hero-main group relative mx-auto mb-24 w-full max-w-4xl sm:mb-28 lg:mb-14 lg:max-w-[58rem]">
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
           <Welcome3D lang={lang} stage={stage} />
           <HeroDetective lang={lang} progress={scrollYProgress} />
@@ -103,7 +103,7 @@ export function Hero({ section, lang, contact }: { section: Tables<"sections">; 
               );
             })}
           </ol>
-          <motion.a href="#proof" {...(reduced ? {} : { animate: { y: [0, 8, 0] } })} transition={{ repeat: Infinity, duration: 2 }} className="mt-10 hidden items-center justify-center gap-3 text-xs uppercase ltr:tracking-[0.14em] text-muted-foreground sm:flex"><ArrowDown className="size-4 text-primary" />{lang === "en" ? "Scroll to the proof" : "مرّر إلى النتائج"}</motion.a>
+          <motion.a href="#proof" {...(reduced ? {} : { animate: { y: [0, 8, 0] } })} transition={{ repeat: Infinity, duration: 2 }} className="mt-8 hidden min-h-11 items-center justify-center gap-3 px-4 text-xs uppercase ltr:tracking-[0.14em] text-muted-foreground sm:flex"><ArrowDown className="size-4 text-primary" />{lang === "en" ? "Scroll to the proof" : "مرّر إلى النتائج"}</motion.a>
         </div>
       </div>
     </section>

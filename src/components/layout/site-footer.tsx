@@ -12,7 +12,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
     <footer className="border-t border-border py-6 sm:py-12">
       <div className="container-site grid grid-cols-2 gap-4 sm:gap-10 lg:grid-cols-[1.4fr_0.7fr_0.9fr_0.8fr_0.9fr]">
         <div className="col-span-2 sm:col-span-1">
-          <img src={shell.logoUrl ?? LOGO_DATA_URI} alt="Trio Vibe" className="w-44" width="987" height="293" loading="lazy" />
+          <img src={shell.logoUrl || LOGO_DATA_URI} alt="Trio Vibe" className="w-44" width="987" height="293" loading="lazy" />
           <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">{ar ? "هوية ومحتوى وحملات، بفريق واحد." : "Identity, content and campaigns. One team."}</p>
           <p className="mt-4 text-xs text-primary">{markets}</p>
         </div>
@@ -20,7 +20,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
           <p className="eyebrow mb-4">{ar ? "استكشف" : "Explore"}</p>
           <div className="grid gap-1 text-sm text-muted-foreground">
             <a className={linkClass} href={`/${lang}`}>{ar ? "الرئيسية" : "Home"}</a>
-            <a className={linkClass} href={`/${lang}/work`}>{ar ? "Portfolio" : "Portfolio"}</a>
+            <a className={linkClass} href={`/${lang}/work`}>{ar ? "معرض الأعمال" : "Portfolio"}</a>
             <a className={linkClass} href={`/${lang}/services`}>{ar ? "الخدمات" : "Services"}</a>
             <a className={linkClass} href={`/${lang}/about`}>{ar ? "من نحن" : "About us"}</a>
             <a className={linkClass} href={`/${lang}/pricing`}>{ar ? "الأسعار" : "Pricing"}</a>

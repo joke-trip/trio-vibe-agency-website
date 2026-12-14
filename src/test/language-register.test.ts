@@ -10,8 +10,8 @@ describe("arabic register normalization", () => {
       title_en: "Case studies",
     };
     const ar = localized(row, "title", "ar");
-    expect(ar).toContain("Case studies");
-    expect(ar).toContain("Portfolio");
+    expect(ar).toContain("دراسات الحالة");
+    expect(ar).toContain("معرض الأعمال");
     expect(ar).toContain("محتوى إعلاني");
     expect(ar).toContain("الإعلانات الخارجية");
     expect(ar).not.toMatch(/الكيس ستاديز|البورتفليو|كريتيف|الأوت دور/);
@@ -19,7 +19,7 @@ describe("arabic register normalization", () => {
 
   it("rewrites transliteration in alt/caption free text", () => {
     expect(cleanLegacyArabic("صورة من البورتفليو، ليست كريتيف العميل")).toBe(
-      "صورة من Portfolio، ليست تصميم العميل نفسه",
+      "صورة من معرض الأعمال، ليست تصميم العميل نفسه",
     );
   });
 });

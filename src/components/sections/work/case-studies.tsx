@@ -76,7 +76,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
   return (
     <SectionShell
       id="case-studies"
-      eyebrow={eyebrow ?? (ar ? "Case studies" : "Case studies")}
+      eyebrow={eyebrow ?? (ar ? "دراسات الحالة" : "Case studies")}
       title={ar ? "افتح ملفًا. شاهد الدليل بنفسك." : "Open a file. See the evidence yourself."}
       sub={ar
         ? "عشر دراسات حالة على لوحة التحقيق. اختر ملفًا من الدرج، واسحب أو استخدم الأسهم للتنقل بينها."
@@ -257,7 +257,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 }`}
               >
                 <span className="relative block overflow-hidden">
-                  <img src={c.image} alt="" width={352} height={198} loading="lazy" draggable={false} className="aspect-[16/9] w-full select-none object-cover" />
+                  <img src={c.image} alt={ar ? `عمل ${c.client} في دراسة حالة Trio Vibe` : `${c.client} work in a Trio Vibe case study`} width={352} height={198} loading="lazy" draggable={false} className="aspect-[16/9] w-full select-none object-cover" />
                   <span aria-hidden className={`absolute start-2 top-2 size-2 rounded-full shadow-[0_0_0_3px_rgba(220,38,38,0.25)] ${active ? "bg-red-500" : "bg-red-800"}`} />
                   <span aria-hidden className="absolute bottom-1.5 end-2 rounded bg-black/75 px-1.5 py-0.5 font-display text-[11px] font-black text-primary" dir="ltr">
                     {no}

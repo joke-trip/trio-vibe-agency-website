@@ -83,9 +83,9 @@ export function SectorStrip({ sectors, counts, lang, activeSlug }: {
           to="/$lang/work/$sector"
           params={{ lang, sector: sector.slug }}
           aria-current={activeSlug === sector.slug ? "page" : undefined}
-          className={`flex min-h-11 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors ${activeSlug === sector.slug ? "btn-chip-active" : "btn-chip"}`}
+          className={`flex min-h-11 shrink-0 snap-start items-center gap-2.5 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors ${activeSlug === sector.slug ? "btn-chip-active" : "btn-chip"}`}
         >
-          {localized(sector, "name", lang)}
+          {localized(sector, "name", lang)}{" "}
           <span className="bidi-num text-xs opacity-80">{counts[sector.id] ?? 0}</span>
         </Link>
       ))}

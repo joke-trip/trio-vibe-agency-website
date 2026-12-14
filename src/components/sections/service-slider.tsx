@@ -238,7 +238,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                 >
                   <img
                     src={service.image}
-                    alt=""
+                    alt={ar ? `صورة خدمة ${service.title_ar}` : `${service.title_en} service image`}
                     width={BRAND_IMAGE_DIMS[service.image]?.width ?? 760} height={BRAND_IMAGE_DIMS[service.image]?.height ?? 912}
                     loading="lazy"
                     draggable={false}

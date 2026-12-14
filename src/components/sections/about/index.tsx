@@ -63,7 +63,7 @@ const copy = {
     ],
     teamEyebrow: "تخصصات الفريق",
     teamTitle: "فريق واحد، تخصصات بتكمل بعضها.",
-    teamSub: "من غير أسماء على الواجهة. اللي يهمك إن كل جزء في مشروعك له صاحب تخصص ومسؤولية واضحة.",
+    teamSub: "كل جزء في مشروعك له صاحب تخصص ومسؤولية واضحة، من أول دليل لحد آخر رقم.",
     specialties: [
       { title: "استراتيجية وهوية", body: "تموضع ورسالة وهوية بصرية تتفتكر وتتطبق بثبات." },
       { title: "محتوى وسوشيال ميديا", body: "أفكار وكتابة وتصميم يناسب جمهورك ومنصاتك." },
@@ -139,7 +139,7 @@ const copy = {
     ],
     teamEyebrow: "Team specialties",
     teamTitle: "One team. Specialties that complete each other.",
-    teamSub: "No names on the front door. What matters is that every part of your project has a specialist and clear ownership.",
+    teamSub: "Every part of your project has a specialist and clear ownership, from the first clue to the final number.",
     specialties: [
       { title: "Strategy & identity", body: "Positioning, message and a visual identity people remember and teams can apply consistently." },
       { title: "Content & social media", body: "Ideas, writing and design matched to your audience and platforms." },
@@ -235,9 +235,9 @@ export function AboutPage({ lang }: { lang: Lang }) {
             <p className="eyebrow">{t.eyebrow}</p>
             <h1 className="mt-5 max-w-3xl font-display text-[clamp(2.35rem,7vw,4.8rem)] font-bold leading-[1.18] rtl:leading-[1.4]">{t.title}</h1>
             <p className="mt-6 max-w-2xl text-lg leading-9 text-muted-foreground sm:text-xl sm:leading-10">{t.intro}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Cta href={`/${lang}/contact`}>{t.start}</Cta>
-              <Cta href={`/${lang}/work`} secondary>{t.work}</Cta>
+            <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
+              <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">{t.start}</Cta>
+              <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">{t.work}</Cta>
             </div>
           </Reveal>
           <Reveal delay={0.08} className="relative mx-auto w-full max-w-xl">
@@ -410,9 +410,9 @@ export function AboutPage({ lang }: { lang: Lang }) {
           <p className="eyebrow relative">{t.ctaEyebrow}</p>
           <h2 className="relative mx-auto mt-4 max-w-3xl font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-[1.35] rtl:leading-[1.55]">{t.ctaTitle}</h2>
           <p className="relative mx-auto mt-5 max-w-2xl leading-8 text-muted-foreground">{t.ctaBody}</p>
-          <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-            <Cta href={`/${lang}/contact`}>{t.start}</Cta>
-            <Cta href={`/${lang}/work`} secondary>{t.work}</Cta>
+          <div className="relative mt-8 grid gap-3 sm:flex sm:flex-wrap sm:justify-center">
+            <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">{t.start}</Cta>
+            <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">{t.work}</Cta>
           </div>
         </Reveal>
       </section>

@@ -300,7 +300,7 @@ export function PortfolioUnified({
       <div
         className={chipRow}
         role="tablist"
-        aria-label={ar ? "قطاعات Portfolio" : "Portfolio sectors"}
+        aria-label={ar ? "قطاعات معرض الأعمال" : "Portfolio sectors"}
       >
         {sectors.map((s) => {
           const active = s.slug === activeSector;
@@ -313,8 +313,8 @@ export function PortfolioUnified({
               onClick={() => selectSector(s.slug)}
               className={chipClass(active)}
             >
-              {localized(s, "name", lang)}
-              <span className="bidi-num ms-2 text-xs opacity-80">{counts[s.id] ?? 0}</span>
+              {localized(s, "name", lang)}{" "}
+              <span className="bidi-num ms-2.5 text-xs opacity-80">{counts[s.id] ?? 0}</span>
             </button>
           );
         })}
@@ -433,7 +433,7 @@ export function PortfolioUnified({
                         className={`${chipClass(brandFilter === brand.slug)} text-xs font-semibold`}
                       >
                         <span dir="auto">{ar ? brand.name_ar : brand.name_en}</span>
-                        <span className="bidi-num ms-2 opacity-80">{brandItems.length}</span>
+                        <span className="bidi-num ms-2.5 opacity-80">{brandItems.length}</span>
                       </button>
                     ))}
                   </div>

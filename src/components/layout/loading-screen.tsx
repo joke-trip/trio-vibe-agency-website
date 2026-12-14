@@ -29,7 +29,7 @@ export function LoadingScreen({ logoUrl = LOGO_DATA_URI }: { logoUrl?: string })
     <div className="loading-screen" aria-hidden="true" dir="ltr">
       <span className="loading-halo" />
       <span className="loading-inner">
-        <img className="loading-logo" src={logoUrl || LOGO_DATA_URI} alt="" width="560" height="166" fetchPriority="high" decoding="sync" />
+        <img className="loading-logo" src={logoUrl || LOGO_DATA_URI} alt="Trio Vibe" width="560" height="166" fetchPriority="high" decoding="sync" />
         <span className="loading-flare" />
       </span>
       <span className="loading-bar"><i /></span>

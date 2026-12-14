@@ -28,7 +28,7 @@ export const Route = createFileRoute("/$lang/work/case/$slug")({
     });
     return { ...head, scripts: [
       jsonLd({ "@context": "https://schema.org", "@type": "Article", headline: loaderData?.study?.client ?? "Trio Vibe", description: loaderData?.study ? (lang === "ar" ? loaderData.study.summary_ar : loaderData.study.summary_en) : "", inLanguage: lang, author: { "@type": "Organization", name: "Trio Vibe" }, publisher: { "@type": "Organization", name: "Trio Vibe" } }),
-      breadcrumbJsonLd(lang, loaderData?.content.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "Portfolio" : "Portfolio", `/${lang}/work`], [loaderData?.study?.client ?? "", ""]]),
+      breadcrumbJsonLd(lang, loaderData?.content.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "معرض الأعمال" : "Portfolio", `/${lang}/work`], [loaderData?.study?.client ?? "", ""]]),
     ] };
   },
   component: CaseRoute,
@@ -109,7 +109,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
   return (
     <main className="container-site pb-14 pt-24 sm:pt-28">
       <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="text-sm text-muted-foreground">
-        <a className="inline-flex min-h-11 items-center hover:text-primary" href={`/${lang}/work`}>{ar ? "Portfolio" : "Portfolio"}</a>
+        <a className="inline-flex min-h-11 items-center hover:text-primary" href={`/${lang}/work`}>{ar ? "معرض الأعمال" : "Portfolio"}</a>
         <span aria-hidden> / </span>
         <span aria-current="page" className="[unicode-bidi:plaintext]">{study.client}</span>
       </nav>
@@ -246,10 +246,10 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
             <span className="block text-xs font-bold uppercase text-muted-foreground ltr:tracking-[0.14em]">{ar ? "الملف السابق" : "Previous file"}</span>
             <span className="block truncate font-display text-lg font-bold [unicode-bidi:plaintext]">{prev.client}</span>
           </span>
-          <img src={prev.image} alt="" width={96} height={54} loading="lazy" className="ms-auto aspect-[16/9] w-20 shrink-0 rounded-lg object-cover" />
+          <img src={prev.image} alt={ar ? `دراسة حالة ${prev.client}` : `${prev.client} case study`} width={96} height={54} loading="lazy" className="ms-auto aspect-[16/9] w-20 shrink-0 rounded-lg object-cover" />
         </a>
         <a href={`/${lang}/work/case/${next.slug}`} className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary">
-          <img src={next.image} alt="" width={96} height={54} loading="lazy" className="aspect-[16/9] w-20 shrink-0 rounded-lg object-cover" />
+          <img src={next.image} alt={ar ? `دراسة حالة ${next.client}` : `${next.client} case study`} width={96} height={54} loading="lazy" className="aspect-[16/9] w-20 shrink-0 rounded-lg object-cover" />
           <span className="min-w-0">
             <span className="block text-xs font-bold uppercase text-muted-foreground ltr:tracking-[0.14em]">{ar ? "الملف التالي" : "Next file"}</span>
             <span className="block truncate font-display text-lg font-bold [unicode-bidi:plaintext]">{next.client}</span>

@@ -68,7 +68,7 @@ export function HeroDetective({ lang, progress }: { lang: Lang; progress: Motion
       onPointerEnter={(e) => { if (e.pointerType === "mouse") fire(); }}
       aria-label={ar ? "المحقق يصيب الهدف — اضغط ليطلق مرة أخرى" : "The detective hits the target — press to fire again"}
       style={{ x, y }}
-      className="hero-detective group absolute -bottom-[7.5rem] start-0 z-10 w-24 cursor-pointer select-none sm:-bottom-36 sm:w-32 lg:-start-36 lg:-bottom-10 lg:w-64"
+      className="hero-detective group absolute -bottom-24 start-0 z-10 w-20 cursor-pointer select-none sm:-bottom-28 sm:w-28 lg:-start-32 lg:-bottom-8 lg:w-56"
     >
       <span className="hero-detective-enter block">
         <motion.span
@@ -80,7 +80,7 @@ export function HeroDetective({ lang, progress }: { lang: Lang; progress: Motion
           <span className="hero-detective-scene relative block rtl:-scale-x-100">
             <img
               src="/brand/detective-gun.svg"
-              alt=""
+              alt={ar ? "محقق Trio Vibe يصيب هدف النمو" : "Trio Vibe detective hitting the growth target"}
               width={640}
               height={889}
               draggable={false}

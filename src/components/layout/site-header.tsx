@@ -92,7 +92,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   }, [open, close, reduced]);
 
   const labels = ar
-    ? { home: "الرئيسية", work: "Portfolio", services: "الخدمات", about: "من نحن", pricing: "الأسعار", insights: "المقالات", contact: "تواصل", start: "ابدأ مشروعك", sectors: "Portfolio حسب القطاع", menu: "القائمة", allWork: "كل ملفات Portfolio", files: "ملفات", tape: "أدلة — ملفات القضايا — TRIO VIBE — " }
+    ? { home: "الرئيسية", work: "معرض الأعمال", services: "الخدمات", about: "من نحن", pricing: "الأسعار", insights: "المقالات", contact: "تواصل", start: "ابدأ مشروعك", sectors: "معرض الأعمال حسب القطاع", menu: "القائمة", allWork: "كل ملفات معرض الأعمال", files: "ملفات", tape: "أدلة — ملفات القضايا — TRIO VIBE — " }
     : { home: "Home", work: "Portfolio", services: "Services", about: "About us", pricing: "Pricing", insights: "Articles", contact: "Contact", start: "Start a project", sectors: "Portfolio by sector", menu: "Menu", allWork: "All Portfolio files", files: "files", tape: "EVIDENCE — CASE FILES — TRIO VIBE — " };
   const links = [
     { label: labels.home, to: "/$lang" as const, params: { lang }, href: `/${lang}` },
@@ -217,7 +217,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
           <span aria-hidden className="hdr-glow" />
           <span aria-hidden className="hdr-thread-line" />
         <Link to="/$lang" params={{ lang }} aria-label={localized({ name_en: shell.brand.name_en, name_ar: shell.brand.name_ar }, "name", lang)} className="hdr-logo relative z-[60] flex min-h-11 w-28 min-w-0 shrink items-center min-[400px]:w-32 sm:w-40 md:w-44 md:shrink-0 lg:w-32 xl:w-44">
-          <img src={shell.logoUrl ?? LOGO_DATA_URI} alt="Trio Vibe" width="987" height="293" fetchPriority="high" className="h-auto w-full" />
+          <img src={shell.logoUrl || LOGO_DATA_URI} alt="Trio Vibe" width="987" height="293" fetchPriority="high" className="h-auto w-full" />
           <span aria-hidden className="hdr-logo-pin" />
         </Link>
 

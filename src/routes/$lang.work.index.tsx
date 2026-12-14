@@ -16,11 +16,11 @@ export const Route = createFileRoute("/$lang/work/")({
       title:
         lang === "en"
           ? "Portfolio — Sectors, Companies & Case Studies — Trio Vibe"
-          : "Portfolio — قطاعات وشركات وCase studies — Trio Vibe",
+          : "معرض الأعمال — قطاعات وشركات ودراسات حالة — Trio Vibe",
       description:
         lang === "en"
           ? "Trio Vibe portfolio in one place: pick a sector, search its companies by name, and see their work images grouped by company — then open the case studies below."
-          : "Portfolio Trio Vibe في مكان واحد: اختر القطاع، وابحث عن شركاته بالاسم، وشاهد صور أعمالها مجمعة بكل شركة، ثم افتح Case studies تحتها.",
+          : "معرض أعمال Trio Vibe في مكان واحد: اختر القطاع، وابحث عن شركاته بالاسم، وشاهد صور أعمالها مجمعة بكل شركة، ثم افتح دراسات الحالة تحتها.",
       ...(loaderData?.ogUrl ? { image: loaderData.ogUrl } : {}),
     });
     return {
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/$lang/work/")({
       scripts: [
         breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [
           ["Trio Vibe", `/${lang}`],
-          [lang === "ar" ? "Portfolio" : "Portfolio", ""],
+          [lang === "ar" ? "معرض الأعمال" : "Portfolio", ""],
         ]),
       ],
     };
@@ -64,7 +64,7 @@ function WorkJumpNav({ ar }: { ar: boolean }) {
   return (
     <div className="container-site sticky top-[4.5rem] z-40">
       <nav
-        aria-label={ar ? "أقسام Portfolio" : "Portfolio sections"}
+        aria-label={ar ? "أقسام معرض الأعمال" : "Portfolio sections"}
         className="flex gap-1 rounded-full border border-border bg-background/95 p-1 shadow-lg shadow-black/20 backdrop-blur"
       >
         <a
@@ -81,7 +81,7 @@ function WorkJumpNav({ ar }: { ar: boolean }) {
           onClick={() => setActive("cases")}
           className={linkClass(active === "cases")}
         >
-          Case studies
+          {ar ? "دراسات الحالة" : "Case studies"}
         </a>
       </nav>
     </div>
@@ -94,7 +94,7 @@ function WorkRoute() {
   return (
     <main className="pt-28">
       <section className="container-site pb-6 pt-10 sm:pt-14">
-        <p className="eyebrow">{ar ? "Portfolio" : "Portfolio"}</p>
+        <p className="eyebrow">{ar ? "معرض الأعمال" : "Portfolio"}</p>
         <h1 className="mt-3 font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-tight">
           {ar
             ? "كل قطاع في مكانه: شركاته وصوره"
@@ -102,14 +102,14 @@ function WorkRoute() {
         </h1>
         <p className="mt-4 max-w-3xl text-base leading-8 text-muted-foreground sm:text-lg sm:leading-9">
           {ar
-            ? "اختر القطاع، وابحث عن الشركة بالاسم أو صفِّ بالشركة، وشاهد صور أعمالها مجمعة تحت لوجوها واسمها. الصور تظهر تدريجيًا بزر «عرض المزيد»، وتحت القطاعات تجد Case studies كاملة."
+            ? "اختر القطاع، وابحث عن الشركة بالاسم أو صفِّ بالشركة، وشاهد صور أعمالها مجمعة تحت لوجوها واسمها. الصور تظهر تدريجيًا بزر «عرض المزيد»، وتحت القطاعات تجد دراسات حالة كاملة."
             : "Pick a sector, search for a company by name or filter by company, and see its work images grouped under its logo and name. Images reveal gradually with “Show more”, and the full case studies sit below the sectors."}
         </p>
       </section>
       <WorkJumpNav ar={ar} />
       <section
         id="portfolio-sectors"
-        aria-label={ar ? "قطاعات Portfolio وشركاتها" : "Portfolio sectors and their companies"}
+        aria-label={ar ? "قطاعات معرض الأعمال وشركاتها" : "Portfolio sectors and their companies"}
         className="container-site scroll-mt-36 pb-16 pt-6"
       >
         <PortfolioUnified

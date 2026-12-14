@@ -12,7 +12,7 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
   let cleanTitle = [...new Set(title.replace(/تريو فايب/g, "Trio Vibe").split(" | ").map((s) => s.trim()).filter(Boolean))].join(" | ");
   // Short meta: search snippets cut ~155 chars; trim on a word boundary
   // instead of shipping a description that truncates mid-word.
-  if (lang === "ar" && cleanTitle === "Trio Vibe — وكالة الإبداع والنمو") cleanTitle = "وكالة تسويق وتصميم في مصر والسعودية — Trio Vibe";
+  if (lang === "ar" && cleanTitle === "Trio Vibe — وكالة الإبداع والنمو") cleanTitle = "وكالة تسويق وتصميم في مصر والسعودية والإمارات — Trio Vibe";
   const shortDescription = description.length > 155 ? description.slice(0, 152).replace(/\s+\S*$/, "") + "…" : description;
   const altPath = alternatePath ?? path.replace(/^\/(en|ar)/, lang === "en" ? "/ar" : "/en");
   const alternate = abs(altPath);
@@ -23,7 +23,7 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
       { property: "og:title", content: cleanTitle }, { property: "og:description", content: shortDescription },
       { property: "og:type", content: type }, { property: "og:url", content: canonical },
       { name: "twitter:card", content: "summary_large_image" },
-      ...(() => { const img = image ?? abs("/og-default.svg"); return [{ property: "og:image", content: img }, { name: "twitter:image", content: img }]; })(),
+      ...(() => { const img = image ?? abs("/og-default.jpg"); return [{ property: "og:image", content: img }, { name: "twitter:image", content: img }]; })(),
     ],
     links: [
       { rel: "canonical", href: canonical },
@@ -48,10 +48,10 @@ export function jsonLd(value: object) {
  * of shipping a title no one searches for. */
 export function marketTitle(title: string, lang: Lang): string {
   const clean = title.trim();
-  if (!clean) return lang === "ar" ? "وكالة تسويق وتصميم في مصر والسعودية — Trio Vibe" : "Marketing & Design Agency in Egypt & Saudi Arabia — Trio Vibe";
+  if (!clean) return lang === "ar" ? "وكالة تسويق وتصميم في مصر والسعودية والإمارات — Trio Vibe" : "Marketing & Design Agency in Egypt, Saudi Arabia & the UAE — Trio Vibe";
   const hasMarket = lang === "ar" ? /مصر|السعودية|الإمارات/.test(clean) : /Egypt|Saudi|UAE/i.test(clean);
   if (hasMarket) return clean;
-  const market = lang === "ar" ? "في مصر والسعودية" : "in Egypt & Saudi Arabia";
+  const market = lang === "ar" ? "في مصر والسعودية والإمارات" : "in Egypt, Saudi Arabia & the UAE";
   return clean.includes("— Trio Vibe")
     ? clean.replace("— Trio Vibe", `${market} — Trio Vibe`)
     : `${clean} ${market} — Trio Vibe`;
