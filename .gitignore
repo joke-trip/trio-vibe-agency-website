@@ -1,5 +1,5 @@
+.env
 .env.*
-!.env
 !.env.example
 
 # Logs
@@ -34,3 +34,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Restructure evidence binaries/current capture
+tools/baseline/screenshots/
+tools/baseline/current.json
+__pycache__/
