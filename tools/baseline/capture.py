@@ -11,9 +11,9 @@ PAGES=["/","/en","/ar","/en/about","/ar/about","/en/contact","/ar/contact","/en/
 class TextParser(HTMLParser):
     def __init__(self): super().__init__();self.text=[];self.skip=0
     def handle_starttag(self,tag,attrs):
-        if tag in ("script","style","noscript","svg"): self.skip+=1
+        if tag in ("script","style","noscript","svg","head","title"): self.skip+=1
     def handle_endtag(self,tag):
-        if tag in ("script","style","noscript","svg") and self.skip: self.skip-=1
+        if tag in ("script","style","noscript","svg","head","title") and self.skip: self.skip-=1
     def handle_data(self,data):
         if not self.skip and data.strip(): self.text.append(data.strip())
 def html_text(url):

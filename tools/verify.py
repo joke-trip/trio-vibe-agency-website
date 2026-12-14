@@ -19,14 +19,14 @@ class TextAndLinks(HTMLParser):
         super().__init__(); self.text=[]; self.links=[]; self.assets=[]; self.skip=0
     def handle_starttag(self, tag, attrs):
         a=dict(attrs)
-        if tag in ("script","style","noscript","svg"): self.skip += 1
+        if tag in ("script","style","noscript","svg","head","title"): self.skip += 1
         if tag=="a" and a.get("href"): self.links.append(a["href"])
         for key in ("src","href"):
             if tag in ("img","script","link","source") and a.get(key): self.assets.append(a[key])
         if a.get("srcset"):
             self.assets += [p.strip().split()[0] for p in a["srcset"].split(",") if p.strip()]
     def handle_endtag(self, tag):
-        if tag in ("script","style","noscript","svg") and self.skip: self.skip -= 1
+        if tag in ("script","style","noscript","svg","head","title") and self.skip: self.skip -= 1
     def handle_data(self, data):
         if not self.skip and data.strip(): self.text.append(data.strip())
 
