@@ -25,5 +25,25 @@ alter table public.contact_submissions add column if not exists fbclid text;
 alter table public.contact_submissions add column if not exists referrer text;
 alter table public.contact_submissions add column if not exists landing_page text;
 alter table public.contact_submissions add column if not exists event_id text;
-create index if not exists contact_submissions_event_id_idx
-  on public.contact_submissions (event_id);
+alter table public.contact_submissions add column if not exists consent_at timestamptz;
+alter table public.contact_submissions add column if not exists consent_version text;
+alter table public.contact_submissions add column if not exists marketing_consent boolean not null default false;
+-- One stored lead per client-generated event_id (retry-safe).
+create unique index if not exists contact_submissions_event_id_key
+  on public.contact_submissions (event_id)
+  where event_id is not null;
+-- The form accepts combined service names up to 400 chars; align the
+-- table check so a valid multi-service brief cannot fail saving.
+do $$
+declare c text;
+begin
+  select conname into c from pg_constraint
+   where conrelid = 'public.contact_submissions'::regclass
+     and pg_get_constraintdef(oid) ilike '%service_needed%120%';
+  if c is not null then
+    execute format('alter table public.contact_submissions drop constraint %I', c);
+    alter table public.contact_submissions
+      add constraint contact_submissions_service_needed_len
+      check (char_length(service_needed) between 2 and 400);
+  end if;
+end $$;

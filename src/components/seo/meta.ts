@@ -31,6 +31,9 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
       ...(indexable ? [] : [{ name: "robots", content: "noindex, follow" }]),
       { property: "og:title", content: cleanTitle }, { property: "og:description", content: shortDescription },
       { property: "og:type", content: type }, { property: "og:url", content: canonical },
+      { property: "og:locale", content: lang === "ar" ? "ar_EG" : "en_US" },
+      { property: "og:locale:alternate", content: lang === "ar" ? "en_US" : "ar_EG" },
+      { name: "twitter:title", content: cleanTitle }, { name: "twitter:description", content: shortDescription },
       { name: "twitter:card", content: "summary_large_image" },
       ...(() => {
         // Social crawlers reject SVG og:images and signed storage URLs

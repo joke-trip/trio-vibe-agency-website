@@ -119,6 +119,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
       if (!window.turnstile) return false;
       turnstileWidgetId.current = window.turnstile.render(turnstileRef.current, {
         sitekey: turnstileSiteKey,
+        action: "contact_brief",
         theme: "dark",
         callback: (token: string) => { turnstileTokenRef.current = token; setTurnstileError(false); },
         "expired-callback": () => { turnstileTokenRef.current = ""; },
@@ -394,7 +395,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
     const eventId = typeof crypto !== "undefined" && "randomUUID" in crypto
       ? crypto.randomUUID()
       : `lead-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-    const parsed = contactSchema.safeParse({ ...brief, intent, lead_source: leadSource, event_id: eventId, turnstileToken: turnstileToken || undefined, company_website: String(data.get("company_website") ?? ""), startedAt: startedAt.current });
+    const parsed = contactSchema.safeParse({ ...brief, intent, lead_source: leadSource, event_id: eventId, consent: true, consent_version: "reply-2026-12", turnstileToken: turnstileToken || undefined, company_website: String(data.get("company_website") ?? ""), startedAt: startedAt.current });
     let saved = false;
     let failureCode: string | undefined;
     if (parsed.success) {

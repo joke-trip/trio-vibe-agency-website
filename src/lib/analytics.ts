@@ -184,8 +184,17 @@ function leadSourceFromCurrentUrl(): LeadSourceValues {
   const values = emptyLeadSource();
   const params = new URLSearchParams(window.location.search);
   for (const key of LEAD_SOURCE_PARAM_KEYS) values[key] = (params.get(key) ?? "").trim();
-  values.referrer = document.referrer || "";
-  values.landing_page = `${window.location.pathname}${window.location.search}`;
+  // Referrer: origin + path only, never its query string.
+  try {
+    const ref = document.referrer ? new URL(document.referrer) : null;
+    values.referrer = ref ? `${ref.origin}${ref.pathname}` : "";
+  } catch { values.referrer = ""; }
+  // Landing page: path + allowlisted campaign params only, so no
+  // stray token or personal parameter is stored with the lead.
+  const kept = new URLSearchParams();
+  for (const key of LEAD_SOURCE_PARAM_KEYS) if (values[key]) kept.set(key, values[key]);
+  const qs = kept.toString();
+  values.landing_page = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
   return values;
 }
 

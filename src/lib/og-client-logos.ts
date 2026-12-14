@@ -406,16 +406,16 @@ export const ogClientLogos: ClientLogo[] = [
  {
   "src": "/client-logos/damac-real-estate-development-dubai-logo.svg",
   "name_en": "DAMAC Properties",
-  "alt_en": "DAMAC Properties logo, real estate development, dubai client of Trio Vibe: social media and ads",
-  "alt_ar": "شعار داماك العقارية، عميل Trio Vibe في مجال تطوير عقاري، دبي: السوشيال ميديا والإعلانات",
+  "alt_en": "DAMAC Properties logo",
+  "alt_ar": "شعار داماك العقارية",
   "w": 480,
   "h": 60
  },
  {
   "src": "/client-logos/arada-real-estate-development-dubai-logo.svg",
   "name_en": "Arada",
-  "alt_en": "Arada logo, real estate development, dubai client of Trio Vibe",
-  "alt_ar": "شعار Arada، عميل Trio Vibe في مجال تطوير عقاري، دبي",
+  "alt_en": "Arada logo",
+  "alt_ar": "شعار Arada",
   "w": 344,
   "h": 240
  },

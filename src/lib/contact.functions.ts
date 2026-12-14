@@ -11,7 +11,7 @@ export const submitBrief = createServerFn({ method: "POST" })
   .inputValidator(contactSchema)
   .handler(async ({ data }) => {
     if (data.company_website) return { ok: true as const };
-    if (data.startedAt && Date.now() - data.startedAt < 1500) return { ok: true as const };
+    if (data.startedAt && data.startedAt <= Date.now() && Date.now() - data.startedAt < 1500) return { ok: true as const };
 
     // Turnstile keys are a pair. If only one side is configured the
     // widget can never produce a token the server accepts (or the
@@ -33,11 +33,13 @@ export const submitBrief = createServerFn({ method: "POST" })
       if (!data.turnstileToken) return { ok: false as const, code: "turnstile_missing" as const, message: "Please complete the security check." };
       try {
         const body = new URLSearchParams({ secret, response: data.turnstileToken });
+        if (data.event_id) body.set("idempotency_key", data.event_id);
         const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
           method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body,
+          signal: AbortSignal.timeout(5000),
         });
-        const result = await verification.json() as { success?: boolean };
-        if (!verification.ok || !result.success) return { ok: false as const, code: "turnstile_failed" as const, message: "Please try the security check again." };
+        const result = await verification.json() as { success?: boolean; action?: string };
+        if (!verification.ok || !result.success || (result.action && result.action !== "contact_brief")) return { ok: false as const, code: "turnstile_failed" as const, message: "Please try the security check again." };
       } catch {
         return { ok: false as const, code: "turnstile_failed" as const, message: "Please try the security check again." };
       }
@@ -75,6 +77,9 @@ export const submitBrief = createServerFn({ method: "POST" })
       referrer: data.lead_source?.referrer || null,
       landing_page: data.lead_source?.landing_page || null,
       event_id: data.event_id || null,
+      consent_at: data.consent ? new Date().toISOString() : null,
+      consent_version: data.consent ? (data.consent_version || "reply-2026-12") : null,
+      marketing_consent: false,
     };
     let { error } = await supabaseAdmin
       .from("contact_submissions")
@@ -85,11 +90,16 @@ export const submitBrief = createServerFn({ method: "POST" })
         .from("contact_submissions")
         .insert({ ...baseRow, message: storedMessage }));
     }
+    // A retry of an already-saved brief (same event_id) is a
+    // duplicate success, not a failure and not a second lead.
+    if (error && error.code === "23505" && data.event_id) return { ok: true as const };
     if (error) return { ok: false as const, code: "save_failed" as const, message: "We couldn't save your brief. Please try WhatsApp instead." };
 
     const webhook = process.env["CONTACT_NOTIFICATION_WEBHOOK"];
     if (webhook) {
-      await fetch(webhook, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "new_brief", event_id: data.event_id ?? null, name: data.name, email: data.email, phone: data.phone, market: data.market, service_needed: data.service_needed, budget_range: data.budget_range, intent: data.intent ?? "project", lead_source: data.lead_source ?? null }) }).catch(() => undefined);
+      // Notification only: no click ids, no message body, short timeout.
+      const { gclid: _g, fbclid: _f, ...leadSource } = data.lead_source ?? {};
+      await fetch(webhook, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(5000), body: JSON.stringify({ event: "new_brief", event_id: data.event_id ?? null, name: data.name, email: data.email, phone: data.phone, market: data.market, service_needed: data.service_needed, budget_range: data.budget_range, intent: data.intent ?? "project", lead_source: leadSource }) }).catch(() => undefined);
     }
     return { ok: true as const };
   });

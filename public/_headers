@@ -12,3 +12,13 @@
   X-Robots-Tag: noindex, nofollow
 /auth
   X-Robots-Tag: noindex, nofollow
+/brand/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/brand-logos/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/client-logos/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/articles/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/case-studies/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

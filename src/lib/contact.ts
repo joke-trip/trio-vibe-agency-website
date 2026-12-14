@@ -49,7 +49,13 @@ export const contactSchema = z
     // the browser Lead instead of double-counting.
     event_id: z.string().trim().max(100).optional(),
     lead_source: leadSourceSchema.optional(),
-    company_website: z.string().max(0).optional().or(z.literal("")),
+    // Honeypot: accept a value at validation so the handler can
+    // silently drop bot submissions instead of erroring visibly.
+    company_website: z.string().max(200).optional().or(z.literal("")),
+    // Reply consent ticked in the form; the server stamps the time.
+    // Marketing/measurement consent is separate and not collected here.
+    consent: z.boolean().optional(),
+    consent_version: z.string().trim().max(40).optional(),
     turnstileToken: z.string().max(3000).optional(),
     startedAt: z.number().int().positive().optional(),
   })
