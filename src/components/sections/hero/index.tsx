@@ -8,10 +8,11 @@ import { Cta } from "@/components/ui/cta";
 import { Welcome3D } from "@/components/ui/welcome-3d";
 import { HeroDetective } from "@/components/ui/hero-detective";
 
-// Hero: headline rises line by line (CSS animation, content visible even
-// without JS), then a lit 3-stage case file — identity / content / growth —
-// cycles in sync with the Welcome scene chips. Arabic lines are never
-// split into letters and never letter-spaced.
+// Hero: the Welcome card is the main hero and the first thing on the page;
+// below it the agency section — headline rises line by line (CSS animation,
+// content visible even without JS), CTAs, then a lit 3-stage case file —
+// identity / content / growth — cycling in sync with the Welcome scene
+// chips. Arabic lines are never split into letters and never letter-spaced.
 const STAGE_MS = 2800;
 export function Hero({ section, lang, contact }: { section: Tables<"sections">; media?: Media | undefined; lang: Lang; contact: ContactSettings }) {
   const ref = useRef<HTMLElement>(null);
@@ -43,27 +44,35 @@ export function Hero({ section, lang, contact }: { section: Tables<"sections">; 
   }, [reduced, paused, inView, stage, stages.length]);
 
   return (
-    <section ref={ref} id="top" className="relative flex items-center overflow-x-clip pb-4 pt-24 sm:pb-10 sm:pt-28 sm:min-h-[92svh] lg:pb-16 lg:pt-32">
+    <section ref={ref} id="top" className="relative overflow-x-clip pb-10 pt-36 sm:pb-14 sm:pt-32 lg:pb-20 lg:pt-32">
       <div aria-hidden className="hero-glow" /><div aria-hidden className="hero-glow hero-glow-b" />
-      <div className="container-site grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
-        <div>
-          <p className="eyebrow hero-fade mb-4 md:mb-8" style={{ animationDelay: "0.05s" }}>{localized(section, "eyebrow", lang)}</p>
-          <h1 className="font-display text-[clamp(2rem,8.5vw,3rem)] font-bold leading-[1.26] rtl:leading-[1.45]">
+      <div className="container-site">
+        {/* Main hero: the Welcome card is the first thing on the page. */}
+        <motion.div style={{ y, opacity: cardOpacity, willChange: "transform, opacity" }} initial={false} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }} className="hero-main group relative mx-auto mb-32 w-full max-w-4xl sm:mb-40 lg:mb-24 lg:max-w-5xl">
+          <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
+          <Welcome3D lang={lang} stage={stage} />
+          <HeroDetective lang={lang} progress={scrollYProgress} />
+        </motion.div>
+
+        {/* Then the agency section: headline, CTAs and the lit stages. */}
+        <div className="reveal-anim mx-auto max-w-3xl text-center">
+          <p className="eyebrow hero-fade mb-4 justify-center md:mb-6" style={{ animationDelay: "0.05s" }}>{localized(section, "eyebrow", lang)}</p>
+          <h1 className="font-display text-[clamp(2.1rem,8.5vw,3.4rem)] font-bold leading-[1.26] rtl:leading-[1.45]">
             {lines.map((line, index) => (
               <span key={line} className="block overflow-hidden pb-[0.16em] -mb-[0.1em]">
                 <span className={`hero-line block ${index === lines.length - 1 ? "headline-accent" : ""}`} style={{ animationDelay: `${0.12 + index * 0.16}s` }}>{line}</span>
               </span>
             ))}
           </h1>
-          <p className="hero-fade mt-4 max-w-xl text-base leading-7 text-muted-foreground md:mt-7 md:text-lg md:leading-8" style={{ animationDelay: "0.55s" }}>{localized(section, "sub", lang)}</p>
-          <div className="hero-fade mt-6 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:mt-8 sm:flex sm:flex-wrap" style={{ animationDelay: "0.7s" }}>
-            <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>
-            <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">{lang === "en" ? "View our work" : "شاهد أعمالنا"}</Cta>
+          <p className="hero-fade mx-auto mt-4 max-w-xl text-base leading-7 text-muted-foreground md:mt-6 md:text-lg md:leading-8" style={{ animationDelay: "0.55s" }}>{localized(section, "sub", lang)}</p>
+          <div className="hero-fade mt-6 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:mt-8 sm:flex sm:flex-wrap sm:justify-center" style={{ animationDelay: "0.7s" }}>
+            <Cta href={`/${lang}/contact`} className="hero-cta w-full sm:w-auto">{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>
+            <Cta href={`/${lang}/work`} secondary className="hero-cta w-full sm:w-auto">{lang === "en" ? "View our work" : "شاهد أعمالنا"}</Cta>
           </div>
           <p className="hero-fade mt-4 text-sm text-muted-foreground" style={{ animationDelay: "0.82s" }}>{markets} · {lang === "en" ? "We reply within one business day." : "نرد خلال يوم عمل واحد."}</p>
 
           <ol
-            className="hero-fade mt-6 grid grid-cols-3 gap-2 sm:mt-8 sm:gap-3"
+            className="hero-fade mx-auto mt-6 grid max-w-2xl grid-cols-3 gap-2 text-start sm:mt-8 sm:gap-3"
             style={{ animationDelay: "0.95s" }}
             aria-label={lang === "en" ? "How we work: identity, content, growth" : "كيف نعمل: هوية، محتوى، نمو"}
             onPointerEnter={() => setPaused(true)}
@@ -94,14 +103,9 @@ export function Hero({ section, lang, contact }: { section: Tables<"sections">; 
               );
             })}
           </ol>
+          <motion.a href="#proof" {...(reduced ? {} : { animate: { y: [0, 8, 0] } })} transition={{ repeat: Infinity, duration: 2 }} className="mt-10 hidden items-center justify-center gap-3 text-xs uppercase ltr:tracking-[0.14em] text-muted-foreground sm:flex"><ArrowDown className="size-4 text-primary" />{lang === "en" ? "Scroll to the proof" : "مرّر إلى النتائج"}</motion.a>
         </div>
-        <motion.div style={{ y, opacity: cardOpacity, willChange: "transform, opacity" }} initial={false} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }} className="group relative mb-32 sm:mb-40 lg:mb-0">
-          <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
-          <Welcome3D lang={lang} stage={stage} />
-          <HeroDetective lang={lang} progress={scrollYProgress} />
-        </motion.div>
       </div>
-      <motion.a href="#proof" {...(reduced ? {} : { animate: { y: [0, 8, 0] } })} transition={{ repeat: Infinity, duration: 2 }} className="absolute bottom-7 start-[max(1.25rem,calc((100%-80rem)/2))] hidden items-center gap-3 text-xs uppercase ltr:tracking-[0.14em] text-muted-foreground sm:flex"><ArrowDown className="size-4 text-primary" />{lang === "en" ? "Scroll to the proof" : "مرّر إلى النتائج"}</motion.a>
     </section>
   );
 }

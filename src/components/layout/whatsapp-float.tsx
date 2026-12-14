@@ -18,7 +18,7 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
   if (!digits) return null;
   return (
     <a
-      className={`whatsapp-float flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[0_16px_36px_-14px_oklch(72.3%_0.181_48.5/0.8)] hover:-translate-y-0.5 ${hidden ? "is-hidden" : ""}`}
+      className={`whatsapp-float group flex min-h-[3.4rem] items-center gap-2.5 rounded-full border border-primary/50 bg-[linear-gradient(150deg,oklch(22%_0.03_48/0.94),oklch(12%_0.012_45/0.94))] py-1.5 pe-5 ps-1.5 font-display text-sm font-bold text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_20px_44px_-16px_oklch(72.3%_0.181_48.5/0.85)] backdrop-blur-md transition-[transform,border-color,box-shadow] duration-300 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-primary/85 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_26px_52px_-16px_oklch(72.3%_0.181_48.5/1)] active:scale-95 ${hidden ? "is-hidden" : ""}`}
       href={`https://wa.me/${digits}?text=${encodeURIComponent(lang === "ar" ? "أهلًا Trio Vibe، أرغب في بدء مشروع. هل يمكننا التحدث؟" : "Hello Trio Vibe, I would like to start a project. Can we talk?")}`}
       target="_blank"
       rel="noopener noreferrer"
@@ -26,8 +26,15 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
       tabIndex={hidden ? -1 : undefined}
       aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"}
     >
-      <WhatsAppIcon className="size-5" />
-      <span className="whatsapp-label">{lang === "ar" ? "واتساب" : "WhatsApp"}</span>
+      <span aria-hidden className="whatsapp-disc">
+        <WhatsAppIcon className="size-5" />
+        <span className="whatsapp-online" />
+      </span>
+      <span className="whatsapp-label flex flex-col items-start leading-tight">
+        <span>{lang === "ar" ? "واتساب" : "WhatsApp"}</span>
+        <span className="text-[0.62rem] font-semibold text-primary">{lang === "ar" ? "رد خلال يوم عمل" : "Reply in one business day"}</span>
+      </span>
+      <span aria-hidden className="cta-pin" />
     </a>
   );
 }

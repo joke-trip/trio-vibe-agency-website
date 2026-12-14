@@ -24,8 +24,8 @@ export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
   const scrollRotate = useTransform(scrollYProgress, [0, 1], [reduced ? 0 : -7, reduced ? 0 : 7]);
   const layerY = useTransform(scrollYProgress, [0, 1], [reduced ? 0 : 18, reduced ? 0 : -18]);
   const chips = ar
-    ? ["الهوية", "المحتوى", "إعلانات الأداء"]
-    : ["Identity", "Content", "Performance"];
+    ? ["الهوية", "المحتوى", "النمو"]
+    : ["Identity", "Content", "Growth"];
   // Touch devices: gentle autonomous 3D drift so the scene moves on its
   // own; a finger drag overrides it via onPointer below.
   useEffect(() => {

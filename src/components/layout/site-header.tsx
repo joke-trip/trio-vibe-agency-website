@@ -256,16 +256,16 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
             ref={toggleRef}
             type="button"
             onClick={() => (open ? close() : setOpen(true))}
-            className="hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-border bg-background/60 backdrop-blur-sm lg:hidden"
+            className="hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-primary/40 bg-[linear-gradient(150deg,oklch(22%_0.03_48/0.9),oklch(13%_0.012_45/0.9))] shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_26px_-12px_oklch(72.3%_0.181_48.5/0.8)] backdrop-blur-md transition-[border-color,box-shadow,transform] duration-300 hover:border-primary/75 active:scale-95 lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? (ar ? "إغلاق القائمة" : "Close menu") : (ar ? "فتح القائمة" : "Open menu")}
           >
             <span aria-hidden className="hdr-burger-pin" />
             <span aria-hidden className="relative block h-4 w-5">
-              <motion.span className="absolute inset-x-0 top-0 h-0.5 rounded-full bg-current" animate={open ? { y: 7, rotate: 45 } : { y: 0, rotate: 0 }} transition={{ duration: reduced ? 0 : 0.3, ease }} />
-              <motion.span className="absolute inset-x-0 top-[7px] h-0.5 rounded-full bg-current" animate={open ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }} transition={{ duration: reduced ? 0 : 0.2, ease }} />
-              <motion.span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-current" animate={open ? { y: -7, rotate: -45 } : { y: 0, rotate: 0 }} transition={{ duration: reduced ? 0 : 0.3, ease }} />
+              <motion.span className="absolute inset-x-0 top-0 h-[2.5px] rounded-full bg-foreground" animate={open ? { y: 7, rotate: 45 } : { y: 0, rotate: 0 }} transition={{ duration: reduced ? 0 : 0.3, ease }} />
+              <motion.span className="absolute end-0 top-[7px] h-[2.5px] w-[68%] rounded-full bg-primary shadow-[0_0_10px_oklch(72.3%_0.181_48.5/0.9)]" animate={open ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }} transition={{ duration: reduced ? 0 : 0.2, ease }} />
+              <motion.span className="absolute bottom-0 end-0 h-[2.5px] w-[84%] rounded-full bg-orange-soft" animate={open ? { y: -7, rotate: -45 } : { y: 0, rotate: 0 }} transition={{ duration: reduced ? 0 : 0.3, ease }} />
             </span>
           </button>
         </div>

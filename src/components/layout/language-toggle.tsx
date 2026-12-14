@@ -1,10 +1,21 @@
+import { Globe2 } from "lucide-react";
+
+// Segmented language pill in the brand identity: globe in an orange
+// ring, the active language filled orange with dark text, a red
+// evidence pin on the shell (rendered by the header wrapper).
 export function LanguageToggle({ lang, path = "" }: { lang: "en" | "ar"; path?: string }) {
   const clean = path.replace(/^\/(en|ar)(?=\/|$)/, "");
+  const link = (active: boolean) =>
+    `inline-flex min-h-9 items-center justify-center rounded-full px-3 py-1 font-display text-[0.82rem] font-bold transition-[background-color,color,box-shadow] duration-300 ${
+      active
+        ? "bg-[linear-gradient(120deg,oklch(81.2%_0.135_62),oklch(72.3%_0.181_48.5))] text-primary-foreground shadow-[0_6px_18px_-6px_oklch(72.3%_0.181_48.5/0.9)]"
+        : "text-muted-foreground hover:text-foreground"
+    }`;
   return (
     <nav className="lang-toggle" aria-label="Language">
-      <a href={`/ar${clean}`} aria-current={lang === "ar" ? "page" : undefined} className={`inline-flex min-h-11 items-center px-2 py-1 ${lang === "ar" ? "text-primary font-semibold" : "opacity-70"}`}>عربي</a>
-      <span aria-hidden>|</span>
-      <a href={`/en${clean}`} aria-current={lang === "en" ? "page" : undefined} className={`inline-flex min-h-11 items-center px-2 py-1 ${lang === "en" ? "text-primary font-semibold" : "opacity-70"}`}>EN</a>
+      <span aria-hidden className="lang-globe"><Globe2 className="size-3.5" /></span>
+      <a href={`/ar${clean}`} aria-current={lang === "ar" ? "page" : undefined} className={link(lang === "ar")}>عربي</a>
+      <a href={`/en${clean}`} aria-current={lang === "en" ? "page" : undefined} className={link(lang === "en")}>EN</a>
     </nav>
   );
 }

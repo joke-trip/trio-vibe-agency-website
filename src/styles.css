@@ -1190,3 +1190,59 @@ html[dir="rtl"] .hero-stage-bar{transform-origin:right center}
   }
 }
 @keyframes tvRevealUp{from{transform:translateY(26px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* Main-hero Welcome card (2026-12-14): the card leads the page, larger
+   and wider than the old side column; the agency section follows below. */
+.hero-main .welcome3d{aspect-ratio:16/10}
+.hero-main .welcome3d-card{width:min(560px,90%)}
+.hero-main .welcome3d-logo{width:min(400px,84%)}
+.hero-main .welcome3d-ring-a{width:min(560px,94%)}
+.hero-main .welcome3d-ring-b{width:min(430px,76%)}
+.hero-main .welcome3d-orbit{width:min(600px,98%)}
+@media(min-width:1024px){
+  .hero-main .welcome3d{aspect-ratio:16/8.2}
+  .hero-main .welcome3d-card{width:min(640px,88%)}
+  .hero-main .welcome3d-logo{width:min(460px,84%)}
+  .hero-main .welcome3d-kicker{font-size:1.05rem}
+  .hero-main .welcome3d-tag{font-size:1.05rem}
+}
+
+/* Floating chips in front on mobile (2026-12-14): the earlier mobile
+   pass pulled them to translateZ(38-46px), behind the card plane
+   (80px), so they hid behind it. Bring them back in front and park
+   them at the scene corners, clear of the logo and tagline. */
+@media(max-width:640px){
+  .hero-main .welcome3d-chip{z-index:5}
+  .hero-main .welcome3d-chip-0{top:3%;inset-inline-start:6%;transform:translateZ(120px)}
+  .hero-main .welcome3d-chip-1{top:3%;inset-inline-end:6%;transform:translateZ(115px)}
+  .hero-main .welcome3d-chip-2{bottom:3%;inset-inline-end:7%;transform:translateZ(125px)}
+}
+
+/* Hero-first spacing + brand CTAs + header icons (2026-12-14) */
+@media(max-width:1023px){#top{padding-top:9.75rem}}
+.hero-cta{min-height:3.5rem;padding-inline:1.9rem;font-size:1rem}
+.cta-pin{position:absolute;top:.45rem;inset-inline-start:.7rem;width:.42rem;height:.42rem;border-radius:50%;
+  background:oklch(55% .21 25);box-shadow:0 0 0 2px rgb(0 0 0/.35),0 0 10px oklch(55% .21 25/.9)}
+.hdr-lang{border-color:oklch(72.3% .181 48.5/.38)!important;
+  background:linear-gradient(150deg,oklch(22% .03 48/.92),oklch(13% .012 45/.92))!important;
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.1),0 10px 26px -14px oklch(72.3% .181 48.5/.85);padding:.22rem}
+.lang-toggle{gap:.2rem}
+.lang-globe{display:grid;place-items:center;width:1.65rem;height:1.65rem;border-radius:50%;flex-shrink:0;
+  color:var(--brand-orange-soft);border:1px solid oklch(72.3% .181 48.5/.55);
+  background:radial-gradient(circle at 35% 30%,oklch(72.3% .181 48.5/.35),transparent 70%)}
+@media(max-width:640px){.lang-globe{display:none}.lang-toggle a{min-height:2.25rem;padding-inline:.7rem}}
+.whatsapp-disc{position:relative;display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:50%;flex-shrink:0;
+  color:oklch(16% .02 45);background:linear-gradient(140deg,oklch(81.2% .135 62),oklch(72.3% .181 48.5) 60%,oklch(64% .19 42));
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 0 22px -4px oklch(72.3% .181 48.5/.95);
+  transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.whatsapp-float:hover .whatsapp-disc{transform:rotate(-8deg) scale(1.06)}
+.whatsapp-online{position:absolute;top:.1rem;inset-inline-end:.1rem;width:.6rem;height:.6rem;border-radius:50%;
+  background:oklch(72% .19 150);box-shadow:0 0 0 2px oklch(14% .015 45),0 0 10px oklch(72% .19 150/.9);
+  animation:tvOnlinePulse 2.2s ease-in-out infinite}
+@keyframes tvOnlinePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){.whatsapp-online{animation:none}.whatsapp-disc{transition:none}}
+@media(max-width:640px){
+  .whatsapp-float{width:auto;height:auto;min-height:3.4rem;padding:.375rem;padding-inline-end:1.1rem;gap:.6rem;font-size:.85rem}
+  .whatsapp-float .whatsapp-label{display:flex}
+  .whatsapp-float svg{width:1.25rem;height:1.25rem}
+}
