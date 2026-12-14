@@ -209,7 +209,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     >
       <div className="container-site">
         <div
-          className={`hdr-bar pointer-events-auto relative mt-3 flex items-center justify-between gap-3 rounded-2xl border px-3 py-2 transition-[transform,opacity,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none md:gap-5 md:px-4 ${hidden && !open ? "-translate-y-[150%] opacity-0" : "translate-y-0 opacity-100"} ${open ? "border-transparent bg-transparent shadow-none" : shrunk ? "border-border bg-background/85 shadow-[0_18px_44px_-18px_rgb(0_0_0/0.85)] backdrop-blur-xl" : "border-border/60 bg-background/55 backdrop-blur-md"}`}
+          className={`hdr-bar pointer-events-auto relative z-[60] mt-3 flex items-center justify-between gap-3 rounded-2xl border px-3 py-2 transition-[transform,opacity,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none md:gap-5 md:px-4 ${hidden && !open ? "-translate-y-[150%] opacity-0" : "translate-y-0 opacity-100"} ${open ? "border-transparent bg-transparent shadow-none" : shrunk ? "border-border bg-background/85 shadow-[0_18px_44px_-18px_rgb(0_0_0/0.85)] backdrop-blur-xl" : "border-border/60 bg-background/55 backdrop-blur-md"}`}
           aria-hidden={hidden && !open ? true : undefined}
           {...(hidden && !open ? { inert: true } as Record<string, unknown> : {})}
         >
