@@ -32,10 +32,14 @@ export function Hero({
   const [stage, setStage] = useState(0);
   const [hoverPaused, setHoverPaused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
-  const paused = hoverPaused || userPaused;
+  // The Welcome pause button stops ALL hero motion, not just the card:
+  // stage rotation, scroll parallax, the detective and the scroll cue.
+  const [welcomePaused, setWelcomePaused] = useState(false);
+  const paused = hoverPaused || userPaused || welcomePaused;
+  const still = reduced || welcomePaused;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 26]);
-  const cardOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 1, reduced ? 1 : 0.88]);
+  const y = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 26]);
+  const cardOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 1, still ? 1 : 0.88]);
   const lines = localized(section, "headline", lang)
     .split(". ")
     .map((line, index, all) => (index < all.length - 1 ? `${line}.` : line));
@@ -74,17 +78,22 @@ export function Hero({
           initial={false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="hero-main group relative mx-auto mb-4 w-full max-w-4xl sm:mb-6 lg:mb-2 lg:max-w-[40rem]"
+          className="hero-main group relative mx-auto mb-[4.25rem] w-full max-w-4xl sm:mb-[5.25rem] lg:mb-8 lg:max-w-[40rem]"
         >
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
-          <Welcome3D lang={lang} stage={stage} />
-          <HeroDetective lang={lang} progress={scrollYProgress} />
+          <Welcome3D
+            lang={lang}
+            stage={stage}
+            paused={welcomePaused}
+            onPausedChange={setWelcomePaused}
+          />
+          <HeroDetective lang={lang} progress={scrollYProgress} paused={welcomePaused} />
         </motion.div>
 
         {/* Then the agency section: headline, CTAs and the lit stages. */}
         <div className="reveal-anim mx-auto max-w-3xl text-center">
           <p
-            className="eyebrow hero-fade mb-1.5 justify-center md:mb-3"
+            className="eyebrow hero-fade mx-auto mb-1.5 w-fit justify-center md:mb-3"
             style={{ animationDelay: "0.05s" }}
           >
             {localized(section, "eyebrow", lang)}
@@ -102,15 +111,15 @@ export function Hero({
             ))}
           </h1>
           <p
-            className="hero-fade mx-auto mt-2 max-w-xl text-[0.95rem] leading-6 text-muted-foreground sm:text-base sm:leading-7 md:mt-3 md:text-lg md:leading-8"
+            className="hero-sub hero-fade mx-auto mt-2 max-w-xl text-[0.95rem] leading-6 text-muted-foreground sm:text-base sm:leading-7 md:mt-3 md:text-lg md:leading-8"
             style={{ animationDelay: "0.55s" }}
           >
             {lang === "en"
-              ? "Identity, content and ads as one system that brings customers, not just views — clinics, real estate, e-commerce and services in Egypt, Saudi Arabia and the UAE."
-              : "الهوية والمحتوى والإعلانات في نظام واحد يجلب عملاء، لا مجرد مشاهدات — عيادات وعقارات وتجارة إلكترونية وخدمات في مصر والسعودية والإمارات."}
+              ? "Identity, content and ads as one system that brings customers, not just views — clinics, beauty, e-commerce and services in Egypt, Saudi Arabia and the UAE."
+              : "الهوية والمحتوى والإعلانات في نظام واحد يجلب عملاء، لا مجرد مشاهدات — عيادات وتجميل وتجارة إلكترونية وخدمات في مصر والسعودية والإمارات."}
           </p>
           <div
-            className="hero-fade mt-3 grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 sm:mt-4 sm:flex sm:flex-wrap sm:justify-center sm:gap-3"
+            className="hero-fade mt-3 grid grid-cols-2 gap-2 sm:mt-4 sm:flex sm:flex-wrap sm:justify-center sm:gap-3"
             style={{ animationDelay: "0.7s" }}
           >
             <Cta
@@ -128,7 +137,7 @@ export function Hero({
               the starting point and first fix, a reply within one business
               day, and no package commitment. */}
           <p
-            className="hero-fade mx-auto mt-3 max-w-xl text-sm leading-6 text-muted-foreground"
+            className="hero-note hero-fade mx-auto mt-3 max-w-xl text-sm leading-6 text-muted-foreground"
             style={{ animationDelay: "0.82s" }}
           >
             {lang === "en"
@@ -138,7 +147,7 @@ export function Hero({
           {/* One proof line in the first screen; the full counters follow
               in section 01. Owner figures, unchanged. */}
           <p
-            className="hero-fade mt-2 text-sm font-semibold text-foreground"
+            className="hero-proof hero-fade mt-2 text-sm font-semibold text-foreground"
             style={{ animationDelay: "0.88s" }}
           >
             <span dir="ltr" className="bidi-num text-primary">+121</span>{" "}
@@ -234,7 +243,7 @@ export function Hero({
           </ol>
           <motion.a
             href="#proof"
-            {...(reduced || userPaused ? {} : { animate: { y: [0, 8, 0] } })}
+            {...(reduced || userPaused || welcomePaused ? {} : { animate: { y: [0, 8, 0] } })}
             transition={{ repeat: Infinity, duration: 2 }}
             className="mt-5 hidden min-h-11 items-center justify-center gap-3 px-4 text-xs uppercase ltr:tracking-[0.14em] text-muted-foreground sm:flex"
           >

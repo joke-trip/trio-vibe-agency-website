@@ -21,30 +21,45 @@ import { LOGO_DATA_URI } from "@/lib/logo-data";
  * mobile feels alive without input. Transform/opacity only; fully static
  * for reduced motion.
  */
-export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
+export function Welcome3D({
+  lang,
+  stage = 0,
+  paused: pausedProp,
+  onPausedChange,
+}: {
+  lang: Lang;
+  stage?: number;
+  paused?: boolean;
+  onPausedChange?: (paused: boolean) => void;
+}) {
   const ar = lang === "ar";
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.15 });
+  // Visible pause control for the whole scene; the first touch also stops
+  // the autonomous drift for good, so the scene never fights the finger.
+  const [internalPaused, setInternalPaused] = useState(false);
+  const userPaused = pausedProp ?? internalPaused;
+  const setUserPaused = (next: boolean) => {
+    setInternalPaused(next);
+    onPausedChange?.(next);
+  };
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
-  const rotateY = useSpring(useTransform(px, [0, 1], [-9, 9]), {
+  const rotateY = useSpring(useTransform(px, [0, 1], [-3.5, 3.5]), {
     stiffness: 120,
     damping: 16,
     mass: 0.5,
   });
-  const rotateX = useSpring(useTransform(py, [0, 1], [7, -7]), {
+  const rotateX = useSpring(useTransform(py, [0, 1], [3, -3]), {
     stiffness: 120,
     damping: 16,
     mass: 0.5,
   });
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const scrollRotate = useTransform(scrollYProgress, [0, 1], [reduced ? 0 : -7, reduced ? 0 : 7]);
-  const layerY = useTransform(scrollYProgress, [0, 1], [reduced ? 0 : 18, reduced ? 0 : -18]);
+  const scrollRotate = useTransform(scrollYProgress, [0, 1], [reduced || userPaused ? 0 : -2, reduced || userPaused ? 0 : 2]);
+  const layerY = useTransform(scrollYProgress, [0, 1], [reduced || userPaused ? 0 : 6, reduced || userPaused ? 0 : -6]);
   const chips = ar ? ["الهوية", "المحتوى", "النمو"] : ["Identity", "Content", "Growth"];
-  // Visible pause control for the whole scene; the first touch also stops
-  // the autonomous drift for good, so the scene never fights the finger.
-  const [userPaused, setUserPaused] = useState(false);
   const [touched, setTouched] = useState(false);
   const paused = userPaused || !inView;
   // Touch devices: gentle autonomous 3D drift so the scene moves on its
@@ -53,12 +68,12 @@ export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
     if (reduced || paused || touched || typeof window === "undefined") return;
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const controls = [
-      animate(px, [0.5, 0.72, 0.5, 0.28, 0.5], {
+      animate(px, [0.5, 0.62, 0.5, 0.38, 0.5], {
         duration: 10,
         repeat: Infinity,
         ease: "easeInOut",
       }),
-      animate(py, [0.5, 0.34, 0.55, 0.66, 0.5], {
+      animate(py, [0.5, 0.4, 0.54, 0.6, 0.5], {
         duration: 12,
         repeat: Infinity,
         ease: "easeInOut",
@@ -100,7 +115,7 @@ export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
       >
         <motion.div
           className="welcome3d-scroll"
-          style={reduced ? {} : { rotateZ: scrollRotate, y: layerY, transformStyle: "preserve-3d" }}
+          style={reduced || userPaused ? {} : { rotateZ: scrollRotate, y: layerY, transformStyle: "preserve-3d" }}
         >
           <span aria-hidden className="welcome3d-floor" />
           <span aria-hidden className="welcome3d-ring welcome3d-ring-a" />
@@ -163,7 +178,7 @@ export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
         }
         onPointerDown={(e) => e.stopPropagation()}
         onClick={() => {
-          setUserPaused((v) => !v);
+          setUserPaused(!userPaused);
           px.set(0.5);
           py.set(0.5);
         }}

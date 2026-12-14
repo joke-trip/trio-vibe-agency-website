@@ -70,7 +70,7 @@ export function HomeSituations({ lang }: { lang: Lang }) {
   const item = SITUATIONS[active]!;
   const Arrow = ar ? ArrowUpLeft : ArrowUpRight;
   return (
-    <section className="container-site py-8 sm:py-12" aria-labelledby="home-situations-title">
+    <section className="container-site py-6 sm:py-9" aria-labelledby="home-situations-title">
       <Reveal>
         <p className="eyebrow">{ar ? "04 — من أين نبدأ؟" : "04 — Where do we start?"}</p>
         <div className="mt-3 grid gap-4 lg:grid-cols-[1fr_0.7fr] lg:items-end">
@@ -136,6 +136,21 @@ const FAQS = [
     a_ar: "بنتكلم عن الاحتياج ونراجع الموجود، وبعدين نبعت نطاقًا مكتوبًا بالمخرجات والخطوات ونقاط المراجعة للاعتماد قبل بدء الشغل.",
   },
   {
+    q_en: "Is there a minimum monthly commitment?", q_ar: "هل فيه حد أدنى للالتزام الشهري؟",
+    a_en: "It depends on the scope. A defined project has a clear start and finish; an ongoing team works monthly with periodic reviews. The duration, renewal and ending terms are fixed in the written proposal before work starts — nothing is committed before you approve that scope.",
+    a_ar: "حسب نطاق الشغل. المشروع المحدد له بداية ونهاية واضحتان، والفريق المستمر بيشتغل شهريًا بمراجعات دورية. المدة والتجديد وشروط الإنهاء بتتثبت في العرض المكتوب قبل بدء الشغل، ومفيش أي التزام قبل ما تعتمد النطاق ده.",
+  },
+  {
+    q_en: "How does payment work?", q_ar: "الدفع بيتم إزاي؟",
+    a_en: "The final proposal is issued in writing in your market currency, with any taxes or fees stated before work starts, and the payment schedule and method are agreed in that proposal. Ad spend is separate from our fee, and your ad accounts, pages and website stay in your name.",
+    a_ar: "العرض النهائي بيصدر كتابةً بعملة سوقك، مع توضيح أي ضرائب أو رسوم قبل بدء الشغل، وجدول الدفع وطريقته بيتفق عليهم في العرض نفسه. ميزانية الإعلانات منفصلة عن أتعابنا، وحسابات الإعلانات والصفحات والموقع بتفضل باسمك.",
+  },
+  {
+    q_en: "How many revisions are included?", q_ar: "كام تعديل مشمول في الشغل؟",
+    a_en: "The number of revision rounds and the review points are written into the scope before we start, sized to the work — we do not quote a number here that the proposal might not match. Anything beyond the agreed scope is discussed and approved before it is done.",
+    a_ar: "عدد جولات التعديل ونقاط المراجعة بيتكتبوا في النطاق قبل ما نبدأ، على قد حجم الشغل — مش هنقول رقم هنا والعرض يقول غيره. وأي شغل بره النطاق المتفق عليه بيتناقش ويتعتمد قبل تنفيذه.",
+  },
+  {
     q_en: "Which markets and languages do you cover?", q_ar: "بتشتغلوا في أي أسواق ولغات؟",
     a_en: "Trio Vibe works for brands in Egypt, Saudi Arabia and the UAE, in Arabic and English, with copy adapted to each market rather than translated word for word.",
     a_ar: "Trio Vibe بتشتغل لعلامات في مصر والسعودية والإمارات، بالعربي والإنجليزي، وبصياغة مناسبة لكل سوق مش ترجمة حرفية.",
@@ -145,39 +160,30 @@ const FAQS = [
 export function HomeGuidance({ lang }: { lang: Lang }) {
   const ar = lang === "ar";
   const [open, setOpen] = useState(0);
-  const principles = ar
-    ? [["تفكير أصلي", "فكرة مبنية على نشاطك وسوقك، مش منسوخة من المنافسين."], ["ذكاء عملي", "دليل وتركيز يخلي الوقت والميزانية يشتغلوا صح."], ["طموح مسؤول", "قرارات واضحة ونطاق صادق، من غير وعود مضخمة."]]
-    : [["Original thinking", "Ideas shaped by your business and market, not copied from competitors."], ["Resourceful intelligence", "Evidence and focus that make time and budget work harder."], ["Responsible ambition", "Clear decisions and honest scopes, without inflated promises."]];
   return (
-    <section className="container-site py-8 sm:py-12" aria-labelledby="home-guidance-title">
+    <section className="container-site py-6 sm:py-9" aria-labelledby="home-guidance-title">
       <Reveal>
         <p className="eyebrow">{ar ? "09 — طريقة التعاون" : "09 — How we engage"}</p>
         <h2 id="home-guidance-title" className="mt-3 max-w-3xl font-display text-[clamp(1.8rem,4.5vw,3rem)] font-bold leading-tight rtl:leading-[1.35]">
           {ar ? "مشروع محدد، أو فريق تسويق مستمر." : "A defined project, or an ongoing marketing team."}
         </h2>
       </Reveal>
-      <div className="mt-6 grid gap-3 lg:grid-cols-2">
+      {/* One merged engagement row instead of two large cards plus a
+          principles strip: the same two real ways of working, said once.
+          The generic principles (original thinking / resourceful /
+          responsible) repeated the About story and are gone. */}
+      <Reveal className="mt-5 grid rounded-3xl border border-border bg-card/70 sm:grid-cols-2">
         {[
           { title: ar ? "مشروع" : "Project", body: ar ? "نطاق له بداية ونهاية واضحتان: دراسة، هوية، بروفايل، موقع، متجر أو تطبيق." : "A clear start and finish: research, identity, profile, website, store or app." },
           { title: ar ? "فريق مستمر" : "Ongoing team", body: ar ? "تخطيط ومحتوى وسوشيال ميديا وإعلانات وتقارير، بمراجعة دورية وإيقاع متفق عليه." : "Planning, content, social media, ads and reporting, reviewed on an agreed rhythm." },
-        ].map((card) => (
-          <Reveal key={card.title} className="rounded-3xl border border-border bg-card/70 p-5 sm:p-7">
-            <SearchCheck className="size-7 text-primary" />
-            <h3 className="mt-4 font-display text-2xl font-bold">{card.title}</h3>
-            <p className="mt-2 leading-8 text-muted-foreground">{card.body}</p>
-          </Reveal>
-        ))}
-      </div>
-      <div className="mt-3 grid border-y border-border md:grid-cols-3">
-        {principles.map(([title, body], index) => (
-          <div key={title} className="border-b border-border p-5 last:border-b-0 md:border-b-0 md:border-e md:last:border-e-0">
-            <span className="bidi-num text-sm font-bold text-primary">0{index + 1}</span>
-            <h3 className="mt-2 font-display text-xl font-bold">{title}</h3>
-            <p className="mt-2 text-sm leading-7 text-muted-foreground">{body}</p>
+        ].map((card, index) => (
+          <div key={card.title} className={`p-5 sm:p-6 ${index === 0 ? "border-b border-border sm:border-b-0 sm:border-e" : ""}`}>
+            <h3 className="flex items-center gap-2 font-display text-xl font-bold"><SearchCheck aria-hidden className="size-5 text-primary" />{card.title}</h3>
+            <p className="mt-1.5 leading-7 text-muted-foreground">{card.body}</p>
           </div>
         ))}
-      </div>
-      <div className="mt-8 grid gap-5 lg:grid-cols-[0.75fr_1.25fr]">
+      </Reveal>
+      <div className="mt-7 grid gap-5 lg:grid-cols-[0.75fr_1.25fr]">
         <div>
           <p className="eyebrow">{ar ? "أسئلة قبل البدء" : "Questions before we start"}</p>
           <h3 className="mt-3 font-display text-3xl font-bold leading-tight rtl:leading-[1.35]">{ar ? "إجابات واضحة قبل أي التزام." : "Clear answers before any commitment."}</h3>

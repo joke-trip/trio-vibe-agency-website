@@ -16,9 +16,18 @@ import type { Lang } from "@/lib/content.types";
  * fully static for reduced motion. The scene mirrors in RTL so the gun
  * always aims into the card, never off-screen.
  */
-export function HeroDetective({ lang, progress }: { lang: Lang; progress: MotionValue<number> }) {
+export function HeroDetective({
+  lang,
+  progress,
+  paused = false,
+}: {
+  lang: Lang;
+  progress: MotionValue<number>;
+  paused?: boolean;
+}) {
   const ar = lang === "ar";
   const reduced = useReducedMotion();
+  const still = reduced || paused;
   const [firing, setFiring] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastFire = useRef(0);
@@ -27,11 +36,11 @@ export function HeroDetective({ lang, progress }: { lang: Lang; progress: Motion
   const recoilDir = ar ? 1 : -1;
 
   // Gentle parallax as the hero scrolls away; the shot itself is early.
-  const x = useSpring(useTransform(progress, [0, 1], reduced ? [0, 0] : [0, recoilDir * -10]), {
+  const x = useSpring(useTransform(progress, [0, 1], still ? [0, 0] : [0, recoilDir * -10]), {
     stiffness: 90,
     damping: 20,
   });
-  const y = useSpring(useTransform(progress, [0, 1], reduced ? [0, 0] : [0, -14]), {
+  const y = useSpring(useTransform(progress, [0, 1], still ? [0, 0] : [0, -14]), {
     stiffness: 90,
     damping: 20,
   });
@@ -39,48 +48,48 @@ export function HeroDetective({ lang, progress }: { lang: Lang; progress: Motion
   const recoilX = useTransform(
     progress,
     [0.055, 0.075, 0.13],
-    reduced ? [0, 0, 0] : [0, recoilDir * 7, 0],
+    still ? [0, 0, 0] : [0, recoilDir * 7, 0],
   );
   const recoilRotate = useTransform(
     progress,
     [0.055, 0.075, 0.14],
-    reduced ? [0, 0, 0] : [0, recoilDir * 2.2, 0],
+    still ? [0, 0, 0] : [0, recoilDir * 2.2, 0],
   );
-  const flashOpacity = useTransform(progress, [0.06, 0.075, 0.11], reduced ? [0, 0, 0] : [0, 1, 0]);
+  const flashOpacity = useTransform(progress, [0.06, 0.075, 0.11], still ? [0, 0, 0] : [0, 1, 0]);
   const flashScale = useTransform(
     progress,
     [0.06, 0.08, 0.11],
-    reduced ? [1, 1, 1] : [0.45, 1.15, 0.65],
+    still ? [1, 1, 1] : [0.45, 1.15, 0.65],
   );
   const bulletTravel = useTransform(
     progress,
     [0.085, 0.16],
-    reduced ? ["0%", "0%"] : ["0%", "355%"],
+    still ? ["0%", "0%"] : ["0%", "355%"],
   );
   const bulletOpacity = useTransform(
     progress,
     [0.08, 0.095, 0.155, 0.175],
-    reduced ? [0, 0, 0, 0] : [0, 1, 1, 0],
+    still ? [0, 0, 0, 0] : [0, 1, 1, 0],
   );
-  const threadScale = useTransform(progress, [0.09, 0.17], reduced ? [0, 0] : [0, 1]);
+  const threadScale = useTransform(progress, [0.09, 0.17], still ? [0, 0] : [0, 1]);
   const threadOpacity = useTransform(
     progress,
     [0.09, 0.17, 0.34, 0.5],
-    reduced ? [0, 0, 0, 0] : [0, 0.65, 0.65, 0],
+    still ? [0, 0, 0, 0] : [0, 0.65, 0.65, 0],
   );
   const targetScale = useTransform(
     progress,
     [0.14, 0.17, 0.24],
-    reduced ? [1, 1, 1] : [0.82, 1.22, 1],
+    still ? [1, 1, 1] : [0.82, 1.22, 1],
   );
   const targetOpacity = useTransform(
     progress,
     [0, 0.14, 0.17],
-    reduced ? [0.9, 0.9, 0.9] : [0.45, 0.6, 1],
+    still ? [0.9, 0.9, 0.9] : [0.45, 0.6, 1],
   );
 
   const fire = () => {
-    if (reduced) return;
+    if (still) return;
     const now = performance.now();
     if (now - lastFire.current < 900) return;
     lastFire.current = now;
@@ -117,7 +126,7 @@ export function HeroDetective({ lang, progress }: { lang: Lang; progress: Motion
           : "The detective hits the target — press to fire again"
       }
       style={{ x, y }}
-      className="hero-detective group absolute -bottom-24 start-0 z-10 w-20 cursor-pointer select-none sm:-bottom-28 sm:w-28 lg:-start-32 lg:-bottom-8 lg:w-56"
+      className={`hero-detective group absolute -bottom-16 start-0 z-10 w-[3.25rem] cursor-pointer select-none sm:-bottom-20 sm:w-14 lg:-start-32 lg:-bottom-8 lg:w-56${paused ? " hero-detective-paused" : ""}`}
     >
       <span className="hero-detective-enter block">
         <motion.span
@@ -200,7 +209,7 @@ export function HeroDetective({ lang, progress }: { lang: Lang; progress: Motion
           </span>
         </motion.span>
       </span>
-      <span className="absolute bottom-1 start-1 -rotate-2 whitespace-nowrap rounded-md border border-primary/50 bg-black/75 px-2 py-0.5 text-[10px] font-bold text-primary backdrop-blur-sm sm:text-[11px] lg:bottom-4 lg:start-5 lg:px-2.5 lg:py-1 lg:text-xs">
+      <span className="hero-detective-label absolute bottom-1 start-1 hidden -rotate-2 whitespace-nowrap sm:block rounded-md border border-primary/50 bg-black/75 px-2 py-0.5 text-[10px] font-bold text-primary backdrop-blur-sm sm:text-[11px] lg:bottom-4 lg:start-5 lg:px-2.5 lg:py-1 lg:text-xs">
         {ar ? "ملف القضية: نموّك" : "Case file: your growth"}
       </span>
     </motion.button>

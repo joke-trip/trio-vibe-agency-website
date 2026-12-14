@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createPublicClient, unwrap } from "./public-client.server";
+import { fallbackArticles } from "./fallback-content";
 
 export const getRedirect = createServerFn({ method: "GET" })
   .inputValidator(z.object({ path: z.string().max(500) }))
@@ -19,7 +20,14 @@ export const getSitemapContent = createServerFn({ method: "GET" }).handler(async
     client.from("sectors").select("slug,updated_at").eq("visible", true).then(unwrap),
     client.from("articles").select("slug_en,slug_ar,updated_at,published_at").eq("status", "published").eq("visible", true).lte("published_at", new Date().toISOString()).then(unwrap),
   ]);
-  return { sections, services, sectors, articles };
+  // The 48 long-form articles live in fallback-content with no verified
+  // publish date; a published_at filter alone drops them from the
+  // sitemap. Merge them with both language slugs (no invented dates:
+  // published_at stays null, updated_at is the fallback row's own).
+  const merged = [...articles, ...fallbackArticles
+    .filter((a) => !articles.some((d) => d.slug_en === a.slug_en))
+    .map((a) => ({ slug_en: a.slug_en, slug_ar: a.slug_ar, updated_at: a.updated_at, published_at: a.published_at }))];
+  return { sections, services, sectors, articles: merged };
 });
 
 export const getRssContent = createServerFn({ method: "GET" }).handler(async () => {
@@ -28,5 +36,11 @@ export const getRssContent = createServerFn({ method: "GET" }).handler(async () 
     client.from("site_settings").select("*").then(unwrap),
     client.from("articles").select("*").eq("status", "published").eq("visible", true).not("published_at", "is", null).lte("published_at", new Date().toISOString()).order("published_at", { ascending: false }).limit(50).then(unwrap),
   ]);
-  return { settings, articles };
+  // RSS needs a real pubDate, so undated long-form articles stay out
+  // rather than getting an invented date; dated fallback articles merge
+  // in and the feed is newest-first across both sources.
+  const merged = [...articles, ...fallbackArticles.filter((a) => a.published_at && !articles.some((d) => d.slug_en === a.slug_en))]
+    .sort((a, b) => Date.parse(b.published_at ?? "") - Date.parse(a.published_at ?? ""))
+    .slice(0, 50);
+  return { settings, articles: merged };
 });

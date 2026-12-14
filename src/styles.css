@@ -1441,3 +1441,93 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
   .hdr-tape-track{animation-duration:38s}
   .marquee-track{animation-duration:52s}
 }
+
+/* --- Hero spacing fix (2026-12-14, measured): the Welcome card was
+   taller than its scene (card ~224px in a ~155px scene on phones,
+   ~371px in 296px on desktop) and centred at -54% with translateZ(80px),
+   so its tilted box slid under the fixed header (gap -9px at 360px)
+   and over the eyebrow (gap -23px), and the detective stood on the
+   headline. Now the card is compact and centred inside a scene that
+   actually contains it, the detective stands in a reserved strip
+   below the card, and hero copy is sized so headline + CTAs + proof
+   land in the first screen as far as possible. Gaps are verified with
+   getBoundingClientRect at 360/390/1024/1440, AR + EN. --- */
+.skip-link{
+  position:fixed;top:-100px;inset-inline-start:1rem;z-index:100;
+  padding:.65rem 1.1rem;border-radius:999px;font-weight:700;
+  background:var(--primary);color:var(--primary-foreground,#1a0e04);
+  transition:top .2s ease;
+}
+.skip-link:focus-visible{top:calc(.75rem + env(safe-area-inset-top));outline:2px solid var(--ring);outline-offset:2px}
+/* Calmer float/bob so animated boxes stay inside their reserved space. */
+@keyframes tvWelcomeFloat{from{translate:0 -3px}to{translate:0 3px}}
+@keyframes tvChipBob{from{translate:0 -3px}to{translate:0 4px}}
+.hero-main .welcome3d-card{transform:translate(-50%,-50%) translateZ(24px)}
+/* Kicker/tag boxes hug their glyphs so corner chips/detective can be
+   measured clear of the actual text, not a full-width block. */
+.welcome3d-kicker,.welcome3d-tag{width:fit-content;max-width:100%;margin-inline:auto}
+/* Welcome pause stops every hero animation, detective included. */
+.welcome3d-paused *,.hero-detective-paused,.hero-detective-paused *{animation-play-state:paused!important}
+#top .hero-sub{font-size:1.02rem!important;line-height:1.65!important}
+#top .hero-note{font-size:.92rem!important;line-height:1.6!important}
+#top .hero-proof{font-size:.95rem!important;line-height:1.55!important}
+
+@media(max-width:640px){
+  /* Header bar bottom is ~83px; scene starts at 98px and the compact
+     card sits inside it, keeping header->card >= 20px. */
+  #top{padding-top:8rem}
+  .home-page #top{padding-top:8rem}
+  .hero-main .welcome3d{aspect-ratio:16/6.6}
+  .hero-main .welcome3d-card{width:min(284px,83%);padding:.6rem .8rem}
+  .hero-main .welcome3d-logo{width:min(188px,72%);margin-top:.35rem}
+  .hero-main .welcome3d-kicker{font-size:.72rem}
+  .hero-main .welcome3d-kicker-ar{font-size:.92rem}
+  .hero-main .welcome3d-tag{margin-top:.3rem;font-size:.78rem;line-height:1.45}
+  .hero-main .welcome3d-chart{height:12px;margin-top:.4rem}
+  .hero-main .welcome3d-chip{font-size:.7rem;padding:.28rem .55rem;z-index:6}
+  .hero-main .welcome3d-chip-0{top:-12px;inset-inline-start:1%;transform:translateZ(36px)}
+  .hero-main .welcome3d-chip-1{top:-12px;inset-inline-end:1%;transform:translateZ(36px)}
+  .hero-main .welcome3d-chip-2{bottom:-24px;inset-inline-end:2%;transform:translateZ(36px)}
+  .hero-main .welcome3d-ring-a{width:min(300px,88%)}
+  .hero-main .welcome3d-orbit{width:min(320px,94%)}
+  /* Eyebrow never below 12px on phones, either language. */
+  .eyebrow{font-size:max(12px,.8rem)}
+  html[dir="rtl"] .eyebrow{font-size:max(12px,.88rem)}
+  #top h1{font-size:1.9rem!important;line-height:1.28!important}
+  html[dir="rtl"] #top h1{line-height:1.4!important}
+  #top .hero-sub{font-size:.92rem!important;line-height:1.58!important;margin-top:.5rem}
+  #top .hero-note{font-size:.85rem!important;line-height:1.52!important;margin-top:.65rem}
+  #top .hero-proof{font-size:.88rem!important;line-height:1.5!important;margin-top:.5rem}
+  .hero-cta{min-height:3.25rem;padding-inline:.7rem;font-size:.92rem;line-height:1.35}
+}
+@media(min-width:641px) and (max-width:1023px){
+  #top{padding-top:6.75rem}
+  .hero-main{max-width:36rem}
+  .hero-main .welcome3d{aspect-ratio:16/8.6}
+  .hero-main .welcome3d-card{width:min(420px,84%);padding:.9rem 1.1rem}
+  .hero-main .welcome3d-logo{width:min(260px,76%)}
+  .hero-main .welcome3d-tag{margin-top:.4rem}
+  .hero-main .welcome3d-chart{height:16px;margin-top:.5rem}
+  .hero-main .welcome3d-chip-0{top:-12px;inset-inline-start:2%;transform:translateZ(36px)}
+  .hero-main .welcome3d-chip-1{top:-12px;inset-inline-end:2%;transform:translateZ(36px)}
+  .hero-main .welcome3d-chip-2{bottom:-24px;inset-inline-end:3%;transform:translateZ(36px)}
+  .eyebrow{font-size:max(12px,.8rem)}
+  html[dir="rtl"] .eyebrow{font-size:max(12px,.88rem)}
+}
+@media(min-width:1024px){
+  #top{padding-top:6.25rem}
+  .hero-main .welcome3d{aspect-ratio:16/6.6}
+  .hero-main .welcome3d-card{width:min(500px,84%);padding:1rem 1.3rem}
+  .hero-main .welcome3d-logo{width:min(300px,74%);margin-top:.4rem}
+  .hero-main .welcome3d-kicker{font-size:.85rem}
+  .hero-main .welcome3d-kicker-ar{font-size:1.05rem}
+  .hero-main .welcome3d-tag{margin-top:.45rem;font-size:.95rem}
+  .hero-main .welcome3d-chart{height:18px;margin-top:.55rem}
+  .hero-main .welcome3d-chip-0{top:-10px;inset-inline-start:4%;transform:translateZ(36px)}
+  .hero-main .welcome3d-chip-1{top:-10px;inset-inline-end:4%;transform:translateZ(36px)}
+  .hero-main .welcome3d-chip-2{bottom:-20px;inset-inline-end:5%;transform:translateZ(36px)}
+  #top h1{font-size:clamp(2.6rem,4vw,3.4rem)!important;line-height:1.12!important}
+  html[dir="rtl"] #top h1{line-height:1.38!important}
+  #top .hero-note{margin-top:.65rem}
+  #top .hero-proof{margin-top:.5rem}
+}

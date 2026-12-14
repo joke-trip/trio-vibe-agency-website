@@ -40,23 +40,34 @@ const defaultPlans: Plan[] = [
   {
     slug: "partner",
     name_en: "Partner", name_ar: "الشريك",
-    promise_en: "Identity, content and performance with one team.", promise_ar: "هوية ومحتوى وأداء بفريق واحد.",
+    promise_en: "Everything in Growth, plus identity, content and performance with one team.", promise_ar: "كل ما في باقة النمو، وفوقه هوية ومحتوى وأداء بفريق واحد.",
     who_en: "For brands that want one accountable partner.", who_ar: "لعلامات تريد شريكًا واحدًا مسؤولًا.",
-    features_en: ["Branding & marketing strategy", "Creative strategy", "Video editing & reels"],
-    features_ar: ["استراتيجية العلامة والتسويق", "استراتيجية المحتوى الإعلاني", "مونتاج الفيديو والريلز"],
+    // Partner must never read narrower than Growth: it lists Growth's
+    // outputs first, then what it adds on top.
+    features_en: ["Everything in Growth: social media management, content creation, paid advertising & media buying", "Branding & marketing strategy", "Creative strategy", "Video editing & reels"],
+    features_ar: ["كل ما في باقة النمو: إدارة السوشيال ميديا وصناعة المحتوى والإعلانات المدفوعة وشراء الإعلانات", "استراتيجية العلامة والتسويق", "استراتيجية المحتوى الإعلاني", "مونتاج الفيديو والريلز"],
     price_from: null,
   },
 ];
 
-// Home order (2026-12-13 dedupe): hero, results, brand logos, documented
-// case studies, sectors, service case-files, content-plan PDF, process,
-// About teaser, pricing teaser, final CTA. Services are told once (slider);
-// capabilities/articles live on their own pages, not repeated here.
+// Home order (customer journey, reviewed 2026-12-14): Welcome card +
+// value/CTA (hero), early proof as one cluster (01 results, brand logos,
+// 02 case studies, testimonies, 03 sectors), 04 situations (the visitor
+// names their problem), 05 services, 06 process, 07 about, 08 pricing,
+// content-plan PDF (low-commitment exit for visitors not ready to buy),
+// 09 engagement + questions, 10 final CTA. Services are told once
+// (slider); capabilities/articles live on their own pages, not repeated
+// here. Proof precedes the service list on purpose: the hero already
+// states the offer (identity / content / growth + diagnostic CTA) and
+// the case files are grouped by service area, so evidence carries the
+// detective identity before the catalogue.
 // Numbering: main sections run 01-10 in order (01 results, 02 cases,
 // 03 sectors, 04 situations, 05 services, 06 process, 07 about,
-// 08 pricing, 09 engagement, 10 final CTA). The brand-logo strip, the
-// content-plan download and the testimonies are unnumbered insets between
-// them, so they never carry a competing number.
+// 08 pricing, 09 engagement, 10 final CTA). Several numbers are fixed
+// inside their own components (proof, situations, services, about,
+// pricing, guidance), so only the unnumbered insets — brand logos,
+// testimonies, content-plan download — may move without breaking the
+// sequence; they never carry a competing number.
 export function HomePage({ content }: { content: HomeContent }) {
   const { lang } = content;
   const section = (key: string) => content.sections.find((item) => item.key === key);
@@ -70,14 +81,14 @@ export function HomePage({ content }: { content: HomeContent }) {
     {section("proof") ? <Proof compact section={section("proof")!} cases={content.cases} media={content.media} lang={lang} /> : null}
     <div className="defer-section"><Partners lang={lang} /></div>
     <div className="defer-section"><CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Case studies" : "02 — دراسات الحالة"} /></div>
+    <div className="defer-section"><Testimonials lang={lang} /></div>
     <div className="defer-section"><Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"} /></div>
     <div className="defer-section"><HomeSituations lang={lang} /></div>
     <div className="defer-section"><ServiceSlider lang={lang} /></div>
-    {section("downloads") ? <section className="container-site py-2 sm:py-3"><Downloads compact section={unnumbered("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}
     {section("process") ? <div className="defer-section"><Process section={numbered("process","06")!} steps={content.steps} lang={lang} /></div> : null}
     <div className="defer-section"><AboutTeaser lang={lang} /></div>
-    <div className="defer-section"><Testimonials lang={lang} /></div>
     <div className="defer-section"><PricingSection teaser lang={lang} plans={defaultPlans.map((p) => p.slug === "growth" ? { ...p, most_chosen: true } : p)} whatsapp={content.contact.whatsapp} /></div>
+    {section("downloads") ? <section className="container-site py-2 sm:py-3"><Downloads compact section={unnumbered("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}
     <div className="defer-section"><HomeGuidance lang={lang} /></div>
     <section id="start" className="container-site py-3 sm:py-7 lg:py-9">
       <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-5 py-6 text-center sm:px-10 sm:py-9">
@@ -89,7 +100,7 @@ export function HomePage({ content }: { content: HomeContent }) {
           {lang === "en" ? "Tell us what needs to change. We reply within one business day." : "قول لنا إيه اللي محتاج يتغير، ونرد خلال يوم عمل واحد."}
         </h2>
         <p className="relative mx-auto mt-3 max-w-2xl text-base leading-7 text-muted-foreground sm:mt-4 sm:text-lg sm:leading-8">
-          {lang === "en" ? "We review the context first, then suggest the right starting point. No commitment." : "بنراجع الصورة الأول، وبعدين نقترح نقطة البداية الصح. من غير أي التزام."}
+          {lang === "en" ? "No commitment before a written scope." : "من غير أي التزام قبل نطاق مكتوب."}
         </p>
         <div className="relative mt-5 flex flex-wrap justify-center gap-3 sm:mt-7">
           <Cta href={`/${lang}/contact`}>{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>

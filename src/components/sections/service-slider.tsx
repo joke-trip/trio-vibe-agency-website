@@ -4,9 +4,11 @@ import type { Lang } from "@/lib/content.types";
 import { BRAND_IMAGE_DIMS } from "@/components/ui/brand-character";
 
 // "Case files" service slider: four service areas pinned to an evidence board,
-// tied together by the brand's red thread. Auto-advances gently, pauses on
-// hover/focus/touch, supports mouse + touch drag and keyboard arrows, and
-// never auto-plays under prefers-reduced-motion.
+// tied together by the brand's red thread. Auto-advances gently every 4.5s
+// (review 7.4: slower than the old pace so a slide can actually be read),
+// pauses on hover/focus/touch, supports mouse + touch drag and keyboard
+// arrows, and never auto-plays under prefers-reduced-motion.
+const SLIDE_MS = 4500;
 const SERVICES = [
   {
     id: "marketing-strategy",
@@ -83,7 +85,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
     if (reducedRef.current || paused || dragging || !onScreen) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) go(index + 1);
-    }, 4500);
+    }, SLIDE_MS);
     return () => window.clearInterval(timer);
   }, [dragging, go, index, onScreen, paused]);
 

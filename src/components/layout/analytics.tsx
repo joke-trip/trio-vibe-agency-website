@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import type { AnalyticsSettings } from "@/lib/content.types";
-import { flushQueuedAnalytics, trackEvent, type FbqStub } from "@/lib/analytics";
+import { captureLeadSource, flushQueuedAnalytics, trackEvent, type FbqStub } from "@/lib/analytics";
 
 // Measurement is prepared but NOT activated here: both systems load only
 // when their ID is present in settings. With empty IDs (the current
@@ -71,6 +71,12 @@ export function Analytics({ settings }: { settings: AnalyticsSettings }) {
       if (timer !== undefined) window.clearTimeout(timer);
     };
   }, [settings.ga4_id, settings.meta_pixel_id]);
+  useEffect(() => {
+    // Lead attribution first-touch (UTM/click ids/referrer/landing
+    // page) for the contact form. Runs regardless of GA4/Meta IDs:
+    // it only writes sessionStorage, nothing is sent anywhere.
+    captureLeadSource();
+  }, [pathname]);
   useEffect(() => {
     // One page_view per route: GA4 receives page_location, page_title
     // and language; Meta receives the standard PageView (see

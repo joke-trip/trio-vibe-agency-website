@@ -93,8 +93,8 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   }, [open, close, reduced]);
 
   const labels = ar
-    ? { home: "الرئيسية", work: "معرض الأعمال", services: "الخدمات", about: "من نحن", pricing: "الأسعار", insights: "المقالات", contact: "تواصل", start: "ابدأ مشروعك", sectors: "معرض الأعمال حسب القطاع", menu: "القائمة", allWork: "كل ملفات معرض الأعمال", files: "ملفات", tape: "أدلة — ملفات القضايا — TRIO VIBE — " }
-    : { home: "Home", work: "Portfolio", services: "Services", about: "About us", pricing: "Pricing", insights: "Articles", contact: "Contact", start: "Start a project", sectors: "Portfolio by sector", menu: "Menu", allWork: "All Portfolio files", files: "files", tape: "EVIDENCE — CASE FILES — TRIO VIBE — " };
+    ? { home: "الرئيسية", work: "معرض الأعمال", services: "الخدمات", about: "من نحن", pricing: "الأسعار", insights: "المقالات", contact: "تواصل", start: "ابدأ مشروعك", sectors: "معرض الأعمال حسب القطاع", menu: "القائمة", allWork: "كل ملفات معرض الأعمال", files: "ملفات", tape: "أدلة — ملفات القضايا — TRIO VIBE — ", skip: "تخطَّ إلى المحتوى" }
+    : { home: "Home", work: "Portfolio", services: "Services", about: "About us", pricing: "Pricing", insights: "Articles", contact: "Contact", start: "Start a project", sectors: "Portfolio by sector", menu: "Menu", allWork: "All Portfolio files", files: "files", tape: "EVIDENCE — CASE FILES — TRIO VIBE — ", skip: "Skip to content" };
   const links = [
     { label: labels.home, to: "/$lang" as const, params: { lang }, href: `/${lang}` },
     { label: labels.work, to: "/$lang/work" as const, params: { lang }, href: `/${lang}/work` },
@@ -211,6 +211,22 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
       onFocus={() => setHidden(false)}
       className={`site-header pointer-events-none fixed inset-x-0 top-0 z-50 ${open ? "is-open" : shrunk ? "is-shrunk" : ""}`}
     >
+      {/* Skip link: pages render <main> without an id (routes are outside
+          this file), so focus the first <main> directly on activation. */}
+      <a
+        href="#main-content"
+        className="skip-link"
+        onClick={(e) => {
+          const main = document.querySelector("main");
+          if (!main) return;
+          e.preventDefault();
+          main.setAttribute("tabindex", "-1");
+          main.focus({ preventScroll: true });
+          main.scrollIntoView({ block: "start" });
+        }}
+      >
+        {labels.skip}
+      </a>
       <div className="container-site">
         <div
           className={`hdr-bar pointer-events-auto relative z-[60] mt-3 flex items-center justify-between gap-3 rounded-2xl border px-3 py-2 transition-[transform,opacity,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-5 xl:px-4 ${hidden && !open ? "-translate-y-[150%] opacity-0" : "translate-y-0 opacity-100"} ${open ? "border-transparent bg-transparent shadow-none" : shrunk ? "border-border bg-background/85 shadow-[0_18px_44px_-18px_rgb(0_0_0/0.85)] backdrop-blur-xl" : "border-border/60 bg-background/55 backdrop-blur-md"}`}

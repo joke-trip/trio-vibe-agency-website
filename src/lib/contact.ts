@@ -8,6 +8,28 @@ import { z } from "zod";
 // diagnostic may not have a brand or a budget yet, and forcing both was
 // blocking exactly the people the diagnostic exists for. When provided
 // they are still validated the same way.
+// Lead attribution captured from the landing URL (see captureLeadSource
+// in analytics.ts). Every field is optional and length-capped: a lead
+// must never fail validation because a tracking parameter was long or
+// absent. `intent` stays a top-level field because it also drives the
+// diagnostic validation rules below.
+// Truncate rather than reject: click ids (fbclid especially) can run
+// long, and an over-long tracking value must never lose the lead.
+const attributionField = (max: number) =>
+  z.string().trim().optional().default("").transform((v) => v.slice(0, max));
+export const leadSourceSchema = z.object({
+  utm_source: attributionField(200),
+  utm_medium: attributionField(200),
+  utm_campaign: attributionField(200),
+  utm_term: attributionField(200),
+  utm_content: attributionField(200),
+  gclid: attributionField(500),
+  fbclid: attributionField(500),
+  referrer: attributionField(1000),
+  landing_page: attributionField(1000),
+});
+export type LeadSource = z.infer<typeof leadSourceSchema>;
+
 export const contactSchema = z
   .object({
     name: z.string().trim().min(2).max(100),
@@ -21,6 +43,7 @@ export const contactSchema = z
     // Which path the form was opened on. Only "diagnostic" relaxes the
     // brand/budget requirement; anything else keeps full validation.
     intent: z.enum(["diagnostic", "project"]).optional(),
+    lead_source: leadSourceSchema.optional(),
     company_website: z.string().max(0).optional().or(z.literal("")),
     turnstileToken: z.string().max(3000).optional(),
     startedAt: z.number().int().positive().optional(),
@@ -52,3 +75,49 @@ export const contactSchema = z
 export type ContactInput = z.infer<typeof contactSchema>;
 
 export const publicContactFields = ["name", "email", "phone", "brand", "market", "service_needed", "budget_range", "message"] as const;
+
+// contact_submissions only has a dedicated utm_source column today —
+// there are no intent / utm_medium / utm_campaign / utm_term /
+// utm_content / gclid / fbclid / referrer / landing_page columns and
+// no metadata jsonb column (verified against the migrations and the
+// generated Supabase types). Until a migration adds those columns, the
+// full attribution is appended to the stored message as a labelled
+// block so nothing is lost and the insert cannot break on a missing
+// column. utm_source is additionally written to its real column.
+// When the columns land, store the fields there and drop this block.
+const LEAD_SOURCE_LABELS: [keyof LeadSource, string][] = [
+  ["utm_source", "utm_source"],
+  ["utm_medium", "utm_medium"],
+  ["utm_campaign", "utm_campaign"],
+  ["utm_term", "utm_term"],
+  ["utm_content", "utm_content"],
+  ["gclid", "gclid"],
+  ["fbclid", "fbclid"],
+  ["referrer", "referrer"],
+  ["landing_page", "landing_page"],
+];
+
+export function formatLeadSourceBlock(
+  intent: "diagnostic" | "project" | undefined,
+  leadSource: LeadSource | undefined,
+): string {
+  const lines = [`intent: ${intent ?? "project"}`];
+  for (const [key, label] of LEAD_SOURCE_LABELS) {
+    const value = leadSource?.[key]?.trim();
+    if (value) lines.push(`${label}: ${value}`);
+  }
+  return `— Lead source / مصدر الليد —\n${lines.join("\n")}`;
+}
+
+// The DB caps message at 2000 chars (check constraint + RLS policy).
+// The attribution block is kept whole; the visitor's own text is the
+// part that gets trimmed, with an ellipsis marking the cut.
+export function appendLeadSource(message: string, block: string, maxLength = 2000): string {
+  const own = message.trim();
+  if (!own) return block.slice(0, maxLength);
+  const separator = "\n\n";
+  const room = maxLength - block.length - separator.length;
+  if (room <= 0) return block.slice(0, maxLength);
+  const kept = own.length > room ? `${own.slice(0, Math.max(0, room - 1)).trimEnd()}…` : own;
+  return `${kept}${separator}${block}`;
+}

@@ -130,6 +130,14 @@ export const TESTIMONIALS = [
   },
 ] as const;
 
+// Reading time follows the longest visible quote instead of one fixed
+// pace: ~380ms per word, floored so short quotes still register and
+// capped so a long one never stalls the carousel.
+function testimonialDelayMs(quote: string): number {
+  const words = quote.trim().split(/\s+/).filter(Boolean).length;
+  return Math.min(20000, Math.max(7000, words * 380));
+}
+
 export function Testimonials({ lang }: { lang: Lang }) {
   const ar = lang === "ar";
   const [index, setIndex] = useState(0);
@@ -202,11 +210,15 @@ export function Testimonials({ lang }: { lang: Lang }) {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (paused || dragging || !onScreen) return;
+    const visible = TESTIMONIALS.slice(index, index + perView);
+    const delay = Math.max(
+      ...visible.map((item) => testimonialDelayMs(ar ? item.quote_ar : item.quote_en)),
+    );
     const timer = window.setInterval(() => {
       if (!document.hidden) go(index + 1);
-    }, 11000);
+    }, delay);
     return () => window.clearInterval(timer);
-  }, [dragging, go, index, onScreen, paused]);
+  }, [ar, dragging, go, index, onScreen, paused, perView]);
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     startX.current = event.clientX;

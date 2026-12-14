@@ -17,14 +17,34 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
   const shortDescription = description.length > 155 ? description.slice(0, 152).replace(/\s+\S*$/, "") + "…" : description;
   const altPath = alternatePath ?? path.replace(/^\/(en|ar)/, lang === "en" ? "/ar" : "/en");
   const alternate = abs(altPath);
-  const homeAr = abs(path.replace(/^\/(en|ar)/, "/ar"));
+  // x-default is the Arabic version of THIS page. Deriving it by swapping
+  // the language prefix on `path` breaks when the ar/en slugs differ, so
+  // reuse the (possibly slug-corrected) alternate instead.
+  const homeAr = lang === "ar" ? canonical : alternate;
   return {
     meta: [
       { title: cleanTitle }, { name: "description", content: shortDescription },
       { property: "og:title", content: cleanTitle }, { property: "og:description", content: shortDescription },
       { property: "og:type", content: type }, { property: "og:url", content: canonical },
       { name: "twitter:card", content: "summary_large_image" },
-      ...(() => { const usable = image && !/\/object\/(public|sign)\//.test(image) && !/\.svg(\?|$)/i.test(image) ? image : abs("/og-default.jpg"); return [{ property: "og:image", content: usable }, { name: "twitter:image", content: usable }]; })(),
+      ...(() => {
+        // Social crawlers reject SVG og:images and signed storage URLs
+        // expire; fall back to the real 1200x630 JPEG route. Root-relative
+        // images are absolutized: a relative og:image is ignored.
+        const usable = image && !/\/object\/(public|sign)\//.test(image) && !/\.svg(\?|$)/i.test(image)
+          ? (image.startsWith("/") ? abs(image) : image)
+          : abs("/og-default.jpg");
+        const isDefault = usable.includes("/og-default.jpg");
+        const type = /\.png(\?|$)/i.test(usable) ? "image/png" : /\.webp(\?|$)/i.test(usable) ? "image/webp" : /\.jpe?g(\?|$)/i.test(usable) ? "image/jpeg" : undefined;
+        return [
+          { property: "og:image", content: usable },
+          { property: "og:image:alt", content: cleanTitle },
+          ...(type ? [{ property: "og:image:type", content: type }] : []),
+          ...(isDefault ? [{ property: "og:image:width", content: "1200" }, { property: "og:image:height", content: "630" }] : []),
+          { name: "twitter:image", content: usable },
+          { name: "twitter:image:alt", content: cleanTitle },
+        ];
+      })(),
     ],
     links: [
       { rel: "canonical", href: canonical },
@@ -61,4 +81,18 @@ export function marketTitle(title: string, lang: Lang): string {
   return clean.includes("— Trio Vibe")
     ? clean.replace("— Trio Vibe", `${market} — Trio Vibe`)
     : `${clean} ${market} — Trio Vibe`;
+}
+
+/** Per-article og:image. Article covers on disk are SVG, which social
+ * crawlers refuse, so never ship one: use a real raster cover when the
+ * article has one (DB media), otherwise the og-default.jpg route keyed
+ * by the article title so each article still gets its own share image
+ * URL (the route serves the branded 1200x630 JPEG). */
+export function articleOgImage({ siteUrl, title, lang, coverSrc }: {
+  siteUrl: string; title: string; lang: Lang; coverSrc?: string | null | undefined;
+}): string {
+  if (coverSrc && /\.(jpe?g|png|webp)(\?|$)/i.test(coverSrc) && !/\/object\/(public|sign)\//.test(coverSrc)) return coverSrc;
+  const base = /^https?:\/\//.test(siteUrl) ? siteUrl.replace(/\/$/, "") : "";
+  const label = title.trim().slice(0, 120);
+  return `${base}/og-default.jpg?title=${encodeURIComponent(label)}&lang=${lang}`;
 }

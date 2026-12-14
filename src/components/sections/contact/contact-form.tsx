@@ -8,7 +8,7 @@ import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { contactSchema } from "@/lib/contact";
 import { submitBrief } from "@/lib/contact.functions";
-import { trackEvent } from "@/lib/analytics";
+import { readLeadSource, trackEvent } from "@/lib/analytics";
 import { BUDGET_TO_FORM, MARKET_LABELS, SERVICE_CAPABILITIES, type ContactPrefill } from "@/lib/contact-prefill";
 
 const budgetValues = ["lean", "mid", "advanced", "not-sure"] as const;
@@ -69,6 +69,18 @@ function resolveInitial(initial: ContactPrefill | undefined, lang: Lang) {
 
 type Brief = { name: string; brand: string; email: string; phone: string; market: string; service_needed: string; budget_range: string; message: string };
 
+// Cloudflare Turnstile explicit-render API (loaded on demand below).
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (container: HTMLElement, options: Record<string, unknown>) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId: string) => void;
+      getResponse: (widgetId?: string) => string | undefined;
+    };
+  }
+}
+
 export function ContactForm({ lang, capabilities, initial: prefill }: { lang: Lang; capabilities: Tables<"capabilities">[]; initial?: ContactPrefill | undefined }) {
   const submit = useServerFn(submitBrief);
   const [state, setState] = useState<"idle" | "sending" | "error">("idle");
@@ -85,14 +97,61 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   const startedRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const turnstileSiteKey = import.meta.env["VITE_TURNSTILE_SITE_KEY"] as string | undefined;
+  const turnstileRef = useRef<HTMLDivElement>(null);
+  const turnstileWidgetId = useRef<string | undefined>(undefined);
+  const turnstileTokenRef = useRef("");
+  const [turnstileError, setTurnstileError] = useState(false);
   const initial = resolveInitial(prefill, lang);
   useEffect(() => { startedAt.current = Date.now(); }, []);
+  // Turnstile, explicit rendering: the widget lives in step 4, which
+  // starts display:none, so it is rendered the first time that step
+  // opens (rendering into a hidden container can leave a broken or
+  // zero-size challenge). The callback stores the token, expiry/error
+  // clear it, and onSubmit sends it to the server for verification —
+  // previously the widget rendered but its token was never read, so
+  // every submission failed verification whenever the secret was set.
   useEffect(() => {
-    const siteKey = import.meta.env["VITE_TURNSTILE_SITE_KEY"] as string | undefined;
-    if (!siteKey || document.getElementById("turnstile-script")) return;
-    const script = document.createElement("script"); script.id = "turnstile-script"; script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js"; script.async = true;
-    document.head.appendChild(script);
+    if (!turnstileSiteKey || openStep !== 4 || turnstileWidgetId.current) return;
+    let cancelled = false;
+    const render = () => {
+      if (cancelled || !turnstileRef.current || turnstileWidgetId.current) return true;
+      if (!window.turnstile) return false;
+      turnstileWidgetId.current = window.turnstile.render(turnstileRef.current, {
+        sitekey: turnstileSiteKey,
+        theme: "dark",
+        callback: (token: string) => { turnstileTokenRef.current = token; setTurnstileError(false); },
+        "expired-callback": () => { turnstileTokenRef.current = ""; },
+        "error-callback": () => { turnstileTokenRef.current = ""; },
+      });
+      return true;
+    };
+    if (render()) return;
+    if (!document.getElementById("turnstile-script")) {
+      const script = document.createElement("script");
+      script.id = "turnstile-script";
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      document.head.appendChild(script);
+    }
+    const poll = window.setInterval(() => { if (render()) window.clearInterval(poll); }, 200);
+    const stop = window.setTimeout(() => window.clearInterval(poll), 15000);
+    return () => { cancelled = true; window.clearInterval(poll); window.clearTimeout(stop); };
+  }, [openStep, turnstileSiteKey]);
+  useEffect(() => () => {
+    if (turnstileWidgetId.current) {
+      try { window.turnstile?.remove(turnstileWidgetId.current); } catch { /* already gone */ }
+      turnstileWidgetId.current = undefined;
+    }
   }, []);
+  // Tokens are single-use: after any submit attempt the widget resets
+  // so a retry always carries a fresh token.
+  const resetTurnstile = () => {
+    turnstileTokenRef.current = "";
+    try { if (turnstileWidgetId.current) window.turnstile?.reset(turnstileWidgetId.current); } catch { /* widget not rendered yet */ }
+    const hidden = formRef.current?.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]');
+    if (hidden) hidden.value = "";
+  };
   // Success/fallback dialog: move focus into it on open, trap Tab
   // inside it, close on Escape, and return focus on close. The submit
   // button sits in step 4, which the reset folds away, so when the
@@ -137,12 +196,12 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   }, [popout]);
 
   const t = lang === "en"
-    ? { step1: "About you", step2: "Your project", step3: "Budget & details", step4: "Review & send", name: "Your name", email: "Email", phone: "Phone / WhatsApp", country: "Country code", brand: "Brand / business", market: "Market", service: "Services needed (choose any that apply)", budget: "Budget range", message: "Where is your brand today? Tell us about the project (optional — not sure yet is fine).", submit: "Send my request", sending: "Sending…", error: "Please check the highlighted fields and try again.", choose: "Choose", budgets: { lean: "$250–800", mid: "$400–1,200", advanced: "$1,000–3,000", "not-sure": "Not sure yet" }, markets: ["Egypt", "Saudi Arabia", "UAE", "Other"], optional: "optional", placeholders: { name: "e.g. Ahmed Samy", brand: "e.g. Noor Skincare", phone: "50 123 4567", message: "e.g. We sell skincare online in Egypt — ads bring visits but few orders, and we want to fix that before scaling." },
+    ? { step1: "About you", step2: "Your project", step3: "Budget & details", step4: "Review & send", name: "Your name", email: "Email", phone: "Phone / WhatsApp", country: "Country code", brand: "Brand / business", market: "Market", service: "Services needed (choose any that apply)", budget: "Budget range", message: "Where is your brand today? Tell us about the project (optional — not sure yet is fine).", submit: "Send my request", sending: "Sending…", error: "Please check the highlighted fields and try again.", turnstileError: "Please complete the security check, then send again.", choose: "Choose", budgets: { lean: "$250–800", mid: "$400–1,200", advanced: "$1,000–3,000", "not-sure": "Not sure yet" }, markets: ["Egypt", "Saudi Arabia", "UAE", "Other"], optional: "optional", placeholders: { name: "e.g. Ahmed Samy", brand: "e.g. Noor Skincare", phone: "50 123 4567", message: "e.g. We sell skincare online in Egypt — ads bring visits but few orders, and we want to fix that before scaling." },
         successTitle: "Your request was sent successfully", successBody: "We saved your brief — that is enough, nothing else is required. We aim to reply within one business day. If you prefer, you can also send the same message on WhatsApp or by email below.",
         failTitle: "Your message is ready", failBody: "We couldn't save your brief automatically, so please send the full message below on WhatsApp or by email — nothing is lost.",
         sendWhats: "Send on WhatsApp", sendMail: "Send by email", close: "Close", another: "Send another request", mailSubject: "New project request — Trio Vibe",
         sum: { name: "Name", brand: "Brand", service: "Service", market: "Market", budget: "Budget", phone: "Phone / WhatsApp", email: "Email", details: "Project details" } }
-    : { step1: "عنك", step2: "مشروعك", step3: "الميزانية والتفاصيل", step4: "المراجعة والإرسال", name: "اسمك", email: "البريد الإلكتروني", phone: "رقم الهاتف / واتساب", country: "كود الدولة", brand: "العلامة / النشاط", market: "السوق", service: "الخدمات المطلوبة (اختر كل ما ينطبق)", budget: "الميزانية التقريبية", message: "ما وضع علامتك اليوم؟ حدّثنا عن مشروعك (اختياري — وإن كنت غير متأكد بعد فلا بأس).", submit: "إرسال الطلب", sending: "جارٍ الإرسال…", error: "راجع الحقول المحددة وحاول مرة أخرى.", choose: "اختر", budgets: { lean: "$250–800", mid: "$400–1,200", advanced: "$1,000–3,000", "not-sure": "غير متأكد بعد" }, markets: ["مصر", "السعودية", "الإمارات", "أخرى"], optional: "اختياري", placeholders: { name: "مثال: أحمد سامي", brand: "مثال: نور للعناية بالبشرة", phone: "50 123 4567", message: "مثال: نبيع منتجات عناية بالبشرة أونلاين في مصر، والإعلانات تجيب زيارات لكن الطلبات قليلة، ونريد إصلاح ذلك قبل التوسّع." },
+    : { step1: "عنك", step2: "مشروعك", step3: "الميزانية والتفاصيل", step4: "المراجعة والإرسال", name: "اسمك", email: "البريد الإلكتروني", phone: "رقم الهاتف / واتساب", country: "كود الدولة", brand: "العلامة / النشاط", market: "السوق", service: "الخدمات المطلوبة (اختر كل ما ينطبق)", budget: "الميزانية التقريبية", message: "ما وضع علامتك اليوم؟ حدّثنا عن مشروعك (اختياري — وإن كنت غير متأكد بعد فلا بأس).", submit: "إرسال الطلب", sending: "جارٍ الإرسال…", error: "راجع الحقول المحددة وحاول مرة أخرى.", turnstileError: "أكمل خطوة التحقق الأمني ثم حاول الإرسال مرة أخرى.", choose: "اختر", budgets: { lean: "$250–800", mid: "$400–1,200", advanced: "$1,000–3,000", "not-sure": "غير متأكد بعد" }, markets: ["مصر", "السعودية", "الإمارات", "أخرى"], optional: "اختياري", placeholders: { name: "مثال: أحمد سامي", brand: "مثال: نور للعناية بالبشرة", phone: "50 123 4567", message: "مثال: نبيع منتجات عناية بالبشرة أونلاين في مصر، والإعلانات تجيب زيارات لكن الطلبات قليلة، ونريد إصلاح ذلك قبل التوسّع." },
         successTitle: "تم إرسال طلبك بنجاح", successBody: "حفظنا طلبك — هذا يكفي ولا يلزمك شيء آخر. نهدف للرد خلال يوم عمل واحد. وإن فضّلت، يمكنك أيضًا إرسال الرسالة نفسها عبر واتساب أو البريد بالأسفل.",
         failTitle: "رسالتك جاهزة", failBody: "تعذّر حفظ طلبك تلقائيًا، فأرسل الرسالة الكاملة بالأسفل عبر واتساب أو البريد الإلكتروني؛ لم يضع شيء.",
         sendWhats: "أرسل على واتساب", sendMail: "أرسل بالبريد الإلكتروني", close: "إغلاق", another: "إرسال طلب آخر", mailSubject: "طلب مشروع جديد — Trio Vibe",
@@ -150,6 +209,18 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   const fieldErrorText: Record<string, string> = lang === "en"
     ? { name: "Please enter your name (at least 2 characters).", email: "Please enter a valid email address.", phone: "Please enter a valid phone number.", brand: initial.diagnostic ? "Brand is optional — leave it blank, or enter at least 2 characters." : "Please enter your brand or business name.", market: "Please choose your market.", service_needed: "Please choose at least one service.", budget_range: "Please choose a budget range.", message: "Please tell us a little more (at least 10 characters)." }
     : { name: "اكتب اسمك (حرفين على الأقل).", email: "اكتب بريدًا إلكترونيًا صحيحًا.", phone: "اكتب رقم هاتف صحيحًا.", brand: initial.diagnostic ? "العلامة اختيارية؛ اتركها فارغة أو اكتب حرفين على الأقل." : "اكتب اسم العلامة أو النشاط.", market: "اختر السوق.", service_needed: "اختر خدمة واحدة على الأقل.", budget_range: "اختر نطاق الميزانية.", message: "اكتب تفاصيل أكثر قليلًا (١٠ أحرف على الأقل)." };
+
+  // One diagnostic definition everywhere in this form: a review with a
+  // reply within one business day naming the starting point and the
+  // first fix. No free-call promise and no invented duration or price.
+  const diagnosticNext = lang === "en"
+    ? "We review your current position and reply within one business day with the starting point and the first fix."
+    : "نراجع وضعك الحالي ونرد خلال يوم عمل واحد بنقطة البداية وأول إصلاح.";
+  const successBody = initial.diagnostic
+    ? (lang === "en"
+      ? `We saved your diagnostic request — that is enough, nothing else is required. ${diagnosticNext} If you prefer, you can also send the same message on WhatsApp or by email below.`
+      : `حفظنا طلب التشخيص — هذا يكفي ولا يلزمك شيء آخر. ${diagnosticNext} وإن فضّلت، يمكنك أيضًا إرسال الرسالة نفسها عبر واتساب أو البريد بالأسفل.`)
+    : t.successBody;
 
   const buildMessage = (b: Brief) => [
     lang === "en" ? "Hello Trio Vibe, I'd like to start a project." : "أهلًا Trio Vibe، أرغب في بدء مشروع.",
@@ -298,16 +369,61 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
       refreshCompleted();
       return;
     }
+    // Turnstile token: callback value first, then the hidden
+    // cf-turnstile-response input the widget injects, then the API.
+    // When a site key is configured a missing token stops the submit
+    // here with a clear error instead of failing silently server-side.
+    const turnstileToken = turnstileTokenRef.current
+      || String(data.get("cf-turnstile-response") ?? "").trim()
+      || window.turnstile?.getResponse(turnstileWidgetId.current)
+      || "";
+    if (turnstileSiteKey && !turnstileToken) {
+      setState("error");
+      setTurnstileError(true);
+      setMessage(t.turnstileError);
+      setOpenStep(4);
+      requestAnimationFrame(() => turnstileRef.current?.focus({ preventScroll: false }));
+      return;
+    }
+    setTurnstileError(false);
     setFieldErrors({}); setState("sending");
-    const parsed = contactSchema.safeParse({ ...brief, intent: initial.diagnostic ? "diagnostic" as const : "project" as const, company_website: String(data.get("company_website") ?? ""), startedAt: startedAt.current });
+    const intent = initial.diagnostic ? "diagnostic" as const : "project" as const;
+    const leadSource = readLeadSource();
+    const parsed = contactSchema.safeParse({ ...brief, intent, lead_source: leadSource, turnstileToken: turnstileToken || undefined, company_website: String(data.get("company_website") ?? ""), startedAt: startedAt.current });
     let saved = false;
+    let failureCode: string | undefined;
     if (parsed.success) {
       try {
         const result = await submit({ data: parsed.data });
         saved = Boolean(result.ok);
+        if (!result.ok) failureCode = result.code;
       } catch { saved = false; }
     }
-    if (saved) trackEvent("contact_submit", { intent: initial.diagnostic ? "diagnostic" : "project" });
+    resetTurnstile();
+    // A rejected/expired token is fixable on the spot: stay on the
+    // form (values intact, widget already reset) with a clear error.
+    // Other failures keep the WhatsApp/email fallback popout below.
+    if (failureCode === "turnstile_missing" || failureCode === "turnstile_failed") {
+      setState("error");
+      setTurnstileError(true);
+      setMessage(t.turnstileError);
+      setOpenStep(4);
+      requestAnimationFrame(() => turnstileRef.current?.focus({ preventScroll: false }));
+      return;
+    }
+    if (saved) {
+      // GA4 standard generate_lead (Meta: standard Lead). Code only —
+      // with no GA4/Pixel IDs configured nothing is loaded or sent.
+      // No value/currency: none is known at lead stage, none invented.
+      trackEvent("generate_lead", {
+        intent,
+        method: "contact_form",
+        ...(leadSource.utm_source ? { utm_source: leadSource.utm_source } : {}),
+        ...(leadSource.utm_medium ? { utm_medium: leadSource.utm_medium } : {}),
+        ...(leadSource.utm_campaign ? { utm_campaign: leadSource.utm_campaign } : {}),
+      });
+      trackEvent("contact_submit", { intent });
+    }
     setState("idle");
     setPopout({ brief, saved });
     form.reset();
@@ -423,7 +539,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         {errorFor("budget_range")}
       </fieldset>
       <div><label htmlFor="contact-message" className={labelClass}>{t.message}</label><textarea id="contact-message" name="message" maxLength={2000} rows={5} defaultValue={initial.message} placeholder={t.placeholders.message} aria-invalid={fieldErrors["message"] ? true : undefined} aria-describedby={describedBy("message")} className={inputCls("message")} />{errorFor("message")}</div>
-      {initial.diagnostic && !initial.summary ? <input type="hidden" name="summary_prefill" value={lang === "en" ? "Request: marketing diagnostic." : "الطلب: تشخيص تسويقي."} /> : null}
+      {initial.diagnostic && !initial.summary ? <input type="hidden" name="summary_prefill" value={lang === "en" ? "Request: marketing diagnostic — review and reply within one business day with the starting point and the first fix." : "الطلب: تشخيص تسويقي — مراجعة ورد خلال يوم عمل واحد بنقطة البداية وأول إصلاح."} /> : null}
       {initial.summary ? <div className="rounded-2xl border border-primary/30 bg-background/60 p-4">
         <label htmlFor="contact-summary" className={labelClass}>{lang === "en" ? "Your calculator summary (editable)" : "ملخص الحاسبة الخاص بك (قابل للتحرير)"}</label>
         <textarea id="contact-summary" name="summary_prefill" rows={4} defaultValue={initial.summary} className={input} />
@@ -442,7 +558,9 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
           </div>))}
       </dl> : <p className="text-base text-muted-foreground">{lang === "en" ? "Complete the earlier steps to review your request here." : "أكمل الخطوات السابقة لمراجعة طلبك هنا."}</p>}
       <div className="rounded-2xl border border-border bg-background/60 p-4 text-base leading-7 text-muted-foreground">
-        <p>{lang === "en" ? "What happens next: we review your brief and aim to reply within one business day on the phone/WhatsApp or email you left. A short call then fixes scope, final price and currency in writing before any work starts." : "ما الذي يحدث بعد الإرسال؟ نراجع طلبك ونهدف للرد خلال يوم عمل واحد على الهاتف/واتساب أو البريد الذي تركته. ثم تثبّت مكالمة قصيرة حجم العمل والسعر النهائي وعملته كتابةً قبل بدء أي عمل."}</p>
+        <p>{initial.diagnostic
+          ? (lang === "en" ? `What happens next: ${diagnosticNext}` : `ما الذي يحدث بعد الإرسال؟ ${diagnosticNext}`)
+          : (lang === "en" ? "What happens next: we review your brief and aim to reply within one business day on the phone/WhatsApp or email you left. A short call then fixes scope, final price and currency in writing before any work starts." : "ما الذي يحدث بعد الإرسال؟ نراجع طلبك ونهدف للرد خلال يوم عمل واحد على الهاتف/واتساب أو البريد الذي تركته. ثم تثبّت مكالمة قصيرة حجم العمل والسعر النهائي وعملته كتابةً قبل بدء أي عمل.")}</p>
         <p className="mt-2">{lang === "en" ? <>Your details are used only to reply to this request, are never sold, and you can ask us to delete them any time — see the <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">privacy page</a>.</> : <>بياناتك تُستخدم للرد على هذا الطلب فقط، ولا تُباع أبدًا، ويمكنك طلب حذفها في أي وقت — راجع <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">صفحة الخصوصية</a>.</>}</p>
       </div>
       <label htmlFor="contact-consent" className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border bg-card/40 p-4 text-base leading-7 ${consentError ? "border-red-400 ring-1 ring-red-400/70" : "border-border"}`}>
@@ -450,7 +568,10 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         <span>{req}{lang === "en" ? <> I agree that Trio Vibe may use my details to reply to this request, as described in the <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">privacy page</a>.</> : <> أوافق على استخدام Trio Vibe لبياناتي للرد على هذا الطلب، كما هو موضح في <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">صفحة الخصوصية</a>.</>}</span>
       </label>
       {consentError ? <p id="contact-consent-error" role="alert" className="text-sm font-medium text-red-300">{lang === "en" ? "Please tick the consent box to send your request." : "حدّد خانة الموافقة لإرسال طلبك."}</p> : null}
-      {import.meta.env["VITE_TURNSTILE_SITE_KEY"] ? <div className="cf-turnstile" data-sitekey={import.meta.env["VITE_TURNSTILE_SITE_KEY"]} data-theme="dark" /> : null}
+      {turnstileSiteKey ? <div>
+        <div ref={turnstileRef} tabIndex={-1} role="group" aria-label={lang === "en" ? "Security check" : "التحقق الأمني"} aria-invalid={turnstileError ? true : undefined} aria-describedby={turnstileError ? "contact-turnstile-error" : undefined} className="min-h-[65px] scroll-mt-32 outline-none" />
+        {turnstileError ? <p id="contact-turnstile-error" role="alert" className="mt-2 text-sm font-medium text-red-300">{t.turnstileError}</p> : null}
+      </div> : null}
       {/* Submit stays enabled and validates on submit; only the sending
           state disables it, at full contrast (no faded opacity). */}
       <button type="submit" disabled={state === "sending"} aria-busy={state === "sending"} className="relative z-10 min-h-12 scroll-mt-32 scroll-mb-10 rounded-full px-7 py-4 text-base font-semibold disabled:cursor-wait disabled:hover:scale-100 btn-primary">{state === "sending" ? t.sending : t.submit}</button>
@@ -467,8 +588,10 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
               <button type="button" onClick={() => setPopout(null)} aria-label={t.close} className="grid size-11 shrink-0 place-items-center rounded-full border border-border hover:border-primary"><X className="size-5" /></button>
             </div>
             <h3 id="contact-popout-title" className="mt-4 font-display text-2xl sm:text-3xl">{popout.saved ? t.successTitle : t.failTitle}</h3>
-            <p className="mt-3 text-base leading-8 text-muted-foreground">{popout.saved ? t.successBody : t.failBody}</p>
-            {popout.saved ? <ol className="mt-4 list-decimal space-y-1.5 ps-5 text-sm leading-6 text-muted-foreground"><li>{lang === "en" ? "We review your brief and reply within one business day on the phone/WhatsApp or email you left." : "نراجع طلبك ونرد خلال يوم عمل واحد على الهاتف/واتساب أو البريد الذي تركته."}</li><li>{lang === "en" ? "A short call fixes scope, final price and currency in writing." : "مكالمة قصيرة تثبّت حجم العمل والسعر النهائي وعملته كتابةً."}</li></ol> : null}
+            <p className="mt-3 text-base leading-8 text-muted-foreground">{popout.saved ? successBody : t.failBody}</p>
+            {popout.saved ? <ol className="mt-4 list-decimal space-y-1.5 ps-5 text-sm leading-6 text-muted-foreground">{initial.diagnostic
+              ? <li>{diagnosticNext}</li>
+              : <><li>{lang === "en" ? "We review your brief and reply within one business day on the phone/WhatsApp or email you left." : "نراجع طلبك ونرد خلال يوم عمل واحد على الهاتف/واتساب أو البريد الذي تركته."}</li><li>{lang === "en" ? "A short call fixes scope, final price and currency in writing." : "مكالمة قصيرة تثبّت حجم العمل والسعر النهائي وعملته كتابةً."}</li></>}</ol> : null}
             <pre className="mt-5 whitespace-pre-wrap rounded-2xl border border-border bg-card p-4 font-sans text-base leading-7">{popMessage}</pre>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <a href={`https://wa.me/201094262726?text=${encodeURIComponent(popMessage)}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click", { location: "contact_success" })} className="flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold btn-primary"><WhatsAppIcon className="size-5" />{t.sendWhats}</a>

@@ -3,6 +3,9 @@ type AnalyticsEvent =
   | "contact_form_start"
   | "contact_form_step_complete"
   | "contact_submit"
+  // GA4's standard recommended event for a successfully submitted lead
+  // form; Meta's equivalent standard event is Lead (see sendToMeta).
+  | "generate_lead"
   | "whatsapp_click"
   | "pricing_plan_click"
   | "case_study_open"
@@ -74,7 +77,9 @@ function sendToMeta(event: AnalyticsEvent, values: AnalyticsValues): boolean {
   // Lead for a successfully submitted contact form. Everything else
   // stays a custom event under its existing name.
   if (event === "page_view") window.fbq("track", "PageView");
-  else if (event === "contact_submit") window.fbq("track", "Lead", values);
+  // Lead fires once, from generate_lead; the legacy contact_submit
+  // event stays a custom event so the pair never double-counts.
+  else if (event === "generate_lead") window.fbq("track", "Lead", values);
   else window.fbq("trackCustom", event, values);
   return true;
 }
@@ -104,4 +109,85 @@ export function flushQueuedAnalytics() {
     if (queued.metaPending) queued.metaPending = !sendToMeta(queued.event, queued.values);
     return queued.gaPending || queued.metaPending;
   });
+}
+
+// --- Lead attribution ---------------------------------------------------
+// First-touch capture of where a lead came from, kept in sessionStorage
+// so UTM/click-id parameters survive SPA navigation from the landing
+// page to the contact form (they are usually gone from the URL by the
+// time the form is submitted). This is independent of GA4/Meta: it
+// runs and is stored with the lead even while both are unconfigured.
+// Field names mirror leadSourceSchema in contact.ts, which validates
+// and length-caps everything again on the server.
+export type LeadSourceValues = {
+  utm_source: string;
+  utm_medium: string;
+  utm_campaign: string;
+  utm_term: string;
+  utm_content: string;
+  gclid: string;
+  fbclid: string;
+  referrer: string;
+  landing_page: string;
+};
+
+const LEAD_SOURCE_STORAGE_KEY = "tv_lead_source";
+const LEAD_SOURCE_PARAM_KEYS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "gclid",
+  "fbclid",
+] as const;
+
+const emptyLeadSource = (): LeadSourceValues => ({
+  utm_source: "", utm_medium: "", utm_campaign: "", utm_term: "",
+  utm_content: "", gclid: "", fbclid: "", referrer: "", landing_page: "",
+});
+
+function leadSourceFromCurrentUrl(): LeadSourceValues {
+  const values = emptyLeadSource();
+  const params = new URLSearchParams(window.location.search);
+  for (const key of LEAD_SOURCE_PARAM_KEYS) values[key] = (params.get(key) ?? "").trim();
+  values.referrer = document.referrer || "";
+  values.landing_page = `${window.location.pathname}${window.location.search}`;
+  return values;
+}
+
+const hasCampaignParams = (values: LeadSourceValues) =>
+  LEAD_SOURCE_PARAM_KEYS.some((key) => values[key]);
+
+export function readLeadSource(): LeadSourceValues {
+  if (typeof window === "undefined") return emptyLeadSource();
+  let stored = emptyLeadSource();
+  try {
+    const raw = window.sessionStorage.getItem(LEAD_SOURCE_STORAGE_KEY);
+    if (raw) stored = { ...emptyLeadSource(), ...(JSON.parse(raw) as Partial<LeadSourceValues>) };
+  } catch { /* storage unavailable: fall through to the current URL */ }
+  // Parameters on the current URL (e.g. the visitor landed straight on
+  // the contact page from an ad) win over the stored first touch.
+  const current = leadSourceFromCurrentUrl();
+  if (!hasCampaignParams(current)) {
+    return { ...stored, landing_page: stored.landing_page || current.landing_page, referrer: stored.referrer || current.referrer };
+  }
+  const merged = { ...stored };
+  for (const key of LEAD_SOURCE_PARAM_KEYS) if (current[key]) merged[key] = current[key];
+  merged.referrer = current.referrer || stored.referrer;
+  merged.landing_page = current.landing_page;
+  return merged;
+}
+
+// Called from the layout on every route: records the first touch of
+// the session, and refreshes it when a later arrival carries fresh
+// campaign parameters (a new ad click in the same session).
+export function captureLeadSource() {
+  if (typeof window === "undefined") return;
+  try {
+    const current = leadSourceFromCurrentUrl();
+    const existing = window.sessionStorage.getItem(LEAD_SOURCE_STORAGE_KEY);
+    if (existing && !hasCampaignParams(current)) return;
+    window.sessionStorage.setItem(LEAD_SOURCE_STORAGE_KEY, JSON.stringify(readLeadSource()));
+  } catch { /* storage unavailable (private mode etc.): form still reads the URL */ }
 }

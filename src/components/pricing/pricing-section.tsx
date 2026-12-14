@@ -119,19 +119,30 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
             {headingLevel === 1 ? <h2 className="mt-2 text-2xl font-bold">{ar ? p.name_ar : p.name_en}</h2> : <h3 className="mt-2 text-2xl font-bold">{ar ? p.name_ar : p.name_en}</h3>}
             <p className="mt-2 text-base leading-7 text-muted-foreground">{ar ? p.promise_ar : p.promise_en}</p>
             <p className="mt-4 text-lg font-semibold text-primary">{PLAN_RANGES[p.slug] ? <span className="bidi-num">${fmt(PLAN_RANGES[p.slug]!.min)}–${fmt(PLAN_RANGES[p.slug]!.max)}</span> : (ar ? "اطلب عرض سعر" : "Request a quote")}{PLAN_RANGES[p.slug] ? <span className="text-sm font-medium text-muted-foreground"> {PLAN_RANGES[p.slug]!.per === "month" ? (ar ? "/ شهريًا" : "/ month") : (ar ? "/ للمشروع" : "/ project")}</span> : null}</p>
-            {teaser ? (
-              /* One outputs line on the home teaser instead of the full
-                 feature list (which lives on the pricing page) — the same
-                 real items, condensed, no quantities invented. */
-              <p className="plan-outputs mt-4 text-sm leading-6 text-muted-foreground">
-                <strong className="text-foreground">{ar ? "المخرجات: " : "Outputs: "}</strong>
-                {(ar ? p.features_ar : p.features_en).join(" · ")}
-              </p>
-            ) : (
-              <ul className="mt-4 space-y-2">{(ar ? p.features_ar : p.features_en).map(f => <li key={f} className="flex items-start gap-2"><Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" /><span>{f}</span></li>)}</ul>
-            )}
+            {(() => {
+              /* Partner includes everything in Growth and adds to it — said
+                 explicitly in both modes so the top plan never reads
+                 narrower than the one below it, whatever features the
+                 admin saved. Skipped only when the saved features already
+                 say it (the home teaser list does). */
+              const features = ar ? p.features_ar : p.features_en;
+              const includes = p.slug === "partner" && !features.some(f => /growth|النمو/i.test(f))
+                ? (ar ? "كل ما في باقة النمو: نظام المحتوى الشهري وإدارة السوشيال ميديا والحملات المدفوعة وشراء الإعلانات والمراجعة الشهرية" : "Everything in Growth: the monthly content system, social media management, paid campaigns & media buying, and the monthly review")
+                : null;
+              return teaser ? (
+                /* One outputs line on the home teaser instead of the full
+                   feature list (which lives on the pricing page) — the same
+                   real items, condensed, no quantities invented. */
+                <p className="plan-outputs mt-4 text-sm leading-6 text-muted-foreground">
+                  <strong className="text-foreground">{ar ? "المخرجات: " : "Outputs: "}</strong>
+                  {[...(includes ? [includes] : []), ...features].join(" · ")}
+                </p>
+              ) : (
+                <ul className="mt-4 space-y-2">{[...(includes ? [includes] : []), ...features].map(f => <li key={f} className="flex items-start gap-2"><Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" /><span>{f}</span></li>)}</ul>
+              );
+            })()}
             <p className="plan-who mt-4 text-base leading-7 text-muted-foreground">{ar ? p.who_ar : p.who_en}</p>
-            {teaser ? null : (() => { const detail = planDetails[p.slug]; const deliverables = (ar ? p.deliverables_ar : p.deliverables_en)?.length ? (ar ? p.deliverables_ar! : p.deliverables_en!) : detail ? (ar ? detail.deliverables_ar : detail.deliverables_en) : []; const excluded = (ar ? p.excluded_ar : p.excluded_en) || (detail ? (ar ? detail.excluded_ar : detail.excluded_en) : ""); const duration = (ar ? p.duration_ar : p.duration_en) || (detail ? (ar ? detail.duration_ar : detail.duration_en) : ""); return (<div className="mt-4 space-y-3 border-t border-border pt-4 text-sm leading-6 text-muted-foreground">
+            {teaser ? null : (() => { const detail = planDetails[p.slug]; const savedDeliverables = (ar ? p.deliverables_ar : p.deliverables_en)?.length ? (ar ? p.deliverables_ar! : p.deliverables_en!) : detail ? (ar ? detail.deliverables_ar : detail.deliverables_en) : []; const deliverables = p.slug === "partner" && !savedDeliverables.some(d => /growth|النمو/i.test(d)) ? [ar ? "كل مخرجات باقة النمو، وفوقها ما يلي" : "All Growth deliverables, plus the following", ...savedDeliverables] : savedDeliverables; const excluded = (ar ? p.excluded_ar : p.excluded_en) || (detail ? (ar ? detail.excluded_ar : detail.excluded_en) : ""); const duration = (ar ? p.duration_ar : p.duration_en) || (detail ? (ar ? detail.duration_ar : detail.duration_en) : ""); return (<div className="mt-4 space-y-3 border-t border-border pt-4 text-sm leading-6 text-muted-foreground">
               {deliverables.length ? <div><p className="font-semibold text-foreground">{ar ? "المخرجات" : "Deliverables"}</p><ul className="mt-1.5 space-y-1.5">{deliverables.map((d) => <li key={d} className="flex items-start gap-2"><Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" /><span>{d}</span></li>)}</ul></div> : null}
               {duration ? <p><strong className="text-foreground">{ar ? "المدة: " : "Duration: "}</strong>{duration}</p> : null}
               {excluded ? <p><strong className="text-foreground">{ar ? "غير مشمول: " : "Not included: "}</strong>{excluded}</p> : null}

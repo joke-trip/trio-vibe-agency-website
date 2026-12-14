@@ -7,9 +7,13 @@ import { SectionShell } from "@/components/ui/section-shell";
 import { MediaImage } from "@/components/ui/media-image";
 import { Stagger, StaggerItem } from "@/components/ui/reveal";
 
-// The 8 real work sectors, visible and one click away: cover image from the
-// sector's own archive, real image count from the database, direct link to
-// the sector page. No hidden archive behind filters.
+// The real work sectors from the database, visible and one click away:
+// cover image from the sector's own archive, real image count, direct link
+// to the sector page. No hidden archive behind filters, and no sector is
+// promised here that has no browsable archive behind it (real estate has
+// case work elsewhere on the site but no sector archive, so it is not
+// listed or implied in this section). The sector count in the copy comes
+// from the data itself, never a hardcoded number that can drift.
 export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
   sectors: Tables<"sectors">[];
   counts: Record<string, number>;
@@ -25,8 +29,8 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
       eyebrow={eyebrow}
       title={ar ? "أعمالنا حسب القطاع." : "Our work, by sector."}
       sub={ar
-        ? `${total} ${imagesWord(total, lang)} من أعمالنا الفعلية في ثمانية قطاعات. اختر قطاعك وشاهد الأعمال مباشرة.`
-        : `${total} ${imagesWord(total, lang)} of our actual work across eight sectors. Pick yours and see the work directly.`}
+        ? `${total} ${imagesWord(total, lang)} من أعمالنا الفعلية في ${sectors.length} قطاعات. اختر قطاعك وشاهد الأعمال مباشرة.`
+        : `${total} ${imagesWord(total, lang)} of our actual work across ${sectors.length} sectors. Pick yours and see the work directly.`}
     >
       <Stagger className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
         {sectors.map((sector) => (

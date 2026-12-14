@@ -14,15 +14,32 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   useEffect(() => {
-    const targets = [...document.querySelectorAll("footer, button[type='submit']")];
-    if (!targets.length) return;
+    // Hide while the footer, a submit button, or the home page's final
+    // CTA (#start) is on screen — on mobile the float sat over that last
+    // call to action and competed with it. Targets are re-scanned when
+    // the DOM changes, so SPA navigation into the home page (where #start
+    // only exists) is picked up instead of only the first mount.
     const visible = new Set<Element>();
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => { if (entry.isIntersecting) visible.add(entry.target); else visible.delete(entry.target); });
       setBlocked(visible.size > 0);
     }, { threshold: 0.08 });
-    targets.forEach((target) => observer.observe(target));
-    return () => observer.disconnect();
+    const scan = () => {
+      const targets = [...document.querySelectorAll("footer, button[type='submit'], #start")];
+      const current = new Set(targets);
+      visible.forEach((el) => { if (!current.has(el)) { visible.delete(el); observer.unobserve(el); } });
+      targets.forEach((target) => observer.observe(target));
+      setBlocked(visible.size > 0);
+    };
+    scan();
+    let queued = false;
+    const mutations = new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; scan(); });
+    });
+    mutations.observe(document.body, { childList: true, subtree: true });
+    return () => { mutations.disconnect(); observer.disconnect(); };
   }, []);
   if (!digits) return null;
   return (

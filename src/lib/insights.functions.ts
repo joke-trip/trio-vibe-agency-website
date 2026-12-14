@@ -71,14 +71,24 @@ export const getInsights = createServerFn({ method: "GET" })
       (!categoryId || a.category_id === categoryId || categories.find((c) => c.id === categoryId)?.slug === fallbackCategories.find((c) => c.id === a.category_id)?.slug) &&
       (!data.query || `${a.title_en} ${a.title_ar} ${a.excerpt_en} ${a.excerpt_ar}`.toLowerCase().includes(data.query.toLowerCase())));
     const deepen = (row: Tables<"articles">) => { const fb = fallbackArticles.find((a) => a.slug_en === row.slug_en); return fb ? { ...row, title_ar: fb.title_ar, title_en: fb.title_en, excerpt_ar: fb.excerpt_ar, excerpt_en: fb.excerpt_en, body_ar: fb.body_ar, body_en: fb.body_en, seo_title_ar: row.seo_title_ar || fb.seo_title_ar, seo_title_en: row.seo_title_en || fb.seo_title_en, seo_description_ar: row.seo_description_ar || fb.seo_description_ar, seo_description_en: row.seo_description_en || fb.seo_description_en } : row; };
+    // Deepest first: the 48 transferred long-form articles carry no
+    // verified publish date, so date ordering buried them behind the 11
+    // short dated pieces. Rank by real body length (the transferred
+    // bodies live in ogArticleBodies), newest first only as a tiebreak.
+    const depth = (row: Tables<"articles">) => {
+      const full = ogArticleBodies[row.slug_en];
+      return full ? full.en.length + full.ar.length : (row.body_en?.length ?? 0) + (row.body_ar?.length ?? 0);
+    };
     const merged = [...dbArticles.map(deepen), ...local]
-      .sort((a, b) => Date.parse(b.published_at ?? b.created_at) - Date.parse(a.published_at ?? a.created_at));
+      .sort((a, b) => depth(b) - depth(a) || Date.parse(b.published_at ?? b.created_at) - Date.parse(a.published_at ?? a.created_at));
     const PAGE_SIZE = 9;
     const articles = merged.slice((data.page - 1) * PAGE_SIZE, data.page * PAGE_SIZE).map((a) => ({ ...a, body_ar: "", body_en: "" }));
     const usedCategorySlugs = new Set([...dbArticles, ...fallbackArticles].map((a) => fallbackCategories.find((c) => c.id === a.category_id)?.slug).filter(Boolean));
     const visibleCategories = categories.filter((c) => usedCategorySlugs.has(c.slug) || articles.some((a) => a.category_id === c.id));
+    // Featured is the deepest article, not the featured flag: that flag
+    // sits on a short seed article and would headline the thin piece.
     const featured = data.page === 1 && !data.query && !data.category
-      ? articles.find((item) => item.featured) ?? articles[0] ?? null
+      ? articles.find((item) => item.featured && ogArticleBodies[item.slug_en]) ?? articles[0] ?? null
       : null;
     // Covers are local generated WebP files now: no media query, no
     // signing round-trip, no sector-archive lookup per article.
@@ -146,7 +156,8 @@ export const getArticle = createServerFn({ method: "GET" })
     const media = await signMedia(admin, mediaRows);
     if (!article.cover_media_id) await attachSectorCovers(client, admin, [article], media);
     const documentSigned = await signPaths(admin, "documents", documents.map((doc) => doc.storage_path));
-    const relatedList = (related.length ? related : fallbackArticles.filter((a) => a.slug_en !== article.slug_en).slice(0, 2))
+    const relatedList = (related.length ? related : fallbackArticles.filter((a) => a.slug_en !== article.slug_en)
+      .sort((a, b) => (ogArticleBodies[b.slug_en] ? 1 : 0) - (ogArticleBodies[a.slug_en] ? 1 : 0)).slice(0, 2))
       .filter((a, i, all) => all.findIndex((x) => x.title_en === a.title_en) === i);
     const relatedMedia: Record<string, import("./content.types").Media> = {};
     const relatedCoverIds = [...new Set(relatedList.map((a) => a.cover_media_id).filter((id): id is string => Boolean(id)))];
