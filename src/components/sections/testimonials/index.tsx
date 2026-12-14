@@ -5,7 +5,10 @@ import { Reveal } from "@/components/ui/reveal";
 
 // Twelve client testimonials transferred from the owner's previous agency
 // site (ogagencye.com) with permission, Arabic and English as published
-// there; the only adaptation is the agency name OG -> Trio Vibe.
+// there; the only adaptation is the agency name OG -> Trio Vibe. The old
+// homepage pairs each quote with that client's own thumbnail (company mark
+// or case card); those exact pairings are kept here. Its About page lists
+// the same twelve quotes with no portrait images at all.
 export const TESTIMONIALS = [
   {
     quote_en:
@@ -17,8 +20,9 @@ export const TESTIMONIALS = [
     role_en: "CEO, Fitness Reps",
     role_ar: "الرئيس التنفيذي، Fitness Reps",
     image: "/client-logos/fitness-reps-fitness-gym-logo.svg",
-    image_alt_en: "Fitness Reps client thumbnail from the original portfolio",
-    image_alt_ar: "صورة مصغرة لعميل Fitness Reps من البورتفليو الأصلي",
+    image_fit: "contain",
+    image_alt_en: "Fitness Reps client thumbnail from the original site",
+    image_alt_ar: "صورة مصغرة لعميل Fitness Reps من الموقع القديم",
   },
   {
     quote_en:
@@ -30,8 +34,9 @@ export const TESTIMONIALS = [
     role_en: "CEO, INNOV HR",
     role_ar: "الرئيس التنفيذي، INNOV HR",
     image: "/client-logos/innov-hr-solutions-logo.svg",
-    image_alt_en: "INNOV HR client thumbnail from the original portfolio",
-    image_alt_ar: "صورة مصغرة لعميل INNOV HR من البورتفليو الأصلي",
+    image_fit: "contain",
+    image_alt_en: "INNOV HR client thumbnail from the original site",
+    image_alt_ar: "صورة مصغرة لعميل INNOV HR من الموقع القديم",
   },
   {
     quote_en:
@@ -43,8 +48,9 @@ export const TESTIMONIALS = [
     role_en: "Art Creator",
     role_ar: "Art Creator",
     image: "/client-logos/art-creator-decorations-models-saudi-logo.svg",
-    image_alt_en: "Art Creator client thumbnail from the original portfolio",
-    image_alt_ar: "صورة مصغرة لعميل Art Creator من البورتفليو الأصلي",
+    image_fit: "contain",
+    image_alt_en: "Art Creator client thumbnail from the original site",
+    image_alt_ar: "صورة مصغرة لعميل Art Creator من الموقع القديم",
   },
   {
     quote_en:
@@ -56,8 +62,9 @@ export const TESTIMONIALS = [
     role_en: "Bin Cure",
     role_ar: "Bin Cure",
     image: "/client-logos/dr-amr-saeed-pain-treatment-logo.svg",
-    image_alt_en: "Dr. Amr Saeed client thumbnail from the original portfolio",
-    image_alt_ar: "صورة مصغرة لعميل Dr. Amr Saeed من البورتفليو الأصلي",
+    image_fit: "contain",
+    image_alt_en: "Dr. Amr Saeed client thumbnail from the original site",
+    image_alt_ar: "صورة مصغرة لعميل Dr. Amr Saeed من الموقع القديم",
   },
   {
     quote_en:
@@ -69,8 +76,9 @@ export const TESTIMONIALS = [
     role_en: "Kanera",
     role_ar: "Kanera",
     image: "/case-studies/kanera/kanera-card-480.svg",
-    image_alt_en: "Kanera client thumbnail from the original portfolio",
-    image_alt_ar: "صورة مصغرة لعميل Kanera من البورتفليو الأصلي",
+    image_fit: "cover",
+    image_alt_en: "Kanera client thumbnail from the original site",
+    image_alt_ar: "صورة مصغرة لعميل Kanera من الموقع القديم",
   },
   {
     quote_en:
@@ -82,8 +90,9 @@ export const TESTIMONIALS = [
     role_en: "Al Hazza Group & Al Taj Mills",
     role_ar: "مجموعة الهزاع ومطاحن التاج",
     image: "/client-logos/al-hazaa-flour-mills-logo.svg",
-    image_alt_en: "Al Hazza Group client thumbnail from the original portfolio",
-    image_alt_ar: "صورة مصغرة لعميل Al Hazza Group من البورتفليو الأصلي",
+    image_fit: "contain",
+    image_alt_en: "Al Hazza Group client thumbnail from the original site",
+    image_alt_ar: "صورة مصغرة لعميل Al Hazza Group من الموقع القديم",
   },
   {
     quote_en:
@@ -95,8 +104,9 @@ export const TESTIMONIALS = [
     role_en: "Al Rimah Al Awali (Sayyib)",
     role_ar: "الرماح العوالي (صيّب)",
     image: "/client-logos/sayyib-cleaning-personal-care-products-logo.svg",
-    image_alt_en: "Sayyib client thumbnail from the original portfolio",
-    image_alt_ar: "صورة مصغرة لعميل Sayyib من البورتفليو الأصلي",
+    image_fit: "contain",
+    image_alt_en: "Sayyib client thumbnail from the original site",
+    image_alt_ar: "صورة مصغرة لعميل Sayyib من الموقع القديم",
   },
   {
     quote_en:
@@ -107,8 +117,9 @@ export const TESTIMONIALS = [
     role_en: "KGY & Shulqi",
     role_ar: "KGY وShulqi",
     image: "/case-studies/kgy/kgy-card-480.svg",
-    image_alt_en: "KGY client thumbnail from the original portfolio",
-    image_alt_ar: "صورة مصغرة لعميل KGY من البورتفليو الأصلي",
+    image_fit: "cover",
+    image_alt_en: "KGY client thumbnail from the original site",
+    image_alt_ar: "صورة مصغرة لعميل KGY من الموقع القديم",
   },
   {
     quote_en:
@@ -120,8 +131,9 @@ export const TESTIMONIALS = [
     role_en: "CEO, KGY & Shulqi",
     role_ar: "الرئيس التنفيذي، KGY وShulqi",
     image: "/case-studies/kgy/kgy-card-480.svg",
-    image_alt_en: "KGY client thumbnail from the original portfolio",
-    image_alt_ar: "صورة مصغرة لعميل KGY من البورتفليو الأصلي",
+    image_fit: "cover",
+    image_alt_en: "KGY client thumbnail from the original site",
+    image_alt_ar: "صورة مصغرة لعميل KGY من الموقع القديم",
   },
   {
     quote_en:
@@ -133,8 +145,9 @@ export const TESTIMONIALS = [
     role_en: "Owner, Mother Made & LivingWell",
     role_ar: "مالك Mother Made وLivingWell",
     image: "/client-logos/mother-made-beauty-care-products-logo.svg",
-    image_alt_en: "Mother Made client thumbnail from the original portfolio",
-    image_alt_ar: "صورة مصغرة لعميل Mother Made من البورتفليو الأصلي",
+    image_fit: "contain",
+    image_alt_en: "Mother Made client thumbnail from the original site",
+    image_alt_ar: "صورة مصغرة لعميل Mother Made من الموقع القديم",
   },
   {
     quote_en:
@@ -145,9 +158,10 @@ export const TESTIMONIALS = [
     name_ar: "هاني نزار",
     role_en: "Founder, Savoury & Pistachio",
     role_ar: "مؤسس Savoury وPistachio",
-    image: "/client-logos/pistachio-oriental-western-sweets-ice-cream-logo.svg",
-    image_alt_en: "Pistachio client thumbnail from the original portfolio",
-    image_alt_ar: "صورة مصغرة لعميل Pistachio من البورتفليو الأصلي",
+    image: "/client-logos/savoury-hospitality-development-logo.svg",
+    image_fit: "contain-dark",
+    image_alt_en: "Savoury client thumbnail from the original site",
+    image_alt_ar: "صورة عميل Savoury المصغرة من الموقع القديم",
   },
   {
     quote_en:
@@ -159,8 +173,9 @@ export const TESTIMONIALS = [
     role_en: "Owner, Jouri, Fitness Reps, Five Senses & View Clinics",
     role_ar: "مالك جوري وFitness Reps وFive Senses وعيادات View",
     image: "/client-logos/jouri-ward-restaurant-cafe-logo.svg",
-    image_alt_en: "Ward Jouri client thumbnail from the original portfolio",
-    image_alt_ar: "صورة مصغرة لعميل Ward Jouri من البورتفليو الأصلي",
+    image_fit: "contain",
+    image_alt_en: "Ward Jouri client thumbnail from the original site",
+    image_alt_ar: "صورة مصغرة لعميل Ward Jouri من الموقع القديم",
   },
 ] as const;
 
@@ -293,7 +308,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
       id="testimonials"
       aria-roledescription="carousel"
       aria-label={ar ? "شهادات العملاء" : "Client testimonials"}
-      className="container-site py-5 sm:py-7"
+      className="container-site py-4 sm:py-7"
       onMouseEnter={() => setInteractionPaused(true)}
       onMouseLeave={() => setInteractionPaused(false)}
       onFocus={() => setInteractionPaused(true)}
@@ -354,21 +369,33 @@ export function Testimonials({ lang }: { lang: Lang }) {
                 >
                   <div className="flex h-full flex-col rounded-2xl border border-border/80 bg-card/80 p-4 shadow-[0_12px_32px_rgba(0,0,0,0.18)] sm:p-5">
                     <figcaption className="flex items-center gap-3">
-                      <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-1.5 ring-1 ring-black/10">
+                      <span
+                        className={`grid h-14 w-20 shrink-0 place-items-center overflow-hidden rounded-[14px] ring-1 ring-white/15 ${
+                          item.image_fit === "cover"
+                            ? "bg-black"
+                            : item.image_fit === "contain-dark"
+                              ? "bg-black p-1.5"
+                              : "bg-white p-2"
+                        }`}
+                      >
                         <img
                           src={item.image}
                           alt={ar ? item.image_alt_ar : item.image_alt_en}
-                          width={56}
+                          width={80}
                           height={56}
                           loading="lazy"
-                          className="max-h-full max-w-full object-contain"
+                          className={
+                            item.image_fit === "cover"
+                              ? "h-full w-full object-cover"
+                              : "max-h-full max-w-full object-contain"
+                          }
                         />
                       </span>
-                      <span className="min-w-0">
-                        <span className="block truncate font-display text-base font-bold sm:text-lg">
+                      <span className="min-w-0 flex-1">
+                        <span className="block break-words font-display text-base font-bold leading-6 sm:text-lg">
                           {ar ? item.name_ar : item.name_en}
                         </span>
-                        <span className="mt-0.5 block text-[13px] leading-5 text-muted-foreground">
+                        <span className="mt-0.5 block break-words text-[13px] leading-5 text-muted-foreground">
                           {ar ? item.role_ar : item.role_en}
                         </span>
                       </span>
@@ -379,7 +406,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
                     </figcaption>
                     <blockquote
                       className={`mt-3 text-[15px] leading-7 text-foreground/95 sm:text-base sm:leading-7 ${
-                        expanded === i ? "" : "line-clamp-5 lg:line-clamp-6"
+                        expanded === i ? "" : "line-clamp-4 lg:line-clamp-5"
                       }`}
                     >
                       {ar ? item.quote_ar : item.quote_en}
