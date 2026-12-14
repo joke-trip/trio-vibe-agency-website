@@ -1554,13 +1554,13 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
 .defer-section[data-defer="partners"]{contain-intrinsic-size:auto 430px}
 .defer-section[data-defer="cases"]{contain-intrinsic-size:auto 1120px}
 .defer-section[data-defer="testimonials"]{contain-intrinsic-size:auto 580px}
-.defer-section[data-defer="sectors"]{contain-intrinsic-size:auto 600px}
+.defer-section[data-defer="sectors"]{contain-intrinsic-size:auto 470px}
 .defer-section[data-defer="situations"]{contain-intrinsic-size:auto 1080px}
 .defer-section[data-defer="services"]{contain-intrinsic-size:auto 860px}
 .defer-section[data-defer="pricing"]{contain-intrinsic-size:auto 1120px}
 .defer-section[data-defer="process"]{contain-intrinsic-size:auto 1650px}
 .defer-section[data-defer="about"]{contain-intrinsic-size:auto 720px}
-.defer-section[data-defer="guidance"]{contain-intrinsic-size:auto 1380px}
+.defer-section[data-defer="guidance"]{contain-intrinsic-size:auto 1000px}
 @media(min-width:1024px){
   .defer-section[data-defer="partners"]{contain-intrinsic-size:auto 470px}
   .defer-section[data-defer="cases"]{contain-intrinsic-size:auto 920px}
@@ -1571,10 +1571,65 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
   .defer-section[data-defer="pricing"]{contain-intrinsic-size:auto 880px}
   .defer-section[data-defer="process"]{contain-intrinsic-size:auto 1420px}
   .defer-section[data-defer="about"]{contain-intrinsic-size:auto 660px}
-  .defer-section[data-defer="guidance"]{contain-intrinsic-size:auto 980px}
+  .defer-section[data-defer="guidance"]{contain-intrinsic-size:auto 860px}
 }
 
 @media(min-width:1024px){
   .hero-main .welcome3d-chip-0{top:12px}
   .hero-main .welcome3d-chip-1{top:12px}
+}
+
+/* --- Heading hierarchy + shorter home (round 2, 2026-12-14) ---
+   Measured before: hero h1 30.4px on phones while every h2 was
+   30.6px (360px) / 32px (390px) — section headings were bigger than
+   the page headline, all h2s were one huge size regardless of the
+   size their component asked for, and an eyebrow used as a heading
+   (proof "01 — Results") rendered at the same 30.6/32px because the
+   global h1/h2 !important rules beat the layered eyebrow utility.
+   One scale now, clearly stepped at every width (px):
+     width        360/390   768    1024    1440
+     hero h1       30.4     35.3    41.6    54.4   (#top rules above)
+     page h1       33.6     35.3    47.1    54.4
+     h2            23.2     23.2    28.7    36.8
+     h3            19.2     19.2    24.6    30.4
+     eyebrow h.    12.8/14.1 (ar) at every width
+   Secondary headings that ask for a small size in markup (text-xl
+   card titles, text-sm/base/lg/xl h3s, the small clamp h2s) get
+   exactly that size back instead of the section size. Prose-article
+   and #work/#team scoped rules keep winning on specificity.
+   Hero spacing is untouched: #top h1 keeps its measured mobile
+   size, so the card/eyebrow/headline gaps do not move. */
+h1{font-size:clamp(2.1rem,4.6vw,3.4rem)!important;line-height:1.15!important}
+html[dir="rtl"] h1{line-height:1.38!important}
+h2{font-size:clamp(1.45rem,2.8vw,2.3rem)!important;line-height:1.22!important}
+html[dir="rtl"] h2{line-height:1.42!important}
+h3{font-size:clamp(1.2rem,2.4vw,1.9rem)!important;line-height:1.3!important}
+html[dir="rtl"] h3{line-height:1.5!important}
+/* Small page titles (admin, sign-in, error) stay small. */
+h1.text-\[clamp\(1\.4rem\,2\.8vw\,2\.1rem\)\]{font-size:clamp(1.4rem,2.8vw,2.1rem)!important}
+h1.text-\[clamp\(1\.6rem\,3\.4vw\,2\.6rem\)\]{font-size:clamp(1.6rem,3.4vw,2.6rem)!important}
+/* Secondary h2s: restore the size the component asked for. */
+h2.text-xl{font-size:1.25rem!important}
+h2.text-\[clamp\(1\.35rem\,2\.6vw\,2rem\)\]{font-size:clamp(1.35rem,2.6vw,2rem)!important}
+h2.text-\[clamp\(1\.4rem\,2\.8vw\,2\.1rem\)\]{font-size:clamp(1.4rem,2.8vw,2.1rem)!important}
+h2.text-\[clamp\(1\.5rem\,3vw\,2\.2rem\)\]{font-size:clamp(1.5rem,3vw,2.2rem)!important}
+@media(max-width:640px){h2.text-\[1\.35rem\]{font-size:1.35rem!important}}
+/* Secondary h3s (sector names, pillars, card titles) stay card-sized. */
+h3.text-sm{font-size:.875rem!important}
+h3.text-base{font-size:1rem!important}
+h3.text-lg{font-size:1.125rem!important}
+h3.text-xl{font-size:1.25rem!important}
+/* An eyebrow is a label, never a display heading, on any element. */
+h1.eyebrow,h2.eyebrow,h3.eyebrow{font-size:.8rem!important;line-height:1.5!important;font-weight:600}
+html[dir="rtl"] h1.eyebrow,html[dir="rtl"] h2.eyebrow,html[dir="rtl"] h3.eyebrow{font-size:.88rem!important}
+/* Hero headline: same measured mobile size as before this round. */
+@media(max-width:640px){
+  #top h1{font-size:1.9rem!important;line-height:1.28!important}
+  html[dir="rtl"] #top h1{line-height:1.4!important}
+  /* Sectors on phones: same visible snap row, slightly narrower
+     cards and no reserved title height, so the section is shorter
+     without hiding any sector. */
+  #sectors .snap-start{width:9rem}
+  #sectors h3{min-height:0}
+  #sectors .container-site>p{margin-top:.75rem}
 }

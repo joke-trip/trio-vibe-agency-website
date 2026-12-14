@@ -63,7 +63,13 @@ export const submitBrief = createServerFn({ method: "POST" })
     };
     // Structured lead attribution once the columns exist; until the
     // SQL above is applied the insert retries with the labelled
-    // message block so no lead is lost on a missing column.
+    // message block so no lead is lost on a missing column. The
+    // same retry covers the old message check (10–2000 chars,
+    // check-violation 23514) rejecting an empty/short optional
+    // message until db/contact-message-length.sql is applied
+    // manually in Supabase: the attribution block lifts the stored
+    // message into the old range, capped at 2000. After that SQL
+    // runs, the structured insert stores the message as written.
     const structuredRow = {
       ...baseRow,
       message: data.message,
@@ -84,7 +90,7 @@ export const submitBrief = createServerFn({ method: "POST" })
     let { error } = await supabaseAdmin
       .from("contact_submissions")
       .insert(structuredRow as never);
-    if (error && (error.code === "PGRST204" || error.code === "42703" || /column/i.test(error.message))) {
+    if (error && (error.code === "PGRST204" || error.code === "42703" || error.code === "23514" || /column/i.test(error.message))) {
       const storedMessage = appendLeadSource(data.message, formatLeadSourceBlock(data.intent, data.lead_source));
       ({ error } = await supabaseAdmin
         .from("contact_submissions")

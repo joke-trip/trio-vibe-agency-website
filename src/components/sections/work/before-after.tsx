@@ -2,6 +2,7 @@ import { ChevronsLeftRight } from "lucide-react";
 import { useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
 import type { CaseGalleryImage } from "@/lib/case-studies-detail";
+import { localSrcSet } from "@/lib/responsive-image";
 
 // Before/after evidence slider, taken from the owner's original site and
 // rebuilt in Trio Vibe's investigation identity: the "after" is pinned over
@@ -83,17 +84,27 @@ export function BeforeAfter({ pairs, lang }: { pairs: BeforeAfterPair[]; lang: L
       >
         <img
           src={pair.before.src}
+          srcSet={localSrcSet(pair.before.src)}
+          sizes="(max-width: 768px) 100vw, 960px"
           alt={ar ? pair.before.alt_ar : pair.before.alt_en}
           width={pair.before.w}
           height={pair.before.h}
+          loading="lazy"
+          decoding="async"
+          fetchPriority="low"
           draggable={false}
           className="aspect-[16/10] w-full object-cover object-top grayscale-[35%]"
         />
         <img
           src={pair.after.src}
+          srcSet={localSrcSet(pair.after.src)}
+          sizes="(max-width: 768px) 100vw, 960px"
           alt={ar ? pair.after.alt_ar : pair.after.alt_en}
           width={pair.after.w}
           height={pair.after.h}
+          loading="lazy"
+          decoding="async"
+          fetchPriority="low"
           draggable={false}
           className="absolute inset-0 aspect-[16/10] h-full w-full object-cover object-top"
           style={{ clipPath: `inset(0 0 0 ${pos}%)` }}

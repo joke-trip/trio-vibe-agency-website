@@ -39,7 +39,13 @@ export const contactSchema = z
     market: z.string().trim().min(2).max(80),
     service_needed: z.string().trim().min(2).max(400),
     budget_range: z.string().trim().max(80).default(""),
-    message: z.string().trim().max(2000).default(""),
+    // Message is optional: empty or short is fine, only the 2000-char
+    // ceiling applies. The old database check (10–2000) rejected
+    // empty/short messages at save time even though the form calls
+    // the field optional; db/contact-message-length.sql relaxes the
+    // column to match, and the server retries with the attribution
+    // block until that SQL has been applied manually.
+    message: z.string().trim().max(2000, "message too long (max 2000 characters)").default(""),
     // Which path the form was opened on. Only "diagnostic" relaxes the
     // brand/budget requirement; anything else keeps full validation.
     intent: z.enum(["diagnostic", "project"]).optional(),

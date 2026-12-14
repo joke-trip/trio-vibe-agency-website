@@ -160,6 +160,11 @@ const FAQS = [
 export function HomeGuidance({ lang }: { lang: Lang }) {
   const ar = lang === "ar";
   const [open, setOpen] = useState(0);
+  // Phones show the first three questions; the rest fold behind one
+  // toggle so the home page is shorter. Nothing is removed: every
+  // question stays in the DOM and one tap away, and desktop always
+  // shows the full list.
+  const [showAllFaq, setShowAllFaq] = useState(false);
   return (
     <section className="container-site py-6 sm:py-9" aria-labelledby="home-guidance-title">
       <Reveal>
@@ -188,11 +193,12 @@ export function HomeGuidance({ lang }: { lang: Lang }) {
           <p className="eyebrow">{ar ? "أسئلة قبل البدء" : "Questions before we start"}</p>
           <h3 className="mt-3 font-display text-3xl font-bold leading-tight rtl:leading-[1.35]">{ar ? "إجابات واضحة قبل أي التزام." : "Clear answers before any commitment."}</h3>
         </div>
+        <div>
         <div className="divide-y divide-border border-y border-border">
           {FAQS.map((faq, index) => {
             const expanded = open === index;
             return (
-              <div key={faq.q_en}>
+              <div key={faq.q_en} className={!showAllFaq && index >= 3 ? "hidden lg:block" : undefined}>
                 <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? -1 : index)} className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-start font-display text-lg font-bold">
                   {ar ? faq.q_ar : faq.q_en}<ChevronDown className={`size-5 shrink-0 text-primary transition-transform motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} />
                 </button>
@@ -200,6 +206,14 @@ export function HomeGuidance({ lang }: { lang: Lang }) {
               </div>
             );
           })}
+        </div>
+        <button type="button" aria-expanded={showAllFaq} onClick={() => setShowAllFaq((v) => !v)}
+          className="btn-secondary mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 font-bold lg:hidden">
+          {showAllFaq
+            ? (ar ? "عرض أسئلة أقل" : "Show fewer questions")
+            : (ar ? `عرض كل الأسئلة (${FAQS.length})` : `Show all questions (${FAQS.length})`)}
+          <ChevronDown aria-hidden className={`size-5 shrink-0 text-primary transition-transform motion-reduce:transition-none ${showAllFaq ? "rotate-180" : ""}`} />
+        </button>
         </div>
       </div>
     </section>

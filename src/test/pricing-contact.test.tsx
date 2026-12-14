@@ -167,4 +167,22 @@ describe("ContactForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "تابع إلى مشروعك" }));
     expect(screen.getByText("اكتب رقم هاتف صحيح.")).toBeTruthy();
   });
+
+  it("lets an empty optional message through step 3 to review", () => {
+    const { container } = render(<ContactForm lang="ar" capabilities={capabilities} />);
+    fireEvent.change(screen.getByLabelText(/اسمك/), { target: { value: "أحمد" } });
+    fireEvent.change(screen.getByLabelText(/العلامة/), { target: { value: "علامتي" } });
+    fireEvent.change(screen.getByLabelText(/البريد الإلكتروني/), { target: { value: "a@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "تابع إلى مشروعك" }));
+    fireEvent.click(screen.getByLabelText("شراء الإعلانات"));
+    fireEvent.click(screen.getByLabelText("مصر"));
+    fireEvent.click(screen.getByRole("button", { name: "تابع إلى الميزانية والتفاصيل" }));
+    expect(container.querySelector("#contact-step-3-body")!.className).not.toContain("hidden");
+    fireEvent.click(screen.getByLabelText(/غير متأكد بعد/));
+    // Message left blank: no 10-char minimum blocks the review step.
+    expect((screen.getByLabelText(/علامتك واقفة فين/, { selector: "textarea" }) as HTMLTextAreaElement).value).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "راجع قبل الإرسال" }));
+    expect(container.querySelector("#contact-step-4-body")!.className).not.toContain("hidden");
+    expect(screen.queryByText(/2000 حرف أو أقل/)).toBeNull();
+  });
 });
