@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
 import { SectionShell } from "@/components/ui/section-shell";
 import { caseStudies, type CaseStudy } from "@/lib/case-studies";
+import { localSrcSet, localThumb } from "@/lib/responsive-image";
 
 // Case studies as one open investigation dossier instead of ten identical
 // cards: a pinned evidence photo, red thread and stamp on the board, and a
@@ -196,7 +197,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
           <div className="relative z-[1] grid items-center gap-5 px-4 pb-6 pt-14 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:px-12 lg:pb-9 lg:pt-16">
             <figure
               ref={photoRef}
-              className="case-photo relative mx-auto w-full max-w-xl"
+              className="case-photo relative mx-auto w-full max-w-xl sm:max-w-xl"
               onPointerMove={tilt}
               onPointerLeave={untilt}
             >
@@ -207,6 +208,9 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               <span aria-hidden className="case-tape" />
               <img
                 src={item.image}
+                srcSet={localSrcSet(item.image)}
+                sizes="(max-width: 640px) 92vw, 576px"
+                fetchPriority="low"
                 alt={ar ? item.alt_ar : item.alt_en}
                 width={1440}
                 height={900}
@@ -316,7 +320,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               >
                 <span className="relative block overflow-hidden">
                   <img
-                    src={c.image}
+                    src={localThumb(c.image)}
                     alt={
                       ar
                         ? `عمل ${c.client} في دراسة حالة Trio Vibe`

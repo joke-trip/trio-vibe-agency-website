@@ -498,7 +498,7 @@ export function PortfolioUnified({
                     className="mt-6 scroll-mt-40 rounded-3xl border border-border bg-card/60 p-4 sm:mt-8 sm:p-6"
                   >
                     <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 border-b border-border pb-4 sm:flex sm:flex-wrap sm:gap-x-4">
-                      <span className="flex shrink-0 items-center justify-center rounded-2xl border border-border bg-background/40 px-2 py-1 sm:px-3">
+                      <span className="flex shrink-0 items-center justify-center">
                         <BrandLogo brand={brand} lang={lang} size="sm" />
                       </span>
                       <div className="min-w-0 text-start sm:flex-1">

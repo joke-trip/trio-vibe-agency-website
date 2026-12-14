@@ -6,7 +6,7 @@ import { signMedia, signPaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
 import { isRemovedMedia } from "./brand-groups";
-import { articleCoverSector, categoryAlias, fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "./fallback-content";
+import { articleCoverSector, articleLinks, categoryAlias, fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "./fallback-content";
 
 const lang = z.enum(["en", "ar"]);
 async function context(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
@@ -72,7 +72,7 @@ export const getInsights = createServerFn({ method: "GET" })
     const deepen = (row: Tables<"articles">) => { const fb = fallbackArticles.find((a) => a.slug_en === row.slug_en); return fb ? { ...row, title_ar: fb.title_ar, title_en: fb.title_en, excerpt_ar: fb.excerpt_ar, excerpt_en: fb.excerpt_en, body_ar: fb.body_ar, body_en: fb.body_en, seo_title_ar: row.seo_title_ar || fb.seo_title_ar, seo_title_en: row.seo_title_en || fb.seo_title_en, seo_description_ar: row.seo_description_ar || fb.seo_description_ar, seo_description_en: row.seo_description_en || fb.seo_description_en } : row; };
     const merged = [...dbArticles.map(deepen), ...local]
       .sort((a, b) => Date.parse(b.published_at ?? b.created_at) - Date.parse(a.published_at ?? a.created_at));
-    const PAGE_SIZE = 12;
+    const PAGE_SIZE = 6;
     const articles = merged.slice((data.page - 1) * PAGE_SIZE, data.page * PAGE_SIZE);
     const usedCategorySlugs = new Set([...dbArticles, ...fallbackArticles].map((a) => fallbackCategories.find((c) => c.id === a.category_id)?.slug).filter(Boolean));
     const visibleCategories = categories.filter((c) => usedCategorySlugs.has(c.slug) || articles.some((a) => a.category_id === c.id));
@@ -110,9 +110,9 @@ export const getArticle = createServerFn({ method: "GET" })
         article: fast,
         category: fallbackCategories.find((item) => item.id === fast.category_id) ?? null,
         cover: null,
-        services: fallbackServices.slice(0, 3),
-        sectors: fallbackSectors.filter((s) => s.slug === articleCoverSector[fast.slug_en]).concat(fallbackSectors.slice(0, 2)).filter((s, i, all) => all.findIndex((x) => x.slug === s.slug) === i).slice(0, 3),
-        related: fallbackArticles.filter((a) => a.slug_en !== fast.slug_en).slice(0, 2),
+        services: fallbackServices.filter((s) => s.slug === articleLinks[fast.slug_en]?.service),
+        sectors: fallbackSectors.filter((s) => s.slug === (articleLinks[fast.slug_en]?.sector ?? articleCoverSector[fast.slug_en])),
+        related: (articleLinks[fast.slug_en]?.related ?? []).map((slug) => fallbackArticles.find((a) => a.slug_en === slug)).filter((a): a is NonNullable<typeof a> => Boolean(a)),
         relatedMedia: {} as Record<string, import("./content.types").Media>,
         documents, downloadSection: downloadSections[0] ?? null,
         documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),

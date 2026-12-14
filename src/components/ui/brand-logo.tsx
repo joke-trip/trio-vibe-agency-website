@@ -36,19 +36,33 @@ export function BrandLogo({ brand, lang, size = "md" }: { brand: BrandGroup; ite
   const name = lang === "ar" ? brand.name_ar : brand.name_en;
   const box =
     size === "xs"
-      ? "h-8 w-16"
+      ? "h-9 w-20"
       : size === "sm"
-        ? "h-11 w-20 sm:h-12 sm:w-24"
-        : "h-16 w-28 sm:h-20 sm:w-36";
+        ? "h-14 w-28 sm:h-16 sm:w-32"
+        : "h-20 w-36 sm:h-24 sm:w-44";
+  // Optical sizing: a 5.5:1 wordmark and a square emblem in the same box
+  // read at wildly different sizes. The img fills the plate and
+  // object-contain fits it; plate padding per aspect bucket equalises
+  // visual weight (wide marks get vertical room taken away, tall marks
+  // get horizontal room taken away), centred on one unified plate.
+  const [w, h] = LOGO_DIMS[brand.slug] ?? [512, 512];
+  const aspect = w / h;
+  const bucket = aspect >= 3.5 ? 0 : aspect >= 2.2 ? 1 : aspect >= 1.4 ? 2 : aspect >= 0.9 ? 3 : 4;
+  const pad = {
+    xs: ["px-1.5 py-2.5", "px-1.5 py-2", "px-2 py-1.5", "px-4 py-1", "px-5 py-1"],
+    sm: ["px-2.5 py-5", "px-2.5 py-4", "px-3 py-3", "px-6 py-2", "px-8 py-1.5"],
+    md: ["px-3 py-6 sm:py-7", "px-3 py-5 sm:py-6", "px-4 py-3.5 sm:py-4", "px-8 py-2.5 sm:px-10", "px-11 py-2 sm:px-14"],
+  }[size][bucket];
   return (
-    <span className={`${box} flex shrink-0 items-center justify-center`}>
+    <span className={`${box} brand-logo-plate relative block shrink-0 overflow-hidden rounded-2xl`}>
       <img
         src={`/brand-logos/${brand.slug}.svg`}
         alt={lang === "ar" ? `شعار ${name}` : `${name} logo`}
-        width={LOGO_DIMS[brand.slug]?.[0] ?? 512} height={LOGO_DIMS[brand.slug]?.[1] ?? 512}
+        width={w} height={h}
         loading="lazy"
         decoding="async"
-        className="max-h-full max-w-full object-contain drop-shadow-[0_2px_10px_rgba(249,115,22,0.22)]"
+        fetchPriority="low"
+        className={`absolute inset-0 h-full w-full object-contain ${pad}`}
         onError={(event) => { event.currentTarget.style.display = "none"; }}
       />
     </span>

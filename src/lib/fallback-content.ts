@@ -16,7 +16,7 @@ const sectorRows: [string, string, string, string, string][] = [
 ];
 export const fallbackSectors = sectorRows.map(([slug, name_en, name_ar, intro_en, intro_ar], i) => ({
   id: `fallback-sector-${slug}`, slug, name_en, name_ar, intro_en, intro_ar,
-  seo_title_en: `${name_en} Marketing & Design Work in Egypt & Saudi Arabia — Trio Vibe`, seo_title_ar: `تسويق وتصميم ${name_ar} في مصر والسعودية — Trio Vibe`,
+  seo_title_en: `${name_en} Marketing & Design Work in Egypt, Saudi Arabia & the UAE — Trio Vibe`, seo_title_ar: `تسويق وتصميم ${name_ar} في مصر والسعودية والإمارات — Trio Vibe`,
   seo_description_en: intro_en, seo_description_ar: intro_ar,
   sort_order: i + 1, visible: true, created_at: now, updated_at: now,
 })) as unknown as Tables<"sectors">[];
@@ -84,7 +84,7 @@ ${(serviceIncludes[slug]?.ar ?? []).map((x) => `- ${x}`).join("\n") || "- نطا
 ## كيف يسير العمل؟
 
 مكالمة قصيرة، ثم نطاق وسعر مكتوبان، وبعدها إنتاج على دفعات قابلة للمراجعة.`, 
-  seo_title_en: `${title_en} Services in Egypt & Saudi Arabia — Trio Vibe`, seo_title_ar: `خدمات ${title_ar} في مصر والسعودية — Trio Vibe`,
+  seo_title_en: `${title_en} Services in Egypt, Saudi Arabia & the UAE — Trio Vibe`, seo_title_ar: `خدمات ${title_ar} في مصر والسعودية والإمارات — Trio Vibe`,
   seo_description_en: intro_en, seo_description_ar: intro_ar,
   status: "published", visible: true, sort_order: i + 1, created_at: now, updated_at: now,
 })) as unknown as Tables<"services">[];
@@ -161,6 +161,21 @@ export const articleCoverSector: Record<string, string> = Object.fromEntries(art
 // Every article cover is a generated brand-identity creative in
 // public/articles/generated/ (compressed WebP, 1200x675) — never an old
 // sector-archive photo or a placeholder.
+// Each article links to ONE relevant service, sector and market page
+// (plus two related articles) instead of generic first-three lists.
+export const articleLinks: Record<string, { service: string; sector: string; market: string; related: string[] }> = {
+  "seo-ai-search-people-first": { service: "marketing-strategy", sector: "agency-b2b", market: "uae", related: ["ai-marketing-keep-your-brand", "choose-marketing-agency-egypt-gulf"] },
+  "ai-marketing-keep-your-brand": { service: "content-creation", sector: "agency-b2b", market: "saudi-arabia", related: ["seo-ai-search-people-first", "content-plan-includes"] },
+  "measure-creative-before-spending": { service: "creative-strategy", sector: "products-ecommerce", market: "saudi-arabia", related: ["read-meta-ads-results", "clicks-no-whatsapp"] },
+  "content-plan-includes": { service: "social-media-management", sector: "beauty-aesthetics", market: "egypt", related: ["ai-marketing-keep-your-brand", "social-media-for-clinics"] },
+  "logo-vs-brand-identity": { service: "brand-identity", sector: "beauty-aesthetics", market: "uae", related: ["choose-marketing-agency-egypt-gulf", "content-plan-includes"] },
+  "read-meta-ads-results": { service: "media-buying", sector: "products-ecommerce", market: "egypt", related: ["measure-creative-before-spending", "clicks-no-whatsapp"] },
+  "social-media-for-clinics": { service: "social-media-management", sector: "medical-clinics", market: "saudi-arabia", related: ["clinic-lead-cost-method", "content-plan-includes"] },
+  "construction-marketing": { service: "branding-strategy", sector: "construction", market: "saudi-arabia", related: ["choose-marketing-agency-egypt-gulf", "logo-vs-brand-identity"] },
+  "clicks-no-whatsapp": { service: "paid-advertising", sector: "products-ecommerce", market: "egypt", related: ["read-meta-ads-results", "measure-creative-before-spending"] },
+  "choose-marketing-agency-egypt-gulf": { service: "marketing-strategy", sector: "agency-b2b", market: "uae", related: ["seo-ai-search-people-first", "logo-vs-brand-identity"] },
+  "clinic-lead-cost-method": { service: "media-buying", sector: "medical-clinics", market: "egypt", related: ["social-media-for-clinics", "read-meta-ads-results"] },
+};
 export const articleBrandCover: Record<string, string> = Object.fromEntries(articleSeeds.map((a) => [a.slug, `/articles/generated/${a.slug}.svg`]));
 // Per-article depth: each piece gets its own mistakes, checklist and FAQ,
 // written for its topic. (Previously one identical template was appended to
@@ -201,7 +216,7 @@ export const fallbackArticles = articleSeeds.map((a, i) => ({
   author_id: null, cover_media_id: null, featured: i === 0, status: "published", visible: true,
   published_at: a.date ?? now, news_date: a.date ? a.date.slice(0, 10) : null, primary_keyword_en: a.keyword_en, primary_keyword_ar: a.keyword_ar,
   search_intent_en: a.keyword_en, search_intent_ar: a.keyword_ar,
-  seo_title_en: `${a.keyword_en} in Egypt & Saudi Arabia | ${a.title_en} — Trio Vibe`, seo_title_ar: `${a.keyword_ar} في مصر والسعودية | ${a.title_ar} — Trio Vibe`,
+  seo_title_en: `${a.keyword_en} in Egypt, Saudi Arabia & the UAE | ${a.title_en} — Trio Vibe`, seo_title_ar: `${a.keyword_ar} في مصر والسعودية والإمارات | ${a.title_ar} — Trio Vibe`,
   seo_description_en: a.excerpt_en, seo_description_ar: a.excerpt_ar,
   source_name: a.source_name ?? null, source_url: a.source_url ?? null, sort_order: i + 1, created_at: now, updated_at: now,
 })) as unknown as Tables<"articles">[];

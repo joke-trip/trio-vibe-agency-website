@@ -18,7 +18,7 @@ export const Route = createFileRoute("/$lang/insights/category/$category")({
     const lang = params.lang as "en" | "ar";
     const category = loaderData?.categories.find((item) => item.slug === params.category);
     const name = category ? localized(category, "title", lang) : "Articles";
-    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/insights/category/${params.category}`, title: marketTitle(lang === "en" ? `${name} Articles — Trio Vibe` : `مقالات ${name} — Trio Vibe`, lang), description: lang === "en" ? `${name} articles for brands in Egypt and Saudi Arabia, published by Trio Vibe.` : `مقالات ${name} للعلامات في مصر والسعودية، منشورة من Trio Vibe.` });
+    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/insights/category/${params.category}`, title: marketTitle(lang === "en" ? `${name} Articles — Trio Vibe` : `مقالات ${name} — Trio Vibe`, lang), description: lang === "en" ? `${name} articles for brands in Egypt, Saudi Arabia and the UAE, published by Trio Vibe.` : `مقالات ${name} للعلامات في مصر والسعودية والإمارات، منشورة من Trio Vibe.` });
     return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "المقالات" : "Articles", `/${lang}/insights`], [name, ""]])] };
   },
   component: CategoryRoute,

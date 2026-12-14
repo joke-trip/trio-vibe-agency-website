@@ -32,7 +32,7 @@ export function Partners({ lang }: { lang: Lang }) {
         onTouchEnd={() => setTouchPaused(false)}
         onTouchCancel={() => setTouchPaused(false)}
       >
-        <div className={`marquee-track flex items-center gap-10 px-5 sm:gap-14 ${touchPaused || hoverPaused ? "is-paused" : ""}`} style={{ animationDuration: "70s" }}>
+        <div className={`marquee-track flex items-center gap-4 px-4 sm:gap-6 ${touchPaused || hoverPaused ? "is-paused" : ""}`} style={{ animationDuration: "70s" }}>
           {[...brands, ...brands].map((brand, index) => {
             const duplicate = index >= brands.length;
             const name = ar ? brand.name_ar : brand.name_en;
@@ -43,10 +43,10 @@ export function Partners({ lang }: { lang: Lang }) {
                 aria-hidden={duplicate || undefined}
                 tabIndex={duplicate ? -1 : undefined}
                 aria-label={ar ? `أعمال ${name}` : `${name} work`}
-                className="group flex w-36 shrink-0 flex-col items-center gap-2 rounded-2xl px-3 py-3 transition-colors hover:bg-card/60 focus-visible:bg-card/60 sm:w-44"
+                className="group flex h-36 w-40 shrink-0 flex-col items-center justify-start gap-2.5 rounded-2xl px-2 py-2.5 transition-colors hover:bg-card/60 focus-visible:bg-card/60 sm:h-40 sm:w-48"
               >
                 <BrandLogo brand={brand} lang={lang} />
-                <span className="max-w-full truncate text-center text-xs font-medium text-muted-foreground transition-colors group-hover:text-primary">{name}</span>
+                <span className="line-clamp-2 flex h-8 max-w-full items-start justify-center text-center text-xs font-medium leading-4 text-muted-foreground transition-colors group-hover:text-primary">{name}</span>
               </a>
             );
           })}

@@ -49,8 +49,13 @@ export function jsonLd(value: object) {
 export function marketTitle(title: string, lang: Lang): string {
   const clean = title.trim();
   if (!clean) return lang === "ar" ? "وكالة تسويق وتصميم في مصر والسعودية والإمارات — Trio Vibe" : "Marketing & Design Agency in Egypt, Saudi Arabia & the UAE — Trio Vibe";
-  const hasMarket = lang === "ar" ? /مصر|السعودية|الإمارات/.test(clean) : /Egypt|Saudi|UAE/i.test(clean);
-  if (hasMarket) return clean;
+  const hasUae = lang === "ar" ? /الإمارات/.test(clean) : /UAE|United Arab Emirates/i.test(clean);
+  if (hasUae) return clean;
+  // Partial market ("Egypt & Saudi Arabia") gets upgraded, not duplicated.
+  const upgraded = lang === "ar"
+    ? clean.replace(/مصر والسعودية/g, "مصر والسعودية والإمارات")
+    : clean.replace(/Egypt\s*&\s*Saudi Arabia/gi, "Egypt, Saudi Arabia & the UAE").replace(/Egypt and Saudi Arabia/gi, "Egypt, Saudi Arabia and the UAE");
+  if (upgraded !== clean) return upgraded;
   const market = lang === "ar" ? "في مصر والسعودية والإمارات" : "in Egypt, Saudi Arabia & the UAE";
   return clean.includes("— Trio Vibe")
     ? clean.replace("— Trio Vibe", `${market} — Trio Vibe`)

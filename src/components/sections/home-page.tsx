@@ -58,14 +58,14 @@ export function HomePage({ content }: { content: HomeContent }) {
   return <main>
     {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
     {section("proof") ? <Proof compact section={section("proof")!} cases={content.cases} media={content.media} lang={lang} /> : null}
-    <Partners lang={lang} />
-    <CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Case studies" : "02 — دراسات الحالة"} />
-    <Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"} />
-    <ServiceSlider lang={lang} />
+    <div className="defer-section"><Partners lang={lang} /></div>
+    <div className="defer-section"><CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Case studies" : "02 — دراسات الحالة"} /></div>
+    <div className="defer-section"><Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"} /></div>
+    <div className="defer-section"><ServiceSlider lang={lang} /></div>
     {section("downloads") ? <section className="container-site"><Downloads compact section={section("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}
-    {section("process") ? <Process section={numbered("process","05")!} steps={content.steps} lang={lang} /> : null}
-    <AboutTeaser lang={lang} />
-    <PricingSection teaser lang={lang} plans={defaultPlans.map((p) => p.slug === "growth" ? { ...p, most_chosen: true } : p)} whatsapp={content.contact.whatsapp} />
+    {section("process") ? <div className="defer-section"><Process section={numbered("process","05")!} steps={content.steps} lang={lang} /></div> : null}
+    <div className="defer-section"><AboutTeaser lang={lang} /></div>
+    <div className="defer-section"><PricingSection teaser lang={lang} plans={defaultPlans.map((p) => p.slug === "growth" ? { ...p, most_chosen: true } : p)} whatsapp={content.contact.whatsapp} /></div>
     <section id="start" className="container-site py-3 sm:py-8 lg:py-10">
       <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-6 text-center sm:px-10 sm:py-10">
         <div aria-hidden className="hero-glow" />

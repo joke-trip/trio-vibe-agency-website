@@ -186,7 +186,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
         </div>
 
         <div
-          className="evidence-board relative mt-7 overflow-hidden rounded-3xl border border-border"
+          className="evidence-board relative mt-5 overflow-hidden rounded-3xl border border-border"
           style={{ touchAction: "pan-y", cursor: dragging ? "grabbing" : "grab" }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -218,7 +218,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                     : `${i + 1} of ${SERVICES.length}: ${service.title_en}`
                 }
                 aria-hidden={i !== index}
-                className="relative grid min-h-[27rem] w-full shrink-0 items-center gap-2 px-5 pb-16 pt-12 sm:min-h-[24rem] sm:px-10 lg:min-h-[26rem] lg:grid-cols-[1.1fr_0.9fr] lg:px-14"
+                className="relative grid min-h-[23rem] w-full shrink-0 items-center gap-2 px-5 pb-14 pt-10 sm:min-h-[22rem] sm:px-10 lg:min-h-[26rem] lg:grid-cols-[1.1fr_0.9fr] lg:px-14"
               >
                 <span aria-hidden className="evidence-pin start-8 top-6" />
                 <span aria-hidden className="evidence-stamp end-5 top-6 sm:end-10">

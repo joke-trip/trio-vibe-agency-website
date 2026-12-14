@@ -8,7 +8,7 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
   const { lang, categories, articles, media, total, page, query, category } = content;
   const ar = lang === "ar";
   const categoryTitle = categories.find((item) => item.slug === category);
-  const pages = Math.max(1, Math.ceil(total / 12));
+  const pages = Math.max(1, Math.ceil(total / 6));
   const grid = content.featured ? articles.filter((item) => item.id !== content.featured?.id) : articles;
   const hasFilter = Boolean(query || category);
   const href = (nextPage: number) => {
@@ -19,11 +19,11 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
     return `${categoryPage ? `/${lang}/insights/category/${category}` : `/${lang}/insights`}${params.size ? `?${params}` : ""}`;
   };
   const clearHref = categoryPage && category ? `/${lang}/insights/category/${category}` : `/${lang}/insights`;
-  return <main className="container-site pb-16 pt-28 md:pt-32">
+  return <main className="container-site pb-12 pt-24 md:pt-28">
     <div className="relative"><BrandCharacter src="/brand/evidence-board.svg" className="pointer-events-none absolute -top-10 end-0 hidden w-52 opacity-90 lg:block xl:w-64" /><p className="eyebrow">{ar ? "Trio Vibe / المقالات" : "Trio Vibe / Articles"}</p>
     <h1 className="mt-5 max-w-5xl font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-none">{categoryPage && categoryTitle ? localized(categoryTitle, "title", lang) : ar ? "مقالات تسويق عملية لعلامات مصر والسعودية والإمارات." : "Practical marketing articles for brands in Egypt, Saudi Arabia and the UAE."}</h1>
     <p className="mt-7 max-w-2xl leading-8 text-muted-foreground">{ar ? "مقالات أصلية عملية في التسويق وتحسين محركات البحث واستخدام الذكاء الاصطناعي، بمصادر موثوقة ونصائح تطبقها مباشرة." : "Original, practical articles on marketing, SEO and using AI, with trusted sources and steps you can apply directly."}</p></div>
-    <form action={`/${lang}/insights`} role="search" className="mt-12 flex flex-col gap-3 sm:flex-row">
+    <form action={`/${lang}/insights`} role="search" className="mt-8 flex flex-col gap-3 sm:flex-row">
       <label htmlFor="insights-search" className="sr-only">{ar ? "ابحث في المقالات المنشورة" : "Search published articles"}</label>
       <input id="insights-search" type="search" name="q" defaultValue={query} maxLength={100} placeholder={ar ? "ابحث في المقالات المنشورة" : "Search published articles"} className="min-h-12 w-full rounded-full border border-border bg-card px-5 py-3 text-sm outline-none focus:border-primary" />
       <button type="submit" className="min-h-12 rounded-full px-7 py-3 text-sm font-semibold btn-primary">{ar ? "بحث" : "Search"}</button>
@@ -34,8 +34,8 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
       {categories.map((item) => <a key={item.id} href={`/${lang}/insights/category/${item.slug}`} aria-current={category === item.slug ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs ${category === item.slug ? "btn-chip-active" : "btn-chip"}`}>{localized(item, "title", lang)}</a>)}
     </nav>
     {hasFilter && articles.length ? <p role="status" className="mt-8 text-sm text-muted-foreground">{ar ? <>{articlesFoundLabel(total, lang)}{query ? <> عن «{query}»</> : null}{categoryTitle ? <> في {localized(categoryTitle, "title", lang)}</> : null}.</> : <>{articlesFoundLabel(total, lang)}{query ? <> for “{query}”</> : null}{categoryTitle ? <> in {localized(categoryTitle, "title", lang)}</> : null}.</>}</p> : null}
-    {content.featured ? <div className="mt-10"><ArticleCard article={content.featured} categories={categories} media={media} lang={lang} featured /></div> : null}
-    {grid.length ? <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">{grid.map((article) => <ArticleCard key={article.id} article={article} categories={categories} media={media} lang={lang} />)}</div>
+    {content.featured ? <div className="mt-7"><ArticleCard article={content.featured} categories={categories} media={media} lang={lang} featured /></div> : null}
+    {grid.length ? <div className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{grid.map((article) => <ArticleCard key={article.id} article={article} categories={categories} media={media} lang={lang} />)}</div>
     : articles.length ? null
     : <div className="mt-16 rounded-2xl border border-border p-10 text-center">
         <h2 className="font-display text-3xl">{hasFilter ? (ar ? "لا نتائج مطابقة." : "No matching articles.") : (ar ? "لا توجد مقالات منشورة هنا بعد." : "No published articles here yet.")}</h2>
