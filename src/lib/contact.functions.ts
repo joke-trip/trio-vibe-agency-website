@@ -41,6 +41,8 @@ export const submitBrief = createServerFn({ method: "POST" })
       budget_range: data.budget_range, message: data.message,
     });
     if (error) {
+      // describeError keeps code, message, details and hint, which is a
+      // superset of the code and message the previous line logged.
       console.error("[contact] insert into contact_submissions failed:", describeError(error));
       return { ok: false as const, message: "We couldn't save your brief. Please try WhatsApp instead." };
     }

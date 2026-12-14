@@ -562,8 +562,8 @@ export type Database = {
       contact_submissions: {
         Row: {
           brand: string
-          budget_selections: Json | null
           budget_range: string
+          budget_selections: Json | null
           created_at: string
           email: string | null
           id: string
@@ -619,6 +619,7 @@ export type Database = {
           created_at: string
           description_ar: string
           description_en: string
+          file_size: string | null
           id: string
           language: string
           page_count: number
@@ -634,6 +635,7 @@ export type Database = {
           created_at?: string
           description_ar?: string
           description_en?: string
+          file_size?: string | null
           id?: string
           language: string
           page_count: number
@@ -648,6 +650,7 @@ export type Database = {
           created_at?: string
           description_ar?: string
           description_en?: string
+          file_size?: string | null
           id?: string
           language?: string
           page_count?: number
