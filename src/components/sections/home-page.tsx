@@ -10,7 +10,7 @@ import { ServiceSlider } from "./service-slider";
 import { Cta } from "@/components/ui/cta";
 import { Reveal } from "@/components/ui/reveal";
 import { PricingSection, type Plan } from "@/components/pricing/pricing-section";
-import { Team } from "./team";
+import { AboutTeaser } from "./about";
 import { BrandCharacter } from "@/components/ui/brand-character";
 
 // Default plans: no prices (price_from stays null -> "Request a quote") and no
@@ -47,7 +47,7 @@ const defaultPlans: Plan[] = [
 
 // Home order (2026-12-13 dedupe): hero, results, brand logos, documented
 // case studies, sectors, service case-files, content-plan PDF, process,
-// founders, pricing teaser, final CTA. Services are told once (slider);
+// About teaser, pricing teaser, final CTA. Services are told once (slider);
 // capabilities/articles live on their own pages, not repeated here.
 export function HomePage({ content }: { content: HomeContent }) {
   const { lang } = content;
@@ -64,7 +64,7 @@ export function HomePage({ content }: { content: HomeContent }) {
     <ServiceSlider lang={lang} />
     {section("downloads") ? <section className="container-site"><Downloads compact section={section("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}
     {section("process") ? <Process section={numbered("process","05")!} steps={content.steps} lang={lang} /> : null}
-    {content.founders.length ? <Team section={{ eyebrow_en: "06 — The Trio", eyebrow_ar: "06 — الثلاثي", headline_en: "Meet the Trio.", headline_ar: "تعرّف على الثلاثي.", sub_en: "Three founders. You deal with us directly.", sub_ar: "ثلاثة مؤسسين، وتتعامل معنا مباشرة." } as never} founders={content.founders} media={content.media} lang={lang} /> : null}
+    <AboutTeaser lang={lang} />
     <PricingSection teaser lang={lang} plans={defaultPlans.map((p) => p.slug === "growth" ? { ...p, most_chosen: true } : p)} whatsapp={content.contact.whatsapp} />
     <section id="start" className="container-site py-3 sm:py-12 lg:py-16">
       <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-6 text-center sm:px-10 sm:py-16">

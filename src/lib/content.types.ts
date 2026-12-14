@@ -55,7 +55,6 @@ export type HomeContent = ShellContent & {
   channels: Tables<"channels">[];
   pillars: Tables<"pillars">[];
   steps: Tables<"process_steps">[];
-  founders: Tables<"founders">[];
   toolGroups: Tables<"tool_groups">[];
   tools: Tables<"tools">[];
   documents: Tables<"documents">[];
@@ -93,7 +92,6 @@ export type InsightsContent = ShellContent & {
   articles: Tables<"articles">[];
   featured: Tables<"articles"> | null;
   categories: Tables<"article_categories">[];
-  authors: Tables<"founders">[];
   media: Record<string, Media>;
   total: number;
   page: number;
@@ -103,7 +101,6 @@ export type InsightsContent = ShellContent & {
 export type ArticleContent = ShellContent & {
   article: Tables<"articles">;
   category: Tables<"article_categories"> | null;
-  author: Tables<"founders"> | null;
   cover: Media | null;
   services: Tables<"services">[];
   sectors: Tables<"sectors">[];
@@ -120,7 +117,7 @@ const SPELLING: [RegExp, string][] = [
   [/\b300\+\s*(clients?|brands?|projects?|عميل|علامة|مشروع)?/gi, ""],
   [/الأكثر اختيارًا|Most chosen/gi, ""],
   [/ايجنسي/g, "الوكالات"], [/الطبي والعيادات/g, "العيادات والرعاية الصحية"], [/ادارة اعمال/g, "إدارة الأعمال"], [/إدارة اعمال/g, "إدارة الأعمال"],
-  [/مؤمن طارق/g, "مومن طارق"], [/عربيات/g, "السيارات"],
+[/عربيات/g, "السيارات"],
   [/انشاءات/g, "إنشاءات"], [/الانطلاق/g, "الانطلاق"], [/ادارة/g, "إدارة"], [/اعمال/g, "أعمال"],
   [/شغلنا/g, "أعمالنا"], [/حجم الشغل/g, "حجم العمل"],
   // One Egypt+Gulf register: no phonetic transliteration in DB copy either.

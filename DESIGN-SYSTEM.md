@@ -70,9 +70,9 @@ no gold, no cream/serif template look).
   $1,000–3,000/month. Calculator outputs a numeric estimate adjusted by
   market (EG 0.65 / SA 1.4 / AE 1.5) and scope, with approximate local
   conversion; ad spend separate; final price fixed in writing.
-- Founders shown on contact with collective specialties (identity /
-  content / performance); individual bio/specialty renders from DB when
-  filled — never invented per person.
+- About us page carries the brand story, how we work, team specialties
+  (identity / content / performance), numbers and markets. No personal
+  names or portraits are shown anywhere on the public site.
 - Arabic copy: one professional human register (simple fusha), no dialect
   mixing in UI strings. Motion: transform/opacity, Velvet ease, touch 3D
   drift on hero, marquee pauses on interaction, reduced-motion respected.

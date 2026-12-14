@@ -5,7 +5,7 @@ import { ArticleCard } from "./article-card";
 import { BrandCharacter } from "@/components/ui/brand-character";
 
 export function InsightsIndex({ content, categoryPage = false }: { content: InsightsContent; categoryPage?: boolean }) {
-  const { lang, categories, articles, authors, media, total, page, query, category } = content;
+  const { lang, categories, articles, media, total, page, query, category } = content;
   const ar = lang === "ar";
   const categoryTitle = categories.find((item) => item.slug === category);
   const pages = Math.max(1, Math.ceil(total / 12));
@@ -34,8 +34,8 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
       {categories.map((item) => <a key={item.id} href={`/${lang}/insights/category/${item.slug}`} aria-current={category === item.slug ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs ${category === item.slug ? "btn-chip-active" : "btn-chip"}`}>{localized(item, "title", lang)}</a>)}
     </nav>
     {hasFilter && articles.length ? <p role="status" className="mt-8 text-sm text-muted-foreground">{ar ? <>{articlesFoundLabel(total, lang)}{query ? <> عن «{query}»</> : null}{categoryTitle ? <> في {localized(categoryTitle, "title", lang)}</> : null}.</> : <>{articlesFoundLabel(total, lang)}{query ? <> for “{query}”</> : null}{categoryTitle ? <> in {localized(categoryTitle, "title", lang)}</> : null}.</>}</p> : null}
-    {content.featured ? <div className="mt-10"><ArticleCard article={content.featured} categories={categories} authors={authors} media={media} lang={lang} featured /></div> : null}
-    {grid.length ? <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">{grid.map((article) => <ArticleCard key={article.id} article={article} categories={categories} authors={authors} media={media} lang={lang} />)}</div>
+    {content.featured ? <div className="mt-10"><ArticleCard article={content.featured} categories={categories} media={media} lang={lang} featured /></div> : null}
+    {grid.length ? <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">{grid.map((article) => <ArticleCard key={article.id} article={article} categories={categories} media={media} lang={lang} />)}</div>
     : articles.length ? null
     : <div className="mt-16 rounded-2xl border border-border p-10 text-center">
         <h2 className="font-display text-3xl">{hasFilter ? (ar ? "لا نتائج مطابقة." : "No matching articles.") : (ar ? "لا توجد مقالات منشورة هنا بعد." : "No published articles here yet.")}</h2>

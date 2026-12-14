@@ -43,11 +43,10 @@ export const getAdminData = createServerFn({ method: "GET" }).middleware([requir
     const { data: rows, error } = await ("sort" in registry[data.table] && registry[data.table].sort ? query.order("sort_order") : query.order("created_at", { ascending: false }));
     if (error) throw new Error("Could not load this collection.");
     if (data.table !== "articles") return { rows: rows ?? [], role, options: null };
-    const [services, sectors, categories, founders, media] = await Promise.all([
+    const [services, sectors, categories, media] = await Promise.all([
       context.supabase.from("services").select("id,title_en,title_ar").order("sort_order"),
       context.supabase.from("sectors").select("id,name_en,name_ar").order("sort_order"),
       context.supabase.from("article_categories").select("id,title_en,title_ar").order("sort_order"),
-      context.supabase.from("founders").select("id,name_en,name_ar").order("sort_order"),
       context.supabase.from("media").select("id,alt_en,alt_ar,storage_path").order("created_at", { ascending: false }).limit(250),
     ]);
     const articleIds = (rows ?? []).map((row: any) => row.id);
@@ -56,7 +55,7 @@ export const getAdminData = createServerFn({ method: "GET" }).middleware([requir
       context.supabase.from("article_sectors").select("*").in("article_id", articleIds),
       context.supabase.from("article_related").select("*").in("article_id", articleIds),
     ]) : [{ data: [] }, { data: [] }, { data: [] }];
-    return { rows: rows ?? [], role, options: { services: services.data ?? [], sectors: sectors.data ?? [], categories: categories.data ?? [], founders: founders.data ?? [], media: media.data ?? [], serviceLinks: serviceLinks.data ?? [], sectorLinks: sectorLinks.data ?? [], relatedLinks: relatedLinks.data ?? [] } };
+    return { rows: rows ?? [], role, options: { services: services.data ?? [], sectors: sectors.data ?? [], categories: categories.data ?? [], media: media.data ?? [], serviceLinks: serviceLinks.data ?? [], sectorLinks: sectorLinks.data ?? [], relatedLinks: relatedLinks.data ?? [] } };
   });
 
 export const saveAdminRow = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])

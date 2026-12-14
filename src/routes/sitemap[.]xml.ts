@@ -40,6 +40,7 @@ export const Route = createFileRoute("/sitemap.xml")({
       { en: "/en", ar: "/ar", modified: latest(sections) },
       { en: "/en/work", ar: "/ar/work", modified: latest(portfolio) },
       { en: "/en/services", ar: "/ar/services", modified: latest(services) },
+      { en: "/en/about", ar: "/ar/about", modified: latest(sections) },
       { en: "/en/pricing", ar: "/ar/pricing", modified: latest(sections) },
       { en: "/en/privacy", ar: "/ar/privacy", modified: latest(sections) },
       { en: "/en/terms", ar: "/ar/terms", modified: latest(sections) },

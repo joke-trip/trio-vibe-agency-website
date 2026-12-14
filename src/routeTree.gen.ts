@@ -18,6 +18,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as LangIndexRouteImport } from './routes/$lang.index'
+import { Route as LangAboutRouteImport } from './routes/$lang.about'
 import { Route as LangContactRouteImport } from './routes/$lang.contact'
 import { Route as LangInsightsRouteImport } from './routes/$lang.insights'
 import { Route as LangPricingRouteImport } from './routes/$lang.pricing'
@@ -77,6 +78,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const LangIndexRoute = LangIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => LangRoute,
+} as any)
+const LangAboutRoute = LangAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => LangRoute,
 } as any)
 const LangContactRoute = LangContactRouteImport.update({
@@ -169,6 +175,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$lang/about': typeof LangAboutRoute
   '/$lang/contact': typeof LangContactRoute
   '/$lang/insights': typeof LangInsightsRouteWithChildren
   '/$lang/pricing': typeof LangPricingRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$lang/about': typeof LangAboutRoute
   '/$lang/contact': typeof LangContactRoute
   '/$lang/pricing': typeof LangPricingRoute
   '/$lang/privacy': typeof LangPrivacyRoute
@@ -220,6 +228,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$lang/about': typeof LangAboutRoute
   '/$lang/contact': typeof LangContactRoute
   '/$lang/insights': typeof LangInsightsRouteWithChildren
   '/$lang/pricing': typeof LangPricingRoute
@@ -248,6 +257,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
+    | '/$lang/about'
     | '/$lang/contact'
     | '/$lang/insights'
     | '/$lang/pricing'
@@ -273,6 +283,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
+    | '/$lang/about'
     | '/$lang/contact'
     | '/$lang/pricing'
     | '/$lang/privacy'
@@ -298,6 +309,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
+    | '/$lang/about'
     | '/$lang/contact'
     | '/$lang/insights'
     | '/$lang/pricing'
@@ -391,6 +403,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/$lang/'
       preLoaderRoute: typeof LangIndexRouteImport
+      parentRoute: typeof LangRoute
+    }
+    '/$lang/about': {
+      id: '/$lang/about'
+      path: '/about'
+      fullPath: '/$lang/about'
+      preLoaderRoute: typeof LangAboutRouteImport
       parentRoute: typeof LangRoute
     }
     '/$lang/contact': {
@@ -552,6 +571,7 @@ const LangWorkRouteWithChildren = LangWorkRoute._addFileChildren(
 )
 
 interface LangRouteChildren {
+  LangAboutRoute: typeof LangAboutRoute
   LangContactRoute: typeof LangContactRoute
   LangInsightsRoute: typeof LangInsightsRouteWithChildren
   LangPricingRoute: typeof LangPricingRoute
@@ -565,6 +585,7 @@ interface LangRouteChildren {
 }
 
 const LangRouteChildren: LangRouteChildren = {
+  LangAboutRoute: LangAboutRoute,
   LangContactRoute: LangContactRoute,
   LangInsightsRoute: LangInsightsRouteWithChildren,
   LangPricingRoute: LangPricingRoute,

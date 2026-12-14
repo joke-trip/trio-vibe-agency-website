@@ -127,11 +127,10 @@ export const getContactContent = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls } = await shell(client, data.lang);
-    const [sections, capabilities, founders] = await Promise.all([
+    const [sections, capabilities] = await Promise.all([
       client.from("sections").select("*").eq("key", "contact").eq("visible", true).then((r) => (r.error ? [] : r.data ?? [])),
       client.from("capabilities").select("*").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
-      client.from("founders").select("*").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
     ]);
     const cleaned = sections.map((s) => ({ ...s, eyebrow_en: "Contact", eyebrow_ar: "تواصل", headline_en: "Tell us about your project.", headline_ar: "أخبرنا عن مشروعك.", sub_en: "We reply within one business day.", sub_ar: "نرد خلال يوم عمل واحد." }));
-    return { ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "", sections: cleaned, capabilities, founders };
+    return { ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "", sections: cleaned, capabilities };
   });

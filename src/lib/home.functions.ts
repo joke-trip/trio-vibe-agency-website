@@ -12,7 +12,7 @@ import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices
 // db/seed.sql carries the same text for fresh installs.
 const sectionCopy: Record<string, Record<string, string>> = {
   hero: { eyebrow_en: "Creative & Growth Agency", eyebrow_ar: "وكالة إبداع ونمو", headline_en: "You imagine. We create.", headline_ar: "أنت تتخيّل. نحن نصنع.", sub_en: "Identity, content and campaigns for brands in Egypt, Saudi Arabia and the UAE.", sub_ar: "هوية ومحتوى وحملات لعلامات في مصر والسعودية والإمارات." },
-  proof: { headline_en: "Numbers with names behind them.", headline_ar: "أرقام لها أسماء وحالات.", sub_en: "Documented campaign results.", sub_ar: "نتائج حملات موثقة." },
+  proof: { headline_en: "Numbers with cases behind them.", headline_ar: "أرقام لها حالات خلفها.", sub_en: "Documented campaign results.", sub_ar: "نتائج حملات موثقة." },
   work: { headline_en: "Selected work.", headline_ar: "أعمال مختارة.", sub_en: "Ten case studies and 142 real pieces across eight sectors.", sub_ar: "عشر دراسات حالة و142 عملًا حقيقيًا في ثمانية قطاعات." },
   capabilities: { headline_en: "What we do.", headline_ar: "ماذا نقدم؟", sub_en: "Identity, content and performance, run as one system.", sub_ar: "هوية ومحتوى وأداء، تُدار كنظام واحد." },
   process: { headline_en: "Analysis first. Then execution.", headline_ar: "التحليل أولًا، ثم التنفيذ.", sub_en: "Five steps, sized to your project.", sub_ar: "خمس خطوات، بحجم يناسب مشروعك." },
@@ -27,7 +27,7 @@ export const getHomeContent = createServerFn({ method: "GET" })
     const settings = unwrap(await client.from("site_settings").select("*"));
     const [
       sections, stats, cases, portfolio, capabilities, channels, pillars, steps,
-      founders, toolGroups, tools, documents, services, sectors, sectorMediaRaw, articles, categories,
+      toolGroups, tools, documents, services, sectors, sectorMediaRaw, articles, categories,
     ] = await Promise.all([
       client.from("sections").select("*").eq("visible", true).order("sort_order").then(unwrap),
       client.from("stats").select("*").eq("visible", true).order("sort_order").then(unwrap),
@@ -37,7 +37,6 @@ export const getHomeContent = createServerFn({ method: "GET" })
       client.from("channels").select("*").eq("visible", true).order("sort_order").then(unwrap),
       client.from("pillars").select("*").eq("visible", true).order("sort_order").then(unwrap),
       client.from("process_steps").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("founders").select("*").eq("visible", true).order("sort_order").then(unwrap),
       client.from("tool_groups").select("*").eq("visible", true).order("sort_order").then(unwrap),
       client.from("tools").select("*").eq("visible", true).order("sort_order").then(unwrap),
       client.from("documents").select("*").eq("visible", true).order("sort_order").then(unwrap),
@@ -57,7 +56,7 @@ export const getHomeContent = createServerFn({ method: "GET" })
     const mergedArticles = [...fallbackArticles.slice(0, 3), ...articles.filter((a) => !fallbackArticles.some((fb) => fb.slug_en === a.slug_en))].slice(0, 3);
     const mergedCategories = [...categories, ...fallbackCategories.filter((c) => !categories.some((d) => d.slug === c.slug))];
     const ids = new Set<string>();
-    [...sections, ...cases, ...portfolio, ...founders, ...mergedArticles].forEach((row) => {
+    [...sections.filter((s) => s.key !== "team"), ...cases, ...portfolio, ...mergedArticles].forEach((row) => {
       const mediaId = "media_id" in row ? row.media_id : row.cover_media_id;
       if (mediaId) ids.add(mediaId);
     });
@@ -91,7 +90,7 @@ export const getHomeContent = createServerFn({ method: "GET" })
       ...parsed,
       logoUrl: brandUrls.get(parsed.brand.logo_path) ?? "",
       ogUrl: brandUrls.get(parsed.brand.og_path) ?? "",
-      sections: sections.map((s) => sectionCopy[s.key] ? { ...s, ...sectionCopy[s.key] } : s), stats, cases: [], portfolio, capabilities: mergedCapabilities, channels, pillars, steps, founders,
+      sections: sections.filter((s) => s.key !== "team").map((s) => sectionCopy[s.key] ? { ...s, ...sectionCopy[s.key] } : s), stats, cases: [], portfolio, capabilities: mergedCapabilities, channels, pillars, steps,
       toolGroups, tools, documents, services: mergedServices, sectors: mergedSectors, sectorCounts, sectorCovers, sectorWall, caseCovers, articles: mergedArticles, categories: mergedCategories, media,
       documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
     };

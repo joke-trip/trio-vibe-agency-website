@@ -92,12 +92,13 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   }, [open, close, reduced]);
 
   const labels = ar
-    ? { home: "الرئيسية", work: "Portfolio", services: "الخدمات", pricing: "الأسعار", insights: "المقالات", contact: "تواصل", start: "ابدأ مشروعك", sectors: "Portfolio حسب القطاع", menu: "القائمة", allWork: "كل ملفات Portfolio", files: "ملفات", tape: "أدلة — ملفات القضايا — TRIO VIBE — " }
-    : { home: "Home", work: "Portfolio", services: "Services", pricing: "Pricing", insights: "Articles", contact: "Contact", start: "Start a project", sectors: "Portfolio by sector", menu: "Menu", allWork: "All Portfolio files", files: "files", tape: "EVIDENCE — CASE FILES — TRIO VIBE — " };
+    ? { home: "الرئيسية", work: "Portfolio", services: "الخدمات", about: "من نحن", pricing: "الأسعار", insights: "المقالات", contact: "تواصل", start: "ابدأ مشروعك", sectors: "Portfolio حسب القطاع", menu: "القائمة", allWork: "كل ملفات Portfolio", files: "ملفات", tape: "أدلة — ملفات القضايا — TRIO VIBE — " }
+    : { home: "Home", work: "Portfolio", services: "Services", about: "About us", pricing: "Pricing", insights: "Articles", contact: "Contact", start: "Start a project", sectors: "Portfolio by sector", menu: "Menu", allWork: "All Portfolio files", files: "files", tape: "EVIDENCE — CASE FILES — TRIO VIBE — " };
   const links = [
     { label: labels.home, to: "/$lang" as const, params: { lang }, href: `/${lang}` },
     { label: labels.work, to: "/$lang/work" as const, params: { lang }, href: `/${lang}/work` },
     { label: labels.services, to: "/$lang/services" as const, params: { lang }, href: `/${lang}/services` },
+    { label: labels.about, to: "/$lang/about" as const, params: { lang }, href: `/${lang}/about` },
     { label: labels.pricing, to: "/$lang/pricing" as const, params: { lang }, href: `/${lang}/pricing` },
     { label: labels.insights, to: "/$lang/insights" as const, params: { lang }, href: `/${lang}/insights` },
     { label: labels.contact, to: "/$lang/contact" as const, params: { lang }, href: `/${lang}/contact` },
