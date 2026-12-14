@@ -7,6 +7,7 @@ import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
 import { isRemovedMedia } from "./brand-groups";
 import { articleCoverSector, articleLinks, categoryAlias, fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "./fallback-content";
+import { ogArticleBodies } from "./og-article-bodies.server";
 
 const lang = z.enum(["en", "ar"]);
 async function context(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
@@ -73,7 +74,7 @@ export const getInsights = createServerFn({ method: "GET" })
     const merged = [...dbArticles.map(deepen), ...local]
       .sort((a, b) => Date.parse(b.published_at ?? b.created_at) - Date.parse(a.published_at ?? a.created_at));
     const PAGE_SIZE = 9;
-    const articles = merged.slice((data.page - 1) * PAGE_SIZE, data.page * PAGE_SIZE);
+    const articles = merged.slice((data.page - 1) * PAGE_SIZE, data.page * PAGE_SIZE).map((a) => ({ ...a, body_ar: "", body_en: "" }));
     const usedCategorySlugs = new Set([...dbArticles, ...fallbackArticles].map((a) => fallbackCategories.find((c) => c.id === a.category_id)?.slug).filter(Boolean));
     const visibleCategories = categories.filter((c) => usedCategorySlugs.has(c.slug) || articles.some((a) => a.category_id === c.id));
     const featured = data.page === 1 && !data.query && !data.category
@@ -107,7 +108,7 @@ export const getArticle = createServerFn({ method: "GET" })
       const documentSigned = await signPaths(admin, "documents", documents.map((doc) => doc.storage_path));
       return {
         ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
-        article: fast,
+        article: ogArticleBodies[fast.slug_en] ? { ...fast, body_en: ogArticleBodies[fast.slug_en]!.en, body_ar: ogArticleBodies[fast.slug_en]!.ar } : fast,
         category: fallbackCategories.find((item) => item.id === fast.category_id) ?? null,
         cover: null,
         services: fallbackServices.filter((s) => s.slug === articleLinks[fast.slug_en]?.service),

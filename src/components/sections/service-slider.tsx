@@ -16,7 +16,7 @@ const SERVICES = [
     body_ar: "دراسة وتدقيق وتموضع وتسعير وقرارات إطلاق تتحسم قبل ما يبدأ الإنفاق الكبير.",
     tags_en: ["Market research", "Customer segmentation", "Audits", "Pricing", "Market entry", "Outsourced team"],
     tags_ar: ["دراسة السوق", "تقسيم العملاء", "تدقيق", "تسعير", "دخول سوق", "فريق تسويق خارجي"],
-    image: "/brand/detective-thinking.svg",
+    image: "/brand/detective-board.svg",
   },
   {
     id: "branding-design",

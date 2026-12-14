@@ -75,7 +75,7 @@ export function HomePage({ content }: { content: HomeContent }) {
       <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-6 text-center sm:px-10 sm:py-10">
         <div aria-hidden className="hero-glow" />
         <BrandCharacter src="/brand/bullet-target.svg" className="absolute end-4 top-5 w-32 opacity-90 sm:end-10 sm:w-48" />
-        <BrandCharacter src="/brand/detective-pointing.svg" tag={lang === "en" ? "Your move." : "دورك الآن."} className="absolute -bottom-2 start-2 hidden w-40 md:block lg:w-48" />
+        <BrandCharacter src="/brand/detective-walking.svg" tag={lang === "en" ? "Your move." : "دورك الآن."} className="absolute -bottom-2 start-2 hidden w-40 md:block lg:w-48" />
         <p className="eyebrow relative">{lang === "en" ? "10 — Let's build" : "10 — لنبدأ"}</p>
         <h2 className="relative mx-auto mt-4 max-w-3xl font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
           {lang === "en" ? "Tell us what needs to change. We reply within one business day." : "قول لنا إيه اللي محتاج يتغير، ونرد خلال يوم عمل واحد."}

@@ -14,6 +14,12 @@ export const BRAND_IMAGE_DIMS: Record<string, { width: number; height: number }>
   "/brand/detective-hero.svg": { width: 760, height: 912 },
   "/brand/detective-pointing.svg": { width: 640, height: 839 },
   "/brand/detective-thinking.svg": { width: 760, height: 856 },
+  "/brand/detective-board.svg": { width: 507, height: 760 },
+  "/brand/detective-casefile.svg": { width: 507, height: 760 },
+  "/brand/detective-chatbot.svg": { width: 640, height: 640 },
+  "/brand/detective-gun.svg": { width: 640, height: 800 },
+  "/brand/detective-phone.svg": { width: 533, height: 800 },
+  "/brand/detective-walking.svg": { width: 533, height: 800 },
   "/brand/evidence-board.svg": { width: 620, height: 602 },
   "/brand/fingerprint-evidence.svg": { width: 480, height: 442 },
 };

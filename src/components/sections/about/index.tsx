@@ -184,7 +184,7 @@ const specialtyArt = [
   "/brand/evidence-board.svg",
   "/brand/bullet-target.svg",
   "/brand/briefcase-growth.svg",
-  "/brand/detective-pointing.svg",
+  "/brand/detective-board.svg",
   "/brand/chess-queen.svg",
 ];
 
@@ -246,7 +246,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
             <div className="spotlight relative overflow-hidden rounded-[2rem] border border-primary/25 bg-card/70 p-5 shadow-[0_32px_90px_-42px_rgba(0,0,0,0.95)] backdrop-blur sm:p-8">
               <span aria-hidden className="absolute end-5 top-5 size-3 rounded-full bg-red-500 shadow-[0_0_18px_rgba(239,68,68,0.95)]" />
               <BrandCharacter
-                src="/brand/detective-pointing.svg"
+                src="/brand/detective-phone.svg"
                 tag={t.detectiveTag}
                 eager
                 className="mx-auto w-[min(48vw,320px)] sm:w-[min(70vw,340px)]"
@@ -431,7 +431,7 @@ export function AboutTeaser({ lang }: { lang: Lang }) {
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-sm">
-            <BrandCharacter src="/brand/detective-thinking.svg" tag={t.detectiveTag} className="mx-auto w-[min(72vw,320px)]" />
+            <BrandCharacter src="/brand/detective-casefile.svg" tag={t.detectiveTag} className="mx-auto w-[min(72vw,320px)]" />
             <BrandCharacter src="/brand/evidence-board.svg" className="absolute -bottom-6 end-0 w-28 opacity-95 sm:w-36" />
           </div>
         </div>

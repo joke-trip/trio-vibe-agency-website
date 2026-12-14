@@ -51,7 +51,7 @@ export function BrandBook({ lang }: { lang: Lang }) {
       visual: (
         <div className="relative overflow-hidden rounded-2xl border border-border bg-black p-4">
           <img src="/brand/evidence-board.svg" alt={ar ? "لوحة أدلة Trio Vibe" : "Trio Vibe evidence board"} width={620} height={602} className="mx-auto h-auto max-h-56 w-auto" loading="lazy" decoding="async" />
-          <BrandCharacter src="/brand/detective-pointing.svg" className="absolute -bottom-2 end-3 w-24 sm:w-32" />
+          <BrandCharacter src="/brand/detective-hero.svg" className="absolute -bottom-2 end-3 w-24 sm:w-32" />
         </div>
       ),
     },

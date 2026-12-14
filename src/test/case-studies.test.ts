@@ -75,11 +75,12 @@ describe("OG articles and detective system", () => {
       expect(article.title_en.length).toBeGreaterThan(5);
       expect(article.body_ar).toContain("## ملف القضية");
       expect(article.body_en).toContain("## The case file");
-      expect(article.brandCover).toMatch(/^\/brand\//);
+      expect(article.brandCover).toBe(`/articles/generated/${article.slug}.svg`);
     }
   });
   it("defines eight detective roles with Trio Vibe props", () => {
     expect(detectiveRoles).toHaveLength(8);
+    expect(new Set(detectiveRoles.map((r) => r.detective)).size).toBe(8);
     for (const role of detectiveRoles) {
       expect(role.detective).toMatch(/^\/brand\/detective-/);
       expect(role.prop).toMatch(/^\/brand\//);

@@ -148,6 +148,6 @@ export const ogArticleSeeds: OgArticleSeed[] = rows.map((row, index) => {
     keyword_en: title_en.replace(/[?:“”]/g, "").slice(0, 80),
     keyword_ar: title_ar.replace(/[؟:«»]/g, "").slice(0, 80),
     cover: "agency-b2b",
-    brandCover: roleCover[role],
+    brandCover: `/articles/generated/${slug}.svg`,
   };
 });
