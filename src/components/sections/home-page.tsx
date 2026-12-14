@@ -16,7 +16,8 @@ import { BrandCharacter } from "@/components/ui/brand-character";
 import { HomeGuidance, HomeSituations } from "./home-guidance";
 
 // Default plans: no prices (price_from stays null -> "Request a quote") and no
-// invented metrics/popularity. Features mirror the real capability list.
+// invented metrics. Growth carries the "Recommended" badge only.
+// Features mirror the real capability list.
 const defaultPlans: Plan[] = [
   {
     slug: "launch",
@@ -51,13 +52,20 @@ const defaultPlans: Plan[] = [
 // case studies, sectors, service case-files, content-plan PDF, process,
 // About teaser, pricing teaser, final CTA. Services are told once (slider);
 // capabilities/articles live on their own pages, not repeated here.
+// Numbering: main sections run 01-10 in order (01 results, 02 cases,
+// 03 sectors, 04 situations, 05 services, 06 process, 07 about,
+// 08 pricing, 09 engagement, 10 final CTA). The brand-logo strip, the
+// content-plan download and the testimonies are unnumbered insets between
+// them, so they never carry a competing number.
 export function HomePage({ content }: { content: HomeContent }) {
   const { lang } = content;
   const section = (key: string) => content.sections.find((item) => item.key === key);
   const hero = section("hero");
-  // Sequential home numbering (01-07) regardless of inner-page numbering in DB.
-  const numbered = (key: string, n: string) => { const s = section(key); const strip = (v: string) => v.replace(/^[\d٠-٩]+\s*[—–-]\s*/, ""); return s ? { ...s, eyebrow_en: `${n} — ${strip(s.eyebrow_en)}`, eyebrow_ar: `${n} — ${strip(s.eyebrow_ar)}` } : s; };
-  return <main>
+  // Sequential home numbering regardless of inner-page numbering in DB.
+  const strip = (v: string) => v.replace(/^[\d٠-٩]+\s*[—–-]\s*/, "");
+  const numbered = (key: string, n: string) => { const s = section(key); return s ? { ...s, eyebrow_en: `${n} — ${strip(s.eyebrow_en)}`, eyebrow_ar: `${n} — ${strip(s.eyebrow_ar)}` } : s; };
+  const unnumbered = (key: string) => { const s = section(key); return s ? { ...s, eyebrow_en: strip(s.eyebrow_en), eyebrow_ar: strip(s.eyebrow_ar) } : s; };
+  return <main className="home-page">
     {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
     {section("proof") ? <Proof compact section={section("proof")!} cases={content.cases} media={content.media} lang={lang} /> : null}
     <div className="defer-section"><Partners lang={lang} /></div>
@@ -65,25 +73,25 @@ export function HomePage({ content }: { content: HomeContent }) {
     <div className="defer-section"><Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"} /></div>
     <div className="defer-section"><HomeSituations lang={lang} /></div>
     <div className="defer-section"><ServiceSlider lang={lang} /></div>
-    {section("downloads") ? <section className="container-site"><Downloads compact section={section("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}
+    {section("downloads") ? <section className="container-site py-2 sm:py-3"><Downloads compact section={unnumbered("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}
     {section("process") ? <div className="defer-section"><Process section={numbered("process","06")!} steps={content.steps} lang={lang} /></div> : null}
     <div className="defer-section"><AboutTeaser lang={lang} /></div>
     <div className="defer-section"><Testimonials lang={lang} /></div>
     <div className="defer-section"><PricingSection teaser lang={lang} plans={defaultPlans.map((p) => p.slug === "growth" ? { ...p, most_chosen: true } : p)} whatsapp={content.contact.whatsapp} /></div>
     <div className="defer-section"><HomeGuidance lang={lang} /></div>
-    <section id="start" className="container-site py-3 sm:py-8 lg:py-10">
-      <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-6 text-center sm:px-10 sm:py-10">
+    <section id="start" className="container-site py-3 sm:py-7 lg:py-9">
+      <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-5 py-6 text-center sm:px-10 sm:py-9">
         <div aria-hidden className="hero-glow" />
-        <BrandCharacter src="/brand/bullet-target.svg" className="absolute end-4 top-5 w-32 opacity-90 sm:end-10 sm:w-48" />
+        <BrandCharacter src="/brand/bullet-target.svg" className="absolute end-4 top-5 w-24 opacity-90 sm:end-10 sm:w-48" />
         <BrandCharacter src="/brand/detective-walking.svg" tag={lang === "en" ? "Your move." : "دورك الآن."} className="absolute -bottom-2 start-2 hidden w-40 md:block lg:w-48" />
         <p className="eyebrow relative">{lang === "en" ? "10 — Let's build" : "10 — لنبدأ"}</p>
-        <h2 className="relative mx-auto mt-4 max-w-3xl font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
+        <h2 className="relative mx-auto mt-3 max-w-3xl font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
           {lang === "en" ? "Tell us what needs to change. We reply within one business day." : "قول لنا إيه اللي محتاج يتغير، ونرد خلال يوم عمل واحد."}
         </h2>
-        <p className="relative mx-auto mt-5 max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">
+        <p className="relative mx-auto mt-3 max-w-2xl text-base leading-7 text-muted-foreground sm:mt-4 sm:text-lg sm:leading-8">
           {lang === "en" ? "We review the context first, then suggest the right starting point. No commitment." : "بنراجع الصورة الأول، وبعدين نقترح نقطة البداية الصح. من غير أي التزام."}
         </p>
-        <div className="relative mt-8 flex flex-wrap justify-center gap-3">
+        <div className="relative mt-5 flex flex-wrap justify-center gap-3 sm:mt-7">
           <Cta href={`/${lang}/contact`}>{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>
           <Cta href={`/${lang}/work`} secondary>{lang === "en" ? "View our work" : "شاهد أعمالنا"}</Cta>
         </div>

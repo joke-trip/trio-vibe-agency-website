@@ -81,6 +81,22 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
     !scope && (ar ? "حجم العمل" : "scope"),
     !timeline && (ar ? "المدة" : "timeline"),
   ].filter(Boolean) as string[];
+  // Mobile plan carousel: which card is in view, for the progress dots.
+  // RTL scrollLeft runs negative in modern browsers, hence Math.abs.
+  const plansRef = useRef<HTMLDivElement>(null);
+  const [planIndex, setPlanIndex] = useState(0);
+  const onPlansScroll = () => {
+    const el = plansRef.current;
+    if (!el || !el.clientWidth) return;
+    const card = el.querySelector<HTMLElement>("article");
+    const step = card ? card.offsetWidth + 16 : el.clientWidth;
+    setPlanIndex(Math.min(plans.length - 1, Math.max(0, Math.round(Math.abs(el.scrollLeft) / step))));
+  };
+  const goToPlan = (i: number) => {
+    plansRef.current
+      ?.querySelectorAll<HTMLElement>("article")
+      [i]?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+  };
   const summary = [
     service && `${ar ? "الخدمة" : "Service"}: ${labelOf(services, service)}`,
     market && `${ar ? "السوق" : "Market"}: ${labelOf(markets, market)}`,
@@ -91,19 +107,30 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
     estimateText, 
   ].filter(Boolean).join("\n");
   return (
-    <section id="pricing" className={`container-site py-5 sm:py-8 lg:py-10 ${teaser ? "pricing-teaser" : ""}`}>
+    <section id="pricing" className={`container-site py-4 sm:py-7 lg:py-9 ${teaser ? "pricing-teaser" : ""}`}>
       <p className="eyebrow">{teaser ? (ar ? "08 — الأسعار" : "08 — Pricing") : (ar ? "الأسعار" : "Pricing")}</p>
       {headingLevel === 1 ? <h1 className="mt-3 font-display font-bold">{ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}</h1> : <h2 className="mt-3 font-display font-bold">{ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}</h2>}
       <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">{ar ? "حسابات الإعلانات والصفحات والموقع تبقى باسمك، ونعمل من خلال الصلاحيات التي تمنحها. ميزانية الإعلانات منفصلة عن أتعابنا." : "Ad accounts, pages and your website stay in your name; we work through the access you grant. Ad spend is separate from our fee."}</p>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{ar ? "الأسعار المعروضة بالدولار الأمريكي لأغراض المقارنة. العرض النهائي يُصدر كتابةً بعملة سوقك — الجنيه المصري أو الريال السعودي أو الدرهم الإماراتي — مع توضيح أي ضرائب أو رسوم قبل بدء العمل، وميزانية الإعلانات منفصلة عن أتعاب الوكالة." : "Prices shown are in US dollars for comparison. Your final proposal is issued in writing in your market currency — Egyptian pounds, Saudi riyals or UAE dirhams — with any taxes or fees stated before work starts, and ad spend stays separate from our agency fee."}</p>
-      <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible md:pb-0">
+      <div ref={plansRef} onScroll={onPlansScroll} className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 pt-4 md:grid md:grid-cols-3 md:overflow-visible md:pb-0">
         {plans.map(p => { const most = p.most_chosen ?? p.slug === "growth"; return (
           <article key={p.slug} className={`card-lift relative flex w-[80vw] max-w-sm shrink-0 snap-start flex-col md:w-auto md:max-w-none rounded-2xl border bg-card p-5 sm:p-6 ${most ? "border-primary shadow-[0_24px_50px_-24px_oklch(72.3%_0.181_48.5/0.55)]" : "border-border"}`}>
+            {most ? <span className="absolute -top-3.5 start-5 rounded-full bg-[linear-gradient(120deg,oklch(81.2%_0.135_62),oklch(72.3%_0.181_48.5))] px-3 py-1 text-xs font-bold text-primary-foreground shadow-[0_10px_24px_-10px_oklch(72.3%_0.181_48.5/0.9)]">{ar ? "موصى بها" : "Recommended"}</span> : null}
             {headingLevel === 1 ? <h2 className="mt-2 text-2xl font-bold">{ar ? p.name_ar : p.name_en}</h2> : <h3 className="mt-2 text-2xl font-bold">{ar ? p.name_ar : p.name_en}</h3>}
             <p className="mt-2 text-base leading-7 text-muted-foreground">{ar ? p.promise_ar : p.promise_en}</p>
             <p className="mt-4 text-lg font-semibold text-primary">{PLAN_RANGES[p.slug] ? <span className="bidi-num">${fmt(PLAN_RANGES[p.slug]!.min)}–${fmt(PLAN_RANGES[p.slug]!.max)}</span> : (ar ? "اطلب عرض سعر" : "Request a quote")}{PLAN_RANGES[p.slug] ? <span className="text-sm font-medium text-muted-foreground"> {PLAN_RANGES[p.slug]!.per === "month" ? (ar ? "/ شهريًا" : "/ month") : (ar ? "/ للمشروع" : "/ project")}</span> : null}</p>
-            <ul className="mt-4 space-y-2">{(ar ? p.features_ar : p.features_en).map(f => <li key={f} className="flex items-start gap-2"><Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" /><span>{f}</span></li>)}</ul>
-            <p className="mt-4 text-base leading-7 text-muted-foreground">{ar ? p.who_ar : p.who_en}</p>
+            {teaser ? (
+              /* One outputs line on the home teaser instead of the full
+                 feature list (which lives on the pricing page) — the same
+                 real items, condensed, no quantities invented. */
+              <p className="plan-outputs mt-4 text-sm leading-6 text-muted-foreground">
+                <strong className="text-foreground">{ar ? "المخرجات: " : "Outputs: "}</strong>
+                {(ar ? p.features_ar : p.features_en).join(" · ")}
+              </p>
+            ) : (
+              <ul className="mt-4 space-y-2">{(ar ? p.features_ar : p.features_en).map(f => <li key={f} className="flex items-start gap-2"><Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" /><span>{f}</span></li>)}</ul>
+            )}
+            <p className="plan-who mt-4 text-base leading-7 text-muted-foreground">{ar ? p.who_ar : p.who_en}</p>
             {teaser ? null : (() => { const detail = planDetails[p.slug]; const deliverables = (ar ? p.deliverables_ar : p.deliverables_en)?.length ? (ar ? p.deliverables_ar! : p.deliverables_en!) : detail ? (ar ? detail.deliverables_ar : detail.deliverables_en) : []; const excluded = (ar ? p.excluded_ar : p.excluded_en) || (detail ? (ar ? detail.excluded_ar : detail.excluded_en) : ""); const duration = (ar ? p.duration_ar : p.duration_en) || (detail ? (ar ? detail.duration_ar : detail.duration_en) : ""); return (<div className="mt-4 space-y-3 border-t border-border pt-4 text-sm leading-6 text-muted-foreground">
               {deliverables.length ? <div><p className="font-semibold text-foreground">{ar ? "المخرجات" : "Deliverables"}</p><ul className="mt-1.5 space-y-1.5">{deliverables.map((d) => <li key={d} className="flex items-start gap-2"><Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" /><span>{d}</span></li>)}</ul></div> : null}
               {duration ? <p><strong className="text-foreground">{ar ? "المدة: " : "Duration: "}</strong>{duration}</p> : null}
@@ -112,14 +139,30 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
             <a onClick={() => trackEvent("pricing_plan_click", { plan: p.slug })} href={contactHref(lang, { plan: p.slug, summary: (ar ? "الباقة: " : "Plan: ") + (ar ? p.name_ar : p.name_en) + (PLAN_RANGES[p.slug] ? " (" + iso("$" + fmt(PLAN_RANGES[p.slug]!.min) + " – $" + fmt(PLAN_RANGES[p.slug]!.max)) + ")" : "") })} className={`mt-6 inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold transition-transform hover:-translate-y-0.5 ${most ? "btn-primary" : "btn-secondary"}`}>{ar ? `اطلب عرض سعر لباقة ${p.name_ar}` : `Request a ${p.name_en} proposal`}</a>
           </article>); })}
       </div>
+      {/* Swipe progress for the mobile card row; the grid needs none. */}
+      <div className="mt-1 flex items-center justify-center gap-1 md:hidden" role="group" aria-label={ar ? "تقدم باقات الأسعار" : "Pricing plans progress"}>
+        {plans.map((p, i) => (
+          <button
+            key={p.slug}
+            type="button"
+            onClick={() => goToPlan(i)}
+            aria-label={ar ? `اذهب إلى باقة ${p.name_ar}` : `Go to the ${p.name_en} plan`}
+            aria-current={i === planIndex}
+            className="grid min-h-11 min-w-11 place-items-center"
+          >
+            <span className={`block h-2 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${i === planIndex ? "w-8 bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.8)]" : "w-2 bg-white/20"}`} />
+          </button>
+        ))}
+        <span aria-hidden dir="ltr" className="ms-1 text-xs font-bold tabular-nums text-muted-foreground">{planIndex + 1} / {plans.length}</span>
+      </div>
       {teaser ? null : <p className="mt-4 text-sm leading-6 text-muted-foreground">{ar ? "الكميات والمواعيد تُثبّت كتابةً في العرض قبل البدء، لكل باقة حسب حجم العمل." : "Quantities and dates are fixed in writing in the proposal before we start, sized to each plan's scope."}</p>}
       {teaser ? (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/30 bg-card p-5 sm:p-6">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/30 bg-card p-5 sm:p-6">
           <p className="max-w-xl text-base leading-7 text-muted-foreground">{ar ? "احسب نطاقك التقديري في صفحة الأسعار." : "Estimate your range on the pricing page."}</p>
           <a href={`/${lang}/pricing`} className="inline-flex min-h-12 items-center rounded-full px-6 py-3 font-semibold btn-primary">{ar ? "احسب ميزانيتك" : "Estimate my budget"}</a>
         </div>
       ) : (
-      <div className="mt-8 rounded-2xl border border-border bg-card p-6">
+      <div className="mt-6 rounded-2xl border border-border bg-card p-5 sm:p-6">
         <h2 className="text-2xl font-bold">{ar ? "حدّد ميزانيتك" : "Set your budget"}</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <div><span id="calc-service-label" className="mb-1.5 block text-sm font-semibold">{ar ? "الخدمة" : "Service"}</span><BrandSelect value={service} onChange={setService} label={ar ? "الخدمة" : "Service"} labelId="calc-service-label" placeholder={ar ? "اختر الخدمة" : "Choose a service"} options={services.map(s => ({ value: s.v, label: ar ? s.ar : s.en }))} /></div>

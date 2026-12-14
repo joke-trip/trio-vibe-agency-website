@@ -388,7 +388,7 @@ html[dir="rtl"] .prose-article h2{line-height:1.55!important}
   #process li,#process .grid{gap:.6rem!important}
   #team .grid{gap:.75rem!important}
   .pricing-teaser article{padding:1.1rem!important}
-  .pricing-teaser article ul,.pricing-teaser article p:nth-of-type(3){display:none}
+  .pricing-teaser article ul,.pricing-teaser article .plan-who{display:none}
   #insights article,#insights a{padding:1rem!important}
   .stat-live{align-items:baseline;flex-wrap:nowrap;white-space:nowrap}
   .stat-tail,.stat-sym{white-space:nowrap}
@@ -592,7 +592,7 @@ html[dir="rtl"] .loading-screen .loading-bar i{transform-origin:left center}
   box-shadow:0 34px 70px -24px oklch(58.6% .171 39/.65),inset 0 1px 0 oklch(100% 0 0/.14);
   overflow:hidden;animation:tvWelcomeFloat 5.5s ease-in-out infinite alternate;
 }
-@keyframes tvWelcomeFloat{from{margin-top:-7px}to{margin-top:7px}}
+@keyframes tvWelcomeFloat{from{translate:0 -7px}to{translate:0 7px}}
 .welcome3d-kicker{
   font-family:"Space Grotesk",system-ui,sans-serif;font-size:clamp(.72rem,2.6vw,.95rem);
   font-weight:700;letter-spacing:.42em;text-indent:.42em;color:var(--brand-orange-soft);
@@ -629,7 +629,7 @@ html[dir="rtl"] .loading-screen .loading-bar i{transform-origin:left center}
 .welcome3d-chip-0{top:6%;inset-inline-start:5%;transform:translateZ(120px)}
 .welcome3d-chip-1{top:16%;inset-inline-end:3%;transform:translateZ(105px);animation-delay:.7s}
 .welcome3d-chip-2{bottom:13%;inset-inline-end:6%;transform:translateZ(130px);animation-delay:1.4s}
-@keyframes tvChipBob{from{margin-top:-6px}to{margin-top:8px}}
+@keyframes tvChipBob{from{translate:0 -6px}to{translate:0 8px}}
 .welcome3d-dot{position:absolute;border-radius:50%;background:var(--brand-orange-soft);box-shadow:0 0 16px 4px oklch(72.3% .181 48.5/.75);animation:tvChipBob 3.4s ease-in-out infinite alternate}
 .welcome3d-dot-a{width:9px;height:9px;top:12%;left:16%;transform:translateZ(60px)}
 .welcome3d-dot-b{width:6px;height:6px;bottom:20%;left:8%;transform:translateZ(90px);animation-delay:.5s}
@@ -1381,6 +1381,63 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
 }
 
 /* Below-the-fold sections: skip rendering work until near the viewport. */
-.defer-section{content-visibility:auto;contain-intrinsic-size:auto 720px}
+.defer-section{content-visibility:auto;contain-intrinsic-size:auto 560px}
 @media(prefers-reduced-motion:reduce){.defer-section{content-visibility:visible}}
 .brand-logo-plate img{width:100%!important;height:100%!important;object-fit:contain}
+
+/* --- Review fixes round 1+2 (2026-12-14): first mobile screen, header CTA
+   from lg, calmer infinite motion on phones. Welcome card stays first
+   (owner decision); it is simply shorter on mobile so the headline, the
+   diagnostic CTA and one proof line land in the first screen. --- */
+.welcome3d-kicker-ar{font-family:var(--font-display-ar);letter-spacing:0;text-indent:0;font-size:clamp(.95rem,3vw,1.15rem)}
+@media(max-width:640px){
+  #top{padding-top:6.5rem}
+  .hero-main .welcome3d{aspect-ratio:16/7.4}
+  .hero-main .welcome3d-card{width:min(430px,92%);padding:.7rem .9rem}
+  .hero-main .welcome3d-logo{width:min(230px,74%)}
+  .hero-main .welcome3d-tag{margin-top:.35rem;font-size:.8rem}
+  .hero-main .welcome3d-chart{height:14px;margin-top:.45rem}
+  .hero-main .welcome3d-kicker{font-size:.78rem}
+  .hero-main .welcome3d-kicker-ar{font-size:.95rem}
+  #top h1{font-size:2rem!important;line-height:1.3!important}
+  html[dir="rtl"] #top h1{line-height:1.42!important}
+  .hero-cta{min-height:3rem;padding-inline:1.15rem}
+  /* tighter home rhythm on phones; inner pages keep their spacing */
+  .home-page section{padding-block:.8rem}
+  .home-page #top{padding-top:6.5rem;padding-bottom:1.25rem}
+}
+@media(min-width:641px) and (max-width:1023px){
+  #top{padding-top:7rem}
+  .hero-main .welcome3d{aspect-ratio:16/8.4}
+}
+/* Header start CTA from lg (1024): case numbers and the language globe
+   return at xl, the CTA drops its arrow disc at lg — labels never clip. */
+@media(min-width:1024px) and (max-width:1279px){
+  .lang-globe{display:none}
+  .hdr-nav{padding:.25rem}
+  .hdr-cta{min-height:2.75rem;padding-inline:1rem;font-size:.85rem}
+  .hdr-cta>span:last-child{display:none}
+}
+/* No permanent will-change on buttons (or hero lines / header thread):
+   promote only while actually interacting. */
+a.will-change-transform,.btn-primary,.btn-secondary,.btn-chip,.btn-chip-active,
+.hero-line,.case-photo,.hdr-glow,.hdr-thread,.hdr-pin,.hdr-tape-track,
+.tv-pointer-light,.tv-light,.loading-screen .loading-logo{will-change:auto}
+a.will-change-transform:hover,a.will-change-transform:focus-visible,
+.btn-primary:hover,.btn-secondary:hover,.btn-chip:hover,.btn-chip-active:hover{will-change:transform}
+/* Fewer, slower infinite animations on phones; identity motion (card
+   float, chips, orbit, marquee) stays. */
+@media(max-width:768px){
+  .hero-glow{animation:none;opacity:.85}
+  .tv-light{animation:none}
+  .tv-light-c,.tv-beam{display:none}
+  .welcome3d-ring-b,.welcome3d-dot-b,.welcome3d-dot-c{display:none}
+  .welcome3d-ring-a{animation-duration:26s}
+  .welcome3d-orbit{animation-duration:16s}
+  .welcome3d-sheen{animation-duration:9s}
+  .welcome3d-chart i{animation-duration:2.8s}
+  .evidence-figure,.hero-detective-figure{animation-duration:7s}
+  .whatsapp-online{animation:none}
+  .hdr-tape-track{animation-duration:38s}
+  .marquee-track{animation-duration:52s}
+}

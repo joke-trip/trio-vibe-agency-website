@@ -226,7 +226,7 @@ export const fallbackArticles = articleSeeds.map((a, i) => ({
   title_en: a.title_en, title_ar: a.title_ar, excerpt_en: a.excerpt_en, excerpt_ar: a.excerpt_ar,
   body_en: a.body_en + extraEn(a), body_ar: a.body_ar + extraAr(a), category_id: `fallback-cat-${a.cat}`,
   author_id: null, cover_media_id: null, featured: i === 0, status: "published", visible: true,
-  published_at: a.date ?? now, news_date: a.date ? a.date.slice(0, 10) : null, primary_keyword_en: a.keyword_en, primary_keyword_ar: a.keyword_ar,
+  published_at: a.date || null, news_date: a.date ? a.date.slice(0, 10) : null, primary_keyword_en: a.keyword_en, primary_keyword_ar: a.keyword_ar,
   search_intent_en: a.keyword_en, search_intent_ar: a.keyword_ar,
   seo_title_en: `${a.keyword_en} in Egypt, Saudi Arabia & the UAE | ${a.title_en} — Trio Vibe`, seo_title_ar: `${a.keyword_ar} في مصر والسعودية والإمارات | ${a.title_ar} — Trio Vibe`,
   seo_description_en: a.excerpt_en, seo_description_ar: a.excerpt_ar,

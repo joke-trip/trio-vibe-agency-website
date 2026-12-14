@@ -142,10 +142,51 @@ export function Testimonials({ lang }: { lang: Lang }) {
   const moved = useRef(false);
   const rootRef = useRef<HTMLElement>(null);
   const [onScreen, setOnScreen] = useState(true);
+  // One testimony on mobile (carousel), two from lg, three from xl. The
+  // track height follows the tallest *visible* testimony instead of a
+  // fixed min-height, so short quotes no longer leave a tall empty card.
+  const [perView, setPerView] = useState(1);
+  const [trackHeight, setTrackHeight] = useState<number | undefined>(undefined);
+  const slideRefs = useRef<(HTMLElement | null)[]>([]);
+  const maxIndex = Math.max(0, TESTIMONIALS.length - perView);
 
-  const go = useCallback((next: number) => {
-    setIndex(((next % TESTIMONIALS.length) + TESTIMONIALS.length) % TESTIMONIALS.length);
+  useEffect(() => {
+    const queries = [
+      window.matchMedia("(min-width: 1280px)"),
+      window.matchMedia("(min-width: 1024px)"),
+    ];
+    const update = () => setPerView(queries[0]!.matches ? 3 : queries[1]!.matches ? 2 : 1);
+    update();
+    queries.forEach((q) => q.addEventListener("change", update));
+    return () => queries.forEach((q) => q.removeEventListener("change", update));
   }, []);
+
+  useEffect(() => {
+    setIndex((i) => Math.min(i, maxIndex));
+  }, [maxIndex]);
+
+  useEffect(() => {
+    const measure = () => {
+      const visible = slideRefs.current.slice(index, index + perView);
+      const heights = visible.map((el) => el?.offsetHeight ?? 0).filter(Boolean);
+      if (heights.length) setTrackHeight(Math.max(...heights));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    document.fonts?.ready.then(measure).catch(() => undefined);
+    return () => window.removeEventListener("resize", measure);
+  }, [index, perView]);
+
+  const go = useCallback(
+    (next: number) => {
+      setIndex(((next % (maxIndex + 1)) + maxIndex + 1) % (maxIndex + 1));
+    },
+    [maxIndex],
+  );
+  const goTo = useCallback(
+    (next: number) => setIndex(Math.min(Math.max(next, 0), maxIndex)),
+    [maxIndex],
+  );
 
   useEffect(() => {
     const el = rootRef.current;
@@ -191,7 +232,8 @@ export function Testimonials({ lang }: { lang: Lang }) {
   };
 
   const controlClass =
-    "grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary";
+    "grid size-12 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary";
+  const lastVisible = Math.min(index + perView, TESTIMONIALS.length);
 
   return (
     <section
@@ -199,7 +241,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
       id="testimonials"
       aria-roledescription="carousel"
       aria-label={ar ? "شهادات العملاء" : "Client testimonials"}
-      className="container-site py-3 sm:py-8 lg:py-10"
+      className="container-site py-3 sm:py-7 lg:py-9"
       onMouseEnter={() => setInteractionPaused(true)}
       onMouseLeave={() => setInteractionPaused(false)}
       onFocus={() => setInteractionPaused(true)}
@@ -209,25 +251,27 @@ export function Testimonials({ lang }: { lang: Lang }) {
         if (event.key === "ArrowLeft") go(ar ? index + 1 : index - 1);
       }}
     >
-      <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-8 sm:px-10 sm:py-12">
+      <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-5 py-6 sm:px-8 sm:py-9 lg:px-10">
         <div aria-hidden className="hero-glow" />
         {/* Evidence-board dressing: red pin + string across the file card */}
         <span aria-hidden className="absolute start-8 top-6 size-3 rounded-full bg-red-600 shadow-[0_0_0_4px_rgba(220,38,38,0.18)]" />
         <span aria-hidden className="absolute start-9 top-8 h-px w-40 -rotate-6 bg-red-600/60 sm:w-64" />
         <BrandCharacter
           src="/brand/fingerprint-evidence.svg"
-          className="absolute -bottom-4 end-2 w-28 opacity-80 sm:end-8 sm:w-40"
+          className="absolute -bottom-4 end-2 w-24 opacity-80 sm:end-8 sm:w-36"
         />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">{ar ? "شهادات من ملف القضية" : "Testimonies from the case file"}</p>
-            <h2 className="mt-4 font-display text-[clamp(1.7rem,4.5vw,2.6rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
+            <h2 className="mt-3 font-display text-[clamp(1.7rem,4.5vw,2.6rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
               {ar ? "بكلمات عملائنا" : "In our clients’ words"}
             </h2>
           </div>
           <div className="flex items-center gap-2">
             <span aria-hidden dir="ltr" className="me-1 text-sm font-bold tabular-nums text-muted-foreground">
-              {String(index + 1).padStart(2, "0")} / {TESTIMONIALS.length}
+              {perView > 1
+                ? `${String(index + 1).padStart(2, "0")}–${String(lastVisible).padStart(2, "0")} / ${TESTIMONIALS.length}`
+                : `${String(index + 1).padStart(2, "0")} / ${TESTIMONIALS.length}`}
             </span>
             <button
               type="button"
@@ -265,8 +309,12 @@ export function Testimonials({ lang }: { lang: Lang }) {
         </div>
 
         <div
-          className="relative overflow-hidden"
-          style={{ touchAction: "pan-y", cursor: dragging ? "grabbing" : "grab" }}
+          className="relative mt-2 overflow-hidden transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          style={{
+            touchAction: "pan-y",
+            cursor: dragging ? "grabbing" : "grab",
+            height: trackHeight,
+          }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
@@ -274,56 +322,65 @@ export function Testimonials({ lang }: { lang: Lang }) {
         >
           <div
             data-testid="testimonials-track"
-            className={`flex w-full ${dragging ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"} motion-reduce:transition-none`}
+            className={`flex w-full items-start ${dragging ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"} motion-reduce:transition-none`}
             dir="ltr"
-            style={{ transform: `translateX(calc(${-index * 100}% + ${dragX}px))` }}
+            style={{ transform: `translateX(calc(${(-index * 100) / perView}% + ${dragX}px))` }}
           >
-            {TESTIMONIALS.map((item, i) => (
-              <figure
-                key={item.name_en}
-                role="group"
-                dir={ar ? "rtl" : "ltr"}
-                aria-roledescription="slide"
-                aria-label={
-                  ar
-                    ? `${i + 1} من ${TESTIMONIALS.length}: ${item.name_ar}`
-                    : `${i + 1} of ${TESTIMONIALS.length}: ${item.name_en}`
-                }
-                aria-hidden={i !== index}
-                className="flex min-h-[27rem] w-full shrink-0 flex-col justify-center pe-2 sm:min-h-[21rem] lg:min-h-[19rem]"
-              >
-                <Quote aria-hidden className="size-8 shrink-0 text-primary rtl:-scale-x-100" />
-                <blockquote className="mt-4 max-w-3xl text-lg leading-9 text-foreground sm:text-xl sm:leading-10">
-                  {ar ? item.quote_ar : item.quote_en}
-                </blockquote>
-                <figcaption className="mt-6 max-w-3xl border-t border-border pt-5">
-                  <p className="font-display text-lg font-bold">{ar ? item.name_ar : item.name_en}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{ar ? item.role_ar : item.role_en}</p>
-                </figcaption>
-              </figure>
-            ))}
+            {TESTIMONIALS.map((item, i) => {
+              const visible = i >= index && i < index + perView;
+              return (
+                <figure
+                  key={item.name_en}
+                  ref={(el) => {
+                    slideRefs.current[i] = el;
+                  }}
+                  role="group"
+                  dir={ar ? "rtl" : "ltr"}
+                  aria-roledescription="slide"
+                  aria-label={
+                    ar
+                      ? `${i + 1} من ${TESTIMONIALS.length}: ${item.name_ar}`
+                      : `${i + 1} of ${TESTIMONIALS.length}: ${item.name_en}`
+                  }
+                  aria-hidden={!visible}
+                  className="flex w-full shrink-0 flex-col pe-2 pt-4 sm:pe-4 lg:w-1/2 lg:pe-8 xl:w-1/3"
+                >
+                  <Quote aria-hidden className="size-7 shrink-0 text-primary rtl:-scale-x-100" />
+                  <blockquote className="mt-3 max-w-3xl text-lg leading-9 text-foreground sm:text-xl sm:leading-10 lg:text-base lg:leading-8">
+                    {ar ? item.quote_ar : item.quote_en}
+                  </blockquote>
+                  <figcaption className="mt-5 max-w-3xl border-t border-border pt-4">
+                    <p className="font-display text-lg font-bold">{ar ? item.name_ar : item.name_en}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{ar ? item.role_ar : item.role_en}</p>
+                  </figcaption>
+                </figure>
+              );
+            })}
           </div>
         </div>
 
-        <div className="relative mt-2 flex items-center gap-1.5">
-          {TESTIMONIALS.map((item, i) => (
-            <button
-              key={item.name_en}
-              type="button"
-              onClick={() => go(i)}
-              aria-label={ar ? `اذهب إلى شهادة ${item.name_ar}` : `Go to ${item.name_en}’s testimonial`}
-              aria-current={i === index}
-              className="group grid min-h-11 flex-1 place-items-center"
-            >
-              <span
-                className={`block h-1 w-full rounded-full transition-colors motion-reduce:transition-none ${
-                  i === index
-                    ? "bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.8)]"
-                    : "bg-white/15 group-hover:bg-white/35"
-                }`}
-              />
-            </button>
-          ))}
+        <div className="relative mt-1 flex items-center gap-1">
+          {TESTIMONIALS.map((item, i) => {
+            const inView = i >= index && i < index + perView;
+            return (
+              <button
+                key={item.name_en}
+                type="button"
+                onClick={() => goTo(i)}
+                aria-label={ar ? `اذهب إلى شهادة ${item.name_ar}` : `Go to ${item.name_en}’s testimonial`}
+                aria-current={inView}
+                className="group grid min-h-12 flex-1 place-items-center px-0.5"
+              >
+                <span
+                  className={`block h-2 w-full rounded-full transition-colors motion-reduce:transition-none ${
+                    inView
+                      ? "bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.8)]"
+                      : "bg-white/15 group-hover:bg-white/35"
+                  }`}
+                />
+              </button>
+            );
+          })}
         </div>
         <p className="relative text-center text-xs text-muted-foreground">
           {ar ? "اسحب أو استخدم الأسهم للتنقل بين الشهادات" : "Drag or use the arrows to move between testimonies"}

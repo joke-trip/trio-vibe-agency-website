@@ -8,7 +8,8 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import { useEffect, useRef } from "react";
+import { Pause, Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
 
@@ -41,10 +42,15 @@ export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
   const scrollRotate = useTransform(scrollYProgress, [0, 1], [reduced ? 0 : -7, reduced ? 0 : 7]);
   const layerY = useTransform(scrollYProgress, [0, 1], [reduced ? 0 : 18, reduced ? 0 : -18]);
   const chips = ar ? ["الهوية", "المحتوى", "النمو"] : ["Identity", "Content", "Growth"];
+  // Visible pause control for the whole scene; the first touch also stops
+  // the autonomous drift for good, so the scene never fights the finger.
+  const [userPaused, setUserPaused] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const paused = userPaused || !inView;
   // Touch devices: gentle autonomous 3D drift so the scene moves on its
   // own; a finger drag overrides it via onPointer below.
   useEffect(() => {
-    if (reduced || !inView || typeof window === "undefined") return;
+    if (reduced || paused || touched || typeof window === "undefined") return;
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const controls = [
       animate(px, [0.5, 0.72, 0.5, 0.28, 0.5], {
@@ -59,9 +65,10 @@ export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
       }),
     ];
     return () => controls.forEach((c) => c.stop());
-  }, [reduced, inView, px, py]);
+  }, [reduced, paused, touched, px, py]);
   const onPointer = (e: React.PointerEvent) => {
-    if (reduced || !ref.current) return;
+    if (e.pointerType === "touch") setTouched(true);
+    if (reduced || userPaused || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     if (!Number.isFinite(e.clientX) || !rect.width) return;
     px.set(Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)));
@@ -70,14 +77,8 @@ export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
   return (
     <div
       ref={ref}
-      role="img"
-      aria-label={
-        ar
-          ? "مشهد ثلاثي الأبعاد متحرك: مرحبًا بكم في Trio Vibe"
-          : "Animated 3D scene: Welcome to Trio Vibe"
-      }
       data-stage={stage}
-      className={`welcome3d${inView ? "" : " welcome3d-paused"}`}
+      className={`welcome3d${paused ? " welcome3d-paused" : ""}`}
       onPointerMove={onPointer}
       onPointerDown={onPointer}
       onPointerLeave={(e) => {
@@ -88,8 +89,14 @@ export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
       }}
     >
       <motion.div
+        role="img"
+        aria-label={
+          ar
+            ? "مشهد ثلاثي الأبعاد متحرك: مرحبًا بكم في Trio Vibe"
+            : "Animated 3D scene: Welcome to Trio Vibe"
+        }
         className="welcome3d-scene"
-        style={reduced ? {} : { rotateX, rotateY, transformStyle: "preserve-3d" }}
+        style={reduced || userPaused ? {} : { rotateX, rotateY, transformStyle: "preserve-3d" }}
       >
         <motion.div
           className="welcome3d-scroll"
@@ -102,7 +109,9 @@ export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
             <i />
           </span>
           <div className="welcome3d-card" dir="ltr">
-            <p className="welcome3d-kicker">WELCOME TO</p>
+            <p className={`welcome3d-kicker${ar ? " welcome3d-kicker-ar" : ""}`} dir={ar ? "rtl" : "ltr"}>
+              {ar ? "مرحبًا بكم في" : "WELCOME TO"}
+            </p>
             <img
               src={LOGO_DATA_URI}
               alt="Trio Vibe"
@@ -140,6 +149,28 @@ export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
           <span aria-hidden className="welcome3d-dot welcome3d-dot-c" />
         </motion.div>
       </motion.div>
+      <button
+        type="button"
+        aria-pressed={userPaused}
+        aria-label={
+          userPaused
+            ? ar
+              ? "تشغيل حركة الترحيب"
+              : "Play welcome animation"
+            : ar
+              ? "إيقاف حركة الترحيب"
+              : "Pause welcome animation"
+        }
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={() => {
+          setUserPaused((v) => !v);
+          px.set(0.5);
+          py.set(0.5);
+        }}
+        className="absolute bottom-2 start-2 z-10 grid size-11 place-items-center rounded-full border border-primary/45 bg-black/60 text-primary backdrop-blur-sm transition-colors hover:border-primary hover:text-foreground"
+      >
+        {userPaused ? <Play aria-hidden className="size-5" /> : <Pause aria-hidden className="size-5" />}
+      </button>
     </div>
   );
 }

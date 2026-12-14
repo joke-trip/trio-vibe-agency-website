@@ -155,9 +155,11 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         aria-haspopup={hasDrop ? "true" : undefined}
         onMouseEnter={() => setHoverIndex(index)}
         onFocus={() => setHoverIndex(index)}
-        className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[0.82rem] font-medium transition-colors duration-300 hover:text-foreground focus-visible:text-foreground xl:px-3.5 xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
+        className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-1.5 text-[0.8rem] font-medium transition-colors duration-300 hover:text-foreground focus-visible:text-foreground xl:px-3.5 xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
       >
-        <span aria-hidden dir="ltr" className="hdr-case-no">{caseNo(index)}</span>
+        {/* Case-file numbers return at xl; hiding them at lg is what buys
+            the width for the start CTA without clipping any label. */}
+        <span aria-hidden dir="ltr" className="hdr-case-no hidden xl:block">{caseNo(index)}</span>
         <span>{link.label}</span>
         {hasDrop ? <ChevronDown aria-hidden className="hdr-chevron size-3.5 shrink-0" /> : null}
       </Link>
@@ -211,13 +213,13 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     >
       <div className="container-site">
         <div
-          className={`hdr-bar pointer-events-auto relative z-[60] mt-3 flex items-center justify-between gap-3 rounded-2xl border px-3 py-2 transition-[transform,opacity,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none md:gap-5 md:px-4 ${hidden && !open ? "-translate-y-[150%] opacity-0" : "translate-y-0 opacity-100"} ${open ? "border-transparent bg-transparent shadow-none" : shrunk ? "border-border bg-background/85 shadow-[0_18px_44px_-18px_rgb(0_0_0/0.85)] backdrop-blur-xl" : "border-border/60 bg-background/55 backdrop-blur-md"}`}
+          className={`hdr-bar pointer-events-auto relative z-[60] mt-3 flex items-center justify-between gap-3 rounded-2xl border px-3 py-2 transition-[transform,opacity,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-5 xl:px-4 ${hidden && !open ? "-translate-y-[150%] opacity-0" : "translate-y-0 opacity-100"} ${open ? "border-transparent bg-transparent shadow-none" : shrunk ? "border-border bg-background/85 shadow-[0_18px_44px_-18px_rgb(0_0_0/0.85)] backdrop-blur-xl" : "border-border/60 bg-background/55 backdrop-blur-md"}`}
           aria-hidden={hidden && !open ? true : undefined}
           {...(hidden && !open ? { inert: true } as Record<string, unknown> : {})}
         >
           <span aria-hidden className="hdr-glow" />
           <span aria-hidden className="hdr-thread-line" />
-        <Link to="/$lang" params={{ lang }} aria-label={localized({ name_en: shell.brand.name_en, name_ar: shell.brand.name_ar }, "name", lang)} className="hdr-logo relative z-[60] flex min-h-11 w-28 min-w-0 shrink items-center min-[400px]:w-32 sm:w-40 md:w-44 md:shrink-0 lg:w-28 xl:w-44">
+        <Link to="/$lang" params={{ lang }} aria-label={localized({ name_en: shell.brand.name_en, name_ar: shell.brand.name_ar }, "name", lang)} className="hdr-logo relative z-[60] flex min-h-11 w-28 min-w-0 shrink items-center min-[400px]:w-32 sm:w-40 md:w-44 md:shrink-0 lg:w-24 xl:w-44">
           <img src={shell.logoUrl || LOGO_DATA_URI} alt="Trio Vibe" width="987" height="293" fetchPriority="high" className="h-auto w-full" />
           <span aria-hidden className="hdr-logo-pin" />
         </Link>
@@ -248,12 +250,12 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
           {links.map(renderDesktopLink)}
         </nav>
 
-        <div className="relative z-[60] flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="relative z-[60] flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-2 xl:gap-3">
           <span className="hdr-lang rounded-full border border-border bg-background/60 px-1.5 backdrop-blur-sm">
             <span aria-hidden className="hdr-lang-pin" />
             <LanguageToggle lang={lang} path={pathname} />
           </span>
-          <span className="hidden xl:block"><Cta href={`/${lang}/contact`}>{labels.start}</Cta></span>
+          <span className="hidden lg:block"><Cta href={`/${lang}/contact`} className="hdr-cta whitespace-nowrap">{labels.start}</Cta></span>
           <button
             ref={toggleRef}
             type="button"

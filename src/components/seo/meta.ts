@@ -13,6 +13,7 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
   // Short meta: search snippets cut ~155 chars; trim on a word boundary
   // instead of shipping a description that truncates mid-word.
   if (lang === "ar" && cleanTitle === "Trio Vibe — وكالة الإبداع والنمو") cleanTitle = "وكالة تسويق وتصميم في مصر والسعودية والإمارات — Trio Vibe";
+  if (lang === "en" && /^(Trio Vibe — )?(Creative (&|and) Growth Agency)( — Trio Vibe)?$/.test(cleanTitle)) cleanTitle = "Marketing & Design Agency in Egypt, Saudi Arabia & the UAE — Trio Vibe";
   const shortDescription = description.length > 155 ? description.slice(0, 152).replace(/\s+\S*$/, "") + "…" : description;
   const altPath = alternatePath ?? path.replace(/^\/(en|ar)/, lang === "en" ? "/ar" : "/en");
   const alternate = abs(altPath);

@@ -16,10 +16,34 @@ const SERVICE_SLUG: Record<string, string> = {
   "Creative Strategy": "creative-strategy", "Marketing Strategy": "marketing-strategy",
 };
 
+// One four-door service map, used everywhere the index appears:
+// 1) Marketing & Strategy  2) Brand & Design
+// 3) Content & Digital Marketing  4) Websites & Apps
+// Doors 1-3 list the real published capabilities by title; door 4 has no
+// capability rows or priced page yet, so it is a clear contact door with
+// scope fixed in writing — no invented page, price or quantity.
 const GROUPS = [
-  { discipline: "Brand", slug: "brand", code: "brand", name_en: "Identity", name_ar: "هوية", character: "/brand/fingerprint-evidence.svg", tag_en: "Evidence #1", tag_ar: "دليل ١" },
-  { discipline: "Content", slug: "content", code: "content", name_en: "Content", name_ar: "محتوى", character: "/brand/detective-hero.svg", tag_en: "The offer", tag_ar: "العرض" },
-  { discipline: "Performance", slug: "performance", code: "performance", name_en: "Growth", name_ar: "نمو", character: "/brand/briefcase-growth.svg", tag_en: "Growth, measured", tag_ar: "نمو يُقاس" },
+  { key: "strategy", code: "performance", detail: "marketing-strategy", name_en: "Marketing & Strategy", name_ar: "التسويق والاستراتيجية",
+    intro_en: "Audience, positioning, offer and channel plan decided before production or spend — including marketing, brand and creative strategy.",
+    intro_ar: "الجمهور والتموضع والعرض وخطة القنوات تُحسم قبل الإنتاج أو الإنفاق — وتشمل استراتيجية التسويق والعلامة والمحتوى الإعلاني.",
+    titles: ["Marketing Strategy", "Branding Strategy", "Creative Strategy"], extra: [] as { en: string; ar: string }[] },
+  { key: "brand", code: "brand", detail: "brand", name_en: "Brand & Design", name_ar: "العلامة والتصميم",
+    intro_en: "How your business looks and sounds: logo, identity system and design rules your team can reuse.",
+    intro_ar: "شكل نشاطك وصوته: شعار ونظام هوية وقواعد تصميم يستطيع فريقك إعادة استخدامها.",
+    titles: ["Logo Design", "Brand Identity", "Social Media Design"], extra: [] as { en: string; ar: string }[] },
+  { key: "content", code: "content", detail: "content", name_en: "Content & Digital Marketing", name_ar: "المحتوى والتسويق الرقمي",
+    intro_en: "Content, social management, video and paid campaigns in one direction, measured by conversations and orders.",
+    intro_ar: "محتوى وإدارة سوشيال ميديا وفيديو وحملات مدفوعة في اتجاه واحد، تُقاس بالمحادثات والطلبات.",
+    titles: ["Content Creation", "Social Media Management", "Video Editing", "Reels / Short-form", "Paid Advertising", "Media Buying"], extra: [] as { en: string; ar: string }[] },
+  { key: "web", code: "full", detail: "", name_en: "Websites & Apps", name_ar: "المواقع والتطبيقات",
+    intro_en: "A company website, online store or app scoped in writing first: pages or screens, content, ownership and launch steps agreed before build.",
+    intro_ar: "موقع شركة أو متجر إلكتروني أو تطبيق يُحدد نطاقه كتابةً أولًا: الصفحات أو الشاشات والمحتوى والملكية وخطوات الإطلاق تُتفق قبل البناء.",
+    titles: [] as string[], extra: [
+      { en: "Company website", ar: "موقع شركة" },
+      { en: "Online store", ar: "متجر إلكتروني" },
+      { en: "Web or mobile app", ar: "تطبيق ويب أو موبايل" },
+      { en: "Landing pages for campaigns", ar: "صفحات هبوط للحملات" },
+    ] },
 ] as const;
 
 // Interactive service index: preview follows hover, focus and touch alike
@@ -32,16 +56,19 @@ export function ServiceIndex({ capabilities, services, lang }: { capabilities: T
   const [goal, setGoal] = useState("");
   const [goalError, setGoalError] = useState(false);
   const group = GROUPS[active]!;
-  const items = capabilities.filter((item) => item.discipline === group.discipline);
-  const intro = localized(services.find((item) => item.discipline === group.discipline) ?? {}, "intro", lang);
+  const items = group.titles
+    .map((title) => capabilities.find((item) => item.title_en === title))
+    .filter((item): item is Tables<"capabilities"> => Boolean(item));
+  const intro = ar ? group.intro_ar : group.intro_en;
+  void services;
   const summary = ar ? `أبدأ بخدمة: ${group.name_ar}` : `Starting with: ${group.name_en}`;
   return (
     <>
     <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8">
-      <div role="tablist" aria-label={ar ? "فهرس الخدمات" : "Service index"} className="grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-3">
+      <div role="tablist" aria-label={ar ? "فهرس الخدمات" : "Service index"} className="grid grid-cols-2 gap-2 lg:grid-cols-1 lg:gap-3">
         {GROUPS.map((item, index) => (
           <button
-            key={item.discipline}
+            key={item.key}
             type="button"
             role="tab"
             aria-selected={active === index}
@@ -58,7 +85,7 @@ export function ServiceIndex({ capabilities, services, lang }: { capabilities: T
       <div role="tabpanel" className="spotlight relative overflow-hidden rounded-3xl border border-border bg-card p-5 sm:p-8">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={group.discipline}
+            key={group.key}
             initial={reduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             {...(reduced ? {} : { exit: { opacity: 0, y: -6 } })}
@@ -69,15 +96,24 @@ export function ServiceIndex({ capabilities, services, lang }: { capabilities: T
                 <h3 className="font-display text-3xl font-bold sm:text-4xl">{ar ? group.name_ar : group.name_en}</h3>
                 {intro ? <p className="mt-3 max-w-xl text-base leading-8 text-muted-foreground">{intro}</p> : null}
               </div>
-              <div className="shrink-0"><TrioCube active={active} lang={lang} onSelect={setActive} /></div>
+              <div className="shrink-0"><TrioCube active={Math.min(active, 2)} lang={lang} onSelect={(i) => setActive(i)} /></div>
             </div>
             <p className="mt-6 text-xs font-semibold uppercase ltr:tracking-[0.14em] text-primary">{ar ? "ماذا تستلم" : "What you receive"}</p>
             <ol className="mt-3 grid gap-2 sm:grid-cols-2">
               {items.map((item, index) => (
                 <li key={item.id}>
-                  <a href={`/${lang}/services/${SERVICE_SLUG[item.title_en] ?? group.slug}`} className="group flex min-h-12 items-center gap-3 rounded-xl border border-border px-3 py-2 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">
+                  <a href={`/${lang}/services/${SERVICE_SLUG[item.title_en] ?? group.detail}`} className="group flex min-h-12 items-center gap-3 rounded-xl border border-border px-3 py-2 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">
                     <span className="bidi-num grid size-7 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary">{index + 1}</span>
                     <span className="flex-1 text-sm font-medium leading-6">{localized(item, "title", lang)}</span>
+                    <ArrowUpRight className="size-4 shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100" />
+                  </a>
+                </li>
+              ))}
+              {group.extra.map((item, index) => (
+                <li key={item.en}>
+                  <a href={contactHref(lang, { service: group.code, summary: ar ? `أبدأ بخدمة: ${group.name_ar} — ${item.ar}` : `Starting with: ${group.name_en} — ${item.en}` })} className="group flex min-h-12 items-center gap-3 rounded-xl border border-border px-3 py-2 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">
+                    <span className="bidi-num grid size-7 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary">{items.length + index + 1}</span>
+                    <span className="flex-1 text-sm font-medium leading-6">{ar ? item.ar : item.en}</span>
                     <ArrowUpRight className="size-4 shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100" />
                   </a>
                 </li>
@@ -85,7 +121,7 @@ export function ServiceIndex({ capabilities, services, lang }: { capabilities: T
             </ol>
             <div className="mt-7 flex flex-wrap gap-3">
               <Cta href={contactHref(lang, { service: group.code, summary })}>{ar ? `ابدأ بـ${group.name_ar}` : `Start with ${group.name_en}`}</Cta>
-              <Cta href={`/${lang}/services/${group.slug}`} secondary>{ar ? "تفاصيل الخدمة" : "Service details"}</Cta>
+              {group.detail ? <Cta href={`/${lang}/services/${group.detail}`} secondary>{ar ? "تفاصيل الخدمة" : "Service details"}</Cta> : <Cta href={contactHref(lang, { service: group.code, summary })} secondary>{ar ? "اطلب نطاقًا مكتوبًا" : "Request a written scope"}</Cta>}
             </div>
           </motion.div>
         </AnimatePresence>

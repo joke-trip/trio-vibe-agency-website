@@ -33,7 +33,7 @@ const rows: Row[] = [
   ["in-house-or-outsourced-marketing-team","e-marketing-tips","account-lead","In-house or outsourced marketing team? Choosing by the stage of the business","فريق تسويق داخلي ولا خارجي؟ الاختيار حسب مرحلة البيزنس","Map the work, stage and management capacity before choosing the team model.","ارسم الشغل والمرحلة وقدرة الإدارة قبل اختيار نموذج الفريق."],
   ["new-or-returning-customers","e-marketing-tips","community-builder","New or returning customers? Who to focus on, and when","عميل جديد ولا عميل راجع؟ التركيز على مين وإمتى","Split effort between acquisition and return using margin, repeat rate and capacity.","قسّم الجهد بين الجديد والراجع بالهامش ومعدل التكرار والسعة."],
   ["early-customers-as-partners","e-marketing-tips","market-strategist","Early customers as partners: how they can help you build the product","أول عملاء كشركاء: إزاي يساعدوك في بناء المنتج","Turn a few early customers into product partners without surrendering the final decision.","حوّل أول عملاء لشركاء منتج من غير ما تسلّم القرار النهائي."],
-  ["taking-your-brand-to-a-new-market","brand-identity","market-strategist","Taking your brand to a new market: what travels, and what has to change","براندك رايح سوق جديد: إيه اللي يتنقل وإيه اللي لازم يتغير","Keep the core, adapt the proof and test before committing the full budget.","حافظ على الأساس وكيّف الدليل واختبر قبل الالتزام بالميزانية كاملة."],
+  ["taking-your-brand-to-a-new-market","brand-identity","market-strategist","Taking your brand to a new market: what travels, and what has to change","علامتك رايحة سوق جديد: إيه اللي يتنقل وإيه اللي لازم يتغير","Keep the core, adapt the proof and test before committing the full budget.","حافظ على الأساس وكيّف الدليل واختبر قبل الالتزام بالميزانية كاملة."],
   ["before-changing-your-logo-ask-customers","brand-identity","brand-architect","Before changing your logo: find out what your customers recognise first","قبل تغيير اللوجو: صوت عملائك الأول","Test recognition before deciding whether to change, refresh or keep the logo.","اختبر التمييز قبل قرار التغيير أو التجديد أو الإبقاء."],
   ["before-talking-to-an-investor","e-marketing-tips","account-lead","Before talking to an investor: what needs to be ready first","قبل الكلام مع مستثمر: إيه اللي لازم يبقى جاهز الأول","Investors rarely reject an idea; they reject an unclear story and weak evidence.","المستثمر نادرًا يرفض فكرة، يرفض حكاية مش واضحة ودليل ضعيف."],
   ["why-you-need-og-agency","e-marketing-tips","account-lead","Why Trio Vibe? Because your idea has potential and needs a professional touch","ليه Trio Vibe؟ لأن فكرتك فيها إمكانيات ومحتاجة لمسة محترفة","When an agency is worth it, which service fits which situation, and when a freelancer is better.","إمتى الوكالة تستاهل، وأي خدمة تناسب أي وضع، وإمتى الفريلانسر أفضل."],
@@ -44,13 +44,13 @@ const rows: Row[] = [
   ["one-page-sales-plan","e-marketing-tips","account-lead","A sales plan on one page: from the target to the customer you will call this week","خطة مبيعات في صفحة واحدة: من الهدف للعميل اللي هتكلموه الأسبوع ده","A target means little until it becomes customers, activities and a weekly rhythm.","الهدف مالوش معنى لحد ما يبقى عملاء وأنشطة وإيقاع أسبوعي."],
   ["agency-cost","e-marketing-tips","account-lead","What does an agency cost? How to compare quotes without falling for the lowest number","كام تكلفة الوكالة؟ إزاي تقارنوا عروض الأسعار من غير ما تقعوا في فخ الرقم الأقل","Quotes differ because scope differs. Compare what each proposal actually includes.","العروض تختلف لأن النطاق يختلف. قارن كل عرض بيضم إيه فعلًا."],
   ["boost-slow-moving-business","e-marketing-tips","market-strategist","Business moving slowly? How to find what is holding it back, and speed it up","البيزنس ماشي ببطء؟ إزاي نلاقي اللي معطّله ونسرّعه","A two-week diagnosis for the five usual brakes on growth.","تشخيص أسبوعين لخمس فرامل معروفة بتعطل النمو."],
-  ["brand-identity-or-marketing","brand-identity","brand-architect","Brand, identity or marketing? Each one solves a different problem","البراند ولا الهوية ولا التسويق؟ كل واحد بيحل مشكلة مختلفة","Use symptoms to decide whether the problem is meaning, recognition or demand.","استخدم الأعراض لتقرر المشكلة معنى ولا تمييز ولا طلب."],
+  ["brand-identity-or-marketing","brand-identity","brand-architect","Brand, identity or marketing? Each one solves a different problem","العلامة ولا الهوية ولا التسويق؟ كل واحد بيحل مشكلة مختلفة","Use symptoms to decide whether the problem is meaning, recognition or demand.","استخدم الأعراض لتقرر المشكلة معنى ولا تمييز ولا طلب."],
   ["campaign-is-not-strategy","e-marketing-tips","market-strategist","A campaign is not a strategy: the difference, and how to make campaigns add up","الحملة مش استراتيجية: الفرق بينهم، وإزاي الحملات تبني على بعض","A run of campaigns becomes strategy only when each one compounds the same position.","سلسلة الحملات تبقى استراتيجية لما كل واحدة تبني على نفس التموضع."],
   ["company-profile-that-sells","brand-identity","brand-architect","A company profile that actually sells: why most are opened and closed","بروفايل الشركة: ليه أغلبها بيتفتح ويتقفل، وإزاي يبقى أداة بيع","Build the profile around buyer questions, proof and the next meeting.","ابنِ البروفايل حول أسئلة المشتري والدليل والاجتماع التالي."],
   ["first-call-with-og-agency","e-marketing-tips","account-lead","Hello, how can we help? What happens in your first call with Trio Vibe","ألو، نقدر نساعدك إزاي؟ إيه اللي بيحصل في أول مكالمة مع Trio Vibe","A one-page prep sheet, the questions we ask and what happens next.","ورقة تحضير صفحة واحدة والأسئلة اللي بنسألها وإيه اللي بعدها."],
   ["first-year-marketing-plan-new-business","e-marketing-tips","market-strategist","A first-year marketing plan for a new business: what it should decide","خطة تسويق أول سنة لمشروع جديد: إيه اللي لازم يتحسم","A first-year plan is a few decisions, not a post calendar.","خطة أول سنة قرارات قليلة، مش تقويم بوستات."],
   ["local-seo-google-business-profile","seo","digital-engineer","Can nearby customers find you? Local SEO and your Google Business Profile","الناس القريبة مش لاقياك: السيو المحلي وملف النشاط على جوجل","A business can be on Google Maps and still not show up nearby.","البيزنس ممكن يكون على خرائط جوجل ولسه ما يظهرش للقريبين."],
-  ["make-your-brand-stronger","brand-identity","brand-architect","Stronger than you think: what actually makes a brand strong, and how to build it","براندك أقوى من اللي باين: إيه اللي بيقوّي البراند فعلًا وإزاي نبنيه","A strong brand is recognised, understood, chosen and proven.","البراند القوي يتعرف ويتفهم ويتختار ويتثبت."],
+  ["make-your-brand-stronger","brand-identity","brand-architect","Stronger than you think: what actually makes a brand strong, and how to build it","علامتك أقوى من اللي باين: إيه اللي بيقوّي العلامة فعلًا وإزاي نبنيه","A strong brand is recognised, understood, chosen and proven.","العلامة القوية تتعرف وتتفهم وتتختار وتتثبت."],
   ["marketing-investment-or-expense","e-marketing-tips","digital-engineer","Marketing is an investment in the future, not an expense: what makes the difference","التسويق استثمار في المستقبل مش مصاريف: إيه اللي بيعمل الفرق","The same money becomes investment when it builds a measurable asset.","نفس الفلوس تبقى استثمار لما تبني أصل قابل للقياس."],
   ["menu-pricing-cost-and-feeling","sector-guides","market-strategist","Pricing your menu: between the cost of the plate and how the guest feels","تسعير المنيو: بين تكلفة الأكل وإحساس الزبون","Price from true plate cost, menu engineering and how guests read choices.","سعّر من تكلفة الطبق الحقيقية وهندسة المنيو وقراءة الضيف للاختيارات."],
   ["new-business-identity-day-one","brand-identity","brand-architect","A new business identity: what to build on day one, and what can wait","هوية المشروع الجديد: إيه اللي يتعمل من أول يوم وإيه اللي يستنى","Separate identity decisions that cannot wait from assets that can grow later.","افرّق قرارات الهوية اللي ما تستناش عن الأصول اللي تكبر بعدين."],
@@ -138,11 +138,11 @@ function bodyAr(row: Row) {
   return `## ملف القضية\n\n${excerpt}\n\n## ابدأ بالدليل\n\nاكتب القرار في جملة واحدة، وسمِّ العميل المتأثر بيه، واجمع اللي تعرفه فعلًا من المبيعات والاستفسارات والتقييمات والأرقام. افرّق الحقائق عن التخمين قبل اختيار قناة أو تصميم أو ميزانية.\n\n## طريقة عملية\n\n${method.ar.map((step, i) => `${i + 1}. ${step}`).join("\n")}\n\n## أخطاء تضيع الفلوس\n\n${method.mistakes_ar.map((item) => `- ${item}`).join("\n")}\n\n## الخطوة التالية\n\nاستخدم «${title}» كسؤال شغل الأسبوع ده: اجمع الدليل الناقص الأول، وبعدين اختر الحركة.`;
 }
 
-export const ogArticleSeeds: OgArticleSeed[] = rows.map((row, index) => {
+export const ogArticleSeeds: OgArticleSeed[] = rows.map((row) => {
   const [slug, cat, role, title_en, title_ar, excerpt_en, excerpt_ar] = row;
   return {
     slug, cat, role,
-    date: `2026-12-${String(9 - (index % 5)).padStart(2, "0")}T08:00:00.000Z`,
+    date: "", // no verified source date; never invent one
     title_en, title_ar, excerpt_en, excerpt_ar,
     body_en: bodyEn(row), body_ar: bodyAr(row),
     keyword_en: title_en.replace(/[?:“”]/g, "").slice(0, 80),
@@ -151,3 +151,58 @@ export const ogArticleSeeds: OgArticleSeed[] = rows.map((row, index) => {
     brandCover: `/articles/generated/${slug}.svg`,
   };
 });
+
+// Reading minutes computed from the actual full article bodies
+// (src/lib/og-article-bodies.server.ts, ~200 words/minute) so cards show
+// a real length instead of a placeholder one minute when list queries
+// strip bodies. Regenerate if a body changes length materially.
+export const ogArticleReadingMinutes: Record<string, { en: number; ar: number }> = {
+  "agency-cost": { en: 19, ar: 15 },
+  "b2b-buying-committee": { en: 20, ar: 15 },
+  "b2b-marketing-target-accounts": { en: 17, ar: 13 },
+  "before-changing-your-logo-ask-customers": { en: 12, ar: 10 },
+  "before-talking-to-an-investor": { en: 11, ar: 9 },
+  "boost-slow-moving-business": { en: 10, ar: 9 },
+  "brand-identity-or-marketing": { en: 13, ar: 10 },
+  "campaign-is-not-strategy": { en: 13, ar: 10 },
+  "company-profile-that-sells": { en: 11, ar: 8 },
+  "early-customers-as-partners": { en: 11, ar: 9 },
+  "first-90-days-after-launch": { en: 15, ar: 13 },
+  "first-call-with-og-agency": { en: 13, ar: 10 },
+  "first-year-marketing-plan-new-business": { en: 11, ar: 9 },
+  "handling-price-objection": { en: 20, ar: 14 },
+  "in-house-or-outsourced-marketing-team": { en: 10, ar: 8 },
+  "inquiries-to-simple-crm": { en: 20, ar: 15 },
+  "lead-qualification-questions": { en: 20, ar: 15 },
+  "local-seo-google-business-profile": { en: 13, ar: 10 },
+  "make-your-brand-stronger": { en: 12, ar: 9 },
+  "marketing-before-production": { en: 19, ar: 15 },
+  "marketing-investment-or-expense": { en: 11, ar: 9 },
+  "marketing-numbers-that-matter": { en: 11, ar: 9 },
+  "marketing-sales-handoff": { en: 18, ar: 14 },
+  "menu-pricing-cost-and-feeling": { en: 12, ar: 10 },
+  "new-business-identity-day-one": { en: 11, ar: 9 },
+  "new-or-returning-customers": { en: 11, ar: 9 },
+  "new-product-pricing-how-the-offer-shapes-choice": { en: 12, ar: 9 },
+  "new-restaurant-decide-before-decor": { en: 12, ar: 9 },
+  "one-page-sales-plan": { en: 19, ar: 15 },
+  "online-booking-ordering-own-or-platform": { en: 21, ar: 15 },
+  "packaging-decisions-before-design": { en: 11, ar: 9 },
+  "product-unique-story": { en: 11, ar: 9 },
+  "research-before-production": { en: 18, ar: 14 },
+  "sales-readiness-before-launch": { en: 18, ar: 13 },
+  "selling-on-facebook-whatsapp-ceiling": { en: 11, ar: 9 },
+  "seven-questions-before-agency": { en: 18, ar: 13 },
+  "stuck-creatively-fresh-ideas": { en: 10, ar: 8 },
+  "taking-your-brand-to-a-new-market": { en: 10, ar: 9 },
+  "targeting-the-wrong-customer": { en: 11, ar: 9 },
+  "test-business-idea-before-spending": { en: 12, ar: 10 },
+  "value-proposition-one-sentence": { en: 20, ar: 15 },
+  "website-speed-business-decision": { en: 19, ar: 15 },
+  "website-store-or-app": { en: 11, ar: 9 },
+  "website-that-sells": { en: 20, ar: 16 },
+  "website-visitors-no-enquiries": { en: 11, ar: 9 },
+  "when-discounts-help-or-hurt": { en: 11, ar: 9 },
+  "when-you-need-a-marketing-audit": { en: 11, ar: 9 },
+  "why-you-need-og-agency": { en: 15, ar: 12 },
+};
