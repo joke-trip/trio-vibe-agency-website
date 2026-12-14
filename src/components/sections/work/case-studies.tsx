@@ -95,15 +95,15 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
           if (event.key === "ArrowLeft") step(ar ? 1 : -1);
         }}
       >
-        <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-label={ar ? "أقسام دراسات الحالة حسب الخدمة" : "Case-study service areas"}>
+        <div className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4" role="group" aria-label={ar ? "أقسام دراسات الحالة حسب الخدمة" : "Case-study service areas"}>
           {serviceAreas.map((area) => {
             const Icon = areaIcons[area.id];
             const count = caseStudies.filter((c) => c.serviceAreas.includes(area.id)).length;
             return (
-              <button key={area.id} type="button" aria-pressed={filter === area.id} onClick={() => applyFilter(filter === area.id ? "all" : area.id)} className={`min-h-11 rounded-2xl border p-4 text-start transition-colors ${filter === area.id ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/60"}`}>
+              <button key={area.id} type="button" aria-pressed={filter === area.id} onClick={() => applyFilter(filter === area.id ? "all" : area.id)} className={`min-h-11 rounded-2xl border p-3 text-start transition-colors sm:p-4 ${filter === area.id ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/60"}`}>
                 <span className="flex items-center justify-between gap-2"><Icon aria-hidden className="size-5 text-primary" /><span className="text-xs font-bold text-muted-foreground" dir="ltr">{count}</span></span>
                 <span className="mt-2 block font-display font-bold">{ar ? area.title_ar : area.title_en}</span>
-                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{ar ? area.body_ar : area.body_en}</span>
+                <span className="mt-1 hidden text-xs leading-5 text-muted-foreground sm:block">{ar ? area.body_ar : area.body_en}</span>
               </button>
             );
           })}
@@ -111,7 +111,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
         <p className="mb-3 text-sm leading-6 text-muted-foreground" role="status">
           {activeArea
             ? ar ? `تعرض الآن ملفات ${activeArea.title_ar}. بعض المشروعات تظهر في أكثر من قسم لأنها جمعت أكثر من خدمة.` : `Showing ${activeArea.title_en} files. Integrated projects can appear in more than one area.`
-            : ar ? "كل الملفات ظاهرة. اختر خدمة لتضييق الدليل على احتياجك." : "All files are visible. Choose a service to narrow the evidence to your need."}
+            : ar ? "كل الملفات ظاهرة. اختار خدمة عشان نضيّق الدليل على احتياجك." : "All files are visible. Choose a service to narrow the evidence to your need."}
         </p>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <button type="button" aria-pressed={filter === "all"} onClick={() => applyFilter("all")} className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors motion-reduce:transition-none ${filter === "all" ? "btn-chip-active" : "btn-chip"}`}>

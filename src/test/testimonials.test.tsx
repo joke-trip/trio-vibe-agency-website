@@ -29,10 +29,10 @@ describe("client testimonials carousel", () => {
       ["Eng. Khattab Al Hazza", "/client-logos/al-hazaa-flour-mills-logo.svg"],
       ["Hamad Al Rumahi", "/client-logos/sayyib-cleaning-personal-care-products-logo.svg"],
       ["Eng. Yasser El Sheikh", "/case-studies/kgy/kgy-card-480.svg"],
-      ["Ahmed Saqr", "/case-studies/kgy/kgy-card-480.svg"],
       ["Eng. Ahmed Awad", "/client-logos/mother-made-beauty-care-products-logo.svg"],
       ["Hany Nezar", "/client-logos/savoury-hospitality-development-logo.svg"],
       ["Mamdouh Anani", "/client-logos/jouri-ward-restaurant-cafe-logo.svg"],
+      ["Ahmed Saqr", "/case-studies/kgy/kgy-card-480.svg"],
     ]);
     for (const item of TESTIMONIALS) {
       expect(existsSync(join(process.cwd(), "public", item.image))).toBe(true);
@@ -56,5 +56,26 @@ describe("client testimonials carousel", () => {
     expect(screen.getByText("Mahmoud Osama")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Pause testimonials" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next testimonial" })).toBeInTheDocument();
+  });
+});
+
+describe("testimonials review 7.2 fixes", () => {
+  it("never shows the two KGY cards back to back and alt text names the mark", () => {
+    const images = TESTIMONIALS.map((item) => item.image);
+    for (let i = 1; i < images.length; i++) expect(images[i]).not.toBe(images[i - 1]);
+    for (const item of TESTIMONIALS) {
+      expect(item.image_alt_en).not.toMatch(/original site|thumbnail/i);
+      expect(item.image_alt_ar).not.toMatch(/الموقع القديم|مصغرة/);
+    }
+  });
+
+  it("keeps hidden slides out of the tab order and frames quote scope", () => {
+    const { container } = render(<Testimonials lang="en" />);
+    const buttons = [...container.querySelectorAll("button")].filter((b) =>
+      /Read full testimonial|Show less/.test(b.textContent ?? ""),
+    );
+    expect(buttons.length).toBeGreaterThan(1);
+    expect(buttons.filter((b) => b.getAttribute("tabindex") === "-1").length).toBeGreaterThan(0);
+    expect(screen.getByText(/scope they mention reflects the work at the time/)).toBeInTheDocument();
   });
 });

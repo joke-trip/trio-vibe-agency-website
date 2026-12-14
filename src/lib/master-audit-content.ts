@@ -30,7 +30,7 @@ export const planDetails: Record<string, PlanDetail> = {
     excluded_en: "Ad spend, printing and external shoots.",
     excluded_ar: "ميزانية الإعلانات والطباعة والتصوير الخارجي.",
     duration_en: "Monthly.",
-    duration_ar: "شهريًا.",
+    duration_ar: "شهري.",
   },
   partner: {
     deliverables_en: ["Identity, content and performance, one team", "Campaigns in Egypt, Saudi Arabia or the UAE", "Planning and reviews on an agreed rhythm"],
@@ -95,7 +95,7 @@ export const marketPages: MarketPage[] = [
     headline_ar: "تصميم ومحتوى بمستوى عالٍ لعلامات الإمارات.",
     intro_en: "Design and content with one team accountable for the result.", intro_ar: "تصميم ومحتوى بفريق واحد مسؤول عن النتيجة.",
     points_en: ["Identity systems built for retail, clinics, beauty and B2B services", "Content in Arabic and English at equal quality, RTL and LTR", "Performance reporting tied to cost per result, reviewed monthly"],
-    points_ar: ["أنظمة هوية للتجزئة والعيادات والتجميل وخدمات الأعمال", "محتوى بالعربية والإنجليزية بجودة متساوية، RTL وLTR", "تقارير أداء مرتبطة بتكلفة النتيجة وتُراجع شهريًا"],
+    points_ar: ["أنظمة هوية للتجزئة والعيادات والتجميل وخدمات الأعمال", "محتوى بالعربية والإنجليزية بجودة متساوية، RTL وLTR", "تقارير أداء مرتبطة بتكلفة النتيجة وتتراجع كل شهر"],
     proof_en: "Our twenty published case studies include UAE cases. Judge us on those cases and the 142-piece archive across eight sectors.", proof_ar: "دراسات الحالة العشرون المنشورة تشمل حالات إماراتية. قيّمنا من هذه الحالات وأرشيف 142 عملًا في ثمانية قطاعات.",
     faq_en: [["Do you have a UAE office?", "No, and we will not pretend otherwise. We work remotely with scope, dates and reporting fixed in writing."], ["Can you produce Arabic and English content?", "Yes — both languages are built into the system, not translated as an afterthought."]],
     faq_ar: [["هل لديكم مكتب في الإمارات؟", "لا. نعمل عن بُعد، والنطاق والمواعيد والتقارير مكتوبة."], ["هل تنتجون محتوى بالعربية والإنجليزية؟", "نعم، بالجودة نفسها في اللغتين."]],

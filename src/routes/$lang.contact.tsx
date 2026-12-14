@@ -19,7 +19,7 @@ export const Route = createFileRoute("/$lang/contact")({
   loader: ({ params }) => getContactContent({ data: { lang: params.lang as "en" | "ar" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
-    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/contact`, title: lang === "en" ? "Start a Project in Egypt, Saudi Arabia & the UAE — Trio Vibe" : "ابدأ مشروعك في مصر والسعودية والإمارات — Trio Vibe", description: lang === "en" ? "Book a marketing diagnostic or start a branding, content or media-buying project in Egypt, Saudi Arabia or the UAE. Tell us your goal and market; we reply within one business day with the first step." : "احجز تشخيصًا تسويقيًا أو ابدأ مشروع هوية أو محتوى أو شراء إعلانات في مصر أو السعودية أو الإمارات. أخبرنا بهدفك وسوقك، ونرد خلال يوم عمل واحد بالخطوة الأولى." });
+    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/contact`, title: lang === "en" ? "Start a Project in Egypt, Saudi Arabia & the UAE — Trio Vibe" : "ابدأ مشروعك في مصر والسعودية والإمارات — Trio Vibe", description: lang === "en" ? "Book a marketing diagnostic or start a branding, content or media-buying project in Egypt, Saudi Arabia or the UAE. Tell us your goal and market; we reply within one business day with the first step." : "احجز تشخيص تسويقي أو ابدأ مشروع هوية أو محتوى أو شراء إعلانات في مصر أو السعودية أو الإمارات. قول لنا هدفك وسوقك، ونرد خلال يوم عمل واحد بالخطوة الأولى." });
     return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "تواصل" : "Contact", ""]])] };
   },
   component: ContactRoute,

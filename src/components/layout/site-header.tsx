@@ -45,6 +45,13 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         ticking = false;
         const y = window.scrollY;
         const delta = y - lastY.current;
+        // Never hide (and inert) the bar while keyboard focus is
+        // inside it: that drops focus to <body> mid-navigation.
+        if (headerRef.current?.contains(document.activeElement)) {
+          setHidden(false);
+          lastY.current = y;
+          return;
+        }
         setShrunk(y > 40);
         if (y < 90) setHidden(false);
         else if (delta > 6 && y > 170) setHidden(true);
@@ -153,9 +160,16 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         params={link.params}
         aria-current={active ? "page" : undefined}
         aria-haspopup={hasDrop ? "true" : undefined}
+        aria-expanded={hasDrop ? hoverIndex === index : undefined}
         onMouseEnter={() => setHoverIndex(index)}
         onFocus={() => setHoverIndex(index)}
-        className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-1.5 text-[0.8rem] font-medium transition-colors duration-300 hover:text-foreground focus-visible:text-foreground xl:px-3.5 xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
+        onKeyDown={(e) => {
+          if (hasDrop && e.key === "Escape") {
+            setHoverIndex(null);
+            e.currentTarget.blur();
+          }
+        }}
+        className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-1 text-[0.85rem] font-medium transition-colors duration-300 hover:text-foreground focus-visible:text-foreground xl:px-3.5 xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
       >
         {/* Case-file numbers return at xl; hiding them at lg is what buys
             the width for the start CTA without clipping any label. */}
@@ -229,14 +243,15 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
       </a>
       <div className="container-site">
         <div
-          className={`hdr-bar pointer-events-auto relative z-[60] mt-3 flex items-center justify-between gap-3 rounded-2xl border px-3 py-2 transition-[transform,opacity,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-5 xl:px-4 ${hidden && !open ? "-translate-y-[150%] opacity-0" : "translate-y-0 opacity-100"} ${open ? "border-transparent bg-transparent shadow-none" : shrunk ? "border-border bg-background/85 shadow-[0_18px_44px_-18px_rgb(0_0_0/0.85)] backdrop-blur-xl" : "border-border/60 bg-background/55 backdrop-blur-md"}`}
+          style={{ marginTop: "calc(0.75rem + env(safe-area-inset-top))" }}
+          className={`hdr-bar pointer-events-auto relative z-[60] flex items-center justify-between gap-3 rounded-2xl border px-3 py-2 transition-[transform,opacity,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-5 xl:px-4 ${hidden && !open ? "-translate-y-[150%] opacity-0" : "translate-y-0 opacity-100"} ${open ? "border-transparent bg-transparent shadow-none" : shrunk ? "border-border bg-background/85 shadow-[0_18px_44px_-18px_rgb(0_0_0/0.85)] backdrop-blur-xl" : "border-border/60 bg-background/55 backdrop-blur-md"}`}
           aria-hidden={hidden && !open ? true : undefined}
           {...(hidden && !open ? { inert: true } as Record<string, unknown> : {})}
         >
           <span aria-hidden className="hdr-glow" />
           <span aria-hidden className="hdr-thread-line" />
-        <Link to="/$lang" params={{ lang }} aria-label={localized({ name_en: shell.brand.name_en, name_ar: shell.brand.name_ar }, "name", lang)} className="hdr-logo relative z-[60] flex min-h-11 w-28 min-w-0 shrink items-center min-[400px]:w-32 sm:w-40 md:w-44 md:shrink-0 lg:w-24 xl:w-44">
-          <img src={shell.logoUrl || LOGO_DATA_URI} alt="Trio Vibe" width="987" height="293" fetchPriority="high" className="h-auto w-full" />
+        <Link to="/$lang" params={{ lang }} aria-label={localized({ name_en: shell.brand.name_en, name_ar: shell.brand.name_ar }, "name", lang)} className="hdr-logo relative z-[60] flex min-h-11 w-28 min-w-0 shrink items-center min-[400px]:w-32 sm:w-40 md:w-44 md:shrink-0 lg:w-32 xl:w-44">
+          <img src={shell.logoUrl || LOGO_DATA_URI} alt="Trio Vibe" width="987" height="293" fetchPriority="auto" decoding="async" className="h-auto w-full" />
           <span aria-hidden className="hdr-logo-pin" />
         </Link>
 

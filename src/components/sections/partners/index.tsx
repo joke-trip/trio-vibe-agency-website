@@ -24,7 +24,7 @@ export function Partners({ lang }: { lang: Lang }) {
         <Reveal className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">{ar ? "علامات من أرشيف أعمالنا" : "Brands from our work archive"}</p>
-            <h2 className="mt-3 font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
+            <h2 className="mt-2 font-display text-[clamp(1.35rem,2.6vw,2rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
               {ar ? "أعمال هذه العلامات موجودة في الأرشيف حسب القطاع." : "Work for these brands is in the archive, grouped by sector."}
             </h2>
           </div>
@@ -40,9 +40,11 @@ export function Partners({ lang }: { lang: Lang }) {
         </Reveal>
       </div>
       <div
-        className="marquee-viewport partners-viewport relative mt-6 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
+        className={`marquee-viewport partners-viewport relative mt-4 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] ${userPaused ? "overflow-x-auto" : ""}`}
         onMouseEnter={() => setHoverPaused(true)}
         onMouseLeave={() => setHoverPaused(false)}
+        onFocus={() => setHoverPaused(true)}
+        onBlur={() => setHoverPaused(false)}
         onTouchStart={() => setTouchPaused(true)}
         onTouchEnd={() => setTouchPaused(false)}
         onTouchCancel={() => setTouchPaused(false)}
@@ -58,7 +60,7 @@ export function Partners({ lang }: { lang: Lang }) {
                 aria-hidden={duplicate || undefined}
                 tabIndex={duplicate ? -1 : undefined}
                 aria-label={ar ? `أعمال ${name}` : `${name} work`}
-                className="group flex h-36 w-40 shrink-0 flex-col items-center justify-start gap-2.5 rounded-2xl px-2 py-2.5 transition-colors hover:bg-card/60 focus-visible:bg-card/60 sm:h-40 sm:w-48"
+                className="group flex h-32 w-40 shrink-0 flex-col items-center justify-start gap-2.5 rounded-2xl px-2 py-2.5 transition-colors hover:bg-card/60 focus-visible:bg-card/60 sm:h-36 sm:w-48"
               >
                 <BrandLogo brand={brand} lang={lang} />
                 <span className="line-clamp-2 flex h-8 max-w-full items-start justify-center text-center text-xs font-medium leading-4 text-muted-foreground transition-colors group-hover:text-primary">{name}</span>

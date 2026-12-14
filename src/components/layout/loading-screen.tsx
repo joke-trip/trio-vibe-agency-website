@@ -3,7 +3,7 @@ import { LOGO_DATA_URI } from "@/lib/logo-data";
 
 // Cinematic brand intro, once per session: the real TRIOVIBE logo is
 // revealed with an orange flare and glow, progress bar + percentage, then
-// the curtain lifts. Short (~1.3s) and fully disabled for reduced motion.
+// the curtain lifts. Short (~0.65s) and fully disabled for reduced motion.
 // The SSR shell in __root.tsx renders the same markup so the logo is on
 // screen before hydration; this component mirrors it for client use.
 let introStarted = false;
@@ -23,7 +23,7 @@ export function LoadingScreen({ logoUrl = LOGO_DATA_URI }: { logoUrl?: string })
     }
     introStarted = true;
     setShow(true);
-    const timer = setTimeout(() => setShow(false), 1050);
+    const timer = setTimeout(() => setShow(false), 650);
     return () => clearTimeout(timer);
   }, []);
   if (!show) return null;
@@ -37,8 +37,8 @@ export function LoadingScreen({ logoUrl = LOGO_DATA_URI }: { logoUrl?: string })
           alt="Trio Vibe"
           width="480"
           height="142"
-          fetchPriority="high"
-          decoding="sync"
+          fetchPriority="low"
+          decoding="async"
         />
         <span className="loading-flare" />
       </span>

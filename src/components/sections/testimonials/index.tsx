@@ -21,8 +21,8 @@ export const TESTIMONIALS = [
     role_ar: "الرئيس التنفيذي، Fitness Reps",
     image: "/client-logos/fitness-reps-fitness-gym-logo.svg",
     image_fit: "contain",
-    image_alt_en: "Fitness Reps client thumbnail from the original site",
-    image_alt_ar: "صورة مصغرة لعميل Fitness Reps من الموقع القديم",
+    image_alt_en: "Fitness Reps logo",
+    image_alt_ar: "شعار Fitness Reps",
   },
   {
     quote_en:
@@ -35,8 +35,8 @@ export const TESTIMONIALS = [
     role_ar: "الرئيس التنفيذي، INNOV HR",
     image: "/client-logos/innov-hr-solutions-logo.svg",
     image_fit: "contain",
-    image_alt_en: "INNOV HR client thumbnail from the original site",
-    image_alt_ar: "صورة مصغرة لعميل INNOV HR من الموقع القديم",
+    image_alt_en: "INNOV HR logo",
+    image_alt_ar: "شعار INNOV HR",
   },
   {
     quote_en:
@@ -49,8 +49,8 @@ export const TESTIMONIALS = [
     role_ar: "Art Creator",
     image: "/client-logos/art-creator-decorations-models-saudi-logo.svg",
     image_fit: "contain",
-    image_alt_en: "Art Creator client thumbnail from the original site",
-    image_alt_ar: "صورة مصغرة لعميل Art Creator من الموقع القديم",
+    image_alt_en: "Art Creator logo",
+    image_alt_ar: "شعار Art Creator",
   },
   {
     quote_en:
@@ -63,8 +63,8 @@ export const TESTIMONIALS = [
     role_ar: "Bin Cure",
     image: "/client-logos/dr-amr-saeed-pain-treatment-logo.svg",
     image_fit: "contain",
-    image_alt_en: "Dr. Amr Saeed client thumbnail from the original site",
-    image_alt_ar: "صورة مصغرة لعميل Dr. Amr Saeed من الموقع القديم",
+    image_alt_en: "Bin Cure logo",
+    image_alt_ar: "شعار Bin Cure",
   },
   {
     quote_en:
@@ -77,8 +77,8 @@ export const TESTIMONIALS = [
     role_ar: "Kanera",
     image: "/case-studies/kanera/kanera-card-480.svg",
     image_fit: "cover",
-    image_alt_en: "Kanera client thumbnail from the original site",
-    image_alt_ar: "صورة مصغرة لعميل Kanera من الموقع القديم",
+    image_alt_en: "Kanera case card",
+    image_alt_ar: "بطاقة حالة Kanera",
   },
   {
     quote_en:
@@ -91,8 +91,8 @@ export const TESTIMONIALS = [
     role_ar: "مجموعة الهزاع ومطاحن التاج",
     image: "/client-logos/al-hazaa-flour-mills-logo.svg",
     image_fit: "contain",
-    image_alt_en: "Al Hazza Group client thumbnail from the original site",
-    image_alt_ar: "صورة مصغرة لعميل Al Hazza Group من الموقع القديم",
+    image_alt_en: "Al Hazza Group logo",
+    image_alt_ar: "شعار Al Hazza Group",
   },
   {
     quote_en:
@@ -105,8 +105,8 @@ export const TESTIMONIALS = [
     role_ar: "الرماح العوالي (صيّب)",
     image: "/client-logos/sayyib-cleaning-personal-care-products-logo.svg",
     image_fit: "contain",
-    image_alt_en: "Sayyib client thumbnail from the original site",
-    image_alt_ar: "صورة مصغرة لعميل Sayyib من الموقع القديم",
+    image_alt_en: "Sayyib logo",
+    image_alt_ar: "شعار Sayyib",
   },
   {
     quote_en:
@@ -118,22 +118,8 @@ export const TESTIMONIALS = [
     role_ar: "KGY وShulqi",
     image: "/case-studies/kgy/kgy-card-480.svg",
     image_fit: "cover",
-    image_alt_en: "KGY client thumbnail from the original site",
-    image_alt_ar: "صورة مصغرة لعميل KGY من الموقع القديم",
-  },
-  {
-    quote_en:
-      "Branding, packaging, social media, the website and even the exhibition booth were all done with one team. That’s why everything came out with the same spirit, and visitors at the exhibition recognised us from a distance before they came closer. As a CEO, dealing with one partner who understands the whole picture saves you time and nerves.",
-    quote_ar:
-      "البراندنج، والباكدجنج، والسوشيال، والموقع، وحتى بوث المعرض، كلها اتعملت مع فريق واحد. علشان كده طلعت بنفس الروح، والزوار في المعرض كانوا بيعرفونا من بعيد قبل ما يقرّبوا. لما تبقى مدير تنفيذي، إنك تتعامل مع جهة واحدة فاهمة الصورة كلها بيوفّر عليك وقت وأعصاب.",
-    name_en: "Ahmed Saqr",
-    name_ar: "أحمد صقر",
-    role_en: "CEO, KGY & Shulqi",
-    role_ar: "الرئيس التنفيذي، KGY وShulqi",
-    image: "/case-studies/kgy/kgy-card-480.svg",
-    image_fit: "cover",
-    image_alt_en: "KGY client thumbnail from the original site",
-    image_alt_ar: "صورة مصغرة لعميل KGY من الموقع القديم",
+    image_alt_en: "KGY case card",
+    image_alt_ar: "بطاقة حالة KGY",
   },
   {
     quote_en:
@@ -146,8 +132,8 @@ export const TESTIMONIALS = [
     role_ar: "مالك Mother Made وLivingWell",
     image: "/client-logos/mother-made-beauty-care-products-logo.svg",
     image_fit: "contain",
-    image_alt_en: "Mother Made client thumbnail from the original site",
-    image_alt_ar: "صورة مصغرة لعميل Mother Made من الموقع القديم",
+    image_alt_en: "Mother Made logo",
+    image_alt_ar: "شعار Mother Made",
   },
   {
     quote_en:
@@ -160,8 +146,8 @@ export const TESTIMONIALS = [
     role_ar: "مؤسس Savoury وPistachio",
     image: "/client-logos/savoury-hospitality-development-logo.svg",
     image_fit: "contain-dark",
-    image_alt_en: "Savoury client thumbnail from the original site",
-    image_alt_ar: "صورة عميل Savoury المصغرة من الموقع القديم",
+    image_alt_en: "Savoury logo",
+    image_alt_ar: "شعار Savoury",
   },
   {
     quote_en:
@@ -174,8 +160,22 @@ export const TESTIMONIALS = [
     role_ar: "مالك جوري وFitness Reps وFive Senses وعيادات View",
     image: "/client-logos/jouri-ward-restaurant-cafe-logo.svg",
     image_fit: "contain",
-    image_alt_en: "Ward Jouri client thumbnail from the original site",
-    image_alt_ar: "صورة مصغرة لعميل Ward Jouri من الموقع القديم",
+    image_alt_en: "Ward Jouri logo",
+    image_alt_ar: "شعار Ward Jouri",
+  },
+  {
+    quote_en:
+      "Branding, packaging, social media, the website and even the exhibition booth were all done with one team. That’s why everything came out with the same spirit, and visitors at the exhibition recognised us from a distance before they came closer. As a CEO, dealing with one partner who understands the whole picture saves you time and nerves.",
+    quote_ar:
+      "البراندنج، والباكدجنج، والسوشيال، والموقع، وحتى بوث المعرض، كلها اتعملت مع فريق واحد. علشان كده طلعت بنفس الروح، والزوار في المعرض كانوا بيعرفونا من بعيد قبل ما يقرّبوا. لما تبقى مدير تنفيذي، إنك تتعامل مع جهة واحدة فاهمة الصورة كلها بيوفّر عليك وقت وأعصاب.",
+    name_en: "Ahmed Saqr",
+    name_ar: "أحمد صقر",
+    role_en: "CEO, KGY & Shulqi",
+    role_ar: "الرئيس التنفيذي، KGY وShulqi",
+    image: "/case-studies/kgy/kgy-card-480.svg",
+    image_fit: "cover",
+    image_alt_en: "KGY case card",
+    image_alt_ar: "بطاقة حالة KGY",
   },
 ] as const;
 
@@ -205,6 +205,9 @@ export function Testimonials({ lang }: { lang: Lang }) {
   // fixed min-height, so short quotes no longer leave a tall empty card.
   const [perView, setPerView] = useState(1);
   const [trackHeight, setTrackHeight] = useState<number | undefined>(undefined);
+  const [quoteOverflow, setQuoteOverflow] = useState<Record<number, boolean>>({});
+  const [announcement, setAnnouncement] = useState("");
+  const quoteRefs = useRef<(HTMLElement | null)[]>([]);
   const slideRefs = useRef<(HTMLElement | null)[]>([]);
   const maxIndex = Math.max(0, TESTIMONIALS.length - perView);
 
@@ -242,14 +245,33 @@ export function Testimonials({ lang }: { lang: Lang }) {
 
   const go = useCallback(
     (next: number) => {
+      setExpanded(null);
       setIndex(((next % (maxIndex + 1)) + maxIndex + 1) % (maxIndex + 1));
     },
     [maxIndex],
   );
   const goTo = useCallback(
-    (next: number) => setIndex(Math.min(Math.max(next, 0), maxIndex)),
+    (next: number) => {
+      setExpanded(null);
+      setIndex(Math.min(Math.max(next, 0), maxIndex));
+    },
     [maxIndex],
   );
+  // A quote gets a Read-full button when it is actually clamped at
+  // this width/language (measured), with a length fallback for the
+  // first paint. The old fixed 260-char rule hid cut Arabic quotes.
+  useEffect(() => {
+    const measure = () => {
+      const next: Record<number, boolean> = {};
+      quoteRefs.current.forEach((el, i) => {
+        if (el) next[i] = el.scrollHeight > el.clientHeight + 1;
+      });
+      setQuoteOverflow(next);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [ar, perView, expanded]);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -314,6 +336,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
       onFocus={() => setInteractionPaused(true)}
       onBlur={() => setInteractionPaused(false)}
       onKeyDown={(event) => {
+        if ((event.target as HTMLElement).closest("button, a, input, textarea, select")) return;
         if (event.key === "ArrowRight") go(ar ? index - 1 : index + 1);
         if (event.key === "ArrowLeft") go(ar ? index + 1 : index - 1);
       }}
@@ -331,7 +354,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
         </div>
 
         <div
-          className="relative mt-4 overflow-hidden transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          className="relative mt-4 min-h-[19rem] select-none overflow-hidden transition-[height] duration-500 sm:min-h-[18rem] lg:min-h-[20rem] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
           style={{
             touchAction: "pan-y",
             cursor: dragging ? "grabbing" : "grab",
@@ -341,10 +364,17 @@ export function Testimonials({ lang }: { lang: Lang }) {
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
+          onClickCapture={(event) => {
+            if (moved.current) {
+              event.preventDefault();
+              event.stopPropagation();
+              moved.current = false;
+            }
+          }}
         >
           <div
             data-testid="testimonials-track"
-            className={`flex w-full items-start ${dragging ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"} motion-reduce:transition-none`}
+            className={`flex w-full items-stretch ${dragging ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"} motion-reduce:transition-none`}
             dir="ltr"
             style={{ transform: `translateX(calc(${(-index * 100) / perView}% + ${dragX}px))` }}
           >
@@ -365,6 +395,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
                       : `${i + 1} of ${TESTIMONIALS.length}: ${item.name_en}`
                   }
                   aria-hidden={!visible}
+                  {...(!visible ? ({ inert: true } as Record<string, unknown>) : {})}
                   className="w-full shrink-0 pe-2 sm:pe-3 lg:w-1/2 xl:w-1/3"
                 >
                   <div className="flex h-full flex-col rounded-2xl border border-border/80 bg-card/80 p-4 shadow-[0_12px_32px_rgba(0,0,0,0.18)] sm:p-5">
@@ -374,8 +405,8 @@ export function Testimonials({ lang }: { lang: Lang }) {
                           item.image_fit === "cover"
                             ? "bg-black"
                             : item.image_fit === "contain-dark"
-                              ? "bg-black p-1.5"
-                              : "bg-white p-2"
+                              ? "bg-black p-2"
+                              : "bg-[#f5efe6] p-2"
                         }`}
                       >
                         <img
@@ -405,18 +436,22 @@ export function Testimonials({ lang }: { lang: Lang }) {
                       />
                     </figcaption>
                     <blockquote
+                      ref={(el) => {
+                        quoteRefs.current[i] = el;
+                      }}
                       className={`mt-3 text-[15px] leading-7 text-foreground/95 sm:text-base sm:leading-7 ${
                         expanded === i ? "" : "line-clamp-4 lg:line-clamp-5"
                       }`}
                     >
                       {ar ? item.quote_ar : item.quote_en}
                     </blockquote>
-                    {(ar ? item.quote_ar : item.quote_en).length > 260 ? (
+                    {expanded === i || quoteOverflow[i] || (ar ? item.quote_ar : item.quote_en).length > 170 ? (
                       <button
                         type="button"
                         onPointerDown={(event) => event.stopPropagation()}
                         onClick={() => setExpanded(expanded === i ? null : i)}
                         aria-expanded={expanded === i}
+                        tabIndex={visible ? 0 : -1}
                         className="mt-2 min-h-11 self-start text-sm font-bold text-primary underline-offset-4 hover:underline"
                       >
                         {expanded === i
@@ -436,7 +471,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
         </div>
 
         <div className="relative mt-2 flex items-center gap-3">
-          <div className="flex min-w-0 flex-1 items-center gap-1">
+          <div className="hidden min-w-0 flex-1 items-center gap-1 sm:flex">
             {TESTIMONIALS.map((item, i) => {
               const inView = i >= index && i < index + perView;
               return (
@@ -447,7 +482,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
                   aria-label={
                     ar ? `اذهب إلى شهادة ${item.name_ar}` : `Go to ${item.name_en}’s testimonial`
                   }
-                  aria-current={inView}
+                  aria-current={i === index}
                   className="group grid min-h-11 flex-1 place-items-center px-0.5"
                 >
                   <span
@@ -465,7 +500,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
             <span
               aria-hidden
               dir="ltr"
-              className="me-1 hidden text-sm font-bold tabular-nums text-muted-foreground sm:block"
+              className="me-1 text-sm font-bold tabular-nums text-muted-foreground"
             >
               {perView > 1
                 ? `${String(index + 1).padStart(2, "0")}–${String(lastVisible).padStart(2, "0")} / ${TESTIMONIALS.length}`
@@ -489,7 +524,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
             </button>
             <button
               type="button"
-              onClick={() => go(index - 1)}
+              onClick={() => { go(index - 1); setAnnouncement(ar ? TESTIMONIALS[(index - 1 + TESTIMONIALS.length) % TESTIMONIALS.length]!.name_ar : TESTIMONIALS[(index - 1 + TESTIMONIALS.length) % TESTIMONIALS.length]!.name_en); }}
               aria-label={ar ? "الشهادة السابقة" : "Previous testimonial"}
               className={controlClass}
             >
@@ -497,7 +532,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
             </button>
             <button
               type="button"
-              onClick={() => go(index + 1)}
+              onClick={() => { go(index + 1); setAnnouncement(ar ? TESTIMONIALS[(index + 1) % TESTIMONIALS.length]!.name_ar : TESTIMONIALS[(index + 1) % TESTIMONIALS.length]!.name_en); }}
               aria-label={ar ? "الشهادة التالية" : "Next testimonial"}
               className={controlClass}
             >
@@ -505,6 +540,12 @@ export function Testimonials({ lang }: { lang: Lang }) {
             </button>
           </div>
         </div>
+        <p className="mt-3 text-xs leading-5 text-muted-foreground">
+          {ar
+            ? "الشهادات بكلمات العملاء نفسها، ونطاق الشغل المذكور فيها يعكس وقت تنفيذها."
+            : "Quotes are the clients’ own words; the scope they mention reflects the work at the time."}
+        </p>
+        <span className="sr-only" aria-live="polite">{announcement}</span>
       </Reveal>
     </section>
   );

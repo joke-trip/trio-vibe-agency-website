@@ -85,13 +85,13 @@ export function Process({ section, lang }: { section: Tables<"sections">; steps:
     <SectionShell id="process" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}>
       <Suspects lang={lang} />
       {/* Evidence method: what we define, watch and report at each stage. */}
-      <div className="mb-5 grid grid-cols-3 gap-2 sm:mb-10 sm:gap-3">
+      <div className="mb-5 flex snap-x snap-mandatory gap-2 overflow-x-auto pb-2 sm:mb-10 sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:pb-0">
         {[
           { t_en: "Before we start", t_ar: "قبل البدء", b_en: "We define the goal, what counts as a qualified result, and what must be trackable.", b_ar: "نحدد الهدف، وما يُعد نتيجة مؤهلة، وما يجب قياسه." },
           { t_en: "While we work", t_ar: "أثناء العمل", b_en: "Media, content and sales signals stay in one view the team can read.", b_ar: "إشارات الإعلانات والمحتوى والمبيعات في صورة واحدة واضحة." },
           { t_en: "At decision time", t_ar: "وقت القرار", b_en: "Every report says what changed, the strongest evidence, and the next test.", b_ar: "كل تقرير يوضح ما تغيّر، وأقوى دليل، والاختبار التالي." },
         ].map((item) => (
-          <div key={item.t_en} className="rounded-2xl border border-border bg-card/60 p-3 sm:p-5">
+          <div key={item.t_en} className="min-w-[72%] snap-start rounded-2xl border border-border bg-card/60 p-3 sm:min-w-0 sm:p-5">
             <h3 className="font-display text-sm font-bold text-primary sm:text-lg">{lang === "ar" ? item.t_ar : item.t_en}</h3>
             <p className="mt-2 text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6">{lang === "ar" ? item.b_ar : item.b_en}</p>
           </div>

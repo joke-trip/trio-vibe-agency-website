@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createPublicClient } from "@/lib/public-client.server";
 import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "@/lib/fallback-content";
 import { marketSlugs } from "@/lib/master-audit-content";
+import { configuredSiteUrl, isIndexableSiteUrl } from "@/lib/site-url";
 
 function escapeXml(value: string) { return value.replace(/[<>&"']/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[char]!); }
 function latest(rows: { updated_at: string | null }[]) {
@@ -23,7 +24,11 @@ async function safe<T>(query: PromiseLike<{ data: T[] | null; error: { message: 
 type Entry = { en: string; ar: string; modified?: string | null | undefined };
 
 export const Route = createFileRoute("/sitemap.xml")({
-  server: { handlers: { GET: async ({ request }) => {
+  server: { handlers: { GET: async () => {
+    // Pre-domain: no sitemap URLs on the temporary host.
+    if (!isIndexableSiteUrl(configuredSiteUrl(process.env["SITE_URL"]))) {
+      return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=300" } });
+    }
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const now = new Date().toISOString();
     const [sections, services, sectors, articles, categories, portfolio] = await Promise.all([
@@ -34,7 +39,7 @@ export const Route = createFileRoute("/sitemap.xml")({
       safe(client.from("article_categories").select("id,slug,updated_at").eq("visible", true)),
       safe(client.from("portfolio_items").select("updated_at").eq("visible", true)),
     ]);
-    const origin = (process.env["SITE_URL"] || new URL(request.url).origin).replace(/\/$/, "");
+    const origin = configuredSiteUrl(process.env["SITE_URL"]);
     const published = articles.filter((article) => article.published_at && Date.parse(article.published_at) <= Date.now() && article.slug_en && article.slug_ar);
     const entries: Entry[] = [
       { en: "/en", ar: "/ar", modified: latest(sections) },

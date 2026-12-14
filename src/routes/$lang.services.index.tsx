@@ -45,10 +45,10 @@ function ServicesRoute() {
       </div>
       <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
         {ar
-          ? "أربعة أبواب واضحة: التسويق والاستراتيجية، العلامة والتصميم، المحتوى والتسويق الرقمي، والمواقع والتطبيقات — بفريق واحد مسؤول عن النتيجة، لعلامات في مصر والسعودية والإمارات. اختر حسب المشكلة التي تواجهها، لا حسب اسم الخدمة."
+          ? "أربعة أبواب واضحة: التسويق والاستراتيجية، العلامة والتصميم، المحتوى والتسويق الرقمي، والمواقع والتطبيقات — بفريق واحد مسؤول عن النتيجة، لعلامات في مصر والسعودية والإمارات. اختار حسب المشكلة اللي قدامك، مش حسب اسم الخدمة."
           : "Four clear doors: Marketing & Strategy, Brand & Design, Content & Digital Marketing, and Websites & Apps — with one team accountable for the result, for brands in Egypt, Saudi Arabia and the UAE. Choose by the problem you face, not by the service name."}
       </p>
-      <section aria-label={ar ? "اختر حسب المشكلة" : "Choose by problem"} className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <section aria-label={ar ? "اختار حسب المشكلة" : "Choose by problem"} className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {[
           { href: `/${lang}/services/marketing-strategy`, title: ar ? "أصرف ولا أعرف أين أبدأ" : "I spend and do not know where to start", text: ar ? "باب التسويق والاستراتيجية: جمهور وتموضع وعرض وخطة قنوات تُحسم قبل الإنتاج أو الإنفاق." : "Marketing & Strategy door: audience, positioning, offer and channel plan decided before production or spend." },
           { href: `/${lang}/services/brand`, title: ar ? "شكلي لا يشبه سعري" : "My look does not match my price", text: ar ? "باب العلامة والتصميم: شعار ونظام بصري وقواعد يستطيع فريقك اتباعها." : "Brand & Design door: logo, visual system and rules your team can follow." },
@@ -62,10 +62,10 @@ function ServicesRoute() {
           <h2 className="font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">
             {ar ? "غير متأكد من أين تبدأ؟" : "Not sure where to start?"}
           </h2>
-          <p className="mt-2 max-w-xl leading-7 text-muted-foreground">{ar ? "احجز تشخيصًا تسويقيًا: نراجع الهوية والمحتوى والإعلانات ونسمي أول إصلاح قبل أي باقة." : "Book a marketing diagnostic: we review identity, content and ads and name the first fix before any package."}</p>
+          <p className="mt-2 max-w-xl leading-7 text-muted-foreground">{ar ? "احجز تشخيص تسويقي: نراجع الهوية والمحتوى والإعلانات ونسمي أول إصلاح قبل أي باقة." : "Book a marketing diagnostic: we review identity, content and ads and name the first fix before any package."}</p>
         </div>
         <div className="mt-6 shrink-0 md:mt-0">
-          <Cta href={contactHref(lang, { intent: "diagnostic" })}>{ar ? "احجز تشخيصًا تسويقيًا" : "Book a marketing diagnostic"}</Cta>
+          <Cta href={contactHref(lang, { intent: "diagnostic" })}>{ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}</Cta>
         </div>
       </div>
     </main>

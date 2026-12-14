@@ -8,16 +8,16 @@ import { useRef } from "react";
 /** Intrinsic sizes of the /public/brand assets, so every <img> reserves
  * its real aspect ratio before load (no CLS, no distortion). */
 export const BRAND_IMAGE_DIMS: Record<string, { width: number; height: number }> = {
-  "/brand/briefcase-growth.svg": { width: 760, height: 548 },
-  "/brand/bullet-target.svg": { width: 760, height: 918 },
+  "/brand/briefcase-growth.svg": { width: 640, height: 461 },
+  "/brand/bullet-target.svg": { width: 640, height: 773 },
   "/brand/chess-queen.svg": { width: 469, height: 1000 },
-  "/brand/detective-hero.svg": { width: 760, height: 912 },
+  "/brand/detective-hero.svg": { width: 640, height: 768 },
   "/brand/detective-pointing.svg": { width: 640, height: 839 },
   "/brand/detective-thinking.svg": { width: 741, height: 760 },
   "/brand/detective-board.svg": { width: 711, height: 760 },
   "/brand/detective-casefile.svg": { width: 611, height: 760 },
   "/brand/detective-chatbot.svg": { width: 442, height: 479 },
-  "/brand/detective-gun.svg": { width: 640, height: 800 },
+  "/brand/detective-gun.svg": { width: 512, height: 711 },
   "/brand/detective-phone.svg": { width: 715, height: 760 },
   "/brand/detective-walking.svg": { width: 524, height: 753 },
   "/brand/evidence-board.svg": { width: 620, height: 602 },

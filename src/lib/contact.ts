@@ -43,6 +43,11 @@ export const contactSchema = z
     // Which path the form was opened on. Only "diagnostic" relaxes the
     // brand/budget requirement; anything else keeps full validation.
     intent: z.enum(["diagnostic", "project"]).optional(),
+    // Client-generated deduplication id shared by the stored lead,
+    // the notification webhook and the (dormant) GA4/Meta lead
+    // events, so a future server-side CAPI event can dedupe against
+    // the browser Lead instead of double-counting.
+    event_id: z.string().trim().max(100).optional(),
     lead_source: leadSourceSchema.optional(),
     company_website: z.string().max(0).optional().or(z.literal("")),
     turnstileToken: z.string().max(3000).optional(),

@@ -79,13 +79,46 @@ function sendToMeta(event: AnalyticsEvent, values: AnalyticsValues): boolean {
   if (event === "page_view") window.fbq("track", "PageView");
   // Lead fires once, from generate_lead; the legacy contact_submit
   // event stays a custom event so the pair never double-counts.
-  else if (event === "generate_lead") window.fbq("track", "Lead", values);
+  else if (event === "generate_lead") {
+    // eventID lets a future server-side CAPI Lead dedupe against
+    // this browser Lead. CAPI itself stays off until the owner
+    // activates measurement and provides its secrets.
+    const eventId = typeof values["event_id"] === "string" ? values["event_id"] : undefined;
+    window.fbq("track", "Lead", values, eventId ? { eventID: eventId } : undefined);
+  }
   else window.fbq("trackCustom", event, values);
   return true;
 }
 
+// --- Measurement consent --------------------------------------------------
+// Dormant until GA4/Meta IDs are configured (owner decision: both stay
+// off until the site is stabilised). When IDs exist, scripts load only
+// after an explicit grant; a denial drops queued events and nothing is
+// sent. The choice is stored locally, never transmitted by this code.
+export type AnalyticsConsent = "granted" | "denied" | "unknown";
+const CONSENT_STORAGE_KEY = "tv_analytics_consent";
+
+export function readAnalyticsConsent(): AnalyticsConsent {
+  if (typeof window === "undefined") return "unknown";
+  try {
+    const value = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+    return value === "granted" || value === "denied" ? value : "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
+export function writeAnalyticsConsent(consent: "granted" | "denied") {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(CONSENT_STORAGE_KEY, consent);
+  } catch { /* storage unavailable: consent applies to this page only */ }
+  if (consent === "denied") window.__tvAnalyticsQueue = [];
+}
+
 export function trackEvent(event: AnalyticsEvent, values: AnalyticsValues = {}) {
   if (typeof window === "undefined") return;
+  if (readAnalyticsConsent() === "denied") return;
   // Analytics scripts load at idle (off the LCP path); queue early events
   // so page_view / first clicks are not lost, capped to stay tiny. With
   // no GA4/Pixel IDs configured nothing ever loads and this stays inert:

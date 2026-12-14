@@ -114,7 +114,7 @@ function WorkRoute() {
       <section className="container-site pt-12" aria-labelledby="visual-archive-title">
         <p className="eyebrow">{ar ? "أرشيف الصور" : "Visual archive"}</p>
         <h2 id="visual-archive-title" className="mt-3 font-display text-[clamp(1.7rem,4vw,2.6rem)] font-bold leading-tight">{ar ? "عينات بصرية حسب القطاع والشركة" : "Visual samples by sector and company"}</h2>
-        <p className="mt-3 max-w-3xl leading-8 text-muted-foreground">{ar ? "ده أرشيف تنفيذ بصري، مش دراسات حالة. اختر القطاع وابحث عن الشركة وشاهد صورها مجمعة تحت اسمها ولوجوها." : "This is a visual execution archive, not case studies. Pick a sector, search a company, and see its images grouped under its name and logo."}</p>
+        <p className="mt-3 max-w-3xl leading-8 text-muted-foreground">{ar ? "ده أرشيف تنفيذ بصري، مش دراسات حالة. اختار القطاع وابحث عن الشركة وشوف صورها مجمعة تحت اسمها ولوجوها." : "This is a visual execution archive, not case studies. Pick a sector, search a company, and see its images grouped under its name and logo."}</p>
       </section>
       <section
         id="portfolio-sectors"

@@ -29,16 +29,16 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
       eyebrow={eyebrow}
       title={ar ? "أعمالنا حسب القطاع." : "Our work, by sector."}
       sub={ar
-        ? `${total} ${imagesWord(total, lang)} من أعمالنا الفعلية في ${sectors.length} قطاعات. اختر قطاعك وشاهد الأعمال مباشرة.`
+        ? `${total} ${imagesWord(total, lang)} من أعمالنا الفعلية في ${sectors.length} قطاعات. اختار قطاعك وشوف الأعمال مباشرة.`
         : `${total} ${imagesWord(total, lang)} of our actual work across ${sectors.length} sectors. Pick yours and see the work directly.`}
     >
-      <Stagger className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
+      <Stagger className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-1 pb-3 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
         {sectors.map((sector) => (
           <StaggerItem key={sector.id} className="w-40 shrink-0 snap-start sm:w-auto">
             <Link
               to="/$lang/work/$sector"
               params={{ lang, sector: sector.slug }}
-              className="spotlight card-lift group block overflow-hidden rounded-2xl border border-border bg-card"
+              className="spotlight card-lift group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card"
               aria-label={ar
                 ? `أعمال ${localized(sector, "name", lang)} — ${counts[sector.id] ?? 0} ${imagesWord(counts[sector.id] ?? 0, lang)}`
                 : `${localized(sector, "name", lang)} work — ${counts[sector.id] ?? 0} ${imagesWord(counts[sector.id] ?? 0, lang)}`}
@@ -49,15 +49,15 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
                   <span className="bidi-num">{counts[sector.id] ?? 0}</span> {imagesWord(counts[sector.id] ?? 0, lang)}
                 </span>
               </div> : null}
-              <div className="flex items-center justify-between gap-2 p-3 sm:p-4">
-                <h3 className="font-display text-base font-bold leading-snug sm:text-lg">{localized(sector, "name", lang)}</h3>
+              <div className="flex flex-1 items-start justify-between gap-2 p-3 sm:p-4">
+                <h3 className="min-h-[3.5rem] font-display text-base font-bold leading-snug sm:min-h-0 sm:text-lg">{localized(sector, "name", lang)}</h3>
                 <ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
               </div>
             </Link>
           </StaggerItem>
         ))}
       </Stagger>
-      <p className="mt-6 text-base text-muted-foreground">{ar ? "قطاعك غير موجود هنا؟" : "Your sector not listed?"} <a href={`/${lang}/contact`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">{ar ? "أخبرنا عنه ونبدأ من هناك" : "Tell us about it and we start there"}</a></p>
+      <p className="mt-6 text-base text-muted-foreground">{ar ? "قطاعك غير موجود هنا؟" : "Your sector not listed?"} <a href={`/${lang}/contact`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">{ar ? "قول لنا عنه ونبدأ من هناك" : "Tell us about it and we start there"}</a></p>
     </SectionShell>
   );
 }

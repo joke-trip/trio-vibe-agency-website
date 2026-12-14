@@ -265,9 +265,9 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
 
       <section aria-label={ar ? "الخطوة التالية" : "Next step"} className="mt-8 rounded-2xl border border-primary/40 bg-primary/5 p-5 sm:p-6">
         <h2 className="font-display text-2xl font-bold">{ar ? "تواجه مشكلة مشابهة؟" : "Facing a similar problem?"}</h2>
-        <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">{ar ? "احجز تشخيصًا تسويقيًا: نراجع وضع علامتك الحالي ونقترح أول خطوة وما الذي ستثبته، قبل أي التزام بباقة." : "Book a marketing diagnostic: we review where your brand stands and propose a first move and what it would prove, before any package commitment."}</p>
+        <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">{ar ? "احجز تشخيص تسويقي: نراجع وضع علامتك الحالي ونقترح أول خطوة وما الذي ستثبته، قبل أي التزام بباقة." : "Book a marketing diagnostic: we review where your brand stands and propose a first move and what it would prove, before any package commitment."}</p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <a href={contactHref(lang, { intent: "diagnostic", summary: ar ? `أريد تشخيصًا تسويقيًا لمشكلة مشابهة لحالة ${study.client}.` : `I would like a marketing diagnostic for a problem similar to the ${study.client} case.` })} onClick={() => trackEvent("diagnostic_click", { location: "case_study", case: study.slug })} className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary">{ar ? "احجز تشخيصًا تسويقيًا" : "Book a marketing diagnostic"}</a>
+          <a href={contactHref(lang, { intent: "diagnostic", summary: ar ? `أريد تشخيص تسويقي لمشكلة مشابهة لحالة ${study.client}.` : `I would like a marketing diagnostic for a problem similar to the ${study.client} case.` })} onClick={() => trackEvent("diagnostic_click", { location: "case_study", case: study.slug })} className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary">{ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}</a>
           <a href={`/${lang}/contact`} className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary">{ar ? "ابدأ مشروعك" : "Start a project"}</a>
         </div>
       </section>

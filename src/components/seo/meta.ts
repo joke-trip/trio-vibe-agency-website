@@ -1,12 +1,16 @@
 import type { Lang } from "@/lib/content.types";
+import { isIndexableSiteUrl } from "@/lib/site-url";
 
 export function pageHead({ lang, siteUrl, path, title, description, image, type = "website", alternatePath }: {
   lang: Lang; siteUrl: string; path: string; title: string; description: string; image?: string; type?: string; alternatePath?: string;
 }) {
-  // Never throw when SITE_URL is unset (that 500'd service/article pages):
-  // fall back to root-relative canonicals until the domain is configured.
+  // Never throw when SITE_URL is unset (that 500'd service/article
+  // pages). Until SITE_URL points at the final domain the temporary
+  // host stays noindex with root-relative canonicals, so no search
+  // signal consolidates on lovable.app.
+  const indexable = isIndexableSiteUrl(siteUrl);
   const base = /^https?:\/\//.test(siteUrl) ? `${siteUrl.replace(/\/$/, "")}/` : "https://trio-vibe.invalid/";
-  const abs = (p: string) => { const u = new URL(p, base); return base.includes(".invalid") ? u.pathname : u.toString(); };
+  const abs = (p: string) => { const u = new URL(p, base); return indexable ? u.toString() : u.pathname; };
   const canonical = abs(path);
   // No duplicated title segments ("X | X — Trio Vibe") from CMS seo fields.
   let cleanTitle = [...new Set(title.replace(/تريو فايب/g, "Trio Vibe").split(" | ").map((s) => s.trim()).filter(Boolean))].join(" | ");
@@ -24,6 +28,7 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
   return {
     meta: [
       { title: cleanTitle }, { name: "description", content: shortDescription },
+      ...(indexable ? [] : [{ name: "robots", content: "noindex, follow" }]),
       { property: "og:title", content: cleanTitle }, { property: "og:description", content: shortDescription },
       { property: "og:type", content: type }, { property: "og:url", content: canonical },
       { name: "twitter:card", content: "summary_large_image" },

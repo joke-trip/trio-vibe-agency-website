@@ -15,7 +15,7 @@ import { trackEvent } from "@/lib/analytics";
 // content visible even without JS), CTAs, then a lit 3-stage case file —
 // identity / content / growth — cycling in sync with the Welcome scene
 // chips. Arabic lines are never split into letters and never letter-spaced.
-const STAGE_MS = 2800;
+const STAGE_MS = 4200;
 export function Hero({
   section,
   lang,
@@ -78,7 +78,7 @@ export function Hero({
           initial={false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="hero-main group relative mx-auto mb-[4.25rem] w-full max-w-4xl sm:mb-[5.25rem] lg:mb-8 lg:max-w-[40rem]"
+          className="hero-main group relative mx-auto mb-[5.75rem] w-full max-w-4xl sm:mb-[6.5rem] lg:mb-[4.5rem] lg:max-w-[40rem]"
         >
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
           <Welcome3D
@@ -127,10 +127,10 @@ export function Hero({
               onClick={() => trackEvent("diagnostic_click", { location: "hero" })}
               className="hero-cta w-full sm:w-auto"
             >
-              {lang === "en" ? "Book a marketing diagnostic" : "احجز تشخيصًا تسويقيًا"}
+              {lang === "en" ? "Book a marketing diagnostic" : "احجز تشخيص تسويقي"}
             </Cta>
             <Cta href={`/${lang}/work`} secondary className="hero-cta w-full sm:w-auto">
-              {lang === "en" ? "View our work" : "شاهد أعمالنا"}
+              {lang === "en" ? "View our work" : "شوف أعمالنا"}
             </Cta>
           </div>
           {/* What the diagnostic actually returns — no free/duration claim:
@@ -142,7 +142,7 @@ export function Hero({
           >
             {lang === "en"
               ? "The diagnostic reviews your current picture. Within one business day you get the starting point and the first fix — no package commitment."
-              : "التشخيص يراجع صورتك الحالية، وخلال يوم عمل واحد يصلك نقطة البداية وأول إصلاح — من غير التزام بباقة."}
+              : "التشخيص يراجع وضعك الحالي، وخلال يوم عمل واحد توصلك نقطة البداية وأول إصلاح — من غير التزام بباقة."}
           </p>
           {/* One proof line in the first screen; the full counters follow
               in section 01. Owner figures, unchanged. */}
@@ -209,7 +209,7 @@ export function Hero({
                     type="button"
                     aria-pressed={active}
                     onClick={() => setStage(index)}
-                    className={`hero-stage relative block min-h-11 w-full overflow-hidden rounded-xl border px-3 py-2.5 text-start transition-[border-color,background-color,box-shadow,opacity] duration-500 ${active ? "is-active border-primary/70 bg-primary/10 shadow-[0_0_24px_-6px_oklch(72.3%_0.181_48.5/0.8)]" : "border-border bg-card/40 opacity-60 hover:opacity-90"}`}
+                    className={`hero-stage relative block min-h-11 w-full overflow-hidden rounded-xl border px-3 py-2.5 text-start transition-[border-color,background-color,box-shadow,opacity] duration-500 ${active ? "is-active border-primary/70 bg-primary/10 shadow-[0_0_24px_-6px_oklch(72.3%_0.181_48.5/0.8)]" : "border-border bg-card/20 hover:bg-card/50"}`}
                   >
                     <span
                       aria-hidden

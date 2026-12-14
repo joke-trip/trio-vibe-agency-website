@@ -21,7 +21,7 @@ export function AnimatedHeading({ text, className = "", as: Tag = "h2", delay = 
       className={className}
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, amount: 0.35, margin: "0px 0px -6% 0px" }}
+      viewport={{ once: true, amount: 0.1, margin: "0px 0px 0px 0px" }}
       transition={{ staggerChildren: 0.045, delayChildren: delay }}
       aria-label={text}
     >

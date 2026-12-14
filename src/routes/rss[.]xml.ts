@@ -3,11 +3,16 @@ import { createPublicClient, unwrap } from "@/lib/public-client.server";
 import { localized } from "@/lib/content.types";
 import { parseSettings } from "@/lib/settings";
 import { fallbackArticles } from "@/lib/fallback-content";
+import { configuredSiteUrl, isIndexableSiteUrl } from "@/lib/site-url";
 
 function xml(value: string) { return value.replace(/[<>&"']/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[char]!); }
 
 export const Route = createFileRoute("/rss.xml")({
-  server: { handlers: { GET: async ({ request }) => {
+  server: { handlers: { GET: async () => {
+    // Pre-domain: no feed items pointing at the temporary host.
+    if (!isIndexableSiteUrl(configuredSiteUrl(process.env["SITE_URL"]))) {
+      return new Response(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Trio Vibe</title><link>/en/insights</link><description>Articles</description></channel></rss>`, { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=300" } });
+    }
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const now = new Date();
     const safe = async <T,>(p: PromiseLike<T>): Promise<T | []> => { try { return await p; } catch { return []; } };
@@ -18,7 +23,7 @@ export const Route = createFileRoute("/rss.xml")({
         .order("published_at", { ascending: false }).limit(50).then(unwrap)),
     ]);
     const articles = [...dbArticles, ...fallbackArticles.filter((a) => !dbArticles.some((d) => d.slug_en === a.slug_en))];
-    const origin = (process.env["SITE_URL"] || new URL(request.url).origin).replace(/\/$/, "");
+    const origin = configuredSiteUrl(process.env["SITE_URL"]);
     const { seo } = parseSettings(settingsRows, "en", origin);
     // Belt and braces: never emit null, future or unparseable pubDates.
     const published = articles.filter((article) => {

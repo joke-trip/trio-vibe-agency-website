@@ -201,14 +201,14 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         failTitle: "Your message is ready", failBody: "We couldn't save your brief automatically, so please send the full message below on WhatsApp or by email — nothing is lost.",
         sendWhats: "Send on WhatsApp", sendMail: "Send by email", close: "Close", another: "Send another request", mailSubject: "New project request — Trio Vibe",
         sum: { name: "Name", brand: "Brand", service: "Service", market: "Market", budget: "Budget", phone: "Phone / WhatsApp", email: "Email", details: "Project details" } }
-    : { step1: "عنك", step2: "مشروعك", step3: "الميزانية والتفاصيل", step4: "المراجعة والإرسال", name: "اسمك", email: "البريد الإلكتروني", phone: "رقم الهاتف / واتساب", country: "كود الدولة", brand: "العلامة / النشاط", market: "السوق", service: "الخدمات المطلوبة (اختر كل ما ينطبق)", budget: "الميزانية التقريبية", message: "ما وضع علامتك اليوم؟ حدّثنا عن مشروعك (اختياري — وإن كنت غير متأكد بعد فلا بأس).", submit: "إرسال الطلب", sending: "جارٍ الإرسال…", error: "راجع الحقول المحددة وحاول مرة أخرى.", turnstileError: "أكمل خطوة التحقق الأمني ثم حاول الإرسال مرة أخرى.", choose: "اختر", budgets: { lean: "$250–800", mid: "$400–1,200", advanced: "$1,000–3,000", "not-sure": "غير متأكد بعد" }, markets: ["مصر", "السعودية", "الإمارات", "أخرى"], optional: "اختياري", placeholders: { name: "مثال: أحمد سامي", brand: "مثال: نور للعناية بالبشرة", phone: "50 123 4567", message: "مثال: نبيع منتجات عناية بالبشرة أونلاين في مصر، والإعلانات تجيب زيارات لكن الطلبات قليلة، ونريد إصلاح ذلك قبل التوسّع." },
+    : { step1: "عنك", step2: "مشروعك", step3: "الميزانية والتفاصيل", step4: "المراجعة والإرسال", name: "اسمك", email: "البريد الإلكتروني", phone: "رقم الهاتف / واتساب", country: "كود الدولة", brand: "العلامة / النشاط", market: "السوق", service: "الخدمات المطلوبة (اختار كل اللي ينطبق)", budget: "الميزانية التقريبية", message: "علامتك واقفة فين النهاردة؟ احكي لنا عن مشروعك (اختياري — ولو لسه مش متأكد، عادي).", submit: "إرسال الطلب", sending: "جارٍ الإرسال…", error: "راجع الحقول المحددة وحاول تاني.", turnstileError: "كمّل خطوة التحقق الأمني وحاول تبعت تاني.", choose: "اختار", budgets: { lean: "$250–800", mid: "$400–1,200", advanced: "$1,000–3,000", "not-sure": "غير متأكد بعد" }, markets: ["مصر", "السعودية", "الإمارات", "أخرى"], optional: "اختياري", placeholders: { name: "مثال: أحمد سامي", brand: "مثال: نور للعناية بالبشرة", phone: "50 123 4567", message: "مثال: نبيع منتجات عناية بالبشرة أونلاين في مصر، والإعلانات تجيب زيارات لكن الطلبات قليلة، وعايزين نصلح ده قبل التوسع." },
         successTitle: "تم إرسال طلبك بنجاح", successBody: "حفظنا طلبك — هذا يكفي ولا يلزمك شيء آخر. نهدف للرد خلال يوم عمل واحد. وإن فضّلت، يمكنك أيضًا إرسال الرسالة نفسها عبر واتساب أو البريد بالأسفل.",
         failTitle: "رسالتك جاهزة", failBody: "تعذّر حفظ طلبك تلقائيًا، فأرسل الرسالة الكاملة بالأسفل عبر واتساب أو البريد الإلكتروني؛ لم يضع شيء.",
         sendWhats: "أرسل على واتساب", sendMail: "أرسل بالبريد الإلكتروني", close: "إغلاق", another: "إرسال طلب آخر", mailSubject: "طلب مشروع جديد — Trio Vibe",
         sum: { name: "الاسم", brand: "العلامة", service: "الخدمة", market: "السوق", budget: "الميزانية", phone: "الهاتف / واتساب", email: "البريد", details: "تفاصيل المشروع" } };
   const fieldErrorText: Record<string, string> = lang === "en"
     ? { name: "Please enter your name (at least 2 characters).", email: "Please enter a valid email address.", phone: "Please enter a valid phone number.", brand: initial.diagnostic ? "Brand is optional — leave it blank, or enter at least 2 characters." : "Please enter your brand or business name.", market: "Please choose your market.", service_needed: "Please choose at least one service.", budget_range: "Please choose a budget range.", message: "Please tell us a little more (at least 10 characters)." }
-    : { name: "اكتب اسمك (حرفين على الأقل).", email: "اكتب بريدًا إلكترونيًا صحيحًا.", phone: "اكتب رقم هاتف صحيحًا.", brand: initial.diagnostic ? "العلامة اختيارية؛ اتركها فارغة أو اكتب حرفين على الأقل." : "اكتب اسم العلامة أو النشاط.", market: "اختر السوق.", service_needed: "اختر خدمة واحدة على الأقل.", budget_range: "اختر نطاق الميزانية.", message: "اكتب تفاصيل أكثر قليلًا (١٠ أحرف على الأقل)." };
+    : { name: "اكتب اسمك (حرفين على الأقل).", email: "اكتب بريد إلكتروني صحيح.", phone: "اكتب رقم هاتف صحيح.", brand: initial.diagnostic ? "العلامة اختيارية؛ سيبها فاضية أو اكتب حرفين على الأقل." : "اكتب اسم العلامة أو النشاط.", market: "اختار السوق.", service_needed: "اختار خدمة واحدة على الأقل.", budget_range: "اختار نطاق الميزانية.", message: "اكتب تفاصيل أكتر شوية (10 حروف على الأقل)." };
 
   // One diagnostic definition everywhere in this form: a review with a
   // reply within one business day naming the starting point and the
@@ -389,7 +389,12 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
     setFieldErrors({}); setState("sending");
     const intent = initial.diagnostic ? "diagnostic" as const : "project" as const;
     const leadSource = readLeadSource();
-    const parsed = contactSchema.safeParse({ ...brief, intent, lead_source: leadSource, turnstileToken: turnstileToken || undefined, company_website: String(data.get("company_website") ?? ""), startedAt: startedAt.current });
+    // One deduplication id for the stored lead, the webhook and the
+    // dormant GA4/Meta lead events (future CAPI dedupe).
+    const eventId = typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `lead-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const parsed = contactSchema.safeParse({ ...brief, intent, lead_source: leadSource, event_id: eventId, turnstileToken: turnstileToken || undefined, company_website: String(data.get("company_website") ?? ""), startedAt: startedAt.current });
     let saved = false;
     let failureCode: string | undefined;
     if (parsed.success) {
@@ -416,6 +421,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
       // with no GA4/Pixel IDs configured nothing is loaded or sent.
       // No value/currency: none is known at lead stage, none invented.
       trackEvent("generate_lead", {
+        event_id: eventId,
         intent,
         method: "contact_form",
         ...(leadSource.utm_source ? { utm_source: leadSource.utm_source } : {}),
@@ -567,7 +573,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         <input id="contact-consent" name="consent" type="checkbox" required checked={consent} onChange={(e) => { setConsent(e.target.checked); setConsentError(false); }} aria-invalid={consentError ? true : undefined} aria-describedby={consentError ? "contact-consent-error" : undefined} className="brand-check mt-1" />
         <span>{req}{lang === "en" ? <> I agree that Trio Vibe may use my details to reply to this request, as described in the <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">privacy page</a>.</> : <> أوافق على استخدام Trio Vibe لبياناتي للرد على هذا الطلب، كما هو موضح في <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">صفحة الخصوصية</a>.</>}</span>
       </label>
-      {consentError ? <p id="contact-consent-error" role="alert" className="text-sm font-medium text-red-300">{lang === "en" ? "Please tick the consent box to send your request." : "حدّد خانة الموافقة لإرسال طلبك."}</p> : null}
+      {consentError ? <p id="contact-consent-error" role="alert" className="text-sm font-medium text-red-300">{lang === "en" ? "Please tick the consent box to send your request." : "علّم على خانة الموافقة عشان تبعت طلبك."}</p> : null}
       {turnstileSiteKey ? <div>
         <div ref={turnstileRef} tabIndex={-1} role="group" aria-label={lang === "en" ? "Security check" : "التحقق الأمني"} aria-invalid={turnstileError ? true : undefined} aria-describedby={turnstileError ? "contact-turnstile-error" : undefined} className="min-h-[65px] scroll-mt-32 outline-none" />
         {turnstileError ? <p id="contact-turnstile-error" role="alert" className="mt-2 text-sm font-medium text-red-300">{t.turnstileError}</p> : null}

@@ -78,13 +78,13 @@ export function HomeSituations({ lang }: { lang: Lang }) {
             {ar ? "العميل لا يطلب خدمة. يطلب تغييرًا في النتيجة." : "Clients do not ask for a service. They ask for a change in results."}
           </h2>
           <p className="text-base leading-8 text-muted-foreground">
-            {ar ? "اختر أقرب وضع لنشاطك. نربط حوله الخدمات اللازمة فقط، من غير باقة جاهزة أو شغل زائد." : "Choose the situation closest to yours. We connect only the services it needs, without a fixed package or extra work."}
+            {ar ? "اختار أقرب وضع لنشاطك. نربط حوله الخدمات اللازمة فقط، من غير باقة جاهزة أو شغل زائد." : "Choose the situation closest to yours. We connect only the services it needs, without a fixed package or extra work."}
           </p>
         </div>
       </Reveal>
-      <div className="mt-6 flex gap-2 overflow-x-auto pb-2 lg:grid lg:grid-cols-5 lg:overflow-visible" role="tablist" aria-label={ar ? "أوضاع العملاء" : "Client situations"}>
+      <div className="mt-6 flex gap-2 overflow-x-auto pb-2 lg:grid lg:grid-cols-5 lg:overflow-visible" role="group" aria-label={ar ? "أوضاع العملاء" : "Client situations"}>
         {SITUATIONS.map((situation, index) => (
-          <button key={situation.id} type="button" role="tab" aria-selected={index === active} onClick={() => setActive(index)}
+          <button key={situation.id} type="button" aria-pressed={index === active} onClick={() => setActive(index)}
             className={`min-h-12 shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition-colors lg:rounded-2xl lg:px-3 ${index === active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card/60 text-muted-foreground hover:border-primary/60 hover:text-foreground"}`}>
             {ar ? situation.title_ar : situation.title_en}
           </button>
@@ -138,7 +138,7 @@ const FAQS = [
   {
     q_en: "Is there a minimum monthly commitment?", q_ar: "هل فيه حد أدنى للالتزام الشهري؟",
     a_en: "It depends on the scope. A defined project has a clear start and finish; an ongoing team works monthly with periodic reviews. The duration, renewal and ending terms are fixed in the written proposal before work starts — nothing is committed before you approve that scope.",
-    a_ar: "حسب نطاق الشغل. المشروع المحدد له بداية ونهاية واضحتان، والفريق المستمر بيشتغل شهريًا بمراجعات دورية. المدة والتجديد وشروط الإنهاء بتتثبت في العرض المكتوب قبل بدء الشغل، ومفيش أي التزام قبل ما تعتمد النطاق ده.",
+    a_ar: "حسب نطاق الشغل. المشروع المحدد له بداية ونهاية واضحتان، والفريق المستمر بيشتغل بنظام شهري ومراجعات دورية. المدة والتجديد وشروط الإنهاء بتتثبت في العرض المكتوب قبل بدء الشغل، ومفيش أي التزام قبل ما تعتمد النطاق ده.",
   },
   {
     q_en: "How does payment work?", q_ar: "الدفع بيتم إزاي؟",

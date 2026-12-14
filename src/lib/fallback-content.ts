@@ -98,10 +98,10 @@ export function priceRangeFor(discipline: string, lang: "en" | "ar") {
     ? { plan: "الانطلاق (Launch)", range: "250–800 دولار للمشروع", note: "المدة تُثبّت كتابةً قبل البدء." }
     : { plan: "Launch", range: "$250–800 per project", note: "Timeline is fixed in writing before work starts." };
   if (discipline === "Content") return lang === "ar"
-    ? { plan: "النمو (Growth)", range: "400–1,200 دولار شهريًا", note: "الكمية والمواعيد تُثبّت كتابةً قبل البدء." }
+    ? { plan: "النمو (Growth)", range: "400–1,200 دولار شهري", note: "الكمية والمواعيد تُثبّت كتابةً قبل البدء." }
     : { plan: "Growth", range: "$400–1,200 per month", note: "Volume and dates are fixed in writing before we start." };
   return lang === "ar"
-    ? { plan: "النمو أو الشريك (Growth / Partner)", range: "400–3,000 دولار شهريًا", note: "ميزانية الإعلانات منفصلة عن أتعابنا." }
+    ? { plan: "النمو أو الشريك (Growth / Partner)", range: "400–3,000 دولار شهري", note: "ميزانية الإعلانات منفصلة عن أتعابنا." }
     : { plan: "Growth or Partner", range: "$400–3,000 per month", note: "Ad spend is separate from our fee." };
 }
 

@@ -104,12 +104,6 @@ export function Welcome3D({
       }}
     >
       <motion.div
-        role="img"
-        aria-label={
-          ar
-            ? "مشهد ثلاثي الأبعاد متحرك: مرحبًا بكم في Trio Vibe"
-            : "Animated 3D scene: Welcome to Trio Vibe"
-        }
         className="welcome3d-scene"
         style={reduced || userPaused ? {} : { rotateX, rotateY, transformStyle: "preserve-3d" }}
       >
@@ -125,7 +119,7 @@ export function Welcome3D({
           </span>
           <div className="welcome3d-card" dir="ltr">
             <p className={`welcome3d-kicker${ar ? " welcome3d-kicker-ar" : ""}`} dir={ar ? "rtl" : "ltr"}>
-              {ar ? "مرحبًا بكم في" : "WELCOME TO"}
+              {ar ? "أهلًا بيك في" : "WELCOME TO"}
             </p>
             <img
               src={LOGO_DATA_URI}
@@ -182,7 +176,7 @@ export function Welcome3D({
           px.set(0.5);
           py.set(0.5);
         }}
-        className="absolute bottom-2 start-2 z-10 grid size-11 place-items-center rounded-full border border-primary/45 bg-black/60 text-primary backdrop-blur-sm transition-colors hover:border-primary hover:text-foreground"
+        className="absolute bottom-3 start-3 z-20 grid size-11 place-items-center rounded-full border border-primary/45 bg-black/60 text-primary backdrop-blur-sm transition-colors hover:border-primary hover:text-foreground"
       >
         {userPaused ? <Play aria-hidden className="size-5" /> : <Pause aria-hidden className="size-5" />}
       </button>

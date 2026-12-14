@@ -1531,3 +1531,50 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
   #top .hero-note{margin-top:.65rem}
   #top .hero-proof{margin-top:.5rem}
 }
+
+/* --- Review 7.2 fixes: no-glue spacing, safe area, defer sizes --- */
+/* Chips sit inside the scene, never above it toward the header. */
+.hero-main .welcome3d-chip-0{top:2px}
+.hero-main .welcome3d-chip-1{top:2px}
+.hero-main .welcome3d-chip-2{bottom:-16px}
+/* Header bar carries env(safe-area-inset-top); hero padding matches. */
+@media(max-width:640px){
+  #top{padding-top:calc(8rem + env(safe-area-inset-top))}
+  .home-page #top{padding-top:calc(8rem + env(safe-area-inset-top))}
+}
+@media(min-width:641px) and (max-width:1023px){
+  #top{padding-top:calc(6.75rem + env(safe-area-inset-top))}
+}
+@media(min-width:1024px){
+  #top{padding-top:calc(6.75rem + env(safe-area-inset-top))}
+}
+/* Per-section intrinsic sizes so the scrollbar and anchor landings
+   stay stable while below-fold sections are content-visibility
+   deferred (one 560px guess made anchors land in the wrong place). */
+.defer-section[data-defer="partners"]{contain-intrinsic-size:auto 430px}
+.defer-section[data-defer="cases"]{contain-intrinsic-size:auto 1120px}
+.defer-section[data-defer="testimonials"]{contain-intrinsic-size:auto 580px}
+.defer-section[data-defer="sectors"]{contain-intrinsic-size:auto 600px}
+.defer-section[data-defer="situations"]{contain-intrinsic-size:auto 1080px}
+.defer-section[data-defer="services"]{contain-intrinsic-size:auto 860px}
+.defer-section[data-defer="pricing"]{contain-intrinsic-size:auto 1120px}
+.defer-section[data-defer="process"]{contain-intrinsic-size:auto 1650px}
+.defer-section[data-defer="about"]{contain-intrinsic-size:auto 720px}
+.defer-section[data-defer="guidance"]{contain-intrinsic-size:auto 1380px}
+@media(min-width:1024px){
+  .defer-section[data-defer="partners"]{contain-intrinsic-size:auto 470px}
+  .defer-section[data-defer="cases"]{contain-intrinsic-size:auto 920px}
+  .defer-section[data-defer="testimonials"]{contain-intrinsic-size:auto 640px}
+  .defer-section[data-defer="sectors"]{contain-intrinsic-size:auto 780px}
+  .defer-section[data-defer="situations"]{contain-intrinsic-size:auto 780px}
+  .defer-section[data-defer="services"]{contain-intrinsic-size:auto 840px}
+  .defer-section[data-defer="pricing"]{contain-intrinsic-size:auto 880px}
+  .defer-section[data-defer="process"]{contain-intrinsic-size:auto 1420px}
+  .defer-section[data-defer="about"]{contain-intrinsic-size:auto 660px}
+  .defer-section[data-defer="guidance"]{contain-intrinsic-size:auto 980px}
+}
+
+@media(min-width:1024px){
+  .hero-main .welcome3d-chip-0{top:12px}
+  .hero-main .welcome3d-chip-1{top:12px}
+}

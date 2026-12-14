@@ -5,10 +5,10 @@ import { BRAND_IMAGE_DIMS } from "@/components/ui/brand-character";
 
 // "Case files" service slider: four service areas pinned to an evidence board,
 // tied together by the brand's red thread. Auto-advances gently every 4.5s
-// (review 7.4: slower than the old pace so a slide can actually be read),
+// (slower than the old pace so a slide can actually be read in Arabic),
 // pauses on hover/focus/touch, supports mouse + touch drag and keyboard
 // arrows, and never auto-plays under prefers-reduced-motion.
-const SLIDE_MS = 4500;
+const SLIDE_MS = 7000;
 const SERVICES = [
   {
     id: "marketing-strategy",
@@ -57,7 +57,8 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
   const [index, setIndex] = useState(0);
   const [userPaused, setUserPaused] = useState(false);
   const [interactionPaused, setInteractionPaused] = useState(false);
-  const paused = userPaused || interactionPaused;
+  const [touchPaused, setTouchPaused] = useState(false);
+  const paused = userPaused || interactionPaused || touchPaused;
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
   const startX = useRef(0);
@@ -90,6 +91,9 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
   }, [dragging, go, index, onScreen, paused]);
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    // First touch stops autoplay for good (until Play): the slide
+    // must not move away while it is being read.
+    if (event.pointerType === "touch") setTouchPaused(true);
     startX.current = event.clientX;
     moved.current = false;
     setDragging(true);
@@ -124,6 +128,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
       onFocus={() => setInteractionPaused(true)}
       onBlur={() => setInteractionPaused(false)}
       onKeyDown={(event) => {
+        if ((event.target as HTMLElement).closest("button, a, input, textarea, select")) return;
         if (event.key === "ArrowRight") go(ar ? index - 1 : index + 1);
         if (event.key === "ArrowLeft") go(ar ? index + 1 : index - 1);
       }}
@@ -143,7 +148,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setUserPaused((value) => !value)}
+              onClick={() => { setTouchPaused(false); setUserPaused((value) => !value); }}
               aria-label={
                 userPaused
                   ? ar

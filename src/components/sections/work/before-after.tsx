@@ -50,7 +50,7 @@ export function BeforeAfter({ pairs, lang }: { pairs: BeforeAfterPair[]; lang: L
   return (
     <div>
       {pairs.length > 1 ? (
-        <div className="mb-3 flex flex-wrap gap-1.5" role="group" aria-label={ar ? "اختر شاشة المقارنة" : "Choose comparison screen"}>
+        <div className="mb-3 flex flex-wrap gap-1.5" role="group" aria-label={ar ? "اختار شاشة المقارنة" : "Choose comparison screen"}>
           {pairs.map((p, i) => (
             <button
               key={p.key}

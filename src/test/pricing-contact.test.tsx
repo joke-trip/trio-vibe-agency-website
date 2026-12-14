@@ -110,7 +110,7 @@ describe("ContactForm", () => {
     expect(container.querySelector("#contact-step-4-body")!.className).toContain("hidden");
     expect(container.querySelector("#contact-step-4-body")!.contains(screen.getByRole("button", { name: "إرسال الطلب", hidden: true }))).toBe(true);
     // Calculator summary is separate/editable, not dumped into message.
-    expect((screen.getByLabelText(/ما وضع علامتك/, { selector: "textarea" }) as HTMLTextAreaElement).value).toBe("");
+    expect((screen.getByLabelText(/علامتك واقفة فين/, { selector: "textarea" }) as HTMLTextAreaElement).value).toBe("");
     expect((screen.getByLabelText(/ملخص الحاسبة/) as HTMLTextAreaElement).value).toBe("ملخص الحاسبة");
     // Structured prefill landed on the real controls.
     expect((screen.getByLabelText("السعودية") as HTMLInputElement).checked).toBe(true);
@@ -135,7 +135,7 @@ describe("ContactForm", () => {
     expect(screen.getByRole("button", { name: /عنك/ }).textContent).toContain("مكتمل");
     fireEvent.click(screen.getByRole("button", { name: "تابع إلى الميزانية والتفاصيل" }));
     expect(container.querySelector("#contact-step-3-body")!.className).not.toContain("hidden");
-    fireEvent.change(screen.getByLabelText(/ما وضع علامتك/, { selector: "textarea" }), { target: { value: "علامة قائمة تحتاج محتوى وإعلانات" } });
+    fireEvent.change(screen.getByLabelText(/علامتك واقفة فين/, { selector: "textarea" }), { target: { value: "علامة قائمة تحتاج محتوى وإعلانات" } });
     fireEvent.click(screen.getByRole("button", { name: "راجع قبل الإرسال" }));
     expect(container.querySelector("#contact-step-4-body")!.className).not.toContain("hidden");
     expect(document.body.textContent).toContain("يوم عمل واحد");
@@ -144,7 +144,7 @@ describe("ContactForm", () => {
     const submit = screen.getByRole("button", { name: "إرسال الطلب", hidden: true }) as HTMLButtonElement;
     expect(submit.disabled).toBe(false);
     fireEvent.click(submit);
-    expect(screen.getByText("حدّد خانة الموافقة لإرسال طلبك.")).toBeTruthy();
+    expect(screen.getByText("علّم على خانة الموافقة عشان تبعت طلبك.")).toBeTruthy();
   });
 
   it("accepts email alone without phone, and offers not-sure service", () => {
@@ -154,7 +154,7 @@ describe("ContactForm", () => {
     fireEvent.change(screen.getByLabelText(/البريد الإلكتروني/), { target: { value: "a@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "تابع إلى مشروعك" }));
     expect(screen.getByLabelText(/لست متأكدًا بعد/)).toBeTruthy();
-    expect(screen.queryByText("اكتب رقم هاتف صحيحًا.")).toBeNull();
+    expect(screen.queryByText("اكتب رقم هاتف صحيح.")).toBeNull();
   });
 
   it("rejects a malformed Egyptian mobile", () => {
@@ -165,6 +165,6 @@ describe("ContactForm", () => {
     fireEvent.change(screen.getByLabelText(/رقم الهاتف/), { target: { value: "12345" } });
     fireEvent.change(screen.getByLabelText(/البريد الإلكتروني/), { target: { value: "a@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "تابع إلى مشروعك" }));
-    expect(screen.getByText("اكتب رقم هاتف صحيحًا.")).toBeTruthy();
+    expect(screen.getByText("اكتب رقم هاتف صحيح.")).toBeTruthy();
   });
 });

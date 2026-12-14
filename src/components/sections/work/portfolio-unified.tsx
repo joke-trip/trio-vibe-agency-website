@@ -594,7 +594,7 @@ export function PortfolioUnified({
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-card p-4 sm:p-6">
         <p className="max-w-xl text-base leading-7 text-muted-foreground">
-          {ar ? "وجدت قطاعك؟ أخبرنا عن مشروعك." : "Found your sector? Tell us about your project."}
+          {ar ? "وجدت قطاعك؟ قول لنا عن مشروعك." : "Found your sector? Tell us about your project."}
         </p>
         <a
           href={`/${lang}/contact`}

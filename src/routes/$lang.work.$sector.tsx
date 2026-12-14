@@ -81,7 +81,7 @@ function SectorRoute() {
     {detail ? <section className="mt-10 grid gap-6 rounded-2xl border border-border bg-card p-7 md:grid-cols-[1.1fr_0.9fr] md:p-9">
       <div><h2 className="font-display text-[clamp(1.4rem,2.8vw,2rem)] font-bold">{ar ? `كيف نعمل مع ${sectorName}؟` : `How we work with ${sectorName}`}</h2>
       <p className="mt-4 leading-8 text-muted-foreground">{ar ? detail.focus_ar : detail.focus_en}</p>
-      <p className="mt-4 text-sm leading-7 text-muted-foreground">{ar ? <>النطاقات المنشورة: الانطلاق <span dir="ltr" className="bidi-num">250–800 دولار للمشروع</span>، النمو <span dir="ltr" className="bidi-num">400–1,200 دولار شهريًا</span>، الشريك <span dir="ltr" className="bidi-num">1,000–3,000 دولار شهريًا</span>. السعر والمدة النهائيان يُثبتان في العرض المكتوب.</> : <>Published ranges: Launch <span dir="ltr" className="bidi-num">$250–800/project</span>, Growth <span dir="ltr" className="bidi-num">$400–1,200/mo</span>, Partner <span dir="ltr" className="bidi-num">$1,000–3,000/mo</span>. Final price and timeline are fixed in the written proposal.</>}</p></div>
+      <p className="mt-4 text-sm leading-7 text-muted-foreground">{ar ? <>النطاقات المنشورة: الانطلاق <span dir="ltr" className="bidi-num">250–800 دولار للمشروع</span>، النمو <span dir="ltr" className="bidi-num">400–1,200 دولار شهري</span>، الشريك <span dir="ltr" className="bidi-num">1,000–3,000 دولار شهري</span>. السعر والمدة النهائيان يُثبتان في العرض المكتوب.</> : <>Published ranges: Launch <span dir="ltr" className="bidi-num">$250–800/project</span>, Growth <span dir="ltr" className="bidi-num">$400–1,200/mo</span>, Partner <span dir="ltr" className="bidi-num">$1,000–3,000/mo</span>. Final price and timeline are fixed in the written proposal.</>}</p></div>
       <ul className="grid content-start gap-3">{(ar ? detail.points_ar : detail.points_en).map((point) => <li key={point} className="flex gap-3 leading-7 text-muted-foreground"><span aria-hidden className="mt-3 size-1.5 shrink-0 rounded-full bg-primary" />{point}</li>)}</ul>
     </section> : null}
     {groups.length ? <div className="mt-10">
@@ -149,7 +149,7 @@ function SectorRoute() {
       <div className="relative mt-16 overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-10 text-center sm:px-10">
         <div aria-hidden className="hero-glow" />
         <h2 className="relative font-display text-[clamp(1.6rem,4vw,2.4rem)] font-bold">{ar ? "تعمل في هذا القطاع؟" : "Working in this sector?"}</h2>
-        <p className="relative mx-auto mt-4 max-w-xl text-base leading-8 text-muted-foreground">{ar ? "أخبرنا عن مشروعك، ونرد خلال يوم عمل واحد." : "Tell us about your project. We reply within one business day."}</p>
+        <p className="relative mx-auto mt-4 max-w-xl text-base leading-8 text-muted-foreground">{ar ? "قول لنا عن مشروعك، ونرد خلال يوم عمل واحد." : "Tell us about your project. We reply within one business day."}</p>
         <div className="relative mt-7"><Cta href={`/${lang}/contact`}>{ar ? "ابدأ مشروعك" : "Start a project"}</Cta></div>
       </div>
     </aside>
