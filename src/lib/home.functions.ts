@@ -11,11 +11,11 @@ import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices
 // Applied over DB rows so the published site reflects it immediately;
 // db/seed.sql carries the same text for fresh installs.
 const sectionCopy: Record<string, Record<string, string>> = {
-  hero: { eyebrow_en: "Creative & Growth Agency", eyebrow_ar: "وكالة إبداع ونمو", headline_en: "You imagine. We create.", headline_ar: "أنت تتخيّل. نحن نصنع.", sub_en: "We turn identity, content and ads into one system that brings customers, not just views — for clinics, real estate, e-commerce and service brands in Egypt, Saudi Arabia and the UAE.", sub_ar: "نحوّل الهوية والمحتوى والإعلانات إلى نظام واحد يجلب عملاء، لا مجرد مشاهدات — للعيادات والعقارات والتجارة الإلكترونية وعلامات الخدمات في مصر والسعودية والإمارات." },
+  hero: { eyebrow_en: "Creative & Growth Agency", eyebrow_ar: "وكالة إبداع ونمو", headline_en: "You imagine. We create.", headline_ar: "أنت تتخيّل. نحن نصنع.", sub_en: "Strategy, identity, content, digital marketing, websites and apps in one system that brings customers, not just views — for brands in Egypt, Saudi Arabia and the UAE.", sub_ar: "استراتيجية وهوية ومحتوى وتسويق رقمي ومواقع وتطبيقات في نظام واحد يجلب عملاء، لا مجرد مشاهدات — لعلامات في مصر والسعودية والإمارات." },
   proof: { headline_en: "Numbers with cases behind them.", headline_ar: "أرقام لها حالات خلفها.", sub_en: "Documented campaign results.", sub_ar: "نتائج حملات موثقة." },
   work: { headline_en: "Selected work.", headline_ar: "أعمال مختارة.", sub_en: "Ten case studies and 142 real pieces across eight sectors.", sub_ar: "عشر دراسات حالة و142 عملًا حقيقيًا في ثمانية قطاعات." },
-  capabilities: { headline_en: "What we do.", headline_ar: "ماذا نقدم؟", sub_en: "Identity, content and performance, run as one system.", sub_ar: "هوية ومحتوى وأداء، تُدار كنظام واحد." },
-  process: { headline_en: "Analysis first. Then execution.", headline_ar: "التحليل أولًا، ثم التنفيذ.", sub_en: "Five steps, sized to your project.", sub_ar: "خمس خطوات، بحجم يناسب مشروعك." },
+  capabilities: { headline_en: "What we do.", headline_ar: "ماذا نقدم؟", sub_en: "Strategy, brand, content, digital and web, run as one system.", sub_ar: "استراتيجية وعلامة ومحتوى ورقمي ومواقع، تُدار كنظام واحد." },
+  process: { headline_en: "Diagnose first. Then build.", headline_ar: "نشخّص أولًا، ثم نبني.", sub_en: "Four phases, sized to your project.", sub_ar: "أربع مراحل، بحجم يناسب مشروعك." },
 };
 
 const input = z.object({ lang: z.enum(["en", "ar"]) });

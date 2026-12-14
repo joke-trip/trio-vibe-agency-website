@@ -3,61 +3,50 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
 import { BRAND_IMAGE_DIMS } from "@/components/ui/brand-character";
 
-// "Case files" service slider: five services pinned to an evidence board,
+// "Case files" service slider: four service areas pinned to an evidence board,
 // tied together by the brand's red thread. Auto-advances gently, pauses on
 // hover/focus/touch, supports mouse + touch drag and keyboard arrows, and
 // never auto-plays under prefers-reduced-motion.
 const SERVICES = [
   {
-    id: "media-buying",
-    title_en: "Media Buying",
-    title_ar: "شراء الإعلانات",
-    body_en:
-      "Channel, audience and budget chosen deliberately — then reviewed before spend scales.",
-    body_ar: "نختار القناة والجمهور والميزانية بعناية، ونراجع النتيجة قبل ما نكبّر الإنفاق.",
-    tags_en: ["Meta", "Google", "TikTok", "Snapchat"],
-    tags_ar: ["Meta", "Google", "TikTok", "Snapchat"],
-    image: "/brand/bullet-target.svg",
+    id: "marketing-strategy",
+    title_en: "Marketing & Strategy",
+    title_ar: "التسويق والاستراتيجية",
+    body_en: "Research, audits, positioning, pricing and launch decisions made before serious spend begins.",
+    body_ar: "دراسة وتدقيق وتموضع وتسعير وقرارات إطلاق تتحسم قبل ما يبدأ الإنفاق الكبير.",
+    tags_en: ["Market research", "Customer segmentation", "Audits", "Pricing", "Market entry", "Outsourced team"],
+    tags_ar: ["دراسة السوق", "تقسيم العملاء", "تدقيق", "تسعير", "دخول سوق", "فريق تسويق خارجي"],
+    image: "/brand/detective-thinking.svg",
   },
   {
-    id: "social-media-management",
-    title_en: "Social Media Management",
-    title_ar: "إدارة السوشيال ميديا",
-    body_en: "Content, publishing and replies in one voice, inside a clear monthly plan.",
-    body_ar: "محتوى ونشر وتفاعل بصوت واحد، ضمن خطة شهرية واضحة.",
-    tags_en: ["Content plan", "Reels", "Community"],
-    tags_ar: ["خطة محتوى", "ريلز", "إدارة تفاعل"],
-    image: "/brand/detective-hero.svg",
-  },
-  {
-    id: "web-development",
-    title_en: "Web Development",
-    title_ar: "تطوير المواقع",
-    body_en: "A fast, clear website that leads the visitor to one step: contact or buy.",
-    body_ar: "موقع سريع وواضح يقود الزائر لخطوة واحدة: يتواصل أو يشتري.",
-    tags_en: ["Landing pages", "E-commerce", "SEO-ready"],
-    tags_ar: ["صفحات هبوط", "متاجر", "جاهز للسيو"],
-    image: "/brand/evidence-board.svg",
-  },
-  {
-    id: "branding",
-    title_en: "Branding",
-    title_ar: "بناء العلامة والهوية",
-    body_en: "Logo, identity and tone of voice that make your brand recognisable at first glance.",
-    body_ar: "شعار وهوية ونبرة كلام تخلي علامتك تتعرف من أول نظرة.",
-    tags_en: ["Logo", "Visual identity", "Brand voice"],
-    tags_ar: ["شعار", "هوية بصرية", "نبرة علامة"],
+    id: "branding-design",
+    title_en: "Branding & Design",
+    title_ar: "العلامة والتصميم",
+    body_en: "From the idea behind the brand to identity, packaging, profiles and print files ready to use.",
+    body_ar: "من فكرة العلامة إلى الهوية والعبوات والبروفايل وملفات الطباعة الجاهزة للاستخدام.",
+    tags_en: ["Positioning", "Naming", "Visual identity", "Packaging", "Profiles", "Print design"],
+    tags_ar: ["تموضع", "اختيار الاسم", "هوية بصرية", "عبوات", "بروفايل شركة", "تصميم مطبوعات"],
     image: "/brand/fingerprint-evidence.svg",
   },
   {
-    id: "consultant",
-    title_en: "Consultant",
-    title_ar: "استشارات تسويقية",
-    body_en: "We review where you stand and order the priorities before you spend on execution.",
-    body_ar: "نراجع وضعك الحالي ونرتّب الأولويات قبل ما تصرف على التنفيذ.",
-    tags_en: ["Audit", "Priorities", "Growth plan"],
-    tags_ar: ["تدقيق", "أولويات", "خطة نمو"],
-    image: "/brand/detective-thinking.svg",
+    id: "content-digital",
+    title_en: "Content & Digital Marketing",
+    title_ar: "المحتوى والتسويق الرقمي",
+    body_en: "Content, social, paid media, SEO, retention and analytics connected to one measurable goal.",
+    body_ar: "محتوى وسوشيال ميديا وإعلانات وSEO واحتفاظ وقياس، كلها مربوطة بهدف واحد قابل للقياس.",
+    tags_en: ["Creative content", "Photo & video", "Social media", "Media buying", "SEO", "CRM & analytics"],
+    tags_ar: ["محتوى إبداعي", "تصوير وفيديو", "سوشيال ميديا", "شراء إعلانات", "SEO", "متابعة العملاء والقياس"],
+    image: "/brand/bullet-target.svg",
+  },
+  {
+    id: "websites-apps",
+    title_en: "Websites & Apps",
+    title_ar: "المواقع والتطبيقات",
+    body_en: "Websites, landing pages, online stores and apps built around the visitor's next step, then maintained.",
+    body_ar: "مواقع وصفحات هبوط ومتاجر وتطبيقات مبنية حول خطوة الزائر التالية، مع متابعة وصيانة.",
+    tags_en: ["Websites", "Landing pages", "E-commerce", "Mobile apps", "Maintenance", "Hosting"],
+    tags_ar: ["مواقع", "صفحات هبوط", "متاجر إلكترونية", "تطبيقات", "صيانة", "استضافة"],
+    image: "/brand/evidence-board.svg",
   },
 ] as const;
 
@@ -141,12 +130,12 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">
-              {ar ? "04 — خدماتنا · ملفات القضية" : "04 — Services · Case files"}
+              {ar ? "05 — خدماتنا · ملفات القضية" : "05 — Services · Case files"}
             </p>
             <h2 className="mt-3 max-w-2xl font-display text-[clamp(1.7rem,4.5vw,2.6rem)] font-bold leading-tight rtl:leading-[1.35]">
               {ar
-                ? "خمس خدمات، وخيط واحد يربطها بالنمو."
-                : "Five services, one thread tied to growth."}
+                ? "أربع مجالات، وفريق واحد يربط الخيوط."
+                : "Four areas, one team connecting the threads."}
             </h2>
           </div>
           <div className="flex items-center gap-2">

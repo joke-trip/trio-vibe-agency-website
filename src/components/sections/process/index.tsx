@@ -70,7 +70,14 @@ function Suspects({ lang }: { lang: Lang }) {
 
 // Process is a scroll-driven timeline fed by process_steps, framed by the
 // detective case file and the chess queen from the brand posts.
-export function Process({ section, steps, lang }: { section: Tables<"sections">; steps: Tables<"process_steps">[]; lang: Lang }) {
+const PHASES = [
+  { title_en: "Discover", title_ar: "نكتشف", body_en: "Listen to the business, study the market and customer, and review the data and work that already exist.", body_ar: "نسمع النشاط، وندرس السوق والعميل، ونراجع البيانات والشغل الموجود.", output_en: "You get: a clear picture of the market and customer.", output_ar: "الناتج: صورة واضحة عن السوق والعميل." },
+  { title_en: "Define", title_ar: "نحدد", body_en: "Name the real problem, choose the position and priorities, and agree what success should look like.", body_ar: "نسمي المشكلة الحقيقية، ونختار التموضع والأولويات، ونتفق على شكل النجاح.", output_en: "You get: a written direction the team can follow.", output_ar: "الناتج: اتجاه مكتوب يقدر الفريق يمشي عليه." },
+  { title_en: "Build", title_ar: "نبني", body_en: "Shape the brand, message, channels and content, then design and produce only what the direction needs.", body_ar: "نبني العلامة والرسالة والقنوات والمحتوى، وننتج فقط اللي الاتجاه محتاجه.", output_en: "You get: ready assets and a launch plan.", output_ar: "الناتج: مواد جاهزة وخطة إطلاق." },
+  { title_en: "Activate & learn", title_ar: "نفعّل ونتعلم", body_en: "Launch the work, track it against the goal, improve it, and carry the learning into the next decision.", body_ar: "نطلق الشغل، ونقيسه مقابل الهدف، ونحسنه، وننقل التعلم للقرار اللي بعده.", output_en: "You get: clear reports and next steps.", output_ar: "الناتج: تقارير واضحة وخطوات تالية." },
+] as const;
+
+export function Process({ section, lang }: { section: Tables<"sections">; steps: Tables<"process_steps">[]; lang: Lang }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 70%", "end 60%"] });
@@ -96,13 +103,16 @@ export function Process({ section, steps, lang }: { section: Tables<"sections">;
           className="pointer-events-none absolute -top-6 end-0 hidden w-28 opacity-90 lg:block xl:w-36" />
         <div ref={ref} className="relative ms-2 border-s border-border ps-6 sm:ms-4 sm:ps-8 md:ms-8 md:ps-14">
           <motion.div className="absolute -start-px top-0 h-full w-0.5 origin-top bg-primary" style={{ scaleY: reduced ? 1 : scrollYProgress }} />
-          {steps.map((step, index) => (
-            <Reveal key={step.id} className="relative border-b border-border py-3 last:border-0 sm:py-9">
+          {PHASES.map((step, index) => (
+            <Reveal key={step.title_en} className="relative border-b border-border py-3 last:border-0 sm:py-9">
               <span className="absolute -start-[1.875rem] top-8 size-3 rounded-full border-2 border-background bg-primary sm:-start-[2.375rem] sm:top-11 md:-start-[3.875rem]" />
               <div className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 sm:gap-4 md:grid-cols-[0.15fr_0.3fr_0.55fr]">
                 <span className="bidi-num font-display text-2xl text-primary sm:text-4xl">0{index + 1}</span>
-                <h3 className="font-display text-xl sm:text-4xl">{localized(step, "title", lang)}</h3>
-                <p className="col-span-2 max-w-xl text-base leading-7 text-muted-foreground line-clamp-2 sm:leading-8 sm:line-clamp-none md:col-span-1">{localized(step, "description", lang)}</p>
+                <h3 className="font-display text-xl sm:text-4xl">{lang === "ar" ? step.title_ar : step.title_en}</h3>
+                <div className="col-span-2 md:col-span-1">
+                  <p className="max-w-xl text-base leading-7 text-muted-foreground sm:leading-8">{lang === "ar" ? step.body_ar : step.body_en}</p>
+                  <p className="mt-2 text-sm font-bold text-primary">{lang === "ar" ? step.output_ar : step.output_en}</p>
+                </div>
               </div>
             </Reveal>
           ))}

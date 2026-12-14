@@ -13,6 +13,7 @@ import { PricingSection, type Plan } from "@/components/pricing/pricing-section"
 import { AboutTeaser } from "./about";
 import { Testimonials } from "./testimonials";
 import { BrandCharacter } from "@/components/ui/brand-character";
+import { HomeGuidance, HomeSituations } from "./home-guidance";
 
 // Default plans: no prices (price_from stays null -> "Request a quote") and no
 // invented metrics/popularity. Features mirror the real capability list.
@@ -62,23 +63,25 @@ export function HomePage({ content }: { content: HomeContent }) {
     <div className="defer-section"><Partners lang={lang} /></div>
     <div className="defer-section"><CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Case studies" : "02 — دراسات الحالة"} /></div>
     <div className="defer-section"><Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"} /></div>
+    <div className="defer-section"><HomeSituations lang={lang} /></div>
     <div className="defer-section"><ServiceSlider lang={lang} /></div>
     {section("downloads") ? <section className="container-site"><Downloads compact section={section("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}
-    {section("process") ? <div className="defer-section"><Process section={numbered("process","05")!} steps={content.steps} lang={lang} /></div> : null}
+    {section("process") ? <div className="defer-section"><Process section={numbered("process","06")!} steps={content.steps} lang={lang} /></div> : null}
     <div className="defer-section"><AboutTeaser lang={lang} /></div>
     <div className="defer-section"><Testimonials lang={lang} /></div>
     <div className="defer-section"><PricingSection teaser lang={lang} plans={defaultPlans.map((p) => p.slug === "growth" ? { ...p, most_chosen: true } : p)} whatsapp={content.contact.whatsapp} /></div>
+    <div className="defer-section"><HomeGuidance lang={lang} /></div>
     <section id="start" className="container-site py-3 sm:py-8 lg:py-10">
       <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-6 text-center sm:px-10 sm:py-10">
         <div aria-hidden className="hero-glow" />
         <BrandCharacter src="/brand/bullet-target.svg" className="absolute end-4 top-5 w-32 opacity-90 sm:end-10 sm:w-48" />
         <BrandCharacter src="/brand/detective-pointing.svg" tag={lang === "en" ? "Your move." : "دورك الآن."} className="absolute -bottom-2 start-2 hidden w-40 md:block lg:w-48" />
-        <p className="eyebrow relative">{lang === "en" ? "08 — Let's build" : "08 — لنبدأ"}</p>
+        <p className="eyebrow relative">{lang === "en" ? "10 — Let's build" : "10 — لنبدأ"}</p>
         <h2 className="relative mx-auto mt-4 max-w-3xl font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
-          {lang === "en" ? "Tell us where your brand stands. We reply within one business day." : "أخبرنا أين تقف علامتك، ونرد خلال يوم عمل واحد."}
+          {lang === "en" ? "Tell us what needs to change. We reply within one business day." : "قول لنا إيه اللي محتاج يتغير، ونرد خلال يوم عمل واحد."}
         </h2>
         <p className="relative mx-auto mt-5 max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">
-          {lang === "en" ? "Three short steps. No commitment." : "ثلاث خطوات قصيرة، من غير أي التزام."}
+          {lang === "en" ? "We review the context first, then suggest the right starting point. No commitment." : "بنراجع الصورة الأول، وبعدين نقترح نقطة البداية الصح. من غير أي التزام."}
         </p>
         <div className="relative mt-8 flex flex-wrap justify-center gap-3">
           <Cta href={`/${lang}/contact`}>{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>
