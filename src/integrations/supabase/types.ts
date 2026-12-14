@@ -294,103 +294,6 @@ export type Database = {
           },
         ]
       }
-      budget_options: {
-        Row: {
-          created_at: string
-          currency: string | null
-          id: string
-          label_ar: string | null
-          label_en: string | null
-          market: string | null
-          max_amount: number | null
-          min_amount: number | null
-          sort_order: number
-          step: string
-          updated_at: string
-          value: string
-          visible: boolean
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          currency?: string | null
-          id?: string
-          label_ar?: string | null
-          label_en?: string | null
-          market?: string | null
-          max_amount?: number | null
-          min_amount?: number | null
-          sort_order?: number
-          step: string
-          updated_at?: string
-          value: string
-          visible?: boolean
-        }
-        Update: {
-          created_at?: string
-          currency?: string | null
-          id?: string
-          label_ar?: string | null
-          label_en?: string | null
-          market?: string | null
-          max_amount?: number | null
-          min_amount?: number | null
-          sort_order?: number
-          step?: string
-          updated_at?: string
-          value?: string
-          visible?: boolean
-        }
-        Relationships: []
-      }
-      budget_rules: {
-        Row: {
-          budget_value: string | null
-          created_at: string
-          id: string
-          market: string | null
-          plan_slug: string | null
-          scope: string | null
-          service: string | null
-          sort_order: number
-          updated_at: string
-          visible: boolean
-        }
-        ComputedFields: never
-        Insert: {
-          budget_value?: string | null
-          created_at?: string
-          id?: string
-          market?: string | null
-          plan_slug?: string | null
-          scope?: string | null
-          service?: string | null
-          sort_order?: number
-          updated_at?: string
-          visible?: boolean
-        }
-        Update: {
-          budget_value?: string | null
-          created_at?: string
-          id?: string
-          market?: string | null
-          plan_slug?: string | null
-          scope?: string | null
-          service?: string | null
-          sort_order?: number
-          updated_at?: string
-          visible?: boolean
-        }
-        Relationships: [
-          {
-            foreignKeyName: "budget_rules_plan_slug_fkey"
-            columns: ["plan_slug"]
-            isOneToOne: false
-            referencedRelation: "pricing_plans"
-            referencedColumns: ["slug"]
-          },
-        ]
-      }
       capabilities: {
         Row: {
           created_at: string
@@ -562,55 +465,40 @@ export type Database = {
       contact_submissions: {
         Row: {
           brand: string
-          budget_selections: Json | null
           budget_range: string
           created_at: string
-          email: string | null
           id: string
           market: string
           message: string
           name: string
-          phone: string | null
-          recommended_plan: string | null
           service_needed: string
           status: string
           updated_at: string
-          utm_source: string | null
         }
         ComputedFields: never
         Insert: {
           brand: string
           budget_range: string
-          budget_selections?: Json | null
           created_at?: string
-          email?: string | null
           id?: string
           market: string
           message: string
           name: string
-          phone?: string | null
-          recommended_plan?: string | null
           service_needed: string
           status?: string
           updated_at?: string
-          utm_source?: string | null
         }
         Update: {
           brand?: string
           budget_range?: string
-          budget_selections?: Json | null
           created_at?: string
-          email?: string | null
           id?: string
           market?: string
           message?: string
           name?: string
-          phone?: string | null
-          recommended_plan?: string | null
           service_needed?: string
           status?: string
           updated_at?: string
-          utm_source?: string | null
         }
         Relationships: []
       }
@@ -931,107 +819,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      pricing_faqs: {
-        Row: {
-          answer_ar: string | null
-          answer_en: string | null
-          created_at: string
-          id: string
-          question_ar: string | null
-          question_en: string | null
-          sort_order: number
-          updated_at: string
-          visible: boolean
-        }
-        ComputedFields: never
-        Insert: {
-          answer_ar?: string | null
-          answer_en?: string | null
-          created_at?: string
-          id?: string
-          question_ar?: string | null
-          question_en?: string | null
-          sort_order?: number
-          updated_at?: string
-          visible?: boolean
-        }
-        Update: {
-          answer_ar?: string | null
-          answer_en?: string | null
-          created_at?: string
-          id?: string
-          question_ar?: string | null
-          question_en?: string | null
-          sort_order?: number
-          updated_at?: string
-          visible?: boolean
-        }
-        Relationships: []
-      }
-      pricing_plans: {
-        Row: {
-          billing_period: string | null
-          created_at: string
-          currency_by_market: NonNullable<Json>
-          features_ar: string[]
-          features_en: string[]
-          id: string
-          most_chosen: boolean
-          name_ar: string
-          name_en: string
-          price_from: number | null
-          promise_ar: string | null
-          promise_en: string | null
-          slug: string
-          sort_order: number
-          updated_at: string
-          visible: boolean
-          who_ar: string | null
-          who_en: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          billing_period?: string | null
-          created_at?: string
-          currency_by_market?: NonNullable<Json>
-          features_ar?: string[]
-          features_en?: string[]
-          id?: string
-          most_chosen?: boolean
-          name_ar: string
-          name_en: string
-          price_from?: number | null
-          promise_ar?: string | null
-          promise_en?: string | null
-          slug: string
-          sort_order?: number
-          updated_at?: string
-          visible?: boolean
-          who_ar?: string | null
-          who_en?: string | null
-        }
-        Update: {
-          billing_period?: string | null
-          created_at?: string
-          currency_by_market?: NonNullable<Json>
-          features_ar?: string[]
-          features_en?: string[]
-          id?: string
-          most_chosen?: boolean
-          name_ar?: string
-          name_en?: string
-          price_from?: number | null
-          promise_ar?: string | null
-          promise_en?: string | null
-          slug?: string
-          sort_order?: number
-          updated_at?: string
-          visible?: boolean
-          who_ar?: string | null
-          who_en?: string | null
-        }
-        Relationships: []
       }
       process_steps: {
         Row: {
