@@ -1,3 +1,12 @@
+@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+@import "@fontsource/ibm-plex-sans-arabic/latin-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/latin-500.css";
+@import "@fontsource/ibm-plex-sans-arabic/latin-600.css";
+@import "@fontsource/ibm-plex-sans-arabic/latin-700.css";
+@import "@fontsource-variable/space-grotesk/wght.css";
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -23,7 +32,7 @@
   --color-orange-soft: var(--brand-orange-soft);
   --color-orange-deep: var(--brand-orange-deep);
   --font-sans: "Manrope", "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Changa", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Changa", system-ui, sans-serif;
   --font-arabic: "IBM Plex Sans Arabic", "Changa", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -87,7 +96,7 @@
 }
 @utility headline-accent {
   color: var(--primary);
-  font-family: "Space Grotesk", "Changa", sans-serif;
+  font-family: "Space Grotesk Variable", "Changa", sans-serif;
   font-style: italic;
   font-weight: 400;
 }
@@ -157,8 +166,8 @@ img, picture, video { max-width: 100%; }
 
 /* --- Velvet Frame motion/type system, TrioVibe orange identity --- */
 :root{
-  --font-ar:"Space Grotesk","Changa",system-ui,sans-serif;
-  --font-en:"Space Grotesk","Manrope",system-ui,sans-serif;
+  --font-ar:"Space Grotesk Variable","Changa",system-ui,sans-serif;
+  --font-en:"Space Grotesk Variable","Manrope",system-ui,sans-serif;
   --ease-out:cubic-bezier(0.16,1,0.3,1);
   --ease-smooth:cubic-bezier(0.22,1,0.36,1);
   --dur-appear:.4s; --dur-fade:.55s; --dur-text:.82s; --dur-zoom:.9s;
@@ -250,7 +259,7 @@ footer a{display:inline-flex;align-items:center;min-height:40px}
 html[dir="rtl"] .eyebrow{font-size:.82rem}
 
 /* --- Mobile type scale pass (390px): Velvet fonts, readable sizes --- */
-.stat-value,.bidi-num{font-family:"Space Grotesk","Manrope",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat-value,.bidi-num{font-family:"Space Grotesk Variable","Manrope",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (max-width:640px){
   body{font-size:17px}
   .text-muted-foreground{color:oklch(84% .01 60)}
@@ -295,9 +304,9 @@ svg.lucide{stroke-width:1.75}
 
 /* --- Distinctive brand type system (2026-12-13 professional pass) --- */
 :root{
-  --font-display-en:"Space Grotesk","Manrope",system-ui,sans-serif;
+  --font-display-en:"Space Grotesk Variable","Manrope",system-ui,sans-serif;
   --font-body-en:"Manrope",system-ui,sans-serif;
-  --font-display-ar:"Space Grotesk","Changa",system-ui,sans-serif;
+  --font-display-ar:"Space Grotesk Variable","Changa",system-ui,sans-serif;
   --font-body-ar:"Manrope","IBM Plex Sans Arabic",system-ui,sans-serif;
 }
 body{font-family:var(--font-body-en);font-size:1.0625rem;line-height:1.7}
@@ -308,7 +317,7 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] .font-d
 html[dir="rtl"] .eyebrow{font-family:var(--font-display-ar);letter-spacing:0;font-size:.9rem}
 .headline-accent{font-family:var(--font-display-en);font-style:normal;font-weight:700}
 html[dir="rtl"] .headline-accent{font-family:var(--font-display-ar);font-style:normal}
-.stat-value,.bidi-num{font-family:"Space Grotesk","Changa",sans-serif;font-variant-numeric:tabular-nums}
+.stat-value,.bidi-num{font-family:"Space Grotesk Variable","Changa",sans-serif;font-variant-numeric:tabular-nums}
 .stat-value{font-size:clamp(2.8rem,6vw,4.2rem);line-height:1;font-weight:700}
 [id]{scroll-margin-top:7rem}
 html{scroll-padding-top:7rem}
@@ -319,7 +328,7 @@ html{scroll-padding-top:7rem}
 .loading-bar{position:absolute;bottom:18vh;left:50%;transform:translateX(-50%);width:min(240px,56vw);height:2px;background:oklch(100% 0 0/.12);overflow:hidden;border-radius:99px}
 .loading-bar i{display:block;height:100%;width:100%;transform-origin:left;background:var(--gradient-orange);animation:loading-fill .95s var(--ease-premium) both}
 html[dir="rtl"] .loading-bar i{transform-origin:right}
-.loading-pct{position:absolute;bottom:calc(18vh + 1rem);left:50%;transform:translateX(-50%);font-family:"Space Grotesk",sans-serif;font-size:.8rem;letter-spacing:.3em;color:var(--brand-orange-soft)}
+.loading-pct{position:absolute;bottom:calc(18vh + 1rem);left:50%;transform:translateX(-50%);font-family:"Space Grotesk Variable",sans-serif;font-size:.8rem;letter-spacing:.3em;color:var(--brand-orange-soft)}
 @keyframes loading-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 /* custom checkbox/textarea brand states */
 input[type="checkbox"].brand-check{appearance:none;width:1.35rem;height:1.35rem;border-radius:.4rem;border:1.5px solid var(--border);background:var(--card);display:grid;place-content:center;cursor:pointer;transition:background .2s,border-color .2s;flex-shrink:0}
@@ -469,7 +478,7 @@ footer a{min-height:44px}
 }
 .loading-screen .loading-pct{
   position:static;transform:none;direction:ltr;
-  font-family:"Space Grotesk",system-ui,sans-serif;font-size:.82rem;font-weight:600;
+  font-family:"Space Grotesk Variable",system-ui,sans-serif;font-size:.82rem;font-weight:600;
   letter-spacing:.32em;text-indent:.32em;color:var(--brand-orange-soft);
   font-variant-numeric:tabular-nums;min-height:1em;
   counter-reset:tvpct var(--tv-pct,0);
@@ -566,7 +575,7 @@ html[dir="rtl"] .loading-screen .loading-bar i{transform-origin:left center}
 }
 @keyframes tvWelcomeFloat{from{translate:0 -7px}to{translate:0 7px}}
 .welcome3d-kicker{
-  font-family:"Space Grotesk",system-ui,sans-serif;font-size:clamp(.72rem,2.6vw,.95rem);
+  font-family:"Space Grotesk Variable",system-ui,sans-serif;font-size:clamp(.72rem,2.6vw,.95rem);
   font-weight:700;letter-spacing:.42em;text-indent:.42em;color:var(--brand-orange-soft);
   animation:tvKickerGlow 2.6s ease-in-out infinite alternate;
 }
@@ -852,7 +861,7 @@ html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
 }
 .hdr-link:hover::before,.hdr-link:focus-visible::before,.hdr-link.is-active::before{opacity:1;transform:scale(1)}
 .hdr-case-no{
-  font-family:"Space Grotesk","Manrope",system-ui,sans-serif;
+  font-family:"Space Grotesk Variable","Manrope",system-ui,sans-serif;
   font-size:.6rem;font-weight:700;line-height:1;letter-spacing:.08em;
   color:var(--hdr-red-bright);font-variant-numeric:tabular-nums;
   transform:translateY(-.42em);
@@ -953,7 +962,7 @@ html[dir="rtl"] .hdr-has-drop:focus-within .hdr-dropdown{transform:translateX(50
 html[dir="rtl"] .hdr-tape{transform:rotate(1.4deg)}
 .hdr-tape-track{
   display:flex;width:max-content;white-space:nowrap;padding:.42rem 0;
-  font-family:"Space Grotesk","Changa",system-ui,sans-serif;
+  font-family:"Space Grotesk Variable","Changa",system-ui,sans-serif;
   font-size:.78rem;font-weight:800;letter-spacing:.14em;color:#1c1005;
   animation:hdrTape 22s linear infinite;will-change:transform;
 }
@@ -1017,7 +1026,7 @@ h1,h2,h3{overflow-wrap:normal;word-break:normal}
    through to the Arabic faces. No markup change, every inline count,
    price, date and metric inherits it. */
 :root{
-  --font-display-ar:"Space Grotesk","Changa",system-ui,sans-serif;
+  --font-display-ar:"Space Grotesk Variable","Changa",system-ui,sans-serif;
   --font-body-ar:"Manrope","IBM Plex Sans Arabic",system-ui,sans-serif;
 }
 html[dir="rtl"] body{font-family:var(--font-body-ar)}
@@ -1029,14 +1038,14 @@ body{font-variant-numeric:tabular-nums lining-nums}
    Arabic (Manrope digits sit a touch high beside Arabic at equal size),
    never split across lines, no letter-spacing on the token. */
 .bidi-num,.stat-value,.stat-num,.price-range{
-  font-family:"Space Grotesk","Manrope",system-ui,sans-serif;
+  font-family:"Space Grotesk Variable","Manrope",system-ui,sans-serif;
   font-variant-numeric:tabular-nums lining-nums;
   letter-spacing:0;white-space:nowrap;unicode-bidi:isolate;
 }
 html[dir="rtl"] .bidi-num:not(.stat-num){font-size:.94em;vertical-align:-.02em}
 /* Counters: symbols (+, $, K) share the numeral face and baseline instead
    of floating at display size; the Arabic tail keeps the Arabic face. */
-.stat-sym,.stat-tail{font-family:"Space Grotesk","Manrope",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.stat-sym,.stat-tail{font-family:"Space Grotesk Variable","Manrope",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .stat-tail[dir="rtl"]{font-family:var(--font-body-ar)}
 .stat-live{align-items:baseline}
 /* Header/menu case numbers and eyebrows: tabular so 01-08 align. */

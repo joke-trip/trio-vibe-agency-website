@@ -123,12 +123,12 @@ export async function signMedia(_admin: Admin, rows: MediaRow[]) {
 // Public/private split (owner decision):
 // - `media` bucket is public-read: images get stable public CDN URLs
 //   (cacheable, no expiry, no signing round trips).
-// - `documents` (and any other bucket) stays private: signed URLs
-//   only, never a public fallback that would leak or break.
+// - `documents` contains the public content-plan PDFs only, so it uses
+//   stable public URLs; any other bucket stays signed/private.
 // Run db/public-media-private-documents-audit-logs.sql so bucket
 // visibility and storage policies match this split.
 export async function resolvePaths(admin: Admin, bucket: string, paths: string[], seconds = 7200) {
-  if (bucket === "media") return publicPaths(bucket, paths);
+  if (bucket === "media" || bucket === "documents") return publicPaths(bucket, paths);
   return signPaths(admin, bucket, paths, seconds);
 }
 
