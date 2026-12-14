@@ -6,7 +6,7 @@ import { Globe2 } from "lucide-react";
 export function LanguageToggle({ lang, path = "" }: { lang: "en" | "ar"; path?: string }) {
   const clean = path.replace(/^\/(en|ar)(?=\/|$)/, "");
   const link = (active: boolean) =>
-    `inline-flex min-h-9 items-center justify-center rounded-full px-3 py-1 font-display text-[0.82rem] font-bold transition-[background-color,color,box-shadow] duration-300 ${
+    `inline-flex min-h-11 items-center justify-center rounded-full px-3 py-1 font-display text-[0.82rem] font-bold transition-[background-color,color,box-shadow] duration-300 ${
       active
         ? "bg-[linear-gradient(120deg,oklch(81.2%_0.135_62),oklch(72.3%_0.181_48.5))] text-primary-foreground shadow-[0_6px_18px_-6px_oklch(72.3%_0.181_48.5/0.9)]"
         : "text-muted-foreground hover:text-foreground"

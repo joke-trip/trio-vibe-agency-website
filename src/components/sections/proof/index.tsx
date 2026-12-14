@@ -104,7 +104,7 @@ export function Proof({
 
   if (compact) {
     return (
-      <section id="proof" className="relative py-5 sm:py-14">
+      <section id="proof" className="relative py-4 sm:py-8">
         <div className="container-site">
           <h2 className="eyebrow mb-5">{ar ? "01 — النتائج" : "01 — Results"}</h2>
           <ResultsGrid lang={lang} />

@@ -15,7 +15,7 @@ export function Partners({ lang }: { lang: Lang }) {
   const [hoverPaused, setHoverPaused] = useState(false);
   const brands = BRAND_GROUPS;
   return (
-    <section id="partners" aria-label={ar ? "علامات من أرشيف أعمالنا" : "Brands from our work archive"} className="relative overflow-hidden py-6 sm:py-10">
+    <section id="partners" aria-label={ar ? "علامات من أرشيف أعمالنا" : "Brands from our work archive"} className="relative overflow-hidden py-4 sm:py-6">
       <div className="container-site">
         <Reveal>
           <p className="eyebrow">{ar ? "علامات من أرشيف أعمالنا" : "Brands from our work archive"}</p>

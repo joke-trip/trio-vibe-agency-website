@@ -123,7 +123,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
       id="service-files"
       aria-roledescription="carousel"
       aria-label={ar ? "خدماتنا — ملفات القضية" : "Our services — case files"}
-      className="relative overflow-hidden py-8 sm:py-14"
+      className="relative overflow-hidden py-5 sm:py-8"
       onMouseEnter={() => setInteractionPaused(true)}
       onMouseLeave={() => setInteractionPaused(false)}
       onFocus={() => setInteractionPaused(true)}

@@ -3,14 +3,22 @@ import { WhatsAppIcon } from "@/components/ui/brand-select";
 
 export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar" }) {
   const digits = phone.replace(/\D/g, "");
-  const [hidden, setHidden] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  const hidden = blocked || !pastHero;
+  useEffect(() => {
+    const onScroll = () => setPastHero(window.scrollY > window.innerHeight * 0.85);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   useEffect(() => {
     const targets = [...document.querySelectorAll("footer, button[type='submit']")];
     if (!targets.length) return;
     const visible = new Set<Element>();
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => { if (entry.isIntersecting) visible.add(entry.target); else visible.delete(entry.target); });
-      setHidden(visible.size > 0);
+      setBlocked(visible.size > 0);
     }, { threshold: 0.08 });
     targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();

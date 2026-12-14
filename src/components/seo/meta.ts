@@ -23,7 +23,7 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
       { property: "og:title", content: cleanTitle }, { property: "og:description", content: shortDescription },
       { property: "og:type", content: type }, { property: "og:url", content: canonical },
       { name: "twitter:card", content: "summary_large_image" },
-      ...(() => { const img = image ?? abs("/og-default.jpg"); return [{ property: "og:image", content: img }, { name: "twitter:image", content: img }]; })(),
+      ...(() => { const usable = image && !/\/object\/(public|sign)\//.test(image) && !/\.svg(\?|$)/i.test(image) ? image : abs("/og-default.jpg"); return [{ property: "og:image", content: usable }, { name: "twitter:image", content: usable }]; })(),
     ],
     links: [
       { rel: "canonical", href: canonical },

@@ -28,9 +28,14 @@ export async function signPaths(admin: Admin, bucket: string, paths: string[], s
   const unique = [...new Set(paths.filter(Boolean))];
   for (let index = 0; index < unique.length; index += 80) {
     const chunk = unique.slice(index, index + 80);
-    const { data, error } = await admin.storage.from(bucket).createSignedUrls(chunk, seconds);
-    if (error) throw new Error("Media is temporarily unavailable.");
-    data.forEach((item) => {
+    let data: { path: string | null; signedUrl: string | null }[] | null = null;
+    try {
+      const result = await admin.storage.from(bucket).createSignedUrls(chunk, seconds);
+      if (!result.error) data = result.data;
+    } catch { data = null; }
+    // Signing failure must never 500 the page: content renders without
+    // those images (empty srcs are filtered by components / logo fallback).
+    (data ?? []).forEach((item) => {
       if (item.path && item.signedUrl) urls.set(item.path, item.signedUrl);
     });
   }

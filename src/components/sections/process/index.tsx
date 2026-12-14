@@ -26,7 +26,7 @@ function Suspects({ lang }: { lang: Lang }) {
       clear: ar ? "دعوة واضحة في مكانها الصحيح تحوّل الاهتمام إلى قرار." : "A clear call to action turns interest into a decision." },
   ];
   return (
-    <div className="relative mb-8 sm:mb-12">
+    <div className="relative mb-5 sm:mb-10">
       <div className="flex items-end justify-between gap-4">
         <div>
           <p className="eyebrow">{ar ? "ملف القضية" : "The case file"}</p>
@@ -35,7 +35,7 @@ function Suspects({ lang }: { lang: Lang }) {
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">{ar ? "اضغط كل متهم لترى كيف نعالجه." : "Tap each suspect to see how we fix it."}</p>
         </div>
-        <BrandCharacter src="/brand/evidence-board.svg" tag={ar ? "الأدلة مترابطة" : "Evidence, connected"} className="w-32 shrink-0 sm:w-44 lg:w-56" />
+        <BrandCharacter src="/brand/evidence-board.svg" tag={ar ? "الأدلة مترابطة" : "Evidence, connected"} className="w-24 shrink-0 sm:w-44 lg:w-56" />
       </div>
       <svg aria-hidden viewBox="0 0 100 4" preserveAspectRatio="none" className="mt-5 h-3 w-full text-red-500/70">
         <motion.path d="M0 2 L100 2" stroke="currentColor" strokeWidth="0.7" strokeDasharray="3 2" fill="none"
@@ -51,7 +51,7 @@ function Suspects({ lang }: { lang: Lang }) {
               <span aria-hidden className="absolute end-3 top-3 size-2.5 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.9)]" />
               <Icon className="size-6 text-primary" />
               <span className="mt-3 block font-display text-lg font-bold">{s.name}</span>
-              <span className="mt-1 block text-sm leading-6 text-muted-foreground">{s.charge}</span>
+              <span className={`mt-1 text-sm leading-6 text-muted-foreground ${active ? "block" : "hidden sm:block"}`}>{s.charge}</span>
               <AnimatePresence initial={false}>
                 {active ? (
                   <motion.span initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} {...(reduced ? {} : { exit: { height: 0, opacity: 0 } })}
@@ -78,15 +78,15 @@ export function Process({ section, steps, lang }: { section: Tables<"sections">;
     <SectionShell id="process" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}>
       <Suspects lang={lang} />
       {/* Evidence method: what we define, watch and report at each stage. */}
-      <div className="mb-8 grid gap-3 sm:mb-12 md:grid-cols-3">
+      <div className="mb-5 grid grid-cols-3 gap-2 sm:mb-10 sm:gap-3">
         {[
           { t_en: "Before we start", t_ar: "قبل البدء", b_en: "We define the goal, what counts as a qualified result, and what must be trackable.", b_ar: "نحدد الهدف، وما يُعد نتيجة مؤهلة، وما يجب قياسه." },
           { t_en: "While we work", t_ar: "أثناء العمل", b_en: "Media, content and sales signals stay in one view the team can read.", b_ar: "إشارات الإعلانات والمحتوى والمبيعات في صورة واحدة واضحة." },
           { t_en: "At decision time", t_ar: "وقت القرار", b_en: "Every report says what changed, the strongest evidence, and the next test.", b_ar: "كل تقرير يوضح ما تغيّر، وأقوى دليل، والاختبار التالي." },
         ].map((item) => (
-          <div key={item.t_en} className="rounded-2xl border border-border bg-card/60 p-4 sm:p-5">
-            <h3 className="font-display text-lg font-bold text-primary">{lang === "ar" ? item.t_ar : item.t_en}</h3>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">{lang === "ar" ? item.b_ar : item.b_en}</p>
+          <div key={item.t_en} className="rounded-2xl border border-border bg-card/60 p-3 sm:p-5">
+            <h3 className="font-display text-sm font-bold text-primary sm:text-lg">{lang === "ar" ? item.t_ar : item.t_en}</h3>
+            <p className="mt-2 text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6">{lang === "ar" ? item.b_ar : item.b_en}</p>
           </div>
         ))}
       </div>
@@ -101,7 +101,7 @@ export function Process({ section, steps, lang }: { section: Tables<"sections">;
               <span className="absolute -start-[1.875rem] top-8 size-3 rounded-full border-2 border-background bg-primary sm:-start-[2.375rem] sm:top-11 md:-start-[3.875rem]" />
               <div className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 sm:gap-4 md:grid-cols-[0.15fr_0.3fr_0.55fr]">
                 <span className="bidi-num font-display text-2xl text-primary sm:text-4xl">0{index + 1}</span>
-                <h3 className="font-display text-2xl sm:text-4xl">{localized(step, "title", lang)}</h3>
+                <h3 className="font-display text-xl sm:text-4xl">{localized(step, "title", lang)}</h3>
                 <p className="col-span-2 max-w-xl text-base leading-7 text-muted-foreground line-clamp-2 sm:leading-8 sm:line-clamp-none md:col-span-1">{localized(step, "description", lang)}</p>
               </div>
             </Reveal>

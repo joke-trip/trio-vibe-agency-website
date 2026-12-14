@@ -22,7 +22,7 @@ export const Route = createFileRoute("/$lang/work/case/$slug")({
       lang,
       siteUrl: loaderData?.content.siteUrl ?? "",
       path: `/${lang}/work/case/${params.slug}`,
-      title: loaderData?.study ? `${loaderData.study.client} — Case study — Trio Vibe` : "Trio Vibe",
+      title: loaderData?.study ? `${loaderData.study.client} — ${lang === "ar" ? "دراسة حالة" : "Case study"} — Trio Vibe` : "Trio Vibe",
       description: loaderData?.study ? (lang === "ar" ? loaderData.study.summary_ar : loaderData.study.summary_en) : "",
       ...(loaderData?.content.ogUrl ? { image: loaderData.content.ogUrl } : {}),
     });
@@ -114,14 +114,14 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
         <span aria-current="page" className="[unicode-bidi:plaintext]">{study.client}</span>
       </nav>
 
-      <section id="summary" className="scroll-mt-32">
+      <section id="summary" className="scroll-mt-28">
         <p className="eyebrow mt-2">{ar ? study.sector_ar : study.sector_en} · {ar ? study.market_ar : study.market_en} · {ar ? study.duration_ar : study.duration_en}</p>
         <h1 className="mt-2 font-display text-[clamp(1.7rem,5vw,2.8rem)] font-bold leading-tight [unicode-bidi:plaintext]">{study.client}: {ar ? study.title_ar : study.title_en}</h1>
         <p className="mt-3 max-w-3xl text-base leading-7 text-muted-foreground [unicode-bidi:plaintext]">{ar ? study.summary_ar : study.summary_en}</p>
         <p className="mt-2 text-sm font-semibold text-primary">{ar ? study.services_ar : study.services_en}</p>
       </section>
 
-      <nav aria-label={ar ? "أقسام الحالة" : "Case sections"} className="no-scrollbar sticky top-[4.5rem] z-30 -mx-1 mt-6 flex gap-1.5 overflow-x-auto bg-background/85 px-1 py-2 backdrop-blur">
+      <nav aria-label={ar ? "أقسام الحالة" : "Case sections"} className="no-scrollbar -mx-1 mt-6 flex gap-1.5 overflow-x-auto px-1 py-2">
         {sections.map((s, i) => (
           <a key={s.id} href={`#${s.id}`} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold text-muted-foreground btn-secondary">
             <span aria-hidden className="text-[11px] font-black text-primary" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
@@ -131,7 +131,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
       </nav>
 
       {pairs.length ? (
-        <section id="before-after" className="mt-8 scroll-mt-40">
+        <section id="before-after" className="mt-8 scroll-mt-28">
           {heading("before-after", ar ? "قبل / بعد — اسحب وشاهد الفرق" : "Before / after — drag and see the difference")}
           <div className="mt-4">
             <BeforeAfter pairs={pairs} lang={lang} />
@@ -139,7 +139,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
         </section>
       ) : null}
 
-      <section id="numbers" className="mt-10 scroll-mt-40">
+      <section id="numbers" className="mt-10 scroll-mt-28">
         {heading("numbers", study.metrics.length ? (ar ? "الأرقام كما وردت في المصدر" : "The numbers, as reported in the source") : (ar ? "النطاق المسلّم" : "Delivered scope"))}
         {study.metrics.length ? (
           <dl className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-primary/30 bg-card p-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -155,7 +155,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
         )}
       </section>
 
-      <section id="challenge" className="mt-10 scroll-mt-40 rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <section id="challenge" className="mt-10 scroll-mt-28 rounded-2xl border border-border bg-card p-5 sm:p-6">
         {heading("challenge", ar ? "التحدي" : "The challenge")}
         <p className="mt-3 max-w-3xl text-[15px] leading-7 text-muted-foreground [unicode-bidi:plaintext]">{ar ? study.challenge_ar : study.challenge_en}</p>
         {detail ? (
@@ -170,12 +170,12 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
         ) : null}
       </section>
 
-      <section id="strategy" className="mt-4 scroll-mt-40 rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <section id="strategy" className="mt-4 scroll-mt-28 rounded-2xl border border-border bg-card p-5 sm:p-6">
         {heading("strategy", ar ? "الاستراتيجية" : "Strategy")}
         <p className="mt-3 max-w-3xl text-[15px] leading-7 text-muted-foreground [unicode-bidi:plaintext]">{ar ? study.strategy_ar : study.strategy_en}</p>
       </section>
 
-      <section id="execution" className="mt-4 scroll-mt-40 rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <section id="execution" className="mt-4 scroll-mt-28 rounded-2xl border border-border bg-card p-5 sm:p-6">
         {heading("execution", ar ? "التنفيذ خطوة بخطوة" : "Execution, step by step")}
         {detail ? (
           <ol className="mt-4 grid gap-4 md:grid-cols-3">
@@ -190,14 +190,14 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
         ) : null}
       </section>
 
-      <section id="result" className="mt-4 scroll-mt-40 rounded-2xl border border-primary/30 bg-card p-5 sm:p-6">
+      <section id="result" className="mt-4 scroll-mt-28 rounded-2xl border border-primary/30 bg-card p-5 sm:p-6">
         {heading("result", ar ? "النتيجة" : "The result")}
         <p className="mt-3 max-w-3xl text-[15px] leading-7 text-muted-foreground [unicode-bidi:plaintext]">{ar ? study.result_ar : study.result_en}</p>
         {detail ? <p className="mt-3 max-w-3xl border-t border-dashed border-border pt-3 text-[15px] font-medium leading-7 [unicode-bidi:plaintext]">{ar ? detail.lesson_ar : detail.lesson_en}</p> : null}
       </section>
 
       {detail && gallery.length ? (
-        <section id="gallery" aria-label={ar ? "معرض صور الحالة" : "Case gallery"} className="mt-10 scroll-mt-40">
+        <section id="gallery" aria-label={ar ? "معرض صور الحالة" : "Case gallery"} className="mt-10 scroll-mt-28">
           <div className="flex items-baseline justify-between gap-3">
             {heading("gallery", ar ? "المعرض — الأدلة بالصور" : "Gallery — evidence in pictures")}
             <p className="text-sm text-muted-foreground">{gallery.length} {ar ? "صورة" : "images"}</p>
@@ -225,7 +225,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
         </section>
       ) : null}
 
-      <section id="evidence" className="mt-10 scroll-mt-40 rounded-2xl border border-primary/30 bg-card p-5 sm:p-6">
+      <section id="evidence" className="mt-10 scroll-mt-28 rounded-2xl border border-primary/30 bg-card p-5 sm:p-6">
         {heading("evidence", ar ? "حدود الدليل" : "What this does not claim")}
         <p className="mt-3 max-w-3xl text-[15px] leading-7 text-muted-foreground">
           {study.kind === "performance"

@@ -66,8 +66,8 @@ export function HomePage({ content }: { content: HomeContent }) {
     {section("process") ? <Process section={numbered("process","05")!} steps={content.steps} lang={lang} /> : null}
     <AboutTeaser lang={lang} />
     <PricingSection teaser lang={lang} plans={defaultPlans.map((p) => p.slug === "growth" ? { ...p, most_chosen: true } : p)} whatsapp={content.contact.whatsapp} />
-    <section id="start" className="container-site py-3 sm:py-12 lg:py-16">
-      <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-6 text-center sm:px-10 sm:py-16">
+    <section id="start" className="container-site py-3 sm:py-8 lg:py-10">
+      <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-6 text-center sm:px-10 sm:py-10">
         <div aria-hidden className="hero-glow" />
         <BrandCharacter src="/brand/bullet-target.svg" className="absolute end-4 top-5 w-32 opacity-90 sm:end-10 sm:w-48" />
         <BrandCharacter src="/brand/detective-pointing.svg" tag={lang === "en" ? "Your move." : "دورك الآن."} className="absolute -bottom-2 start-2 hidden w-40 md:block lg:w-48" />

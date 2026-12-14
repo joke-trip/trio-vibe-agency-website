@@ -90,7 +90,7 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
     estimateText, 
   ].filter(Boolean).join("\n");
   return (
-    <section id="pricing" className={`container-site py-6 sm:py-10 lg:py-14 ${teaser ? "pricing-teaser" : ""}`}>
+    <section id="pricing" className={`container-site py-5 sm:py-8 lg:py-10 ${teaser ? "pricing-teaser" : ""}`}>
       <p className="eyebrow">{teaser ? (ar ? "07 — الأسعار" : "07 — Pricing") : (ar ? "الأسعار" : "Pricing")}</p>
       {headingLevel === 1 ? <h1 className="mt-3 font-display font-bold">{ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}</h1> : <h2 className="mt-3 font-display font-bold">{ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}</h2>}
       <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">{ar ? "حسابات الإعلانات والصفحات والموقع تبقى باسمك، ونعمل من خلال الصلاحيات التي تمنحها. ميزانية الإعلانات منفصلة عن أتعابنا." : "Ad accounts, pages and your website stay in your name; we work through the access you grant. Ad spend is separate from our fee."}</p>

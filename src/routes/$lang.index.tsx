@@ -8,7 +8,10 @@ export const Route = createFileRoute("/$lang/")({
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
     const title = loaderData?.seo[`title_${lang}`] ?? "Trio Vibe — Marketing Agency in Egypt, Saudi Arabia & the UAE";
-    const description = loaderData?.seo[`description_${lang}`] ?? "You imagine. We create.";
+    const rawDescription = loaderData?.seo[`description_${lang}`] ?? "";
+    const description = rawDescription.length >= 110 ? rawDescription : lang === "ar"
+      ? "وكالة إبداع ونمو في مصر والسعودية والإمارات: هوية بصرية ومحتوى وإعلانات مدفوعة ومواقع، بأسعار منشورة ورد خلال يوم عمل واحد."
+      : "Creative and growth agency in Egypt, Saudi Arabia and the UAE: brand identity, content, paid advertising and websites, with published pricing and a reply within one business day.";
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}`, title, description, ...(loaderData?.ogUrl ? { image: loaderData.ogUrl } : {}) });
     return { ...head, scripts: [jsonLd({ "@context": "https://schema.org", "@graph": [
       { "@type": "Organization", name: "Trio Vibe", url: `${loaderData?.siteUrl ?? ""}/${lang}`, logo: loaderData?.logoUrl, email: loaderData?.contact.email, areaServed: ["Egypt", "Saudi Arabia", "UAE"] },

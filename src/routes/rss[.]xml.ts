@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createPublicClient, unwrap } from "@/lib/public-client.server";
 import { localized } from "@/lib/content.types";
 import { parseSettings } from "@/lib/settings";
+import { fallbackArticles } from "@/lib/fallback-content";
 
 function xml(value: string) { return value.replace(/[<>&"']/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[char]!); }
 
@@ -9,12 +10,14 @@ export const Route = createFileRoute("/rss.xml")({
   server: { handlers: { GET: async ({ request }) => {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const now = new Date();
-    const [settingsRows, articles] = await Promise.all([
-      client.from("site_settings").select("*").then(unwrap),
-      client.from("articles").select("*").eq("status", "published").eq("visible", true)
+    const safe = async <T,>(p: PromiseLike<T>): Promise<T | []> => { try { return await p; } catch { return []; } };
+    const [settingsRows, dbArticles] = await Promise.all([
+      safe(client.from("site_settings").select("*").then(unwrap)),
+      safe(client.from("articles").select("*").eq("status", "published").eq("visible", true)
         .not("published_at", "is", null).lte("published_at", now.toISOString())
-        .order("published_at", { ascending: false }).limit(50).then(unwrap),
+        .order("published_at", { ascending: false }).limit(50).then(unwrap)),
     ]);
+    const articles = [...dbArticles, ...fallbackArticles.filter((a) => !dbArticles.some((d) => d.slug_en === a.slug_en))];
     const origin = (process.env["SITE_URL"] || new URL(request.url).origin).replace(/\/$/, "");
     const { seo } = parseSettings(settingsRows, "en", origin);
     // Belt and braces: never emit null, future or unparseable pubDates.

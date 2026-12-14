@@ -227,10 +227,10 @@ export function AboutPage({ lang }: { lang: Lang }) {
   const current = t.cases[activeCase] ?? t.cases[0];
 
   return (
-    <main className="overflow-x-clip pb-16 pt-28 md:pt-36">
+    <main className="overflow-x-clip pb-12 pt-24 md:pt-32">
       <section className="container-site relative">
         <div aria-hidden className="hero-glow" />
-        <div className="relative grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
+        <div className="relative grid items-center gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
           <Reveal>
             <p className="eyebrow">{t.eyebrow}</p>
             <h1 className="mt-5 max-w-3xl font-display text-[clamp(2.35rem,7vw,4.8rem)] font-bold leading-[1.18] rtl:leading-[1.4]">{t.title}</h1>
@@ -247,7 +247,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                 src="/brand/detective-pointing.svg"
                 tag={t.detectiveTag}
                 eager
-                className="mx-auto w-[min(78vw,360px)]"
+                className="mx-auto w-[min(56vw,360px)] sm:w-[min(78vw,360px)]"
               />
               <RedThread />
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm font-semibold">
@@ -260,7 +260,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="container-site mt-16 sm:mt-24">
+      <section className="container-site mt-10 sm:mt-14">
         <div className="grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
           <SectionHeading eyebrow={lang === "ar" ? "ملف القضية" : "The case file"} title={t.storyTitle} />
           <Stagger className="grid gap-5">
@@ -275,7 +275,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="container-site mt-16 sm:mt-24">
+      <section className="container-site mt-10 sm:mt-14">
         <SectionHeading eyebrow={t.evidenceEyebrow} title={t.evidenceTitle} sub={t.evidenceHint} />
         <div className="relative">
           <RedThread />
@@ -326,7 +326,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="container-site mt-16 sm:mt-24">
+      <section className="container-site mt-10 sm:mt-14">
         <SectionHeading eyebrow={t.howEyebrow} title={t.howTitle} />
         <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {t.steps.map((step, index) => {
@@ -348,20 +348,20 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </Stagger>
       </section>
 
-      <section className="container-site mt-16 sm:mt-24">
+      <section className="container-site mt-10 sm:mt-14">
         <SectionHeading eyebrow={t.teamEyebrow} title={t.teamTitle} sub={t.teamSub} />
-        <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Stagger className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           {t.specialties.map((item, index) => {
             const Icon = specialtyIcons[index] ?? Sparkles;
             return (
-              <StaggerItem key={item.title} className="spotlight group relative min-h-64 overflow-hidden rounded-3xl border border-border bg-card/60 p-6 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7">
+              <StaggerItem key={item.title} className="spotlight group relative overflow-hidden rounded-3xl border border-border bg-card/60 p-4 sm:min-h-52 sm:p-7 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7">
                 <BrandCharacter src={specialtyArt[index] ?? "/brand/evidence-board.svg"} className="pointer-events-none absolute -bottom-8 end-0 w-28 opacity-45 transition-opacity duration-300 group-hover:opacity-75" />
-                <div className="relative max-w-[82%]">
+                <div className="relative sm:max-w-[82%]">
                   <span className="grid size-12 place-items-center rounded-full border border-primary/40 bg-black/45 text-primary shadow-[0_0_24px_-8px_rgba(255,122,26,0.9)]">
                     <Icon className="size-6" />
                   </span>
-                  <h3 className="mt-7 font-display text-2xl font-bold leading-9">{item.title}</h3>
-                  <p className="mt-3 leading-8 text-muted-foreground">{item.body}</p>
+                  <h3 className="mt-4 font-display text-lg font-bold leading-7 sm:mt-7 sm:text-2xl sm:leading-9">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground sm:mt-3 sm:text-base sm:leading-8">{item.body}</p>
                 </div>
               </StaggerItem>
             );
@@ -369,7 +369,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </Stagger>
       </section>
 
-      <section className="container-site mt-16 sm:mt-24">
+      <section className="container-site mt-10 sm:mt-14">
         <SectionHeading eyebrow={t.numbersEyebrow} title={t.numbersTitle} />
         <Stagger className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
           {t.stats.map((stat, index) => (
@@ -386,12 +386,12 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </Stagger>
       </section>
 
-      <section className="container-site mt-16 sm:mt-24">
+      <section className="container-site mt-10 sm:mt-14">
         <SectionHeading eyebrow={t.marketsEyebrow} title={t.marketsTitle} />
         <Stagger className="grid gap-4 md:grid-cols-3">
           {t.markets.map((market) => (
             <StaggerItem key={market.slug}>
-              <a href={`/${lang}/markets/${market.slug}`} className="spotlight group relative block min-h-52 overflow-hidden rounded-3xl border border-border bg-card/60 p-6 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7">
+              <a href={`/${lang}/markets/${market.slug}`} className="spotlight group relative block min-h-44 overflow-hidden rounded-3xl border border-border bg-card/60 p-6 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7">
                 <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-red-500 shadow-[0_0_14px_rgba(239,68,68,0.9)]" />
                 <Globe2 className="size-8 text-primary transition-transform duration-300 group-hover:rotate-12 motion-reduce:transition-none" />
                 <h3 className="mt-8 font-display text-3xl font-bold">{market.name}</h3>
@@ -402,8 +402,8 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </Stagger>
       </section>
 
-      <section className="container-site mt-16 sm:mt-24">
-        <Reveal className="relative overflow-hidden rounded-[2rem] border border-primary/30 bg-card px-6 py-10 text-center sm:px-10 sm:py-16">
+      <section className="container-site mt-10 sm:mt-14">
+        <Reveal className="relative overflow-hidden rounded-[2rem] border border-primary/30 bg-card px-6 py-8 text-center sm:px-10 sm:py-12">
           <div aria-hidden className="hero-glow" />
           <BrandCharacter src="/brand/chess-queen.svg" className="pointer-events-none absolute -bottom-10 start-3 hidden w-28 opacity-90 md:block lg:w-36" />
           <BrandCharacter src="/brand/briefcase-growth.svg" className="pointer-events-none absolute -top-5 end-3 hidden w-36 opacity-90 md:block lg:w-44" />

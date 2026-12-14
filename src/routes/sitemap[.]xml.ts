@@ -66,7 +66,7 @@ export const Route = createFileRoute("/sitemap.xml")({
     const urlXml = (entry: Entry, lang: "en" | "ar") => {
       const alternates = (["en", "ar"] as const)
         .map((alt) => `<xhtml:link rel="alternate" hreflang="${alt}" href="${escapeXml(`${origin}${entry[alt]}`)}"/>`)
-        .join("") + `<xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${origin}${entry.en}`)}"/>`;
+        .join("") + `<xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${origin}${entry.ar}`)}"/>`;
       return `<url><loc>${escapeXml(`${origin}${entry[lang]}`)}</loc>${alternates}${lastmod(entry.modified)}</url>`;
     };
     // One entry per canonical path: no duplicated root/home or category
