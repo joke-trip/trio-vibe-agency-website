@@ -9,3 +9,9 @@
 - [ ] Build and protect contact form with optional Turnstile
 - [ ] Add focused rule tests and verify key flows, RTL, responsiveness, and downloads
 - [ ] Write handover/deployment documentation, audit requirements, and commit changes
+
+## Admin access repair
+- [ ] Provision confirmed admin account and link allowlist
+- [ ] Apply allowed review migration changes after scope confirmation
+- [ ] Verify sign-in, MFA enrollment screen, and contact saving
+- [ ] Give credentials and MFA instructions in Arabic
