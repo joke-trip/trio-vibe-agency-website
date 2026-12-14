@@ -29,8 +29,8 @@ secrets must be added as encrypted secrets, not plain variables.
 | `VITE_SUPABASE_URL` | browser | same project URL, public |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | browser | publishable/anon key, public |
 | `SITE_URL` | server | absolute production origin, no trailing slash; the only absolute-URL base (canonical, sitemap, OG) |
-| `TURNSTILE_SECRET_KEY` | server **secret** | Cloudflare Turnstile server key for the contact form |
-| `VITE_TURNSTILE_SITE_KEY` | browser | Turnstile site key, public |
+| `TURNSTILE_SECRET_KEY` | server **secret** | DEFERRED until Cloudflare/domain step — leave empty for now |
+| `VITE_TURNSTILE_SITE_KEY` | browser | DEFERRED until Cloudflare/domain step — leave empty for now |
 | `CONTACT_NOTIFICATION_WEBHOOK` | server **secret** | optional contact-brief notification hook |
 
 ## Database (Supabase)
