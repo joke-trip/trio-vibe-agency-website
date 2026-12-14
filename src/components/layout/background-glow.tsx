@@ -1,5 +1,5 @@
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * Animated brand lights behind the whole page instead of flat black:
@@ -10,6 +10,21 @@ import { useEffect } from "react";
  */
 export function BackgroundGlow() {
   const reduced = useReducedMotion();
+  // Phones get the same identity, statically: two viewport-sized radial
+  // layers breathing on infinite scale/opacity loops (plus a spring-driven
+  // pointer light) cost a full-screen composite every frame on a weak GPU.
+  // On small screens the glows keep their colour and scroll drift
+  // (transform only, driven by scroll) but stop breathing, and the
+  // pointer light + its listener are dropped entirely.
+  const [smallScreen, setSmallScreen] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 768px)");
+    const update = () => setSmallScreen(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  const calm = reduced || smallScreen;
   const { scrollYProgress } = useScroll();
   const y = useTransform(scrollYProgress, [0, 1], ["-6%", reduced ? "-6%" : "34%"]);
   const glowOpacity = useTransform(scrollYProgress, [0, 0.08, 0.2, 1], [1, 0.72, 0.42, 0.34]);
@@ -19,7 +34,7 @@ export function BackgroundGlow() {
   const lightX = useSpring(px, { stiffness: 55, damping: 18, mass: 0.6 });
   const lightY = useSpring(py, { stiffness: 55, damping: 18, mass: 0.6 });
   useEffect(() => {
-    if (reduced) return;
+    if (calm) return;
     px.set(window.innerWidth * 0.72);
     py.set(window.innerHeight * 0.28);
     const onPointer = (e: PointerEvent) => { if (!Number.isFinite(e.clientX) || !Number.isFinite(e.clientY)) return; px.set(e.clientX); py.set(e.clientY); };
@@ -29,20 +44,20 @@ export function BackgroundGlow() {
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("pointerdown", onPointer);
     };
-  }, [reduced, px, py]);
+  }, [calm, px, py]);
   return (
     <motion.div aria-hidden className="tv-bg" style={{ opacity: reduced ? 0.55 : glowOpacity }}>
-      <motion.div className="tv-bg-glow" style={{ y, x, willChange: "transform, opacity" }}
-        animate={reduced ? false : { scale: [1, 1.14, 1], opacity: [0.75, 1, 0.75] }}
-        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }} />
-      <motion.div className="tv-bg-glow tv-bg-glow-b" style={{ y, willChange: "transform, opacity" }}
-        animate={reduced ? false : { scale: [1.1, 0.95, 1.1], opacity: [0.55, 0.85, 0.55] }}
-        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: -3 }} />
+      <motion.div className="tv-bg-glow" style={{ y, x, ...(calm ? null : { willChange: "transform, opacity" as const }) }}
+        animate={calm ? { scale: 1, opacity: 0.85 } : { scale: [1, 1.14, 1], opacity: [0.75, 1, 0.75] }}
+        transition={calm ? { duration: 0 } : { duration: 7, repeat: Infinity, ease: "easeInOut" }} />
+      <motion.div className="tv-bg-glow tv-bg-glow-b" style={{ y, ...(calm ? null : { willChange: "transform, opacity" as const }) }}
+        animate={calm ? { scale: 1, opacity: 0.65 } : { scale: [1.1, 0.95, 1.1], opacity: [0.55, 0.85, 0.55] }}
+        transition={calm ? { duration: 0 } : { duration: 9, repeat: Infinity, ease: "easeInOut", delay: -3 }} />
       <span className="tv-light tv-light-a" />
       <span className="tv-light tv-light-b" />
       <span className="tv-light tv-light-c" />
       <span className="tv-beam" />
-      {!reduced ? (
+      {!calm ? (
         <motion.div className="tv-pointer-light" style={{ x: lightX, y: lightY }} />
       ) : null}
     </motion.div>

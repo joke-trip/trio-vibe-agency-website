@@ -31,6 +31,21 @@ export const Route = createFileRoute("/$lang/work/$sector")({
   },
   component: SectorRoute,
 });
+
+// Arabic counted nouns via CLDR plural categories (same pattern as
+// src/lib/url.ts): 1 صورة، 2 صورة، 3-10 صور، 11-99 صورةً، 100+ صورة.
+const arPlural = new Intl.PluralRules("ar");
+function imageWord(count: number, ar: boolean) {
+  if (!ar) return count === 1 ? "image" : "images";
+  switch (arPlural.select(count)) {
+    case "one": return "صورة";
+    case "two": return "صورة";
+    case "few": return "صور";
+    case "many": return "صورةً";
+    default: return "صورة";
+  }
+}
+
 function SectorRoute() {
   const initial = Route.useLoaderData();
   const { lang, sector } = initial;
@@ -77,7 +92,7 @@ function SectorRoute() {
     <p className="eyebrow mt-10">{ar ? "أرشيف أعمال حقيقي" : "Real work archive"}</p>
     <h1 className="mt-4 max-w-5xl font-display text-[clamp(2rem,5vw,3.2rem)] font-bold leading-tight">{localized(sector, "name", lang)}</h1>
     <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">{localized(sector, "intro", lang)}</p>
-    <p className="mt-4 text-base font-semibold text-primary"><span className="bidi-num">{initial.total}</span> {ar ? "صورة من أعمالنا في هذا القطاع" : "images of our work in this sector"}</p>
+    <p className="mt-4 text-base font-semibold text-primary"><bdi dir="ltr" className="bidi-num">{initial.total}</bdi>{" "}<span>{imageWord(initial.total, ar)}</span>{" "}<span>{ar ? "من أعمالنا في هذا القطاع" : "of our work in this sector"}</span></p>
     {detail ? <section className="mt-10 grid gap-6 rounded-2xl border border-border bg-card p-7 md:grid-cols-[1.1fr_0.9fr] md:p-9">
       <div><h2 className="font-display text-[clamp(1.4rem,2.8vw,2rem)] font-bold">{ar ? `كيف نعمل مع ${sectorName}؟` : `How we work with ${sectorName}`}</h2>
       <p className="mt-4 leading-8 text-muted-foreground">{ar ? detail.focus_ar : detail.focus_en}</p>
@@ -87,12 +102,13 @@ function SectorRoute() {
     {groups.length ? <div className="mt-10">
       <p className="mb-3 text-xs font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "تصفح حسب الشركة" : "Browse by company"}</p>
       <div className="filter-scroll no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label={ar ? "فلترة حسب الشركة" : "Filter by company"}>
-        <button type="button" aria-pressed={!brandFilter} onClick={() => setBrandFilter("")} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${!brandFilter ? "btn-chip-active" : "btn-chip"}`}>{ar ? "كل الشركات" : "All companies"} · <span className="bidi-num">{items.length}</span></button>
+        <button type="button" aria-pressed={!brandFilter} onClick={() => setBrandFilter("")} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${!brandFilter ? "btn-chip-active" : "btn-chip"}`}><bdi>{ar ? "كل الشركات" : "All companies"}</bdi> <span aria-hidden>·</span> <bdi dir="ltr" className="bidi-num">{items.length}</bdi> {" "}<span className="sr-only">{imageWord(items.length, ar)}</span></button>
         {groups.map(({ brand, items: brandItems }) => (
           <button key={brand.slug} type="button" aria-pressed={brandFilter === brand.slug} onClick={() => setBrandFilter(brandFilter === brand.slug ? "" : brand.slug)} className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border py-1.5 pe-4 ps-1.5 text-xs font-semibold transition-colors ${brandFilter === brand.slug ? "btn-chip-active" : "btn-chip"}`}>
             <BrandLogo brand={brand} items={brandItems} lang={lang} size="xs" />
-            <span dir="auto">{ar ? brand.name_ar : brand.name_en}</span>
-            <span className="bidi-num opacity-80">{brandItems.length}</span>
+            <bdi dir="auto">{ar ? brand.name_ar : brand.name_en}</bdi>
+            <bdi dir="ltr" className="bidi-num opacity-80">{brandItems.length}</bdi>
+            {" "}<span className="sr-only">{imageWord(brandItems.length, ar)}</span>
           </button>
         ))}
       </div>
@@ -102,8 +118,8 @@ function SectorRoute() {
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-b border-border pb-4 sm:flex sm:flex-wrap sm:gap-4">
           <BrandLogo brand={brand} items={brandItems} lang={lang} size="sm" />
           <div className="min-w-0">
-            <h2 className="font-display text-xl font-bold leading-snug sm:text-2xl" dir="auto">{ar ? brand.name_ar : brand.name_en}</h2>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground"><span className="bidi-num">{brandItems.length}</span> {ar ? "صورة من أعمالنا" : "images of our work"}</p>
+            <h2 className="font-display text-xl font-bold leading-snug sm:text-2xl" dir="auto"><bdi>{ar ? brand.name_ar : brand.name_en}</bdi></h2>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground"><bdi dir="ltr" className="bidi-num">{brandItems.length}</bdi>{" "}<span>{imageWord(brandItems.length, ar)}</span>{" "}<span>{ar ? "من أعمالنا" : "of our work"}</span></p>
           </div>
         </div>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
@@ -119,7 +135,7 @@ function SectorRoute() {
       </section>
     ))}
     {!brandFilter && ungrouped.length ? (
-      <section className="mt-12">
+      <section className="mt-12 scroll-mt-28">
         <h2 className="border-b border-border pb-4 font-display text-2xl font-bold">{ar ? "أعمال أخرى في القطاع" : "More work in this sector"}</h2>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
           {ungrouped.map((item, index) => (
@@ -139,7 +155,7 @@ function SectorRoute() {
       <div className="mt-6 flex flex-wrap gap-2.5">
         {others.map((item) => (
           <Link key={item.id} to="/$lang/work/$sector" params={{ lang, sector: item.slug }} className="flex min-h-11 items-center gap-2.5 rounded-full bg-card px-4 py-2 text-sm font-medium btn-secondary">
-            {localized(item, "name", lang)}<span className="bidi-num text-xs text-primary">{initial.sectorCounts[item.id] ?? 0}</span>
+            <bdi>{localized(item, "name", lang)}</bdi><bdi dir="ltr" className="bidi-num text-xs text-primary">{initial.sectorCounts[item.id] ?? 0}</bdi>{" "}<span className="sr-only">{imageWord(initial.sectorCounts[item.id] ?? 0, ar)}</span>
           </Link>
         ))}
       </div>

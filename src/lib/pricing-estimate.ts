@@ -68,3 +68,31 @@ export function budgetFitKind(estimate: Estimate | null, budget: string): Budget
   if (range.min >= estimate.min) return "covers-low-end";
   return "may-reach-low-end";
 }
+
+// Approved published plan ranges only — the recommendation must be the
+// plan whose range actually covers/overlaps the estimate most, never a
+// timeline shortcut (a one-time estimate can reach $2,100–3,000, far
+// above Launch $250–800, and must not be labelled Launch).
+export const PLAN_RANGES_ESTIMATE: Record<string, { min: number; max: number; per: "project" | "month" }> = {
+  launch: { min: LAUNCH_MIN, max: LAUNCH_MAX, per: "project" },
+  growth: { min: GROWTH_MIN, max: GROWTH_MAX, per: "month" },
+  partner: { min: 1000, max: ESTIMATE_CAP, per: "month" },
+};
+
+export function recommendedPlanSlug(estimate: Estimate | null): string | null {
+  if (!estimate) return null;
+  let best: string | null = null;
+  let bestOverlap = -1;
+  let bestPerMatch = false;
+  for (const [slug, plan] of Object.entries(PLAN_RANGES_ESTIMATE)) {
+    const overlap = Math.max(0, Math.min(estimate.max, plan.max) - Math.max(estimate.min, plan.min));
+    const perMatch = plan.per === estimate.per;
+    // Most overlap wins; ties prefer the same billing basis, then the
+    // earlier (smaller) plan, so $250–800 stays Launch and $400–1,200
+    // monthly stays Growth.
+    if (overlap > bestOverlap || (overlap === bestOverlap && perMatch && !bestPerMatch)) {
+      best = slug; bestOverlap = overlap; bestPerMatch = perMatch;
+    }
+  }
+  return best;
+}

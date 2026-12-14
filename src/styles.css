@@ -1345,9 +1345,9 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
   box-shadow:inset 0 1px 0 oklch(100% 0 0/.06);
 }
 
-/* Below-the-fold sections: skip rendering work until near the viewport. */
-.defer-section{content-visibility:auto;contain-intrinsic-size:auto 560px}
-@media(prefers-reduced-motion:reduce){.defer-section{content-visibility:visible}}
+/* No content-visibility deferral on home sections: they render in the
+   DOM from first paint (find-in-page/anchors/SEO, no scroll layout
+   shift). Reveal motion stays transform/opacity view-timeline only. */
 .brand-logo-plate img{width:100%;height:100%;object-fit:contain}
 
 /* --- Review fixes round 1+2 (2026-12-14): first mobile screen, header CTA
@@ -1367,8 +1367,13 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
   #top h1{font-size:2rem;line-height:1.3}
   html[dir="rtl"] #top h1{line-height:1.42}
   .hero-cta{min-height:3rem;padding-inline:1.15rem}
-  /* tighter home rhythm on phones; inner pages keep their spacing */
-  .home-page section{padding-block:.8rem}
+  /* Home rhythm on phones: 1.5rem per section edge (~48px between
+     sections, was .8rem/~26px and read glued) so blocks read as
+     separate chapters. The proof cluster keeps a tighter inner
+     rhythm; hero (#top) rules keep the Welcome card clear of the
+     header and its text (no glue). */
+  .home-page section{padding-block:1.5rem}
+  .home-page .proof-cluster section{padding-block:1rem}
   .home-page #top{padding-top:6.5rem;padding-bottom:1.25rem}
 }
 @media(min-width:641px) and (max-width:1023px){
@@ -1497,7 +1502,7 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
   #top .hero-proof{margin-top:.5rem}
 }
 
-/* --- Review 7.2 fixes: no-glue spacing, safe area, defer sizes --- */
+/* --- Review 7.2 fixes: no-glue spacing, safe area --- */
 /* Chips sit inside the scene, never above it toward the header. */
 .hero-main .welcome3d-chip-0{top:2px}
 .hero-main .welcome3d-chip-1{top:2px}
@@ -1513,32 +1518,6 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
 @media(min-width:1024px){
   #top{padding-top:calc(6.75rem + env(safe-area-inset-top))}
 }
-/* Per-section intrinsic sizes so the scrollbar and anchor landings
-   stay stable while below-fold sections are content-visibility
-   deferred (one 560px guess made anchors land in the wrong place). */
-.defer-section[data-defer="partners"]{contain-intrinsic-size:auto 430px}
-.defer-section[data-defer="cases"]{contain-intrinsic-size:auto 1120px}
-.defer-section[data-defer="testimonials"]{contain-intrinsic-size:auto 580px}
-.defer-section[data-defer="sectors"]{contain-intrinsic-size:auto 470px}
-.defer-section[data-defer="situations"]{contain-intrinsic-size:auto 1080px}
-.defer-section[data-defer="services"]{contain-intrinsic-size:auto 860px}
-.defer-section[data-defer="pricing"]{contain-intrinsic-size:auto 1120px}
-.defer-section[data-defer="process"]{contain-intrinsic-size:auto 1650px}
-.defer-section[data-defer="about"]{contain-intrinsic-size:auto 720px}
-.defer-section[data-defer="guidance"]{contain-intrinsic-size:auto 1000px}
-@media(min-width:1024px){
-  .defer-section[data-defer="partners"]{contain-intrinsic-size:auto 470px}
-  .defer-section[data-defer="cases"]{contain-intrinsic-size:auto 920px}
-  .defer-section[data-defer="testimonials"]{contain-intrinsic-size:auto 640px}
-  .defer-section[data-defer="sectors"]{contain-intrinsic-size:auto 780px}
-  .defer-section[data-defer="situations"]{contain-intrinsic-size:auto 780px}
-  .defer-section[data-defer="services"]{contain-intrinsic-size:auto 840px}
-  .defer-section[data-defer="pricing"]{contain-intrinsic-size:auto 880px}
-  .defer-section[data-defer="process"]{contain-intrinsic-size:auto 1420px}
-  .defer-section[data-defer="about"]{contain-intrinsic-size:auto 660px}
-  .defer-section[data-defer="guidance"]{contain-intrinsic-size:auto 860px}
-}
-
 @media(min-width:1024px){
   .hero-main .welcome3d-chip-0{top:12px}
   .hero-main .welcome3d-chip-1{top:12px}

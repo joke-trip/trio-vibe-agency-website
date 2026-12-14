@@ -33,8 +33,8 @@ export const getSitemapContent = createServerFn({ method: "GET" }).handler(async
 export const getRssContent = createServerFn({ method: "GET" }).handler(async () => {
   const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
   const [settings, articles] = await Promise.all([
-    client.from("site_settings").select("*").then(unwrap),
-    client.from("articles").select("*").eq("status", "published").eq("visible", true).not("published_at", "is", null).lte("published_at", new Date().toISOString()).order("published_at", { ascending: false }).limit(50).then(unwrap),
+    client.from("site_settings").select("key,value").then(unwrap),
+    client.from("articles").select("slug_en,slug_ar,title_en,title_ar,excerpt_en,excerpt_ar,published_at,updated_at").eq("status", "published").eq("visible", true).not("published_at", "is", null).lte("published_at", new Date().toISOString()).order("published_at", { ascending: false }).limit(50).then(unwrap),
   ]);
   // RSS needs a real pubDate, so undated long-form articles stay out
   // rather than getting an invented date; dated fallback articles merge

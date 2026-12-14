@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown, Search, X } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import type { Lang, Media, SectorContent } from "@/lib/content.types";
-import { cleanLegacyArabic, imagesWord, localized } from "@/lib/content.types";
+import { cleanLegacyArabic, localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { getSectorContent } from "@/lib/pages.functions";
 import { MediaImage } from "@/components/ui/media-image";
@@ -23,6 +23,20 @@ import { brandForMedia, brandsForSector, type BrandGroup } from "@/lib/brand-gro
 // reveal progressively per company (first page, then "show more") so
 // the page never opens as one exhausting wall; the lightbox still
 // walks every image of the current filter, exactly as before.
+
+// Arabic counted nouns via CLDR plural categories (same pattern as
+// src/lib/url.ts): 1 صورة، 2 صورة، 3-10 صور، 11-99 صورةً، 100+ صورة.
+const arPlural = new Intl.PluralRules("ar");
+function countedWord(count: number, ar: boolean, forms: { one: string; two: string; few: string; many: string; other: string; enOne: string; enMany: string }) {
+  if (!ar) return count === 1 ? forms.enOne : forms.enMany;
+  return forms[arPlural.select(count) as "one" | "two" | "few" | "many" | "other"] ?? forms.other;
+}
+const imageWord = (n: number, ar: boolean) =>
+  countedWord(n, ar, { one: "صورة", two: "صورة", few: "صور", many: "صورةً", other: "صورة", enOne: "image", enMany: "images" });
+
+const companyWord = (n: number, ar: boolean) =>
+  countedWord(n, ar, { one: "شركة", two: "شركة", few: "شركات", many: "شركةً", other: "شركة", enOne: "company", enMany: "companies" });
+
 const PAGE_SIZE = 6;
 const UNGROUPED_KEY = "__ungrouped";
 
@@ -266,8 +280,12 @@ export function PortfolioUnified({
                 className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold sm:w-auto btn-secondary"
               >
                 {moreLabel}
-                <span className="bidi-num text-xs opacity-80">
-                  ({ar ? `متبقي ${remaining}` : `${remaining} left`})
+                <span className="inline-flex items-baseline gap-1 text-xs opacity-80">
+                  <span aria-hidden>(</span>
+                  {ar ? <span>متبقي</span> : null}
+                  <bdi dir="ltr" className="bidi-num">{remaining}</bdi>
+                  <span>{ar ? imageWord(remaining, ar) : "left"}</span>
+                  <span aria-hidden>)</span>
                 </span>
                 <ChevronDown className="size-4" aria-hidden />
               </button>
@@ -313,8 +331,9 @@ export function PortfolioUnified({
               onClick={() => selectSector(s.slug)}
               className={chipClass(active)}
             >
-              {localized(s, "name", lang)}{" "}
-              <span className="bidi-num ms-2.5 text-xs opacity-80">{counts[s.id] ?? 0}</span>
+              <bdi>{localized(s, "name", lang)}</bdi>
+              <bdi dir="ltr" className="bidi-num ms-2.5 text-xs opacity-80">{counts[s.id] ?? 0}</bdi>
+              {" "}<span className="sr-only">{imageWord(counts[s.id] ?? 0, ar)}</span>
             </button>
           );
         })}
@@ -329,11 +348,14 @@ export function PortfolioUnified({
                 {localized(sector, "intro", lang)}
               </p>
               <p className="mt-2 text-sm font-semibold text-primary">
-                <span className="bidi-num">{total}</span> {imagesWord(total, lang)}
+                <bdi dir="ltr" className="bidi-num">{total}</bdi>{" "}
+                <span>{imageWord(total, ar)}</span>
                 {groups.length ? (
                   <>
                     {" "}
-                    · <span className="bidi-num">{groups.length}</span> {ar ? "شركة" : "companies"}
+                    <span aria-hidden>·</span>{" "}
+                    <bdi dir="ltr" className="bidi-num">{groups.length}</bdi>{" "}
+                    <span>{companyWord(groups.length, ar)}</span>
                   </>
                 ) : null}
               </p>
@@ -419,8 +441,10 @@ export function PortfolioUnified({
                       onClick={() => applyBrandFilter("")}
                       className={`${chipClass(!filtering)} text-xs font-semibold`}
                     >
-                      {ar ? "كل الشركات" : "All companies"} ·{" "}
-                      <span className="bidi-num">{items.length}</span>
+                      <bdi>{ar ? "كل الشركات" : "All companies"}</bdi>
+                      <span aria-hidden>·</span>
+                      <bdi dir="ltr" className="bidi-num">{items.length}</bdi>
+                      {" "}<span className="sr-only">{imageWord(items.length, ar)}</span>
                     </button>
                     {groups.map(({ brand, items: brandItems }) => (
                       <button
@@ -432,8 +456,9 @@ export function PortfolioUnified({
                         }
                         className={`${chipClass(brandFilter === brand.slug)} text-xs font-semibold`}
                       >
-                        <span dir="auto">{ar ? brand.name_ar : brand.name_en}</span>
-                        <span className="bidi-num ms-2.5 opacity-80">{brandItems.length}</span>
+                        <bdi dir="auto">{ar ? brand.name_ar : brand.name_en}</bdi>
+                        <bdi dir="ltr" className="bidi-num ms-2.5 opacity-80">{brandItems.length}</bdi>
+                        {" "}<span className="sr-only">{imageWord(brandItems.length, ar)}</span>
                       </button>
                     ))}
                   </div>
@@ -460,7 +485,7 @@ export function PortfolioUnified({
                         <span className="bidi-num font-semibold text-foreground">
                           {groups.length}
                         </span>{" "}
-                        شركة
+                        {companyWord(groups.length, ar)}
                       </>
                     ) : (
                       <>
@@ -506,12 +531,12 @@ export function PortfolioUnified({
                           className="font-display text-xl font-bold leading-snug sm:text-2xl"
                           dir="auto"
                         >
-                          {brandName}
+                          <bdi>{brandName}</bdi>
                         </h3>
                         <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                          <span className="bidi-num">{brandItems.length}</span>{" "}
-                          {imagesWord(brandItems.length, lang)}{" "}
-                          {ar ? "من أعمالنا" : "of our work"}
+                          <bdi dir="ltr" className="bidi-num">{brandItems.length}</bdi>{" "}
+                          <span>{imageWord(brandItems.length, ar)}</span>{" "}
+                          <span>{ar ? "من أعمالنا" : "of our work"}</span>
                         </p>
                       </div>
                       <button

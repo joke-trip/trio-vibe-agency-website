@@ -61,6 +61,21 @@ function CaseReel({ src, poster, ar }: { src: string; poster?: string | undefine
   return <video controls autoPlay playsInline poster={poster} src={url} className="mx-auto aspect-[9/16] max-h-[560px] w-full bg-black object-contain" aria-label={ar ? "فيديو المشروع: قبل وبعد" : "Project reel: before and after"} />;
 }
 
+
+// Arabic counted nouns via CLDR plural categories (same pattern as
+// src/lib/url.ts): 1 صورة، 2 صورة، 3-10 صور، 11-99 صورةً، 100+ صورة.
+const arPlural = new Intl.PluralRules("ar");
+function imageWord(count: number, ar: boolean) {
+  if (!ar) return count === 1 ? "image" : "images";
+  switch (arPlural.select(count)) {
+    case "one": return "صورة";
+    case "two": return "صورة";
+    case "few": return "صور";
+    case "many": return "صورةً";
+    default: return "صورة";
+  }
+}
+
 function CaseRoute() {
   const { content, study } = Route.useLoaderData();
   return <TransferredCase study={study} lang={content.lang} />;
@@ -222,7 +237,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
         <section id="gallery" aria-label={ar ? "معرض صور الحالة" : "Case gallery"} className="mt-10 scroll-mt-28">
           <div className="flex items-baseline justify-between gap-3">
             {heading("gallery", ar ? "المعرض — أعمال من المشروع" : "Gallery — work from the project")}
-            <p className="text-sm text-muted-foreground">{gallery.length} {ar ? "صورة" : "images"}</p>
+            <p className="text-sm text-muted-foreground"><bdi dir="ltr" className="bidi-num">{gallery.length}</bdi>{" "}<span>{imageWord(gallery.length, ar)}</span></p>
           </div>
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {gallery.slice(0, shown).map((img, i) => (
@@ -239,7 +254,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
           </ul>
           {shown < gallery.length ? (
             <button type="button" onClick={() => setShown(gallery.length)} className="mt-5 inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary">
-              {ar ? `إظهار كل الصور (${gallery.length})` : `Show all ${gallery.length} images`}
+              {ar ? <>إظهار كل الصور (<bdi dir="ltr">{gallery.length}</bdi>)</> : <>Show all <bdi dir="ltr">{gallery.length}</bdi> images</>}
             </button>
           ) : null}
           {detail.video ? (
@@ -277,7 +292,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
           <ArrowLeft aria-hidden className="size-5 shrink-0 text-primary rtl:-scale-x-100" />
           <span className="min-w-0">
             <span className="block text-xs font-bold uppercase text-muted-foreground ltr:tracking-[0.14em]">{ar ? "الملف السابق" : "Previous file"}</span>
-            <span className="block truncate font-display text-lg font-bold [unicode-bidi:plaintext]">{prev.client}</span>
+            <bdi className="block truncate font-display text-lg font-bold [unicode-bidi:plaintext]">{prev.client}</bdi>
           </span>
           <img src={localThumb(caseCoverImage(prev, ar))} alt={ar ? prev.alt_ar : prev.alt_en} width={96} height={54} loading="lazy" className="ms-auto aspect-[16/9] w-20 shrink-0 rounded-lg object-cover" />
         </a>
@@ -285,7 +300,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
           <img src={localThumb(caseCoverImage(next, ar))} alt={ar ? next.alt_ar : next.alt_en} width={96} height={54} loading="lazy" className="aspect-[16/9] w-20 shrink-0 rounded-lg object-cover" />
           <span className="min-w-0">
             <span className="block text-xs font-bold uppercase text-muted-foreground ltr:tracking-[0.14em]">{ar ? "الملف التالي" : "Next file"}</span>
-            <span className="block truncate font-display text-lg font-bold [unicode-bidi:plaintext]">{next.client}</span>
+            <bdi className="block truncate font-display text-lg font-bold [unicode-bidi:plaintext]">{next.client}</bdi>
           </span>
           <ArrowRight aria-hidden className="ms-auto size-5 shrink-0 text-primary rtl:-scale-x-100" />
         </a>

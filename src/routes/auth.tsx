@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,7 +9,49 @@ export const Route = createFileRoute("/auth")({ component: AuthPage, head: () =>
 function AuthPage() {
   const [error, setError] = useState(""); const [notice, setNotice] = useState(""); const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false); const [email, setEmail] = useState("");
+  const [recovery, setRecovery] = useState(false);
   const navigate = useNavigate(); const session = useServerFn(getAdminSession);
+  // Password recovery: the reset email links back here. Supabase parses
+  // the recovery token from the URL and fires PASSWORD_RECOVERY with a
+  // temporary session; only then do we show the set-new-password form.
+  // Expired/used links come back with #error=... instead — say so
+  // plainly rather than dropping the admin on a silent sign-in form.
+  useEffect(() => {
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    if (hash.get("error")) {
+      setError("This password-reset link is invalid or has expired. Enter your email and choose \u201cForgot password?\u201d to get a new one.");
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    // PKCE-configured projects return ?code= instead of a hash token.
+    const code = new URLSearchParams(window.location.search).get("code");
+    if (code) {
+      void supabase.auth.exchangeCodeForSession(code).then(({ error: exchangeError }) => {
+        window.history.replaceState(null, "", window.location.pathname);
+        if (exchangeError) setError("This password-reset link is invalid or has expired. Enter your email and choose \u201cForgot password?\u201d to get a new one.");
+        else setRecovery(true);
+      });
+    }
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") { setRecovery(true); setError(""); setNotice(""); }
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+  const resetPassword = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); setError(""); setNotice("");
+    const form = new FormData(event.currentTarget);
+    const password = String(form.get("new-password") ?? "");
+    if (password.length < 8) { setError("Use at least 8 characters for the new password."); return; }
+    if (password !== String(form.get("confirm-password") ?? "")) { setError("The two passwords do not match."); return; }
+    setBusy(true);
+    const { error: updateError } = await supabase.auth.updateUser({ password });
+    // Always end the temporary recovery session: the admin signs in
+    // fresh afterwards, so the allowlist check and MFA (aal2) run
+    // exactly as on a normal sign-in. Recovery never bypasses them.
+    await supabase.auth.signOut();
+    setBusy(false); setRecovery(false);
+    if (updateError) { setError("Could not set the new password. Request a new reset link and try again."); return; }
+    setNotice("Password updated. Sign in with the new password; your second factor is still required before editing.");
+  };
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     const form = new FormData(event.currentTarget);
@@ -28,6 +70,15 @@ function AuthPage() {
     setNotice("If this email is on the admin allowlist, a password-reset link is on its way. Open it, set a new password, then sign in here.");
   };
   const input = "mt-2 w-full rounded-lg border border-border bg-card px-4 py-3 text-sm outline-none focus:border-primary";
+  if (recovery) return <main className="container-site grid min-h-screen place-items-center py-20"><form onSubmit={resetPassword} className="w-full max-w-md rounded-2xl border border-border bg-card p-8">
+    <a href="/en" aria-label="Trio Vibe — home" className="block"><span className="font-display text-3xl font-bold tracking-tight text-primary">TRIO<span className="text-foreground">VIBE</span></span><span className="mt-1 block text-xs text-muted-foreground">Trio Vibe · you imagine, we creat</span></a>
+    <h1 className="mt-8 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">Set a new password</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">You opened a password-reset link. Choose a new password, then sign in again — the allowlist and second factor still apply.</p>
+    <label className="mt-7 block text-xs">New password<input required type="password" name="new-password" autoComplete="new-password" minLength={8} className={input} /></label>
+    <label className="mt-5 block text-xs">Confirm new password<input required type="password" name="confirm-password" autoComplete="new-password" minLength={8} className={input} /></label>
+    {error ? <p role="alert" className="mt-4 text-sm text-primary">{error}</p> : null}
+    {notice ? <p role="status" className="mt-4 text-sm leading-6 text-muted-foreground">{notice}</p> : null}
+    <button disabled={busy} className="mt-7 w-full rounded-full px-6 py-3 text-sm disabled:opacity-50 btn-primary">{busy ? "Working…" : "Set new password"}</button>
+  </form></main>;
   return <main className="container-site grid min-h-screen place-items-center py-20"><form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-border bg-card p-8">
     <a href="/en" aria-label="Trio Vibe — home" className="block"><span className="font-display text-3xl font-bold tracking-tight text-primary">TRIO<span className="text-foreground">VIBE</span></span><span className="mt-1 block text-xs text-muted-foreground">Trio Vibe · you imagine, we creat</span></a>
     <h1 className="mt-8 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">Admin sign in</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">Allowlisted accounts only. A second factor is required before editing.</p>

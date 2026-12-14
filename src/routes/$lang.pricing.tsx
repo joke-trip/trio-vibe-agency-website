@@ -55,10 +55,10 @@ export const Route = createFileRoute("/$lang/pricing")({
       lang,
       siteUrl: loaderData?.shell.siteUrl ?? "",
       path: `/${lang}/pricing`,
-      title: lang === "en" ? "Pricing & Plans — Trio Vibe" : "الأسعار والباقات — Trio Vibe",
+      title: lang === "en" ? "Marketing Agency Pricing in Egypt, Saudi Arabia & UAE — Trio Vibe" : "أسعار وكالة تسويق في مصر والسعودية والإمارات — Trio Vibe",
       description: lang === "en"
-        ? "Trio Vibe plans and price ranges. Estimate your budget in minutes."
-        : "باقات Trio Vibe ونطاقات أسعارها. احسب ميزانيتك في دقائق.",
+        ? "Marketing agency pricing for Egypt, Saudi Arabia and the UAE: Launch $250–800 per project, Growth $400–1,200/month and Partner $1,000–3,000/month. Use the budget calculator to estimate your range before you write."
+        : "أسعار وكالة تسويق في مصر والسعودية والإمارات: الانطلاق 250–800 دولار للمشروع، والنمو 400–1,200 دولار شهريًا، والشريك 1,000–3,000 دولار شهريًا. استخدم حاسبة الميزانية لتقدير نطاقك قبل ما تبعت.",
       ...(loaderData?.shell.ogUrl ? { image: loaderData.shell.ogUrl } : {}),
     });
     return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.shell.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "الأسعار" : "Pricing", ""]])] };

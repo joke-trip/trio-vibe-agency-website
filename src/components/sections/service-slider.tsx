@@ -137,7 +137,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
             </p>
             <h2 className="mt-3 max-w-2xl font-display text-[clamp(1.7rem,4.5vw,2.6rem)] font-bold leading-tight rtl:leading-[1.35]">
               {ar
-                ? "أربع مجالات، وفريق واحد يربط الخيوط."
+                ? "أربعة مجالات، وفريق واحد يربط الخيوط."
                 : "Four areas, one team connecting the threads."}
             </h2>
           </div>

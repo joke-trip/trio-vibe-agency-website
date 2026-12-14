@@ -13,6 +13,18 @@ import { localSrcSet, localThumb } from "@/lib/responsive-image";
 // Scope cases carry no performance claim; performance numbers stay labelled
 // source-reported exactly as in the source material.
 type Filter = "all" | ServiceAreaId;
+
+// Arabic counted nouns via CLDR plural categories (same pattern as
+// src/lib/url.ts): 1 صورة، 2 صورة، 3-10 صور، 11-99 صورةً، 100+ صورة.
+const arPlural = new Intl.PluralRules("ar");
+function countedWord(count: number, ar: boolean, forms: { one: string; two: string; few: string; many: string; other: string; enOne: string; enMany: string }) {
+  if (!ar) return count === 1 ? forms.enOne : forms.enMany;
+  return forms[arPlural.select(count) as "one" | "two" | "few" | "many" | "other"] ?? forms.other;
+}
+
+const fileWord = (n: number, ar: boolean) =>
+  countedWord(n, ar, { one: "ملف", two: "ملف", few: "ملفات", many: "ملفًا", other: "ملف", enOne: "file", enMany: "files" });
+
 const areaIcons = { "marketing-strategy": Compass, "branding-design": Shapes, "content-digital": Megaphone, "websites-apps": MonitorSmartphone } as const;
 
 export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string }) {
@@ -80,6 +92,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
   return (
     <SectionShell
       id="case-studies"
+      className="scroll-mt-36"
       eyebrow={eyebrow ?? (ar ? "دراسات الحالة" : "Case studies")}
       title={ar ? "افتح ملفًا. شاهد الدليل بنفسك." : "Open a file. See the evidence yourself."}
       sub={
@@ -101,7 +114,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
             const count = caseStudies.filter((c) => c.serviceAreas.includes(area.id)).length;
             return (
               <button key={area.id} type="button" aria-pressed={filter === area.id} onClick={() => applyFilter(filter === area.id ? "all" : area.id)} className={`min-h-11 rounded-2xl border p-3 text-start transition-colors sm:p-4 ${filter === area.id ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/60"}`}>
-                <span className="flex items-center justify-between gap-2"><Icon aria-hidden className="size-5 text-primary" /><span className="text-xs font-bold text-muted-foreground" dir="ltr">{count}</span></span>
+                <span className="flex items-center justify-between gap-2"><Icon aria-hidden className="size-5 text-primary" /><span className="inline-flex items-baseline gap-1 text-xs font-bold text-muted-foreground"><bdi dir="ltr">{count}</bdi>{" "}<span className="sr-only">{fileWord(count, ar)}</span></span></span>
                 <span className="mt-2 block font-display font-bold">{ar ? area.title_ar : area.title_en}</span>
                 <span className="mt-1 hidden text-xs leading-5 text-muted-foreground sm:block">{ar ? area.body_ar : area.body_en}</span>
               </button>
@@ -115,7 +128,11 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
         </p>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <button type="button" aria-pressed={filter === "all"} onClick={() => applyFilter("all")} className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors motion-reduce:transition-none ${filter === "all" ? "btn-chip-active" : "btn-chip"}`}>
-            {ar ? "كل الملفات" : "All files"} <span className="ms-1.5 text-xs opacity-75" dir="ltr">{caseStudies.length}</span>
+            <bdi>{ar ? "كل الملفات" : "All files"}</bdi>{" "}
+            <span className="ms-1.5 inline-flex items-baseline gap-1 text-xs opacity-75">
+              <bdi dir="ltr">{caseStudies.length}</bdi>
+              <span>{fileWord(caseStudies.length, ar)}</span>
+            </span>
           </button>
           <div className="flex items-center gap-2">
             <p className="text-sm font-semibold text-muted-foreground" dir="ltr" aria-hidden>
@@ -214,7 +231,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 className="aspect-[16/10] w-full select-none rounded-[4px] bg-[radial-gradient(120%_120%_at_50%_0%,oklch(26%_0.02_45),oklch(16%_0.01_45))] object-contain object-center"
               />
               <figcaption className="flex items-center justify-between gap-3 px-1 pt-2.5 text-xs font-semibold text-[#3d2c1c]">
-                <span className="[unicode-bidi:plaintext]">{item.client}</span>
+                <bdi className="[unicode-bidi:plaintext]">{item.client}</bdi>
                 <span className="[unicode-bidi:plaintext]">{ar ? item.market_ar : item.market_en}</span>
               </figcaption>
             </figure>
@@ -346,7 +363,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                   </span>
                 </span>
                 <span className="block bg-card px-2.5 py-2">
-                  <span className="block truncate text-[13px] font-bold [unicode-bidi:plaintext]">{c.client}</span>
+                  <bdi className="block truncate text-[13px] font-bold [unicode-bidi:plaintext]">{c.client}</bdi>
                   <span className="mt-0.5 block truncate text-xs font-medium text-muted-foreground">{ar ? serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_ar : serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_en}</span>
                 </span>
               </button>

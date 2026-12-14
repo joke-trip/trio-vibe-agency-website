@@ -4,14 +4,32 @@ import { AnimatePresence, motion } from "motion/react";
 import { Check, CheckCircle2, ChevronDown, Mail, X } from "lucide-react";
 import { BrandSelect, WhatsAppIcon } from "@/components/ui/brand-select";
 import type { Lang } from "@/lib/content.types";
-import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
-import { contactSchema } from "@/lib/contact";
+import { contactSchema, packServiceNeeded } from "@/lib/contact";
+import { fallbackServices } from "@/lib/fallback-content";
 import { submitBrief } from "@/lib/contact.functions";
 import { readLeadSource, trackEvent } from "@/lib/analytics";
 import { BUDGET_TO_FORM, MARKET_LABELS, SERVICE_CAPABILITIES, type ContactPrefill } from "@/lib/contact-prefill";
 
 const budgetValues = ["lean", "mid", "advanced", "not-sure"] as const;
+
+// All 42 services the site sells, from the actual data source
+// (fallbackServices = legacy service pages + og-services taxonomy),
+// excluding the 5 discipline/group pages (brand/content/performance/
+// strategy/websites-apps). Four groups, matching og-services: legacy
+// Performance services sit in Content & Performance, where the og
+// taxonomy already puts advertising. DB capabilities rows (13) no
+// longer limit the list; `capabilities` stays a prop for compatibility.
+const GROUP_PAGE_SLUGS = new Set(["brand", "content", "performance", "strategy", "websites-apps"]);
+export const CONTACT_SERVICES = fallbackServices
+  .filter((item) => !GROUP_PAGE_SLUGS.has(item.slug))
+  .map((item) => ({
+    id: item.slug,
+    discipline: item.discipline,
+    group: item.discipline === "Performance" ? "Content" : item.discipline,
+    title_en: item.title_en,
+    title_ar: item.title_ar,
+  }));
 
 // Country dial codes: Egypt default, Gulf first, then common Arab/world.
 const COUNTRIES: { code: string; en: string; ar: string }[] = [
@@ -253,13 +271,14 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
     // Egyptian numbers are typed with a leading 0 locally (010…); with the
     // +20 dial code that single zero is dropped, never all leading zeros.
     const local = String(data.get("phone_local") ?? "").replace(/[\s()-]/g, "").replace(/^0/, "");
+    const packed = packServiceNeeded(data.getAll("service_needed").map(String));
     const values: Record<string, string> = {
       name: String(data.get("name") ?? ""), brand: String(data.get("brand") ?? ""),
       email: String(data.get("email") ?? "").trim(), phone: local ? `${code}${local}` : "",
       market: String(data.get("market") ?? ""),
-      service_needed: data.getAll("service_needed").map(String).join("، "),
+      service_needed: packed.service_needed,
       budget_range: String(data.get("budget_range") ?? ""),
-      message: [String(data.get("message") ?? "").trim(), String(data.get("summary_prefill") ?? "").trim() ? `— ${lang === "en" ? "Calculator summary" : "ملخص الحاسبة"}:\n${String(data.get("summary_prefill")).trim()}` : ""].filter(Boolean).join("\n\n"),
+      message: [String(data.get("message") ?? "").trim(), packed.overflow.length ? `— ${lang === "en" ? "More services chosen" : "خدمات إضافية مختارة"}: ${packed.overflow.join("، ")}` : "", String(data.get("summary_prefill") ?? "").trim() ? `— ${lang === "en" ? "Calculator summary" : "ملخص الحاسبة"}:\n${String(data.get("summary_prefill")).trim()}` : ""].filter(Boolean).join("\n\n"),
     };
     return { data, code, local, values };
   };
@@ -439,16 +458,16 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
     requestAnimationFrame(refreshCompleted);
   };
 
-  const input = "min-h-11 w-full scroll-mt-32 rounded-xl border border-border bg-card px-4 py-3 text-base outline-none transition-colors focus:border-primary";
+  const input = "min-h-11 w-full scroll-mt-40 rounded-xl border border-border bg-card px-4 py-3 text-base outline-none transition-colors placeholder:font-normal placeholder:text-muted-foreground/50 focus:border-primary";
   // Clear red error state: red border + ring, not just coloured text.
   const inputCls = (field: string) => fieldErrors[field] ? `${input} border-red-400 ring-1 ring-red-400/70 focus:border-red-400` : input;
-  const groupCls = (field: string) => `rounded-2xl border p-4 ${fieldErrors[field] ? "border-red-400 ring-1 ring-red-400/70" : "border-border/60"}`;
+  const groupCls = (field: string) => `scroll-mt-40 rounded-2xl border p-4 ${fieldErrors[field] ? "border-red-400 ring-1 ring-red-400/70" : "border-border/60"}`;
   const labelClass = "mb-2 block text-base font-medium";
   const req = <span aria-hidden className="text-primary"> *</span>;
   // Diagnostic path only: brand and budget are optional and say so,
   // instead of carrying the required asterisk.
   const optionalTag = <span className="text-sm font-normal text-muted-foreground"> ({t.optional})</span>;
-  const chip = "flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors has-checked:border-primary has-checked:bg-[linear-gradient(120deg,oklch(84%_.125_64),oklch(76%_.17_52)_55%,oklch(69%_.185_44))] has-checked:font-semibold has-checked:text-primary-foreground has-checked:shadow-[0_12px_28px_-12px_oklch(72.3%_.181_48.5/.85)] hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
+  const chip = "flex min-h-11 scroll-mt-40 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors has-checked:border-primary has-checked:bg-[linear-gradient(120deg,oklch(84%_.125_64),oklch(76%_.17_52)_55%,oklch(69%_.185_44))] has-checked:font-semibold has-checked:text-primary-foreground has-checked:shadow-[0_12px_28px_-12px_oklch(72.3%_.181_48.5/.85)] hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
   // Reserved error slot: the line is always there (empty = nbsp), so an
   // error appearing/clearing never pushes the form up or down.
   const errorFor = (field: string) => (
@@ -456,7 +475,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   );
   const describedBy = (field: string) => fieldErrors[field] ? `contact-${field}-error` : undefined;
   const stepHead = (n: number, label: string) => (
-    <button type="button" id={`contact-step-${n}-head`} onClick={() => requestStep(n)} aria-expanded={openStep === n} aria-controls={`contact-step-${n}-body`} className="flex min-h-14 w-full scroll-mt-32 items-center gap-3 rounded-2xl border border-primary/30 bg-card px-4 py-3 text-start transition-colors hover:border-primary">
+    <button type="button" id={`contact-step-${n}-head`} onClick={() => requestStep(n)} aria-expanded={openStep === n} aria-controls={`contact-step-${n}-body`} className="flex min-h-14 w-full scroll-mt-36 items-center gap-3 rounded-2xl border border-primary/30 bg-card px-4 py-3 text-start transition-colors hover:border-primary">
       <span dir="ltr" className={`grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold ${completed[n] ? "bg-primary text-primary-foreground" : "border border-primary/50 text-primary"}`}>{completed[n] ? <Check aria-hidden className="size-5" /> : n}</span>
       <span className="font-display text-lg font-bold sm:text-xl">{label}</span>
       {completed[n] ? <span className="text-sm font-semibold text-primary">{lang === "en" ? "Complete" : "مكتمل"}</span> : null}
@@ -472,13 +491,14 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   // Capability ids pre-checked from the calculator's service choice.
   const preCheckedServices = new Set<string>();
   for (const group of SERVICE_CAPABILITIES[initial.service] ?? []) {
-    const inDiscipline = capabilities.filter((item) => item.discipline === group.discipline);
-    const hit = inDiscipline.find((item) => group.titles.includes(item.title_en) || group.titles.includes(item.title_ar)) ?? inDiscipline[0];
+    const hit = group.titles.map((title) => CONTACT_SERVICES.find((item) => item.title_en === title || item.title_ar === title)).find(Boolean)
+      ?? CONTACT_SERVICES.find((item) => item.discipline === group.discipline || item.group === group.discipline);
     if (hit) preCheckedServices.add(hit.id);
   }
+  void capabilities;
 
   return <>
-    <form ref={formRef} onSubmit={onSubmit} onFocus={() => { if (!startedRef.current) { startedRef.current = true; trackEvent("contact_form_start", { intent: initial.diagnostic ? "diagnostic" : "project" }); } }} onChange={(e) => { refreshCompleted(); const name = (e.target as unknown as HTMLInputElement).name; const field = name === "phone_local" ? "phone" : name; if (field && fieldErrors[field]) { const { values, code, local } = collect(e.currentTarget); const errs = validateValues(values, code, local); if (!errs[field]) setFieldErrors((prev) => { const next = { ...prev }; delete next[field]; return next; }); } }} className="relative grid scroll-mt-28 gap-3" noValidate>
+    <form ref={formRef} onSubmit={onSubmit} onFocus={() => { if (!startedRef.current) { startedRef.current = true; trackEvent("contact_form_start", { intent: initial.diagnostic ? "diagnostic" : "project" }); } }} onChange={(e) => { refreshCompleted(); const name = (e.target as unknown as HTMLInputElement).name; const field = name === "phone_local" ? "phone" : name; if (field && fieldErrors[field]) { const { values, code, local } = collect(e.currentTarget); const errs = validateValues(values, code, local); if (!errs[field]) setFieldErrors((prev) => { const next = { ...prev }; delete next[field]; return next; }); } }} className="relative grid scroll-mt-36 gap-3" noValidate>
       {/* Step indicator + progress: where you are, what is done, how far
           is left. Non-interactive on purpose — the step heads below are
           the controls, and they validate before moving (no jumping). */}
@@ -515,15 +535,15 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="contact-phone" className={labelClass}>{t.phone}</label>
+          <label htmlFor="contact-phone" className={labelClass}>{t.phone}{optionalTag}</label>
           <div dir="ltr" className="flex gap-2">
-            <BrandSelect name="country_code" value={countryCode} onChange={(v) => { setCountryCode(v); requestAnimationFrame(refreshCompleted); }} label={t.country} placeholder="+20" className="w-[8.25rem] shrink-0" options={COUNTRIES.map((c) => ({ value: c.code, label: `${c.code} ${lang === "en" ? c.en : c.ar}` }))} />
-            <input id="contact-phone" name="phone_local" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={15} dir="ltr" placeholder={countryCode === "+20" ? "10 1234 5678" : t.placeholders.phone} aria-invalid={fieldErrors["phone"] ? true : undefined} aria-describedby={[describedBy("phone"), countryCode === "+20" ? "contact-phone-hint" : undefined].filter(Boolean).join(" ") || undefined} className={`${inputCls("phone")} min-w-0 flex-1`} />
+            <BrandSelect name="country_code" value={countryCode} onChange={(v) => { setCountryCode(v); requestAnimationFrame(refreshCompleted); }} label={t.country} placeholder="+20" className="w-40 shrink-0 sm:w-44" options={COUNTRIES.map((c) => ({ value: c.code, label: `${c.code} ${lang === "en" ? c.en : c.ar}` }))} />
+            <input id="contact-phone" name="phone_local" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={15} dir="ltr" placeholder={countryCode === "+20" ? "10xx xxx xxxx" : t.placeholders.phone} aria-invalid={fieldErrors["phone"] ? true : undefined} aria-describedby={[describedBy("phone"), "contact-phone-hint"].filter(Boolean).join(" ")} className={`${inputCls("phone")} min-w-0 flex-1`} />
           </div>
-          {countryCode === "+20" ? <p id="contact-phone-hint" className="mt-2 text-sm text-muted-foreground">{lang === "en" ? <>Egyptian mobile without the leading zero, e.g. <span dir="ltr">10 1234 5678</span>.</> : <>رقم موبايل مصري بدون صفر البداية، مثال <span dir="ltr">10 1234 5678</span>.</>}</p> : null}
+          <p id="contact-phone-hint" className="mt-2 min-h-5 text-sm leading-5 text-muted-foreground">{countryCode === "+20" ? (lang === "en" ? <>Optional — Egyptian mobile without the leading zero, e.g. <span dir="ltr">10xx xxx xxxx</span>.</> : <>اختياري — رقم موبايل مصري بدون صفر البداية، مثال <span dir="ltr">10xx xxx xxxx</span>.</>) : (lang === "en" ? "Optional — your mobile without the country code." : "اختياري — رقم موبايلك بدون كود الدولة.")}</p>
           {errorFor("phone")}
         </div>
-        <div><label htmlFor="contact-email" className={labelClass}>{t.email}</label><input id="contact-email" name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder="name@example.com" dir="ltr" aria-invalid={fieldErrors["email"] ? true : undefined} aria-describedby={describedBy("email")} className={inputCls("email")} />{errorFor("email")}</div>
+        <div><label htmlFor="contact-email" className={labelClass}>{t.email}{optionalTag}</label><input id="contact-email" name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder="name@example.com" dir="ltr" aria-invalid={fieldErrors["email"] ? true : undefined} aria-describedby={describedBy("email")} className={inputCls("email")} />{errorFor("email")}</div>
       </div>
 
       <p className="text-sm text-muted-foreground">{lang === "en" ? "Phone/WhatsApp or email — one is enough. Leave whichever you actually check." : "هاتف/واتساب أو بريد إلكتروني، واحد منهم كفاية. سيب اللي بتتابعه فعلًا."}</p>
@@ -535,19 +555,15 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         <legend className={labelClass}>{t.service}{req}</legend>
         <div className="grid gap-5">
           {([
-            { discipline: "Strategy", name: lang === "en" ? "Marketing & Strategy" : "التسويق والاستراتيجية" },
-            { discipline: "Brand", name: lang === "en" ? "Brand & Design" : "العلامة والتصميم" },
-            { discipline: "Content", name: lang === "en" ? "Content & Digital Marketing" : "المحتوى والتسويق الرقمي" },
-            { discipline: "Performance", name: lang === "en" ? "Growth" : "نمو" },
-            { discipline: "Web", name: lang === "en" ? "Websites & Apps" : "المواقع والتطبيقات" },
-            ...[...new Set(capabilities.map((item) => item.discipline))]
-              .filter((discipline) => !["Strategy", "Brand", "Content", "Performance", "Web"].includes(discipline))
-              .map((discipline) => ({ discipline, name: discipline })),
-          ]).filter((group) => capabilities.some((item) => item.discipline === group.discipline)).map((group) => (
-            <div key={group.discipline}>
+            { group: "Strategy", name: lang === "en" ? "Marketing & Strategy" : "التسويق والاستراتيجية" },
+            { group: "Brand", name: lang === "en" ? "Brand & Design" : "العلامة والتصميم" },
+            { group: "Content", name: lang === "en" ? "Content, Digital Marketing & Performance" : "المحتوى والتسويق الرقمي والأداء" },
+            { group: "Web", name: lang === "en" ? "Websites & Apps" : "المواقع والتطبيقات" },
+          ]).map((group) => (
+            <div key={group.group}>
               <p className="eyebrow mb-2.5">{group.name}</p>
               <div className="flex flex-wrap gap-2.5">
-                {capabilities.filter((item) => item.discipline === group.discipline).map((item) => { const title = localized(item, "title", lang); return (
+                {CONTACT_SERVICES.filter((item) => item.group === group.group).map((item) => { const title = lang === "ar" ? item.title_ar : item.title_en; return (
                   <label key={item.id} className={chip}><input type="checkbox" name="service_needed" value={title} defaultChecked={preCheckedServices.has(item.id)} className="sr-only" />{title}</label>
                 ); })}
               </div>
@@ -605,18 +621,18 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
           : (lang === "en" ? "What happens next: we review your brief and aim to reply within one business day on the phone/WhatsApp or email you left. A short call then fixes scope, final price and currency in writing before any work starts." : "إيه اللي هيحصل بعد ما تبعت؟ هنراجع طلبك ونرد خلال يوم عمل واحد على الهاتف/واتساب أو البريد اللي سيبته. وبعدها مكالمة قصيرة نثبّت فيها حجم الشغل والسعر النهائي وعملته كتابةً قبل ما نبدأ أي شغل.")}</p>
         <p className="mt-2">{lang === "en" ? <>Your details are used only to reply to this request, are never sold, and you can ask us to delete them any time — see the <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">privacy page</a>.</> : <>بياناتك بتتستخدم للرد على الطلب ده بس، ومش بتتباع أبدًا، وتقدر تطلب حذفها في أي وقت — راجع <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">صفحة الخصوصية</a>.</>}</p>
       </div>
-      <label htmlFor="contact-consent" className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border bg-card/40 p-4 text-base leading-7 ${consentError ? "border-red-400 ring-1 ring-red-400/70" : "border-border"}`}>
-        <input id="contact-consent" name="consent" type="checkbox" required checked={consent} onChange={(e) => { setConsent(e.target.checked); setConsentError(false); }} aria-invalid={consentError ? true : undefined} aria-describedby={consentError ? "contact-consent-error" : undefined} className="brand-check mt-1" />
+      <label htmlFor="contact-consent" className={`flex min-h-11 scroll-mt-40 cursor-pointer items-start gap-3 rounded-2xl border bg-card/40 p-4 text-base leading-7 ${consentError ? "border-red-400 ring-1 ring-red-400/70" : "border-border"}`}>
+        <input id="contact-consent" name="consent" type="checkbox" aria-required="true" checked={consent} onChange={(e) => { setConsent(e.target.checked); setConsentError(false); }} aria-invalid={consentError ? true : undefined} aria-describedby={consentError ? "contact-consent-error" : undefined} className="brand-check mt-1" />
         <span>{req}{lang === "en" ? <> I agree that Trio Vibe may use my details to reply to this request, as described in the <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">privacy page</a>.</> : <> أوافق إن Trio Vibe تستخدم بياناتي للرد على الطلب ده، زي ما هو موضح في <a href={`/${lang}/privacy`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">صفحة الخصوصية</a>.</>}</span>
       </label>
       <p id="contact-consent-error" role={consentError ? "alert" : undefined} aria-hidden={!consentError} className="min-h-5 text-sm font-medium leading-5 text-red-300">{consentError ? (lang === "en" ? "Please tick the consent box to send your request." : "علّم على خانة الموافقة عشان تبعت طلبك.") : "\u00a0"}</p>
       {turnstileSiteKey ? <div>
-        <div ref={turnstileRef} tabIndex={-1} role="group" aria-label={lang === "en" ? "Security check" : "التحقق الأمني"} aria-invalid={turnstileError ? true : undefined} aria-describedby={turnstileError ? "contact-turnstile-error" : undefined} className="min-h-[65px] scroll-mt-32 outline-none" />
+        <div ref={turnstileRef} tabIndex={-1} role="group" aria-label={lang === "en" ? "Security check" : "التحقق الأمني"} aria-invalid={turnstileError ? true : undefined} aria-describedby={turnstileError ? "contact-turnstile-error" : undefined} className="min-h-[65px] scroll-mt-40 outline-none" />
         <p id="contact-turnstile-error" role={turnstileError ? "alert" : undefined} aria-hidden={!turnstileError} className="mt-1.5 min-h-5 text-sm font-medium leading-5 text-red-300">{turnstileError ? t.turnstileError : "\u00a0"}</p>
       </div> : null}
       {/* Submit stays enabled and validates on submit; only the sending
           state disables it, at full contrast (no faded opacity). */}
-      <button type="submit" disabled={state === "sending"} aria-busy={state === "sending"} className="relative z-10 min-h-14 w-full scroll-mt-32 scroll-mb-10 rounded-full px-7 py-4 text-lg font-bold disabled:cursor-wait disabled:hover:scale-100 btn-primary">{state === "sending" ? t.sending : t.submit}</button>
+      <button type="submit" disabled={state === "sending"} aria-busy={state === "sending"} className="relative z-10 min-h-14 w-full scroll-mt-40 scroll-mb-10 rounded-full px-7 py-4 text-lg font-bold disabled:cursor-wait disabled:hover:scale-100 btn-primary">{state === "sending" ? t.sending : t.submit}</button>
       <p className="text-center text-sm text-muted-foreground">{lang === "en" ? "We reply within one business day. No commitment before a written scope." : "هنرد خلال يوم عمل واحد، ومفيش التزام قبل نطاق مكتوب."}</p>
       </div></div>
       <input name="company_website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />

@@ -70,6 +70,11 @@ const defaultPlans: Plan[] = [
 // pricing, guidance), so only the unnumbered insets — brand logos,
 // testimonies, content-plan download — may move without breaking the
 // sequence; they never carry a competing number.
+// Every section renders directly in the DOM from first paint (SSR): no
+// lazy-mount / content-visibility deferral, so find-in-page, anchors and
+// crawlers see sections 01-10 immediately and nothing shifts layout on
+// scroll. Entrance motion is the Reveal view-timeline animation inside
+// each section (transform/opacity only, visible-by-default fallback).
 export function HomePage({ content }: { content: HomeContent }) {
   const { lang } = content;
   const section = (key: string) => content.sections.find((item) => item.key === key);
@@ -84,22 +89,22 @@ export function HomePage({ content }: { content: HomeContent }) {
         logos, cases, testimonies and sectors keep every item and their
         order, but share one frame and tighter inner spacing so the
         evidence reads once, in sequence, instead of repeating itself. */}
-    <section aria-label={lang === "en" ? "Proof: results, brands, cases, testimonies and sectors" : "الإثبات: النتائج والعلامات ودراسات الحالة وآراء العملاء والقطاعات"} className="border-y border-border/60 bg-card/20 [&_section]:py-2 sm:[&_section]:py-3">
+    <section aria-label={lang === "en" ? "Proof: results, brands, cases, testimonies and sectors" : "الإثبات: النتائج والعلامات ودراسات الحالة وآراء العملاء والقطاعات"} className="proof-cluster border-y border-border/60 bg-card/20 [&_section]:py-4 sm:[&_section]:py-5">
       {section("proof") ? <Proof compact section={section("proof")!} cases={content.cases} media={content.media} lang={lang} /> : null}
-      <div className="defer-section" data-defer="partners"><Partners lang={lang} /></div>
-      <div className="defer-section" data-defer="cases"><CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Case studies" : "02 — دراسات الحالة"} /></div>
-      <div className="defer-section" data-defer="testimonials"><Testimonials lang={lang} /></div>
-      <div className="defer-section" data-defer="sectors"><Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"} /></div>
+      <Partners lang={lang} />
+      <CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Case studies" : "02 — دراسات الحالة"} />
+      <Testimonials lang={lang} />
+      <Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"} />
     </section>
-    <div className="defer-section" data-defer="situations"><HomeSituations lang={lang} /></div>
-    <div className="defer-section" data-defer="services"><ServiceSlider lang={lang} /></div>
-    <div className="defer-section" data-defer="pricing"><PricingSection teaser lang={lang} plans={defaultPlans.map((p) => p.slug === "growth" ? { ...p, most_chosen: true } : p)} whatsapp={content.contact.whatsapp} /></div>
-    {section("process") ? <div className="defer-section" data-defer="process"><Process section={numbered("process","07")!} steps={content.steps} lang={lang} /></div> : null}
-    <div className="defer-section" data-defer="about"><AboutTeaser lang={lang} /></div>
-    {section("downloads") ? <section className="container-site py-2 sm:py-3"><Downloads compact section={unnumbered("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}
-    <div className="defer-section" data-defer="guidance"><HomeGuidance lang={lang} /></div>
+    <HomeSituations lang={lang} />
+    <ServiceSlider lang={lang} />
+    <PricingSection teaser lang={lang} plans={defaultPlans.map((p) => p.slug === "growth" ? { ...p, most_chosen: true } : p)} whatsapp={content.contact.whatsapp} />
+    {section("process") ? <Process section={numbered("process","07")!} steps={content.steps} lang={lang} /> : null}
+    <AboutTeaser lang={lang} />
+    {section("downloads") ? <section className="container-site py-6 sm:py-8"><Downloads compact section={unnumbered("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}
+    <HomeGuidance lang={lang} />
     <HomeArticles lang={lang} />
-    <section id="start" className="container-site py-2 sm:py-5 lg:py-7">
+    <section id="start" className="container-site py-6 sm:py-8 lg:py-10">
       <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-4 py-5 text-center sm:px-10 sm:py-8">
         <div aria-hidden className="hero-glow" />
         <BrandCharacter src="/brand/prop-exhibit-tag.svg" className="absolute end-4 top-5 w-24 opacity-90 sm:end-10 sm:w-48" />
@@ -130,7 +135,7 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
     .filter((seed): seed is (typeof ogArticleSeeds)[number] => Boolean(seed));
   if (!picks.length) return null;
   return (
-    <section className="container-site py-2 sm:py-4" aria-label={ar ? "مقالات من ملف القضية" : "Articles from the case file"}>
+    <section className="container-site py-6 sm:py-8" aria-label={ar ? "مقالات من ملف القضية" : "Articles from the case file"}>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2.5">
         <div>
           <p className="eyebrow">{ar ? "من ملف القضية" : "From the case file"}</p>

@@ -49,11 +49,11 @@ export const SERVICE_CAPABILITIES: Record<string, { discipline: string; titles: 
   web: [{ discipline: "Web", titles: ["Website Design & Development", "تصميم وتطوير المواقع"] }],
   brand: [{ discipline: "Brand", titles: ["Brand Identity", "الهوية البصرية"] }],
   content: [{ discipline: "Content", titles: ["Content Creation", "صناعة المحتوى", "Social Media Management", "إدارة السوشيال ميديا"] }],
-  performance: [{ discipline: "Performance", titles: ["Media Buying", "الميديا باينج", "ميديا باينج", "Paid Advertising", "الإعلانات المدفوعة"] }],
+  performance: [{ discipline: "Performance", titles: ["Media Buying", "الميديا باينج", "ميديا باينج", "شراء الإعلانات", "Paid Advertising", "الإعلانات المدفوعة"] }],
   full: [
     { discipline: "Brand", titles: ["Brand Identity", "الهوية البصرية"] },
     { discipline: "Content", titles: ["Content Creation", "صناعة المحتوى"] },
-    { discipline: "Performance", titles: ["Media Buying", "الميديا باينج", "ميديا باينج"] },
+    { discipline: "Performance", titles: ["Media Buying", "الميديا باينج", "ميديا باينج", "شراء الإعلانات"] },
   ],
 };
 

@@ -55,17 +55,25 @@ export const ogServiceBySlug = new Map(ogServices.map((s) => [s.slug, s]));
 
 /** Deliverables per transferred service, derived from its scope line. */
 export function ogServiceIncludes(s: OgService): { en: string[]; ar: string[] } {
+  // Each service's own scope line leads, so the cards differ per service
+  // instead of repeating one template; the rest states how the work runs.
+  const focus: Record<OgService["discipline"], { en: string; ar: string }> = {
+    Strategy: { en: "Findings and decisions documented, not left in chat threads", ar: "نتائج وقرارات موثقة، مش سايبينها في محادثات متفرقة" },
+    Brand: { en: "Source files and usage rules your team can apply without us", ar: "ملفات مصدر وقواعد استخدام يقدر فريقك يطبقها من غيرنا" },
+    Content: { en: "Production in reviewable batches with one accountable lead", ar: "تنفيذ على دفعات تقدر تراجعها، ومسؤول واحد عن الملف" },
+    Web: { en: "Built mobile-first, tested on phone and desktop before handover", ar: "مبني للموبايل أولًا، ومتجرب على الهاتف والديسكتوب قبل التسليم" },
+  };
   return {
     en: [
+      s.intro_en,
+      focus[s.discipline].en,
       `A written scope for ${s.title_en} fixed before work starts`,
-      "Findings and decisions documented, not left in chat threads",
-      "Production in reviewable batches with one accountable lead",
       "A closing read: what was delivered and what it should prove",
     ],
     ar: [
+      s.intro_ar,
+      focus[s.discipline].ar,
       `نطاق مكتوب لخدمة ${s.title_ar} بنثبته قبل ما نبدأ`,
-      "نتائج وقرارات موثقة، مش سايبينها في محادثات متفرقة",
-      "تنفيذ على دفعات تقدر تراجعها، ومسؤول واحد عن الملف",
       "قراءة ختامية: إيه اللي اتسلّم، والمفروض يثبت إيه",
     ],
   };

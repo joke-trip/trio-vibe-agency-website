@@ -12,7 +12,7 @@ export const Route = createFileRoute("/$lang/about")({
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
     const siteUrl = loaderData?.shell.siteUrl ?? "";
-    const title = lang === "en" ? "About Us — Trio Vibe" : "من نحن — Trio Vibe";
+    const title = lang === "en" ? "About Trio Vibe — Creative & Growth Agency in Egypt, Saudi Arabia & UAE" : "من نحن — Trio Vibe، وكالة إبداع ونمو في مصر والسعودية والإمارات";
     const description =
       lang === "en"
         ? "Every brand has a case. Trio Vibe gathers evidence, connects identity, content and advertising, and measures the result in Egypt, Saudi Arabia and the UAE."

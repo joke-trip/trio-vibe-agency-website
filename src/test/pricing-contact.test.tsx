@@ -1,9 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { budgetFitKind, estimateRange } from "@/lib/pricing-estimate";
+import { budgetFitKind, estimateRange, recommendedPlanSlug } from "@/lib/pricing-estimate";
+import { packServiceNeeded } from "@/lib/contact";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { contactHref, parseContactPrefill } from "@/lib/contact-prefill";
 import { PricingSection, type Plan } from "@/components/pricing/pricing-section";
-import { ContactForm } from "@/components/sections/contact/contact-form";
+import { ContactForm, CONTACT_SERVICES } from "@/components/sections/contact/contact-form";
+import { Contact } from "@/components/sections/contact";
 import type { Tables } from "@/integrations/supabase/types";
 
 vi.mock("@tanstack/react-start", () => ({
@@ -123,13 +127,13 @@ describe("ContactForm", () => {
     fireEvent.click(screen.getByRole("button", { name: /الميزانية والتفاصيل/ }));
     expect(container.querySelector("#contact-step-3-body")!.className).toContain("hidden");
     expect(container.querySelector("#contact-step-1-body")!.className).not.toContain("hidden");
-    expect(screen.getByLabelText(/اسمك/).className).toContain("border-red-400");
+    expect(screen.getByLabelText(/^اسمك/).className).toContain("border-red-400");
 
     // Complete step 1 with a valid Egyptian mobile, then walk forward.
-    fireEvent.change(screen.getByLabelText(/اسمك/), { target: { value: "أحمد" } });
-    fireEvent.change(screen.getByLabelText(/العلامة/), { target: { value: "علامتي" } });
-    fireEvent.change(screen.getByLabelText(/رقم الهاتف/), { target: { value: "1012345678" } });
-    fireEvent.change(screen.getByLabelText(/البريد الإلكتروني/), { target: { value: "a@example.com" } });
+    fireEvent.change(screen.getByLabelText(/^اسمك/), { target: { value: "أحمد" } });
+    fireEvent.change(screen.getByLabelText(/^العلامة \/ اسم نشاطك/), { target: { value: "علامتي" } });
+    fireEvent.change(screen.getByLabelText(/^رقم الهاتف/), { target: { value: "1012345678" } });
+    fireEvent.change(screen.getByLabelText(/^البريد الإلكتروني/), { target: { value: "a@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "تابع إلى مشروعك" }));
     expect(container.querySelector("#contact-step-2-body")!.className).not.toContain("hidden");
     expect(screen.getByRole("button", { name: /عنك/ }).textContent).toContain("مكتمل");
@@ -149,9 +153,9 @@ describe("ContactForm", () => {
 
   it("accepts email alone without phone, and offers not-sure service", () => {
     render(<ContactForm lang="ar" capabilities={capabilities} />);
-    fireEvent.change(screen.getByLabelText(/اسمك/), { target: { value: "أحمد" } });
-    fireEvent.change(screen.getByLabelText(/العلامة/), { target: { value: "علامتي" } });
-    fireEvent.change(screen.getByLabelText(/البريد الإلكتروني/), { target: { value: "a@example.com" } });
+    fireEvent.change(screen.getByLabelText(/^اسمك/), { target: { value: "أحمد" } });
+    fireEvent.change(screen.getByLabelText(/^العلامة \/ اسم نشاطك/), { target: { value: "علامتي" } });
+    fireEvent.change(screen.getByLabelText(/^البريد الإلكتروني/), { target: { value: "a@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "تابع إلى مشروعك" }));
     expect(screen.getByLabelText(/لست متأكدًا بعد/)).toBeTruthy();
     expect(screen.queryByText("اكتب رقم هاتف صحيح.")).toBeNull();
@@ -159,20 +163,20 @@ describe("ContactForm", () => {
 
   it("rejects a malformed Egyptian mobile", () => {
     render(<ContactForm lang="ar" capabilities={capabilities} />);
-    expect((screen.getByLabelText(/رقم الهاتف/) as HTMLInputElement).placeholder).toBe("10 1234 5678");
-    fireEvent.change(screen.getByLabelText(/اسمك/), { target: { value: "أحمد" } });
-    fireEvent.change(screen.getByLabelText(/العلامة/), { target: { value: "علامتي" } });
-    fireEvent.change(screen.getByLabelText(/رقم الهاتف/), { target: { value: "12345" } });
-    fireEvent.change(screen.getByLabelText(/البريد الإلكتروني/), { target: { value: "a@example.com" } });
+    expect((screen.getByLabelText(/^رقم الهاتف/) as HTMLInputElement).placeholder).toBe("10xx xxx xxxx");
+    fireEvent.change(screen.getByLabelText(/^اسمك/), { target: { value: "أحمد" } });
+    fireEvent.change(screen.getByLabelText(/^العلامة \/ اسم نشاطك/), { target: { value: "علامتي" } });
+    fireEvent.change(screen.getByLabelText(/^رقم الهاتف/), { target: { value: "12345" } });
+    fireEvent.change(screen.getByLabelText(/^البريد الإلكتروني/), { target: { value: "a@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "تابع إلى مشروعك" }));
     expect(screen.getByText("اكتب رقم هاتف صحيح.")).toBeTruthy();
   });
 
   it("lets an empty optional message through step 3 to review", () => {
     const { container } = render(<ContactForm lang="ar" capabilities={capabilities} />);
-    fireEvent.change(screen.getByLabelText(/اسمك/), { target: { value: "أحمد" } });
-    fireEvent.change(screen.getByLabelText(/العلامة/), { target: { value: "علامتي" } });
-    fireEvent.change(screen.getByLabelText(/البريد الإلكتروني/), { target: { value: "a@example.com" } });
+    fireEvent.change(screen.getByLabelText(/^اسمك/), { target: { value: "أحمد" } });
+    fireEvent.change(screen.getByLabelText(/^العلامة \/ اسم نشاطك/), { target: { value: "علامتي" } });
+    fireEvent.change(screen.getByLabelText(/^البريد الإلكتروني/), { target: { value: "a@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "تابع إلى مشروعك" }));
     fireEvent.click(screen.getByLabelText("شراء الإعلانات"));
     fireEvent.click(screen.getByLabelText("مصر"));
@@ -184,5 +188,86 @@ describe("ContactForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "راجع قبل الإرسال" }));
     expect(container.querySelector("#contact-step-4-body")!.className).not.toContain("hidden");
     expect(screen.queryByText(/2000 حرف أو أقل/)).toBeNull();
+  });
+});
+
+describe("recommended plan follows the estimate", () => {
+  it("never labels a $2,100–3,000 one-time estimate as Launch", () => {
+    const est = estimateRange("full", "SA", "scale", "one-time")!;
+    expect(est).toEqual({ min: 2100, max: 3000, per: "project" });
+    expect(recommendedPlanSlug(est)).toBe("partner");
+    expect(recommendedPlanSlug({ min: 250, max: 800, per: "project" })).toBe("launch");
+    expect(recommendedPlanSlug({ min: 400, max: 1200, per: "month" })).toBe("growth");
+    expect(recommendedPlanSlug({ min: 1000, max: 3000, per: "month" })).toBe("partner");
+    expect(recommendedPlanSlug(null)).toBeNull();
+  });
+
+  it("calculator UI recommends Partner (not Launch) for a big one-time project", () => {
+    render(<PricingSection lang="ar" plans={plans} whatsapp="201000000000" />);
+    pick("الخدمة", "نظام متكامل");
+    pick("السوق", "الإمارات");
+    pick("حجم العمل", "توسع");
+    pick("المدة", "مشروع مرة واحدة");
+    expect(document.body.textContent).toContain("$2,250 – $3,000");
+    expect(document.body.textContent).toContain("الباقة الأنسب مبدئيًا: الشريك");
+    expect(document.body.textContent).not.toContain("الباقة الأنسب مبدئيًا: الانطلاق");
+    const send = screen.getByRole("link", { name: "أرسل طلبي" });
+    expect(send.getAttribute("href")).toContain("plan=partner");
+    // Sticky result bar keeps the estimate + send button on screen.
+    expect(send.closest(".sticky")).toBeTruthy();
+  });
+});
+
+describe("all 42 services in the form", () => {
+  it("lists 42 services in four groups, prefill still checks one", () => {
+    expect(CONTACT_SERVICES).toHaveLength(42);
+    expect(new Set(CONTACT_SERVICES.map((x) => x.group))).toEqual(new Set(["Strategy", "Brand", "Content", "Web"]));
+    const { container } = render(
+      <ContactForm lang="ar" capabilities={capabilities} initial={{ service: "performance" }} />,
+    );
+    const boxes = container.querySelectorAll('input[name="service_needed"]');
+    // 42 services + the not-sure/diagnostic option.
+    expect(boxes).toHaveLength(43);
+    expect((screen.getByLabelText("شراء الإعلانات") as HTMLInputElement).checked).toBe(true);
+    for (const heading of ["التسويق والاستراتيجية", "العلامة والتصميم", "المحتوى والتسويق الرقمي والأداء", "المواقع والتطبيقات"])
+      expect(screen.getByText(heading)).toBeTruthy();
+  });
+
+  it("packs many chosen services within the 400-char cap, overflow kept", () => {
+    const titles = CONTACT_SERVICES.map((x) => x.title_ar);
+    const packed = packServiceNeeded(titles);
+    expect(packed.service_needed.length).toBeLessThanOrEqual(400);
+    expect(packed.overflow.length).toBeGreaterThan(0);
+    expect(packed.service_needed.split("، ").length + packed.overflow.length).toBe(42);
+  });
+
+  it("phone/email say optional, consent is not invalid before submit", () => {
+    const { container } = render(<ContactForm lang="en" capabilities={capabilities} />);
+    expect(screen.getByLabelText(/Phone \/ WhatsApp \(optional\)/)).toBeTruthy();
+    expect(screen.getByLabelText(/Email \(optional\)/)).toBeTruthy();
+    expect(screen.getByText(/Optional — Egyptian mobile/)).toBeTruthy();
+    const consent = container.querySelector("#contact-consent") as HTMLInputElement;
+    expect(consent.required).toBe(false);
+    expect(consent.getAttribute("aria-invalid")).toBeNull();
+    expect(container.querySelector("#contact-consent-error")!.textContent).toBe("\u00a0");
+    // Progress indicator 1/4 is present from the first screen.
+    expect(screen.getByText("Step 1 of 4")).toBeTruthy();
+    expect(screen.getByRole("progressbar", { name: "Form progress" })).toBeTruthy();
+  });
+});
+
+describe("contact page order + market diagnostic intent", () => {
+  it("form comes before the contact cards in DOM (mobile first screen)", () => {
+    const section = { eyebrow_en: "Contact", eyebrow_ar: "تواصل", headline_en: "Tell us", headline_ar: "قول لنا", sub_en: "We reply", sub_ar: "نرد" } as unknown as Tables<"sections">;
+    const contact = { whatsapp: "201000000000", phone: "+201000000000", phone_display: "+20 100 000 0000", email: "a@example.com" } as never;
+    const { container } = render(<Contact section={section} contact={contact} capabilities={capabilities} lang="ar" />);
+    const form = container.querySelector("form")!;
+    const whatsapp = screen.getByRole("link", { name: /كلمنا واتساب/ });
+    expect(form.compareDocumentPosition(whatsapp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("market diagnostic CTA carries intent=diagnostic", () => {
+    const route = readFileSync(join(process.cwd(), "src/routes/$lang.markets.$market.tsx"), "utf-8");
+    expect(route).toContain('intent: "diagnostic"');
   });
 });

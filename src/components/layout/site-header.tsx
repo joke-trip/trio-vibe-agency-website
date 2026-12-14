@@ -17,6 +17,18 @@ import { Cta } from "@/components/ui/cta";
 // full-screen drawer, now with an evidence-tape strip, a vertical red thread
 // through pinned case numbers. Language toggle stays visible, links are
 // min-h-11 (44px), everything is reduced-motion safe and RTL/LTR aware.
+// Arabic counted nouns via CLDR plural categories (same pattern as
+// src/lib/url.ts): 1 قطاع، 2 قطاع، 3-10 قطاعات، 11-99 قطاعًا، 100+ قطاع.
+const arPlural = new Intl.PluralRules("ar");
+function countedWord(count: number, ar: boolean, forms: { one: string; two: string; few: string; many: string; other: string; enOne: string; enMany: string }) {
+  if (!ar) return count === 1 ? forms.enOne : forms.enMany;
+  return forms[arPlural.select(count) as "one" | "two" | "few" | "many" | "other"] ?? forms.other;
+}
+const sectorWord = (n: number, ar: boolean) =>
+  countedWord(n, ar, { one: "قطاع", two: "قطاع", few: "قطاعات", many: "قطاعًا", other: "قطاع", enOne: "sector", enMany: "sectors" });
+const pageWord = (n: number, ar: boolean) =>
+  countedWord(n, ar, { one: "صفحة", two: "صفحة", few: "صفحات", many: "صفحةً", other: "صفحة", enOne: "page", enMany: "pages" });
+
 export function SiteHeader({ shell }: { shell: ShellContent }) {
   const { lang } = shell;
   const ar = lang === "ar";
@@ -24,6 +36,11 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   const [open, setOpen] = useState(false);
   const [shrunk, setShrunk] = useState(false);
   const [dropClosed, setDropClosed] = useState(false);
+  // True while the pointer or keyboard focus is inside the Portfolio
+  // dropdown wrapper (the panel itself opens via CSS :hover/:focus-within).
+  const [dropActive, setDropActive] = useState(false);
+  const dropHoverRef = useRef(false);
+  const dropFocusRef = useRef(false);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [thread, setThread] = useState({ x: 0, w: 0, show: false });
   const reduced = useReducedMotion();
@@ -38,7 +55,13 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   // smaller logo, closer to the top — while every target stays >= 44px.
   useEffect(() => {
     let ticking = false;
-    const onScroll = () => {
+    const onScroll = (event?: Event) => {
+      // The dropdown must not stay open over the content while the page
+      // scrolls under the fixed header. Ignore scrolls inside the panel's
+      // own list (they do not move the page).
+      if (event && event.target === document) {
+        setDropClosed((closed) => (closed ? closed : true));
+      }
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
@@ -50,7 +73,14 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    setOpen(false);
+    // Navigating (including clicking a sector row) closes the dropdown;
+    // it only re-arms once pointer AND focus have both left the wrapper,
+    // so :hover/:focus-within cannot reopen it over the new page.
+    setDropClosed(true);
+    setHoverIndex(null);
+  }, [pathname]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -104,7 +134,6 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         sectors: "معرض الأعمال حسب القطاع",
         menu: "القائمة",
         allWork: "كل ملفات معرض الأعمال",
-        files: "ملفات",
         tape: "أدلة — ملفات القضايا — TRIO VIBE — ",
         skip: "تخطَّ إلى المحتوى",
       }
@@ -120,7 +149,6 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         sectors: "Portfolio by sector",
         menu: "Menu",
         allWork: "All Portfolio files",
-        files: "files",
         tape: "EVIDENCE — CASE FILES — TRIO VIBE — ",
         skip: "Skip to content",
       };
@@ -184,13 +212,26 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     return () => window.removeEventListener("resize", measure);
   }, [targetIndex, pathname, lang]);
 
-  // Orange glow trailing the cursor across the header (CSS vars + transform).
+  // Orange glow trailing the cursor across the header. CSS variables
+  // inherit, so writing them on every pointermove recalculates styles for
+  // the whole header subtree; coalesce to one write per animation frame.
+  const glowFrameRef = useRef(0);
+  const glowPointRef = useRef<{ x: number; y: number } | null>(null);
   const onHeaderPointerMove = (e: React.PointerEvent) => {
     if (reduced || e.pointerType !== "mouse" || !headerRef.current) return;
-    const rect = headerRef.current.getBoundingClientRect();
-    headerRef.current.style.setProperty("--hdr-glow-x", `${e.clientX - rect.left}px`);
-    headerRef.current.style.setProperty("--hdr-glow-y", `${e.clientY - rect.top}px`);
+    glowPointRef.current = { x: e.clientX, y: e.clientY };
+    if (glowFrameRef.current) return;
+    glowFrameRef.current = requestAnimationFrame(() => {
+      glowFrameRef.current = 0;
+      const point = glowPointRef.current;
+      const header = headerRef.current;
+      if (!point || !header) return;
+      const rect = header.getBoundingClientRect();
+      header.style.setProperty("--hdr-glow-x", `${point.x - rect.left}px`);
+      header.style.setProperty("--hdr-glow-y", `${point.y - rect.top}px`);
+    });
   };
+  useEffect(() => () => cancelAnimationFrame(glowFrameRef.current), []);
 
   const sectors = shell.sectors ?? [];
 
@@ -206,9 +247,10 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         params={link.params}
         aria-current={active ? "page" : undefined}
         aria-haspopup={hasDrop ? "true" : undefined}
-        aria-expanded={hasDrop ? hoverIndex === index && !dropClosed : undefined}
+        aria-expanded={hasDrop ? dropActive && !dropClosed : undefined}
         onMouseEnter={() => setHoverIndex(index)}
         onFocus={() => setHoverIndex(index)}
+        onClick={hasDrop ? () => setDropClosed(true) : undefined}
         className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-1 text-[0.85rem] font-medium transition-colors duration-300 hover:text-foreground focus-visible:text-foreground xl:px-3.5 xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
       >
         {/* Case-file numbers return at xl; hiding them at lg is what buys
@@ -230,9 +272,34 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
       <span
         key={link.href}
         className="hdr-has-drop relative flex"
-        onMouseLeave={() => setDropClosed(false)}
-        onBlur={(e) => {
+        onMouseEnter={() => {
+          dropHoverRef.current = true;
+          setDropActive(true);
+          // Fresh entry re-arms a panel closed by scroll/navigation;
+          // Escape keeps it closed because the pointer never left.
+          setDropClosed(false);
+        }}
+        onMouseLeave={() => {
+          dropHoverRef.current = false;
+          if (!dropFocusRef.current) {
+            setDropActive(false);
+            setDropClosed(false);
+          }
+        }}
+        onFocus={(e) => {
+          dropFocusRef.current = true;
+          setDropActive(true);
+          // Only a focus arriving from outside re-arms; Escape returning
+          // focus to the trigger (relatedTarget inside) must stay closed.
           if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropClosed(false);
+        }}
+        onBlur={(e) => {
+          if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+          dropFocusRef.current = false;
+          if (!dropHoverRef.current) {
+            setDropActive(false);
+            setDropClosed(false);
+          }
         }}
       >
         {anchor}
@@ -240,9 +307,12 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
           className="hdr-dropdown"
           role="group"
           aria-label={labels.sectors}
-          style={
-            dropClosed ? { opacity: 0, visibility: "hidden", pointerEvents: "none" } : undefined
-          }
+          style={{
+            width: "min(18rem,86vw)",
+            ...(dropClosed
+              ? { opacity: 0, visibility: "hidden" as const, pointerEvents: "none" as const }
+              : null),
+          }}
         >
           <span className="hdr-dropdown-panel">
             <span aria-hidden className="hdr-drop-pin hdr-drop-pin-a" />
@@ -250,11 +320,15 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
             <Link
               to="/$lang/work"
               params={{ lang }}
-              className="hdr-drop-head flex min-h-11 items-center justify-between gap-3 px-4"
+              onClick={() => setDropClosed(true)}
+              className="hdr-drop-head flex min-h-11 items-center gap-2 px-4"
             >
               <span className="text-sm font-bold">{labels.allWork}</span>
-              <span className="hdr-case-no hdr-case-no-lg">
-                <span dir="ltr">{String(sectors.length).padStart(2, "0")}</span> {labels.files}
+              {/* The shell only carries the sector list, so the count is
+                  labelled as sectors (its real source), not case files. */}
+              <span className="hdr-case-no hdr-case-no-lg inline-flex items-baseline gap-1">
+                <bdi dir="ltr">{String(sectors.length).padStart(2, "0")}</bdi>
+                <span>{sectorWord(sectors.length, ar)}</span>
               </span>
             </Link>
             <span className="hdr-drop-list">
@@ -264,14 +338,15 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                   to="/$lang/work/$sector"
                   params={{ lang, sector: sector.slug }}
                   aria-current={pathname === `/${lang}/work/${sector.slug}` ? "page" : undefined}
-                  className="hdr-drop-row group/row flex min-h-11 items-center gap-3 px-4 text-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:text-foreground"
+                  onClick={() => setDropClosed(true)}
+                  className="hdr-drop-row group/row flex min-h-11 items-center gap-2.5 px-4 text-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:text-foreground"
                 >
                   <span aria-hidden className="hdr-drop-dot" />
                   <span aria-hidden dir="ltr" className="hdr-case-no">
                     {caseNo(sectorIndex)}
                   </span>
-                  <span className="min-w-0 flex-1 truncate">
-                    {ar ? sector.name_ar : sector.name_en}
+                  <span className="min-w-0 truncate">
+                    <bdi>{ar ? sector.name_ar : sector.name_en}</bdi>
                   </span>
                   <ArrowUpRight
                     aria-hidden
@@ -437,7 +512,6 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               transition={{ duration: reduced ? 0 : 0.3 }}
               onClick={close}
               tabIndex={-1}
-              aria-hidden="true"
               className="pointer-events-auto fixed inset-0 z-40 cursor-default bg-black/60 backdrop-blur-md lg:hidden"
             />
             <motion.nav
@@ -465,8 +539,9 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               </div>
               <p className="eyebrow mb-2 mt-5 flex items-center gap-3">
                 <span>{labels.menu}</span>
-                <span aria-hidden className="hdr-case-no hdr-case-no-lg">
-                  <span dir="ltr">{String(links.length).padStart(2, "0")}</span> {labels.files}
+                <span aria-hidden className="hdr-case-no hdr-case-no-lg inline-flex items-baseline gap-1">
+                  <bdi dir="ltr">{String(links.length).padStart(2, "0")}</bdi>
+                  <span>{pageWord(links.length, ar)}</span>
                 </span>
               </p>
               <div className="hdr-menu-links relative flex flex-col">
@@ -543,7 +618,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                         <span aria-hidden dir="ltr" className="hdr-case-no">
                           {caseNo(sectorIndex)}
                         </span>
-                        {ar ? sector.name_ar : sector.name_en}
+                        <bdi>{ar ? sector.name_ar : sector.name_en}</bdi>
                       </Link>
                     ))}
                   </div>

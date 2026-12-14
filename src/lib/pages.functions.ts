@@ -2,28 +2,36 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createPublicClient, unwrap } from "./public-client.server";
 import { parseSettings } from "./settings";
-import { signMedia, signPaths } from "./media.server";
+import { mediaPaths, publicPaths, toMedia } from "./media.server";
+import type { MediaRow, SettingsRow } from "./content.types";
 import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
 import { isRemovedMedia } from "./brand-groups";
 import { articleCoverSector, fallbackArticles, fallbackSectors, fallbackServices, priceRangeFor, sectorAlias, fixSectorName } from "./fallback-content";
 
 const lang = z.enum(["en", "ar"]);
+// Public buckets: stable public URLs, never signed (cacheable, and no
+// storage round trip per page).
+function publicMedia(rows: MediaRow[]) {
+  const urls = publicPaths("media", mediaPaths(rows));
+  return Object.fromEntries(rows.map((row) => [row.id, toMedia(row, urls)]));
+}
 async function shell(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
-  const settings = unwrap(await client.from("site_settings").select("*"));
+  const settings = unwrap(await client.from("site_settings").select("key,value")) as SettingsRow[];
   const parsed = parseSettings(settings, language, requestSiteUrl(process.env["SITE_URL"]));
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const urls = await signPaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]);
-  return { parsed, urls, admin: supabaseAdmin };
+  const urls = publicPaths("media", [parsed.brand.logo_path, parsed.brand.og_path]);
+  return { parsed, urls };
 }
 
 export const getSectorContent = createServerFn({ method: "GET" })
   .inputValidator(z.object({ lang, slug: z.string().regex(/^[a-z0-9-]+$/), page: z.number().int().min(1).max(100).default(1) }))
   .handler(async ({ data }) => {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
-    const { parsed, urls, admin } = await shell(client, data.lang);
     const slug = sectorAlias[data.slug] ?? data.slug;
-    const sectorRow = await client.from("sectors").select("*").eq("slug", slug).eq("visible", true).maybeSingle();
+    const [{ parsed, urls }, sectorRow] = await Promise.all([
+      shell(client, data.lang),
+      client.from("sectors").select("*").eq("slug", slug).eq("visible", true).maybeSingle(),
+    ]);
     const sectorFallback = fallbackSectors.find((s) => s.slug === slug);
     if (!sectorRow.data && !sectorFallback) return null;
     const sectorBase = sectorFallback ?? sectorRow.data!;
@@ -59,7 +67,7 @@ export const getSectorContent = createServerFn({ method: "GET" })
       : [];
     const articles = dbArticles.length ? dbArticles
       : fallbackArticles.filter((a) => articleCoverSector[a.slug_en] === sector.slug).slice(0, 2);
-    const signedMedia = await signMedia(admin, rows);
+    const signedMedia = publicMedia(rows);
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
       sector, sectors: allSectors, sectorCounts, items: rows.map((row) => signedMedia[row.id]!), total: rows.length,
@@ -73,8 +81,10 @@ export const getServiceContent = createServerFn({ method: "GET" })
   .inputValidator(z.object({ lang, slug: z.string().regex(/^[a-z0-9-]+$/) }))
   .handler(async ({ data }) => {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
-    const { parsed, urls, admin } = await shell(client, data.lang);
-    const serviceRow = await client.from("services").select("*").eq("slug", data.slug).eq("status", "published").eq("visible", true).maybeSingle();
+    const [{ parsed, urls }, serviceRow] = await Promise.all([
+      shell(client, data.lang),
+      client.from("services").select("*").eq("slug", data.slug).eq("status", "published").eq("visible", true).maybeSingle(),
+    ]);
     const serviceFallback = fallbackServices.find((s) => s.slug === data.slug);
     if (!serviceRow.data && !serviceFallback) return null;
     const serviceBase = serviceFallback ?? serviceRow.data!;
@@ -115,7 +125,7 @@ export const getServiceContent = createServerFn({ method: "GET" })
         answer_ar: "مكالمة قصيرة، ثم نطاق وسعر ومواعيد مكتوبة قبل الإنتاج." },
     ] as Tables<"faqs">[];
     const mediaRows = unwrap(await client.from("media").select("*").in("section", ["hero", "positioning"]));
-    const media = await signMedia(admin, mediaRows);
+    const media = publicMedia(mediaRows);
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
       service, capabilities, steps, sectors, articles, faqs: serviceFaqs, media,

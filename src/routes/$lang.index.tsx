@@ -4,6 +4,10 @@ import { HomePage } from "@/components/sections/home-page";
 import { pageHead, jsonLd } from "@/components/seo/meta";
 
 export const Route = createFileRoute("/$lang/")({
+  // Loader data stays fresh for a minute on client navigation (the
+  // server function caches the same window); sections themselves are
+  // all in the initial DOM/SSR output.
+  staleTime: 60_000,
   loader: ({ params }) => getHomeContent({ data: { lang: params.lang as "en" | "ar" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";

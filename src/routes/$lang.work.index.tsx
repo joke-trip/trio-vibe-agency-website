@@ -103,7 +103,7 @@ function WorkRoute() {
         </h1>
         <p className="mt-4 max-w-3xl text-base leading-8 text-muted-foreground sm:text-lg sm:leading-9">
           {ar
-            ? "دراسات الحالة فوق مرتبة حسب خدماتنا الأربع: الاستراتيجية، العلامة والتصميم، المحتوى والتسويق الرقمي، والمواقع والتطبيقات. وتحتّها أرشيف صور منفصل حسب القطاع والشركة، عشان القصة ما تختلطش بالعينات البصرية."
+            ? "دراسات الحالة أولًا، مرتبة حسب خدماتنا الأربع: الاستراتيجية، العلامة والتصميم، المحتوى والتسويق الرقمي، والمواقع والتطبيقات. وبعدها أرشيف صور منفصل حسب القطاع والشركة، عشان القصة ما تختلطش بالعينات البصرية."
             : "Case studies come first, organised by our four services: strategy, branding, content and websites. Below them sits a separate visual archive by sector and company, so the story never mixes with image samples."}
         </p>
       </section>
@@ -113,7 +113,7 @@ function WorkRoute() {
       </div>
       <section className="container-site pt-12" aria-labelledby="visual-archive-title">
         <p className="eyebrow">{ar ? "أرشيف الصور" : "Visual archive"}</p>
-        <h2 id="visual-archive-title" className="mt-3 font-display text-[clamp(1.7rem,4vw,2.6rem)] font-bold leading-tight">{ar ? "عينات بصرية حسب القطاع والشركة" : "Visual samples by sector and company"}</h2>
+        <h2 id="visual-archive-title" className="mt-3 scroll-mt-36 font-display text-[clamp(1.7rem,4vw,2.6rem)] font-bold leading-tight">{ar ? "عينات بصرية حسب القطاع والشركة" : "Visual samples by sector and company"}</h2>
         <p className="mt-3 max-w-3xl leading-8 text-muted-foreground">{ar ? "ده أرشيف تنفيذ بصري، مش دراسات حالة. اختار القطاع وابحث عن الشركة وشوف صورها مجمعة تحت اسمها ولوجوها." : "This is a visual execution archive, not case studies. Pick a sector, search a company, and see its images grouped under its name and logo."}</p>
       </section>
       <section
@@ -132,7 +132,7 @@ function WorkRoute() {
       </section>
       <section className="container-site pb-16" aria-labelledby="client-logos-title">
         <p className="eyebrow">{ar ? "شركات عملنا معها" : "Businesses we have worked with"}</p>
-        <h2 id="client-logos-title" className="mt-3 font-display text-[clamp(1.7rem,4vw,2.6rem)] font-bold leading-tight">
+        <h2 id="client-logos-title" className="mt-3 scroll-mt-36 font-display text-[clamp(1.7rem,4vw,2.6rem)] font-bold leading-tight">
           {ar ? "شركات أخرى عملنا معها" : "More businesses we have worked with"}
         </h2>
         <ul className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">

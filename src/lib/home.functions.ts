@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createPublicClient, unwrap } from "./public-client.server";
 import { parseSettings } from "./settings";
-import { signMedia, signPaths } from "./media.server";
+import { mediaPaths, publicPaths, toMedia } from "./media.server";
+import type { MediaRow, SettingsRow } from "./content.types";
 import { requestSiteUrl } from "./server-context";
 import { isRemovedMedia } from "./brand-groups";
 import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices, fixSectorName } from "./fallback-content";
@@ -20,15 +21,47 @@ const sectionCopy: Record<string, Record<string, string>> = {
 
 const input = z.object({ lang: z.enum(["en", "ar"]) });
 
+// Public buckets (media/documents are public-read): stable public URLs,
+// never signed ones — signed URLs change every request and defeat CDN /
+// browser caching. No storage round trips to build them.
+function publicMedia(rows: MediaRow[]) {
+  const urls = publicPaths("media", mediaPaths(rows));
+  return Object.fromEntries(rows.map((row) => [row.id, toMedia(row, urls)]));
+}
+
+// Columns the home/work/services templates actually read. brand_slug is
+// included for the removed-brand filter; if that column has not landed
+// yet the query errors and we retry with select("*") (fallback below),
+// so a pending db/*.sql never empties the page.
+const MEDIA_COLUMNS = "id,sector_id,storage_path,optimized_paths,alt_en,alt_ar,width,height,section,sort_order,visible,focal_x,focal_y,brand_slug";
+
+// Short in-isolate cache: home content changes only when the owner edits
+// in admin, so 60s staleness trades ~17 Supabase round trips per view
+// for one batch a minute. Errors are never cached; fallback merging
+// below still runs on every cache miss exactly as before.
+const HOME_CACHE_TTL_MS = 60_000;
+const homeCache = new Map<string, { at: number; value: Awaited<ReturnType<typeof loadHomeContent>> }>();
+
 export const getHomeContent = createServerFn({ method: "GET" })
   .inputValidator(input)
   .handler(async ({ data }) => {
+    const key = `${data.lang}|${requestSiteUrl(process.env["SITE_URL"])}`;
+    const hit = homeCache.get(key);
+    if (hit && Date.now() - hit.at < HOME_CACHE_TTL_MS) return hit.value;
+    const value = await loadHomeContent(data.lang);
+    homeCache.set(key, { at: Date.now(), value });
+    return value;
+  });
+
+async function loadHomeContent(lang: "en" | "ar") {
+    const data = { lang };
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
-    const settings = unwrap(await client.from("site_settings").select("*"));
+    // One parallel batch (settings included; it used to block the rest).
     const [
-      sections, stats, cases, portfolio, capabilities, channels, pillars, steps,
-      toolGroups, tools, documents, services, sectors, sectorMediaRaw, articles, categories,
+      settings, sections, stats, cases, portfolio, capabilities, channels, pillars, steps,
+      toolGroups, tools, documents, services, sectors, articles, categories,
     ] = await Promise.all([
+      client.from("site_settings").select("key,value").then(unwrap) as Promise<SettingsRow[]>,
       client.from("sections").select("*").eq("visible", true).order("sort_order").then(unwrap),
       client.from("stats").select("*").eq("visible", true).order("sort_order").then(unwrap),
       client.from("cases").select("*").eq("visible", true).order("sort_order").then(unwrap),
@@ -42,11 +75,9 @@ export const getHomeContent = createServerFn({ method: "GET" })
       client.from("documents").select("*").eq("visible", true).order("sort_order").then(unwrap),
       client.from("services").select("*").eq("status", "published").eq("visible", true).order("sort_order").then(unwrap),
       client.from("sectors").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("media").select("*").eq("visible", true).not("sector_id", "is", null).order("sort_order").then(unwrap),
       client.from("articles").select("*").eq("status", "published").eq("visible", true).order("published_at", { ascending: false }).limit(3).then(unwrap),
       client.from("article_categories").select("*").eq("visible", true).order("sort_order").then(unwrap),
     ]);
-    const sectorMedia = sectorMediaRaw.filter((row) => !isRemovedMedia(row));
     const mergedSectors = fallbackSectors.map((fb) => fixSectorName(sectors.find((r) => r.slug === fb.slug) ?? fb));
     const mergedServices = [...services, ...fallbackServices.filter((fb) => !services.some((r) => r.slug === fb.slug))];
     const disciplineSlugs = new Set(["brand", "content", "performance"]);
@@ -60,12 +91,21 @@ export const getHomeContent = createServerFn({ method: "GET" })
       const mediaId = "media_id" in row ? row.media_id : row.cover_media_id;
       if (mediaId) ids.add(mediaId);
     });
-    const mediaRows = ids.size ? unwrap(await client.from("media").select("*").in("id", [...ids])) : [];
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const media = await signMedia(supabaseAdmin, mediaRows);
+    // One media query for both needs (sector wall/covers + referenced
+    // covers) instead of two; referenced ids are only known after the
+    // batch above. Specific columns, with a select("*") retry if a
+    // not-yet-applied db/*.sql column (brand_slug) is missing.
+    const mediaFilter = ids.size ? `sector_id.not.is.null,id.in.(${[...ids].join(",")})` : "sector_id.not.is.null";
+    let mediaResult = await client.from("media").select(MEDIA_COLUMNS).eq("visible", true).or(mediaFilter).order("sort_order");
+    if (mediaResult.error) mediaResult = await client.from("media").select("*").eq("visible", true).or(mediaFilter).order("sort_order") as typeof mediaResult;
+    const allMedia = unwrap(mediaResult) as unknown as MediaRow[];
+    const sectorMediaRaw = allMedia.filter((row) => row.sector_id);
+    const mediaRows = allMedia.filter((row) => ids.has(row.id));
+    const media = publicMedia(mediaRows);
     const parsed = parseSettings(settings, data.lang, requestSiteUrl(process.env["SITE_URL"]));
-    const brandUrls = await signPaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]);
-    const documentSigned = await signPaths(supabaseAdmin, "documents", documents.map((doc) => doc.storage_path));
+    const brandUrls = publicPaths("media", [parsed.brand.logo_path, parsed.brand.og_path]);
+    const documentSigned = publicPaths("documents", documents.map((doc) => doc.storage_path));
+    const sectorMedia = sectorMediaRaw.filter((row) => !isRemovedMedia(row));
     const sectorCounts: Record<string, number> = {};
     sectorMedia.forEach((row) => {
       if (row.sector_id) sectorCounts[row.sector_id] = (sectorCounts[row.sector_id] ?? 0) + 1;
@@ -81,7 +121,7 @@ export const getHomeContent = createServerFn({ method: "GET" })
     const coverRows = mergedSectors.map((sector) => bySector.get(sector.id)?.[0]).filter(Boolean) as typeof sectorMedia;
     const wallRows: typeof sectorMedia = [];
     mergedSectors.forEach((sector) => { const list = bySector.get(sector.id) ?? []; const row = list[1] ?? list[0]; if (row) wallRows.push(row); });
-    const sectorSigned = await signMedia(supabaseAdmin, [...coverRows, ...wallRows]);
+    const sectorSigned = publicMedia([...coverRows, ...wallRows]);
     const sectorCovers: Record<string, (typeof sectorSigned)[string]> = {};
     mergedSectors.forEach((sector, i) => { const row = coverRows[i]; if (row && sectorSigned[row.id]) sectorCovers[sector.id] = sectorSigned[row.id]!; });
     const sectorWall = wallRows.map((row) => sectorSigned[row.id]).filter(Boolean);
@@ -94,4 +134,4 @@ export const getHomeContent = createServerFn({ method: "GET" })
       toolGroups, tools, documents, services: mergedServices, sectors: mergedSectors, sectorCounts, sectorCovers, sectorWall, caseCovers, articles: mergedArticles, categories: mergedCategories, media,
       documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
     };
-  });
+  }

@@ -8,6 +8,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { isRemovedMedia } from "./brand-groups";
 import { articleCoverSector, articleLinks, categoryAlias, fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "./fallback-content";
 import { ogArticleBodies } from "./og-article-bodies.server";
+import { normalizeArticleBody, readingMinutes } from "./article-body";
 
 const lang = z.enum(["en", "ar"]);
 async function context(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
@@ -82,7 +83,18 @@ export const getInsights = createServerFn({ method: "GET" })
     const merged = [...dbArticles.map(deepen), ...local]
       .sort((a, b) => depth(b) - depth(a) || Date.parse(b.published_at ?? b.created_at) - Date.parse(a.published_at ?? a.created_at));
     const PAGE_SIZE = 9;
-    const articles = merged.slice((data.page - 1) * PAGE_SIZE, data.page * PAGE_SIZE).map((a) => ({ ...a, body_ar: "", body_en: "" }));
+    // Reading minutes are computed here, from the actual full body in
+    // each language with the declared formula in article-body.ts, before
+    // bodies are stripped from the list payload. The card therefore shows
+    // exactly what the article page shows — no hardcoded minute table.
+    const articles = merged.slice((data.page - 1) * PAGE_SIZE, data.page * PAGE_SIZE).map((a) => {
+      const full = ogArticleBodies[a.slug_en];
+      return {
+        ...a, body_ar: "", body_en: "",
+        reading_minutes_en: readingMinutes(normalizeArticleBody(full?.en ?? a.body_en ?? "", "en"), "en"),
+        reading_minutes_ar: readingMinutes(normalizeArticleBody(full?.ar ?? a.body_ar ?? "", "ar"), "ar"),
+      };
+    });
     const usedCategorySlugs = new Set([...dbArticles, ...fallbackArticles].map((a) => fallbackCategories.find((c) => c.id === a.category_id)?.slug).filter(Boolean));
     const visibleCategories = categories.filter((c) => usedCategorySlugs.has(c.slug) || articles.some((a) => a.category_id === c.id));
     // Featured is the deepest article, not the featured flag: that flag
@@ -129,13 +141,26 @@ export const getArticle = createServerFn({ method: "GET" })
         documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
       };
     }
-    const articleResult = await client.from("articles").select("*").eq(data.lang === "ar" ? "slug_ar" : "slug_en", data.slug).eq("status", "published").eq("visible", true).maybeSingle();
+    // Look the slug up in both languages: the header language switcher
+    // only swaps the /en|/ar prefix, so /ar/insights/<slug_en> must find
+    // the article (the route then redirects to the canonical slug for
+    // the language) instead of 404ing when slug_ar differs from slug_en.
+    const bySlug = (column: "slug_en" | "slug_ar") =>
+      client.from("articles").select("*").eq(column, data.slug).eq("status", "published").eq("visible", true).maybeSingle();
+    let articleResult = await bySlug(data.lang === "ar" ? "slug_ar" : "slug_en");
+    if (!articleResult.data && !articleResult.error) {
+      articleResult = await bySlug(data.lang === "ar" ? "slug_en" : "slug_ar");
+    }
     if (articleResult.error) throw new Error("Published content is temporarily unavailable.");
     const localArticle = !articleResult.data ? fallbackArticles.find((a) => a.slug_en === data.slug || a.slug_ar === data.slug) : undefined;
     if (!articleResult.data && !localArticle) return null;
     const rawArticle: Tables<"articles"> = (articleResult.data ?? localArticle)!;
     const fbMatch = fallbackArticles.find((a) => a.slug_en === rawArticle.slug_en);
-    const article: Tables<"articles"> = fbMatch ? { ...rawArticle, title_ar: fbMatch.title_ar, title_en: fbMatch.title_en, excerpt_ar: fbMatch.excerpt_ar, excerpt_en: fbMatch.excerpt_en, body_ar: fbMatch.body_ar, body_en: fbMatch.body_en, seo_title_ar: rawArticle.seo_title_ar || fbMatch.seo_title_ar, seo_title_en: rawArticle.seo_title_en || fbMatch.seo_title_en, seo_description_ar: rawArticle.seo_description_ar || fbMatch.seo_description_ar, seo_description_en: rawArticle.seo_description_en || fbMatch.seo_description_en } : rawArticle;
+    const deepened: Tables<"articles"> = fbMatch ? { ...rawArticle, title_ar: fbMatch.title_ar, title_en: fbMatch.title_en, excerpt_ar: fbMatch.excerpt_ar, excerpt_en: fbMatch.excerpt_en, body_ar: fbMatch.body_ar, body_en: fbMatch.body_en, seo_title_ar: rawArticle.seo_title_ar || fbMatch.seo_title_ar, seo_title_en: rawArticle.seo_title_en || fbMatch.seo_title_en, seo_description_ar: rawArticle.seo_description_ar || fbMatch.seo_description_ar, seo_description_en: rawArticle.seo_description_en || fbMatch.seo_description_en } : rawArticle;
+    // Transferred long-form articles keep their full body even on the DB
+    // path; the fallback seed body is only a short stand-in.
+    const fullBody = ogArticleBodies[deepened.slug_en];
+    const article: Tables<"articles"> = fullBody ? { ...deepened, body_en: fullBody.en, body_ar: fullBody.ar } : deepened;
     const [categories, serviceLinks, sectorLinks, relatedLinks, documents, downloadSections] = await Promise.all([
       client.from("article_categories").select("*").then((r) => (r.error ? [] : r.data ?? [])),
       client.from("article_services").select("service_id").eq("article_id", article.id).then((r) => (r.error ? [] : r.data ?? [])),

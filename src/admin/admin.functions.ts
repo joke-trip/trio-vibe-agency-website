@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isAdminTable, registry, tableNames } from "./registry";
 import type { AdminTable } from "./registry";
-import { signPaths } from "@/lib/media.server";
+import { publicPaths } from "@/lib/media.server";
 
 type AuthContext = { supabase: any; userId: string; claims: Record<string, unknown> };
 async function access(context: AuthContext, mfa = true) {
@@ -121,8 +121,8 @@ export const getMediaLibrary = createServerFn({ method: "GET" }).middleware([req
   await access(context as AuthContext);
   const [{ data: media, error }, { data: documents }] = await Promise.all([context.supabase.from("media").select("*").order("created_at", { ascending: false }).limit(250), context.supabase.from("documents").select("*").order("sort_order")]);
   if (error) throw new Error("Could not load media.");
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const signed = await signPaths(supabaseAdmin, "media", (media ?? []).map((row: any) => row.storage_path));
+  // Public bucket: stable public URL (field name kept for the UI).
+  const signed = publicPaths("media", (media ?? []).map((row: any) => row.storage_path));
   return { media: (media ?? []).map((row: any) => ({ ...row, signedUrl: signed.get(row.storage_path) ?? "" })), documents: documents ?? [] };
 });
 
@@ -175,7 +175,7 @@ export const getAdminArticle = createServerFn({ method: "GET" }).middleware([req
     let coverUrl = "";
     if (article.cover_media_id) {
       const { data: media } = await context.supabase.from("media").select("storage_path").eq("id", article.cover_media_id).single();
-      if (media) { const { supabaseAdmin } = await import("@/integrations/supabase/client.server"); coverUrl = (await signPaths(supabaseAdmin, "media", [media.storage_path])).get(media.storage_path) ?? ""; }
+      if (media) coverUrl = publicPaths("media", [media.storage_path]).get(media.storage_path) ?? "";
     }
     return { article, coverUrl };
   });

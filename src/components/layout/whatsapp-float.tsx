@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { WhatsAppIcon } from "@/components/ui/brand-select";
 import { trackEvent } from "@/lib/analytics";
 
@@ -7,12 +8,27 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
   const [blocked, setBlocked] = useState(false);
   const [pastHero, setPastHero] = useState(false);
   const hidden = blocked || !pastHero;
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const pastHeroRef = useRef(false);
+  const rescanRef = useRef<(() => void) | null>(null);
   useEffect(() => {
-    const onScroll = () => setPastHero(window.scrollY > window.innerHeight);
-    onScroll();
+    // Only re-render when the boolean actually flips, not on every
+    // scroll event; coalesce bursts into one frame.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const next = window.scrollY > window.innerHeight;
+      if (next !== pastHeroRef.current) {
+        pastHeroRef.current = next;
+        setPastHero(next);
+      }
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
@@ -47,9 +63,22 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
       setBlocked(visible.size > 0);
     };
     scan();
+    // Re-scanning the whole document on every DOM mutation is wasteful:
+    // most mutations (carousels, counters, menus) never add a blocker.
+    // Only rescan when an added/removed node is, or contains, one of the
+    // blocker selectors; route changes rescan via the effect below.
+    const BLOCKER = "footer, form, button[type='submit'], #start";
+    const touchesBlocker = (node: Node) =>
+      node instanceof Element && (node.matches(BLOCKER) || node.querySelector(BLOCKER) !== null);
     let queued = false;
-    const mutations = new MutationObserver(() => {
+    const mutations = new MutationObserver((records) => {
       if (queued) return;
+      const relevant = records.some(
+        (record) =>
+          [...record.addedNodes].some(touchesBlocker) ||
+          [...record.removedNodes].some(touchesBlocker),
+      );
+      if (!relevant) return;
       queued = true;
       requestAnimationFrame(() => {
         queued = false;
@@ -57,11 +86,24 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
       });
     });
     mutations.observe(document.body, { childList: true, subtree: true });
+    rescanRef.current = scan;
     return () => {
       mutations.disconnect();
       observer.disconnect();
+      rescanRef.current = null;
     };
   }, []);
+  // SPA navigation swaps the page (and its footer/forms/#start) without a
+  // remount; rescan once the new route has painted, plus a delayed pass
+  // for lazily mounted sections.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => rescanRef.current?.());
+    const timer = setTimeout(() => rescanRef.current?.(), 400);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
+  }, [pathname]);
   if (!digits) return null;
   return (
     <a

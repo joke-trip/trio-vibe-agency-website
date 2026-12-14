@@ -2,21 +2,25 @@ import type { Lang, Media } from "@/lib/content.types";
 import { localSrcSet } from "@/lib/responsive-image";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
-import { formatDate, readingTime, readingTimeLabel, slugFor } from "@/lib/url";
+import { formatDate, readingTimeLabel, slugFor } from "@/lib/url";
+import { normalizeArticleBody, readingMinutes } from "@/lib/article-body";
 import { MediaImage } from "@/components/ui/media-image";
 import { articleBrandCover, categoryAlias, fallbackArticles, fallbackCategories } from "@/lib/fallback-content";
-import { ogArticleReadingMinutes, ogArticleSeeds } from "@/lib/og-articles";
+import { ogArticleSeeds } from "@/lib/og-articles";
 import { detectiveRoleById, detectiveRoleForCategory } from "@/lib/detective-system";
 import { DetectiveRoleBadge } from "@/components/ui/detective-role";
 import { ArrowUpRight } from "lucide-react";
 
-export function ArticleCard({ article, categories, media, lang, featured = false }: { article: Tables<"articles">; categories: Tables<"article_categories">[]; media: Record<string, Media>; lang: Lang; featured?: boolean }) {
+export function ArticleCard({ article, categories, media, lang, featured = false }: { article: Tables<"articles"> & { reading_minutes_en?: number; reading_minutes_ar?: number }; categories: Tables<"article_categories">[]; media: Record<string, Media>; lang: Lang; featured?: boolean }) {
   const category = categories.find((item) => item.id === article.category_id);
-  // The list query strips article bodies, so reading time computed from the
-  // row alone collapses to one minute. Use the canonical local body for
-  // known articles; unknown (DB-only) articles keep their own body.
   const local = fallbackArticles.find((item) => item.slug_en === article.slug_en);
-  const bodyText = local ? localized(local, "body", lang) : localized(article, "body", lang);
+  // Reading minutes come from the list query, computed server-side from
+  // the actual full body in this language (see insights.functions.ts and
+  // the declared formula in lib/article-body.ts), so the card matches
+  // the article page. The local-body fallback only covers rows that
+  // arrive without the computed field.
+  const minutes = (lang === "ar" ? article.reading_minutes_ar : article.reading_minutes_en)
+    ?? readingMinutes(normalizeArticleBody(local ? localized(local, "body", lang) : localized(article, "body", lang), lang), lang);
   // A generic DB category ("Articles" / "المقالات") or a mismatched id must
   // not hide the article's real category: fall back to its canonical one.
   const canonicalSlug = category ? (categoryAlias[category.slug] ?? category.slug) : undefined;
@@ -32,6 +36,6 @@ export function ArticleCard({ article, categories, media, lang, featured = false
   return <a href={`/${lang}/insights/${slugFor(article, lang)}`} className={`group relative block min-h-11 overflow-hidden focus-visible:outline-2 focus-visible:outline-primary rounded-2xl border border-border bg-card transition-colors hover:border-primary ${featured ? "grid md:grid-cols-2" : "block"}`}>
     {articleBrandCover[article.slug_en] ? <div className={`overflow-hidden ${featured ? "min-h-72" : "aspect-video"}`}><img src={articleBrandCover[article.slug_en]} srcSet={localSrcSet(articleBrandCover[article.slug_en]!)} sizes={featured ? "(max-width: 768px) 100vw, 960px" : "(max-width: 768px) 100vw, 33vw"} fetchPriority="low" alt={lang === "ar" ? `غلاف مقال: ${article.title_ar}` : `Article cover: ${article.title_en}`} width={1200} height={675} loading="lazy" decoding="async" className="h-full w-full bg-[radial-gradient(circle_at_50%_35%,oklch(72.3%_0.181_48.5/0.22),transparent_62%)] object-contain object-center p-4 transition-transform duration-500 group-hover:scale-[1.01] motion-reduce:transition-none sm:p-6" /></div> : cover ? <MediaImage media={cover} lang={lang} textSafe aspectRatio={featured ? null : "16 / 9"} className={featured ? "h-full min-h-72" : ""} /> : <div className={`grid place-items-center bg-[radial-gradient(circle_at_30%_30%,oklch(72.3%_0.181_48.5/0.25),transparent_65%)] p-8 ${featured ? "min-h-72" : "aspect-video"}`}><span className="font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold text-primary">Trio Vibe</span></div>}
     <span className="absolute start-3 top-3 z-10"><DetectiveRoleBadge role={role} lang={lang} /></span>
-    <div className="p-6 md:p-8"><div className="flex flex-wrap gap-3 text-xs uppercase tracking-[0.12em] rtl:tracking-normal rtl:normal-case text-primary"><span className="[unicode-bidi:plaintext]">{categoryLabel}</span><span className="text-muted-foreground"><bdi>{readingTimeLabel(ogArticleReadingMinutes[article.slug_en]?.[lang] ?? readingTime(bodyText), lang)}</bdi></span></div><h2 className={`mt-4 font-display leading-[1.3] rtl:leading-[1.5] ${featured ? "text-[clamp(1.75rem,3vw,2.5rem)]" : "text-[clamp(1.35rem,2.2vw,1.75rem)]"}`}>{localized(article, "title", lang)}</h2><p className="mt-4 line-clamp-3 text-sm leading-7 text-muted-foreground">{localized(article, "excerpt", lang)}</p><div className="mt-6 flex flex-wrap justify-between gap-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1 font-bold text-primary">{lang === "ar" ? "قراءة المقال" : "Read the article"}<ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" /></span>{article.published_at ? <time dateTime={article.published_at}><bdi>{formatDate(article.published_at, lang)}</bdi></time> : null}</div></div>
+    <div className="p-6 md:p-8"><div className="flex flex-wrap gap-3 text-xs uppercase tracking-[0.12em] rtl:tracking-normal rtl:normal-case text-primary"><span className="[unicode-bidi:plaintext]">{categoryLabel}</span><span className="text-muted-foreground"><bdi>{readingTimeLabel(minutes, lang)}</bdi></span></div><h2 className={`mt-4 font-display leading-[1.3] rtl:leading-[1.5] ${featured ? "text-[clamp(1.75rem,3vw,2.5rem)]" : "text-[clamp(1.35rem,2.2vw,1.75rem)]"}`}>{localized(article, "title", lang)}</h2><p className="mt-4 line-clamp-3 text-sm leading-7 text-muted-foreground">{localized(article, "excerpt", lang)}</p><div className="mt-6 flex flex-wrap justify-between gap-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1 font-bold text-primary">{lang === "ar" ? "قراءة المقال" : "Read the article"}<ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" /></span>{article.published_at ? <time dateTime={article.published_at}><bdi>{formatDate(article.published_at, lang)}</bdi></time> : null}</div></div>
   </a>;
 }

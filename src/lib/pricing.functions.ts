@@ -58,6 +58,9 @@ export const getPricingPlans = createServerFn({ method: "GET" })
           };
         };
       }).from("pricing_plans");
+      // select("*") on purpose: deliverables/excluded/duration columns
+      // land via db/master-audit-pricing-columns.sql, and naming a
+      // missing column would error the whole query into the [] fallback.
       const { data, error } = await table.select("*").eq("visible", true).order("sort_order");
       if (error || !data) return [];
       return data.map(toPlan).filter((plan): plan is Plan => plan !== null);

@@ -138,3 +138,27 @@ export function appendLeadSource(message: string, block: string, maxLength = 200
   const kept = own.length > room ? `${own.slice(0, Math.max(0, room - 1)).trimEnd()}…` : own;
   return `${kept}${separator}${block}`;
 }
+
+/**
+ * service_needed is capped at 400 chars (schema + DB check), but the form
+ * now offers all 42 services — ticking many would overflow and fail the
+ * whole lead. Pack as many titles as fit into service_needed and return
+ * the rest as overflow for the message, so nothing the visitor chose is
+ * lost and validation still passes.
+ */
+export function packServiceNeeded(titles: string[], maxLength = 400): { service_needed: string; overflow: string[] } {
+  const separator = "، ";
+  const kept: string[] = [];
+  const overflow: string[] = [];
+  let length = 0;
+  for (const title of titles) {
+    const extra = (kept.length ? separator.length : 0) + title.length;
+    if (!overflow.length && length + extra <= maxLength) {
+      kept.push(title);
+      length += extra;
+    } else {
+      overflow.push(title);
+    }
+  }
+  return { service_needed: kept.join(separator), overflow };
+}
