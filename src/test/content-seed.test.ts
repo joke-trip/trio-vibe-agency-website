@@ -27,18 +27,18 @@ describe("phase B content seed", () => {
     const rows = workCaseGalleryRows();
     expect(rows.length).toBeGreaterThan(400);
     for (const row of rows) {
-      expect(typeof row.src).toBe("string");
-      expect(String(row.src)).not.toBe("");
+      expect(typeof row["src"]).toBe("string");
+      expect(String(row["src"])).not.toBe("");
     }
-    expect(rows.every((row) => row.case_slug && row.alt_en !== undefined && row.alt_ar !== undefined)).toBe(true);
+    expect(rows.every((row) => row["case_slug"] && row["alt_en"] !== undefined && row["alt_ar"] !== undefined)).toBe(true);
   });
 
   it("seeds chapters and steps for both languages", () => {
     const sections = workCaseSectionRows();
     const steps = workCaseStepRows();
-    expect(sections.some((row) => row.lang === "en")).toBe(true);
-    expect(sections.some((row) => row.lang === "ar")).toBe(true);
-    expect(steps.some((row) => row.lang === "en")).toBe(true);
-    expect(steps.some((row) => row.lang === "ar")).toBe(true);
+    expect(sections.some((row) => row["lang"] === "en")).toBe(true);
+    expect(sections.some((row) => row["lang"] === "ar")).toBe(true);
+    expect(steps.some((row) => row["lang"] === "en")).toBe(true);
+    expect(steps.some((row) => row["lang"] === "ar")).toBe(true);
   });
 });
