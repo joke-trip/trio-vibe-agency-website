@@ -212,11 +212,11 @@ function SectionHeading({ eyebrow, title, sub }: { eyebrow: string; title: strin
     <Reveal>
       <div className="mb-7 md:mb-10">
         <div className="mb-3 flex items-center gap-4">
-          <span aria-hidden className="h-px w-10 shrink-0 bg-primary" />
+          <span aria-hidden className="eyebrow-line h-px w-10 shrink-0 bg-primary" />
           <p className="eyebrow">{eyebrow}</p>
         </div>
         <h2 className="max-w-4xl font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-[1.3] rtl:leading-[1.5]">{title}</h2>
-        {sub ? <p className="mt-4 max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">{sub}</p> : null}
+        {sub ? <p className="mt-3 max-w-2xl text-base leading-[1.85] text-muted-foreground sm:text-lg">{sub}</p> : null}
       </div>
     </Reveal>
   );
@@ -235,21 +235,21 @@ export function AboutPage({ lang }: { lang: Lang }) {
         <div className="relative grid items-center gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
           <Reveal>
             <p className="eyebrow">{t.eyebrow}</p>
-            <h1 className="mt-5 max-w-3xl font-display text-[clamp(2.35rem,7vw,4.8rem)] font-bold leading-[1.18] rtl:leading-[1.4]">{t.title}</h1>
-            <p className="mt-6 max-w-2xl text-lg leading-9 text-muted-foreground sm:text-xl sm:leading-10">{t.intro}</p>
-            <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
+            <h1 className="mt-4 max-w-3xl font-display text-[clamp(2.1rem,4.6vw,3.4rem)] font-bold leading-[1.18] rtl:leading-[1.4]">{t.title}</h1>
+            <p className="mt-4 max-w-2xl text-lg leading-[1.85] text-muted-foreground sm:text-xl sm:leading-[1.85]">{t.intro}</p>
+            <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
               <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">{t.start}</Cta>
               <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">{t.work}</Cta>
             </div>
           </Reveal>
           <Reveal delay={0.08} className="relative mx-auto w-full max-w-xl">
-            <div className="spotlight relative overflow-hidden rounded-[2rem] border border-primary/25 bg-card/70 p-5 shadow-[0_32px_90px_-42px_rgba(0,0,0,0.95)] backdrop-blur sm:p-8">
+            <div className="spotlight relative overflow-hidden rounded-[2rem] border border-primary/25 bg-card/70 p-4 shadow-[0_32px_90px_-42px_rgba(0,0,0,0.95)] backdrop-blur sm:p-8">
               <span aria-hidden className="absolute end-5 top-5 size-3 rounded-full bg-red-500 shadow-[0_0_18px_rgba(239,68,68,0.95)]" />
               <BrandCharacter
                 src="/brand/detective-mobile.svg"
                 tag={t.detectiveTag}
                 eager
-                className="mx-auto w-[min(48vw,320px)] sm:w-[min(70vw,340px)]"
+                className="mx-auto w-[min(42vw,320px)] sm:w-[min(70vw,340px)]"
               />
               <RedThread />
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm font-semibold">
@@ -267,10 +267,10 @@ export function AboutPage({ lang }: { lang: Lang }) {
           <SectionHeading eyebrow={lang === "ar" ? "ملف القضية" : "The case file"} title={t.storyTitle} />
           <Stagger className="grid gap-5">
             {t.story.map((paragraph, index) => (
-              <StaggerItem key={paragraph} className="spotlight relative overflow-hidden rounded-3xl border border-border bg-card/60 p-6 sm:p-8">
+              <StaggerItem key={paragraph} className="spotlight relative overflow-hidden rounded-3xl border border-border bg-card/60 p-5 sm:p-8">
                 <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-red-500 shadow-[0_0_14px_rgba(239,68,68,0.9)]" />
                 <span dir="ltr" className="font-display text-sm font-bold text-primary">0{index + 1}</span>
-                <p className={`mt-4 leading-9 text-muted-foreground ${index === 2 ? "font-display text-2xl font-bold leading-10 text-foreground" : "text-base sm:text-lg"}`}>{paragraph}</p>
+                <p className={`mt-4 leading-[1.85] text-muted-foreground ${index === 2 ? "font-display text-2xl font-bold leading-[1.85] text-foreground" : "text-base sm:text-lg"}`}>{paragraph}</p>
               </StaggerItem>
             ))}
           </Stagger>
@@ -302,7 +302,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                 );
               })}
             </div>
-            <div className="spotlight relative min-h-64 overflow-hidden rounded-[2rem] border border-primary/30 bg-card p-6 sm:p-9">
+            <div className="spotlight relative min-h-64 overflow-hidden rounded-[2rem] border border-primary/30 bg-card p-5 sm:p-9">
               <div aria-hidden className="hero-glow" />
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -314,11 +314,11 @@ export function AboutPage({ lang }: { lang: Lang }) {
                   className="relative z-10 pb-16 sm:pb-20"
                 >
                   <Sparkles className="size-8 text-primary" />
-                  <h3 className="mt-6 font-display text-3xl font-bold leading-10">{current.title}</h3>
-                  <p className="mt-5 text-base leading-8 text-muted-foreground sm:text-lg">{current.clue}</p>
+                  <h3 className="mt-6 font-display text-3xl font-bold leading-[1.85]">{current.title}</h3>
+                  <p className="mt-5 text-base leading-[1.85] text-muted-foreground sm:text-lg">{current.clue}</p>
                   <div className="mt-7 border-t border-dashed border-primary/40 pt-6">
                     <p className="eyebrow">{lang === "ar" ? "خطوتنا" : "Our move"}</p>
-                    <p className="mt-3 text-lg font-semibold leading-9 text-foreground">{current.action}</p>
+                    <p className="mt-3 text-lg font-semibold leading-[1.85] text-foreground">{current.action}</p>
                   </div>
                 </motion.div>
               </AnimatePresence>
@@ -334,7 +334,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
           {t.steps.map((step, index) => {
             const Icon = stepIcons[index] ?? Search;
             return (
-              <StaggerItem key={step.title} className="spotlight group relative overflow-hidden rounded-3xl border border-border bg-card/60 p-6 transition-colors hover:border-primary/50 sm:p-7">
+              <StaggerItem key={step.title} className="spotlight group relative overflow-hidden rounded-3xl border border-border bg-card/60 p-5 transition-colors hover:border-primary/50 sm:p-7">
                 <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-red-500 shadow-[0_0_14px_rgba(239,68,68,0.9)]" />
                 <div className="flex items-center justify-between gap-4">
                   <span className="grid size-12 place-items-center rounded-2xl border border-primary/35 bg-primary/10 text-primary transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none">
@@ -343,7 +343,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                   <span dir="ltr" className="font-display text-3xl font-bold text-primary/80">0{index + 1}</span>
                 </div>
                 <h3 className="mt-7 font-display text-2xl font-bold">{step.title}</h3>
-                <p className="mt-3 leading-8 text-muted-foreground">{step.body}</p>
+                <p className="mt-3 leading-[1.85] text-muted-foreground">{step.body}</p>
               </StaggerItem>
             );
           })}
@@ -352,7 +352,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
 
       <section className="container-site mt-7 sm:mt-10">
         <SectionHeading eyebrow={t.teamEyebrow} title={t.teamTitle} sub={t.teamSub} />
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="about-specialties grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {detectiveRoles.map((role) => (
             <DetectiveRoleCard key={role.id} role={role} lang={lang} compact />
           ))}
@@ -381,11 +381,11 @@ export function AboutPage({ lang }: { lang: Lang }) {
         <Stagger className="grid gap-4 md:grid-cols-3">
           {t.markets.map((market) => (
             <StaggerItem key={market.slug}>
-              <a href={`/${lang}/markets/${market.slug}`} className="spotlight group relative block min-h-36 overflow-hidden rounded-3xl border border-border bg-card/60 p-6 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7">
+              <a href={`/${lang}/markets/${market.slug}`} className="spotlight group relative block min-h-36 overflow-hidden rounded-3xl border border-border bg-card/60 p-5 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7">
                 <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-red-500 shadow-[0_0_14px_rgba(239,68,68,0.9)]" />
                 <Globe2 className="size-8 text-primary transition-transform duration-300 group-hover:rotate-12 motion-reduce:transition-none" />
                 <h3 className="mt-8 font-display text-3xl font-bold">{market.name}</h3>
-                <p className="mt-3 max-w-sm leading-8 text-muted-foreground">{market.body}</p>
+                <p className="mt-3 max-w-sm leading-[1.85] text-muted-foreground">{market.body}</p>
               </a>
             </StaggerItem>
           ))}
@@ -393,13 +393,13 @@ export function AboutPage({ lang }: { lang: Lang }) {
       </section>
 
       <section className="container-site mt-7 sm:mt-10">
-        <Reveal className="relative overflow-hidden rounded-[2rem] border border-primary/30 bg-card px-6 py-8 text-center sm:px-10 sm:py-12">
+        <Reveal className="relative overflow-hidden rounded-[2rem] border border-primary/30 bg-card px-5 py-7 text-center sm:px-10 sm:py-12">
           <div aria-hidden className="hero-glow" />
           <BrandCharacter src="/brand/chess-queen.svg" className="pointer-events-none absolute -bottom-10 start-3 hidden w-28 opacity-90 md:block lg:w-36" />
           <BrandCharacter src="/brand/briefcase-growth.svg" className="pointer-events-none absolute -top-5 end-3 hidden w-36 opacity-90 md:block lg:w-44" />
           <p className="eyebrow relative">{t.ctaEyebrow}</p>
           <h2 className="relative mx-auto mt-4 max-w-3xl font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-[1.35] rtl:leading-[1.55]">{t.ctaTitle}</h2>
-          <p className="relative mx-auto mt-5 max-w-2xl leading-8 text-muted-foreground">{t.ctaBody}</p>
+          <p className="relative mx-auto mt-5 max-w-2xl leading-[1.85] text-muted-foreground">{t.ctaBody}</p>
           <div className="relative mt-8 grid gap-3 sm:flex sm:flex-wrap sm:justify-center">
             <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">{t.start}</Cta>
             <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">{t.work}</Cta>
@@ -413,14 +413,14 @@ export function AboutPage({ lang }: { lang: Lang }) {
 export function AboutTeaser({ lang }: { lang: Lang }) {
   const t = copy[lang];
   return (
-    <section id="about" className="container-site py-5 sm:py-12 lg:py-16">
-      <Reveal className="spotlight relative overflow-hidden rounded-[2rem] border border-primary/25 bg-card/70 p-6 sm:p-10 lg:p-12">
+    <section id="about" className="container-site py-4 sm:py-12 lg:py-16">
+      <Reveal className="spotlight relative overflow-hidden rounded-[2rem] border border-primary/25 bg-card/70 p-5 sm:p-10 lg:p-12">
         <div aria-hidden className="hero-glow" />
         <div className="relative grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
             <p className="eyebrow">{t.teaserEyebrow}</p>
             <h2 className="mt-4 max-w-3xl font-display text-[clamp(1.9rem,5vw,3.2rem)] font-bold leading-[1.3] rtl:leading-[1.5]">{t.teaserTitle}</h2>
-            <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">{t.teaserBody}</p>
+            <p className="mt-5 max-w-2xl text-base leading-[1.85] text-muted-foreground sm:text-lg">{t.teaserBody}</p>
             <div className="mt-7 flex flex-wrap gap-2">
               {(lang === "ar" ? ["هوية", "محتوى", "إعلان", "قياس"] : ["Identity", "Content", "Advertising", "Measurement"]).map((item) => (
                 <span key={item} className="rounded-full border border-primary/30 bg-black/35 px-4 py-2 text-sm font-semibold text-primary">{item}</span>

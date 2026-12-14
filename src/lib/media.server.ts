@@ -20,25 +20,50 @@ export function publicPaths(bucket: string, paths: string[]) {
   return urls;
 }
 
+// Warn once per isolate: a missing service-role key used to fail
+// signing silently (the admin proxy throws, the catch below swallowed
+// it, and private-bucket images just never loaded). The warning names
+// the variable only — never any value.
+let warnedMissingServiceKey = false;
+export function warnIfServiceKeyMissing(): boolean {
+  if (process.env["SUPABASE_SERVICE_ROLE_KEY"]) return false;
+  if (!warnedMissingServiceKey) {
+    warnedMissingServiceKey = true;
+    console.warn(
+      "[media] SUPABASE_SERVICE_ROLE_KEY is not set: signed URLs are unavailable, " +
+      "so image URLs fall back to public paths. If the media/documents buckets are " +
+      "private those images will not load. Set SUPABASE_SERVICE_ROLE_KEY in the server environment.",
+    );
+  }
+  return true;
+}
+
 export async function signPaths(admin: Admin, bucket: string, paths: string[], seconds = 7200) {
-  // Buckets are private until the review-fixes migration is applied, so
-  // signed URLs are the working mechanism. Switch to publicPaths() only
-  // after that migration makes media+documents public-read.
+  // Bucket visibility is not assumed: signed URLs first (works when
+  // private), public fallback in resolvePaths (works when public).
   const urls = new Map<string, string>();
   const unique = [...new Set(paths.filter(Boolean))];
-  for (let index = 0; index < unique.length; index += 80) {
-    const chunk = unique.slice(index, index + 80);
-    let data: { path: string | null; signedUrl: string | null }[] | null = null;
+  if (!unique.length) return urls;
+  if (warnIfServiceKeyMissing()) return urls;
+  const chunks: string[][] = [];
+  for (let index = 0; index < unique.length; index += 80) chunks.push(unique.slice(index, index + 80));
+  // All signing chunks in parallel instead of one round trip at a time.
+  const results = await Promise.all(chunks.map(async (chunk) => {
     try {
       const result = await admin.storage.from(bucket).createSignedUrls(chunk, seconds);
-      if (!result.error) data = result.data;
-    } catch { data = null; }
-    // Signing failure must never 500 the page: content renders without
-    // those images (empty srcs are filtered by components / logo fallback).
+      if (!result.error) return result.data;
+      console.warn(`[media] Signing ${chunk.length} path(s) in bucket "${bucket}" failed; falling back to public URLs for them.`);
+    } catch {
+      console.warn(`[media] Signing ${chunk.length} path(s) in bucket "${bucket}" threw; falling back to public URLs for them.`);
+    }
+    return null;
+  }));
+  // Signing failure must never 500 the page: content renders without
+  // those images (empty srcs are filtered by components / logo fallback).
+  for (const data of results)
     (data ?? []).forEach((item) => {
       if (item.path && item.signedUrl) urls.set(item.path, item.signedUrl);
     });
-  }
   return urls;
 }
 

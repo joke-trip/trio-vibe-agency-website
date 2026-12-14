@@ -22,7 +22,7 @@ export function AnimatedHeading({ text, className = "", as: Tag = "h2", delay = 
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, amount: 0.1, margin: "0px 0px 0px 0px" }}
-      transition={{ staggerChildren: 0.045, delayChildren: delay }}
+      transition={{ staggerChildren: 0.055, delayChildren: delay }}
       aria-label={text}
     >
       {words.map((word, i) => (
@@ -30,8 +30,8 @@ export function AnimatedHeading({ text, className = "", as: Tag = "h2", delay = 
           <motion.span
             className="inline-block will-change-transform"
             variants={{
-              hidden: { y: "110%", opacity: 0, rotate: 1.5 },
-              show: { y: "0%", opacity: 1, rotate: 0, transition: { duration: 0.82, ease: EASE } },
+              hidden: { y: "110%", opacity: 0, rotate: 1.5, filter: "blur(6px)" },
+              show: { y: "0%", opacity: 1, rotate: 0, filter: "blur(0px)", transition: { duration: 0.9, ease: EASE } },
             }}
           >
             {word}
@@ -70,7 +70,13 @@ export function Tilt({ children, className = "", max = 6 }: { children: ReactNod
       animate(px, [0.5, 0.68, 0.5, 0.32, 0.5], { duration: 9, repeat: Infinity, ease: "easeInOut" }),
       animate(py, [0.5, 0.38, 0.55, 0.62, 0.5], { duration: 11, repeat: Infinity, ease: "easeInOut" }),
     ];
-    return () => controls.forEach((c) => c.stop());
+    const onVisibility = () =>
+      controls.forEach((c) => (document.hidden ? c.pause() : c.play()));
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      controls.forEach((c) => c.stop());
+    };
   }, [reduced, px, py]);
   if (reduced) return <div className={className}>{children}</div>;
   return (

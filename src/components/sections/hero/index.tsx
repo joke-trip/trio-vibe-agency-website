@@ -57,6 +57,19 @@ export function Hero({
           { label: "نمو", desc: "حملات تُقاس بالأرقام" },
         ];
 
+  // Pause the ambient glows/background drift while the tab is hidden
+  // (CSS keys off html.tab-hidden in styles.css).
+  useEffect(() => {
+    const onVisibility = () =>
+      document.documentElement.classList.toggle("tab-hidden", document.hidden);
+    onVisibility();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      document.documentElement.classList.remove("tab-hidden");
+    };
+  }, []);
+
   useEffect(() => {
     if (reduced || paused || !inView) return;
     const id = setInterval(() => setStage((s) => (s + 1) % stages.length), STAGE_MS);
@@ -120,7 +133,7 @@ export function Hero({
               : "الهوية والمحتوى والإعلانات في نظام واحد بيجيب عملاء، مش مجرد مشاهدات — للعيادات والتجميل والتجارة الإلكترونية والخدمات في مصر والسعودية والإمارات."}
           </p>
           <div
-            className="hero-fade mt-2.5 grid grid-cols-1 gap-2 sm:mt-4 sm:flex sm:flex-wrap sm:justify-center sm:gap-3"
+            className="hero-fade mt-2 grid grid-cols-1 gap-2 sm:mt-4 sm:flex sm:flex-wrap sm:justify-center sm:gap-3"
             style={{ animationDelay: "0.7s" }}
           >
             <Cta

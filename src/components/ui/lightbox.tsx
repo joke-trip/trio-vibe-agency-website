@@ -76,7 +76,7 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
         >
           <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3">
             <p className="text-sm text-white/80"><span className="bidi-num" dir="ltr">{index + 1} / {total ?? items.length}</span></p>
-            <button ref={closeRef} type="button" onClick={onClose} aria-label={ar ? "إغلاق" : "Close"} className="grid size-11 place-items-center rounded-full border border-white/25 text-white transition-colors hover:border-primary hover:text-primary">
+            <button ref={closeRef} type="button" onClick={onClose} aria-label={ar ? "إغلاق" : "Close"} className="size-11 grid place-items-center rounded-full border border-primary/45 bg-black/60 text-white backdrop-blur-md transition-[transform,box-shadow,border-color,color] duration-300 hover:border-primary hover:text-primary hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer">
               <X className="size-5" />
             </button>
           </div>
@@ -91,15 +91,15 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
             <picture className="contents">
               {item.avifSrcSet ? <source type="image/avif" srcSet={item.avifSrcSet} sizes="100vw" /> : null}
               {item.webpSrcSet ? <source type="image/webp" srcSet={item.webpSrcSet} sizes="100vw" /> : null}
-              <img src={item.src} alt={caption} width={item.width} height={item.height} loading="eager" decoding="async" className="max-h-[62dvh] w-auto max-w-full rounded-2xl border border-white/15 object-contain" />
+              <img src={item.src} alt={caption} width={item.width} height={item.height} loading="eager" decoding="async" className="max-h-[62dvh] w-auto max-w-full rounded-[24px] border border-white/15 object-contain" />
             </picture>
             {caption ? <figcaption className="mt-4 max-w-2xl text-center text-base leading-7 text-white/90">{caption}</figcaption> : null}
           </motion.figure>
           <div className="mx-auto flex w-full max-w-5xl items-center justify-center gap-3" onClick={(e) => e.stopPropagation()}>
-            <button type="button" onClick={() => step(-1)} aria-label={ar ? "الصورة السابقة" : "Previous image"} className="grid size-12 place-items-center rounded-full border border-white/25 text-white transition-colors hover:border-primary hover:text-primary">
+            <button type="button" onClick={() => step(-1)} aria-label={ar ? "الصورة السابقة" : "Previous image"} className="size-12 grid place-items-center rounded-full border border-primary/45 bg-black/60 text-white backdrop-blur-md transition-[transform,box-shadow,border-color,color] duration-300 hover:border-primary hover:text-primary hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer">
               <ChevronLeft className="size-6 rtl:-scale-x-100" />
             </button>
-            <button type="button" onClick={() => step(1)} aria-label={ar ? "الصورة التالية" : "Next image"} className="grid size-12 place-items-center rounded-full border border-white/25 text-white transition-colors hover:border-primary hover:text-primary">
+            <button type="button" onClick={() => step(1)} aria-label={ar ? "الصورة التالية" : "Next image"} className="size-12 grid place-items-center rounded-full border border-primary/45 bg-black/60 text-white backdrop-blur-md transition-[transform,box-shadow,border-color,color] duration-300 hover:border-primary hover:text-primary hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer">
               <ChevronRight className="size-6 rtl:-scale-x-100" />
             </button>
           </div>

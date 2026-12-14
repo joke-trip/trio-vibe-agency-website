@@ -7,7 +7,7 @@ import type { MediaRow, SettingsRow } from "./content.types";
 import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
 import { isRemovedMedia } from "./brand-groups";
-import { articleCoverSector, fallbackArticles, fallbackSectors, fallbackServices, priceRangeFor, sectorAlias, fixSectorName } from "./fallback-content";
+import { fallbackArticlesForSector, fallbackArticlesForService, fallbackSectors, fallbackServices, priceRangeFor, sectorAlias, fixSectorName } from "./fallback-content";
 
 const lang = z.enum(["en", "ar"]);
 // Bucket visibility is NOT assumed: signed first, public fallback.
@@ -58,13 +58,15 @@ export const getSectorContent = createServerFn({ method: "GET" })
     sectorMedia.filter((row) => !isRemovedMedia(row)).forEach((row) => { if (row.sector_id) sectorCounts[row.sector_id] = (sectorCounts[row.sector_id] ?? 0) + 1; });
     const rows = unwrap(mediaResult).filter((row) => !isRemovedMedia(row));
     const articleIds = links.map((link) => link.article_id);
-    const dbArticles = articleIds.length
-      ? unwrap(await client.from("articles").select("*").eq("status", "published").eq("visible", true).in("id", articleIds).limit(6))
-      : [];
-    const articles = dbArticles.length ? dbArticles
-      : fallbackArticles.filter((a) => articleCoverSector[a.slug_en] === sector.slug).slice(0, 2);
+    // Article lookup and media signing are independent: one round.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const signedMedia = await resolveMedia(supabaseAdmin, rows);
+    const [dbArticles, signedMedia] = await Promise.all([
+      articleIds.length
+        ? client.from("articles").select("*").eq("status", "published").eq("visible", true).in("id", articleIds).limit(6).then(unwrap)
+        : Promise.resolve([]),
+      resolveMedia(supabaseAdmin, rows),
+    ]);
+    const articles = dbArticles.length ? dbArticles : fallbackArticlesForSector(sector.slug);
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
       sector, sectors: allSectors, sectorCounts, items: rows.map((row) => signedMedia[row.id]!), total: rows.length,
@@ -105,10 +107,16 @@ export const getServiceContent = createServerFn({ method: "GET" })
       client.from("article_services").select("article_id").eq("service_id", service.id).then((r) => (r.error ? [] : r.data ?? [])),
     ]);
     const ids = links.map((link) => link.article_id);
-    const dbArticles = ids.length
-      ? unwrap(await client.from("articles").select("*").eq("status", "published").eq("visible", true).in("id", ids).limit(6))
-      : [];
-    const articles = dbArticles.length ? dbArticles : fallbackArticles.slice(0, 2);
+    // Article lookup, hero media query and its signing run in parallel
+    // with the FAQ assembly below (which needs none of them).
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const articlesAndMedia = Promise.all([
+      ids.length
+        ? client.from("articles").select("*").eq("status", "published").eq("visible", true).in("id", ids).limit(6).then(unwrap)
+        : Promise.resolve([]),
+      client.from("media").select("*").in("section", ["hero", "positioning"]).then(unwrap)
+        .then((mediaRows) => resolveMedia(supabaseAdmin, mediaRows as MediaRow[])),
+    ]);
     const priceEn = priceRangeFor(service.discipline, "en");
     const priceAr = priceRangeFor(service.discipline, "ar");
     const serviceFaqs = faqs.length ? faqs : [
@@ -121,9 +129,8 @@ export const getServiceContent = createServerFn({ method: "GET" })
         answer_en: "A short call, then a written scope, price and dates before production.",
         answer_ar: "مكالمة قصيرة، ثم نطاق وسعر ومواعيد مكتوبة قبل الإنتاج." },
     ] as Tables<"faqs">[];
-    const mediaRows = unwrap(await client.from("media").select("*").in("section", ["hero", "positioning"]));
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const media = await resolveMedia(supabaseAdmin, mediaRows);
+    const [dbArticles, media] = await articlesAndMedia;
+    const articles = dbArticles.length ? dbArticles : fallbackArticlesForService(service.slug);
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
       service, capabilities, steps, sectors, articles, faqs: serviceFaqs, media,

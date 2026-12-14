@@ -62,7 +62,7 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
         aria-activedescendant={open ? `${listId}-${active}` : undefined}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKey}
-        className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border bg-background/70 px-4 py-3 text-start text-base outline-none transition-colors focus-visible:border-primary ${open ? "border-primary" : "border-border hover:border-primary/60"}`}
+        className={`flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border bg-black/55 px-4 py-3 text-start text-base shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md transition-[border-color,box-shadow] duration-300 hover:shadow-[0_0_24px_-12px_oklch(72.3%_0.181_48.5/0.75)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${open ? "border-primary" : "border-border hover:border-primary/60"}`}
       >
         <span className={`min-w-0 truncate ${selected ? "font-medium" : "text-muted-foreground"}`}>{selected?.label ?? placeholder}</span>
         <ChevronDown aria-hidden className={`size-5 shrink-0 text-primary transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
@@ -86,7 +86,7 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
                   tabIndex={-1}
                   onMouseEnter={() => setActive(i)}
                   onPointerDown={(e) => { e.preventDefault(); choose(option); }} onClick={(e) => { if (e.detail === 0) choose(option); }}
-                  className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-start text-base transition-colors ${i === active ? "bg-primary/15 text-foreground" : "text-muted-foreground"} ${option.value === value ? "font-semibold text-primary" : ""}`}
+                  className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-start text-base transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${i === active ? "bg-primary/15 text-foreground" : "text-muted-foreground"} ${option.value === value ? "font-semibold text-primary" : ""}`}
                 >
                   <span>{option.label}{option.hint ? <span className="ms-2 text-sm text-muted-foreground">{option.hint}</span> : null}</span>
                   {option.value === value ? <Check aria-hidden className="size-5 shrink-0 text-primary" /> : null}

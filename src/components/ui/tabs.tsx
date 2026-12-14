@@ -3,6 +3,8 @@ import * as TabsPrimitive from "@radix-ui/react-tabs";
 
 import { cn } from "@/lib/utils";
 
+// Chip tabs in the unified family: black-glass pill rail, 44px triggers,
+// gradient active state, press .97, orange focus outline, disabled .55.
 const Tabs = TabsPrimitive.Root;
 
 const TabsList = React.forwardRef<
@@ -12,7 +14,7 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      "inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground",
+      "inline-flex min-h-11 flex-wrap items-center justify-center gap-1 rounded-full border border-primary/30 bg-black/55 p-1 text-muted-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_16px_36px_-24px_rgb(0_0_0/0.9)] backdrop-blur-md",
       className,
     )}
     {...props}
@@ -27,7 +29,7 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background cursor-pointer transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow",
+      "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-5 py-2 text-sm font-bold cursor-pointer transition-[transform,box-shadow,border-color,background-color,color,opacity] duration-300 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-55 disabled:cursor-not-allowed active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 hover:text-foreground data-[state=active]:border data-[state=active]:border-orange-200/50 data-[state=active]:bg-[linear-gradient(120deg,oklch(84%_0.125_64),oklch(76%_0.17_52)_55%,oklch(69%_0.185_44))] data-[state=active]:text-primary-foreground data-[state=active]:shadow-[0_14px_32px_-14px_oklch(72.3%_0.181_48.5/0.85)]",
       className,
     )}
     {...props}
@@ -42,7 +44,7 @@ const TabsContent = React.forwardRef<
   <TabsPrimitive.Content
     ref={ref}
     className={cn(
-      "mt-2 ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+      "mt-2 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
       className,
     )}
     {...props}

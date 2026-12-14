@@ -97,11 +97,7 @@ async function loadHomeContent(lang: "en" | "ar") {
     const allMedia = unwrap(mediaResult) as unknown as MediaRow[];
     const sectorMediaRaw = allMedia.filter((row) => row.sector_id);
     const mediaRows = allMedia.filter((row) => ids.has(row.id));
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const media = await resolveMedia(supabaseAdmin, mediaRows);
     const parsed = parseSettings(settings, data.lang, requestSiteUrl(process.env["SITE_URL"]));
-    const brandUrls = await resolvePaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]);
-    const documentSigned = await resolvePaths(supabaseAdmin, "documents", documents.map((doc) => doc.storage_path));
     const sectorMedia = sectorMediaRaw.filter((row) => !isRemovedMedia(row));
     const sectorCounts: Record<string, number> = {};
     sectorMedia.forEach((row) => {
@@ -118,7 +114,15 @@ async function loadHomeContent(lang: "en" | "ar") {
     const coverRows = mergedSectors.map((sector) => bySector.get(sector.id)?.[0]).filter(Boolean) as typeof sectorMedia;
     const wallRows: typeof sectorMedia = [];
     mergedSectors.forEach((sector) => { const list = bySector.get(sector.id) ?? []; const row = list[1] ?? list[0]; if (row) wallRows.push(row); });
-    const sectorSigned = await resolveMedia(supabaseAdmin, [...coverRows, ...wallRows]);
+    // All four signing rounds in parallel: referenced media, brand
+    // logo/OG, documents and sector covers/wall are independent.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [media, brandUrls, documentSigned, sectorSigned] = await Promise.all([
+      resolveMedia(supabaseAdmin, mediaRows),
+      resolvePaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]),
+      resolvePaths(supabaseAdmin, "documents", documents.map((doc) => doc.storage_path)),
+      resolveMedia(supabaseAdmin, [...coverRows, ...wallRows]),
+    ]);
     const sectorCovers: Record<string, (typeof sectorSigned)[string]> = {};
     mergedSectors.forEach((sector, i) => { const row = coverRows[i]; if (row && sectorSigned[row.id]) sectorCovers[sector.id] = sectorSigned[row.id]!; });
     const sectorWall = wallRows.map((row) => sectorSigned[row.id]).filter(Boolean);

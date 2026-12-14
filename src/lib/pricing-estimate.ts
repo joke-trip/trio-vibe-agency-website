@@ -4,6 +4,12 @@
 // - A project estimate never undercuts Launch ($250–800); a monthly
 //   estimate never undercuts Growth ($400–1,200).
 // - The estimate never exceeds the widest published ceiling ($3,000).
+// - A plan is only ever recommended on the estimate's own billing basis:
+//   a one-time project is never recommended a monthly plan (and vice
+//   versa). When the estimate rises above the ceiling of every plan on
+//   its basis (a project above Launch's $800), no plan is recommended
+//   and the result says so explicitly (`abovePlanCeiling`) instead of
+//   dressing the number up as the closest plan on the other basis.
 // - A budget *range* only "fully covers" the estimate when the bottom of
 //   the user's range reaches the top of the estimate. Anything else is
 //   described as partial/uncertain, never as full coverage.
@@ -35,7 +41,16 @@ export const BUDGET_RANGES: Record<string, { min: number; max: number }> = {
 
 const round50 = (n: number) => Math.round(n / 50) * 50;
 
-export type Estimate = { min: number; max: number; per: "project" | "month" };
+export type Estimate = {
+  min: number;
+  max: number;
+  per: "project" | "month";
+  /** Highest published plan ceiling on this estimate's billing basis. */
+  planCeiling: number;
+  /** True when the estimate's top sits above that ceiling, so no plan
+   *  on the same basis honestly covers it and none is recommended. */
+  abovePlanCeiling: boolean;
+};
 
 export function estimateRange(
   service: string,
@@ -54,12 +69,15 @@ export function estimateRange(
   const rangeCeiling = per === "month" ? GROWTH_MAX : LAUNCH_MAX;
   const max = Math.min(ESTIMATE_CAP, Math.max(rangeCeiling, round50(base[1] * factor)));
   const min = Math.min(Math.max(floor, round50(base[0] * factor)), max - 200);
-  return { min, max, per };
+  // Ceiling of the widest approved plan on this basis: Launch $800 for a
+  // one-time project, Partner $3,000 for a monthly retainer.
+  const planCeiling = per === "month" ? ESTIMATE_CAP : LAUNCH_MAX;
+  return { min, max, per, planCeiling, abovePlanCeiling: max > planCeiling };
 }
 
 export type BudgetFit = "below" | "full" | "covers-low-end" | "may-reach-low-end" | "";
 
-export function budgetFitKind(estimate: Estimate | null, budget: string): BudgetFit {
+export function budgetFitKind(estimate: Pick<Estimate, "min" | "max" | "per"> | null, budget: string): BudgetFit {
   if (!estimate || !budget) return "";
   const range = BUDGET_RANGES[budget];
   if (!range) return "";
@@ -69,30 +87,56 @@ export function budgetFitKind(estimate: Estimate | null, budget: string): Budget
   return "may-reach-low-end";
 }
 
-// Approved published plan ranges only — the recommendation must be the
-// plan whose range actually covers/overlaps the estimate most, never a
-// timeline shortcut (a one-time estimate can reach $2,100–3,000, far
-// above Launch $250–800, and must not be labelled Launch).
+// Approved published plan ranges only. The recommendation is confined
+// to the estimate's own billing basis: a one-time project can only ever
+// be recommended Launch, a monthly estimate only Growth or Partner.
+// A one-time estimate can reach $2,100–3,000 — far above Launch
+// $250–800 — and the honest result there is "above the one-time plan
+// ceiling, no plan recommended", never a monthly plan relabelled as
+// the project's plan.
 export const PLAN_RANGES_ESTIMATE: Record<string, { min: number; max: number; per: "project" | "month" }> = {
   launch: { min: LAUNCH_MIN, max: LAUNCH_MAX, per: "project" },
   growth: { min: GROWTH_MIN, max: GROWTH_MAX, per: "month" },
   partner: { min: 1000, max: ESTIMATE_CAP, per: "month" },
 };
 
-export function recommendedPlanSlug(estimate: Estimate | null): string | null {
-  if (!estimate) return null;
+export type PlanRecommendation = {
+  /** Recommended plan slug, or null when no plan on the estimate's
+   *  billing basis honestly covers the estimate. */
+  slug: string | null;
+  status: "recommended" | "above-plan-ceiling" | "below-plan-floor" | "no-estimate";
+  /** Ceiling of the widest approved plan on the estimate's basis. */
+  planCeiling: number | null;
+  per: "project" | "month" | null;
+};
+
+export function planRecommendation(
+  estimate: Pick<Estimate, "min" | "max" | "per"> | null,
+): PlanRecommendation {
+  if (!estimate) return { slug: null, status: "no-estimate", planCeiling: null, per: null };
+  const sameBasis = Object.entries(PLAN_RANGES_ESTIMATE).filter(([, plan]) => plan.per === estimate.per);
+  const planCeiling = Math.max(...sameBasis.map(([, plan]) => plan.max));
+  const planFloor = Math.min(...sameBasis.map(([, plan]) => plan.min));
+  if (estimate.max > planCeiling)
+    return { slug: null, status: "above-plan-ceiling", planCeiling, per: estimate.per };
+  if (estimate.max < planFloor)
+    return { slug: null, status: "below-plan-floor", planCeiling, per: estimate.per };
   let best: string | null = null;
-  let bestOverlap = -1;
-  let bestPerMatch = false;
-  for (const [slug, plan] of Object.entries(PLAN_RANGES_ESTIMATE)) {
+  let bestOverlap = 0;
+  for (const [slug, plan] of sameBasis) {
     const overlap = Math.max(0, Math.min(estimate.max, plan.max) - Math.max(estimate.min, plan.min));
-    const perMatch = plan.per === estimate.per;
-    // Most overlap wins; ties prefer the same billing basis, then the
-    // earlier (smaller) plan, so $250–800 stays Launch and $400–1,200
-    // monthly stays Growth.
-    if (overlap > bestOverlap || (overlap === bestOverlap && perMatch && !bestPerMatch)) {
-      best = slug; bestOverlap = overlap; bestPerMatch = perMatch;
-    }
+    // Most overlap on the same basis wins; ties keep the earlier
+    // (smaller) plan, so $250–800 stays Launch and $400–1,200 monthly
+    // stays Growth.
+    if (overlap > bestOverlap) { best = slug; bestOverlap = overlap; }
   }
-  return best;
+  return best
+    ? { slug: best, status: "recommended", planCeiling, per: estimate.per }
+    : { slug: null, status: "below-plan-floor", planCeiling, per: estimate.per };
+}
+
+export function recommendedPlanSlug(
+  estimate: Pick<Estimate, "min" | "max" | "per"> | null,
+): string | null {
+  return planRecommendation(estimate).slug;
 }

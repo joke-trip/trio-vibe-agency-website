@@ -130,7 +130,10 @@ html[dir="rtl"] *, html[dir="rtl"] .eyebrow { letter-spacing: 0; }
 .filter-scroll { overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 1rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; mask-image: linear-gradient(to right, black 92%, transparent); }
 .filter-scroll::-webkit-scrollbar { display: none; }
 html[dir="rtl"] .filter-scroll { mask-image: linear-gradient(to left, black 92%, transparent); }
-img { height: auto; object-fit: cover; }
+/* No global img height/object-fit here: an unlayered rule beats Tailwind's
+   layered height/object-fit utilities (it stretched the services detective to
+   its natural 760px height and cropped contain images). Sizing/fit is set
+   per-image in markup; max-width:100% stays in @layer base above. */
 @media (max-width: 640px) {
   .container-site { width: min(100% - 2rem, 80rem); }
   section { scroll-margin-top: 5rem; }
@@ -1717,4 +1720,67 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
   #top .welcome3d-sheen{animation-duration:8s}
   #top .welcome3d-chart i{animation-duration:3s}
   .hdr-bar{backdrop-filter:blur(10px)}
+}
+
+/* --- Visual fixes pass (2026-12-14): unified motion, hero fold, touch ---
+   Eyebrow rule draws from the inline-start side (right in RTL, left in
+   LTR); Reveal is more pronounced and honours --reveal-offset (the
+   scroll-range form of Reveal's delay prop); ambient glows pause while
+   the tab is hidden; the mobile hero reclaims ~44px so both CTAs sit
+   inside the first 390px screen without gluing card/header/text. */
+.eyebrow-line{transform-origin:left center}
+html[dir="rtl"] .eyebrow-line{transform-origin:right center}
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion: no-preference){
+    .eyebrow-line{animation:tvEyebrowDraw .7s cubic-bezier(.16,1,.3,1) both;
+      animation-timeline:view();animation-range:entry 0% entry 30%}
+    .reveal-anim{animation:tvRevealUp .82s cubic-bezier(.16,1,.3,1) both;
+      animation-timeline:view();
+      animation-range:entry var(--reveal-offset,0%) entry calc(var(--reveal-offset,0%) + 35%)}
+    .stagger-anim>.stagger-item:nth-child(2){animation-range:entry 3% entry 38%}
+    .stagger-anim>.stagger-item:nth-child(3){animation-range:entry 6% entry 41%}
+    .stagger-anim>.stagger-item:nth-child(4){animation-range:entry 9% entry 44%}
+    .stagger-anim>.stagger-item:nth-child(n+5){animation-range:entry 12% entry 47%}
+  }
+}
+@keyframes tvEyebrowDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes tvRevealUp{from{transform:translateY(28px) scale(.985);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+/* Ambient glow/drift pauses while the tab is hidden (hero sets the class). */
+html.tab-hidden body::after,html.tab-hidden .hero-glow,html.tab-hidden .tv-bg-glow,
+html.tab-hidden #top::before{animation-play-state:paused!important}
+/* Visible keyboard focus on the hero detective button. */
+.hero-detective:focus-visible{outline:2px solid var(--ring);outline-offset:3px;border-radius:1rem;
+  filter:drop-shadow(0 0 14px oklch(72.3% .181 48.5/.8))}
+/* Touch targets >=44px (unlayered rules below beat the layered utilities,
+   so they must carry the 44px themselves). */
+footer a{min-height:44px}
+@media(max-height:900px){.mobile-menu .menu-sectors a{min-height:2.75rem}}
+/* Arabic article line-height stays <=1.9. */
+.prose-article p,.prose-article li{line-height:1.85}
+/* About specialties in two phone columns: stack each card's art over its
+   text so the half-width card stays readable. */
+@media(max-width:640px){
+  .about-specialties .evidence-board>div:last-child{grid-template-columns:1fr;padding:.85rem;gap:.5rem}
+  .about-specialties h3{font-size:1.05rem;line-height:1.45}
+  .about-specialties p{font-size:.85rem;line-height:1.7}
+}
+/* Calmer hero infinites on phones: identity motion (card float, chips,
+   ring, background drift, detective) stays visible; secondary loops
+   slow down or rest. Desktop keeps the full set, glow-b slower. */
+@media(max-width:768px){
+  #top .hero-glow-b{animation:none;opacity:.5}
+  #top .welcome3d-sheen{animation-duration:12s}
+  #top .welcome3d-chart i{animation-duration:4s}
+  #top .welcome3d-chip{animation-duration:6s}
+  #top .welcome3d-kicker{animation:none}
+}
+/* Mobile hero fold (~44px reclaimed, gaps preserved: header->scene
+   >=33px, detective strip still fully reserved with a 24px gap to the
+   eyebrow, CTAs still 52px tall). */
+@media(max-width:640px){
+  .home-page #top,#top{padding-top:calc(7.25rem + env(safe-area-inset-top))}
+  #top .hero-main{margin-bottom:calc(var(--det-h) + 1.5rem)}
+  #top .hero-main .welcome3d{padding-block:1rem}
+  #top .hero-main .welcome3d-chart{height:24px}
+  #top .hero-cta{min-height:3.25rem}
 }

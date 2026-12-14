@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { BrandSelect, WhatsAppIcon } from "@/components/ui/brand-select";
-import { budgetFitKind, estimateRange, recommendedPlanSlug } from "@/lib/pricing-estimate";
+import { budgetFitKind, estimateRange, planRecommendation, recommendedPlanSlug } from "@/lib/pricing-estimate";
 import { contactHref } from "@/lib/contact-prefill";
 import { planDetails } from "@/lib/master-audit-content";
 import { trackEvent } from "@/lib/analytics";
@@ -49,7 +49,7 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
     return plans.find(p => p.slug === slug) ?? plans[index] ?? null;
   }, [estimate, plans]);
   const recommendedRange = recommended ? PLAN_RANGES[recommended.slug] : undefined;
-  const recommendedPerMismatch = Boolean(estimate && recommendedRange && recommendedRange.per !== estimate.per);
+  const recommendation = planRecommendation(estimate);
   // A budget range only "fully covers" when its bottom reaches the top of
   // the estimate; overlaps are described as partial, never as coverage.
   const budgetFit = useMemo(() => {
@@ -213,7 +213,7 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
           <p className="min-h-12 text-base leading-6 text-muted-foreground">{ar ? `لسه ناقص: ${missing.join(" و")}. كمّل الاختيارات عشان يظهر النطاق التقديري وزر الإرسال هنا.` : `Still needed: ${missing.join(", ")}. Finish the choices and the estimate and send button appear here.`}</p>
           <button type="button" onClick={focusFirstMissing} className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full px-6 py-3 text-base font-bold btn-primary">{ar ? "كمّل الاختيارات" : "Finish the choices"}</button>
         </div> : <>
-        {recommended && <p className="text-sm font-semibold text-muted-foreground">{ar ? "الباقة الأنسب مبدئيًا:" : "Initial recommended plan:"} <span className="text-foreground">{ar ? recommended.name_ar : recommended.name_en}</span>{recommendedRange ? <span> (<span className="bidi-num">${fmt(recommendedRange.min)}–${fmt(recommendedRange.max)}</span> {recommendedRange.per === "month" ? (ar ? "/ شهري" : "/ month") : (ar ? "/ للمشروع" : "/ project")})</span> : null}{recommendedPerMismatch ? <span className="block font-medium">{ar ? "نطاق تقديرك أعلى من باقة المشروع مرة واحدة، فأقرب باقة لنطاقك شهرية؛ الرقم النهائي لمشروعك يثبت كتابةً في العرض." : "Your estimate sits above the one-time project plan, so the closest plan range is monthly; your project figure is fixed in writing in the proposal."}</span> : null}</p>}
+        {recommended ? <p className="text-sm font-semibold text-muted-foreground">{ar ? "الباقة الأنسب مبدئيًا:" : "Initial recommended plan:"} <span className="text-foreground">{ar ? recommended.name_ar : recommended.name_en}</span>{recommendedRange ? <span> (<span className="bidi-num">${fmt(recommendedRange.min)}–${fmt(recommendedRange.max)}</span> {recommendedRange.per === "month" ? (ar ? "/ شهري" : "/ month") : (ar ? "/ للمشروع" : "/ project")})</span> : null}</p> : recommendation.status === "above-plan-ceiling" ? <p className="text-sm font-semibold text-muted-foreground">{ar ? <>نطاقك أعلى من سقف باقة المشروع مرة واحدة (<span className="bidi-num">${fmt(recommendation.planCeiling ?? 800)}</span>)، فمش هنقترح باقة شهرية لمشروع مرة واحدة؛ الرقم النهائي يثبت كتابةً في العرض حسب النطاق.</> : <>Your range sits above the one-time project plan ceiling (<span className="bidi-num">${fmt(recommendation.planCeiling ?? 800)}</span>), so we will not suggest a monthly plan for a one-time project; the final figure is fixed in writing in the proposal.</>}</p> : null}
         <p className="mt-1 min-h-8 font-display text-xl font-bold leading-8 text-primary sm:text-2xl">{estimateText}</p>
         <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3"><a className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full px-6 py-3 text-base font-bold btn-primary sm:flex-none sm:px-8" href={contactHref(lang, { service, market, scope, timeline, budget: budget || undefined, plan: recommended?.slug, summary })}>{ar ? "أرسل طلبي" : "Send my request"}</a>
         {whatsapp && <a onClick={() => trackEvent("whatsapp_click", { location: "pricing_calculator" })} className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-base font-semibold btn-secondary" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(summary)}`}><WhatsAppIcon className="me-2 inline size-5" />WhatsApp</a>}</div>

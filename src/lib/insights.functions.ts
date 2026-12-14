@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createPublicClient, unwrap } from "./public-client.server";
 import { parseSettings } from "./settings";
-import { signMedia, signPaths } from "./media.server";
+import { resolveMedia, resolvePaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
 import { isRemovedMedia } from "./brand-groups";
@@ -15,7 +15,7 @@ async function context(client: ReturnType<typeof createPublicClient>, language: 
   const settings = unwrap(await client.from("site_settings").select("*"));
   const parsed = parseSettings(settings, language, requestSiteUrl(process.env["SITE_URL"]));
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const urls = await signPaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]);
+  const urls = await resolvePaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]);
   return { parsed, urls, admin: supabaseAdmin };
 }
 
@@ -25,12 +25,13 @@ async function attachSectorCovers(client: ReturnType<typeof createPublicClient>,
   if (!need.length) return;
   const slugs = [...new Set(need.map((a) => articleCoverSector[a.slug_en]!))];
   const sectors = await client.from("sectors").select("id,slug").in("slug", slugs).then((r) => (r.error ? [] : r.data ?? []));
-  for (const sector of sectors) {
+  // Each sector's cover lookup + signing in parallel, not one by one.
+  await Promise.all(sectors.map(async (sector) => {
     const rows = await client.from("media").select("*").eq("sector_id", sector.id).eq("visible", true).order("sort_order").limit(8).then((r) => (r.error ? [] : (r.data ?? []).filter((row) => !isRemovedMedia(row)).slice(0, 1)));
-    if (!rows.length) continue;
-    const signed = await signMedia(admin, rows);
+    if (!rows.length) return;
+    const signed = await resolveMedia(admin, rows);
     need.filter((a) => articleCoverSector[a.slug_en] === sector.slug).forEach((a) => { a.cover_media_id = rows[0]!.id; Object.assign(media, signed); });
-  }
+  }));
 }
 export const getInsights = createServerFn({ method: "GET" })
   .inputValidator(z.object({ lang, query: z.string().max(100).default(""), category: z.string().max(80).default(""), page: z.number().int().min(1).max(1000).default(1) }))
@@ -127,7 +128,7 @@ export const getArticle = createServerFn({ method: "GET" })
         client.from("documents").select("*").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
         client.from("sections").select("*").eq("key", "downloads").eq("visible", true).then((r) => (r.error ? [] : r.data ?? [])),
       ]);
-      const documentSigned = await signPaths(admin, "documents", documents.map((doc) => doc.storage_path));
+      const documentSigned = await resolvePaths(admin, "documents", documents.map((doc) => doc.storage_path));
       return {
         ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
         article: ogArticleBodies[fast.slug_en] ? { ...fast, body_en: ogArticleBodies[fast.slug_en]!.en, body_ar: ogArticleBodies[fast.slug_en]!.ar } : fast,
@@ -177,24 +178,38 @@ export const getArticle = createServerFn({ method: "GET" })
       sectorIds.length ? client.from("sectors").select("*").in("id", sectorIds).then((r) => (r.error ? [] : r.data ?? [])) : [],
       relatedIds.length ? client.from("articles").select("*").eq("status", "published").in("id", relatedIds).then((r) => (r.error ? [] : r.data ?? [])) : [],
     ]);
-    const mediaRows = article.cover_media_id ? unwrap(await client.from("media").select("*").eq("id", article.cover_media_id)) : [];
-    const media = await signMedia(admin, mediaRows);
-    if (!article.cover_media_id) await attachSectorCovers(client, admin, [article], media);
-    const documentSigned = await signPaths(admin, "documents", documents.map((doc) => doc.storage_path));
-    const relatedList = (related.length ? related : fallbackArticles.filter((a) => a.slug_en !== article.slug_en)
-      .sort((a, b) => (ogArticleBodies[b.slug_en] ? 1 : 0) - (ogArticleBodies[a.slug_en] ? 1 : 0)).slice(0, 2))
+    // Fallback related articles come from the topical link graph
+    // (category/role/shared vocabulary, inbound-balanced), never the
+    // catalogue's first two.
+    const relatedList = (related.length ? related
+      : (articleLinks[article.slug_en]?.related ?? [])
+        .map((slug) => fallbackArticles.find((a) => a.slug_en === slug))
+        .filter((a): a is NonNullable<typeof a> => Boolean(a)))
       .filter((a, i, all) => all.findIndex((x) => x.title_en === a.title_en) === i);
-    const relatedMedia: Record<string, import("./content.types").Media> = {};
     const relatedCoverIds = [...new Set(relatedList.map((a) => a.cover_media_id).filter((id): id is string => Boolean(id)))];
-    if (relatedCoverIds.length) Object.assign(relatedMedia, await signMedia(admin, unwrap(await client.from("media").select("*").in("id", relatedCoverIds))));
-    await attachSectorCovers(client, admin, relatedList, relatedMedia);
+    // Cover media, document signing and related-cover media are
+    // independent rounds: run them in parallel, then fill any missing
+    // covers from sector archives (also in parallel).
+    const [media, documentSigned, relatedMedia] = await Promise.all([
+      article.cover_media_id
+        ? client.from("media").select("*").eq("id", article.cover_media_id).then(unwrap).then((rows) => resolveMedia(admin, rows))
+        : Promise.resolve({} as Record<string, import("./content.types").Media>),
+      resolvePaths(admin, "documents", documents.map((doc) => doc.storage_path)),
+      relatedCoverIds.length
+        ? client.from("media").select("*").in("id", relatedCoverIds).then(unwrap).then((rows) => resolveMedia(admin, rows))
+        : Promise.resolve({} as Record<string, import("./content.types").Media>),
+    ]);
+    await Promise.all([
+      article.cover_media_id ? Promise.resolve() : attachSectorCovers(client, admin, [article], media),
+      attachSectorCovers(client, admin, relatedList, relatedMedia),
+    ]);
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
       article,
       category: (() => { const found = categories.find((item) => item.id === article.category_id); const canonical = found ? categoryAlias[found.slug] : undefined; const fb = canonical ? fallbackCategories.find((x) => x.slug === canonical) : undefined; return found && fb ? { ...found, slug: canonical!, title_en: fb.title_en, title_ar: fb.title_ar } : found; })() ?? fallbackCategories.find((item) => item.id === article.category_id) ?? (fbMatch ? fallbackCategories.find((item) => item.id === fbMatch.category_id) ?? null : null),
       cover: article.cover_media_id ? media[article.cover_media_id] ?? null : null,
-      services: services.length ? services : fallbackServices.slice(0, 3),
-      sectors: sectors.length ? sectors : fallbackSectors.filter((s) => s.slug === articleCoverSector[article.slug_en]).concat(fallbackSectors.slice(0, 2)).filter((s, i, all) => all.findIndex((x) => x.slug === s.slug) === i).slice(0, 3),
+      services: services.length ? services : fallbackServices.filter((s) => s.slug === articleLinks[article.slug_en]?.service),
+      sectors: sectors.length ? sectors : fallbackSectors.filter((s) => s.slug === (articleLinks[article.slug_en]?.sector ?? articleCoverSector[article.slug_en])),
       related: relatedList, relatedMedia,
       documents, downloadSection: downloadSections[0] ?? null,
       documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),

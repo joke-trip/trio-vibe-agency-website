@@ -35,7 +35,7 @@ NavigationMenuList.displayName = NavigationMenuPrimitive.List.displayName;
 const NavigationMenuItem = NavigationMenuPrimitive.Item;
 
 const navigationMenuTriggerStyle = cva(
-  "group inline-flex h-9 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium cursor-pointer transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-hidden disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed data-[state=open]:text-accent-foreground data-[state=open]:bg-accent/50 data-[state=open]:hover:bg-accent data-[state=open]:focus:bg-accent",
+  "group inline-flex min-h-11 w-max cursor-pointer items-center justify-center rounded-full border border-transparent px-5 py-2 text-sm font-bold text-muted-foreground backdrop-blur-md transition-[transform,box-shadow,border-color,background-color,color] duration-300 hover:-translate-y-0.5 hover:border-primary/45 hover:bg-black/55 hover:text-foreground hover:shadow-[0_0_24px_-10px_oklch(72.3%_0.181_48.5/0.75)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] disabled:opacity-55 disabled:cursor-not-allowed data-[state=open]:border-primary/45 data-[state=open]:bg-black/55 data-[state=open]:text-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0",
 );
 
 const NavigationMenuTrigger = React.forwardRef<

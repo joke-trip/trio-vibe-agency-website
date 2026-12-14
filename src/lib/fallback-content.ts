@@ -1,5 +1,6 @@
 import { ogArticleSeeds } from "./og-articles";
-import { ogServices, ogServiceIncludes } from "./og-services";
+import { ogServices, ogServiceBySlug, ogServiceIncludes } from "./og-services";
+import { articleSlugsForSector, articleSlugsForService, bestServiceForArticle, buildRelatedArticles, marketForArticle, sectorForArticle, type LinkableArticle } from "./article-links";
 import type { Tables } from "@/integrations/supabase/types";
 
 // Code-level fallback so no public link ever breaks when a DB row is
@@ -176,6 +177,22 @@ export const articleCoverSector: Record<string, string> = Object.fromEntries(art
 // sector-archive photo or a placeholder.
 // Each article links to ONE relevant service, sector and market page
 // (plus two related articles) instead of generic first-three lists.
+// The 11 hand-written articles keep their hand-picked service/sector/
+// market; the 48 transferred ones are matched topically from their own
+// category/role/title/excerpt/keyword against the existing service
+// and sector catalogue (src/lib/article-links.ts) — no market rotation
+// by index, no first-two-in-category related list, and related links
+// are balanced across all 59 articles so none is left orphaned.
+const ogRoleBySlug = new Map(ogArticleSeeds.map((a) => [a.slug, a.role]));
+export const linkableArticles: LinkableArticle[] = articleSeeds.map((a) => ({
+  slug: a.slug, cat: a.cat, role: ogRoleBySlug.get(a.slug),
+  title_en: a.title_en, excerpt_en: a.excerpt_en, keyword_en: a.keyword_en, cover: a.cover,
+}));
+const linkableServices = fallbackServices.map((s) => ({
+  slug: s.slug, discipline: s.discipline, title_en: s.title_en, intro_en: s.intro_en,
+  role: ogServiceBySlug.get(s.slug)?.role,
+}));
+const relatedBySlug = buildRelatedArticles(linkableArticles, 2);
 export const articleLinks: Record<string, { service: string; sector: string; market: string; related: string[] }> = {
   "seo-ai-search-people-first": { service: "marketing-strategy", sector: "agency-b2b", market: "uae", related: ["ai-marketing-keep-your-brand", "choose-marketing-agency-egypt-gulf"] },
   "ai-marketing-keep-your-brand": { service: "content-creation", sector: "agency-b2b", market: "saudi-arabia", related: ["seo-ai-search-people-first", "content-plan-includes"] },
@@ -189,15 +206,21 @@ export const articleLinks: Record<string, { service: string; sector: string; mar
   "choose-marketing-agency-egypt-gulf": { service: "marketing-strategy", sector: "agency-b2b", market: "uae", related: ["seo-ai-search-people-first", "logo-vs-brand-identity"] },
   "clinic-lead-cost-method": { service: "media-buying", sector: "medical-clinics", market: "egypt", related: ["social-media-for-clinics", "read-meta-ads-results"] },
 };
-for (const [index, article] of ogArticleSeeds.entries()) {
-  const sameCategory = ogArticleSeeds.filter((item) => item.cat === article.cat && item.slug !== article.slug);
+for (const article of linkableArticles) {
+  if (articleLinks[article.slug]) continue; // hand-picked above
   articleLinks[article.slug] = {
-    service: article.role === "brand-architect" ? "brand-identity" : article.role === "experience-designer" ? "marketing-strategy" : article.role === "media-planner" ? "media-buying" : article.role === "content-producer" || article.role === "community-builder" ? "social-media-management" : "marketing-strategy",
-    sector: "agency-b2b",
-    market: index % 3 === 0 ? "egypt" : index % 3 === 1 ? "saudi-arabia" : "uae",
-    related: sameCategory.slice(0, 2).map((item) => item.slug),
+    service: bestServiceForArticle(article, linkableServices),
+    sector: sectorForArticle(article, fallbackSectors, "agency-b2b"),
+    // Home market unless the article itself names another one.
+    market: marketForArticle(article, "egypt"),
+    related: relatedBySlug.get(article.slug) ?? [],
   };
 }
+// Related links are scored and balanced across the whole catalogue
+// (manual articles included) so inbound links spread instead of
+// concentrating on the first articles in each category.
+for (const article of linkableArticles)
+  articleLinks[article.slug]!.related = relatedBySlug.get(article.slug) ?? [];
 
 export const articleBrandCover: Record<string, string> = Object.fromEntries(articleSeeds.map((a) => [a.slug, a.brandCover && ogArticleSeeds.some((og) => og.slug === a.slug) ? a.brandCover : `/articles/generated/${a.slug}.svg`]));
 // Per-article depth: each piece gets its own mistakes, checklist and FAQ,
@@ -243,3 +266,18 @@ export const fallbackArticles = articleSeeds.map((a, i) => ({
   seo_description_en: a.excerpt_en, seo_description_ar: a.excerpt_ar,
   source_name: a.source_name ?? null, source_url: a.source_url ?? null, sort_order: i + 1, created_at: now, updated_at: now,
 })) as unknown as Tables<"articles">[];
+
+// Service/sector pages link the articles that actually belong to them
+// (related-service link first, then topical match), instead of the
+// catalogue's first two articles on every page.
+export function fallbackArticlesForService(serviceSlug: string, limit = 2) {
+  const service = linkableServices.find((s) => s.slug === serviceSlug);
+  if (!service) return fallbackArticles.slice(0, limit);
+  const slugs = articleSlugsForService(service, linkableArticles, (slug) => articleLinks[slug]?.service, limit);
+  return slugs.map((slug) => fallbackArticles.find((a) => a.slug_en === slug)!).filter(Boolean);
+}
+
+export function fallbackArticlesForSector(sectorSlug: string, limit = 2) {
+  const slugs = articleSlugsForSector(sectorSlug, linkableArticles, (slug) => articleLinks[slug]?.sector, limit);
+  return slugs.map((slug) => fallbackArticles.find((a) => a.slug_en === slug)!).filter(Boolean);
+}

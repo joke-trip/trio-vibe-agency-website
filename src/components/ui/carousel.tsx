@@ -300,7 +300,7 @@ function CarouselPauseButton({ className }: { className?: string }) {
       aria-pressed={paused}
       aria-label={paused ? "Play carousel" : "Pause carousel"}
       className={cn(
-        "grid size-11 place-items-center rounded-full border border-border bg-background/70 text-muted-foreground backdrop-blur-sm transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+        "grid size-11 cursor-pointer place-items-center rounded-full border border-primary/45 bg-black/60 text-muted-foreground backdrop-blur-md transition-[transform,box-shadow,border-color,color] duration-300 hover:border-primary hover:text-primary hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
         className,
       )}
     >

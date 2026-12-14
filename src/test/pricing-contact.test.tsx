@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { budgetFitKind, estimateRange, recommendedPlanSlug } from "@/lib/pricing-estimate";
+import { budgetFitKind, estimateRange, planRecommendation, PLAN_RANGES_ESTIMATE, recommendedPlanSlug } from "@/lib/pricing-estimate";
 import { packServiceNeeded } from "@/lib/contact";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -192,27 +192,59 @@ describe("ContactForm", () => {
 });
 
 describe("recommended plan follows the estimate", () => {
-  it("never labels a $2,100–3,000 one-time estimate as Launch", () => {
-    const est = estimateRange("full", "SA", "scale", "one-time")!;
-    expect(est).toEqual({ min: 2100, max: 3000, per: "project" });
-    expect(recommendedPlanSlug(est)).toBe("partner");
-    expect(recommendedPlanSlug({ min: 250, max: 800, per: "project" })).toBe("launch");
-    expect(recommendedPlanSlug({ min: 400, max: 1200, per: "month" })).toBe("growth");
-    expect(recommendedPlanSlug({ min: 1000, max: 3000, per: "month" })).toBe("partner");
-    expect(recommendedPlanSlug(null)).toBeNull();
+  it("never recommends a plan on the other billing basis, across all 108 combinations", () => {
+    let aboveCeiling = 0;
+    for (const service of ["brand", "content", "performance", "full"])
+      for (const market of ["EG", "SA", "AE"])
+        for (const scope of ["starter", "ongoing", "scale"])
+          for (const timeline of ["one-time", "monthly", "unsure"]) {
+            const est = estimateRange(service, market, scope, timeline)!;
+            const rec = planRecommendation(est);
+            // Same basis only: a project never gets Growth/Partner, a
+            // monthly estimate never gets Launch.
+            if (rec.slug) expect(PLAN_RANGES_ESTIMATE[rec.slug]!.per).toBe(est.per);
+            // Above the basis ceiling (project > Launch $800) the
+            // result says so and recommends nothing.
+            expect(est.planCeiling).toBe(est.per === "month" ? 3000 : 800);
+            expect(est.abovePlanCeiling).toBe(est.max > est.planCeiling);
+            if (est.abovePlanCeiling) {
+              aboveCeiling += 1;
+              expect(rec).toEqual({ slug: null, status: "above-plan-ceiling", planCeiling: est.planCeiling, per: est.per });
+            } else {
+              expect(rec.status).toBe("recommended");
+              expect(rec.slug).not.toBeNull();
+            }
+          }
+    // The cross-basis cases really occur in the matrix (they used to
+    // recommend a monthly plan for a one-time project).
+    expect(aboveCeiling).toBeGreaterThan(0);
   });
 
-  it("calculator UI recommends Partner (not Launch) for a big one-time project", () => {
+  it("reports a $2,100–3,000 one-time estimate as above the Launch ceiling, not as Partner", () => {
+    const est = estimateRange("full", "SA", "scale", "one-time")!;
+    expect(est).toEqual({ min: 2100, max: 3000, per: "project", planCeiling: 800, abovePlanCeiling: true });
+    expect(recommendedPlanSlug(est)).toBeNull();
+    expect(planRecommendation(est).status).toBe("above-plan-ceiling");
+    expect(recommendedPlanSlug({ min: 250, max: 800, per: "project" })).toBe("launch");
+    expect(recommendedPlanSlug({ min: 700, max: 900, per: "project" })).toBeNull();
+    expect(recommendedPlanSlug({ min: 400, max: 1200, per: "month" })).toBe("growth");
+    expect(recommendedPlanSlug({ min: 1000, max: 3000, per: "month" })).toBe("partner");
+    expect(recommendedPlanSlug({ min: 400, max: 3200, per: "month" })).toBeNull();
+    expect(recommendedPlanSlug(null)).toBeNull();
+    expect(planRecommendation(null).status).toBe("no-estimate");
+  });
+
+  it("calculator UI recommends no monthly plan for a big one-time project", () => {
     render(<PricingSection lang="ar" plans={plans} whatsapp="201000000000" />);
     pick("الخدمة", "نظام متكامل");
     pick("السوق", "الإمارات");
     pick("حجم العمل", "توسع");
     pick("المدة", "مشروع مرة واحدة");
     expect(document.body.textContent).toContain("$2,250 – $3,000");
-    expect(document.body.textContent).toContain("الباقة الأنسب مبدئيًا: الشريك");
+    expect(document.body.textContent).not.toContain("الباقة الأنسب مبدئيًا: الشريك");
     expect(document.body.textContent).not.toContain("الباقة الأنسب مبدئيًا: الانطلاق");
     const send = screen.getByRole("link", { name: "أرسل طلبي" });
-    expect(send.getAttribute("href")).toContain("plan=partner");
+    expect(send.getAttribute("href")).not.toContain("plan=");
     // Sticky result bar keeps the estimate + send button on screen.
     expect(send.closest(".sticky")).toBeTruthy();
   });

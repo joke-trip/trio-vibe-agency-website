@@ -7,9 +7,27 @@ import type { SettingsRow } from "./content.types";
 import { requestSiteUrl } from "./server-context";
 import { fallbackSectors, fixSectorName } from "./fallback-content";
 
+// Short in-isolate cache, same 60s trade as home content: shell
+// settings/sectors/logo change only when the owner edits in admin, so
+// repeat views inside a minute skip the settings+sectors queries and
+// the logo signing round trip. Errors are never cached. Signed logo
+// URLs live 7200s, far beyond the 60s cache window.
+const SHELL_CACHE_TTL_MS = 60_000;
+const shellCache = new Map<string, { at: number; value: Awaited<ReturnType<typeof loadShellContent>> }>();
+
 export const getShellContent = createServerFn({ method: "GET" })
   .inputValidator(z.object({ lang: z.enum(["en", "ar"]) }))
   .handler(async ({ data }) => {
+    const key = `${data.lang}|${requestSiteUrl(process.env["SITE_URL"])}`;
+    const hit = shellCache.get(key);
+    if (hit && Date.now() - hit.at < SHELL_CACHE_TTL_MS) return hit.value;
+    const value = await loadShellContent(data.lang);
+    shellCache.set(key, { at: Date.now(), value });
+    return value;
+  });
+
+async function loadShellContent(lang: "en" | "ar") {
+    const data = { lang };
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const [settings, sectors] = await Promise.all([
       client.from("site_settings").select("key,value").then(unwrap) as Promise<SettingsRow[]>,
@@ -25,4 +43,4 @@ export const getShellContent = createServerFn({ method: "GET" })
       logoUrl: signed.get(parsed.brand.logo_path) ?? "",
       ogUrl: signed.get(parsed.brand.og_path) ?? "",
     };
-  });
+}

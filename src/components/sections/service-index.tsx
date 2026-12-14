@@ -180,19 +180,19 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
           {GROUPS.map((group, groupIndex) => (
             <motion.article
               key={group.key}
-              initial={reduced ? false : { opacity: 0, y: 16 }}
+              initial={reduced ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.4, delay: groupIndex * 0.05, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.55, delay: groupIndex * 0.06, ease: [0.16, 1, 0.3, 1] }}
               className="spotlight relative overflow-hidden rounded-3xl border border-border bg-card p-4 sm:p-6"
             >
               <div className="flex items-start gap-4">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-[min(13rem,100%)] flex-1">
                   <p className="bidi-num text-xs font-bold text-primary">0{groupIndex + 1} <span className="text-muted-foreground">/ 04</span></p>
                   <h3 className="mt-2 font-display text-2xl font-bold leading-tight">{ar ? group.name_ar : group.name_en}</h3>
                   <p className="mt-2 text-sm leading-7 text-muted-foreground">{ar ? group.intro_ar : group.intro_en}</p>
                 </div>
-                <img src={group.image} alt="" aria-hidden width={300} height={760} loading="lazy" decoding="async" className="h-24 w-auto shrink-0 object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)] sm:h-36" />
+                <img src={group.image} alt="" aria-hidden width={300} height={760} loading="lazy" decoding="async" className="h-20 w-auto shrink-0 object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)] sm:h-36" />
               </div>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {group.items.filter((item) => !item.nested).slice(0, 4).map((item) => (
@@ -258,14 +258,14 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
               key={group.key}
               id={`services-${group.key}`}
               aria-labelledby={`services-${group.key}-title`}
-              initial={reduced ? false : { opacity: 0, y: 16 }}
+              initial={reduced ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.55, delay: groupIndex * 0.06, ease: [0.16, 1, 0.3, 1] }}
               className="spotlight scroll-mt-28 overflow-hidden rounded-3xl border border-border bg-card p-4 sm:p-7"
             >
-              <div className="flex items-start gap-4 sm:gap-6">
-                <div className="min-w-0 flex-1">
+              <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:gap-6">
+                <div className="min-w-[min(15rem,100%)] flex-1">
                   <p className="bidi-num text-xs font-bold text-primary">
                     0{groupIndex + 1} <span className="text-muted-foreground">/ 04</span>
                   </p>
@@ -277,7 +277,8 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
                     {ar ? `${group.items.length} خدمة في هذا الملف` : `${group.items.length} services in this file`}
                   </p>
                 </div>
-                {/* Detective stays visible on mobile too — smaller, never hidden. */}
+                {/* Detective stays visible on mobile too — smaller and above
+                    the text (flex-col-reverse), never squeezing it. */}
                 <img
                   src={group.image}
                   alt=""
@@ -286,7 +287,7 @@ export function ServiceIndex({ capabilities, services, lang, variant = "full" }:
                   height={760}
                   loading="lazy"
                   decoding="async"
-                  className="h-28 w-auto shrink-0 object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)] sm:h-44 lg:h-52"
+                  className="h-20 w-auto shrink-0 self-start object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)] sm:h-44 lg:h-52"
                 />
               </div>
 
