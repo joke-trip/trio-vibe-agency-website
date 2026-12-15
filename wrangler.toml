@@ -9,3 +9,20 @@ compatibility_date = "2026-12-13"
 #   TURNSTILE_SECRET_KEY (encrypted secret), VITE_TURNSTILE_SITE_KEY,
 #   CONTACT_NOTIFICATION_WEBHOOK (encrypted secret),
 #   VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY.
+
+[vars]
+MEDIA_BASE_URL = "https://media.triovibe.agency"
+
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "trio-vibe-media"
+
+[[r2_buckets]]
+binding = "DOCUMENTS_BUCKET"
+bucket_name = "trio-vibe-documents"
+
+
+
+
+
+
