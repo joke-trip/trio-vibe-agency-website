@@ -1,6 +1,18 @@
 import type { Lang } from "@/lib/content.types";
 import { isIndexableSiteUrl } from "@/lib/site-url";
 
+export function fitTitle(title: string): string {
+  let value = title.trim();
+  if (value.length <= 60) return value;
+  value = value.replace(/\s+(?:in Egypt, Saudi Arabia & the UAE|في مصر والسعودية والإمارات)(?=\s+— Trio Vibe$)/, "");
+  if (value.length <= 60) return value;
+  value = value.replace(/\s+— Trio Vibe$/, "");
+  if (value.length <= 60) return value;
+  const cut = value.slice(0, 61);
+  const boundary = Math.max(cut.lastIndexOf(" "), cut.lastIndexOf("،"), cut.lastIndexOf(","));
+  return (boundary > 24 ? cut.slice(0, boundary) : value.slice(0, 60)).trim();
+}
+
 export function pageHead({ lang, siteUrl, path, title, description, image, type = "website", alternatePath }: {
   lang: Lang; siteUrl: string; path: string; title: string; description: string; image?: string; type?: string; alternatePath?: string;
 }) {
@@ -10,7 +22,7 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
   // signal consolidates on lovable.app.
   const indexable = isIndexableSiteUrl(siteUrl);
   const base = /^https?:\/\//.test(siteUrl) ? `${siteUrl.replace(/\/$/, "")}/` : "https://trio-vibe.invalid/";
-  const abs = (p: string) => { const u = new URL(p, base); return indexable ? u.toString() : u.pathname; };
+  const abs = (p: string) => { const u = new URL(p, base); return /^https?:\/\//.test(siteUrl) ? u.toString() : u.pathname; };
   const canonical = abs(path);
   // No duplicated title segments ("X | X — Trio Vibe") from CMS seo fields.
   let cleanTitle = [...new Set(title.replace(/تريو فايب/g, "Trio Vibe").split(" | ").map((s) => s.trim()).filter(Boolean))].join(" | ");
@@ -18,6 +30,7 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
   // instead of shipping a description that truncates mid-word.
   if (lang === "ar" && cleanTitle === "Trio Vibe — وكالة الإبداع والنمو") cleanTitle = "وكالة تسويق وتصميم في مصر والسعودية والإمارات — Trio Vibe";
   if (lang === "en" && /^(Trio Vibe — )?(Creative (&|and) Growth Agency)( — Trio Vibe)?$/.test(cleanTitle)) cleanTitle = "Marketing & Design Agency in Egypt, Saudi Arabia & the UAE — Trio Vibe";
+  cleanTitle = fitTitle(cleanTitle);
   const shortDescription = description.length > 155 ? description.slice(0, 152).replace(/\s+\S*$/, "") + "…" : description;
   const altPath = alternatePath ?? path.replace(/^\/(en|ar)/, lang === "en" ? "/ar" : "/en");
   const alternate = abs(altPath);
@@ -86,9 +99,10 @@ export function marketTitle(title: string, lang: Lang): string {
     : clean.replace(/Egypt\s*&\s*Saudi Arabia/gi, "Egypt, Saudi Arabia & the UAE").replace(/Egypt and Saudi Arabia/gi, "Egypt, Saudi Arabia and the UAE");
   if (upgraded !== clean) return upgraded;
   const market = lang === "ar" ? "في مصر والسعودية والإمارات" : "in Egypt, Saudi Arabia & the UAE";
-  return clean.includes("— Trio Vibe")
+  const withMarket = clean.includes("— Trio Vibe")
     ? clean.replace("— Trio Vibe", `${market} — Trio Vibe`)
     : `${clean} ${market} — Trio Vibe`;
+  return withMarket.length <= 60 ? withMarket : fitTitle(clean);
 }
 
 /** Per-article og:image. Article covers on disk are SVG, which social
@@ -99,7 +113,7 @@ export function marketTitle(title: string, lang: Lang): string {
 export function articleOgImage({ siteUrl, title, lang, coverSrc }: {
   siteUrl: string; title: string; lang: Lang; coverSrc?: string | null | undefined;
 }): string {
-  if (coverSrc && /\.(jpe?g|png|webp)(\?|$)/i.test(coverSrc) && !/\/object\/(public|sign)\//.test(coverSrc)) return coverSrc;
+  if (coverSrc && /\.(jpe?g|png|webp)(\?|$)/i.test(coverSrc) && !/\/object\/(public|sign)\//.test(coverSrc)) return coverSrc.startsWith("/") && /^https?:\/\//.test(siteUrl) ? `${siteUrl.replace(/\/$/, "")}${coverSrc}` : coverSrc;
   const base = /^https?:\/\//.test(siteUrl) ? siteUrl.replace(/\/$/, "") : "";
   const label = title.trim().slice(0, 120);
   return `${base}/og-default.jpg?title=${encodeURIComponent(label)}&lang=${lang}`;

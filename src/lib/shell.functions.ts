@@ -21,7 +21,9 @@ export const getShellContent = createServerFn({ method: "GET" })
     const key = `${data.lang}|${requestSiteUrl(process.env["SITE_URL"])}`;
     const hit = shellCache.get(key);
     if (hit && Date.now() - hit.at < SHELL_CACHE_TTL_MS) return hit.value;
-    const value = await loadShellContent(data.lang);
+    let value;
+    try { value = await loadShellContent(data.lang); }
+    catch { const parsed = parseSettings([], data.lang, requestSiteUrl(process.env["SITE_URL"])); value = { ...parsed, sectors: fallbackSectors, logoUrl: "", ogUrl: "" }; }
     shellCache.set(key, { at: Date.now(), value });
     return value;
   });

@@ -391,7 +391,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 ? "calc(0.5rem + env(safe-area-inset-top))"
                 : "calc(0.75rem + env(safe-area-inset-top))",
           }}
-          className={`hdr-bar pointer-events-auto relative z-[60] flex items-center justify-between gap-3 rounded-2xl border px-3 transition-[background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-5 xl:px-4 ${shrunk && !open ? "py-1" : "py-2"} ${open ? "border-transparent bg-transparent shadow-none" : shrunk ? "border-border bg-background/85 shadow-[0_18px_44px_-18px_rgb(0_0_0/0.85)] backdrop-blur-xl" : "border-border/60 bg-background/55 backdrop-blur-md"}`}
+          className={`hdr-bar pointer-events-auto relative z-[60] flex items-center justify-between gap-3 rounded-2xl border px-3 transition-[background-color,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-5 xl:px-4 ${shrunk && !open ? "py-1" : "py-2"} ${open ? "border-transparent bg-transparent shadow-none" : shrunk ? "border-border bg-background/85 shadow-[0_18px_44px_-18px_rgb(0_0_0/0.85)] backdrop-blur-xl" : "border-border/60 bg-background/55 backdrop-blur-md"}`}
         >
           <span aria-hidden className="hdr-glow" />
           <span aria-hidden className="hdr-thread-line" />
@@ -469,7 +469,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               ref={toggleRef}
               type="button"
               onClick={() => (open ? close() : setOpen(true))}
-              className="hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-primary/40 bg-[linear-gradient(150deg,oklch(22%_0.03_48/0.9),oklch(13%_0.012_45/0.9))] shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_26px_-12px_oklch(72.3%_0.181_48.5/0.8)] backdrop-blur-md transition-[border-color,box-shadow,transform] duration-300 hover:border-primary/75 active:scale-95 lg:hidden"
+              className="hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-primary/40 bg-[linear-gradient(150deg,oklch(22%_0.03_48/0.9),oklch(13%_0.012_45/0.9))] shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_26px_-12px_oklch(72.3%_0.181_48.5/0.8)] backdrop-blur-md transition-[border-color,transform] duration-300 hover:border-primary/75 active:scale-95 lg:hidden"
               aria-expanded={open}
               aria-haspopup="dialog"
               aria-controls="mobile-menu"

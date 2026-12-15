@@ -3,13 +3,19 @@ import { z } from "zod";
 import { createPublicClient, unwrap } from "./public-client.server";
 import { fallbackArticles } from "./fallback-content";
 
+export { SHORT_REDIRECTS } from "./short-redirects";
+import { SHORT_REDIRECTS } from "./short-redirects";
+
 export const getRedirect = createServerFn({ method: "GET" })
   .inputValidator(z.object({ path: z.string().max(500) }))
   .handler(async ({ data }) => {
-    const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
-    const result = await client.from("redirects").select("new_path,status_code").eq("old_path", data.path).eq("visible", true).maybeSingle();
-    if (result.error) return null;
-    return result.data;
+    try {
+      const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
+      const result = await client.from("redirects").select("new_path,status_code").eq("old_path", data.path).eq("visible", true).maybeSingle();
+      if (!result.error && result.data) return result.data;
+    } catch { /* static short redirects below must survive a DB outage */ }
+    const fallback = SHORT_REDIRECTS[data.path.replace(/\/$/, "") || "/"];
+    return fallback ? { new_path: fallback, status_code: 301 } : null;
   });
 
 export const getSitemapContent = createServerFn({ method: "GET" }).handler(async () => {
