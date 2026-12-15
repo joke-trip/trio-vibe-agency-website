@@ -2430,3 +2430,50 @@ main :where(p,li){text-wrap:pretty}
 .font-black{font-weight:800}
 html[dir="rtl"] h1{line-height:1.28}
 html[dir="rtl"] :where(h2,h3){line-height:1.4}
+
+/* Desktop hero presence (2026-12-16): mobile card unchanged; on PC the
+   welcome card, its inner logo/copy and detective read comfortably.
+   Card content is one centred column so kicker, logo, tagline and chart
+   share the same optical centre in Arabic and English. */
+@media(min-width:1024px){
+  #top{--det-w:196px;--det-h:calc(var(--det-w)*1.3887)}
+  #top .hero-main{max-width:64rem;margin-bottom:3.5rem}
+  #top .hero-main .welcome3d{padding-block:2.25rem}
+  #top .hero-main .welcome3d-card{
+    width:min(800px,92%);padding:2.35rem 3rem 2.05rem;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+  }
+  #top .hero-main .welcome3d-kicker{
+    margin-inline:auto;padding-inline-start:.42em;text-indent:0;
+    font-size:.9rem;letter-spacing:.42em;line-height:1.5;text-align:center;
+  }
+  #top .hero-main .welcome3d-kicker-ar{
+    padding-inline-start:0;font-size:1.05rem;letter-spacing:0;line-height:1.6;
+  }
+  #top .hero-main .welcome3d-logo-wrap{
+    width:min(540px,78%);margin:.8rem auto 0;
+  }
+  #top .hero-main .welcome3d-tag{
+    margin:1.1rem auto 0;font-size:1.08rem;line-height:1.65;text-align:center;
+  }
+  #top .hero-main .welcome3d-chart{
+    height:42px;margin:1.15rem auto 0;gap:10px;justify-content:center;
+  }
+  #top .hero-main .welcome3d-chart i{width:24px}
+  #top .hero-main .welcome3d-chip{font-size:.9rem;padding:.55rem 1rem}
+  #top .hero-main .welcome3d-ring-a{width:min(820px,104%)}
+  #top .hero-main .welcome3d-ring-b{width:min(660px,84%)}
+  #top .hero-main .welcome3d-orbit{width:min(860px,108%)}
+  #top .hero-detective{
+    bottom:-2rem;inset-inline-start:calc(var(--det-w)*-.18);
+  }
+  .hero-detective-label{max-width:9rem;font-size:.85rem}
+}
+@media(min-width:1280px){
+  #top{--det-w:248px}
+  #top .hero-main{max-width:74rem}
+  #top .hero-main .welcome3d-card{width:min(920px,92%)}
+  #top .hero-main .welcome3d-logo-wrap{width:min(620px,78%)}
+  #top .hero-detective{inset-inline-start:calc(var(--det-w)*-.48)}
+}
