@@ -123,7 +123,9 @@ async function withEdgeCache(request: Request, url: URL, ctx: unknown, origin: (
   try {
     const fresh = await origin();
     if (fresh.status >= 500 && cached && age < STALE_IF_ERROR_MS) return serve(cached, "STALE-ERROR");
-    (ctx as WaitCtx)?.waitUntil?.(store(fresh.clone()));
+    // Await the put: the nitro ctx does not reliably expose
+    // waitUntil, and a floating put was killed with the response.
+    await store(fresh.clone());
     const headers = new Headers(fresh.headers); headers.set("x-tv-cache", "MISS");
     return new Response(request.method === "HEAD" ? null : fresh.body, { status: fresh.status, statusText: fresh.statusText, headers });
   } catch (error) {
