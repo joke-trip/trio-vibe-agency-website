@@ -52,7 +52,6 @@
   --secondary: oklch(21.5% 0.014 45);
   --secondary-foreground: oklch(96.8% 0.004 60);
   --muted: oklch(21.5% 0.014 45);
-  --muted-foreground: oklch(72% 0.014 60);
   --accent: oklch(24.5% 0.02 45);
   --accent-foreground: oklch(96.8% 0.004 60);
   --border: oklch(100% 0 0 / 0.1);
@@ -172,12 +171,10 @@
   --type-weight-3: 700;
   --type-weight-4: 600;
   --type-weight-5: 800;
-  --type-size-1: 0.7rem;
   --type-size-2: clamp(1.3rem, 2vw, 1.65rem);
   --type-size-3: 1.1rem;
   --type-size-4: 1.0625rem;
   --type-size-5: .85rem;
-  --type-size-6: 0.65rem;
   --type-size-7: .42em;
   --type-size-8: 17px;
   --type-size-9: .78rem;
@@ -195,19 +192,13 @@
   --type-size-21: .95rem;
   --type-size-22: .92rem;
   --type-size-23: .92em;
-  --type-size-24: clamp(.72rem,2.6vw,.95rem);
   --type-size-25: clamp(.8rem,3vw,.95rem);
-  --type-size-26: .72rem;
   --type-size-27: max(16px,1em);
   --type-size-28: .75rem;
   --type-size-29: 1.45rem;
   --type-size-30: 1.25rem;
-  --type-size-31: .6rem;
-  --type-size-32: .68rem;
-  --type-size-33: .7rem;
   --type-size-34: .94em;
   --type-size-35: clamp(1.45rem,9.5vw,2.3rem);
-  --type-size-36: .66rem;
   --type-size-37: 1.35rem;
   --type-size-38: 1.05rem;
   --type-size-39: clamp(.95rem,3vw,1.15rem);
@@ -227,10 +218,7 @@
   --type-size-53: min(3.55vw,.95rem);
   --type-size-54: .98rem;
   --type-size-55: clamp(.9rem,4.2vw,1rem);
-  --ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-reveal: 0.82s;
   --gradient-orange: linear-gradient(100deg, var(--brand-orange-soft), var(--primary) 45%, var(--brand-orange-deep));
-  --gradient-halo: radial-gradient(60% 60% at 50% 40%, oklch(72.3% 0.181 48.5 / 0.2), transparent 70%);
 }
 
 @layer base {
@@ -285,7 +273,7 @@
   & blockquote { border-inline-start: 2px solid var(--primary); padding-inline-start: 1rem; }
 }
 
-html[dir="rtl"] .headline-accent { font-family:var(--type-body); font-weight:var(--type-weight-3); font-style: normal; background: var(--gradient-orange); background-clip: text; color: transparent; }
+html[dir="rtl"] .headline-accent { font-weight:var(--type-weight-3); background: var(--gradient-orange); background-clip: text; color: transparent; }
 html[dir="rtl"] .ltr { direction: ltr; unicode-bidi: isolate; }
 
 @keyframes marquee-ltr { to { transform: translateX(-50%); } }
@@ -294,68 +282,50 @@ html[dir="rtl"] .ltr { direction: ltr; unicode-bidi: isolate; }
 html[dir="rtl"] .marquee-track { animation-name: marquee-rtl; }
 .marquee-track:hover { animation-play-state: paused; }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: var(--motion-time-2) !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: var(--motion-time-2) !important; }
-}
-
 /* --- Review fixes: Arabic, mobile, loading, language toggle --- */
 html[dir="rtl"] *, html[dir="rtl"] .eyebrow { letter-spacing:var(--type-tracking-2); }
 html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3 { line-height:var(--type-leading-5); }
 .bidi-num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
-.filter-scroll { overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 1rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; mask-image: linear-gradient(to right, black 92%, transparent); }
-.filter-scroll::-webkit-scrollbar { display: none; }
+.filter-scroll { overflow-x: auto; scroll-padding-inline: 1rem; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 html[dir="rtl"] .filter-scroll { mask-image: linear-gradient(to left, black 92%, transparent); }
 /* No global img height/object-fit here: an unlayered rule beats Tailwind's
    layered height/object-fit utilities (it stretched the services detective to
    its natural 760px height and cropped contain images). Sizing/fit is set
    per-image in markup; max-width:100% stays in @layer base above. */
-@media (max-width: 640px) {
-  .container-site { width: min(100% - 2rem, 80rem); }
-  section { scroll-margin-top: 5rem; }
-}
-.lang-toggle { display: inline-flex; gap: .35rem; align-items: center; font-size:var(--type-size-5); }
-.whatsapp-float { position: fixed; inset-inline-end: calc(1rem + env(safe-area-inset-right, 0px)); bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 50; }
-.loading-screen { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--background); animation: loading-out var(--motion-time-3) var(--ease-premium) var(--motion-time-4) forwards; animation-fill-mode: forwards; pointer-events: none; }
+.lang-toggle { display: inline-flex; align-items: center; font-size:var(--type-size-5); }
+.whatsapp-float { position: fixed; }
+.loading-screen { place-items: center; animation-fill-mode: forwards; }
 .loading-screen img { width: min(240px, 60vw); animation: loading-in var(--motion-time-5) var(--ease-premium) both; }
 @keyframes loading-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
-@keyframes loading-out { to { opacity: 0; visibility: hidden; display: none; } }
-@media (prefers-reduced-motion: reduce) { .loading-screen { display: none; } }
 
 /* --- Sections pass: mobile spacing, overflow, Arabic headings --- */
 html, body { overflow-x: clip; max-width: 100%; }
 img, picture, video { max-width: 100%; }
 @media (max-width: 640px) {
   .container-site { width: min(100% - 2rem, 80rem); }
-  .eyebrow { font-size:var(--type-size-6); }
   section { scroll-margin-top: 4.5rem; }
 }
 
 /* --- Velvet Frame motion/type system, TrioVibe orange identity --- */
 :root{
   --ease-out:cubic-bezier(0.16,1,0.3,1);
-  --ease-count:cubic-bezier(.65,0,.35,1); --ease-smooth:cubic-bezier(0.22,1,0.36,1);
-  --dur-appear:.4s; --dur-fade:.55s; --dur-text:.82s; --dur-zoom:.9s;
+  --ease-count:cubic-bezier(.65,0,.35,1); --ease-smooth:cubic-bezier(0.22,1,0.36,1); --dur-fade:.55s;
 }
-h1,h2,h3,.font-display{font-family:var(--type-display)}
-html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] .font-display{font-family:var(--type-ar-display)}
-html[dir="rtl"] body{line-height:var(--type-leading-6)}
 /* living background: dot grid + breathing orange glow (Velvet halo, orange) */
 body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
   background-image:radial-gradient(circle,oklch(100% 0 0/.07) 1px,transparent 1.4px);
   background-size:26px 26px;
   mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,black 30%,transparent 78%)}
-body::after{content:"";position:fixed;inset:-20% -10% auto;height:80vh;z-index:-3;pointer-events:none;
+body::after{content:"";position:fixed;z-index:-3;pointer-events:none;
   background:radial-gradient(55% 60% at 72% 32%,oklch(72.3% .181 48.5/.20),transparent 70%),
-             radial-gradient(45% 55% at 18% 18%,oklch(58.6% .171 39/.14),transparent 70%);
-  filter:blur(30px);animation:tvGlowBreathe var(--motion-time-6) ease-in-out infinite alternate;will-change:transform,opacity}
+             radial-gradient(45% 55% at 18% 18%,oklch(58.6% .171 39/.14),transparent 70%);animation:tvGlowBreathe var(--motion-time-6) ease-in-out infinite alternate}
 @keyframes tvGlowBreathe{from{transform:scale(.92) translate3d(-1.5%,0,0);opacity:.65}to{transform:scale(1.12) translate3d(1.5%,2%,0);opacity:1}}
-.hero-glow{position:absolute;inset:auto -10% -30% auto;width:62vw;height:62vw;max-width:760px;max-height:760px;border-radius:50%;pointer-events:none;
+.hero-glow{position:absolute;inset:auto -10% -30% auto;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,oklch(72.3% .181 48.5/.22) 0%,transparent 68%);filter:blur(45px);
   animation:tvHaloPulse var(--motion-time-7) ease-in-out infinite alternate;will-change:transform,opacity}
-.hero-glow-b{inset:-35% auto auto -18%;width:48vw;height:48vw;opacity:.7;animation-duration:var(--motion-time-8);animation-delay:var(--motion-time-9);
+.hero-glow-b{inset:-35% auto auto -18%;animation-delay:var(--motion-time-9);
   background:radial-gradient(circle,oklch(58.6% .171 39/.18) 0%,transparent 68%)}
 @keyframes tvHaloPulse{from{transform:scale(.85);opacity:.5}to{transform:scale(1.15);opacity:1}}
 /* scroll progress (Velvet) */
@@ -368,9 +338,8 @@ html[dir="rtl"] .scroll-progress{transform-origin:100% 50%}
   background:radial-gradient(320px circle at var(--glow-x,50%) var(--glow-y,50%),oklch(72.3% .181 48.5/.14),transparent 65%)}
 .spotlight:hover::after,article:hover::after{opacity:1}
 /* loader: halo pulse + anamorphic flare + zoom (Velvet intro, orange) */
-.loading-screen{background:radial-gradient(circle at 50% 48%,#171310 0%,#070605 72%);animation:loading-out var(--motion-time-3) var(--ease-smooth) var(--motion-time-10) forwards}
 .loading-halo{position:absolute;width:420px;height:420px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle,oklch(72.3% .181 48.5/.28) 0%,transparent 70%);filter:blur(45px);
+  background:radial-gradient(circle,oklch(72.3% .181 48.5/.28) 0%,transparent 70%);
   animation:tvHaloPulse var(--motion-time-11) ease-in-out infinite alternate}
 .loading-inner{position:relative;display:grid;place-items:center;padding:20px 28px;animation:tvIntroZoom var(--motion-time-12) var(--ease-smooth) forwards}
 .loading-flare{position:absolute;top:50%;left:-45%;width:190%;height:2px;opacity:0;pointer-events:none;filter:blur(1px);
@@ -380,14 +349,13 @@ html[dir="rtl"] .scroll-progress{transform-origin:100% 50%}
 @keyframes tvFlare{0%,10%{opacity:0;transform:translateX(-35%) scaleX(.4)}28%{opacity:.9;transform:none}52%{opacity:0;transform:translateX(35%) scaleX(.5)}58%{opacity:.65;transform:none}78%,100%{opacity:0;transform:translateX(25%) scaleX(.3)}}
 /* stat counter: single line, reserved width, no label jump */
 .stat-value{white-space:nowrap;min-height:1em}
-.stat-counter{position:relative;display:inline-grid;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat-counter{position:relative;display:inline-grid;font-variant-numeric:tabular-nums}
 .stat-reserve{visibility:hidden;grid-area:1/1;white-space:nowrap}
-.stat-live{grid-area:1/1;display:inline-flex;align-items:baseline;justify-content:flex-start;gap:.02em;white-space:nowrap}
+.stat-live{grid-area:1/1;display:inline-flex;justify-content:flex-start;gap:.02em;white-space:nowrap}
 html[dir="rtl"] .stat-live{justify-content:flex-end}
-.stat-tail{font-size:var(--type-size-7);font-weight:var(--type-weight-4);letter-spacing:var(--type-tracking-3)}
+.stat-tail{letter-spacing:var(--type-tracking-3)}
 @media (prefers-reduced-motion:reduce){
   body::after,.hero-glow,.loading-halo,.loading-inner,.loading-flare{animation:none!important}
-  .loading-screen{display:none}
 }
 
 /* --- UX audit pass: Velvet smoothness + mobile type (2026-12-13) --- */
@@ -406,7 +374,6 @@ article::after{display:none}
 .spotlight::after{display:block}
 @media (hover:none){.spotlight::after{display:none}}
 /* loader: Velvet-quick, not a 2s wait */
-.loading-screen{animation:loading-out var(--motion-time-14) var(--ease-smooth) var(--motion-time-15) forwards}
 .loading-inner{animation-duration:var(--motion-time-16)}
 .loading-flare{animation-duration:var(--motion-time-16)}
 /* mobile type scale: bigger, readable */
@@ -415,36 +382,30 @@ article::after{display:none}
   html[dir="rtl"] body{line-height:var(--type-leading-8)}
   .eyebrow{font-size:var(--type-size-9)}
 }
-html{scroll-padding-top:5.5rem}
 /* touch targets */
-.lang-toggle a,.lang-toggle button{min-height:44px;display:inline-flex;align-items:center;padding-inline:.35rem}
+.lang-toggle a,.lang-toggle button{display:inline-flex;align-items:center}
 .filter-scroll button,.filter-scroll a{min-height:44px}
-footer a{display:inline-flex;align-items:center;min-height:40px}
+footer a{display:inline-flex;align-items:center}
 
 /* --- Home review fixes: readable Arabic body, tighter rhythm --- */
-:root{--muted-foreground:oklch(80% .012 60)}
-html[dir="rtl"] .eyebrow{font-size:var(--type-size-10)}
 
 /* --- Mobile type scale pass (390px): Velvet fonts, readable sizes --- */
-.stat-value,.bidi-num{font-family:var(--type-display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat-value,.bidi-num{white-space:nowrap}
 @media (max-width:640px){
   body{font-size:var(--type-size-8)}
   .text-muted-foreground{color:oklch(84% .01 60)}
-  .eyebrow{font-size:var(--type-size-5)}
 }
 
 /* --- Published-site cleanup: no lazy section jumps, sane spacing --- */
 section{content-visibility:visible}
-.whatsapp-float{max-width:calc(100vw - 2rem);white-space:nowrap}
+.whatsapp-float{white-space:nowrap}
 footer .container-site{text-align:start}
 @media (max-width:640px){.whatsapp-float{inset-inline-end:1rem;bottom:1rem}}
 
 /* --- Living orange background (visible, scroll-linked) --- */
 .tv-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.tv-bg-glow{position:absolute;top:-18vh;inset-inline-end:-12vw;width:72vw;height:72vw;max-width:820px;max-height:820px;border-radius:50%;
-  background:radial-gradient(circle,oklch(72.3% .181 48.5/.30) 0%,oklch(58.6% .171 39/.14) 42%,transparent 68%)}
-.tv-bg-glow-b{top:auto;bottom:-30vh;inset-inline-end:auto;inset-inline-start:-16vw;width:60vw;height:60vw;
-  background:radial-gradient(circle,oklch(81.2% .135 62/.20) 0%,transparent 68%)}
+.tv-bg-glow{position:absolute;top:-18vh;inset-inline-end:-12vw;border-radius:50%}
+.tv-bg-glow-b{top:auto;bottom:-30vh;inset-inline-end:auto;inset-inline-start:-16vw}
 @media (prefers-reduced-motion:reduce){.tv-bg-glow{animation:none!important}}
 
 /* --- Restructure + animation pass (Emil/GSAP principles, Velvet ease) --- */
@@ -455,29 +416,22 @@ footer .container-site{text-align:start}
 }
 .card-lift img{transition:transform var(--motion-time-17) var(--ease-out)}
 section[id]{scroll-margin-top:5.5rem}
-@media (prefers-reduced-motion:reduce){.marquee-track{animation:none!important}}
 /* Lucide identity: one stroke weight everywhere, brand color via currentColor */
 svg.lucide{stroke-width:1.75}
 
 /* --- Professional pass: sectors, menu, lightbox, counters, glow --- */
 .stat-tail{font-size:var(--type-size-11);font-weight:var(--type-weight-3);color:var(--brand-orange-soft)}
 .stat-sym{font-size:var(--type-size-12);font-weight:var(--type-weight-3);color:var(--brand-orange-soft)}
-.skeleton{background:linear-gradient(120deg,var(--card) 30%,oklch(24% .016 45) 55%,var(--card) 80%)}
 .marquee-viewport:hover .marquee-track,.marquee-viewport:focus-within .marquee-track,.marquee-viewport:active .marquee-track{animation-play-state:paused}
-.tv-bg-glow{background:radial-gradient(circle,oklch(72.3% .181 48.5/.42) 0%,oklch(58.6% .171 39/.20) 42%,transparent 68%)}
-.tv-bg-glow-b{background:radial-gradient(circle,oklch(81.2% .135 62/.28) 0%,transparent 68%)}
-.whatsapp-float{z-index:40;bottom:calc(1rem + env(safe-area-inset-bottom,0px));inset-inline-end:calc(1rem + env(safe-area-inset-right,0px))}
+.whatsapp-float{z-index:40}
 @media (prefers-reduced-motion:reduce){.skeleton{animation:none}}
 
 /* --- Distinctive brand type system (2026-12-13 professional pass) --- */
-:root{
-}
 body{font-family:var(--type-body);font-size:var(--type-size-4);line-height:var(--type-leading-6)}
-html[dir="rtl"] body{font-family:var(--type-ar-body);line-height:var(--type-leading-1)}
+html[dir="rtl"] body{line-height:var(--type-leading-1)}
 h1,h2,h3,.font-display{font-family:var(--type-display)}
-html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] .font-display{font-family:var(--type-ar-display)}
-.eyebrow{font-family:var(--type-display);font-size:var(--type-size-9);font-weight:var(--type-weight-4);letter-spacing:var(--type-tracking-4)}
-html[dir="rtl"] .eyebrow{font-family:var(--type-ar-display);letter-spacing:var(--type-tracking-3);font-size:var(--type-size-13)}
+.eyebrow{font-family:var(--type-display);letter-spacing:var(--type-tracking-4)}
+html[dir="rtl"] .eyebrow{font-family:var(--type-ar-display);letter-spacing:var(--type-tracking-3)}
 .headline-accent{font-family:var(--type-display);font-style:normal;font-weight:var(--type-weight-3)}
 html[dir="rtl"] .headline-accent{font-family:var(--type-ar-display);font-style:normal}
 .stat-value,.bidi-num{font-family:var(--type-display);font-variant-numeric:tabular-nums}
@@ -485,9 +439,7 @@ html[dir="rtl"] .headline-accent{font-family:var(--type-ar-display);font-style:n
 [id]{scroll-margin-top:7rem}
 html{scroll-padding-top:7rem}
 /* image mask reveal */
-.mask-reveal{clip-path:inset(0 0 0 0)}
 /* cinematic loader */
-.loading-screen{background:radial-gradient(circle at 50% 42%,#1d140d 0%,#070605 68%)}
 .loading-bar{position:absolute;bottom:18vh;left:50%;transform:translateX(-50%);width:min(240px,56vw);height:2px;background:oklch(100% 0 0/.12);overflow:hidden;border-radius:99px}
 .loading-bar i{display:block;height:100%;width:100%;transform-origin:left;background:var(--gradient-orange);animation:loading-fill var(--motion-time-18) var(--ease-premium) both}
 html[dir="rtl"] .loading-bar i{transform-origin:right}
@@ -509,14 +461,11 @@ textarea{resize:vertical}
 @keyframes pending-slide{from{transform:translateX(-60%)}to{transform:translateX(210%)}}
 @media (prefers-reduced-motion:reduce){.pending-bar i{animation:none;width:100%}}
 .whatsapp-float{transition:opacity var(--motion-time-22),transform var(--motion-time-22)}
-.whatsapp-float.is-hidden{opacity:0;pointer-events:none;transform:translateY(12px)}
 
 /* --- Mobile review fixes --- */
 .lang-toggle a,.lang-toggle button{min-width:44px;min-height:44px;justify-content:center;padding-inline:.6rem}
 .stat-counter{white-space:nowrap}
 @media (max-width:640px){
-  .whatsapp-float{width:52px;height:52px;min-height:52px;padding:0;justify-content:center;border-radius:999px;font-size:var(--type-size-17);gap:0}
-  .whatsapp-float svg{width:26px;height:26px}
   .stat-value{font-size:var(--type-size-18);white-space:nowrap}
   .stat-tail{font-size:var(--type-size-19)}
   section{padding-block:1.25rem}
@@ -533,7 +482,6 @@ textarea{resize:vertical}
   #sectors .grid{gap:.6rem!important}
   #capabilities .grid{gap:.75rem!important}
   #process li,#process .grid{gap:.6rem!important}
-  #team .grid{gap:.75rem!important}
   .pricing-teaser article{padding:1.1rem!important}
   .pricing-teaser article ul,.pricing-teaser article .plan-who{display:none}
   #insights article,#insights a{padding:1rem!important}
@@ -556,22 +504,18 @@ textarea{resize:vertical}
 }
 
 /* Full-review pass 2026-12-13: contrast, article scale, card balance, RTL ranges */
-:root{--muted-foreground:oklch(84% .012 60)}
-.text-muted-foreground{color:oklch(86% .01 60)}
 .prose-article{color:oklch(88% .008 60);max-width:72ch}
 html[dir="rtl"] .prose-article h2{line-height:var(--type-leading-11)}
 .prose-article ul{list-style:disc;padding-inline-start:1.4rem}
 .prose-article a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
-.bidi-num,.price-range,[dir="ltr"]{unicode-bidi:isolate}
+.bidi-num,[dir="ltr"]{unicode-bidi:isolate}
 article{display:flex;flex-direction:column}
 article>a,article>div:last-child{margin-top:auto}
 img{max-width:100%}
-:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:var(--motion-time-23)!important;transition-duration:var(--motion-time-23)!important;scroll-behavior:auto!important}}
 
 /* --- Home/work/motion pass 2026-12-13 (subagent scope) --- */
 .marquee-track.is-paused{animation-play-state:paused!important}
-footer a{min-height:44px}
 @media (prefers-reduced-motion:reduce){.marquee-track{animation:none!important}}
 
 /* Article/service body scope: tables, code and long links inside prose */
@@ -593,8 +537,7 @@ footer a{min-height:44px}
 
 /* Home length + float fixes (mobile, measured 2026-12-13) */
 @media (max-width:640px){
-  .whatsapp-label{display:none}
-  #top{padding-top:6rem;padding-bottom:2.5rem}
+  #top{padding-bottom:2.5rem}
   #work .card-lift [class*="aspect-"],#sectors .card-lift [class*="aspect-"]{aspect-ratio:16/10!important}
   #capabilities ul{grid-template-columns:1fr 1fr;gap:.35rem .75rem}
   #capabilities ul a{font-size:var(--type-size-22);line-height:var(--type-leading-10)}
@@ -611,11 +554,10 @@ footer a{min-height:44px}
    display font (which changed with the type system) instead of the logo.
    Final rules below override every earlier loader pass. */
 .loading-screen{overflow:clip;
-  position:fixed;inset:0;z-index:100;pointer-events:none;
+  position:fixed;inset:0;z-index:100;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:1.1rem;padding:1.5rem;
   background:radial-gradient(circle at 50% 42%,#20150c 0%,#0a0705 58%,#050403 100%);
-  animation:tvLoaderOut var(--motion-time-3) var(--ease-smooth) var(--motion-time-24) forwards;
 }
 .loading-screen .loading-halo{
   position:absolute;top:50%;left:50%;width:min(560px,120vw);aspect-ratio:1;
@@ -629,9 +571,6 @@ footer a{min-height:44px}
 }
 .loading-screen .loading-logo{
   display:block;width:min(340px,74vw);height:auto;object-fit:contain;
-  filter:drop-shadow(0 0 18px oklch(72.3% .181 48.5/.45));
-  animation:tvLogoReveal var(--motion-time-25) var(--ease-smooth) both;
-  will-change:transform,opacity,clip-path;
 }
 .loading-screen .loading-flare{
   position:absolute;top:46%;left:0;width:100%;height:2px;opacity:0;pointer-events:none;
@@ -686,7 +625,6 @@ footer a{min-height:44px}
 }
 @keyframes tvPendingPulse{from{opacity:.55;transform:scale(.985)}to{opacity:1;transform:scale(1.015)}}
 @media (prefers-reduced-motion:reduce){
-  .loading-screen{display:none!important}
   .loading-logo,.loading-flare,.loading-halo,.loading-pct,.loading-bar,.loading-bar i,.pending-logo{animation:none!important}
 }
 html[dir="rtl"] .loading-screen .loading-bar i{transform-origin:left center}
@@ -728,23 +666,19 @@ html[dir="rtl"] .loading-screen .loading-bar i{transform-origin:left center}
   padding:clamp(1.1rem,4vw,2rem) clamp(1rem,4vw,2.2rem);
   border-radius:1.25rem;border:1px solid oklch(72.3% .181 48.5/.4);
   background:linear-gradient(150deg,oklch(22% .03 48/.92),oklch(13% .012 45/.94) 60%);
-  box-shadow:0 34px 70px -24px oklch(58.6% .171 39/.65),inset 0 1px 0 oklch(100% 0 0/.14);
   overflow:hidden;animation:tvWelcomeFloat var(--motion-time-31) ease-in-out infinite alternate;
 }
 
 .welcome3d-kicker{
   font-family:var(--type-display);font-size:var(--type-size-24);
   font-weight:var(--type-weight-3);letter-spacing:var(--type-tracking-8);text-indent:.42em;color:var(--brand-orange-soft);
-  animation:tvKickerGlow var(--motion-time-11) ease-in-out infinite alternate;
 }
-@keyframes tvKickerGlow{from{opacity:.65}to{opacity:1;text-shadow:0 0 18px oklch(72.3% .181 48.5/.9)}}
-.welcome3d-logo{display:block;width:min(320px,82%);height:auto;margin:.55rem auto 0;object-fit:contain;filter:drop-shadow(0 0 16px oklch(72.3% .181 48.5/.5))}
+.welcome3d-logo{display:block}
 .welcome3d-tag{margin-top:.7rem;font-size:var(--type-size-25);color:oklch(88% .01 60)}
 .welcome3d-chart{display:flex;align-items:flex-end;justify-content:center;gap:7px;height:34px;margin-top:.9rem}
 .welcome3d-chart i{
   width:16px;border-radius:4px 4px 0 0;background:var(--gradient-orange);
   box-shadow:0 0 14px oklch(72.3% .181 48.5/.55);transform-origin:bottom;
-  animation:tvChartPulse var(--motion-time-32) ease-in-out infinite alternate;
 }
 .welcome3d-chart i:nth-child(1){height:34%;animation-delay:var(--motion-time-33)}
 .welcome3d-chart i:nth-child(2){height:52%;animation-delay:var(--motion-time-20)}
@@ -754,27 +688,22 @@ html[dir="rtl"] .loading-screen .loading-bar i{transform-origin:left center}
 @keyframes tvChartPulse{from{transform:scaleY(.72)}to{transform:scaleY(1)}}
 .welcome3d-sheen{
   position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(115deg,transparent 30%,oklch(100% 0 0/.13) 48%,transparent 62%);
-  transform:translateX(-120%);animation:tvSheenSweep var(--motion-time-37) ease-in-out infinite;
 }
-@keyframes tvSheenSweep{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
 .welcome3d-chip{
   position:absolute;padding:.42rem .85rem;border-radius:99px;white-space:nowrap;
-  font-size:var(--type-size-15);font-weight:var(--type-weight-3);color:var(--brand-orange-soft);
-  border:1px solid oklch(72.3% .181 48.5/.55);background:oklch(16% .02 45/.9);
+  font-size:var(--type-size-15);font-weight:var(--type-weight-3);
   box-shadow:0 14px 30px -12px oklch(58.6% .171 39/.8);
   animation:tvChipBob var(--motion-time-38) ease-in-out infinite alternate;
 }
-.welcome3d-chip-0{top:6%;inset-inline-start:5%;transform:translateZ(120px)}
-.welcome3d-chip-1{top:16%;inset-inline-end:3%;transform:translateZ(105px);animation-delay:var(--motion-time-17)}
-.welcome3d-chip-2{bottom:13%;inset-inline-end:6%;transform:translateZ(130px);animation-delay:var(--motion-time-39)}
+.welcome3d-chip-0{top:6%;transform:translateZ(120px)}
+.welcome3d-chip-1{top:16%;transform:translateZ(105px);animation-delay:var(--motion-time-17)}
+.welcome3d-chip-2{bottom:13%;transform:translateZ(130px);animation-delay:var(--motion-time-39)}
 
 .welcome3d-dot{position:absolute;border-radius:50%;background:var(--brand-orange-soft);box-shadow:0 0 16px 4px oklch(72.3% .181 48.5/.75);animation:tvChipBob var(--motion-time-40) ease-in-out infinite alternate}
 .welcome3d-dot-a{width:9px;height:9px;top:12%;left:16%;transform:translateZ(60px)}
 .welcome3d-dot-b{width:6px;height:6px;bottom:20%;left:8%;transform:translateZ(90px);animation-delay:var(--motion-time-26)}
 .welcome3d-dot-c{width:7px;height:7px;top:30%;right:10%;transform:translateZ(70px);animation-delay:var(--motion-time-21)}
 @media(max-width:640px){
-  .welcome3d-chip{font-size:var(--type-size-26);padding:.34rem .65rem}
   .welcome3d-chip-2{bottom:17%}
   .welcome3d-chart{height:26px}
 }
@@ -783,11 +712,8 @@ html[dir="rtl"] .loading-screen .loading-bar i{transform-origin:left center}
 .stat-reserve,.stat-live{grid-row:1}
 .stat-num{
   background:var(--gradient-orange);background-clip:text;-webkit-background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 10px oklch(72.3% .181 48.5/.35));
 }
 .stat-counter.is-landed .stat-live{animation:tvStatLand var(--motion-time-41) var(--ease-smooth) both}
-
-.stat-counter.is-landed .stat-num{filter:drop-shadow(0 0 20px oklch(72.3% .181 48.5/.75))}
 .stat-bar{grid-row:2;display:block;height:3px;border-radius:99px;background:oklch(100% 0 0/.13);overflow:hidden}
 .stat-bar i{display:block;height:100%;width:100%;border-radius:99px;background:var(--gradient-orange);transform-origin:left center;box-shadow:0 0 12px oklch(72.3% .181 48.5/.7)}
 html[dir="rtl"] .stat-bar i{transform-origin:right center}
@@ -797,14 +723,8 @@ html[dir="rtl"] .stat-bar i{transform-origin:right center}
 }
 
 /* --- Animated brand lights background 2026-12-13 --- */
-.tv-bg{
-  background:
-    radial-gradient(90% 60% at 80% 0%,oklch(26% .05 48/.85) 0%,transparent 60%),
-    radial-gradient(80% 55% at 10% 100%,oklch(22% .04 42/.8) 0%,transparent 60%),
-    linear-gradient(180deg,#171009 0%,#0d0906 45%,#120b06 100%);
-}
 .tv-pointer-light{
-  position:absolute;top:0;left:0;width:520px;height:520px;margin:-260px 0 0 -260px;
+  position:absolute;top:0;left:0;
   border-radius:50%;pointer-events:none;will-change:transform;
   background:radial-gradient(circle,oklch(72.3% .181 48.5/.30) 0%,oklch(58.6% .171 39/.14) 42%,transparent 68%);
 }
@@ -833,7 +753,6 @@ html[dir="rtl"] .stat-bar i{transform-origin:right center}
 /* --- Improvement plan P0/P2: calmer lights outside hero, contrast, Welcome depth --- */
 :root{--muted-foreground:oklch(86% .01 60)}
 .text-muted-foreground{color:oklch(87% .01 60)}
-.tv-light{opacity:.55}.tv-beam{opacity:.45}.tv-pointer-light{opacity:.8}
 .welcome3d-paused *{animation-play-state:paused!important}
 .welcome3d-card{box-shadow:0 34px 70px -28px rgba(0,0,0,.85),0 0 0 1px oklch(72.3% .181 48.5/.22),inset 0 1px 0 oklch(100% 0 0/.14)}
 .welcome3d-sheen{background:linear-gradient(115deg,transparent 30%,oklch(100% 0 0/.16) 48%,transparent 62%)}
@@ -862,7 +781,7 @@ h1,h2,h3,p,li,a,span{overflow-wrap:break-word}
 .grid > * { min-width: 0; }
 .marquee-track { max-width: none; }
 
-@media (max-height:900px){.mobile-menu{padding-top:calc(4.75rem + env(safe-area-inset-top))}.mobile-menu>div:first-of-type a{min-height:3rem;padding-top:.3rem;padding-bottom:.3rem;font-size:var(--type-size-29)}.mobile-menu .menu-sectors{padding-top:.55rem;padding-bottom:.55rem}.mobile-menu .menu-sectors .eyebrow{margin-bottom:.4rem}.mobile-menu .menu-sectors a{min-height:2.25rem;font-size:var(--type-size-15);padding:.25rem .75rem}}
+@media (max-height:900px){.mobile-menu{padding-top:calc(4.75rem + env(safe-area-inset-top))}.mobile-menu>div:first-of-type a{min-height:3rem;padding-top:.3rem;padding-bottom:.3rem;font-size:var(--type-size-29)}.mobile-menu .menu-sectors{padding-top:.55rem;padding-bottom:.55rem}.mobile-menu .menu-sectors .eyebrow{margin-bottom:.4rem}.mobile-menu .menu-sectors a{font-size:var(--type-size-15);padding:.25rem .75rem}}
 @media (max-height:700px){.mobile-menu{padding-top:calc(4.25rem + env(safe-area-inset-top))}.mobile-menu>div:first-of-type a{min-height:2.75rem;font-size:var(--type-size-30)}.mobile-menu .menu-sectors .eyebrow{display:none}}
 
 /* Service case-files slider: evidence board, red thread, pins and stamp. */
@@ -962,24 +881,18 @@ html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
 /* --- Investigation-board header: glass evidence panel, red thread + pin,
    case-file numbers, cursor glow, Portfolio dropdown, mobile tape ---
    Indicator/glow motion is transform/opacity only; reduced motion kills it. */
-.site-header{--hdr-red:#dc2626;--hdr-red-bright:#ef4444;isolation:isolate}
+.site-header{isolation:isolate}
 .hdr-glow{
-  position:absolute;top:0;left:0;width:440px;height:440px;border-radius:50%;
+  position:absolute;top:0;left:0;border-radius:50%;
   pointer-events:none;opacity:0;z-index:-1;will-change:transform;
-  background:radial-gradient(circle,oklch(72.3% .181 48.5/.34) 0%,oklch(58.6% .171 39/.16) 42%,transparent 68%);
   transform:translate3d(var(--hdr-glow-x,50vw),var(--hdr-glow-y,-160px),0) translate(-50%,-50%);
   transition:transform var(--motion-time-3) var(--ease-out),opacity var(--motion-time-14) var(--ease-out);
-}
-@media(hover:hover) and (pointer:fine){
-  .site-header:hover .hdr-glow{opacity:1}
 }
 .site-header.is-open .hdr-glow{opacity:0!important}
 /* thin red thread pinned along the header's bottom edge once shrunk / on mobile */
 .hdr-thread-line{
-  position:absolute;inset-inline:0;bottom:-1px;height:2px;pointer-events:none;
-  background:linear-gradient(90deg,transparent,var(--hdr-red) 18%,var(--primary) 55%,var(--hdr-red) 84%,transparent);
-  box-shadow:0 0 12px rgb(220 38 38/.5);
-  transform:scaleX(0);opacity:0;transform-origin:50% 50%;
+  position:absolute;inset-inline:0;bottom:-1px;pointer-events:none;
+  transform:scaleX(0);transform-origin:50% 50%;
   transition:transform var(--motion-time-50) var(--ease-out),opacity var(--motion-time-14) var(--ease-out);
 }
 .site-header.is-shrunk .hdr-thread-line{transform:scaleX(1);opacity:1}
@@ -1019,9 +932,7 @@ html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
 }
 .hdr-link:hover::before,.hdr-link:focus-visible::before,.hdr-link.is-active::before{opacity:1;transform:scale(1)}
 .hdr-case-no{
-  font-family:var(--type-display);
-  font-size:var(--type-size-31);font-weight:var(--type-weight-3);line-height:var(--type-leading-9);letter-spacing:var(--type-tracking-10);
-  color:var(--hdr-red-bright);font-variant-numeric:tabular-nums;
+  font-family:var(--type-display);font-weight:var(--type-weight-3);line-height:var(--type-leading-9);letter-spacing:var(--type-tracking-10);font-variant-numeric:tabular-nums;
   transform:translateY(-.42em);
 }
 .hdr-case-no-lg{font-size:var(--type-size-32);transform:none;color:var(--brand-orange-soft)}
@@ -1034,8 +945,6 @@ html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
 .hdr-thread{
   position:absolute;left:0;bottom:.42rem;width:100px;height:2px;border-radius:99px;z-index:2;
   pointer-events:none;transform-origin:0 50%;
-  background:linear-gradient(90deg,var(--hdr-red),var(--hdr-red-bright) 55%,var(--primary));
-  box-shadow:0 0 10px rgb(220 38 38/.65);
   transition:transform var(--motion-time-26) var(--ease-out),opacity var(--motion-time-22) var(--ease-out);
   will-change:transform;
 }
@@ -1106,10 +1015,6 @@ html[dir="rtl"] .hdr-has-drop:focus-within .hdr-dropdown{transform:translateX(50
 
 /* mobile drawer: evidence tape + red thread through pinned case numbers */
 .hdr-menu{
-  background:
-    radial-gradient(circle at 92% 4%,oklch(72.3% .181 48.5/.20),transparent 44%),
-    radial-gradient(oklch(100% 0 0/.06) 1px,transparent 1.4px),
-    oklch(13% .01 45/.94);
   background-size:auto,22px 22px,auto;
 }
 .hdr-tape{
@@ -1129,11 +1034,9 @@ html[dir="rtl"] .hdr-tape-track{letter-spacing:var(--type-tracking-3)}
 .hdr-menu-links::before{
   content:"";position:absolute;top:1.6rem;bottom:1.6rem;inset-inline-start:7px;width:2px;
   border-radius:99px;pointer-events:none;
-  background:linear-gradient(180deg,transparent,var(--hdr-red) 10%,var(--hdr-red-bright) 50%,var(--primary) 92%,transparent);
-  box-shadow:0 0 12px rgb(220 38 38/.55);
 }
 .hdr-menu-pin{
-  position:absolute;inset-inline-start:3px;top:50%;width:.62rem;height:.62rem;border-radius:999px;z-index:1;
+  position:absolute;inset-inline-start:3px;top:50%;border-radius:999px;z-index:1;
   transform:translateY(-50%);
   background:radial-gradient(circle at 35% 30%,#fecaca,var(--hdr-red) 58%,#7f1d1d);
   box-shadow:0 2px 6px rgb(0 0 0/.65),0 0 10px rgb(220 38 38/.55);
@@ -1170,17 +1073,15 @@ h1,h2,h3{overflow-wrap:normal;word-break:normal}
   .lang-toggle a,.lang-toggle button{min-width:0;padding-inline:.55rem}
   .hdr-lang{padding-inline:.25rem}
   .welcome3d-chip{font-size:var(--type-size-33);padding:.32rem .6rem}
-  .welcome3d-chip-0{inset-inline-start:2%;transform:translateZ(42px)}
-  .welcome3d-chip-1{inset-inline-end:2%;transform:translateZ(38px)}
-  .welcome3d-chip-2{inset-inline-end:3%;transform:translateZ(46px)}
+  .welcome3d-chip-0{transform:translateZ(42px)}
+  .welcome3d-chip-1{transform:translateZ(38px)}
+  .welcome3d-chip-2{transform:translateZ(46px)}
 }
 
 /* --- Type system (2026-12-15): Poppins carries Latin/digits in both
    languages; IBM Plex Sans Arabic carries Arabic glyphs. STV is not
    shipped until a written commercial webfont/self-host licence is
    obtained, so no unlicensed font files are redistributed. */
-:root{
-}
 html[dir="rtl"] body{font-family:var(--type-ar-body)}
 html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] .font-display{font-family:var(--type-ar-display)}
 /* Tabular, lining digits everywhere numbers are read as data, so counts
@@ -1188,12 +1089,12 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] .font-d
 body{font-variant-numeric:tabular-nums lining-nums}
 /* Isolated number tokens: Poppins in both languages, optically level
    with Arabic, never split across lines, no letter-spacing. */
-.bidi-num,.stat-value,.stat-num,.price-range{
+.bidi-num,.stat-value,.stat-num{
   font-family:var(--type-display);
   font-variant-numeric:tabular-nums lining-nums;
   letter-spacing:var(--type-tracking-3);white-space:nowrap;unicode-bidi:isolate;
 }
-html[dir="rtl"] .bidi-num:not(.stat-num){font-size:var(--type-size-34);vertical-align:-.02em}
+html[dir="rtl"] .bidi-num:not(.stat-num){vertical-align:-.02em}
 /* Counters: symbols (+, $, K) share the numeral face and baseline instead
    of floating at display size; the Arabic tail keeps the Arabic face. */
 .stat-sym,.stat-tail{font-family:var(--type-display);font-variant-numeric:tabular-nums}
@@ -1211,27 +1112,16 @@ input,select,textarea{font-variant-numeric:tabular-nums lining-nums}
 
 /* --- Hero detective: scroll-fired pistol scene (replaces 12x ROAS badge) --- */
 .hero-detective{outline:none}
-.hero-detective:focus-visible{filter:drop-shadow(0 0 14px oklch(72.3% .181 48.5/.8))}
-.hero-detective-gun{left:70%;top:26.5%;width:40%;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}
-.hero-detective-flash{left:104%;top:24%;width:36%;aspect-ratio:1;translate:-50% -50%}
-.hero-detective-flash-star{display:block;width:100%;height:100%;
-  background:radial-gradient(circle,#fff7e0 0 12%,oklch(88% .12 70) 26%,oklch(72.3% .181 48.5/.85) 48%,transparent 72%);
-  clip-path:polygon(50% 0,60% 34%,100% 22%,68% 46%,100% 62%,64% 60%,76% 100%,52% 68%,34% 100%,38% 62%,0 74%,32% 50%,0 34%,38% 38%)}
-.hero-detective-flash-tap{animation:tvMuzzleTap var(--motion-time-26) var(--ease-smooth,ease-out) both}
+.hero-detective-flash{aspect-ratio:1;translate:-50% -50%}
+.hero-detective-flash-star{display:block;width:100%;height:100%}
+.hero-detective-bullet{transform-origin:left center}
+.hero-detective-bullet-tap{inset:0}
 
-.hero-detective-thread{left:108%;top:30.5%;width:58%;height:2px;transform-origin:left center;
-  background:linear-gradient(90deg,oklch(62% .22 25/.9),oklch(62% .22 25/.25));border-radius:99px}
-.hero-detective-bullet-track{left:108%;top:29.6%;width:58%;height:6px}
-.hero-detective-bullet{display:block;width:100%;height:4px;border-radius:99px;transform-origin:left center;
-  background:linear-gradient(90deg,transparent,oklch(88% .12 70/.55) 55%,#fff3d6);box-shadow:0 0 12px 2px oklch(72.3% .181 48.5/.75)}
-.hero-detective-bullet-tap{position:absolute;inset:0;animation:tvBulletTap var(--motion-time-41) var(--ease-out) both}
-
-.hero-detective-target{left:158%;top:15%;width:34%;aspect-ratio:1;translate:-50% 0}
-.hero-detective-target i{position:absolute;inset:0;border:2px solid oklch(62% .22 25/.9);border-radius:50%;box-shadow:0 0 18px oklch(62% .22 25/.35)}
+.hero-detective-target{aspect-ratio:1;translate:-50% 0}
+.hero-detective-target i{position:absolute;inset:0;border:2px solid oklch(62% .22 25/.9);border-radius:50%}
 .hero-detective-target i:nth-child(2){inset:24%;border-color:oklch(88% .12 70/.9)}
 .hero-detective-target b{position:absolute;inset:42%;border-radius:50%;background:oklch(72.3% .181 48.5);box-shadow:0 0 14px 3px oklch(72.3% .181 48.5/.8)}
 @media(max-width:1023px){
-  .hero-detective-target{left:150%;width:40%}
   .hero-detective-thread,.hero-detective-bullet-track{width:46%}
 }
 @media(prefers-reduced-motion:reduce){
@@ -1243,10 +1133,6 @@ input,select,textarea{font-variant-numeric:tabular-nums lining-nums}
    figure lives in a reserved strip below the welcome card and fires up
    at the target pinned on the card's lower edge, so it never covers the
    card or its animation. Desktop keeps the large side figure. */
-.hero-detective-flash{left:101%;top:29.6%;width:34%}
-.hero-detective-thread{left:101%;top:29.6%;width:62%}
-.hero-detective-bullet-track{left:101%;top:28.8%;width:62%}
-.hero-detective-target{left:172%;top:14%;width:30%}
 @media(max-width:1023px){
   .hero-detective-thread{width:150%;rotate:-52deg}
   .hero-detective-bullet-track{width:150%;rotate:-52deg}
@@ -1275,7 +1161,6 @@ html,body,a,button{touch-action:manipulation}
   .hero-detective{width:5rem}
   .stat-value{font-size:var(--type-size-37)}
 }
-@media(min-width:1024px){.hero-detective-flash{width:22%}}
 h1,h2,h3,.headline-accent{overflow-wrap:normal;word-break:normal}
 
 /* --- Hero stages + floating header + organized section motion (2026-12-14) ---
@@ -1293,7 +1178,6 @@ html[dir="rtl"] .hero-stage-bar{transform-origin:right center}
 .hero-stage-bar.is-full{animation:none;transform:scaleX(1)}
 @keyframes tvStageBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .welcome3d-chip{transition:opacity var(--motion-time-26) var(--ease-out),border-color var(--motion-time-26) var(--ease-out),background-color var(--motion-time-26) var(--ease-out)}
-.welcome3d-chip:not(.is-active){opacity:.55}
 .welcome3d-chip.is-active{opacity:1;color:#fff;border-color:oklch(81.2% .135 62/.95);
   background:linear-gradient(150deg,oklch(58.6% .171 39/.92),oklch(38% .12 35/.94));
   box-shadow:0 0 26px 2px oklch(72.3% .181 48.5/.75),0 16px 32px -12px rgb(0 0 0/.85)}
@@ -1307,52 +1191,26 @@ html[dir="rtl"] .hero-stage-bar{transform-origin:right center}
 }
 /* Organized section entrance with a hard visibility fallback: browsers
    without scroll-driven animations (or no JS at all) show content as-is. */
-@supports (animation-timeline: view()){
-  @media (prefers-reduced-motion: no-preference){
-    .reveal-anim{animation:tvRevealUp var(--motion-time-53) var(--ease-out) both;
-      animation-timeline:view();animation-range:entry 0% entry 20%}
-    .stagger-anim>.stagger-item:nth-child(2){animation-range:entry 2% entry 22%}
-    .stagger-anim>.stagger-item:nth-child(3){animation-range:entry 4% entry 24%}
-    .stagger-anim>.stagger-item:nth-child(4){animation-range:entry 6% entry 26%}
-    .stagger-anim>.stagger-item:nth-child(n+5){animation-range:entry 8% entry 28%}
-  }
-}
 
 
 /* Main-hero Welcome card (2026-12-14): the card leads the page, larger
    and wider than the old side column; the agency section follows below. */
-.hero-main .welcome3d{aspect-ratio:16/10}
 .hero-main .welcome3d-card{width:min(560px,90%)}
 .hero-main .welcome3d-logo{width:min(400px,84%)}
 .hero-main .welcome3d-ring-a{width:min(560px,94%)}
 .hero-main .welcome3d-ring-b{width:min(430px,76%)}
 .hero-main .welcome3d-orbit{width:min(600px,98%)}
-@media(min-width:1024px){
-  .hero-main .welcome3d{aspect-ratio:16/8.2}
-  .hero-main .welcome3d-card{width:min(640px,88%)}
-  .hero-main .welcome3d-logo{width:min(460px,84%)}
-  .hero-main .welcome3d-kicker{font-size:var(--type-size-38)}
-  .hero-main .welcome3d-tag{font-size:var(--type-size-38)}
-}
 
 /* Floating chips in front on mobile (2026-12-14): the earlier mobile
    pass pulled them to translateZ(38-46px), behind the card plane
    (80px), so they hid behind it. Bring them back in front and park
    them at the scene corners, clear of the logo and tagline. */
-@media(max-width:640px){
-  .hero-main .welcome3d-chip{z-index:5}
-  .hero-main .welcome3d-chip-0{top:3%;inset-inline-start:6%;transform:translateZ(120px)}
-  .hero-main .welcome3d-chip-1{top:3%;inset-inline-end:6%;transform:translateZ(115px)}
-  .hero-main .welcome3d-chip-2{bottom:3%;inset-inline-end:7%;transform:translateZ(125px)}
-}
 
 /* Hero-first spacing + brand CTAs + header icons (2026-12-14) */
-@media(max-width:1023px){#top{padding-top:9.25rem}}
 .hero-cta{min-height:3.5rem;padding-inline:1.9rem;font-size:var(--type-size-20)}
 .cta-pin{position:absolute;top:.45rem;inset-inline-start:.7rem;width:.42rem;height:.42rem;border-radius:50%;
   background:oklch(55% .21 25);box-shadow:0 0 0 2px rgb(0 0 0/.35),0 0 10px oklch(55% .21 25/.9)}
 .hdr-lang{border-color:oklch(72.3% .181 48.5/.38)!important;
-  background:linear-gradient(150deg,oklch(22% .03 48/.92),oklch(13% .012 45/.92))!important;
   box-shadow:inset 0 1px 0 rgb(255 255 255/.1),0 10px 26px -14px oklch(72.3% .181 48.5/.85);padding:.22rem}
 .lang-toggle{gap:.2rem}
 .lang-globe{display:grid;place-items:center;width:1.65rem;height:1.65rem;border-radius:50%;flex-shrink:0;
@@ -1370,8 +1228,7 @@ html[dir="rtl"] .hero-stage-bar{transform-origin:right center}
 @keyframes tvOnlinePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media(prefers-reduced-motion:reduce){.whatsapp-online{animation:none}.whatsapp-disc{transition:none}}
 @media(max-width:640px){
-  .whatsapp-float{width:auto;height:auto;min-height:3.4rem;padding:.375rem;padding-inline-end:1.1rem;gap:.6rem;font-size:var(--type-size-5)}
-  .whatsapp-float .whatsapp-label{display:flex}
+  .whatsapp-float{padding-inline-end:1.1rem;font-size:var(--type-size-5)}
   .whatsapp-float svg{width:1.25rem;height:1.25rem}
 }
 
@@ -1390,8 +1247,7 @@ html[dir="rtl"] .hero-stage-bar{transform-origin:right center}
   clip-path:polygon(50% 0,58% 38%,100% 50%,58% 62%,50% 100%,42% 62%,0 50%,42% 38%)}
 .hero-detective-flash-tap{animation:tvMuzzleTap var(--motion-time-56) var(--ease-smooth) both}
 @keyframes tvMuzzleTap{0%{opacity:0;scale:.4}22%{opacity:1;scale:1.15}100%{opacity:0;scale:.65}}
-.hero-detective-thread{left:101%;top:29.6%;width:84%;height:2px;rotate:-28deg;transform-origin:left center;
-  background:linear-gradient(90deg,oklch(62% .22 25/.95),oklch(62% .22 25/.3));border-radius:99px}
+.hero-detective-thread{left:101%;top:29.6%;width:84%;height:2px;rotate:-28deg;transform-origin:left center;border-radius:99px}
 .hero-detective-thread-tap{animation:tvThreadTap var(--motion-time-57) var(--ease-smooth) both}
 @keyframes tvThreadTap{0%{transform:scaleX(0);opacity:0}35%{transform:scaleX(1);opacity:.65}75%{opacity:.65}100%{transform:scaleX(1);opacity:0}}
 .hero-detective-bullet-track{left:101%;top:calc(29.6% - 2px);width:84%;height:4px;rotate:-28deg;transform-origin:left center}
@@ -1454,30 +1310,15 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
 
 /* Review fixes 2026-12-14 (domain excluded): shorter hero, chips inside
    the screen and near the card, WhatsApp never covering copy on phones. */
-@media(max-width:1023px){#top{padding-top:6.5rem}}
 .hero-main .welcome3d{aspect-ratio:16/9.4}
-@media(min-width:1024px){
-  .hero-main .welcome3d{aspect-ratio:16/7.6}
-  .hero-main .welcome3d-chip-0{top:7%;inset-inline-start:10%}
-  .hero-main .welcome3d-chip-1{top:15%;inset-inline-end:11%}
-  .hero-main .welcome3d-chip-2{bottom:13%;inset-inline-end:12%}
-}
 @media(max-width:640px){
-  .hero-main .welcome3d-chip{font-size:var(--type-size-32);padding:.3rem .58rem;z-index:6}
-  .hero-main .welcome3d-chip-0{top:5%;inset-inline-start:9%;transform:translateZ(120px)}
-  .hero-main .welcome3d-chip-1{top:5%;inset-inline-end:10%;transform:translateZ(115px)}
-  .hero-main .welcome3d-chip-2{bottom:10%;inset-inline-end:11%;transform:translateZ(125px)}
   .whatsapp-float{width:52px;height:52px;min-height:52px;padding:0;justify-content:center;border-radius:999px;gap:0}
-  .whatsapp-float .whatsapp-label{display:none}
   .whatsapp-float .cta-pin{display:none}
-  footer{padding-bottom:5.5rem}
 }
 
 /* Review fixes 2026-12-14 (round 2): readable chips, compact desktop hero */
 .welcome3d-chip{color:#fff;background:oklch(16% .02 48/.92);border:1px solid oklch(81.2% .135 62/.65)}
 .welcome3d-chip:not(.is-active){opacity:.94}
-@media(min-width:1024px){.hero-main .welcome3d{aspect-ratio:16/7.4}}
-@media(max-width:640px){.hero-main .welcome3d-chip-2{bottom:6%;inset-inline-end:10%}}
 
 /* Card clear of the fixed header (2026-12-14): the Welcome card is
    taller than its scene and centred at -54%, so its tilted top corner
@@ -1492,18 +1333,10 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
   .hero-main .welcome3d-tag{margin-top:.45rem}
   .hero-main .welcome3d-chart{height:20px;margin-top:.55rem}
 }
-@media(min-width:1024px){
-  #top{padding-top:10rem}
-  .hero-main .welcome3d-card{padding:1.4rem 2rem}
-  .hero-main .welcome3d-logo{width:min(400px,80%)}
-  .hero-main .welcome3d-tag{margin-top:.5rem}
-  .hero-main .welcome3d-chart{height:26px;margin-top:.65rem}
-}
 
 /* Unified logo plate: same quiet background for every brand mark so
    transparent logos sit aligned instead of floating at random weights. */
 .brand-logo-plate{
-  background:linear-gradient(155deg,oklch(100% 0 0/.055),oklch(100% 0 0/.018) 55%,oklch(72.3% .181 48.5/.05));
   border:1px solid oklch(100% 0 0/.07);
   box-shadow:inset 0 1px 0 oklch(100% 0 0/.06);
 }
@@ -1519,17 +1352,6 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
    diagnostic CTA and one proof line land in the first screen. --- */
 .welcome3d-kicker-ar{font-family:var(--type-ar-display);letter-spacing:var(--type-tracking-3);text-indent:0;font-size:var(--type-size-39)}
 @media(max-width:640px){
-  #top{padding-top:6.5rem}
-  .hero-main .welcome3d{aspect-ratio:16/7.4}
-  .hero-main .welcome3d-card{width:min(430px,92%);padding:.7rem .9rem}
-  .hero-main .welcome3d-logo{width:min(230px,74%)}
-  .hero-main .welcome3d-tag{margin-top:.35rem;font-size:var(--type-size-15)}
-  .hero-main .welcome3d-chart{height:14px;margin-top:.45rem}
-  .hero-main .welcome3d-kicker{font-size:var(--type-size-9)}
-  .hero-main .welcome3d-kicker-ar{font-size:var(--type-size-21)}
-  #top h1{font-size:var(--type-size-40);line-height:var(--type-leading-13)}
-  html[dir="rtl"] #top h1{line-height:var(--type-leading-14)}
-  .hero-cta{min-height:3rem;padding-inline:1.15rem}
   /* Home rhythm on phones: 1.5rem per section edge (~48px between
      sections, was .8rem/~26px and read glued) so blocks read as
      separate chapters. The proof cluster keeps a tighter inner
@@ -1537,11 +1359,7 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
      header and its text (no glue). */
   .home-page section{padding-block:1.5rem}
   .home-page .proof-cluster section{padding-block:1rem}
-  .home-page #top{padding-top:6.5rem;padding-bottom:1.25rem}
-}
-@media(min-width:641px) and (max-width:1023px){
-  #top{padding-top:7rem}
-  .hero-main .welcome3d{aspect-ratio:16/8.4}
+  .home-page #top{padding-bottom:1.25rem}
 }
 /* Header start CTA from lg (1024): case numbers and the language globe
    return at xl, the CTA drops its arrow disc at lg — labels never clip. */
@@ -1563,16 +1381,11 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
 @media(max-width:768px){
   .hero-glow{animation:none;opacity:.85}
   .tv-light{animation:none}
-  .tv-light-c,.tv-beam{display:none}
   .welcome3d-ring-b,.welcome3d-dot-b,.welcome3d-dot-c{display:none}
-  .welcome3d-ring-a{animation-duration:var(--motion-time-60)}
   .welcome3d-orbit{animation-duration:var(--motion-time-42)}
   .welcome3d-sheen{animation-duration:var(--motion-time-13)}
-  .welcome3d-chart i{animation-duration:var(--motion-time-61)}
   .evidence-figure,.hero-detective-figure{animation-duration:var(--motion-time-6)}
   .whatsapp-online{animation:none}
-  .hdr-tape-track{animation-duration:var(--motion-time-1)}
-  .marquee-track{animation-duration:var(--motion-time-62)}
 }
 
 /* --- Hero spacing fix (2026-12-14, measured): the Welcome card was
@@ -1608,9 +1421,6 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
 @media(max-width:640px){
   /* Header bar bottom is ~83px; scene starts at 98px and the compact
      card sits inside it, keeping header->card >= 20px. */
-  #top{padding-top:8rem}
-  .home-page #top{padding-top:8rem}
-  .hero-main .welcome3d{aspect-ratio:16/6.6}
   .hero-main .welcome3d-card{width:min(284px,83%);padding:.6rem .8rem}
   .hero-main .welcome3d-logo{width:min(188px,72%);margin-top:.35rem}
   .hero-main .welcome3d-kicker{font-size:var(--type-size-26)}
@@ -1626,15 +1436,12 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
   /* Eyebrow never below 12px on phones, either language. */
   .eyebrow{font-size:var(--type-size-42)}
   html[dir="rtl"] .eyebrow{font-size:var(--type-size-43)}
-  #top h1{font-size:var(--type-size-44);line-height:var(--type-leading-15)}
-  html[dir="rtl"] #top h1{line-height:var(--type-leading-2)}
   #top .hero-sub{font-size:var(--type-size-22);line-height:var(--type-leading-16);margin-top:.5rem}
   #top .hero-note{font-size:var(--type-size-5);line-height:var(--type-leading-17);margin-top:.65rem}
   #top .hero-proof{font-size:var(--type-size-45);line-height:var(--type-leading-10);margin-top:.5rem}
-  .hero-cta{min-height:3.25rem;padding-inline:.7rem;font-size:var(--type-size-22);line-height:var(--type-leading-18)}
+  .hero-cta{padding-inline:.7rem;font-size:var(--type-size-22);line-height:var(--type-leading-18)}
 }
 @media(min-width:641px) and (max-width:1023px){
-  #top{padding-top:6.75rem}
   .hero-main{max-width:36rem}
   .hero-main .welcome3d{aspect-ratio:16/8.6}
   .hero-main .welcome3d-card{width:min(420px,84%);padding:.9rem 1.1rem}
@@ -1648,7 +1455,6 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
   html[dir="rtl"] .eyebrow{font-size:var(--type-size-43)}
 }
 @media(min-width:1024px){
-  #top{padding-top:6.25rem}
   .hero-main .welcome3d{aspect-ratio:16/6.6}
   .hero-main .welcome3d-card{width:min(500px,84%);padding:1rem 1.3rem}
   .hero-main .welcome3d-logo{width:min(300px,74%);margin-top:.4rem}
@@ -1656,11 +1462,9 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
   .hero-main .welcome3d-kicker-ar{font-size:var(--type-size-38)}
   .hero-main .welcome3d-tag{margin-top:.45rem;font-size:var(--type-size-21)}
   .hero-main .welcome3d-chart{height:18px;margin-top:.55rem}
-  .hero-main .welcome3d-chip-0{top:-10px;inset-inline-start:4%;transform:translateZ(36px)}
-  .hero-main .welcome3d-chip-1{top:-10px;inset-inline-end:4%;transform:translateZ(36px)}
+  .hero-main .welcome3d-chip-0{inset-inline-start:4%;transform:translateZ(36px)}
+  .hero-main .welcome3d-chip-1{inset-inline-end:4%;transform:translateZ(36px)}
   .hero-main .welcome3d-chip-2{bottom:-20px;inset-inline-end:5%;transform:translateZ(36px)}
-  #top h1{font-size:var(--type-size-46);line-height:var(--type-leading-19)}
-  html[dir="rtl"] #top h1{line-height:var(--type-leading-20)}
   #top .hero-note{margin-top:.65rem}
   #top .hero-proof{margin-top:.5rem}
 }
@@ -1672,7 +1476,6 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
 .hero-main .welcome3d-chip-2{bottom:-16px}
 /* Header bar carries env(safe-area-inset-top); hero padding matches. */
 @media(max-width:640px){
-  #top{padding-top:calc(8rem + env(safe-area-inset-top))}
   .home-page #top{padding-top:calc(8rem + env(safe-area-inset-top))}
 }
 @media(min-width:641px) and (max-width:1023px){
@@ -1729,8 +1532,6 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
 }
 /* Hero headline: same measured mobile size as before this round. */
 @media(max-width:640px){
-  #top h1{font-size:var(--type-size-44);line-height:var(--type-leading-15)}
-  html[dir="rtl"] #top h1{line-height:var(--type-leading-2)}
   /* Sectors on phones: same visible snap row, slightly narrower
      cards and no reserved title height, so the section is shorter
      without hiding any sector. */
@@ -1782,41 +1583,20 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
 /* Stage: card in flow, padding reserves chip straddle + float + tilt. */
 #top .hero-main{max-width:100%;margin-bottom:calc(var(--det-h) + 2.25rem)}
 @media(min-width:641px) and (max-width:1023px){#top .hero-main{max-width:38rem}}
-@media(min-width:1024px){
-  #top .hero-main{max-width:44rem;margin-bottom:4.5rem}
-}
-#top .hero-main .welcome3d{aspect-ratio:auto;padding-block:1.75rem;perspective:1400px}
+#top .hero-main .welcome3d{aspect-ratio:auto}
 #top .hero-main .welcome3d-scene,
 #top .hero-main .welcome3d-scroll{position:relative;inset:auto}
 #top .hero-main .welcome3d-card{
   position:relative;top:auto;left:auto;margin-inline:auto;
-  width:min(560px,87.3vw);padding:1.15rem 1rem 1.05rem;
-  transform:translateZ(56px);
-  box-shadow:0 44px 84px -30px rgba(0,0,0,.9),0 24px 54px -22px oklch(58.6% .171 39/.75),0 0 0 1px oklch(72.3% .181 48.5/.28),inset 0 1px 0 oklch(100% 0 0/.16);
 }
 @media(min-width:641px) and (max-width:1023px){
-  #top .hero-main .welcome3d-card{width:min(560px,94%);padding:1.4rem 1.6rem 1.25rem}
-}
-@media(min-width:1024px){
-  #top .hero-main .welcome3d-card{width:min(640px,92%);padding:1.6rem 2rem 1.4rem}
+  #top .hero-main .welcome3d-card{padding:1.4rem 1.6rem 1.25rem}
 }
 #top .hero-main .welcome3d-logo{width:min(340px,100%);margin-top:.55rem}
 @media(min-width:641px) and (max-width:1023px){#top .hero-main .welcome3d-logo{width:min(380px,84%)}}
-@media(min-width:1024px){#top .hero-main .welcome3d-logo{width:min(430px,82%)}}
-#top .hero-main .welcome3d-kicker{font-size:var(--type-size-15)}
-#top .hero-main .welcome3d-kicker-ar{font-size:var(--type-size-20)}
-@media(min-width:1024px){
-  #top .hero-main .welcome3d-kicker{font-size:var(--type-size-21)}
-  #top .hero-main .welcome3d-kicker-ar{font-size:var(--type-size-52)}
+#top .hero-main .welcome3d-tag{line-height:var(--type-leading-3);white-space:nowrap;
 }
-#top .hero-main .welcome3d-tag{
-  margin-top:.65rem;font-size:var(--type-size-53);line-height:var(--type-leading-3);white-space:nowrap;
-}
-@media(min-width:641px){#top .hero-main .welcome3d-tag{font-size:var(--type-size-54)}}
-@media(min-width:1024px){#top .hero-main .welcome3d-tag{font-size:var(--type-size-41)}}
-#top .hero-main .welcome3d-chart{height:30px;margin-top:.85rem}
 @media(min-width:641px){#top .hero-main .welcome3d-chart{height:34px}}
-@media(min-width:1024px){#top .hero-main .welcome3d-chart{height:36px}}
 /* Depth layers restored on phones too, at identity speed. */
 #top .hero-main .welcome3d-ring-a{width:min(640px,106%);animation-duration:var(--motion-time-42)}
 #top .hero-main .welcome3d-ring-b{display:block;width:min(500px,84%);animation-duration:var(--motion-time-65)}
@@ -1831,13 +1611,9 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
 #top .hero-detective-figure{animation-duration:var(--motion-time-55)}
 /* Chips straddle the card corners, inside the reserved padding. */
 #top .hero-main .welcome3d-chip{
-  z-index:6;font-size:var(--type-size-9);padding:.42rem .8rem;
   box-shadow:0 18px 34px -12px rgba(0,0,0,.85),0 0 22px -6px oklch(72.3% .181 48.5/.8);
 }
 @media(min-width:641px){#top .hero-main .welcome3d-chip{font-size:var(--type-size-5);padding:.5rem .95rem}}
-#top .hero-main .welcome3d-chip-0{top:-1.125rem;inset-inline-start:3.5%;transform:translateZ(120px)}
-#top .hero-main .welcome3d-chip-1{top:-1.125rem;inset-inline-end:3.5%;transform:translateZ(112px)}
-#top .hero-main .welcome3d-chip-2{bottom:-1.125rem;inset-inline-end:4%;transform:translateZ(128px)}
 #top .hero-main .welcome3d>button{bottom:.5rem;inset-inline-start:.5rem}
 /* Detective: one continuous size scale; below the card in its reserved
    strip until lg, then beside the card at the same graduated size. */
@@ -1846,7 +1622,7 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
 }
 @media(min-width:1024px){
   #top .hero-detective{
-    top:auto;bottom:-1.5rem;inset-inline-start:calc(var(--det-w)*-.88);
+    top:auto;
   }
 }
 /* CTAs stack full-width on phones: the English diagnostic label stays
@@ -1868,17 +1644,11 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
    (no inline width/padding/margin fighting it), card keeps the
    owner-approved ~91% phone presence, secondary motion calms on
    phones while card/chips/background identity motion stays. */
-#top .hero-main .welcome3d{padding-block:1.25rem}
-@media(min-width:641px){#top .hero-main .welcome3d{padding-block:1.75rem}}
-#top .hero-main .welcome3d-card{width:min(560px,90.9vw,100%)}
 @media(min-width:641px) and (max-width:1023px){#top .hero-main .welcome3d-card{width:min(560px,94%)}}
-@media(min-width:1024px){#top .hero-main .welcome3d-card{width:min(640px,92%)}}
 @media(max-width:768px){
   .tv-light-c,.tv-beam{display:none}
   #top .hero-glow-b{animation-duration:var(--motion-time-65)}
   #top .welcome3d-ring-b,#top .welcome3d-orbit,#top .welcome3d-dot{animation-play-state:paused}
-  #top .welcome3d-sheen{animation-duration:var(--motion-time-66)}
-  #top .welcome3d-chart i{animation-duration:var(--motion-time-67)}
   .hdr-bar{backdrop-filter:blur(10px)}
 }
 
@@ -1902,14 +1672,12 @@ html[dir="rtl"] .eyebrow-line{transform-origin:right center}
     .stagger-anim>.stagger-item:nth-child(n+5){animation-range:entry 12% entry 47%}
   }
 }
-@keyframes tvEyebrowDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 
 /* Ambient glow/drift pauses while the tab is hidden (hero sets the class). */
 html.tab-hidden body::after,html.tab-hidden .hero-glow,html.tab-hidden .tv-bg-glow,
 html.tab-hidden #top::before{animation-play-state:paused!important}
 /* Visible keyboard focus on the hero detective button. */
-.hero-detective:focus-visible{outline:2px solid var(--ring);outline-offset:3px;border-radius:1rem;
-  filter:drop-shadow(0 0 14px oklch(72.3% .181 48.5/.8))}
+.hero-detective:focus-visible{border-radius:1rem}
 /* Touch targets >=44px (unlayered rules below beat the layered utilities,
    so they must carry the 44px themselves). */
 footer a{min-height:44px}
@@ -1938,14 +1706,11 @@ footer a{min-height:44px}
    eyebrow, CTAs still 52px tall). */
 @media(max-width:640px){
   .home-page #top,#top{padding-top:calc(7.25rem + env(safe-area-inset-top))}
-  #top .hero-main{margin-bottom:calc(var(--det-h) + 1.5rem)}
   #top .hero-main .welcome3d{padding-block:1rem}
-  #top .hero-main .welcome3d-chart{height:24px}
-  #top .hero-cta{min-height:3.25rem}
 }
 
 /* --- Final unification pass: one ease, service-file motion, touch --- */
-:root{--ease-premium:var(--ease-out);--dur-micro:.3s;--dur-ui:.5s;--dur-reveal:.82s;--dur-slide:.7s}
+:root{--ease-premium:var(--ease-out)}
 .welcome3d-chip{pointer-events:none}
 .service-file{position:relative}
 .service-file::before{content:"";position:absolute;inset-inline:1rem;top:0;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,#dc2626,var(--primary),transparent);opacity:.85}
@@ -1979,7 +1744,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
    Hero keeps Welcome card first with no-glue gaps; secondary motion calms
    on small screens; horizontal scrollers get snap + hidden raw scrollbars;
    sticky layers reserve scroll margin so headings are not clipped. */
-:root{--brand-radius:1.25rem;--brand-gap:clamp(.75rem,2vw,1.25rem)}
+:root{--brand-radius:1.25rem}
 section[id],article[id],[id]{scroll-margin-top:6.5rem}
 .btn-primary,.btn-secondary{min-height:3rem}
 .btn-chip,.btn-chip-active{min-height:2.75rem}
@@ -1988,7 +1753,6 @@ svg.lucide{flex:none}
 [class*="overflow-x-auto"]{scrollbar-width:none;-webkit-overflow-scrolling:touch}
 [class*="overflow-x-auto"]::-webkit-scrollbar{display:none}
 @media(max-width:640px){
-  .hero-main .welcome3d{aspect-ratio:16/8.6}
   .welcome3d-orbit,.welcome3d-dot{display:none}
   .welcome3d-ring-b{display:none}
   .tv-light-c,.tv-beam{display:none}
@@ -1998,26 +1762,18 @@ svg.lucide{flex:none}
 
 /* Fix round 2026-12-15: one loader timing, hero CTA earlier on phones. */
 html,body{background-color:#050403}
-.loading-screen{animation:tvLoaderOut .3s cubic-bezier(.22,1,.36,1) .6s forwards}
-@media(max-width:640px){.hero-main .welcome3d{aspect-ratio:16/8.2}}
 
 /* --- Hologram/hero/background unification 2026-12-15 ---
    One light source behind the hologram, one ambient layer elsewhere;
    card edges align with the header grid; brandline is real text. */
-:root{--holo-ease:cubic-bezier(.22,1,.36,1);--section-pad:clamp(1.25rem,4vw,2.75rem)}
 /* Card: compensate translateZ(80px)/perspective(1200px) magnification
    (~1.071x) so visible edges match the container/header edges. */
-#top .hero-main .welcome3d-card{width:min(520px,89%)}
 .welcome3d-chip-0{inset-inline-start:2.5%}
 .welcome3d-chip-1{inset-inline-end:2.5%}
 .welcome3d-chip-2{inset-inline-end:3.5%}
 /* Logo raster tagline is faint: crop its strip, show crisp real text. */
-.welcome3d-logo{clip-path:inset(0 0 15% 0);margin-bottom:-6.5%}
-.welcome3d-brandline{margin-top:.45rem;font-family:var(--type-display);font-weight:600;
-  font-size:clamp(.82rem,2.6vw,1.05rem);letter-spacing:.16em;color:#fff;
-  text-shadow:0 0 14px oklch(72.3% .181 48.5/.85),0 1px 2px rgba(0,0,0,.8)}
+.welcome3d-logo{margin-bottom:-6.5%}
 /* Pause control sits in the scene corner, never over card text. */
-.welcome3d>button{inset-inline-start:auto;inset-inline-end:.25rem;bottom:.25rem}
 /* Sheen is driven by tilt (motion x), not an independent loop. */
 .welcome3d-sheen{animation:none;transform:none;opacity:.9}
 /* Floor reflection: soft mirrored glow under the card. */
@@ -2030,7 +1786,6 @@ html,body{background-color:#050403}
   .hero-main .welcome3d{aspect-ratio:16/8.8}
 }
 /* Sections/cards/scrollers: one shell rhythm. */
-.home-page>section,.proof-cluster>section{padding-block:var(--section-pad)}
 .proof-cluster section{padding-block:calc(var(--section-pad)*.55)}
 [class*="overflow-x-auto"]{scroll-snap-type:x proximity;overscroll-behavior-x:contain}
 [class*="overflow-x-auto"]>*{scroll-snap-align:start}
@@ -2047,17 +1802,10 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{letter-spacing:0;font-w
    Base layer is the untouched full logo; the overlay is the same file
    showing only its tagline strip, brightened so the original
    "you imagine, we creat" reads clearly. Nothing is cropped away. */
-.welcome3d-logo-wrap{position:relative;display:block;width:min(340px,100%);aspect-ratio:480/142;margin:.55rem auto 0;animation:welcomeLogoFloat 5.2s ease-in-out infinite;will-change:transform}
+.welcome3d-logo-wrap{position:relative;display:block;will-change:transform}
 @media(min-width:641px) and (max-width:1023px){.welcome3d-logo-wrap{width:min(380px,84%)}}
-@media(min-width:1024px){.welcome3d-logo-wrap{width:min(430px,82%)}}
-.welcome3d-logo{clip-path:none;margin:0;width:100%;height:100%;object-fit:contain}
-.welcome3d-logo-main{animation:welcomeLogoGlow 5.2s ease-in-out infinite}
-.welcome3d[data-stage] .welcome3d-logo-tagline{position:absolute;inset:0;clip-path:inset(69% 0 0 0);filter:brightness(2.1) contrast(1.25) drop-shadow(0 0 7px oklch(72.3% .181 48.5/.95));animation:welcomeTaglineGlow 5.2s ease-in-out .65s infinite}
-
-
-@keyframes welcomeTaglineGlow{0%,100%{opacity:.75}50%{opacity:1}}
-.welcome3d-paused .welcome3d-logo-wrap,.welcome3d-paused .welcome3d-logo-main,.welcome3d-paused .welcome3d-logo-tagline{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){.welcome3d-logo-wrap,.welcome3d-logo-main,.welcome3d-logo-tagline{animation:none!important}}
+.welcome3d-paused .welcome3d-logo-wrap{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.welcome3d-logo-wrap{animation:none!important}}
 .welcome3d[data-stage] .welcome3d-logo{margin:0}
 #top .hero-main .welcome3d-logo{margin:0}
 
@@ -2069,19 +1817,10 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{letter-spacing:0;font-w
 #top .hero-main .welcome3d{padding-block:1.6rem;perspective:1400px}
 #top .hero-main .welcome3d-card{
   width:min(600px,98%);padding:1.65rem 1.35rem 1.45rem;
-  border-radius:1.75rem;
   border:1px solid oklch(81.2% .135 62/.32);
-  background:
-    radial-gradient(120% 90% at 50% -10%,oklch(72.3% .181 48.5/.16),transparent 55%),
-    linear-gradient(160deg,oklch(21% .028 48/.96),oklch(12.5% .012 45/.97) 62%);
-  box-shadow:
-    0 36px 72px -32px rgba(0,0,0,.92),
-    0 18px 44px -24px oklch(58.6% .171 39/.55),
-    inset 0 1px 0 oklch(100% 0 0/.14),
-    inset 0 0 0 1px oklch(100% 0 0/.03);
   transform:translateZ(28px);
 }
-#top .hero-main .welcome3d-kicker{font-size:.72rem;letter-spacing:.38em;text-indent:.38em;opacity:.92}
+#top .hero-main .welcome3d-kicker{letter-spacing:.38em;text-indent:.38em;opacity:.92}
 #top .hero-main .welcome3d-kicker-ar{letter-spacing:0;text-indent:0;font-size:.95rem}
 .welcome3d-logo-wrap{
   width:min(320px,86%);aspect-ratio:987/293;margin:.9rem auto 0;
@@ -2089,28 +1828,17 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{letter-spacing:0;font-w
 }
 .welcome3d-logo{
   width:100%;height:100%;margin:0;object-fit:contain;clip-path:none;
-  filter:brightness(1.07) contrast(1.04) drop-shadow(0 8px 20px oklch(72.3% .181 48.5/.38));
-  animation:welcomeLogoGlow 6s ease-in-out infinite;
 }
 @keyframes welcomeLogoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@keyframes welcomeLogoGlow{
-  0%,100%{filter:brightness(1.05) contrast(1.04) drop-shadow(0 6px 16px oklch(72.3% .181 48.5/.32))}
-  50%{filter:brightness(1.1) contrast(1.04) drop-shadow(0 10px 24px oklch(72.3% .181 48.5/.52))}
-}
 #top .hero-main .welcome3d-tag{margin-top:1rem;font-size:.92rem;color:oklch(90% .012 60/.92)}
 #top .hero-main .welcome3d-chart{height:30px;margin-top:1rem;gap:8px}
 #top .hero-main .welcome3d-chart i{width:20px;border-radius:6px 6px 2px 2px;opacity:.92}
 /* Depth stays behind the panel. */
-#top .hero-main .welcome3d-ring-a{opacity:.34;transform:translate(-50%,-50%) rotateX(72deg) translateZ(-70px)}
+#top .hero-main .welcome3d-ring-a{transform:translate(-50%,-50%) rotateX(72deg) translateZ(-70px)}
 #top .hero-main .welcome3d-ring-b{opacity:.22;transform:translate(-50%,-50%) rotateX(72deg) translateZ(-50px)}
 #top .hero-main .welcome3d-orbit{opacity:.45;transform:translate(-50%,-50%) rotateX(72deg) translateZ(-30px)}
 #top .hero-main .welcome3d-floor{opacity:.55}
 #top .hero-main .welcome3d-sheen{opacity:.32}
-#top .hero-main .welcome3d-chip{padding:.4rem .8rem;font-size:.8rem}
-#top .hero-main .welcome3d-chip-0{top:-.85rem;inset-inline-start:4%}
-#top .hero-main .welcome3d-chip-1{top:-.85rem;inset-inline-end:4%}
-#top .hero-main .welcome3d-chip-2{bottom:-.85rem;inset-inline-end:5%}
-.welcome3d>button{inset-inline-start:.35rem;inset-inline-end:auto;bottom:-.35rem}
 @media(min-width:641px){
   #top .hero-main .welcome3d{padding-block:2rem}
   #top .hero-main .welcome3d-card{padding:2rem 2.25rem 1.75rem;border-radius:2rem}
@@ -2128,7 +1856,7 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{letter-spacing:0;font-w
   .welcome3d-logo-wrap,.welcome3d-logo{animation:none!important}
 }
 @media(max-width:640px){
-  #top .hero-main .welcome3d-tag{font-size:.84rem;max-width:calc(100% - 4.75rem);white-space:normal;text-align:center}
+  #top .hero-main .welcome3d-tag{font-size:.84rem;white-space:normal;text-align:center}
 }
 
 /* =====================================================================
@@ -2220,7 +1948,6 @@ body{background:#050403}
   inset-inline-start:.5rem;inset-inline-end:auto;bottom:.5rem;background:oklch(12% .01 45/.92)}
 @media(max-width:640px){
   #top{padding-top:calc(6.75rem + env(safe-area-inset-top))}
-  #top .hero-main .welcome3d{padding-top:2.1rem;padding-bottom:3.4rem}
   #top .hero-main .welcome3d-card{width:min(560px,94%)}
   #top h1{font-size:clamp(1.9rem,8.2vw,2.35rem);line-height:1.32}
   html[dir="rtl"] #top h1{line-height:1.45}
@@ -2251,7 +1978,7 @@ small{font-size:max(12px,.8em)}
 .loading-screen .loading-logo{clip-path:none;will-change:transform,opacity;filter:none;
   animation:tvLogoReveal .6s cubic-bezier(.22,1,.36,1) both}
 .loading-screen{animation:tvLoaderOut .3s cubic-bezier(.22,1,.36,1) .55s forwards;pointer-events:none}
-.welcome3d-logo{animation:welcomeLogoFloat 6s ease-in-out infinite;
+.welcome3d-logo{
   filter:brightness(1.07) contrast(1.04) drop-shadow(0 8px 20px oklch(72.3% .181 48.5/.38))}
 .stat-num{filter:none}
 .stat-counter.is-landed .stat-num{filter:none}
@@ -2337,9 +2064,8 @@ html[dir="rtl"] .partners-viewport .marquee-track{animation-name:marquee-ltr}
   #top .hero-cta{min-height:52px;padding-block:.625rem}
 }
 @media(min-width:1280px){
-  #top .hero-main{max-width:57.5rem;margin-bottom:3rem}
+  #top .hero-main{margin-bottom:3rem}
   #top .hero-main .welcome3d{padding-block:1.5rem}
-  #top .hero-main .welcome3d-card{width:min(720px,94%)}
   .welcome3d-logo-wrap{width:min(480px,76%)}
 }
 
@@ -2405,15 +2131,9 @@ main :where([class*="overflow-x-auto"])>*{scroll-snap-align:start}
 }
 
 /* Organization tokens + list measurements */
-:root{--gutter:1rem;--header-offset:calc(7rem + env(safe-area-inset-top));--list-gap:.75rem;--chip-h:2.75rem;--icon-btn:2.75rem}
+:root{--gutter:1rem;--header-offset:calc(7rem + env(safe-area-inset-top));--icon-btn:2.75rem}
 @media(min-width:640px){:root{--gutter:1.5rem;--header-offset:calc(7.5rem + env(safe-area-inset-top))}}
 .page-top{padding-top:var(--header-offset)}
-.card-surface{border-radius:var(--card-radius);border:1px solid var(--card-border);background:var(--card);box-shadow:var(--card-shadow)}
-.icon-btn{display:grid;width:var(--icon-btn);height:var(--icon-btn);min-width:var(--icon-btn);min-height:var(--icon-btn);place-items:center;border-radius:999px;border:1px solid var(--border)}
-.scroller-cards,.scroller-chips{overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:var(--gutter);overscroll-behavior-inline:contain;scrollbar-width:none}
-.scroller-cards::-webkit-scrollbar,.scroller-chips::-webkit-scrollbar{display:none}
-.scroller-cards>*{scroll-snap-align:start}
-@media(max-width:767px){.scroller-cards>*{flex-basis:min(82%,24rem)}}
 
 
 /* Arabic display choice: Alexandria for headings only; IBM Plex Sans Arabic remains body/UI, Poppins remains Latin/numbers. */
