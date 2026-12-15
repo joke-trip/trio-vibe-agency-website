@@ -293,6 +293,29 @@ function RootComponent() {
       cleanup?.();
     };
   }, []);
+  // Pinch-zoom guard: while the visitor is zoomed in on a phone, the
+  // browser re-rasterizes the whole (very long) page at the zoom scale.
+  // Full-screen fixed glow layers, the masked dot grid, header backdrop
+  // blur and dozens of infinite animations make that repaint heavy
+  // enough that mobile Safari/Chrome drop or crash the tab. While
+  // visualViewport.scale > 1 we flag <html class="is-zoomed"> and CSS
+  // pauses animations and hides the decorative fixed layers; everything
+  // returns the moment the zoom is released. Zoom itself stays enabled.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const sync = () => {
+      document.documentElement.classList.toggle("is-zoomed", vv.scale > 1.01);
+    };
+    sync();
+    vv.addEventListener("resize", sync);
+    vv.addEventListener("scroll", sync);
+    return () => {
+      vv.removeEventListener("resize", sync);
+      vv.removeEventListener("scroll", sync);
+      document.documentElement.classList.remove("is-zoomed");
+    };
+  }, []);
   // Pause animations only while their section is offscreen; every visible
   // animation keeps running exactly as designed. The CSS class covers
   // stylesheet animations; WAAPI (element.animate / Motion) animations do

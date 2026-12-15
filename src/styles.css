@@ -2213,3 +2213,23 @@ html[dir="rtl"] :where(h2,h3){line-height:1.4}
     width:100%;height:100%;margin:0;animation:none;
   }
 }
+
+/* Pinch-zoom guard (2026-12-16): zooming on a phone re-rasterizes this
+   long page at the zoom scale; full-screen fixed glow layers, the
+   masked dot grid, header backdrop blur and infinite animations made
+   mobile browsers drop/crash the tab. While zoomed (html.is-zoomed,
+   set from visualViewport in __root.tsx) decorative layers hide and
+   animations pause; releasing the zoom restores everything. Zoom
+   itself is never disabled. */
+html.is-zoomed *,html.is-zoomed *::before,html.is-zoomed *::after{
+  animation-play-state:paused!important}
+html.is-zoomed .tv-bg,html.is-zoomed body::before,html.is-zoomed body::after{
+  display:none!important}
+html.is-zoomed header .backdrop-blur,html.is-zoomed header .backdrop-blur-sm,
+html.is-zoomed header .backdrop-blur-md,html.is-zoomed .hdr-bar{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(max-width:768px){
+  /* The masked fixed dot grid is a full-screen masked layer phones
+     repaint on every scroll/zoom frame; dots stay, mask goes. */
+  body::before{mask-image:none;-webkit-mask-image:none;opacity:.5}
+}

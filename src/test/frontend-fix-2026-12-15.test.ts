@@ -69,3 +69,17 @@ describe("frontend follow-up: fonts, home presentation", () => {
     expect(read("src/styles.css")).not.toContain(".chip-link");
   });
 });
+
+describe("pinch-zoom guard 2026-12-16", () => {
+  it("flags zoom from visualViewport and calms layers while zoomed", () => {
+    const root = read("src/routes/__root.tsx");
+    expect(root).toContain("visualViewport");
+    expect(root).toContain('classList.toggle("is-zoomed"');
+    const css = read("src/styles.css");
+    expect(css).toContain("html.is-zoomed .tv-bg");
+    expect(css).toContain("animation-play-state:paused!important");
+    // Zoom must never be disabled for accessibility.
+    expect(root).not.toContain("user-scalable=no");
+    expect(root).not.toContain("maximum-scale");
+  });
+});
