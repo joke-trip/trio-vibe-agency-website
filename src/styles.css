@@ -2068,3 +2068,70 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{letter-spacing:0;font-w
 @media(prefers-reduced-motion:reduce){.welcome3d-logo-wrap,.welcome3d-logo-main,.welcome3d-logo-tagline{animation:none!important}}
 .welcome3d[data-stage] .welcome3d-logo{margin:0}
 #top .hero-main .welcome3d-logo{margin:0}
+
+/* --- Hero card redesign 2026-12-15 (iPhone review) ---
+   One untouched logo layer only: no overlay, no clip, no doubling.
+   The card is a soft glass panel aligned to the header grid; rings and
+   orbit sit behind it, never across the logo. Motion is a slow float
+   plus a gentle orange shadow pulse (transform/filter only). */
+#top .hero-main .welcome3d{padding-block:1.6rem;perspective:1400px}
+#top .hero-main .welcome3d-card{
+  width:min(600px,98%);padding:1.65rem 1.35rem 1.45rem;
+  border-radius:1.75rem;
+  border:1px solid oklch(81.2% .135 62/.32);
+  background:
+    radial-gradient(120% 90% at 50% -10%,oklch(72.3% .181 48.5/.16),transparent 55%),
+    linear-gradient(160deg,oklch(21% .028 48/.96),oklch(12.5% .012 45/.97) 62%);
+  box-shadow:
+    0 36px 72px -32px rgba(0,0,0,.92),
+    0 18px 44px -24px oklch(58.6% .171 39/.55),
+    inset 0 1px 0 oklch(100% 0 0/.14),
+    inset 0 0 0 1px oklch(100% 0 0/.03);
+  transform:translateZ(28px);
+}
+#top .hero-main .welcome3d-kicker{font-size:.72rem;letter-spacing:.38em;text-indent:.38em;opacity:.92}
+#top .hero-main .welcome3d-kicker-ar{letter-spacing:0;text-indent:0;font-size:.95rem}
+.welcome3d-logo-wrap{
+  width:min(320px,86%);aspect-ratio:987/293;margin:.9rem auto 0;
+  animation:welcomeLogoFloat 6s ease-in-out infinite;
+}
+.welcome3d-logo{
+  width:100%;height:100%;margin:0;object-fit:contain;clip-path:none;
+  filter:brightness(1.07) contrast(1.04) drop-shadow(0 8px 20px oklch(72.3% .181 48.5/.38));
+  animation:welcomeLogoGlow 6s ease-in-out infinite;
+}
+@keyframes welcomeLogoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes welcomeLogoGlow{
+  0%,100%{filter:brightness(1.05) contrast(1.04) drop-shadow(0 6px 16px oklch(72.3% .181 48.5/.32))}
+  50%{filter:brightness(1.1) contrast(1.04) drop-shadow(0 10px 24px oklch(72.3% .181 48.5/.52))}
+}
+#top .hero-main .welcome3d-tag{margin-top:1rem;font-size:.92rem;color:oklch(90% .012 60/.92)}
+#top .hero-main .welcome3d-chart{height:30px;margin-top:1rem;gap:8px}
+#top .hero-main .welcome3d-chart i{width:20px;border-radius:6px 6px 2px 2px;opacity:.92}
+/* Depth stays behind the panel. */
+#top .hero-main .welcome3d-ring-a{opacity:.34;transform:translate(-50%,-50%) rotateX(72deg) translateZ(-70px)}
+#top .hero-main .welcome3d-ring-b{opacity:.22;transform:translate(-50%,-50%) rotateX(72deg) translateZ(-50px)}
+#top .hero-main .welcome3d-orbit{opacity:.45;transform:translate(-50%,-50%) rotateX(72deg) translateZ(-30px)}
+#top .hero-main .welcome3d-floor{opacity:.55}
+#top .hero-main .welcome3d-sheen{opacity:.32}
+#top .hero-main .welcome3d-chip{padding:.4rem .8rem;font-size:.8rem}
+#top .hero-main .welcome3d-chip-0{top:-.85rem;inset-inline-start:4%}
+#top .hero-main .welcome3d-chip-1{top:-.85rem;inset-inline-end:4%}
+#top .hero-main .welcome3d-chip-2{bottom:-.85rem;inset-inline-end:5%}
+.welcome3d>button{inset-inline-start:.35rem;inset-inline-end:auto;bottom:-.35rem}
+@media(min-width:641px){
+  #top .hero-main .welcome3d{padding-block:2rem}
+  #top .hero-main .welcome3d-card{padding:2rem 2.25rem 1.75rem;border-radius:2rem}
+  .welcome3d-logo-wrap{width:min(380px,80%)}
+  #top .hero-main .welcome3d-tag{font-size:1rem}
+}
+@media(min-width:1024px){
+  .welcome3d-logo-wrap{width:min(420px,78%)}
+}
+@media(max-width:640px){
+  #top .hero-main .welcome3d-ring-b,#top .hero-main .welcome3d-orbit{display:none}
+}
+.welcome3d-paused .welcome3d-logo-wrap,.welcome3d-paused .welcome3d-logo{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+  .welcome3d-logo-wrap,.welcome3d-logo{animation:none!important}
+}

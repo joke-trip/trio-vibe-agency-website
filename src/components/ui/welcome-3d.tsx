@@ -167,20 +167,11 @@ export function Welcome3D({
                 src={LOGO_DATA_URI}
                 alt=""
                 aria-hidden
-                width="480"
-                height="142"
+                width="987"
+                height="293"
                 fetchPriority="high"
                 decoding="sync"
-                className="welcome3d-logo welcome3d-logo-main"
-              />
-              <img
-                src={LOGO_DATA_URI}
-                alt=""
-                aria-hidden
-                width="480"
-                height="142"
-                decoding="sync"
-                className="welcome3d-logo welcome3d-logo-tagline"
+                className="welcome3d-logo"
               />
             </span>
             <p className="welcome3d-tag">
