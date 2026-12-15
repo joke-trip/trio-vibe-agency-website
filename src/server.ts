@@ -84,11 +84,12 @@ function applyHeaders(request: Request, response: Response): Response {
   } else if (response.status === 301 || response.status === 308) {
     if (!headers.get("cache-control")) headers.set("cache-control", "public, max-age=86400, s-maxage=86400");
   } else if ((request.method === "GET" || request.method === "HEAD") && response.status === 200 && (headers.get("content-type") ?? "").includes("text/html")) {
-    // Public pages change only on an admin edit: 10 minutes fresh at
-    // the edge, stale-while-revalidate 1 h, stale-if-error 1 day.
-    // The Cache API layer (lib/edge-cache.ts) validates bodies before
-    // storing/serving; this header is for downstream caches.
-    headers.set("cache-control", "public, s-maxage=600, stale-while-revalidate=3600, stale-if-error=86400");
+    // Browsers and shared caches revalidate every time; the
+    // deployment-versioned Cache API layer (lib/edge-cache.ts) is
+    // the only storage allowed to answer, so a new deploy is
+    // visible on the next request without any manual purge while
+    // repeat views still hit the edge.
+    headers.set("cache-control", "public, max-age=0, must-revalidate");
   }
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
@@ -117,7 +118,11 @@ export default {
       const handler = await getServerEntry();
       const origin = async () => applyHeaders(request, await normalizeCatastrophicSsrResponse(
         await runWithRequestEnv(env, () => handler.fetch(request, env, ctx))));
-      return await withEdgeCache(request, url, ctx, origin);
+      // Deployment version namespaces the edge cache: each Cloudflare
+      // deploy gets a fresh key space automatically, so new HTML is
+      // served immediately and no manual purge is ever needed.
+      const version = (env as { CF_VERSION_METADATA?: { id?: string } } | undefined)?.CF_VERSION_METADATA?.id;
+      return await withEdgeCache(request, url, ctx, origin, undefined, version);
     } catch (error) {
       console.error(error);
       return applyHeaders(request, new Response(renderErrorPage(), {

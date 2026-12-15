@@ -24,6 +24,17 @@
 //  - Tracking parameters (utm_*, click ids) are stripped from the
 //    cache key so campaign links share one entry instead of minting
 //    unbounded variants; ?page=1 is canonicalised away by the caller.
+//  - The cache key is namespaced by the Worker deployment version
+//    (CF_VERSION_METADATA binding). The Cache API survives deploys,
+//    so without this a new release kept serving the previous HTML —
+//    referencing hashed assets the new deploy had already deleted —
+//    until the fresh+SWR window expired, and every edit appeared to
+//    need a manual purge. A new deployment now mints a new key
+//    namespace automatically; old entries are orphaned and expire.
+//  - Browsers/shared caches downstream always revalidate HTML and
+//    feeds (max-age=0, must-revalidate): the versioned edge cache
+//    above is the only layer allowed to answer from storage, so a
+//    deploy is visible on the very next request with no purge.
 
 export const EDGE_FRESH_MS = 600_000;
 export const EDGE_SWR_MS = 4_200_000;
@@ -62,12 +73,15 @@ export function isCacheableRequest(request: Request, url: URL): boolean {
   return cacheKind(url.pathname) !== null;
 }
 
-/** Cache key URL: tracking params removed, remaining params sorted. */
-export function normalizedCacheUrl(url: URL): string {
+/** Cache key URL: tracking params removed, remaining params sorted,
+ *  namespaced by deployment version so a new release never reads the
+ *  previous release's HTML from the deploy-surviving Cache API. */
+export function normalizedCacheUrl(url: URL, version?: string): string {
   const clean = new URL(url.toString());
   for (const key of [...clean.searchParams.keys()]) {
     if (key.startsWith("utm_") || TRACKING_PARAMS.has(key)) clean.searchParams.delete(key);
   }
+  if (version) clean.searchParams.set("__tv_v", version);
   clean.searchParams.sort();
   clean.hash = "";
   return clean.toString();
@@ -97,10 +111,12 @@ export function isValidCachedBody(kind: CacheKind, status: number, contentType: 
   return type.includes("text/plain") && body.includes("User-agent:");
 }
 
-export function publicCacheControl(kind: CacheKind): string {
-  return kind === "html"
-    ? "public, s-maxage=600, stale-while-revalidate=3600, stale-if-error=86400"
-    : "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400";
+export function publicCacheControl(_kind: CacheKind): string {
+  // Downstream (browser + any shared cache in front of the Worker)
+  // must revalidate every time; the versioned Cache API layer is the
+  // only storage allowed to answer, which keeps deploys visible
+  // immediately while repeat views still hit the edge.
+  return "public, max-age=0, must-revalidate";
 }
 
 type WaitCtx = { waitUntil?: (p: Promise<unknown>) => void };
@@ -110,11 +126,12 @@ type EdgeCache = {
   delete?: (key: Request) => Promise<boolean>;
 };
 
-function serveCached(request: Request, kind: CacheKind, cached: Response, body: string, state: string): Response {
+function serveCached(request: Request, kind: CacheKind, cached: Response, body: string, state: string, version?: string): Response {
   const headers = new Headers(cached.headers);
   headers.delete("x-tv-cached-at");
   headers.delete("set-cookie");
   headers.set("x-tv-cache", state);
+  if (version) headers.set("x-tv-version", version);
   // Never leak the internal storage header (max-age=86400) to browsers.
   headers.set("cache-control", publicCacheControl(kind));
   return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
@@ -126,12 +143,13 @@ export async function withEdgeCache(
   ctx: unknown,
   origin: () => Promise<Response>,
   cacheOverride?: EdgeCache,
+  version?: string,
 ): Promise<Response> {
   const cache = cacheOverride ?? (globalThis as { caches?: { default?: EdgeCache } }).caches?.default;
   const kind = cacheKind(url.pathname);
   if (!cache || !kind || !isCacheableRequest(request, url)) return origin();
 
-  const key = new Request(normalizedCacheUrl(url), { method: "GET" });
+  const key = new Request(normalizedCacheUrl(url, version), { method: "GET" });
   let cached: Response | undefined;
   let cachedBody = "";
   let age = Infinity;
@@ -161,6 +179,7 @@ export async function withEdgeCache(
     headers.delete("set-cookie");
     headers.set("cache-control", "public, max-age=86400");
     headers.set("x-tv-cached-at", String(Date.now()));
+    if (version) headers.set("x-tv-version", version);
     try {
       await cache.put(key, new Response(body, { status: 200, headers }));
       return true;
@@ -169,7 +188,7 @@ export async function withEdgeCache(
     }
   };
 
-  if (cached && age < EDGE_FRESH_MS) return serveCached(request, kind, cached, cachedBody, "HIT");
+  if (cached && age < EDGE_FRESH_MS) return serveCached(request, kind, cached, cachedBody, "HIT", version);
   if (cached && age < EDGE_SWR_MS) {
     // Revalidate in the background; store() validates, so a broken
     // revalidation can never overwrite the good stale entry.
@@ -178,29 +197,30 @@ export async function withEdgeCache(
         .then(async (res) => { await store(res, await res.clone().text()); })
         .catch(() => undefined),
     );
-    return serveCached(request, kind, cached, cachedBody, "STALE");
+    return serveCached(request, kind, cached, cachedBody, "STALE", version);
   }
 
   let fresh: Response;
   try {
     fresh = await origin();
   } catch (error) {
-    if (hasUsableStale) return serveCached(request, kind, cached!, cachedBody, "STALE-ERROR");
+    if (hasUsableStale) return serveCached(request, kind, cached!, cachedBody, "STALE-ERROR", version);
     throw error;
   }
 
   if (fresh.status >= 500 || fresh.status === 429) {
-    if (hasUsableStale) return serveCached(request, kind, cached!, cachedBody, "STALE-ERROR");
+    if (hasUsableStale) return serveCached(request, kind, cached!, cachedBody, "STALE-ERROR", version);
     const headers = new Headers(fresh.headers);
     headers.set("cache-control", "no-store");
     headers.set("x-tv-cache", "MISS");
+  if (version) headers.set("x-tv-version", version);
     return new Response(request.method === "HEAD" ? null : fresh.body, { status: fresh.status, statusText: fresh.statusText, headers });
   }
 
   if (fresh.status === 200) {
     const body = await fresh.clone().text();
     if (!isValidCachedBody(kind, fresh.status, fresh.headers.get("content-type") ?? "", body)) {
-      if (hasUsableStale) return serveCached(request, kind, cached!, cachedBody, "STALE-ERROR");
+      if (hasUsableStale) return serveCached(request, kind, cached!, cachedBody, "STALE-ERROR", version);
       console.error(`[edge-cache] invalid 200 body for ${url.pathname} (${body.length} bytes, ${fresh.headers.get("content-type") ?? "no content-type"})`);
       return new Response("Temporarily unavailable", {
         status: 502,
@@ -210,6 +230,7 @@ export async function withEdgeCache(
     if (request.method === "GET") await store(fresh, body);
     const headers = new Headers(fresh.headers);
     headers.set("x-tv-cache", "MISS");
+    if (version) headers.set("x-tv-version", version);
     headers.set("cache-control", publicCacheControl(kind));
     return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
   }
@@ -218,5 +239,6 @@ export async function withEdgeCache(
   // policy for them lives in applyHeaders (src/server.ts).
   const headers = new Headers(fresh.headers);
   headers.set("x-tv-cache", "MISS");
+  if (version) headers.set("x-tv-version", version);
   return new Response(request.method === "HEAD" ? null : fresh.body, { status: fresh.status, statusText: fresh.statusText, headers });
 }

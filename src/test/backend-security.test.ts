@@ -94,12 +94,30 @@ describe("edge cache validation", () => {
     expect(await res.text()).toContain("fresh");
   });
 
+  it("namespaces the cache by deployment version so a new release never serves old HTML", async () => {
+    const cache = fakeCache();
+    const url = new URL("https://triovibe.agency/ar");
+    const first = await withEdgeCache(new Request(url), url, {}, async () => html("old-release"), cache, "version-1");
+    expect(first.headers.get("x-tv-version")).toBe("version-1");
+    // Same version: HIT from the stored entry, origin not consulted.
+    const hit = await withEdgeCache(new Request(url), url, {}, async () => html("should-not-appear"), cache, "version-1");
+    expect(hit.headers.get("x-tv-cache")).toBe("HIT");
+    expect(await hit.text()).toContain("old-release");
+    // New deployment version: the old entry is invisible, fresh HTML
+    // is rendered and stored under the new namespace — no purge.
+    const fresh = await withEdgeCache(new Request(url), url, {}, async () => html("new-release"), cache, "version-2");
+    expect(fresh.headers.get("x-tv-cache")).toBe("MISS");
+    expect(fresh.headers.get("x-tv-version")).toBe("version-2");
+    expect(await fresh.text()).toContain("new-release");
+    expect(normalizedCacheUrl(url, "version-2")).toContain("__tv_v=version-2");
+  });
+
   it("serves stale on origin 500 and never leaks the storage cache header", async () => {
     const cache = fakeCache();
     const url = new URL("https://triovibe.agency/rss.xml");
     const good = () => new Response("<rss><channel></channel></rss>", { status: 200, headers: { "content-type": "application/rss+xml" } });
     const first = await withEdgeCache(new Request(url), url, {}, async () => good(), cache);
-    expect(first.headers.get("cache-control")).toContain("max-age=3600");
+    expect(first.headers.get("cache-control")).toBe("public, max-age=0, must-revalidate");
     // Age the entry past fresh+SWR, then fail the origin.
     const stored = [...cache.entries.values()][0]!;
     const headers = new Headers(stored.headers);

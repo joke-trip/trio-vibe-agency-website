@@ -28,7 +28,7 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: { handlers: { GET: async () => {
     // Pre-domain: no sitemap URLs on the temporary host.
     if (!isIndexableSiteUrl(configuredSiteUrl(process.env["SITE_URL"]))) {
-      return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400" } });
+      return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } });
     }
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const now = new Date().toISOString();
@@ -107,6 +107,6 @@ export const Route = createFileRoute("/sitemap.xml")({
     // rows when DB and fallback sources overlap.
     const unique = [...new Map(entries.filter((e) => e.en !== "/" && e.ar !== "/").map((e) => [e.en, e])).values()];
     const body = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${unique.map((entry) => urlXml(entry, "en") + urlXml(entry, "ar")).join("")}</urlset>`;
-    return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400" } });
+    return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } });
   } } },
 });
