@@ -74,7 +74,7 @@ export function HomeSituations({ lang }: { lang: Lang }) {
       <Reveal>
         <p className="eyebrow">{ar ? "04 — من أين نبدأ؟" : "04 — Where do we start?"}</p>
         <div className="mt-3 grid gap-4 lg:grid-cols-[1fr_0.7fr] lg:items-end">
-          <h2 id="home-situations-title" className="max-w-3xl font-display text-[clamp(1.8rem,4.5vw,3rem)] font-bold leading-tight rtl:leading-[1.35]">
+          <h2 id="home-situations-title" className="max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-tight rtl:leading-[1.35]">
             {ar ? "العميل لا يطلب خدمة. يطلب تغييرًا في النتيجة." : "Clients do not ask for a service. They ask for a change in results."}
           </h2>
           <p className="text-base leading-8 text-muted-foreground">
@@ -169,7 +169,7 @@ export function HomeGuidance({ lang }: { lang: Lang }) {
     <section className="container-site py-6 sm:py-9" aria-labelledby="home-guidance-title">
       <Reveal>
         <p className="eyebrow">{ar ? "09 — طريقة التعاون" : "09 — How we engage"}</p>
-        <h2 id="home-guidance-title" className="mt-3 max-w-3xl font-display text-[clamp(1.8rem,4.5vw,3rem)] font-bold leading-tight rtl:leading-[1.35]">
+        <h2 id="home-guidance-title" className="mt-3 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-tight rtl:leading-[1.35]">
           {ar ? "مشروع محدد، أو فريق تسويق مستمر." : "A defined project, or an ongoing marketing team."}
         </h2>
       </Reveal>

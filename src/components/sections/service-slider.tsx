@@ -135,7 +135,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
             <p className="eyebrow">
               {ar ? "05 — خدماتنا · ملفات القضية" : "05 — Services · Case files"}
             </p>
-            <h2 className="mt-3 max-w-2xl font-display text-[clamp(1.7rem,4.5vw,2.6rem)] font-bold leading-tight rtl:leading-[1.35]">
+            <h2 className="mt-3 max-w-2xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-tight rtl:leading-[1.35]">
               {ar
                 ? "أربعة مجالات، وفريق واحد يربط الخيوط."
                 : "Four areas, one team connecting the threads."}

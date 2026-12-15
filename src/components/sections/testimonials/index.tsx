@@ -361,7 +361,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
             <p className="eyebrow">
               {ar ? "شهادات من ملف القضية" : "Testimonies from the case file"}
             </p>
-            <h2 className="mt-2 font-display text-[1.35rem] sm:text-[clamp(1.55rem,4vw,2.25rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
+            <h2 className="mt-2 font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
               {ar ? "بكلمات عملائنا" : "In our clients’ words"}
             </h2>
           </div>

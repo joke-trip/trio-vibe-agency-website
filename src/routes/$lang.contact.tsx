@@ -1,21 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
 import { getContactContent } from "@/lib/pages.functions";
 import { Contact } from "@/components/sections/contact";
 import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
 import { parseContactPrefill } from "@/lib/contact-prefill";
 
 export const Route = createFileRoute("/$lang/contact")({
-  validateSearch: z.object({
-    service: z.string().max(40).optional(),
-    market: z.string().max(40).optional(),
-    scope: z.string().max(40).optional(),
-    timeline: z.string().max(40).optional(),
-    budget: z.string().max(500).optional(),
-    plan: z.string().max(40).optional(),
-    intent: z.string().max(40).optional(),
-    summary: z.string().max(500).optional(),
-  }),
+  // Plain parser instead of zod: same caps, no 85KB schemas chunk
+  // in the public entry for three search-param shapes.
+  validateSearch: (search: Record<string, unknown>) => {
+    const cap = (value: unknown, max: number) => typeof value === "string" && value.length <= max ? value : undefined;
+    return {
+      service: cap(search["service"], 40), market: cap(search["market"], 40),
+      scope: cap(search["scope"], 40), timeline: cap(search["timeline"], 40),
+      budget: cap(search["budget"], 500), plan: cap(search["plan"], 40),
+      intent: cap(search["intent"], 40), summary: cap(search["summary"], 500),
+    };
+  },
   loader: ({ params }) => getContactContent({ data: { lang: params.lang as "en" | "ar" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";

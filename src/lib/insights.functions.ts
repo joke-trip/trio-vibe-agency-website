@@ -67,7 +67,7 @@ async function loadInsights(data: { lang: "en" | "ar"; query: string; category: 
     // real DB category ids filter the DB query; fallback articles below
     // are matched by slug instead.
     const dbCategoryId = categoryId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(categoryId) ? categoryId : undefined;
-    let query = client.from("articles").select(COLUMNS.articles_full, { count: "exact" }).eq("status", "published").eq("visible", true);
+    let query = client.from("articles").select(COLUMNS.articles_list, { count: "exact" }).eq("status", "published").eq("visible", true);
     if (dbCategoryId) query = query.eq("category_id", dbCategoryId);
     if (data.query) {
       const safe = data.query.replace(/[%,]/g, " ");
@@ -93,7 +93,7 @@ async function loadInsights(data: { lang: "en" | "ar"; query: string; category: 
       const full = ogArticleBodies[row.slug_en];
       return full ? full.en.length + full.ar.length : (row.body_en?.length ?? 0) + (row.body_ar?.length ?? 0);
     };
-    const merged = [...dbArticles.map(deepen), ...local]
+    const merged = [...dbArticles.map((row) => deepen({ ...row, body_ar: "", body_en: "" })), ...local]
       .sort((a, b) => depth(b) - depth(a) || Date.parse(b.published_at ?? b.created_at) - Date.parse(a.published_at ?? a.created_at));
     const PAGE_SIZE = 9;
     const totalPages = Math.max(1, Math.ceil(merged.length / PAGE_SIZE));
@@ -108,8 +108,8 @@ async function loadInsights(data: { lang: "en" | "ar"; query: string; category: 
       const full = ogArticleBodies[a.slug_en];
       return {
         ...a, body_ar: "", body_en: "",
-        reading_minutes_en: readingMinutes(normalizeArticleBody(full?.en ?? a.body_en ?? "", "en"), "en"),
-        reading_minutes_ar: readingMinutes(normalizeArticleBody(full?.ar ?? a.body_ar ?? "", "ar"), "ar"),
+        reading_minutes_en: readingMinutes(normalizeArticleBody(full?.en ?? a.body_en ?? a.excerpt_en ?? "", "en"), "en"),
+        reading_minutes_ar: readingMinutes(normalizeArticleBody(full?.ar ?? a.body_ar ?? a.excerpt_ar ?? "", "ar"), "ar"),
       };
     });
     const usedCategorySlugs = new Set([...dbArticles, ...fallbackArticles].map((a) => fallbackCategories.find((c) => c.id === a.category_id)?.slug).filter(Boolean));

@@ -57,7 +57,7 @@ async function loadHomeContent(lang: "en" | "ar") {
       client.from("capabilities").select(COLUMNS.capabilities).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
       client.from("process_steps").select(COLUMNS.process_steps).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
       client.from("documents").select(COLUMNS.documents).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
-      client.from("services").select(COLUMNS.services).eq("status", "published").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      client.from("services").select(COLUMNS.services_list).eq("status", "published").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
       client.from("sectors").select(COLUMNS.sectors).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
       client.from("articles").select(COLUMNS.articles_list).eq("status", "published").eq("visible", true).order("published_at", { ascending: false }).limit(3).then((r) => unwrapOr(r, [])),
       client.from("article_categories").select(COLUMNS.article_categories).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),

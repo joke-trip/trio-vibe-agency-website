@@ -215,7 +215,7 @@ function SectionHeading({ eyebrow, title, sub }: { eyebrow: string; title: strin
           <span aria-hidden className="eyebrow-line h-px w-10 shrink-0 bg-primary" />
           <p className="eyebrow">{eyebrow}</p>
         </div>
-        <h2 className="max-w-4xl font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-[1.3] rtl:leading-[1.5]">{title}</h2>
+        <h2 className="max-w-4xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">{title}</h2>
         {sub ? <p className="mt-3 max-w-2xl text-base leading-[1.85] text-muted-foreground sm:text-lg">{sub}</p> : null}
       </div>
     </Reveal>
@@ -398,7 +398,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
           <BrandCharacter src="/brand/chess-queen.svg" className="pointer-events-none absolute -bottom-10 start-3 hidden w-28 opacity-90 md:block lg:w-36" />
           <BrandCharacter src="/brand/briefcase-growth.svg" className="pointer-events-none absolute -top-5 end-3 hidden w-36 opacity-90 md:block lg:w-44" />
           <p className="eyebrow relative">{t.ctaEyebrow}</p>
-          <h2 className="relative mx-auto mt-4 max-w-3xl font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-[1.35] rtl:leading-[1.55]">{t.ctaTitle}</h2>
+          <h2 className="relative mx-auto mt-4 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.35] rtl:leading-[1.55]">{t.ctaTitle}</h2>
           <p className="relative mx-auto mt-5 max-w-2xl leading-[1.85] text-muted-foreground">{t.ctaBody}</p>
           <div className="relative mt-8 grid gap-3 sm:flex sm:flex-wrap sm:justify-center">
             <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">{t.start}</Cta>
@@ -419,7 +419,7 @@ export function AboutTeaser({ lang }: { lang: Lang }) {
         <div className="relative grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
             <p className="eyebrow">{t.teaserEyebrow}</p>
-            <h2 className="mt-4 max-w-3xl font-display text-[clamp(1.9rem,5vw,3.2rem)] font-bold leading-[1.3] rtl:leading-[1.5]">{t.teaserTitle}</h2>
+            <h2 className="mt-4 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">{t.teaserTitle}</h2>
             <p className="mt-5 max-w-2xl text-base leading-[1.85] text-muted-foreground sm:text-lg">{t.teaserBody}</p>
             <div className="mt-7 flex flex-wrap gap-2">
               {(lang === "ar" ? ["هوية", "محتوى", "إعلان", "قياس"] : ["Identity", "Content", "Advertising", "Measurement"]).map((item) => (

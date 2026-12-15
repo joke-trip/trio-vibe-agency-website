@@ -3,6 +3,7 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { runWithRequestEnv } from "./lib/request-env.server";
+import { languageRedirect, SHORT_REDIRECTS } from "./lib/short-redirects";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -60,12 +61,14 @@ function applyHeaders(request: Request, response: Response): Response {
   const privatePath = url.pathname.startsWith("/admin") || url.pathname.startsWith("/auth") || url.pathname.startsWith("/api/");
   if (privatePath || response.status === 404) headers.set("x-robots-tag", "noindex, nofollow");
   if (response.status === 404) headers.set("cache-control", "public, s-maxage=300, stale-while-revalidate=3600");
+  if (url.pathname === "/") { headers.set("cache-control", "private, no-store"); headers.set("vary", "Accept-Language"); }
+  else if (response.status === 301 || response.status === 308) headers.set("cache-control", "public, max-age=86400, s-maxage=86400");
   const assetPath = /^\/(assets|brand|brand-logos|client-logos|articles|case-studies)\//.test(url.pathname);
   if (assetPath) {
     headers.set("cache-control", url.pathname.startsWith("/assets/")
       ? "public, max-age=31536000, immutable"
       : "public, max-age=2592000, stale-while-revalidate=604800");
-  } else if (request.method === "GET" && response.status === 200 && !privatePath && (headers.get("content-type") ?? "").includes("text/html")) {
+  } else if ((request.method === "GET" || request.method === "HEAD") && response.status === 200 && !privatePath && (headers.get("content-type") ?? "").includes("text/html")) {
     // 60s s-maxage sent nearly every view back to SSR; a burst then
     // queued on the worker (1102/503). Public pages change only on an
     // admin edit, so cache 10 minutes at the edge, serve stale for an
@@ -76,17 +79,76 @@ function applyHeaders(request: Request, response: Response): Response {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+
+// Cloudflare does not cache HTML from s-maxage alone (no Cache Rule),
+// so every visit used to SSR and bursts died as 1102/503. The Cache
+// API makes the edge cache real: fresh 10 min, stale-while-revalidate
+// 1 h, stale-if-error 1 day. Anonymous public GET/HEAD only.
+const FRESH_MS = 600_000, SWR_MS = 4_200_000, STALE_IF_ERROR_MS = 86_400_000;
+function cacheable(request: Request, url: URL): boolean {
+  if (request.method !== "GET" && request.method !== "HEAD") return false;
+  if (request.headers.has("authorization")) return false;
+  const p = url.pathname;
+  if (p === "/" || p.startsWith("/admin") || p.startsWith("/auth") || p.startsWith("/api/") || p.startsWith("/_serverFn") || p.startsWith("/downloads/")) return false;
+  return p.startsWith("/ar") || p.startsWith("/en") || p === "/rss.xml" || p === "/sitemap.xml" || p === "/robots.txt";
+}
+type WaitCtx = { waitUntil?: (p: Promise<unknown>) => void };
+async function withEdgeCache(request: Request, url: URL, ctx: unknown, origin: () => Promise<Response>): Promise<Response> {
+  const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
+  if (!cache || !cacheable(request, url)) return origin();
+  const key = new Request(url.toString(), { method: "GET" });
+  const cached = await cache.match(key).catch(() => undefined);
+  const cachedAt = cached ? Number(cached.headers.get("x-tv-cached-at") ?? 0) : 0;
+  const age = cachedAt ? Date.now() - cachedAt : Infinity;
+  const serve = (res: Response, state: string) => {
+    const headers = new Headers(res.headers);
+    headers.delete("x-tv-cached-at");
+    headers.set("x-tv-cache", state);
+    if ((headers.get("content-type") ?? "").includes("text/html")) headers.set("cache-control", "public, s-maxage=600, stale-while-revalidate=3600, stale-if-error=86400");
+    return new Response(request.method === "HEAD" ? null : res.body, { status: res.status, statusText: res.statusText, headers });
+  };
+  const store = async (res: Response) => {
+    if (res.status !== 200) return;
+    const headers = new Headers(res.headers);
+    headers.delete("set-cookie");
+    headers.set("cache-control", "public, max-age=86400");
+    headers.set("x-tv-cached-at", String(Date.now()));
+    await cache.put(key, new Response(res.clone().body, { status: 200, headers })).catch(() => undefined);
+  };
+  if (cached && age < FRESH_MS) return serve(cached, "HIT");
+  if (cached && age < SWR_MS) {
+    (ctx as WaitCtx)?.waitUntil?.(origin().then(store).catch(() => undefined));
+    return serve(cached, "STALE");
+  }
+  try {
+    const fresh = await origin();
+    if (fresh.status >= 500 && cached && age < STALE_IF_ERROR_MS) return serve(cached, "STALE-ERROR");
+    (ctx as WaitCtx)?.waitUntil?.(store(fresh.clone()));
+    const headers = new Headers(fresh.headers); headers.set("x-tv-cache", "MISS");
+    return new Response(request.method === "HEAD" ? null : fresh.body, { status: fresh.status, statusText: fresh.statusText, headers });
+  } catch (error) {
+    if (cached && age < STALE_IF_ERROR_MS) return serve(cached, "STALE-ERROR");
+    throw error;
+  }
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     // Browsers and crawlers probe /favicon.ico even when the page
     // declares a PNG icon; it 404'd. Send them to the real icon.
-    if (new URL(request.url).pathname === "/favicon.ico") {
+    const url = new URL(request.url);
+    const redirectTarget = SHORT_REDIRECTS[url.pathname.replace(/\/$/, "") || "/"] ?? languageRedirect(url.pathname);
+    if (redirectTarget && (request.method === "GET" || request.method === "HEAD")) {
+      return applyHeaders(request, new Response(null, { status: 301, headers: { location: redirectTarget + url.search } }));
+    }
+    if (url.pathname === "/favicon.ico") {
       return applyHeaders(request, new Response(null, { status: 301, headers: { location: "/favicon.png", "cache-control": "public, max-age=2592000, immutable" } }));
     }
     try {
       const handler = await getServerEntry();
-      const response = await runWithRequestEnv(env, () => handler.fetch(request, env, ctx));
-      return applyHeaders(request, await normalizeCatastrophicSsrResponse(response));
+      const origin = async () => applyHeaders(request, await normalizeCatastrophicSsrResponse(
+        await runWithRequestEnv(env, () => handler.fetch(request, env, ctx))));
+      return await withEdgeCache(request, url, ctx, origin);
     } catch (error) {
       console.error(error);
       return applyHeaders(request, new Response(renderErrorPage(), {

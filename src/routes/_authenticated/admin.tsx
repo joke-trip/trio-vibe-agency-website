@@ -10,7 +10,7 @@ import { MfaSetup } from "@/admin/mfa-setup";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  loader: () => getAdminSession(),
+  loader: async () => (await import("@/admin/admin.functions")).getAdminSession(),
   component: AdminPage,
   head: () => ({ meta: [{ title: "Content editor — Trio Vibe" }, { name: "description", content: "Protected Trio Vibe content management." }, { name: "robots", content: "noindex,nofollow,noarchive" }, { property: "og:title", content: "Content editor — Trio Vibe" }, { property: "og:description", content: "Protected content management." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
 });

@@ -110,7 +110,7 @@ export function HomePage({ content }: { content: HomeContent }) {
         <BrandCharacter src="/brand/prop-exhibit-tag.svg" className="absolute end-4 top-5 w-24 opacity-90 sm:end-10 sm:w-48" />
         <BrandCharacter src="/brand/detective-approaching.svg" tag={lang === "en" ? "Your move." : "دورك الآن."} className="absolute -bottom-2 start-2 hidden w-40 md:block lg:w-48" />
         <p className="eyebrow relative">{lang === "en" ? "10 — Let's build" : "10 — لنبدأ"}</p>
-        <h2 className="relative mx-auto mt-3 max-w-3xl font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
+        <h2 className="relative mx-auto mt-3 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
           {lang === "en" ? "Tell us what needs to change. We reply within one business day." : "قول لنا إيه اللي محتاج يتغير، ونرد خلال يوم عمل واحد."}
         </h2>
         <p className="relative mx-auto mt-3 max-w-2xl text-base leading-7 text-muted-foreground sm:mt-4 sm:text-lg sm:leading-8">
@@ -139,7 +139,7 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2.5">
         <div>
           <p className="eyebrow">{ar ? "من ملف القضية" : "From the case file"}</p>
-          <h2 className="mt-2 font-display text-[clamp(1.5rem,3vw,2.2rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
+          <h2 className="mt-2 font-display text-[clamp(1.5rem,3vw,2rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
             {ar ? "اقرأ قبل ما تقرر" : "Read before you decide"}
           </h2>
         </div>

@@ -1,6 +1,5 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { categoryAlias } from "@/lib/fallback-content";
-import { z } from "zod";
 import { getInsights } from "@/lib/insights.functions";
 import { localized } from "@/lib/content.types";
 import { InsightsIndex } from "@/components/insights/insights-index";
@@ -8,8 +7,8 @@ import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
 import { fitMetaDescription, parsePageParam } from "@/lib/seo-text";
 
 export const Route = createFileRoute("/$lang/insights/category/$category")({
-  validateSearch: z.object({ page: z.unknown().transform(parsePageParam).optional() }),
-  loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
+  validateSearch: (search: Record<string, unknown>): { page?: number } => ({ page: parsePageParam(search["page"]) }),
+  loaderDeps: ({ search }) => ({ page: search["page"] ?? 1 }),
   loader: async ({ params, deps }) => {
     const canonical = categoryAlias[params.category];
     if (canonical && canonical !== params.category) throw redirect({ to: "/$lang/insights/category/$category", params: { lang: params.lang, category: canonical }, replace: true });

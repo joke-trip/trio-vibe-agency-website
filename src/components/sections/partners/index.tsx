@@ -24,7 +24,7 @@ export function Partners({ lang }: { lang: Lang }) {
         <Reveal className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">{ar ? "علامات من أرشيف أعمالنا" : "Brands from our work archive"}</p>
-            <h2 className="mt-2 font-display text-[clamp(1.35rem,2.6vw,2rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
+            <h2 className="mt-2 font-display text-[clamp(1.5rem,3vw,2rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
               {ar ? "أعمال هذه العلامات موجودة في الأرشيف حسب القطاع." : "Work for these brands is in the archive, grouped by sector."}
             </h2>
           </div>

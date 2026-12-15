@@ -7,7 +7,7 @@ import { configuredSiteUrl, isIndexableSiteUrl } from "@/lib/site-url";
 
 function xml(value: string) { return value.replace(/[<>&"']/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[char]!); }
 
-const CACHE = "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400";
+const CACHE = "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400";
 
 // One language per feed: /rss.xml is English, /rss.xml?lang=ar is
 // Arabic. The old feed interleaved both languages, so every article

@@ -11,7 +11,6 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import appCss from "../styles.css?url";
 import { BackgroundGlow } from "@/components/layout/background-glow";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
@@ -186,23 +185,27 @@ function ErrorComponent({ reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  head: ({ matches }) => {
+    // Language from the deepest match so the Arabic 404/error shell
+    // ships an Arabic title in SSR, not the English default.
+    const pathname = (matches?.at(-1) as { pathname?: string } | undefined)?.pathname ?? "";
+    const ar = pathname.startsWith("/ar");
+    return {
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      // Default title/description: not-found renders and the
-      // ssr:false admin shell otherwise ship HTML with no <title>.
-      // Page heads override these.
-      { title: "Trio Vibe — Marketing Agency in Egypt, Saudi Arabia & the UAE" },
-      { name: "description", content: "Brand identity, content systems and performance campaigns for brands in Egypt, Saudi Arabia and the UAE, with published pricing." },
+      { title: ar ? "الصفحة غير موجودة — Trio Vibe" : "Trio Vibe — Marketing Agency in Egypt, Saudi Arabia & the UAE" },
+      { name: "description", content: ar ? "تريو فايب تبني الهويات وأنظمة المحتوى وحملات الأداء للعلامات في مصر والسعودية والإمارات، بأسعار منشورة." : "Brand identity, content systems and performance campaigns for brands in Egypt, Saudi Arabia and the UAE, with published pricing." },
       { property: "og:site_name", content: "Trio Vibe" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "shortcut icon", href: "/favicon.ico" },
+      { rel: "alternate", type: "application/rss+xml", title: ar ? "مقالات Trio Vibe" : "Trio Vibe Articles", href: ar ? "/rss.xml?lang=ar" : "/rss.xml" },
     ],
-  }),
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -329,26 +332,32 @@ function RootComponent() {
       },
       { rootMargin: "120px 0px" },
     );
-    const timer = window.setTimeout(() => {
-      document
-        .querySelectorAll("main section, main article, footer")
-        .forEach((el) => observer.observe(el));
-    }, 1500);
+    document
+      .querySelectorAll("main section, main article, footer")
+      .forEach((el) => observer.observe(el));
     return () => {
-      window.clearTimeout(timer);
       observer.disconnect();
       // Never leave an animation stuck paused across a route change.
       for (const animation of pausedByUs) if (animation.playState === "paused") animation.play();
       pausedByUs.clear();
     };
   }, [pathname]);
-  useEffect(
-    () =>
-      supabase.auth.onAuthStateChange((event) => {
+  useEffect(() => {
+    // Anonymous visitors never download Supabase JS (225KB chunk);
+    // only a browser holding an auth token needs the listener.
+    let hasToken = false;
+    try { hasToken = Object.keys(window.localStorage).some((k) => k.includes("auth-token")); } catch { /* private mode */ }
+    if (!hasToken) return;
+    let unsubscribe: (() => void) | undefined;
+    let cancelled = false;
+    void import("@/integrations/supabase/client").then(({ supabase }) => {
+      if (cancelled) return;
+      unsubscribe = supabase.auth.onAuthStateChange((event) => {
         if (["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) router.invalidate();
-      }).data.subscription.unsubscribe,
-    [router],
-  );
+      }).data.subscription.unsubscribe;
+    }).catch(() => undefined);
+    return () => { cancelled = true; unsubscribe?.(); };
+  }, [router]);
   // Admin/auth are ssr:false tools: the animated background's
   // reduced-motion/small-screen state differs between the SSR shell
   // and a phone's first client render (hydration mismatch), and it
