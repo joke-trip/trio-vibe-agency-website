@@ -4,7 +4,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isAdminTable, registry, tableNames } from "./registry";
 import type { AdminTable } from "./registry";
 import { resolvePaths } from "@/lib/media.server";
-import { r2Put } from "@/lib/r2.server";
+import { r2Put, r2Remove } from "@/lib/r2.server";
+import { writeAuditLog } from "@/lib/audit.server";
 
 type AuthContext = { supabase: any; userId: string; claims: Record<string, unknown> };
 async function access(context: AuthContext, mfa = true) {
@@ -42,7 +43,8 @@ export const getAdminData = createServerFn({ method: "GET" }).middleware([requir
   .inputValidator(z.object({ table: z.enum(tableNames as [AdminTable, ...AdminTable[]]) }))
   .handler(async ({ data, context }) => {
     const role = await access(context as AuthContext); assertRole(data.table, role);
-    const query = context.supabase.from(data.table).select("*").limit(250);
+    const columns = [...new Set(["id", "created_at", "updated_at", ...registry[data.table].fields.map((f: any) => f.key)])].join(",");
+    const query = (context.supabase as any).from(data.table).select(columns).limit(250);
     const { data: rows, error } = await ("sort" in registry[data.table] && registry[data.table].sort ? query.order("sort_order") : query.order("created_at", { ascending: false }));
     if (error) throw new Error("Could not load this collection.");
     if (data.table !== "articles") return { rows: rows ?? [], role, options: null };
@@ -67,7 +69,12 @@ export const saveAdminRow = createServerFn({ method: "POST" }).middleware([requi
     if (!isAdminTable(data.table)) throw new Error("Unknown collection.");
     const role = await access(context as AuthContext); assertRole(data.table, role);
     const values: Record<string, unknown> = payloadSchema(data.table).parse(data.values);
-    if (data.table === "articles" && values["status"] === "published") values["published_at"] = new Date().toISOString();
+    if (data.table === "articles" && values["status"] === "published") {
+      // Stamp published_at on first publish only; re-stamping on every
+      // edit churned sitemap/RSS dates and article ordering.
+      const existing = data.id ? await context.supabase.from("articles").select("status,published_at").eq("id", data.id).maybeSingle() : null;
+      if (!existing?.data || existing.data.status !== "published" || !existing.data.published_at) values["published_at"] = new Date().toISOString();
+    }
     let result = data.id ? await (context.supabase.from(data.table) as any).update(values).eq("id", data.id).select().single() : await (context.supabase.from(data.table) as any).insert(values).select().single();
     // Pricing deliverables/excluded/duration columns land via a later
     // migration (db/master-audit-pricing-columns.sql). Until then, retry
@@ -78,6 +85,7 @@ export const saveAdminRow = createServerFn({ method: "POST" }).middleware([requi
       result = data.id ? await (context.supabase.from(data.table) as any).update(legacy).eq("id", data.id).select().single() : await (context.supabase.from(data.table) as any).insert(legacy).select().single();
     }
     if (result.error) throw new Error(result.error.message);
+    await writeAuditLog(context as AuthContext, { action: data.id ? `${data.table}.update` : `${data.table}.create`, entityType: data.table, entityId: result.data?.id ?? data.id, values, extra: { role } });
     return result.data;
   });
 
@@ -86,8 +94,10 @@ export const deleteAdminRow = createServerFn({ method: "POST" }).middleware([req
   .handler(async ({ data, context }) => {
     if (!isAdminTable(data.table) || data.table === "contact_submissions") throw new Error("This row cannot be deleted here.");
     const role = await access(context as AuthContext); assertRole(data.table, role);
-    const { error } = await (context.supabase.from(data.table) as any).delete().eq("id", data.id);
+    const { data: deleted, error } = await (context.supabase.from(data.table) as any).delete().eq("id", data.id).select("id");
     if (error) throw new Error("The row could not be deleted. Remove dependent links first.");
+    if (!deleted?.length) throw new Error("Row not found (already deleted?).");
+    await writeAuditLog(context as AuthContext, { action: `${data.table}.delete`, entityType: data.table, entityId: data.id, extra: { role } });
     return { ok: true };
   });
 
@@ -96,10 +106,12 @@ export const reorderAdminRows = createServerFn({ method: "POST" }).middleware([r
   .handler(async ({ data, context }) => {
     if (!isAdminTable(data.table) || !("sort" in registry[data.table] && registry[data.table].sort)) throw new Error("This collection is not sortable.");
     const role = await access(context as AuthContext); assertRole(data.table, role);
-    for (let index = 0; index < data.ids.length; index++) {
-      const { error } = await (context.supabase.from(data.table) as any).update({ sort_order: index + 1 }).eq("id", data.ids[index]);
-      if (error) throw new Error("Could not save the new order.");
+    for (let start = 0; start < data.ids.length; start += 10) {
+      const results = await Promise.all(data.ids.slice(start, start + 10).map((id, offset) =>
+        (context.supabase as any).from(data.table).update({ sort_order: start + offset + 1 }).eq("id", id)));
+      if (results.some((r: any) => r.error)) throw new Error("Could not save the new order.");
     }
+    await writeAuditLog(context as AuthContext, { action: `${data.table}.reorder`, entityType: data.table, extra: { role, count: data.ids.length } });
     return { ok: true };
   });
 
@@ -117,12 +129,13 @@ export const saveArticleRelations = createServerFn({ method: "POST" }).middlewar
         if (error) throw new Error("Could not update article relationships.");
       }
     }
+    await writeAuditLog(context as AuthContext, { action: "articles.relations", entityType: "articles", entityId: data.articleId, extra: { services: data.serviceIds.length, sectors: data.sectorIds.length, related: data.relatedIds.length } });
     return { ok: true };
   });
 
 export const getMediaLibrary = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   await access(context as AuthContext);
-  const [{ data: media, error }, { data: documents }] = await Promise.all([context.supabase.from("media").select("*").order("created_at", { ascending: false }).limit(250), context.supabase.from("documents").select("*").order("sort_order")]);
+  const [{ data: media, error }, { data: documents }] = await Promise.all([context.supabase.from("media").select("id,created_at,updated_at,sector_id,storage_path,optimized_paths,alt_en,alt_ar,width,height,section,sort_order,visible,focal_x,focal_y").order("created_at", { ascending: false }).limit(250), context.supabase.from("documents").select("id,created_at,updated_at,title_en,title_ar,description_en,description_ar,language,file_size,page_count,storage_path,sort_order,visible").order("sort_order")]);
   if (error) throw new Error("Could not load media.");
   // Bucket visibility is NOT assumed: signed first, public fallback.
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -137,24 +150,40 @@ export const uploadMedia = createServerFn({ method: "POST" }).middleware([requir
     await access(context as AuthContext);
     const original = data.get("original");
     if (!(original instanceof File) || !/^image\/(png|jpeg|webp|avif)$/.test(original.type) || original.size > 20 * 1024 * 1024) throw new Error("Use a PNG, JPEG, WebP or AVIF image up to 20 MB.");
+    // Validate metadata before uploading anything (invalid metadata
+    // used to orphan files in R2), and sniff magic bytes: the MIME
+    // type is client-supplied and proves nothing.
+    const metadata = z.object({ alt_en: z.string().trim().min(2).max(500), alt_ar: z.string().trim().min(2).max(500), width: z.coerce.number().int().min(1).max(20000), height: z.coerce.number().int().min(1).max(20000), section: z.string().trim().max(80), sector_id: z.string().uuid().nullable(), focal_x: z.coerce.number().min(0).max(100), focal_y: z.coerce.number().min(0).max(100), sort_order: z.coerce.number().int().min(0).max(100000) }).parse(JSON.parse(String(data.get("metadata"))));
+    const originalBytes = await original.arrayBuffer();
+    const head = new Uint8Array(originalBytes.slice(0, 12));
+    const magicOk =
+      (original.type === "image/png" && head[0] === 0x89 && head[1] === 0x50) ||
+      (original.type === "image/jpeg" && head[0] === 0xff && head[1] === 0xd8) ||
+      (original.type === "image/webp" && String.fromCharCode(...head.slice(0, 4)) === "RIFF") ||
+      (original.type === "image/avif" && String.fromCharCode(...head.slice(4, 8)) === "ftyp");
+    if (!magicOk) throw new Error("File content does not match its image type.");
     const id = crypto.randomUUID();
     const safeName = original.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100);
     const originalPath = `originals/library/${id}-${safeName}`;
-    const uploads: Promise<unknown>[] = [r2Put("media", originalPath, await original.arrayBuffer(), original.type)];
+    const uploads: Promise<unknown>[] = [r2Put("media", originalPath, originalBytes, original.type)];
+    const uploadedPaths = [originalPath];
     const optimized: Record<string, { webp?: string; avif?: string }> = {};
     for (const width of [480, 800, 1200]) for (const format of ["webp", "avif"] as const) {
       const file = data.get(`${format}_${width}`);
       if (file instanceof File && file.type === `image/${format}` && file.size < 20 * 1024 * 1024) {
         const path = `optimized/library/${id}-${width}.${format}`;
         (optimized[String(width)] ??= {})[format] = path;
+        uploadedPaths.push(path);
         uploads.push(file.arrayBuffer().then((buffer) => r2Put("media", path, buffer, file.type)));
       }
     }
-    const results = await Promise.all(uploads);
-    if (results.length < 0) throw new Error("One or more image files could not be uploaded.");
-    const metadata = z.object({ alt_en: z.string().trim().min(2).max(500), alt_ar: z.string().trim().min(2).max(500), width: z.coerce.number().int().min(1).max(20000), height: z.coerce.number().int().min(1).max(20000), section: z.string().trim().max(80), sector_id: z.string().uuid().nullable(), focal_x: z.coerce.number().min(0).max(100), focal_y: z.coerce.number().min(0).max(100), sort_order: z.coerce.number().int().min(0).max(100000) }).parse(JSON.parse(String(data.get("metadata"))));
+    await Promise.all(uploads);
     const { data: row, error } = await context.supabase.from("media").insert({ ...metadata, storage_path: originalPath, optimized_paths: optimized }).select().single();
-    if (error) throw new Error("The image was uploaded but its library row could not be saved.");
+    if (error) {
+      await r2Remove("media", uploadedPaths).catch(() => undefined);
+      throw new Error("The image was uploaded but its library row could not be saved.");
+    }
+    await writeAuditLog(context as AuthContext, { action: "media.upload", entityType: "media", entityId: row?.id, extra: { path: originalPath } });
     return row;
   });
 
@@ -166,8 +195,11 @@ export const replaceDocument = createServerFn({ method: "POST" }).middleware([re
     if (!(file instanceof File) || file.type !== "application/pdf" || file.size > 25 * 1024 * 1024) throw new Error("Choose a PDF up to 25 MB.");
     const { data: document, error: readError } = await context.supabase.from("documents").select("storage_path").eq("id", id).single();
     if (readError) throw new Error("Document not found.");
-    const error = await r2Put("documents", document.storage_path, await file.arrayBuffer(), "application/pdf").then(() => null, (e) => e);
+    const bytes = await file.arrayBuffer();
+    if (String.fromCharCode(...new Uint8Array(bytes.slice(0, 4))) !== "%PDF") throw new Error("File content is not a PDF.");
+    const error = await r2Put("documents", document.storage_path, bytes, "application/pdf").then(() => null, (e) => e);
     if (error) throw new Error("The PDF could not be replaced.");
+    await writeAuditLog(context as AuthContext, { action: "documents.replace", entityType: "documents", entityId: id, extra: { path: document.storage_path } });
     return { ok: true };
   });
 

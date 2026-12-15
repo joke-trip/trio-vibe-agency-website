@@ -10,6 +10,14 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  vite: {
+    // Dev only: when node_modules is a symlink to a sibling checkout,
+    // Vite's fs allow-list 403s the Fontsource woff2 files and the
+    // page silently falls back to system fonts. Allow the parent
+    // folder so symlinked dependencies serve in dev; production
+    // builds bundle fonts and are unaffected.
+    server: { fs: { allow: [".."] } },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

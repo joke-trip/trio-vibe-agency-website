@@ -38,15 +38,34 @@ export function BackgroundGlow() {
       document
         .querySelectorAll(".evidence-figure,.marquee-track,.welcome3d,.hero-detective-figure,.hdr-tape-track")
         .forEach((el) => io.observe(el));
-    scan();
+    // Same hydration guard as the root observer: do not mutate SSR
+    // classNames until the lazy route tree has hydrated.
+    let idle = 0;
+    let timer = 0;
+    // The MutationObserver below must not scan before that first idle
+    // scan either: hydration itself mutates the DOM, and observing
+    // then toggles .anim-offscreen on not-yet-hydrated lazy sections
+    // (service-slider evidence figures) — the same mismatch.
+    let armed = false;
+    const arm = () => { armed = true; scan(); };
+    if (typeof window.requestIdleCallback === "function") {
+      idle = window.requestIdleCallback(arm, { timeout: 1500 });
+    } else {
+      timer = window.setTimeout(arm, 350);
+    }
     let queued = false;
     const mo = new MutationObserver(() => {
-      if (queued) return;
+      if (!armed || queued) return;
       queued = true;
       requestAnimationFrame(() => { queued = false; scan(); });
     });
     mo.observe(document.body, { childList: true, subtree: true });
-    return () => { io.disconnect(); mo.disconnect(); };
+    return () => {
+      if (idle) window.cancelIdleCallback?.(idle);
+      if (timer) window.clearTimeout(timer);
+      io.disconnect();
+      mo.disconnect();
+    };
   }, []);
   const { scrollYProgress } = useScroll();
   const y = useTransform(scrollYProgress, [0, 1], ["-6%", reduced ? "-6%" : "34%"]);

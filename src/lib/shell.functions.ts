@@ -14,12 +14,16 @@ import { cachedContent } from "./server-cache";
 // beyond the same window the edge already serves.
 export const getShellContent = createServerFn({ method: "GET" })
   .inputValidator(z.object({ lang: z.enum(["en", "ar"]) }))
-  .handler(async ({ data }) =>
-    cachedContent(`shell|${data.lang}|${requestSiteUrl(process.env["SITE_URL"])}`, async () => {
-      try { return await loadShellContent(data.lang); }
-      catch { const parsed = parseSettings([], data.lang, requestSiteUrl(process.env["SITE_URL"])); return { ...parsed, sectors: fallbackSectors, logoUrl: "", ogUrl: "" }; }
-    }),
-  );
+  .handler(async ({ data }) => {
+    try {
+      return await cachedContent(`shell|${data.lang}|${requestSiteUrl(process.env["SITE_URL"])}`, () => loadShellContent(data.lang));
+    } catch {
+      // Degraded fallback is served but never cached, so recovery is
+      // visible on the next request instead of after the TTL.
+      const parsed = parseSettings([], data.lang, requestSiteUrl(process.env["SITE_URL"]));
+      return { ...parsed, sectors: fallbackSectors.map((sector) => ({ slug: sector.slug, name_en: sector.name_en, name_ar: sector.name_ar })), logoUrl: "", ogUrl: "" };
+    }
+  });
 
 async function loadShellContent(lang: "en" | "ar") {
     const data = { lang };

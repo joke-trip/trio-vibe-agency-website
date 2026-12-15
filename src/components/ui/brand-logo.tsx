@@ -59,7 +59,7 @@ export function BrandLogo({ brand, lang, size = "md" }: { brand: BrandGroup; ite
         src={`/brand-logos/${brand.slug}.svg`}
         alt={lang === "ar" ? `شعار ${name}` : `${name} logo`}
         width={w} height={h}
-        loading="eager"
+        loading="lazy"
         decoding="async"
         fetchPriority="low"
         className={`absolute inset-0 h-full w-full object-contain ${pad}`}

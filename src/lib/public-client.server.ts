@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { withFetchTimeout } from "./fetch-timeout";
 
 export function createPublicClient(url: string, key: string) {
   return createClient<Database>(url, key, {
@@ -11,7 +12,7 @@ export function createPublicClient(url: string, key: string) {
           headers.delete("Authorization");
         }
         headers.set("apikey", key);
-        return fetch(input, { ...init, headers });
+        return fetch(input, withFetchTimeout({ ...init, headers }));
       },
     },
   });

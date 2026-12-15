@@ -10,9 +10,11 @@ import { isRemovedMedia } from "./brand-groups";
 import { fallbackArticlesForSector, fallbackArticlesForService, fallbackSectors, fallbackServices, priceRangeFor, sectorAlias, fixSectorName } from "./fallback-content";
 import { COLUMNS, mediaSelect } from "./columns";
 import { cachedContent } from "./server-cache";
+import { fillGaps, preferDbBody } from "./content-merge";
+import { suppressedFallbackSlugs } from "./fallback-guard.server";
 
 // List rows never carry bodies into SSR HTML.
-const stripBodies = <T extends object>(rows: T[]) => rows.map((row) => ({ ...row, body_en: "", body_ar: "" }));
+const stripBodies = <T extends object>(rows: T[]) => rows.map((row) => ({ ...row, body_en: "", body_ar: "", seo_title_en: "", seo_title_ar: "", seo_description_en: "", seo_description_ar: "", primary_keyword_en: "", primary_keyword_ar: "", search_intent_en: "", search_intent_ar: "" }));
 
 const lang = z.enum(["en", "ar"]);
 // Bucket visibility is NOT assumed: signed first, public fallback.
@@ -36,24 +38,17 @@ async function loadSectorContent(data: { lang: "en" | "ar"; slug: string; page: 
       client.from("sectors").select(COLUMNS.sectors).eq("slug", slug).eq("visible", true).maybeSingle(),
     ]);
     const sectorFallback = fallbackSectors.find((s) => s.slug === slug);
+    if (!sectorRow.data && sectorFallback && (await suppressedFallbackSlugs("sectors", [slug])).has(slug)) return null;
     if (!sectorRow.data && !sectorFallback) return null;
     const sectorBase = sectorFallback ?? sectorRow.data!;
     // DB rows often carry only a one-line intro and a thin seo title; fill
     // the gaps from the code fallback so the template is never thin.
-    const sector = fixSectorName(sectorRow.data ? {
-      ...sectorBase, ...sectorRow.data,
-      intro_en: sectorBase.intro_en,
-      intro_ar: sectorBase.intro_ar,
-      seo_title_en: sectorBase.seo_title_en,
-      seo_title_ar: sectorBase.seo_title_ar,
-      seo_description_en: sectorRow.data.seo_description_en || sectorBase.seo_description_en,
-      seo_description_ar: sectorRow.data.seo_description_ar || sectorBase.seo_description_ar,
-    } : sectorBase) as Tables<"sectors">;
+    const sector = fixSectorName(sectorRow.data ? fillGaps(sectorRow.data as unknown as Record<string, unknown>, sectorBase as unknown as Record<string, unknown>, ["intro_en", "intro_ar", "seo_title_en", "seo_title_ar", "seo_description_en", "seo_description_ar", "name_en", "name_ar"]) : sectorBase) as Tables<"sectors">;
     // Whole sector in one response (max ~31 images) so the gallery can
     // group and filter by company/logo without pagination gaps.
     const [mediaResult, services, links, allSectors, sectorMedia] = await Promise.all([
       client.from("media").select(mediaSelect, { count: "exact" }).eq("sector_id", sector.id).eq("visible", true).order("sort_order").range(0, 199).then(async (r) => r.error ? client.from("media").select(COLUMNS.media_base, { count: "exact" }).eq("sector_id", sector.id).eq("visible", true).order("sort_order").range(0, 199) : r),
-      client.from("services").select(COLUMNS.services).eq("status", "published").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("services").select(COLUMNS.services_list).eq("status", "published").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
       client.from("article_sectors").select("article_id").eq("sector_id", sector.id).then((r) => (r.error ? [] : r.data ?? [])),
       client.from("sectors").select(COLUMNS.sectors).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])).then((rows) => {
         const merged = fallbackSectors.map((fb) => fixSectorName(rows.find((r) => r.slug === fb.slug) ?? fb));
@@ -73,12 +68,15 @@ async function loadSectorContent(data: { lang: "en" | "ar"; slug: string; page: 
         : Promise.resolve([]),
       resolveMedia(supabaseAdmin, rows),
     ]);
-    const articles = stripBodies(dbArticles.length ? dbArticles : fallbackArticlesForSector(sector.slug));
+    const suppressedSvc = await suppressedFallbackSlugs("services", fallbackServices.map((f) => f.slug));
+    const sectorFallbackArticles = fallbackArticlesForSector(sector.slug);
+    const suppressedArt = await suppressedFallbackSlugs("articles", sectorFallbackArticles.map((f) => f.slug_en));
+    const articles = stripBodies(dbArticles.length ? dbArticles : sectorFallbackArticles.filter((a) => !suppressedArt.has(a.slug_en)));
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
       sector, sectors: allSectors, sectorCounts, items: rows.map((row) => signedMedia[row.id]!), total: rows.length,
       page: data.page,
-      services: stripBodies([...services, ...fallbackServices.filter((fb) => !services.some((row) => row.slug === fb.slug))]),
+      services: stripBodies([...services, ...fallbackServices.filter((fb) => !suppressedSvc.has(fb.slug) && !services.some((row) => row.slug === fb.slug))]),
       articles,
     };
 }
@@ -94,19 +92,15 @@ async function loadServiceContent(data: { lang: "en" | "ar"; slug: string }) {
       client.from("services").select(COLUMNS.services_full).eq("slug", data.slug).eq("status", "published").eq("visible", true).maybeSingle(),
     ]);
     const serviceFallback = fallbackServices.find((s) => s.slug === data.slug);
+    if (!serviceRow.data && serviceFallback && (await suppressedFallbackSlugs("services", [data.slug])).has(data.slug)) return null;
     if (!serviceRow.data && !serviceFallback) return null;
     const serviceBase = serviceFallback ?? serviceRow.data!;
     // Live service rows carry title + intro only (no body, no seo fields),
     // which made every service page thin. Merge the specific fallback body.
     const service = (serviceRow.data ? {
-      ...serviceBase, ...serviceRow.data,
-      intro_en: serviceBase.intro_en, intro_ar: serviceBase.intro_ar,
-      body_en: serviceBase.body_en,
-      body_ar: serviceBase.body_ar,
-      seo_title_en: serviceRow.data.seo_title_en || serviceBase.seo_title_en,
-      seo_title_ar: serviceRow.data.seo_title_ar || serviceBase.seo_title_ar,
-      seo_description_en: serviceRow.data.seo_description_en || serviceBase.seo_description_en,
-      seo_description_ar: serviceRow.data.seo_description_ar || serviceBase.seo_description_ar,
+      ...fillGaps(serviceRow.data as unknown as Record<string, unknown>, serviceBase as unknown as Record<string, unknown>, ["intro_en", "intro_ar", "seo_title_en", "seo_title_ar", "seo_description_en", "seo_description_ar", "title_en", "title_ar"]),
+      body_en: preferDbBody(serviceRow.data.body_en, serviceBase.body_en),
+      body_ar: preferDbBody(serviceRow.data.body_ar, serviceBase.body_ar),
     } : serviceBase) as Tables<"services">;
     const [capabilities, steps, sectors, faqs, links] = await Promise.all([
       client.from("capabilities").select(COLUMNS.capabilities).eq("discipline", service.discipline).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
@@ -139,7 +133,9 @@ async function loadServiceContent(data: { lang: "en" | "ar"; slug: string }) {
         answer_ar: "مكالمة قصيرة، ثم نطاق وسعر ومواعيد مكتوبة قبل الإنتاج." },
     ] as Tables<"faqs">[];
     const [dbArticles, media] = await articlesAndMedia;
-    const articles = stripBodies(dbArticles.length ? dbArticles : fallbackArticlesForService(service.slug));
+    const serviceFallbackArticles = fallbackArticlesForService(service.slug);
+    const suppressedSvcArt = await suppressedFallbackSlugs("articles", serviceFallbackArticles.map((f) => f.slug_en));
+    const articles = stripBodies(dbArticles.length ? dbArticles : serviceFallbackArticles.filter((a) => !suppressedSvcArt.has(a.slug_en)));
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
       service, capabilities, steps, sectors, articles, faqs: serviceFaqs, media,
@@ -157,6 +153,6 @@ async function loadContactContent(data: { lang: "en" | "ar" }) {
       client.from("sections").select(COLUMNS.sections).eq("key", "contact").eq("visible", true).then((r) => (r.error ? [] : r.data ?? [])),
       client.from("capabilities").select(COLUMNS.capabilities).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
     ]);
-    const cleaned = sections.map((s) => ({ ...s, eyebrow_en: "Contact", eyebrow_ar: "تواصل", headline_en: "Tell us about your project.", headline_ar: "قول لنا عن مشروعك.", sub_en: "We reply within one business day.", sub_ar: "نرد خلال يوم عمل واحد." }));
+    const cleaned = sections.map((s) => fillGaps(s as unknown as Record<string, unknown>, { eyebrow_en: "Contact", eyebrow_ar: "تواصل", headline_en: "Tell us about your project.", headline_ar: "قول لنا عن مشروعك.", sub_en: "We reply within one business day.", sub_ar: "نرد خلال يوم عمل واحد." }, ["eyebrow_en", "eyebrow_ar", "headline_en", "headline_ar", "sub_en", "sub_ar"])) as typeof sections;
     return { ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "", sections: cleaned, capabilities };
 }

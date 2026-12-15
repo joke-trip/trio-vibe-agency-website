@@ -49,8 +49,8 @@ migration history keys on those versions, and rewriting them desyncs live.
 | `live-state-drift-2026-12-15.sql` | Partly superseded | Bucket/founders parts in `202612150001`; its 4 redirect rows exist only here. |
 | `contact-message-length.sql` | Superseded by `20261214063629` | Migration drops the checks and adds the length trigger. |
 | `about-us-cleanup.sql` | Partly superseded, now guarded | Section copy + founder media cleanup only here; `author_id`/`founders` statements errored after `202612150001`, now wrapped in existence checks. |
-| `admin-grants.sql` | **Manual-only** | Content-table write grants + `private` execute grants in no migration; admin writes 42501 without it. |
-| `contact-security-and-lead-source.sql` | **Manual-only** | Revoke anon insert + attribution columns (`intent`, `utm_*`, `gclid`, `event_id`…) in no migration. |
+| `admin-grants.sql` | Encoded in `202612160001` (2026-12-16) | Content-table write grants + `private` execute grants in no migration; admin writes 42501 without it. |
+| `contact-security-and-lead-source.sql` | Encoded in `202612160001` (2026-12-16) | Revoke anon insert + attribution columns (`intent`, `utm_*`, `gclid`, `event_id`…) in no migration. |
 | `brand-groups-columns.sql` | **Manual-only** | `media.brand_*` columns in no migration, absent from types. |
 | `master-audit-pricing-columns.sql` | **Manual-only** | `pricing_plans.deliverables_*` etc. in no migration, absent from types. |
 | `short-url-redirects.sql` | **Manual-only** (data) | Redirect rows in no migration. |

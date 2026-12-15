@@ -1,0 +1,53 @@
+import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const read = (p: string) => readFileSync(p, "utf8");
+
+describe("frontend fix round 2026-12-15", () => {
+  it("reel stays lazy until the visitor presses play", () => {
+    // MP4 conversion is prepared locally, but the GitHub connector cannot
+    // push binary files; keep the text reel until it can move to R2.
+    expect(existsSync("public/case-studies/proenglish-uae/reel.b64.txt")).toBe(true);
+    const slug = read("src/routes/$lang.work.case.$slug.tsx");
+    expect(slug).toContain("onClick={load}");
+  });
+  it("partner logos are lazy, not eager below the fold", () => {
+    expect(read("src/components/ui/brand-logo.tsx")).toContain('loading="lazy"');
+  });
+  it("offscreen observers defer past hydration", () => {
+    expect(read("src/routes/__root.tsx")).toContain("requestIdleCallback(start");
+    expect(read("src/components/layout/background-glow.tsx")).toContain(
+      "requestIdleCallback(arm",
+    );
+  });
+  it("hero entrance delays stay under half a second", () => {
+    const hero = read("src/components/sections/hero/index.tsx");
+    for (const m of hero.matchAll(/animationDelay: "([\d.]+)s"/g)) {
+      expect(Number(m[1])).toBeLessThan(0.5);
+    }
+  });
+  it("auth touch targets and input size meet the floor", () => {
+    const auth = read("src/routes/auth.tsx");
+    expect(auth).toContain("size-11");
+    expect(auth).toContain("min-h-12");
+    expect(auth).toContain("text-base");
+  });
+  it("mobile backdrop budget and tab-hidden pause exist", () => {
+    const css = read("src/styles.css");
+    expect(css).toContain("@media(max-width:768px)");
+    expect(css).toContain("html.tab-hidden *");
+  });
+});
+
+describe("frontend follow-up: fonts, jump nav", () => {
+  it("dev fs allow-list covers symlinked node_modules fonts", () => {
+    expect(read("vite.config.ts")).toContain('fs: { allow: [".."] }');
+  });
+  it("home jump nav reaches deciding sections without removing content", () => {
+    const home = read("src/components/sections/home-page.tsx");
+    for (const href of ["#proof", "#case-studies", "#service-files", "#pricing", "#process", "#start"]) {
+      expect(home).toContain(`"${href}"`);
+    }
+    expect(read("src/styles.css")).toContain("scroll-margin-top:6.5rem");
+  });
+});

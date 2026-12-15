@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createPublicClient } from "./public-client.server";
+import { cachedContent } from "./server-cache";
 import type { Plan } from "@/components/pricing/pricing-section";
 
 function toStringArray(value: unknown): string[] {
@@ -42,7 +43,11 @@ function toPlan(row: Record<string, unknown>): Plan | null {
 // back to its default plans instead of erroring.
 export const getPricingPlans = createServerFn({ method: "GET" })
   .inputValidator(z.object({ lang: z.enum(["en", "ar"]) }))
-  .handler(async (): Promise<Plan[]> => {
+  .handler(async ({ data }): Promise<Plan[]> =>
+    cachedContent(`pricing|${data.lang}`, () => loadPricingPlans(), undefined, { cacheIf: (plans) => plans.length > 0 }),
+  );
+
+async function loadPricingPlans(): Promise<Plan[]> {
     try {
       const url = process.env["SUPABASE_URL"];
       const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
@@ -70,4 +75,4 @@ export const getPricingPlans = createServerFn({ method: "GET" })
     } catch {
       return [];
     }
-  });
+}

@@ -9,6 +9,7 @@ import { isRemovedMedia } from "./brand-groups";
 import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices, fixSectorName } from "./fallback-content";
 import { COLUMNS, mediaSelect } from "./columns";
 import { cachedContent } from "./server-cache";
+import { suppressedFallbackSlugs } from "./fallback-guard.server";
 
 // Cleaned section copy (2026-12-13): short, Egypt+Gulf Arabic, no filler.
 // Applied over DB rows so the published site reflects it immediately;
@@ -40,7 +41,7 @@ const MEDIA_COLUMNS = mediaSelect;
 export const getHomeContent = createServerFn({ method: "GET" })
   .inputValidator(input)
   .handler(async ({ data }) =>
-    cachedContent(`home|${data.lang}|${requestSiteUrl(process.env["SITE_URL"])}`, () => loadHomeContent(data.lang)),
+    cachedContent(`home|${data.lang}|${requestSiteUrl(process.env["SITE_URL"])}`, () => loadHomeContent(data.lang), undefined, { cacheIf: (v) => v.sections.length > 0 || v.stats.length > 0 }),
   );
 
 async function loadHomeContent(lang: "en" | "ar") {
@@ -62,15 +63,22 @@ async function loadHomeContent(lang: "en" | "ar") {
       client.from("articles").select(COLUMNS.articles_list).eq("status", "published").eq("visible", true).order("published_at", { ascending: false }).limit(3).then((r) => unwrapOr(r, [])),
       client.from("article_categories").select(COLUMNS.article_categories).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
     ]);
-    const mergedSectors = fallbackSectors.map((fb) => fixSectorName(sectors.find((r) => r.slug === fb.slug) ?? fb));
-    const mergedServices = [...services, ...fallbackServices.filter((fb) => !services.some((r) => r.slug === fb.slug))].map((s) => ({ ...s, body_en: "", body_ar: "", seo_title_en: "", seo_title_ar: "", seo_description_en: "", seo_description_ar: "" }));
+    // Fallback fills missing rows only; a row the owner unpublished
+    // or hid in admin stays unpublished (fallback-guard.server.ts).
+    const [suppressedSectors, suppressedServices, suppressedArticles] = await Promise.all([
+      suppressedFallbackSlugs("sectors", fallbackSectors.map((f) => f.slug)),
+      suppressedFallbackSlugs("services", fallbackServices.map((f) => f.slug)),
+      suppressedFallbackSlugs("articles", fallbackArticles.map((f) => f.slug_en)),
+    ]);
+    const mergedSectors = fallbackSectors.filter((fb) => !suppressedSectors.has(fb.slug)).map((fb) => fixSectorName(sectors.find((r) => r.slug === fb.slug) ?? fb));
+    const mergedServices = [...services, ...fallbackServices.filter((fb) => !suppressedServices.has(fb.slug) && !services.some((r) => r.slug === fb.slug))].map((s) => ({ ...s, body_en: "", body_ar: "", seo_title_en: "", seo_title_ar: "", seo_description_en: "", seo_description_ar: "" }));
     const disciplineSlugs = new Set(["brand", "content", "performance"]);
     const mergedCapabilities = [...capabilities, ...fallbackServices
-      .filter((fb) => !disciplineSlugs.has(fb.slug) && !capabilities.some((r) => r.title_en === fb.title_en))
+      .filter((fb) => !suppressedServices.has(fb.slug) && !disciplineSlugs.has(fb.slug) && !capabilities.some((r) => r.title_en === fb.title_en))
       .map((fb) => ({ id: `fallback-cap-${fb.slug}`, discipline: fb.discipline, title_en: fb.title_en, title_ar: fb.title_ar, description_en: fb.intro_en, description_ar: fb.intro_ar, sort_order: fb.sort_order, visible: true, created_at: fb.created_at, updated_at: fb.updated_at }))];
     // List payloads never carry bodies/SEO internals into SSR HTML.
     const stripArticle = <T extends object>(row: T) => ({ ...row, body_en: "", body_ar: "", seo_title_en: "", seo_title_ar: "", seo_description_en: "", seo_description_ar: "", primary_keyword_en: null, primary_keyword_ar: null, search_intent_en: null, search_intent_ar: null });
-    const mergedArticles = [...articles, ...fallbackArticles.filter((fb) => !articles.some((a) => a.slug_en === fb.slug_en))].slice(0, 3).map(stripArticle);
+    const mergedArticles = [...articles, ...fallbackArticles.filter((fb) => !suppressedArticles.has(fb.slug_en) && !articles.some((a) => a.slug_en === fb.slug_en))].slice(0, 3).map(stripArticle);
     const mergedCategories = [...categories, ...fallbackCategories.filter((c) => !categories.some((d) => d.slug === c.slug))];
     const ids = new Set<string>();
     [...sections.filter((s) => s.key !== "team"), ...mergedArticles].forEach((row) => {

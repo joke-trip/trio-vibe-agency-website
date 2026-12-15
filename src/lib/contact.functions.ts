@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createHash } from "node:crypto";
-import { getRequestIP } from "@tanstack/react-start/server";
+import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server";
 import { appendLeadSource, contactSchema, formatLeadSourceBlock } from "./contact";
 
 // `code` lets the form react precisely: turnstile_* keeps the visitor
@@ -11,7 +11,12 @@ export const submitBrief = createServerFn({ method: "POST" })
   .inputValidator(contactSchema)
   .handler(async ({ data }) => {
     if (data.company_website) return { ok: true as const };
-    if (data.startedAt && data.startedAt <= Date.now() && Date.now() - data.startedAt < 1500) return { ok: true as const };
+    // Timing trap: too fast, from the future (clock-forged), or a
+    // stale replayed form all drop silently like the honeypot.
+    if (data.startedAt && (data.startedAt > Date.now() + 60_000 || Date.now() - data.startedAt < 1500 || Date.now() - data.startedAt > 24 * 60 * 60 * 1000)) return { ok: true as const };
+    // Consent is enforced server-side, not just by the checkbox:
+    // a direct POST without it must not store a lead.
+    if (data.consent !== true) return { ok: false as const, code: "consent_required" as const, message: "Please confirm we may reply to your brief." };
 
     // Turnstile keys are a pair. If only one side is configured the
     // widget can never produce a token the server accepts (or the
@@ -33,19 +38,23 @@ export const submitBrief = createServerFn({ method: "POST" })
       if (!data.turnstileToken) return { ok: false as const, code: "turnstile_missing" as const, message: "Please complete the security check." };
       try {
         const body = new URLSearchParams({ secret, response: data.turnstileToken });
-        if (data.event_id) body.set("idempotency_key", data.event_id);
+        const clientIp = getRequestHeader("cf-connecting-ip") ?? getRequestIP();
+        if (clientIp) body.set("remoteip", clientIp);
+        if (data.event_id && /^[0-9a-f-]{36}$/i.test(data.event_id)) body.set("idempotency_key", data.event_id);
         const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
           method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body,
           signal: AbortSignal.timeout(5000),
         });
         const result = await verification.json() as { success?: boolean; action?: string; hostname?: string };
-        if (!verification.ok || !result.success || (result.action && result.action !== "contact_brief") || (result.hostname && !["triovibe.agency","www.triovibe.agency"].includes(result.hostname))) return { ok: false as const, code: "turnstile_failed" as const, message: "Please try the security check again." };
+        if (!verification.ok || !result.success || result.action !== "contact_brief" || !result.hostname || !["triovibe.agency","www.triovibe.agency"].includes(result.hostname)) return { ok: false as const, code: "turnstile_failed" as const, message: "Please try the security check again." };
       } catch {
         return { ok: false as const, code: "turnstile_failed" as const, message: "Please try the security check again." };
       }
     }
 
-    const identity = `${getRequestIP({ xForwardedFor: true }) ?? "unknown"}|${new Date().toISOString().slice(0, 13)}`;
+    // cf-connecting-ip is set by Cloudflare and cannot be spoofed by the
+    // client; x-forwarded-for can, which made the rate limit opt-out.
+    const identity = `${getRequestHeader("cf-connecting-ip") ?? getRequestIP() ?? "unknown"}|${new Date().toISOString().slice(0, 13)}`;
     const key = createHash("sha256").update(identity).digest("hex");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: allowed, error: throttleError } = await supabaseAdmin.rpc("consume_contact_rate_limit", { p_key: key, p_limit: 5 });
@@ -83,8 +92,8 @@ export const submitBrief = createServerFn({ method: "POST" })
       referrer: data.lead_source?.referrer || null,
       landing_page: data.lead_source?.landing_page || null,
       event_id: data.event_id || null,
-      consent_at: data.consent ? new Date().toISOString() : null,
-      consent_version: data.consent ? (data.consent_version || "reply-2026-12") : null,
+      consent_at: new Date().toISOString(),
+      consent_version: "reply-2026-12",
       marketing_consent: false,
     };
     let { error } = await supabaseAdmin

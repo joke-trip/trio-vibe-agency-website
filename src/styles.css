@@ -2344,3 +2344,29 @@ html[dir="rtl"] .partners-viewport .marquee-track{animation-name:marquee-ltr}
   #top .hero-main .welcome3d-card{width:min(720px,94%)}
   .welcome3d-logo-wrap{width:min(480px,76%)}
 }
+
+/* Frontend fix round (2026-12-15): mobile compositing budget.
+   27 backdrop-filter layers were live on the home page at 390px.
+   Small glass chips/buttons keep their dark translucent fills (the
+   identity reads the same) but drop the blur pass on phones; the
+   header bar and full-screen drawer keep theirs. */
+@media(max-width:768px){
+  .backdrop-blur,.backdrop-blur-sm,.backdrop-blur-md,.backdrop-blur-xl{
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  header .backdrop-blur,header .backdrop-blur-sm,header .backdrop-blur-md{
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+}
+/* Tab hidden: pause every CSS animation, not only glows/marquee.
+   WAAPI/Motion animations are paused by the root observer path and
+   browsers throttle rAF in hidden tabs already. */
+html.tab-hidden *,html.tab-hidden *::before,html.tab-hidden *::after{
+  animation-play-state:paused!important}
+/* One visible keyboard focus everywhere, including plain links and
+   inputs that only styled :focus border colour. */
+a:focus-visible,button:focus-visible,input:focus-visible,
+select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--primary,oklch(72.3% .181 48.5));outline-offset:2px}
+
+/* Jump-nav targets clear the fixed header when landed on. */
+#proof,#case-studies,#service-files,#pricing,#process,#start,#sectors,#partners,#testimonials{
+  scroll-margin-top:6.5rem}

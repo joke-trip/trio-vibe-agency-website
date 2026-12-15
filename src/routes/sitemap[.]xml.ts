@@ -3,6 +3,7 @@ import { createPublicClient } from "@/lib/public-client.server";
 import { categoryAlias, fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "@/lib/fallback-content";
 import { marketSlugs } from "@/lib/master-audit-content";
 import { configuredSiteUrl, isIndexableSiteUrl } from "@/lib/site-url";
+import { suppressedFallbackSlugs } from "@/lib/fallback-guard.server";
 
 function escapeXml(value: string) { return value.replace(/[<>&"']/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[char]!); }
 function latest(rows: { updated_at: string | null }[]) {
@@ -35,12 +36,12 @@ export const Route = createFileRoute("/sitemap.xml")({
       safe(client.from("sections").select("key,updated_at").eq("visible", true)),
       safe(client.from("services").select("slug,updated_at").eq("status", "published").eq("visible", true)),
       safe(client.from("sectors").select("slug,updated_at").eq("visible", true)),
-      safe(client.from("articles").select("slug_en,slug_ar,category_id,updated_at,published_at").eq("status", "published").eq("visible", true).not("published_at", "is", null).lte("published_at", now)),
+      safe(client.from("articles").select("slug_en,slug_ar,category_id,updated_at,published_at").eq("status", "published").eq("visible", true).or(`published_at.is.null,published_at.lte.${now}`)),
       safe(client.from("article_categories").select("id,slug,updated_at").eq("visible", true)),
       safe(client.from("portfolio_items").select("updated_at").eq("visible", true)),
     ]);
     const origin = configuredSiteUrl(process.env["SITE_URL"]);
-    const published = articles.filter((article) => article.published_at && Date.parse(article.published_at) <= Date.now() && article.slug_en && article.slug_ar);
+    const published = articles.filter((article) => (!article.published_at || Date.parse(article.published_at) <= Date.now()) && article.slug_en && article.slug_ar);
     const entries: Entry[] = [
       { en: "/en", ar: "/ar", modified: latest(sections) },
       { en: "/en/work", ar: "/ar/work", modified: latest(portfolio) },
@@ -51,7 +52,12 @@ export const Route = createFileRoute("/sitemap.xml")({
       { en: "/en/terms", ar: "/ar/terms", modified: latest(sections) },
       { en: "/en/contact", ar: "/ar/contact", modified: sections.find((row) => row.key === "contact")?.updated_at },
     ];
-    const allArticles = [...published, ...fallbackArticles.filter((a) => !published.some((p) => p.slug_en === a.slug_en)).map((a) => ({ slug_en: a.slug_en, slug_ar: a.slug_ar, category_id: a.category_id, updated_at: a.updated_at, published_at: a.published_at }))];
+    const [suppressedArticles, suppressedServices, suppressedSectors] = await Promise.all([
+      suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en)),
+      suppressedFallbackSlugs("services", fallbackServices.map((f) => f.slug)),
+      suppressedFallbackSlugs("sectors", fallbackSectors.map((f) => f.slug)),
+    ]);
+    const allArticles = [...published, ...fallbackArticles.filter((a) => !suppressedArticles.has(a.slug_en) && !published.some((p) => p.slug_en === a.slug_en)).map((a) => ({ slug_en: a.slug_en, slug_ar: a.slug_ar, category_id: a.category_id, updated_at: a.updated_at, published_at: a.published_at }))];
     const allCategories = [...categories, ...fallbackCategories.filter((c) => !categories.some((d) => d.slug === c.slug))];
     if (allArticles.length) {
       const published = allArticles; const categories = allCategories;
@@ -82,11 +88,11 @@ export const Route = createFileRoute("/sitemap.xml")({
       for (const [slug, modified] of categoryModified) {
         entries.push({ en: `/en/insights/category/${slug}`, ar: `/ar/insights/category/${slug}`, modified });
       }
-      published.forEach((article) => entries.push({ en: `/en/insights/${article.slug_en}`, ar: `/ar/insights/${article.slug_ar}`, modified: article.updated_at }));
+      published.forEach((article) => entries.push({ en: `/en/insights/${encodeURIComponent(article.slug_en)}`, ar: `/ar/insights/${encodeURIComponent(article.slug_ar)}`, modified: article.updated_at }));
     }
-    const serviceSlugs = new Set([...services.map((s) => s.slug), ...fallbackServices.map((s) => s.slug)]);
+    const serviceSlugs = new Set([...services.map((s) => s.slug), ...fallbackServices.filter((s) => !suppressedServices.has(s.slug)).map((s) => s.slug)]);
     serviceSlugs.forEach((slug) => entries.push({ en: `/en/services/${slug}`, ar: `/ar/services/${slug}`, modified: services.find((s) => s.slug === slug)?.updated_at ?? fallbackServices.find((s) => s.slug === slug)?.updated_at }));
-    const sectorSlugs = new Set([...sectors.map((s) => s.slug), ...fallbackSectors.map((s) => s.slug)]);
+    const sectorSlugs = new Set([...sectors.map((s) => s.slug), ...fallbackSectors.filter((s) => !suppressedSectors.has(s.slug)).map((s) => s.slug)]);
     sectorSlugs.forEach((slug) => entries.push({ en: `/en/work/${slug}`, ar: `/ar/work/${slug}`, modified: sectors.find((s) => s.slug === slug)?.updated_at ?? fallbackSectors.find((s) => s.slug === slug)?.updated_at }));
     marketSlugs.forEach((slug) => entries.push({ en: `/en/markets/${slug}`, ar: `/ar/markets/${slug}`, modified: latest(sections) }));
     ["mcc-security", "monme-cafe", "intext-contracting", "mambo-juices", "go-egypt-app", "rokaya-jaheen", "al-dhafrah-rental", "cainira-natural", "savoury-hospitality", "kgy-pastry", "zoser-tech-egypt", "proenglish-uae", "rsa-plus-qatar", "99-general-trading-uae", "dotlynx-integrated-digital-growth", "egypt-national-expo", "ta-vie-fashion", "life-ev", "onestop-training", "new-life-clinics"].forEach((slug) => entries.push({ en: `/en/work/case/${slug}`, ar: `/ar/work/case/${slug}`, modified: latest(portfolio) }));

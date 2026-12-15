@@ -4,6 +4,7 @@ import { localized } from "@/lib/content.types";
 import { parseSettings } from "@/lib/settings";
 import { fallbackArticles } from "@/lib/fallback-content";
 import { configuredSiteUrl, isIndexableSiteUrl } from "@/lib/site-url";
+import { suppressedFallbackSlugs } from "@/lib/fallback-guard.server";
 
 function xml(value: string) { return value.replace(/[<>&"']/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[char]!); }
 
@@ -28,7 +29,8 @@ export const Route = createFileRoute("/rss.xml")({
         .not("published_at", "is", null).lte("published_at", now.toISOString())
         .order("published_at", { ascending: false }).limit(50).then(unwrap)),
     ]);
-    const articles = [...dbArticles, ...fallbackArticles.filter((a) => !dbArticles.some((d) => d.slug_en === a.slug_en))];
+    const suppressed = await suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en));
+    const articles = [...dbArticles, ...fallbackArticles.filter((a) => !suppressed.has(a.slug_en) && !dbArticles.some((d) => d.slug_en === a.slug_en))];
     const origin = configuredSiteUrl(process.env["SITE_URL"]);
     const { seo } = parseSettings(settingsRows, lang, origin);
     // Belt and braces: never emit null, future or unparseable pubDates.
@@ -44,7 +46,7 @@ export const Route = createFileRoute("/rss.xml")({
       const slug = lang === "ar" ? article.slug_ar : article.slug_en;
       const title = localized(article, "title", lang);
       if (!slug || !title) return [];
-      const link = `${origin}/${lang}/insights/${slug}`;
+      const link = `${origin}/${lang}/insights/${encodeURIComponent(slug)}`;
       return [`<item><title>${xml(title)}</title><link>${xml(link)}</link><guid isPermaLink="true">${xml(link)}</guid><description>${xml(localized(article, "excerpt", lang))}</description><pubDate>${new Date(article.published_at!).toUTCString()}</pubDate></item>`];
     }).join("");
     const self = `${origin}/rss.xml${lang === "ar" ? "?lang=ar" : ""}`;

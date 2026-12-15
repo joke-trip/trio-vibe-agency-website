@@ -85,6 +85,29 @@ export function HomePage({ content }: { content: HomeContent }) {
   const unnumbered = (key: string) => { const s = section(key); return s ? { ...s, eyebrow_en: strip(s.eyebrow_en), eyebrow_ar: strip(s.eyebrow_ar) } : s; };
   return <main className="home-page">
     {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
+    {/* Internal jump nav: the home page is long by design (proof,
+        cases, services, pricing, process). One chip row under the
+        hero lets a visitor reach the deciding sections in one tap
+        instead of scrolling 13k px; nothing is removed or folded
+        away, and every target keeps its full content. */}
+    <nav aria-label={lang === "en" ? "On this page" : "في هذه الصفحة"} className="container-site pb-2 pt-1">
+      <ul className="flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {([
+          ["#proof", lang === "en" ? "Results" : "النتائج"],
+          ["#case-studies", lang === "en" ? "Case studies" : "دراسات الحالة"],
+          ["#service-files", lang === "en" ? "Services" : "الخدمات"],
+          ["#pricing", lang === "en" ? "Pricing" : "الأسعار"],
+          ["#process", lang === "en" ? "How we work" : "طريقة العمل"],
+          ["#start", lang === "en" ? "Start" : "ابدأ"],
+        ] as const).map(([href, label]) => (
+          <li key={href} className="shrink-0 snap-start">
+            <a href={href} className="inline-flex min-h-11 items-center rounded-full border border-border bg-card/60 px-4 text-sm font-bold text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary">
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
     {/* One proof cluster, not five separate proof blocks: results, brand
         logos, cases, testimonials and sectors keep every item and their
         order, but share one frame and tighter inner spacing so the

@@ -37,10 +37,19 @@ async function hmacHex(secret: string, data: string) {
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+export function isSafeDocumentPath(path: string): boolean {
+  return Boolean(path) && !path.startsWith("/") && !path.includes("\\") && !/[\u0000-\u001f]/.test(path)
+    && path.split("/").every((segment) => segment !== "" && segment !== "." && segment !== "..");
+}
+
 export async function verifyDocumentSignature(path: string, exp: string, sig: string) {
   const secret = (process.env["DOCUMENT_SIGNING_SECRET"] || process.env["SUPABASE_SERVICE_ROLE_KEY"]);
-  if (!secret || !path || !exp || !sig) return false;
-  if (Number(exp) < Math.floor(Date.now() / 1000)) return false;
+  if (!secret || !isSafeDocumentPath(path) || !/^\d{1,12}$/.test(exp) || !/^[0-9a-f]{64}$/.test(sig)) return false;
+  const expiry = Number(exp);
+  const now = Math.floor(Date.now() / 1000);
+  // Reject expired and absurdly far-future expiries (minted URLs live
+  // 10 minutes to 2 hours; a week is a generous ceiling).
+  if (expiry < now || expiry > now + 7 * 24 * 60 * 60) return false;
   const expected = await hmacHex(secret, `${path}.${exp}`);
   if (expected.length !== sig.length) return false;
   let diff = 0;

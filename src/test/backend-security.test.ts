@@ -1,0 +1,210 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
+import {
+  isCacheableRequest,
+  isPrivatePath,
+  isValidCachedBody,
+  normalizedCacheUrl,
+  withEdgeCache,
+} from "@/lib/edge-cache";
+import { cachedContent, cachedContentSize, MAX_ENTRIES } from "@/lib/server-cache";
+import { fillGaps, preferDbBody } from "@/lib/content-merge";
+import { auditMetadata } from "@/lib/audit.server";
+import { isSafeDocumentPath, verifyDocumentSignature } from "@/lib/media.server";
+import { articleOgImage, pageHead } from "@/components/seo/meta";
+
+const html = (body = "x".repeat(2000)) =>
+  new Response(`<!doctype html><html><body>${body}${"x".repeat(2000)}</body></html>`, {
+    status: 200,
+    headers: { "content-type": "text/html; charset=utf-8" },
+  });
+
+function fakeCache() {
+  const entries = new Map<string, Response>();
+  return {
+    entries,
+    match: async (key: Request) => entries.get(key.url)?.clone(),
+    put: async (key: Request, res: Response) => { entries.set(key.url, res.clone()); },
+    delete: async (key: Request) => entries.delete(key.url),
+  };
+}
+
+describe("edge cache validation", () => {
+  it("rejects empty, short, non-HTML and error bodies for HTML pages", () => {
+    expect(isValidCachedBody("html", 200, "text/html", "")).toBe(false);
+    expect(isValidCachedBody("html", 200, "text/html", "<html></html>")).toBe(false);
+    expect(isValidCachedBody("html", 200, "application/json", '{"unhandled":true,"message":"HTTPError"}')).toBe(false);
+    expect(isValidCachedBody("html", 500, "text/html", `<html>${"x".repeat(2000)}</html>`)).toBe(false);
+    expect(isValidCachedBody("html", 200, "text/html", `<html>${"x".repeat(2000)}</html>`)).toBe(true);
+  });
+
+  it("validates feed bodies by kind", () => {
+    expect(isValidCachedBody("rss", 200, "application/rss+xml", "<rss></rss>")).toBe(true);
+    expect(isValidCachedBody("rss", 200, "text/html", "<html></html>")).toBe(false);
+    expect(isValidCachedBody("sitemap", 200, "application/xml", "<urlset></urlset>")).toBe(true);
+    expect(isValidCachedBody("robots", 200, "text/plain", "User-agent: *\nAllow: /")).toBe(true);
+    expect(isValidCachedBody("robots", 200, "text/plain", "")).toBe(false);
+  });
+
+  it("never caches private paths, cookies, or mutations", () => {
+    for (const path of ["/", "/admin", "/admin/x", "/auth", "/api/documents/a.pdf", "/downloads/x.pdf", "/_serverFn/abc"]) {
+      expect(isPrivatePath(path)).toBe(true);
+      expect(isCacheableRequest(new Request(`https://triovibe.agency${path}`), new URL(`https://triovibe.agency${path}`))).toBe(false);
+    }
+    const cookieReq = new Request("https://triovibe.agency/ar", { headers: { cookie: "sb=1" } });
+    expect(isCacheableRequest(cookieReq, new URL("https://triovibe.agency/ar"))).toBe(false);
+    const post = new Request("https://triovibe.agency/ar", { method: "POST" });
+    expect(isCacheableRequest(post, new URL("https://triovibe.agency/ar"))).toBe(false);
+    expect(isCacheableRequest(new Request("https://triovibe.agency/arabic"), new URL("https://triovibe.agency/arabic"))).toBe(false);
+  });
+
+  it("strips tracking params from the cache key", () => {
+    const url = normalizedCacheUrl(new URL("https://triovibe.agency/ar/insights?page=2&utm_source=x&gclid=y"));
+    expect(url).toBe("https://triovibe.agency/ar/insights?page=2");
+  });
+
+  it("does not store an empty 200 and answers 502 no-store instead", async () => {
+    const cache = fakeCache();
+    const res = await withEdgeCache(
+      new Request("https://triovibe.agency/ar"),
+      new URL("https://triovibe.agency/ar"),
+      {},
+      async () => new Response("", { status: 200, headers: { "content-type": "text/html" } }),
+      cache,
+    );
+    expect(res.status).toBe(502);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(cache.entries.size).toBe(0);
+  });
+
+  it("deletes a poisoned empty HIT instead of serving it", async () => {
+    const cache = fakeCache();
+    await cache.put(
+      new Request("https://triovibe.agency/ar"),
+      new Response("", { status: 200, headers: { "content-type": "text/html", "x-tv-cached-at": String(Date.now()) } }),
+    );
+    const res = await withEdgeCache(
+      new Request("https://triovibe.agency/ar"),
+      new URL("https://triovibe.agency/ar"),
+      {},
+      async () => html("fresh"),
+      cache,
+    );
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("fresh");
+  });
+
+  it("serves stale on origin 500 and never leaks the storage cache header", async () => {
+    const cache = fakeCache();
+    const url = new URL("https://triovibe.agency/rss.xml");
+    const good = () => new Response("<rss><channel></channel></rss>", { status: 200, headers: { "content-type": "application/rss+xml" } });
+    const first = await withEdgeCache(new Request(url), url, {}, async () => good(), cache);
+    expect(first.headers.get("cache-control")).toContain("max-age=3600");
+    // Age the entry past fresh+SWR, then fail the origin.
+    const stored = [...cache.entries.values()][0]!;
+    const headers = new Headers(stored.headers);
+    headers.set("x-tv-cached-at", String(Date.now() - 5_000_000));
+    cache.entries.set(url.toString(), new Response(await stored.text(), { status: 200, headers }));
+    const second = await withEdgeCache(new Request(url), url, {}, async () => new Response("err", { status: 503 }), cache);
+    expect(second.status).toBe(200);
+    expect(second.headers.get("x-tv-cache")).toBe("STALE-ERROR");
+    expect(second.headers.get("cache-control")).not.toContain("max-age=86400");
+  });
+});
+
+describe("server content cache", () => {
+  it("does not cache degraded values when cacheIf refuses", async () => {
+    let calls = 0;
+    const load = async () => { calls++; return calls === 1 ? [] as string[] : ["ok"]; };
+    await cachedContent("test-degraded", load, 60_000, { cacheIf: (v) => v.length > 0 });
+    const second = await cachedContent("test-degraded", load, 60_000, { cacheIf: (v) => v.length > 0 });
+    expect(second).toEqual(["ok"]);
+    expect(calls).toBe(2);
+  });
+
+  it("serves stale when a reload throws", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await cachedContent("test-stale", async () => "v1", 1);
+    await new Promise((r) => setTimeout(r, 5));
+    const value = await cachedContent("test-stale", async () => { throw new Error("db down"); }, 1);
+    expect(value).toBe("v1");
+  });
+
+  it("stays bounded", async () => {
+    for (let i = 0; i < MAX_ENTRIES + 20; i++) {
+      await cachedContent(`test-bound-${i}`, async () => i, 60_000);
+    }
+    expect(cachedContentSize()).toBeLessThanOrEqual(MAX_ENTRIES);
+  });
+});
+
+describe("fallback merge precedence", () => {
+  it("published DB fields win, fallback fills gaps only", () => {
+    const merged = fillGaps(
+      { title_en: "DB title", excerpt_en: "", seo_title_en: null as string | null },
+      { title_en: "Old code title", excerpt_en: "Code excerpt", seo_title_en: "Code SEO" },
+      ["title_en", "excerpt_en", "seo_title_en"],
+    );
+    expect(merged).toEqual({ title_en: "DB title", excerpt_en: "Code excerpt", seo_title_en: "Code SEO" });
+  });
+
+  it("real DB body wins over code body; stand-in body is filled", () => {
+    const real = "y".repeat(600);
+    expect(preferDbBody(real, "code")).toBe(real);
+    expect(preferDbBody("short", "z".repeat(600))).toBe("z".repeat(600));
+  });
+});
+
+describe("audit metadata redaction", () => {
+  it("keeps changed keys and safe identifiers, drops bodies/PII", () => {
+    const metadata = auditMetadata({ slug: "seo", status: "published", body_en: "secret body", email: "a@b.c" });
+    expect(metadata["slug"]).toBe("seo");
+    expect(metadata["changed_keys"]).toContain("body_en");
+    expect(JSON.stringify(metadata)).not.toContain("secret body");
+    expect(JSON.stringify(metadata)).not.toContain("a@b.c");
+  });
+});
+
+describe("private document signing", () => {
+  it("rejects traversal and malformed signatures", async () => {
+    expect(isSafeDocumentPath("content-plan/a.pdf")).toBe(true);
+    expect(isSafeDocumentPath("../secret.pdf")).toBe(false);
+    expect(isSafeDocumentPath("/etc/passwd")).toBe(false);
+    process.env["DOCUMENT_SIGNING_SECRET"] = "test-secret";
+    expect(await verifyDocumentSignature("../a.pdf", "9999999999", "a".repeat(64))).toBe(false);
+    expect(await verifyDocumentSignature("a.pdf", "not-a-date", "a".repeat(64))).toBe(false);
+    expect(await verifyDocumentSignature("a.pdf", String(Math.floor(Date.now() / 1000) + 30 * 24 * 3600), "a".repeat(64))).toBe(false);
+    delete process.env["DOCUMENT_SIGNING_SECRET"];
+  });
+});
+
+describe("seo helpers", () => {
+  it("article og image has no cache-fragmenting query", () => {
+    expect(articleOgImage({ siteUrl: "https://triovibe.agency", title: "Hello", lang: "en" }))
+      .toBe("https://triovibe.agency/og-default.jpg");
+  });
+
+  it("rejects http/data og images", () => {
+    const head = pageHead({ lang: "en", siteUrl: "https://triovibe.agency", path: "/en", title: "T", description: "D", image: "http://evil.example/x.png" });
+    const og = head.meta.find((m) => "property" in m && m.property === "og:image") as { content: string };
+    expect(og.content).toBe("https://triovibe.agency/og-default.jpg");
+  });
+});
+
+describe("migration and env hygiene", () => {
+  it("contact security migration is idempotent-shaped and revokes anon insert", () => {
+    const sql = readFileSync("supabase/migrations/202612160001_contact_security_admin_grants.sql", "utf8");
+    expect(sql).toContain("revoke insert on public.contact_submissions from anon, authenticated");
+    expect(sql).toContain("add column if not exists consent_at");
+    expect(sql).toContain("create unique index if not exists");
+    expect(sql).not.toMatch(/drop table|delete from|truncate/i);
+  });
+
+  it(".env.example names every server variable the code reads", () => {
+    const example = readFileSync(".env.example", "utf8");
+    for (const name of ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SITE_URL", "TURNSTILE_SECRET_KEY", "DOCUMENT_SIGNING_SECRET", "MEDIA_BASE_URL", "CONTACT_NOTIFICATION_WEBHOOK"]) {
+      expect(example).toContain(`${name}=`);
+    }
+    expect(readFileSync(".gitignore", "utf8")).toContain(".env");
+  });
+});

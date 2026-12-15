@@ -34,7 +34,12 @@ export async function r2Bucket(bucket: string): Promise<R2Bucket> {
 
 export async function r2Put(bucket: string, path: string, data: ArrayBuffer, contentType: string) {
   await (await r2Bucket(bucket)).put(path, data, {
-    httpMetadata: { contentType, cacheControl: "public, max-age=31536000, immutable" },
+    httpMetadata: {
+      contentType,
+      // Private documents must never carry public cache metadata;
+      // only public media is immutable-cacheable.
+      cacheControl: bucket === "media" ? "public, max-age=31536000, immutable" : "private, no-store",
+    },
   });
 }
 
@@ -50,7 +55,7 @@ export async function r2Download(bucket: string, path: string, filename?: string
     headers: {
       "Content-Type": object.httpMetadata?.contentType ?? "application/octet-stream",
       "Content-Disposition": `attachment; filename="${name}"`,
-      "Cache-Control": "private, max-age=0",
+      "Cache-Control": "private, no-store",
     },
   });
 }

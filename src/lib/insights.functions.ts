@@ -11,6 +11,8 @@ import { ogArticleBodies } from "./og-article-bodies.server";
 import { normalizeArticleBody, readingMinutes } from "./article-body";
 import { COLUMNS, mediaSelect } from "./columns";
 import { cachedContent } from "./server-cache";
+import { fillGaps, preferDbBody } from "./content-merge";
+import { fallbackDbState, suppressedFallbackSlugs } from "./fallback-guard.server";
 
 // Stable public download URLs; signed URLs minted per article page
 // expired, bloated HTML and fragmented the edge cache.
@@ -67,10 +69,10 @@ async function loadInsights(data: { lang: "en" | "ar"; query: string; category: 
     // real DB category ids filter the DB query; fallback articles below
     // are matched by slug instead.
     const dbCategoryId = categoryId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(categoryId) ? categoryId : undefined;
-    let query = client.from("articles").select(COLUMNS.articles_list, { count: "exact" }).eq("status", "published").eq("visible", true);
+    let query = client.from("articles").select(COLUMNS.articles_list).eq("status", "published").eq("visible", true).or(`published_at.is.null,published_at.lte.${new Date().toISOString()}`);
     if (dbCategoryId) query = query.eq("category_id", dbCategoryId);
     if (data.query) {
-      const safe = data.query.replace(/[%,]/g, " ");
+      const safe = data.query.replace(/[%_,()\\]/g, " ").trim();
       query = query.or(`title_en.ilike.%${safe}%,title_ar.ilike.%${safe}%,excerpt_en.ilike.%${safe}%,excerpt_ar.ilike.%${safe}%`);
     }
     // Fetch every published row, then merge with the local fallback
@@ -80,11 +82,12 @@ async function loadInsights(data: { lang: "en" | "ar"; query: string; category: 
     // A fallback-only category has no DB rows of its own; unfiltered DB
     // articles must not leak into it.
     const dbArticles = data.category && !dbCategoryId ? [] : unwrapOr(result, []);
-    const local = fallbackArticles.filter((a) =>
+    const suppressedArticles = await suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en));
+    const local = fallbackArticles.filter((a) => !suppressedArticles.has(a.slug_en) &&
       !dbArticles.some((d) => d.slug_en === a.slug_en) &&
       (!categoryId || a.category_id === categoryId || categories.find((c) => c.id === categoryId)?.slug === fallbackCategories.find((c) => c.id === a.category_id)?.slug) &&
       (!data.query || `${a.title_en} ${a.title_ar} ${a.excerpt_en} ${a.excerpt_ar}`.toLowerCase().includes(data.query.toLowerCase())));
-    const deepen = (row: Tables<"articles">) => { const fb = fallbackArticles.find((a) => a.slug_en === row.slug_en); return fb ? { ...row, title_ar: fb.title_ar, title_en: fb.title_en, excerpt_ar: fb.excerpt_ar, excerpt_en: fb.excerpt_en, body_ar: fb.body_ar, body_en: fb.body_en, seo_title_ar: row.seo_title_ar || fb.seo_title_ar, seo_title_en: row.seo_title_en || fb.seo_title_en, seo_description_ar: row.seo_description_ar || fb.seo_description_ar, seo_description_en: row.seo_description_en || fb.seo_description_en } : row; };
+    const deepen = (row: Tables<"articles">) => fillGaps(row as unknown as Record<string, unknown>, fallbackArticles.find((a) => a.slug_en === row.slug_en) as unknown as Record<string, unknown> | undefined, ["title_ar", "title_en", "excerpt_ar", "excerpt_en", "seo_title_ar", "seo_title_en", "seo_description_ar", "seo_description_en"]) as unknown as Tables<"articles">;
     // Deepest first: the 48 transferred long-form articles carry no
     // verified publish date, so date ordering buried them behind the 11
     // short dated pieces. Rank by real body length (the transferred
@@ -93,7 +96,7 @@ async function loadInsights(data: { lang: "en" | "ar"; query: string; category: 
       const full = ogArticleBodies[row.slug_en];
       return full ? full.en.length + full.ar.length : (row.body_en?.length ?? 0) + (row.body_ar?.length ?? 0);
     };
-    const merged = [...dbArticles.map((row) => deepen({ ...row, body_ar: "", body_en: "" })), ...local]
+    const merged = ([...dbArticles.map((row) => deepen({ ...row, body_ar: "", body_en: "" } as unknown as Tables<"articles">)), ...local] as Tables<"articles">[])
       .sort((a, b) => depth(b) - depth(a) || Date.parse(b.published_at ?? b.created_at) - Date.parse(a.published_at ?? a.created_at));
     const PAGE_SIZE = 9;
     const totalPages = Math.max(1, Math.ceil(merged.length / PAGE_SIZE));
@@ -141,7 +144,12 @@ async function loadArticle(data: { lang: "en" | "ar"; slug: string }) {
     // local generated covers. Serving them without the chain of DB link
     // queries is what stops article pages hanging for seconds.
     const fast = fallbackArticles.find((a) => a.slug_en === data.slug || a.slug_ar === data.slug);
-    if (fast) {
+    // A DB row (published or not) always wins over the code copy:
+    // published rows go through the DB path below so admin edits show,
+    // unpublished/hidden rows 404 instead of resurrecting fallback.
+    const fastState = fast ? await fallbackDbState("articles", [fast.slug_en]) : null;
+    if (fast && fastState?.suppressed.has(fast.slug_en)) return null;
+    if (fast && !fastState?.present.has(fast.slug_en)) {
       const [documents, downloadSections] = await Promise.all([
         client.from("documents").select(COLUMNS.documents).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
         client.from("sections").select(COLUMNS.sections).eq("key", "downloads").eq("visible", true).then((r) => (r.error ? [] : r.data ?? [])),
@@ -164,23 +172,24 @@ async function loadArticle(data: { lang: "en" | "ar"; slug: string }) {
     // the article (the route then redirects to the canonical slug for
     // the language) instead of 404ing when slug_ar differs from slug_en.
     const bySlug = (column: "slug_en" | "slug_ar") =>
-      client.from("articles").select(COLUMNS.articles_full).eq(column, data.slug).eq("status", "published").eq("visible", true).maybeSingle();
+      client.from("articles").select(COLUMNS.articles_full).eq(column, data.slug).eq("status", "published").eq("visible", true).or(`published_at.is.null,published_at.lte.${new Date().toISOString()}`).maybeSingle();
     let articleResult = await bySlug(data.lang === "ar" ? "slug_ar" : "slug_en");
     if (!articleResult.data && !articleResult.error) {
       articleResult = await bySlug(data.lang === "ar" ? "slug_en" : "slug_ar");
     }
     if (articleResult.error) throw new Error("Published content is temporarily unavailable.");
-    const localArticle = !articleResult.data ? fallbackArticles.find((a) => a.slug_en === data.slug || a.slug_ar === data.slug) : undefined;
+    const localCandidate = !articleResult.data ? fallbackArticles.find((a) => a.slug_en === data.slug || a.slug_ar === data.slug) : undefined;
+    const localArticle = localCandidate && !(await suppressedFallbackSlugs("articles", [localCandidate.slug_en])).has(localCandidate.slug_en) ? localCandidate : undefined;
     if (!articleResult.data && !localArticle) return null;
     const rawArticle: Tables<"articles"> = (articleResult.data ?? localArticle)!;
     const fbMatch = fallbackArticles.find((a) => a.slug_en === rawArticle.slug_en);
-    const deepened: Tables<"articles"> = fbMatch ? { ...rawArticle, title_ar: fbMatch.title_ar, title_en: fbMatch.title_en, excerpt_ar: fbMatch.excerpt_ar, excerpt_en: fbMatch.excerpt_en, body_ar: fbMatch.body_ar, body_en: fbMatch.body_en, seo_title_ar: rawArticle.seo_title_ar || fbMatch.seo_title_ar, seo_title_en: rawArticle.seo_title_en || fbMatch.seo_title_en, seo_description_ar: rawArticle.seo_description_ar || fbMatch.seo_description_ar, seo_description_en: rawArticle.seo_description_en || fbMatch.seo_description_en } : rawArticle;
+    const deepened: Tables<"articles"> = fbMatch ? fillGaps(rawArticle as unknown as Record<string, unknown>, fbMatch as unknown as Record<string, unknown>, ["title_ar", "title_en", "excerpt_ar", "excerpt_en", "seo_title_ar", "seo_title_en", "seo_description_ar", "seo_description_en"]) as unknown as Tables<"articles"> : rawArticle;
     // Transferred long-form articles keep their full body even on the DB
     // path; the fallback seed body is only a short stand-in.
     const fullBody = ogArticleBodies[deepened.slug_en];
-    const article: Tables<"articles"> = fullBody ? { ...deepened, body_en: fullBody.en, body_ar: fullBody.ar } : deepened;
+    const article: Tables<"articles"> = { ...deepened, body_en: preferDbBody(deepened.body_en, fullBody?.en ?? fbMatch?.body_en), body_ar: preferDbBody(deepened.body_ar, fullBody?.ar ?? fbMatch?.body_ar) };
     const [categories, serviceLinks, sectorLinks, relatedLinks, documents, downloadSections] = await Promise.all([
-      client.from("article_categories").select(COLUMNS.article_categories).then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("article_categories").select(COLUMNS.article_categories).eq("visible", true).then((r) => (r.error ? [] : r.data ?? [])),
       client.from("article_services").select("service_id").eq("article_id", article.id).then((r) => (r.error ? [] : r.data ?? [])),
       client.from("article_sectors").select("sector_id").eq("article_id", article.id).then((r) => (r.error ? [] : r.data ?? [])),
       client.from("article_related").select("related_article_id").eq("article_id", article.id).then((r) => (r.error ? [] : r.data ?? [])),
@@ -191,9 +200,9 @@ async function loadArticle(data: { lang: "en" | "ar"; slug: string }) {
     const sectorIds = sectorLinks.map((link) => link.sector_id);
     const relatedIds = relatedLinks.map((link) => link.related_article_id);
     const [services, sectors, related] = await Promise.all([
-      serviceIds.length ? client.from("services").select(COLUMNS.services).in("id", serviceIds).then((r) => (r.error ? [] : r.data ?? [])) : [],
-      sectorIds.length ? client.from("sectors").select(COLUMNS.sectors).in("id", sectorIds).then((r) => (r.error ? [] : r.data ?? [])) : [],
-      relatedIds.length ? client.from("articles").select(COLUMNS.articles_list).eq("status", "published").in("id", relatedIds).then((r) => (r.error ? [] : r.data ?? [])) : [],
+      serviceIds.length ? client.from("services").select(COLUMNS.services_list).eq("status", "published").eq("visible", true).in("id", serviceIds).then((r) => (r.error ? [] : r.data ?? [])) : [],
+      sectorIds.length ? client.from("sectors").select(COLUMNS.sectors).eq("visible", true).in("id", sectorIds).then((r) => (r.error ? [] : r.data ?? [])) : [],
+      relatedIds.length ? client.from("articles").select(COLUMNS.articles_list).eq("status", "published").eq("visible", true).or(`published_at.is.null,published_at.lte.${new Date().toISOString()}`).in("id", relatedIds).then((r) => (r.error ? [] : r.data ?? [])) : [],
     ]);
     // Fallback related articles come from the topical link graph
     // (category/role/shared vocabulary, inbound-balanced), never the

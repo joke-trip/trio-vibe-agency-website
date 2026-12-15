@@ -52,7 +52,7 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
         // Social crawlers reject SVG og:images and signed storage URLs
         // expire; fall back to the real 1200x630 JPEG route. Root-relative
         // images are absolutized: a relative og:image is ignored.
-        const usable = image && !/\/object\/(public|sign)\//.test(image) && !/\.svg(\?|$)/i.test(image)
+        const usable = image && !/\/object\/(public|sign)\//.test(image) && !/\.svg(\?|$)/i.test(image) && !/^http:\/\//i.test(image) && !/^data:/i.test(image)
           ? (image.startsWith("/") ? abs(image) : image)
           : abs("/og-default.jpg");
         const isDefault = usable.includes("/og-default.jpg");
@@ -115,6 +115,8 @@ export function articleOgImage({ siteUrl, title, lang, coverSrc }: {
 }): string {
   if (coverSrc && /\.(jpe?g|png|webp)(\?|$)/i.test(coverSrc) && !/\/object\/(public|sign)\//.test(coverSrc)) return coverSrc.startsWith("/") && /^https?:\/\//.test(siteUrl) ? `${siteUrl.replace(/\/$/, "")}${coverSrc}` : coverSrc;
   const base = /^https?:\/\//.test(siteUrl) ? siteUrl.replace(/\/$/, "") : "";
-  const label = title.trim().slice(0, 120);
-  return `${base}/og-default.jpg?title=${encodeURIComponent(label)}&lang=${lang}`;
+  // The og route serves one branded image and ignores title/lang;
+  // per-article query strings only fragmented its immutable cache.
+  void title; void lang;
+  return `${base}/og-default.jpg`;
 }

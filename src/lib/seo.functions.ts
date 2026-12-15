@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createPublicClient, unwrapOr } from "./public-client.server";
 import { fallbackArticles } from "./fallback-content";
+import { suppressedFallbackSlugs } from "./fallback-guard.server";
 
 export { SHORT_REDIRECTS } from "./short-redirects";
 import { SHORT_REDIRECTS, languageRedirect } from "./short-redirects";
@@ -31,8 +32,9 @@ export const getSitemapContent = createServerFn({ method: "GET" }).handler(async
   // publish date; a published_at filter alone drops them from the
   // sitemap. Merge them with both language slugs (no invented dates:
   // published_at stays null, updated_at is the fallback row's own).
+  const suppressed = await suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en));
   const merged = [...articles, ...fallbackArticles
-    .filter((a) => !articles.some((d) => d.slug_en === a.slug_en))
+    .filter((a) => !suppressed.has(a.slug_en) && !articles.some((d) => d.slug_en === a.slug_en))
     .map((a) => ({ slug_en: a.slug_en, slug_ar: a.slug_ar, updated_at: a.updated_at, published_at: a.published_at }))];
   return { sections, services, sectors, articles: merged };
 });
@@ -46,7 +48,8 @@ export const getRssContent = createServerFn({ method: "GET" }).handler(async () 
   // RSS needs a real pubDate, so undated long-form articles stay out
   // rather than getting an invented date; dated fallback articles merge
   // in and the feed is newest-first across both sources.
-  const merged = [...articles, ...fallbackArticles.filter((a) => a.published_at && !articles.some((d) => d.slug_en === a.slug_en))]
+  const suppressed = await suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en));
+  const merged = [...articles, ...fallbackArticles.filter((a) => a.published_at && !suppressed.has(a.slug_en) && !articles.some((d) => d.slug_en === a.slug_en))]
     .sort((a, b) => Date.parse(b.published_at ?? "") - Date.parse(a.published_at ?? ""))
     .slice(0, 50);
   return { settings, articles: merged };

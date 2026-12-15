@@ -1,0 +1,222 @@
+// Edge (Cloudflare Cache API) policy for anonymous public pages.
+//
+// Why this module exists: the previous inline cache in src/server.ts
+// stored ANY 200 response — including empty bodies, truncated HTML and
+// JSON error payloads returned with status 200 — and then served that
+// entry as a HIT for 10 minutes (stale for an hour). One bad SSR
+// render could therefore pin a blank page at the edge. It also served
+// the stored `cache-control: public, max-age=86400` back to browsers
+// for RSS/sitemap/robots, cached 404s under /assets/ as immutable for
+// a year (via applyHeaders), and never set no-store on admin/auth/api.
+//
+// Rules implemented here:
+//  - Only anonymous GET/HEAD of public language pages and the three
+//    feed files are cacheable. Cookies/authorization bypass entirely
+//    (a personalized response must never enter or leave the shared
+//    cache), as do admin/auth/api/downloads/_serverFn/root.
+//  - A response is stored — and a stored entry is served — only after
+//    validating status, content-type and body shape for its kind.
+//    Empty/invalid entries are deleted, never served as HIT.
+//  - On origin 5xx/429/invalid/empty (or a thrown error) a still-valid
+//    cached entry is served stale for up to a day (stale-if-error);
+//    without one, an invalid 200 becomes a no-store 502 instead of a
+//    blank 200 that browsers/CDNs might keep.
+//  - Tracking parameters (utm_*, click ids) are stripped from the
+//    cache key so campaign links share one entry instead of minting
+//    unbounded variants; ?page=1 is canonicalised away by the caller.
+
+export const EDGE_FRESH_MS = 600_000;
+export const EDGE_SWR_MS = 4_200_000;
+export const EDGE_STALE_IF_ERROR_MS = 86_400_000;
+
+const TRACKING_PARAMS = new Set([
+  "gclid", "fbclid", "msclkid", "ttclid", "twclid", "li_fat_id",
+  "mc_cid", "mc_eid", "igshid", "_ga", "_gl", "ref", "source",
+]);
+
+export function isPrivatePath(pathname: string): boolean {
+  return (
+    pathname === "/" ||
+    pathname === "/admin" || pathname.startsWith("/admin/") ||
+    pathname === "/auth" || pathname.startsWith("/auth/") ||
+    pathname.startsWith("/api/") ||
+    pathname.startsWith("/downloads/") ||
+    pathname.startsWith("/_serverFn")
+  );
+}
+
+export type CacheKind = "html" | "rss" | "sitemap" | "robots";
+
+export function cacheKind(pathname: string): CacheKind | null {
+  if (pathname === "/rss.xml") return "rss";
+  if (pathname === "/sitemap.xml") return "sitemap";
+  if (pathname === "/robots.txt") return "robots";
+  if (/^\/(ar|en)(\/|$)/.test(pathname)) return "html";
+  return null;
+}
+
+export function isCacheableRequest(request: Request, url: URL): boolean {
+  if (request.method !== "GET" && request.method !== "HEAD") return false;
+  if (request.headers.has("authorization") || request.headers.has("cookie")) return false;
+  if (isPrivatePath(url.pathname)) return false;
+  return cacheKind(url.pathname) !== null;
+}
+
+/** Cache key URL: tracking params removed, remaining params sorted. */
+export function normalizedCacheUrl(url: URL): string {
+  const clean = new URL(url.toString());
+  for (const key of [...clean.searchParams.keys()]) {
+    if (key.startsWith("utm_") || TRACKING_PARAMS.has(key)) clean.searchParams.delete(key);
+  }
+  clean.searchParams.sort();
+  clean.hash = "";
+  return clean.toString();
+}
+
+/**
+ * Body-shape validation per kind. Deliberately strict: a real page of
+ * this site is tens of KB of HTML with a closing </html>; feeds are
+ * complete XML documents. Anything else with status 200 is a broken
+ * render and must not be cached or served as a hit.
+ */
+export function isValidCachedBody(kind: CacheKind, status: number, contentType: string, body: string): boolean {
+  if (status !== 200 || !body || body.trim().length === 0) return false;
+  const type = contentType.toLowerCase();
+  if (kind === "html") {
+    if (!type.includes("text/html")) return false;
+    if (body.length < 1000) return false;
+    const lower = body.toLowerCase();
+    return lower.includes("<html") && lower.includes("</html>") && !lower.includes('"unhandled":true');
+  }
+  if (kind === "rss") {
+    return (type.includes("xml")) && body.includes("<rss") && body.includes("</rss>");
+  }
+  if (kind === "sitemap") {
+    return type.includes("xml") && body.includes("<urlset") && body.includes("</urlset>");
+  }
+  return type.includes("text/plain") && body.includes("User-agent:");
+}
+
+export function publicCacheControl(kind: CacheKind): string {
+  return kind === "html"
+    ? "public, s-maxage=600, stale-while-revalidate=3600, stale-if-error=86400"
+    : "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400";
+}
+
+type WaitCtx = { waitUntil?: (p: Promise<unknown>) => void };
+type EdgeCache = {
+  match: (key: Request) => Promise<Response | undefined>;
+  put: (key: Request, res: Response) => Promise<void>;
+  delete?: (key: Request) => Promise<boolean>;
+};
+
+function serveCached(request: Request, kind: CacheKind, cached: Response, body: string, state: string): Response {
+  const headers = new Headers(cached.headers);
+  headers.delete("x-tv-cached-at");
+  headers.delete("set-cookie");
+  headers.set("x-tv-cache", state);
+  // Never leak the internal storage header (max-age=86400) to browsers.
+  headers.set("cache-control", publicCacheControl(kind));
+  return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
+}
+
+export async function withEdgeCache(
+  request: Request,
+  url: URL,
+  ctx: unknown,
+  origin: () => Promise<Response>,
+  cacheOverride?: EdgeCache,
+): Promise<Response> {
+  const cache = cacheOverride ?? (globalThis as { caches?: { default?: EdgeCache } }).caches?.default;
+  const kind = cacheKind(url.pathname);
+  if (!cache || !kind || !isCacheableRequest(request, url)) return origin();
+
+  const key = new Request(normalizedCacheUrl(url), { method: "GET" });
+  let cached: Response | undefined;
+  let cachedBody = "";
+  let age = Infinity;
+  try {
+    cached = await cache.match(key);
+    if (cached) {
+      cachedBody = await cached.clone().text();
+      const cachedAt = Number(cached.headers.get("x-tv-cached-at") ?? 0);
+      age = cachedAt ? Date.now() - cachedAt : Infinity;
+      if (!isValidCachedBody(kind, cached.status, cached.headers.get("content-type") ?? "", cachedBody)) {
+        // Poisoned/empty entry from before this validation existed:
+        // drop it and treat as a miss — never serve an empty HIT.
+        await cache.delete?.(key).catch(() => undefined);
+        cached = undefined;
+        cachedBody = "";
+        age = Infinity;
+      }
+    }
+  } catch {
+    cached = undefined;
+  }
+  const hasUsableStale = Boolean(cached) && age < EDGE_STALE_IF_ERROR_MS;
+
+  const store = async (res: Response, body: string): Promise<boolean> => {
+    if (!isValidCachedBody(kind, res.status, res.headers.get("content-type") ?? "", body)) return false;
+    const headers = new Headers(res.headers);
+    headers.delete("set-cookie");
+    headers.set("cache-control", "public, max-age=86400");
+    headers.set("x-tv-cached-at", String(Date.now()));
+    try {
+      await cache.put(key, new Response(body, { status: 200, headers }));
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  if (cached && age < EDGE_FRESH_MS) return serveCached(request, kind, cached, cachedBody, "HIT");
+  if (cached && age < EDGE_SWR_MS) {
+    // Revalidate in the background; store() validates, so a broken
+    // revalidation can never overwrite the good stale entry.
+    (ctx as WaitCtx)?.waitUntil?.(
+      origin()
+        .then(async (res) => { await store(res, await res.clone().text()); })
+        .catch(() => undefined),
+    );
+    return serveCached(request, kind, cached, cachedBody, "STALE");
+  }
+
+  let fresh: Response;
+  try {
+    fresh = await origin();
+  } catch (error) {
+    if (hasUsableStale) return serveCached(request, kind, cached!, cachedBody, "STALE-ERROR");
+    throw error;
+  }
+
+  if (fresh.status >= 500 || fresh.status === 429) {
+    if (hasUsableStale) return serveCached(request, kind, cached!, cachedBody, "STALE-ERROR");
+    const headers = new Headers(fresh.headers);
+    headers.set("cache-control", "no-store");
+    headers.set("x-tv-cache", "MISS");
+    return new Response(request.method === "HEAD" ? null : fresh.body, { status: fresh.status, statusText: fresh.statusText, headers });
+  }
+
+  if (fresh.status === 200) {
+    const body = await fresh.clone().text();
+    if (!isValidCachedBody(kind, fresh.status, fresh.headers.get("content-type") ?? "", body)) {
+      if (hasUsableStale) return serveCached(request, kind, cached!, cachedBody, "STALE-ERROR");
+      console.error(`[edge-cache] invalid 200 body for ${url.pathname} (${body.length} bytes, ${fresh.headers.get("content-type") ?? "no content-type"})`);
+      return new Response("Temporarily unavailable", {
+        status: 502,
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-tv-cache": "MISS-INVALID", "retry-after": "60" },
+      });
+    }
+    if (request.method === "GET") await store(fresh, body);
+    const headers = new Headers(fresh.headers);
+    headers.set("x-tv-cache", "MISS");
+    headers.set("cache-control", publicCacheControl(kind));
+    return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
+  }
+
+  // Redirects/404s pass through uncached by the Cache API; header
+  // policy for them lives in applyHeaders (src/server.ts).
+  const headers = new Headers(fresh.headers);
+  headers.set("x-tv-cache", "MISS");
+  return new Response(request.method === "HEAD" ? null : fresh.body, { status: fresh.status, statusText: fresh.statusText, headers });
+}

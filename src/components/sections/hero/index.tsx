@@ -108,7 +108,7 @@ export function Hero({
         <div className="reveal-anim mx-auto max-w-3xl text-center">
           <p
             className="eyebrow hero-fade mx-auto mb-1 w-fit justify-center md:mb-3"
-            style={{ animationDelay: "0.05s" }}
+            style={{ animationDelay: "0.02s" }}
           >
             {localized(section, "eyebrow", lang)}
           </p>
@@ -117,7 +117,7 @@ export function Hero({
               <span key={line} className="block overflow-hidden pb-[0.16em] -mb-[0.1em]">
                 <span
                   className={`hero-line block ${index === lines.length - 1 ? "headline-accent" : ""}`}
-                  style={{ animationDelay: `${0.12 + index * 0.16}s` }}
+                  style={{ animationDelay: `${0.04 + index * 0.08}s` }}
                 >
                   {line}
                 </span>
@@ -126,7 +126,7 @@ export function Hero({
           </h1>
           <div
             className="hero-fade mt-2 grid grid-cols-1 gap-2 sm:mt-4 sm:flex sm:flex-wrap sm:justify-center sm:gap-3"
-            style={{ animationDelay: "0.7s" }}
+            style={{ animationDelay: "0.28s" }}
           >
             <Cta
               href={contactHref(lang, { intent: "diagnostic" })}
@@ -141,7 +141,7 @@ export function Hero({
           </div>
           <p
             className="hero-sub hero-fade mx-auto mt-3 max-w-xl text-[0.95rem] leading-6 text-muted-foreground sm:text-base sm:leading-7 md:mt-3 md:text-lg md:leading-8"
-            style={{ animationDelay: "0.55s" }}
+            style={{ animationDelay: "0.2s" }}
           >
             {lang === "en"
               ? "Identity, content and ads as one system that brings customers, not just views — clinics, beauty, e-commerce and services in Egypt, Saudi Arabia and the UAE."
@@ -152,7 +152,7 @@ export function Hero({
               day, and no package commitment. */}
           <p
             className="hero-note hero-fade mx-auto mt-2.5 max-w-xl text-sm leading-6 text-muted-foreground"
-            style={{ animationDelay: "0.82s" }}
+            style={{ animationDelay: "0.36s" }}
           >
             {lang === "en"
               ? "The diagnostic reviews your current picture. Within one business day you get the starting point and the first fix — no package commitment."
@@ -162,7 +162,7 @@ export function Hero({
               in section 01. Owner figures, unchanged. */}
           <p
             className="hero-proof hero-fade mt-1.5 text-sm font-semibold text-foreground"
-            style={{ animationDelay: "0.88s" }}
+            style={{ animationDelay: "0.4s" }}
           >
             <span dir="ltr" className="bidi-num text-primary">
               +121
@@ -183,7 +183,7 @@ export function Hero({
 
           <div
             className="hero-fade mx-auto mt-3 flex max-w-2xl items-center justify-between gap-3 sm:mt-6"
-            style={{ animationDelay: "0.92s" }}
+            style={{ animationDelay: "0.44s" }}
           >
             <p className="text-xs font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
               {lang === "en" ? "How we work" : "كيف نعمل"}
@@ -212,7 +212,7 @@ export function Hero({
           </div>
           <ol
             className="hero-fade mx-auto mt-1 grid max-w-2xl grid-cols-3 gap-2 text-start sm:gap-3"
-            style={{ animationDelay: "0.95s" }}
+            style={{ animationDelay: "0.48s" }}
             aria-label={
               lang === "en"
                 ? "How we work: identity, content, growth"
