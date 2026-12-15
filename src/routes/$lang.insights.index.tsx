@@ -9,7 +9,7 @@ export const Route = createFileRoute("/$lang/insights/")({
   validateSearch: (search: Record<string, unknown>) => ({
     q: typeof search["q"] === "string" && search["q"].length <= 100 ? search["q"] : undefined,
     category: typeof search["category"] === "string" && search["category"].length <= 80 ? search["category"] : undefined,
-    page: parsePageParam(search["page"]),
+    page: parsePageParam(search["page"]) > 1 ? parsePageParam(search["page"]) : undefined,
   }),
   loaderDeps: ({ search }) => ({ q: search["q"] ?? "", category: search["category"] ?? "", page: search["page"] ?? 1 }),
   loader: async ({ params, deps }) => { const data = await getInsights({ data: { lang: params.lang as "en" | "ar", query: deps.q, category: deps.category, page: deps.page } }); if (!data) throw notFound(); return data; },
