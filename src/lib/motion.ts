@@ -1,3 +1,10 @@
+/**
+ * Single motion system for Trio Vibe. Budget: at most two ambient
+ * (infinite) animations visible per viewport; everything offscreen is
+ * paused by the root IntersectionObserver, and reduced-motion users get
+ * no ambient motion at all. New animation must use these tokens instead
+ * of inventing durations/easings per component.
+ */
 export const MOTION = {
   duration: { instant: 0.01, fast: 0.18, base: 0.3, slow: 0.45, entrance: 0.55, ambient: 5.5 },
   delay: { none: 0, stagger: 0.08 },

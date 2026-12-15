@@ -99,9 +99,7 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
     setPlanIndex(Math.min(plans.length - 1, Math.max(0, Math.round(Math.abs(el.scrollLeft) / step))));
   };
   const goToPlan = (i: number) => {
-    plansRef.current
-      ?.querySelectorAll<HTMLElement>("article")
-      [i]?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+    plansRef.current?.querySelectorAll<HTMLElement>("article")[i]?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
   };
   const summary = [
     service && `${ar ? "الخدمة" : "Service"}: ${labelOf(services, service)}`,

@@ -109,7 +109,7 @@ export function normalizeArticleBody(raw: string, lang: Lang): string {
     .replace(/\\n/g, "\n")
     // Escaped or spaced markdown links from the CMS rendered literally as
     // [خدماتنا](/ar/services); unescape so they become real links.
-    .replace(/\\([\[\]()#*_`])/g, "$1")
+    .replace(/\\([[\]()#*_`])/g, "$1")
     .replace(/\[([^\]]+)\]\s+\(([^)\s]+)\)/g, "[$1]($2)")
     // Headings glued to the previous sentence (legacy collapsed bodies).
     .replace(/([^\n#])\s*(#{2,3})\s+/g, "$1\n\n$2 ")

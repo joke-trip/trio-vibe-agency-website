@@ -27,6 +27,7 @@ import { Route as LangPrivacyRouteImport } from './routes/$lang.privacy'
 import { Route as LangTermsRouteImport } from './routes/$lang.terms'
 import { Route as LangWorkRouteImport } from './routes/$lang.work'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiAssetMigrateRouteImport } from './routes/api.asset-migrate'
 import { Route as DownloadsFileRouteImport } from './routes/downloads.$file'
 import { Route as LangInsightsIndexRouteImport } from './routes/$lang.insights.index'
 import { Route as LangInsightsSlugRouteImport } from './routes/$lang.insights.$slug'
@@ -128,6 +129,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiAssetMigrateRoute = ApiAssetMigrateRouteImport.update({
+  id: '/api/asset-migrate',
+  path: '/api/asset-migrate',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DownloadsFileRoute = DownloadsFileRouteImport.update({
   id: '/downloads/$file',
   path: '/downloads/$file',
@@ -202,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/$lang/terms': typeof LangTermsRoute
   '/$lang/work': typeof LangWorkRouteWithChildren
   '/admin': typeof AuthenticatedAdminRoute
+  '/api/asset-migrate': typeof ApiAssetMigrateRoute
   '/downloads/$file': typeof DownloadsFileRoute
   '/$lang/': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
@@ -229,6 +236,7 @@ export interface FileRoutesByTo {
   '/$lang/privacy': typeof LangPrivacyRoute
   '/$lang/terms': typeof LangTermsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/api/asset-migrate': typeof ApiAssetMigrateRoute
   '/downloads/$file': typeof DownloadsFileRoute
   '/$lang': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
@@ -261,6 +269,7 @@ export interface FileRoutesById {
   '/$lang/terms': typeof LangTermsRoute
   '/$lang/work': typeof LangWorkRouteWithChildren
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/api/asset-migrate': typeof ApiAssetMigrateRoute
   '/downloads/$file': typeof DownloadsFileRoute
   '/$lang/': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
@@ -293,6 +302,7 @@ export interface FileRouteTypes {
     | '/$lang/terms'
     | '/$lang/work'
     | '/admin'
+    | '/api/asset-migrate'
     | '/downloads/$file'
     | '/$lang/'
     | '/$lang/insights/$slug'
@@ -320,6 +330,7 @@ export interface FileRouteTypes {
     | '/$lang/privacy'
     | '/$lang/terms'
     | '/admin'
+    | '/api/asset-migrate'
     | '/downloads/$file'
     | '/$lang'
     | '/$lang/insights/$slug'
@@ -351,6 +362,7 @@ export interface FileRouteTypes {
     | '/$lang/terms'
     | '/$lang/work'
     | '/_authenticated/admin'
+    | '/api/asset-migrate'
     | '/downloads/$file'
     | '/$lang/'
     | '/$lang/insights/$slug'
@@ -375,6 +387,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiAssetMigrateRoute: typeof ApiAssetMigrateRoute
   DownloadsFileRoute: typeof DownloadsFileRoute
   ApiDocumentsSplatRoute: typeof ApiDocumentsSplatRoute
 }
@@ -506,6 +519,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/asset-migrate': {
+      id: '/api/asset-migrate'
+      path: '/api/asset-migrate'
+      fullPath: '/api/asset-migrate'
+      preLoaderRoute: typeof ApiAssetMigrateRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/downloads/$file': {
       id: '/downloads/$file'
@@ -670,6 +690,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiAssetMigrateRoute: ApiAssetMigrateRoute,
   DownloadsFileRoute: DownloadsFileRoute,
   ApiDocumentsSplatRoute: ApiDocumentsSplatRoute,
 }

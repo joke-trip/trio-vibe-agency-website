@@ -329,10 +329,11 @@ function RootComponent() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const pausedByUs = new Set<Animation>();
     const setSectionAnimations = (section: Element, offscreen: boolean) => {
-      if (typeof document.getAnimations !== "function") return;
-      for (const animation of document.getAnimations()) {
+      if (typeof section.getAnimations !== "function") return;
+      // Subtree-scoped: never scan every animation in the document per entry.
+      for (const animation of section.getAnimations({ subtree: true })) {
         const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
-        if (!target || !section.contains(target)) continue;
+        if (!target) continue;
         if (target.closest("header, .loading-screen")) continue;
         if (offscreen) {
           if (animation.playState === "running") {

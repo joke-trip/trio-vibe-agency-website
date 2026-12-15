@@ -1,8 +1,9 @@
 import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
+import { MOTION } from "@/lib/motion";
 
-// Velvet ease used across the site (see DESIGN-SYSTEM.md).
-export const EASE = [0.16, 1, 0.3, 1] as const;
+// Velvet ease, single-sourced from the motion tokens.
+export const EASE = MOTION.ease.out;
 
 /**
  * Word-by-word heading reveal. Splits on WORDS only — Arabic letters are

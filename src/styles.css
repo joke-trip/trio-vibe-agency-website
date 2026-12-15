@@ -32,8 +32,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-orange-soft: var(--brand-orange-soft);
-  --color-orange-deep: var(--brand-orange-deep);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -67,9 +65,7 @@
   --motion-time-5: .8s;
   --motion-time-6: 7s;
   --motion-time-7: 5.2s;
-  --motion-time-8: 7.5s;
   --motion-time-9: -2.5s;
-  --motion-time-10: 1.7s;
   --motion-time-11: 2.6s;
   --motion-time-12: 2.1s;
   --motion-time-13: 9s;
@@ -96,7 +92,6 @@
   --motion-time-34: .36s;
   --motion-time-35: .54s;
   --motion-time-36: .72s;
-  --motion-time-37: 4.6s;
   --motion-time-38: 4.2s;
   --motion-time-39: 1.4s;
   --motion-time-40: 3.4s;
@@ -119,14 +114,9 @@
   --motion-time-57: .75s;
   --motion-time-58: .42s;
   --motion-time-59: .65s;
-  --motion-time-60: 26s;
-  --motion-time-61: 2.8s;
-  --motion-time-62: 52s;
   --motion-time-63: 6s;
   --motion-time-64: 8.5s;
   --motion-time-65: 12s;
-  --motion-time-66: 8s;
-  --motion-time-67: 3s;
   --motion-time-68: 4s;
   --motion-time-69: 0ms;
   --type-display: "Poppins", "IBM Plex Sans Arabic", system-ui, sans-serif;
@@ -158,11 +148,9 @@
   --type-leading-12: 1.55;
   --type-leading-13: 1.3;
   --type-leading-14: 1.42;
-  --type-leading-15: 1.28;
   --type-leading-16: 1.58;
   --type-leading-17: 1.52;
   --type-leading-18: 1.35;
-  --type-leading-19: 1.12;
   --type-leading-20: 1.38;
   --type-leading-21: 1.15;
   --type-leading-22: 1.22;
@@ -175,7 +163,6 @@
   --type-size-3: 1.1rem;
   --type-size-4: 1.0625rem;
   --type-size-5: .85rem;
-  --type-size-7: .42em;
   --type-size-8: 17px;
   --type-size-9: .78rem;
   --type-size-10: .82rem;
@@ -185,7 +172,6 @@
   --type-size-14: clamp(2.8rem,6vw,4.2rem);
   --type-size-15: .8rem;
   --type-size-16: clamp(1.8rem,5vw,2.6rem);
-  --type-size-17: 0;
   --type-size-18: clamp(1.9rem,9vw,2.4rem);
   --type-size-19: .45em;
   --type-size-20: 1rem;
@@ -197,26 +183,19 @@
   --type-size-28: .75rem;
   --type-size-29: 1.45rem;
   --type-size-30: 1.25rem;
-  --type-size-34: .94em;
   --type-size-35: clamp(1.45rem,9.5vw,2.3rem);
   --type-size-37: 1.35rem;
   --type-size-38: 1.05rem;
   --type-size-39: clamp(.95rem,3vw,1.15rem);
-  --type-size-40: 2rem;
   --type-size-41: 1.02rem;
   --type-size-42: max(12px,.8rem);
   --type-size-43: max(12px,.88rem);
-  --type-size-44: 1.9rem;
   --type-size-45: .88rem;
-  --type-size-46: clamp(2.6rem,4vw,3.4rem);
   --type-size-47: clamp(2.1rem,4.6vw,3.4rem);
   --type-size-48: clamp(1.45rem,2.8vw,2.3rem);
   --type-size-49: clamp(1.2rem,2.4vw,1.9rem);
   --type-size-50: 1.125rem;
   --type-size-51: .875rem;
-  --type-size-52: 1.15rem;
-  --type-size-53: min(3.55vw,.95rem);
-  --type-size-54: .98rem;
   --type-size-55: clamp(.9rem,4.2vw,1rem);
   --gradient-orange: linear-gradient(100deg, var(--brand-orange-soft), var(--primary) 45%, var(--brand-orange-deep));
 }
@@ -353,7 +332,6 @@ html[dir="rtl"] .scroll-progress{transform-origin:100% 50%}
 .stat-reserve{visibility:hidden;grid-area:1/1;white-space:nowrap}
 .stat-live{grid-area:1/1;display:inline-flex;justify-content:flex-start;gap:.02em;white-space:nowrap}
 html[dir="rtl"] .stat-live{justify-content:flex-end}
-.stat-tail{letter-spacing:var(--type-tracking-3)}
 @media (prefers-reduced-motion:reduce){
   body::after,.hero-glow,.loading-halo,.loading-inner,.loading-flare{animation:none!important}
 }
@@ -417,10 +395,9 @@ footer .container-site{text-align:start}
 .card-lift img{transition:transform var(--motion-time-17) var(--ease-out)}
 section[id]{scroll-margin-top:5.5rem}
 /* Lucide identity: one stroke weight everywhere, brand color via currentColor */
-svg.lucide{stroke-width:1.75}
 
 /* --- Professional pass: sectors, menu, lightbox, counters, glow --- */
-.stat-tail{font-size:var(--type-size-11);font-weight:var(--type-weight-3);color:var(--brand-orange-soft)}
+.stat-tail{letter-spacing:var(--type-tracking-3);font-size:var(--type-size-11);font-weight:var(--type-weight-3);color:var(--brand-orange-soft)}
 .stat-sym{font-size:var(--type-size-12);font-weight:var(--type-weight-3);color:var(--brand-orange-soft)}
 .marquee-viewport:hover .marquee-track,.marquee-viewport:focus-within .marquee-track,.marquee-viewport:active .marquee-track{animation-play-state:paused}
 .whatsapp-float{z-index:40}
@@ -437,7 +414,6 @@ html[dir="rtl"] .headline-accent{font-family:var(--type-ar-display);font-style:n
 .stat-value,.bidi-num{font-family:var(--type-display);font-variant-numeric:tabular-nums}
 .stat-value{font-size:var(--type-size-14);line-height:var(--type-leading-9);font-weight:var(--type-weight-3)}
 [id]{scroll-margin-top:7rem}
-html{scroll-padding-top:7rem}
 /* image mask reveal */
 /* cinematic loader */
 .loading-bar{position:absolute;bottom:18vh;left:50%;transform:translateX(-50%);width:min(240px,56vw);height:2px;background:oklch(100% 0 0/.12);overflow:hidden;border-radius:99px}
@@ -475,32 +451,32 @@ textarea{resize:vertical}
 
 /* mobile home length: compact summaries, details live on inner pages */
 @media (max-width:640px){
-  #work .grid{grid-template-columns:1fr 1fr!important;gap:.75rem!important}
-  #work .card-lift>div:last-child{padding:.8rem!important}
+  #work .grid{grid-template-columns:1fr 1fr;gap:.75rem}
+  #work .card-lift>div:last-child{padding:.8rem}
   #work .card-lift h3{font-size:var(--type-size-20);line-height:var(--type-leading-10)}
   #work .card-lift p{font-size:var(--type-size-5);line-height:var(--type-leading-11)}
-  #sectors .grid{gap:.6rem!important}
-  #capabilities .grid{gap:.75rem!important}
-  #process li,#process .grid{gap:.6rem!important}
+  #sectors .grid{gap:.6rem}
+  #capabilities .grid{gap:.75rem}
+  #process li,#process .grid{gap:.6rem}
   .pricing-teaser article{padding:1.1rem!important}
   .pricing-teaser article ul,.pricing-teaser article .plan-who{display:none}
-  #insights article,#insights a{padding:1rem!important}
+  #insights article,#insights a{padding:1rem}
   .stat-live{align-items:baseline;flex-wrap:nowrap;white-space:nowrap}
   .stat-tail,.stat-sym{white-space:nowrap}
 }
 @media (max-width:640px){
-  #capabilities article,#capabilities .rounded-2xl{padding:1rem!important}
+  #capabilities article,#capabilities .rounded-2xl{padding:1rem}
   #capabilities li,#capabilities a{min-height:44px}
   #capabilities p{font-size:var(--type-size-13);line-height:var(--type-leading-7)}
-  #team .grid{grid-template-columns:repeat(3,1fr)!important;gap:.6rem!important}
+  #team .grid{grid-template-columns:repeat(3,1fr);gap:.6rem}
   #team h3{font-size:var(--type-size-21)}
   #team p{font-size:var(--type-size-15);line-height:var(--type-leading-12)}
-  #process .grid{padding-block:.8rem!important}
+  #process .grid{padding-block:.8rem}
   #process p{font-size:var(--type-size-22);line-height:var(--type-leading-7)}
   .pricing-teaser article ul{display:none!important}
   .pricing-teaser .grid{gap:.8rem!important}
-  #sectors .aspect-\[4\/3\],#sectors [class*="aspect-"]{aspect-ratio:4/3!important}
-  #proof{padding-block:1.25rem!important}
+  #sectors .aspect-\[4\/3\],#sectors [class*="aspect-"]{aspect-ratio:4/3}
+  #proof{padding-block:1.25rem}
 }
 
 /* Full-review pass 2026-12-13: contrast, article scale, card balance, RTL ranges */
@@ -530,22 +506,22 @@ img{max-width:100%}
 /* Home length (mobile): summaries stay summaries */
 @media (max-width:640px){
   #work .card-lift p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  #creative .marquee-track>*{width:52vw!important}
-  #sectors .card-lift>div:last-child{padding:.75rem!important}
-  #process .border-b{padding-block:1rem!important}
+  #creative .marquee-track>*{width:52vw}
+  #sectors .card-lift>div:last-child{padding:.75rem}
+  #process .border-b{padding-block:1rem}
 }
 
 /* Home length + float fixes (mobile, measured 2026-12-13) */
 @media (max-width:640px){
   #top{padding-bottom:2.5rem}
-  #work .card-lift [class*="aspect-"],#sectors .card-lift [class*="aspect-"]{aspect-ratio:16/10!important}
+  #work .card-lift [class*="aspect-"],#sectors .card-lift [class*="aspect-"]{aspect-ratio:16/10}
   #capabilities ul{grid-template-columns:1fr 1fr;gap:.35rem .75rem}
   #capabilities ul a{font-size:var(--type-size-22);line-height:var(--type-leading-10)}
   #capabilities ul a svg{display:none}
 }
 @layer utilities{
   @media (max-width:640px){
-    #work .card-lift [class*="aspect-"],#sectors .card-lift [class*="aspect-"]{aspect-ratio:16/10!important}
+    #work .card-lift [class*="aspect-"],#sectors .card-lift [class*="aspect-"]{aspect-ratio:16/10}
   }
 }
 
@@ -762,7 +738,7 @@ html[dir="rtl"] .stat-bar i{transform-origin:right center}
 @media (prefers-reduced-motion:reduce){.partners-viewport{overflow-x:auto;scrollbar-width:none}.partners-viewport::-webkit-scrollbar{display:none}}
 
 /* --- Pinch-zoom / reflow safety (zoom stays enabled for accessibility) --- */
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{scroll-padding-top:7rem;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{min-width:0}
 input,textarea,select{font-size:var(--type-size-27)}
 .whatsapp-float{max-width:calc(100dvw - 2rem)}
@@ -1094,7 +1070,6 @@ body{font-variant-numeric:tabular-nums lining-nums}
   font-variant-numeric:tabular-nums lining-nums;
   letter-spacing:var(--type-tracking-3);white-space:nowrap;unicode-bidi:isolate;
 }
-html[dir="rtl"] .bidi-num:not(.stat-num){vertical-align:-.02em}
 /* Counters: symbols (+, $, K) share the numeral face and baseline instead
    of floating at display size; the Arabic tail keeps the Arabic face. */
 .stat-sym,.stat-tail{font-family:var(--type-display);font-variant-numeric:tabular-nums}
@@ -1116,8 +1091,6 @@ input,select,textarea{font-variant-numeric:tabular-nums lining-nums}
 .hero-detective-flash-star{display:block;width:100%;height:100%}
 .hero-detective-bullet{transform-origin:left center}
 .hero-detective-bullet-tap{inset:0}
-
-.hero-detective-target{aspect-ratio:1;translate:-50% 0}
 .hero-detective-target i{position:absolute;inset:0;border:2px solid oklch(62% .22 25/.9);border-radius:50%}
 .hero-detective-target i:nth-child(2){inset:24%;border-color:oklch(88% .12 70/.9)}
 .hero-detective-target b{position:absolute;inset:42%;border-radius:50%;background:oklch(72.3% .181 48.5);box-shadow:0 0 14px 3px oklch(72.3% .181 48.5/.8)}
@@ -1255,7 +1228,7 @@ html[dir="rtl"] .hero-stage-bar{transform-origin:right center}
   background:linear-gradient(90deg,transparent,#fff3d6);box-shadow:0 0 12px 2px oklch(72.3% .181 48.5/.8)}
 .hero-detective-bullet-tap{position:absolute;inset-inline-start:0;top:0;animation:tvBulletTap var(--motion-time-58) var(--ease-out) both}
 @keyframes tvBulletTap{0%{transform:translateX(0);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translateX(355%);opacity:0}}
-.hero-detective-target{left:155%;top:-10%;width:36%}
+.hero-detective-target{aspect-ratio:1;translate:-50% 0;left:155%;top:-10%;width:36%}
 .hero-detective-impact{position:absolute;inset:0;border:2px solid oklch(88% .12 70/.95);border-radius:50%;
   animation:tvImpact var(--motion-time-41) var(--ease-out) both}
 @keyframes tvImpact{0%{transform:scale(.55);opacity:0}30%{opacity:1}100%{transform:scale(1.65);opacity:0}}
@@ -1359,7 +1332,6 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
      header and its text (no glue). */
   .home-page section{padding-block:1.5rem}
   .home-page .proof-cluster section{padding-block:1rem}
-  .home-page #top{padding-bottom:1.25rem}
 }
 /* Header start CTA from lg (1024): case numbers and the language globe
    return at xl, the CTA drops its arrow disc at lg — labels never clip. */
@@ -1476,7 +1448,7 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
 .hero-main .welcome3d-chip-2{bottom:-16px}
 /* Header bar carries env(safe-area-inset-top); hero padding matches. */
 @media(max-width:640px){
-  .home-page #top{padding-top:calc(8rem + env(safe-area-inset-top))}
+  .home-page #top{padding-bottom:1.25rem;padding-top:calc(8rem + env(safe-area-inset-top))}
 }
 @media(min-width:641px) and (max-width:1023px){
   #top{padding-top:calc(6rem + env(safe-area-inset-top))}
@@ -1579,7 +1551,7 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
   #top .hero-glow-b{width:72vw;height:72vw}
 }
 #top[data-hero-paused="true"]::before,
-#top[data-hero-paused="true"] .hero-glow{animation-play-state:paused!important}
+#top[data-hero-paused="true"] .hero-glow{animation-play-state:paused}
 /* Stage: card in flow, padding reserves chip straddle + float + tilt. */
 #top .hero-main{max-width:100%;margin-bottom:calc(var(--det-h) + 2.25rem)}
 @media(min-width:641px) and (max-width:1023px){#top .hero-main{max-width:38rem}}
@@ -1632,12 +1604,12 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
   font-size:var(--type-size-55);line-height:var(--type-leading-13);text-wrap:balance;
 }
 @media(prefers-reduced-motion:reduce){
-  #top::before,#top .hero-glow,#top .hero-glow-b{animation:none!important}
+  #top::before,#top .hero-glow,#top .hero-glow-b{animation:none}
   #top .hero-main .welcome3d-card,#top .hero-main .welcome3d-chip,
   #top .hero-main .welcome3d-ring-a,#top .hero-main .welcome3d-ring-b,
   #top .hero-main .welcome3d-orbit,#top .hero-main .welcome3d-dot,
   #top .hero-main .welcome3d-sheen,#top .hero-main .welcome3d-chart i,
-  #top .hero-detective-figure{animation:none!important}
+  #top .hero-detective-figure{animation:none}
 }
 
 /* Remaining-errors pass 2026-12-14: hero layout lives only in CSS
@@ -1675,7 +1647,7 @@ html[dir="rtl"] .eyebrow-line{transform-origin:right center}
 
 /* Ambient glow/drift pauses while the tab is hidden (hero sets the class). */
 html.tab-hidden body::after,html.tab-hidden .hero-glow,html.tab-hidden .tv-bg-glow,
-html.tab-hidden #top::before{animation-play-state:paused!important}
+html.tab-hidden #top::before{animation-play-state:paused}
 /* Visible keyboard focus on the hero detective button. */
 .hero-detective:focus-visible{border-radius:1rem}
 /* Touch targets >=44px (unlayered rules below beat the layered utilities,
@@ -1749,8 +1721,7 @@ section[id],article[id],[id]{scroll-margin-top:6.5rem}
 .btn-primary,.btn-secondary{min-height:3rem}
 .btn-chip,.btn-chip-active{min-height:2.75rem}
 button,a{-webkit-tap-highlight-color:transparent}
-svg.lucide{flex:none}
-[class*="overflow-x-auto"]{scrollbar-width:none;-webkit-overflow-scrolling:touch}
+svg.lucide{stroke-width:1.75;flex:none}
 [class*="overflow-x-auto"]::-webkit-scrollbar{display:none}
 @media(max-width:640px){
   .welcome3d-orbit,.welcome3d-dot{display:none}
@@ -1787,7 +1758,7 @@ html,body{background-color:#050403}
 }
 /* Sections/cards/scrollers: one shell rhythm. */
 .proof-cluster section{padding-block:calc(var(--section-pad)*.55)}
-[class*="overflow-x-auto"]{scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+[class*="overflow-x-auto"]{scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
 [class*="overflow-x-auto"]>*{scroll-snap-align:start}
 .service-file,.evidence-board{border-radius:var(--brand-radius)}
 /* Type: two families total; display distinguished by weight/scale.
@@ -1802,7 +1773,6 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{letter-spacing:0;font-w
    Base layer is the untouched full logo; the overlay is the same file
    showing only its tagline strip, brightened so the original
    "you imagine, we creat" reads clearly. Nothing is cropped away. */
-.welcome3d-logo-wrap{position:relative;display:block;will-change:transform}
 @media(min-width:641px) and (max-width:1023px){.welcome3d-logo-wrap{width:min(380px,84%)}}
 .welcome3d-paused .welcome3d-logo-wrap{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.welcome3d-logo-wrap{animation:none!important}}
@@ -1822,7 +1792,7 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{letter-spacing:0;font-w
 }
 #top .hero-main .welcome3d-kicker{letter-spacing:.38em;text-indent:.38em;opacity:.92}
 #top .hero-main .welcome3d-kicker-ar{letter-spacing:0;text-indent:0;font-size:.95rem}
-.welcome3d-logo-wrap{
+.welcome3d-logo-wrap{position:relative;display:block;will-change:transform;
   width:min(320px,86%);aspect-ratio:987/293;margin:.9rem auto 0;
   animation:welcomeLogoFloat 6s ease-in-out infinite;
 }
@@ -1867,8 +1837,8 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{letter-spacing:0;font-w
    text never sits on a giant orange wash.
    ===================================================================== */
 :root{
-  --type-size-1:.75rem; --type-size-6:.75rem; --type-size-24:clamp(.75rem,2.6vw,.95rem);
-  --type-size-26:.75rem; --type-size-31:.75rem; --type-size-32:.75rem;
+  --type-size-1:.75rem; --type-size-24:clamp(.75rem,2.6vw,.95rem);
+  --type-size-26:.75rem; --type-size-32:.75rem;
   --type-size-33:.75rem; --type-size-36:.75rem;
   --section-pad:clamp(1.5rem,4vw,2.75rem);
 }
@@ -1970,7 +1940,7 @@ label{min-height:44px}
 .eyebrow{font-size:max(12px,.78rem)}
 html[dir="rtl"] .eyebrow{font-size:max(12px,.9rem)}
 .evidence-stamp,.case-stamp,.hdr-case-no,.welcome3d-kicker{font-size:max(12px,.75rem)}
-html[dir="rtl"] .bidi-num:not(.stat-num){font-size:max(12px,.94em)}
+html[dir="rtl"] .bidi-num:not(.stat-num){vertical-align:-.02em;font-size:max(12px,.94em)}
 small{font-size:max(12px,.8em)}
 
 /* Motion: transform/opacity only; no filter/clip-path animation */
@@ -2098,7 +2068,7 @@ select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
 /* Organization pass (2026-12-15): one presentation system across sections.
    Cards, scrollers and section headers share radius, border, shadow and
    spacing rhythm on mobile and desktop; content and identity unchanged. */
-:root{--card-radius:1rem;--card-border:oklch(100% 0 0/.10);--card-shadow:0 18px 42px -30px rgb(0 0 0/.9)}
+:root{--card-radius:1rem;--card-shadow:0 18px 42px -30px rgb(0 0 0/.9)}
 .section-shell{scroll-margin-top:6.5rem}
 .section-shell h2,.home-page h2{text-wrap:balance}
 .home-page .proof-cluster{border-radius:0}
@@ -2131,8 +2101,8 @@ main :where([class*="overflow-x-auto"])>*{scroll-snap-align:start}
 }
 
 /* Organization tokens + list measurements */
-:root{--gutter:1rem;--header-offset:calc(7rem + env(safe-area-inset-top));--icon-btn:2.75rem}
-@media(min-width:640px){:root{--gutter:1.5rem;--header-offset:calc(7.5rem + env(safe-area-inset-top))}}
+:root{--header-offset:calc(7rem + env(safe-area-inset-top));--icon-btn:2.75rem}
+@media(min-width:640px){:root{--header-offset:calc(7.5rem + env(safe-area-inset-top))}}
 .page-top{padding-top:var(--header-offset)}
 
 

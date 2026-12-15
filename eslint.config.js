@@ -1,5 +1,4 @@
 import js from "@eslint/js";
-import eslintPluginPrettier from "eslint-plugin-prettier/recommended";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
@@ -34,7 +33,10 @@ export default tseslint.config(
       ],
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
+      // Formatting is Prettier's job (bun run format / format:check);
+      // ESLint gates code correctness only, so the two never double-report.
+      "@typescript-eslint/no-explicit-any": "warn",
+      "no-control-regex": "off",
     },
   },
-  eslintPluginPrettier,
 );

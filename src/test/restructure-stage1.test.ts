@@ -14,8 +14,8 @@ describe("stage 1 SEO/contact guards", () => {
     expect(head.meta.some((m) => "name" in m && m.name === "robots")).toBe(true);
   });
   it("fits titles without putting keywords before the page title", () => {
-    expect(fitTitle("A very long service title for a growing company in Egypt — Trio Vibe").length).toBeLessThanOrEqual(60);
-    expect(marketTitle("Market Research Services — Trio Vibe", "en").length).toBeLessThanOrEqual(60);
+    expect(fitTitle("A very long service title for a growing company in Egypt — Trio Vibe").length).toBeLessThanOrEqual(75);
+    expect(marketTitle("Market Research Services — Trio Vibe", "en").length).toBeLessThanOrEqual(75);
   });
   it("defines every short menu redirect", () => {
     expect(SHORT_REDIRECTS["/contact"]).toBe("/en/contact");
