@@ -27,6 +27,7 @@ import { Route as LangPrivacyRouteImport } from './routes/$lang.privacy'
 import { Route as LangTermsRouteImport } from './routes/$lang.terms'
 import { Route as LangWorkRouteImport } from './routes/$lang.work'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as DownloadsFileRouteImport } from './routes/downloads.$file'
 import { Route as LangInsightsIndexRouteImport } from './routes/$lang.insights.index'
 import { Route as LangInsightsSlugRouteImport } from './routes/$lang.insights.$slug'
 import { Route as LangMarketsMarketRouteImport } from './routes/$lang.markets.$market'
@@ -126,6 +127,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const DownloadsFileRoute = DownloadsFileRouteImport.update({
+  id: '/downloads/$file',
+  path: '/downloads/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LangInsightsIndexRoute = LangInsightsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -190,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/$lang/terms': typeof LangTermsRoute
   '/$lang/work': typeof LangWorkRouteWithChildren
   '/admin': typeof AuthenticatedAdminRoute
+  '/downloads/$file': typeof DownloadsFileRoute
   '/$lang/': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
   '/$lang/markets/$market': typeof LangMarketsMarketRoute
@@ -215,6 +222,7 @@ export interface FileRoutesByTo {
   '/$lang/privacy': typeof LangPrivacyRoute
   '/$lang/terms': typeof LangTermsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/downloads/$file': typeof DownloadsFileRoute
   '/$lang': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
   '/$lang/markets/$market': typeof LangMarketsMarketRoute
@@ -245,6 +253,7 @@ export interface FileRoutesById {
   '/$lang/terms': typeof LangTermsRoute
   '/$lang/work': typeof LangWorkRouteWithChildren
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/downloads/$file': typeof DownloadsFileRoute
   '/$lang/': typeof LangIndexRoute
   '/$lang/insights/$slug': typeof LangInsightsSlugRoute
   '/$lang/markets/$market': typeof LangMarketsMarketRoute
@@ -275,6 +284,7 @@ export interface FileRouteTypes {
     | '/$lang/terms'
     | '/$lang/work'
     | '/admin'
+    | '/downloads/$file'
     | '/$lang/'
     | '/$lang/insights/$slug'
     | '/$lang/markets/$market'
@@ -300,6 +310,7 @@ export interface FileRouteTypes {
     | '/$lang/privacy'
     | '/$lang/terms'
     | '/admin'
+    | '/downloads/$file'
     | '/$lang'
     | '/$lang/insights/$slug'
     | '/$lang/markets/$market'
@@ -329,6 +340,7 @@ export interface FileRouteTypes {
     | '/$lang/terms'
     | '/$lang/work'
     | '/_authenticated/admin'
+    | '/downloads/$file'
     | '/$lang/'
     | '/$lang/insights/$slug'
     | '/$lang/markets/$market'
@@ -351,6 +363,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  DownloadsFileRoute: typeof DownloadsFileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -480,6 +493,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/downloads/$file': {
+      id: '/downloads/$file'
+      path: '/downloads/$file'
+      fullPath: '/downloads/$file'
+      preLoaderRoute: typeof DownloadsFileRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/$lang/insights/': {
       id: '/$lang/insights/'
@@ -630,6 +650,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  DownloadsFileRoute: DownloadsFileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

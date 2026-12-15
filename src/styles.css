@@ -1982,3 +1982,24 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
   button, a[role="button"], input, select, textarea { min-height: 44px; }
   html, body { overflow-x: clip; }
 }
+
+/* Comprehensive fix round 2026-12-15: brand/button/icon/spacing guards.
+   Hero keeps Welcome card first with no-glue gaps; secondary motion calms
+   on small screens; horizontal scrollers get snap + hidden raw scrollbars;
+   sticky layers reserve scroll margin so headings are not clipped. */
+:root{--brand-radius:1.25rem;--brand-gap:clamp(.75rem,2vw,1.25rem)}
+section[id],article[id],[id]{scroll-margin-top:6.5rem}
+.btn-primary,.btn-secondary{min-height:3rem}
+.btn-chip,.btn-chip-active{min-height:2.75rem}
+button,a{-webkit-tap-highlight-color:transparent}
+svg.lucide{flex:none}
+[class*="overflow-x-auto"]{scrollbar-width:none;-webkit-overflow-scrolling:touch}
+[class*="overflow-x-auto"]::-webkit-scrollbar{display:none}
+@media(max-width:640px){
+  .hero-main .welcome3d{aspect-ratio:16/8.6}
+  .welcome3d-orbit,.welcome3d-dot{display:none}
+  .welcome3d-ring-b{display:none}
+  .tv-light-c,.tv-beam{display:none}
+  .proof-cluster section{padding-block:.85rem}
+}
+@media(prefers-reduced-motion:reduce){.welcome3d-orbit,.welcome3d-dot,.tv-beam{animation:none!important}}

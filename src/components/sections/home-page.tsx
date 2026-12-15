@@ -53,7 +53,7 @@ const defaultPlans: Plan[] = [
 
 // Home order (customer journey, reviewed 2026-12-14): Welcome card +
 // value/CTA (hero), early proof as one cluster (01 results, brand logos,
-// 02 case studies, testimonies, 03 sectors), 04 situations (the visitor
+// 02 case studies, testimonials, 03 sectors), 04 situations (the visitor
 // names their problem), 05 services, 06 pricing (right after the offer,
 // where a deciding visitor looks for it), 07 process, 08 about,
 // content-plan PDF (low-commitment exit for visitors not ready to buy),
@@ -68,7 +68,7 @@ const defaultPlans: Plan[] = [
 // 08 about, 09 engagement, 10 final CTA). Several numbers are fixed
 // inside their own components (proof, situations, services, about,
 // pricing, guidance), so only the unnumbered insets — brand logos,
-// testimonies, content-plan download — may move without breaking the
+// testimonials, content-plan download — may move without breaking the
 // sequence; they never carry a competing number.
 // Every section renders directly in the DOM from first paint (SSR): no
 // lazy-mount / content-visibility deferral, so find-in-page, anchors and
@@ -86,10 +86,10 @@ export function HomePage({ content }: { content: HomeContent }) {
   return <main className="home-page">
     {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
     {/* One proof cluster, not five separate proof blocks: results, brand
-        logos, cases, testimonies and sectors keep every item and their
+        logos, cases, testimonials and sectors keep every item and their
         order, but share one frame and tighter inner spacing so the
         evidence reads once, in sequence, instead of repeating itself. */}
-    <section aria-label={lang === "en" ? "Proof: results, brands, cases, testimonies and sectors" : "الإثبات: النتائج والعلامات ودراسات الحالة وآراء العملاء والقطاعات"} className="proof-cluster border-y border-border/60 bg-card/20 [&_section]:py-4 sm:[&_section]:py-5">
+    <section aria-label={lang === "en" ? "Proof: results, brands, cases, testimonials and sectors" : "الإثبات: النتائج والعلامات ودراسات الحالة وآراء العملاء والقطاعات"} className="proof-cluster border-y border-border/60 bg-card/20 [&_section]:py-4 sm:[&_section]:py-5">
       {section("proof") ? <Proof compact section={section("proof")!} cases={content.cases} media={content.media} lang={lang} /> : null}
       <Partners lang={lang} />
       <CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Case studies" : "02 — دراسات الحالة"} />

@@ -170,6 +170,7 @@ export const categoryAlias: Record<string, string> = {
   brand12: "brand-identity", "brand-12": "brand-identity", brand: "brand-identity",
   performance2026: "performance-media-buying", "performance-2026": "performance-media-buying", performance: "performance-media-buying",
   tips: "e-marketing-tips", sectors: "sector-guides",
+  "marketing-strategy": "e-marketing-tips", strategy: "e-marketing-tips",
 };
 export const articleCoverSector: Record<string, string> = Object.fromEntries(articleSeeds.map((a) => [a.slug, a.cover]));
 // Every article cover is a generated brand-identity creative in

@@ -133,6 +133,6 @@ async function loadHomeContent(lang: "en" | "ar") {
       ogUrl: brandUrls.get(parsed.brand.og_path) ?? "",
       sections: sections.filter((s) => s.key !== "team").map((s) => sectionCopy[s.key] ? { ...sectionCopy[s.key], ...Object.fromEntries(Object.entries(s).filter(([, v]) => v !== null && v !== "")) } : s), stats, cases: [], portfolio, capabilities: mergedCapabilities, channels, pillars, steps,
       toolGroups, tools, documents, services: mergedServices, sectors: mergedSectors, sectorCounts, sectorCovers, sectorWall, caseCovers, articles: mergedArticles, categories: mergedCategories, media,
-      documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
+      documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, `/downloads/trio-vibe-content-plan-${doc.language}.pdf`])),
     };
   }
