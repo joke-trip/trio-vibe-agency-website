@@ -18,6 +18,10 @@ function findBindings(value: unknown, depth: number, seen: Set<unknown>): Record
   return null;
 }
 async function bindings(): Promise<Record<string, R2Bucket | undefined>> {
+  try {
+    const cf = await import(/* @vite-ignore */ "cloudflare:workers") as { env?: Record<string, R2Bucket | undefined> };
+    if (cf.env?.["MEDIA_BUCKET"] || cf.env?.["DOCUMENTS_BUCKET"]) return cf.env;
+  } catch { /* not on Workers */ }
   return findBindings(requestEnv(), 6, new Set()) ?? {};
 }
 
