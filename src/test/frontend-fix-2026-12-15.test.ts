@@ -39,15 +39,14 @@ describe("frontend fix round 2026-12-15", () => {
   });
 });
 
-describe("frontend follow-up: fonts, jump nav", () => {
+describe("frontend follow-up: fonts, home presentation", () => {
   it("dev fs allow-list covers symlinked node_modules fonts", () => {
     expect(read("vite.config.ts")).toContain('fs: { allow: [".."] }');
   });
-  it("home jump nav reaches deciding sections without removing content", () => {
+  it("home has no jump nav above results", () => {
     const home = read("src/components/sections/home-page.tsx");
-    for (const href of ["#proof", "#case-studies", "#service-files", "#pricing", "#process", "#start"]) {
-      expect(home).toContain(`"${href}"`);
-    }
+    expect(home).not.toContain("home-jump-nav");
+    expect(home).not.toContain('aria-label={lang === "en" ? "On this page"');
     expect(read("src/styles.css")).toContain("scroll-margin-top:6.5rem");
   });
 });

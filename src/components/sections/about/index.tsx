@@ -236,7 +236,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
           <Reveal>
             <p className="eyebrow">{t.eyebrow}</p>
             <h1 className="mt-4 max-w-3xl font-display text-[clamp(2.1rem,4.6vw,3.4rem)] font-bold leading-[1.18] rtl:leading-[1.4]">{t.title}</h1>
-            <p className="mt-4 max-w-2xl text-lg leading-[1.85] text-muted-foreground sm:text-xl sm:leading-[1.85]">{t.intro}</p>
+            <p className="mt-4 max-w-2xl text-base leading-[1.8] text-muted-foreground sm:text-lg sm:leading-[1.8]">{t.intro}</p>
             <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
               <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">{t.start}</Cta>
               <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">{t.work}</Cta>
@@ -249,7 +249,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                 src="/brand/detective-mobile.svg"
                 tag={t.detectiveTag}
                 eager
-                className="mx-auto w-[min(42vw,320px)] sm:w-[min(70vw,340px)]"
+                className="mx-auto w-[min(52vw,200px)] sm:w-[220px] lg:w-[240px]" imgClassName="mx-auto max-h-[430px] w-auto sm:max-h-[520px]"
               />
               <RedThread />
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm font-semibold">
@@ -257,7 +257,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                 <span dir="ltr" className="text-muted-foreground">TRIO VIBE</span>
               </div>
             </div>
-            <BrandCharacter src="/brand/fingerprint-evidence.svg" className="absolute -bottom-8 -start-3 hidden w-32 opacity-95 sm:block lg:-start-10 lg:w-40" />
+            <BrandCharacter src="/brand/fingerprint-evidence.svg" className="absolute -bottom-4 -start-2 hidden w-24 opacity-95 sm:block lg:-start-6 lg:w-28" />
           </Reveal>
         </div>
       </section>
@@ -322,7 +322,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                   </div>
                 </motion.div>
               </AnimatePresence>
-              <BrandCharacter src="/brand/bullet-target.svg" className="pointer-events-none absolute -bottom-12 end-0 w-24 opacity-55 sm:w-28" />
+              <BrandCharacter src="/brand/bullet-target.svg" className="pointer-events-none absolute -bottom-6 end-2 w-20 opacity-55 sm:w-24" />
             </div>
           </div>
         </div>
@@ -395,8 +395,8 @@ export function AboutPage({ lang }: { lang: Lang }) {
       <section className="container-site mt-7 sm:mt-10">
         <Reveal className="relative overflow-hidden rounded-[2rem] border border-primary/30 bg-card px-5 py-7 text-center sm:px-10 sm:py-12">
           <div aria-hidden className="hero-glow" />
-          <BrandCharacter src="/brand/chess-queen.svg" className="pointer-events-none absolute -bottom-10 start-3 hidden w-28 opacity-90 md:block lg:w-36" />
-          <BrandCharacter src="/brand/briefcase-growth.svg" className="pointer-events-none absolute -top-5 end-3 hidden w-36 opacity-90 md:block lg:w-44" />
+          <BrandCharacter src="/brand/chess-queen.svg" className="pointer-events-none absolute -bottom-6 start-3 hidden w-20 opacity-90 md:block lg:w-24" />
+          <BrandCharacter src="/brand/briefcase-growth.svg" className="pointer-events-none absolute -top-3 end-3 hidden w-28 opacity-90 md:block lg:w-32" />
           <p className="eyebrow relative">{t.ctaEyebrow}</p>
           <h2 className="relative mx-auto mt-4 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.35] rtl:leading-[1.55]">{t.ctaTitle}</h2>
           <p className="relative mx-auto mt-5 max-w-2xl leading-[1.85] text-muted-foreground">{t.ctaBody}</p>
@@ -431,8 +431,8 @@ export function AboutTeaser({ lang }: { lang: Lang }) {
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-sm">
-            <BrandCharacter src="/brand/detective-casefile.svg" tag={t.detectiveTag} className="mx-auto w-[min(72vw,320px)]" />
-            <BrandCharacter src="/brand/evidence-board.svg" className="absolute -bottom-6 end-0 w-28 opacity-95 sm:w-36" />
+            <BrandCharacter src="/brand/detective-casefile.svg" tag={t.detectiveTag} className="mx-auto w-[min(62vw,260px)]" />
+            <BrandCharacter src="/brand/evidence-board.svg" className="absolute -bottom-3 end-2 w-24 opacity-95 sm:w-28" />
           </div>
         </div>
       </Reveal>

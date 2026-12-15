@@ -35,7 +35,7 @@ function Suspects({ lang }: { lang: Lang }) {
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">{ar ? "اضغط كل متهم لترى كيف نعالجه." : "Tap each suspect to see how we fix it."}</p>
         </div>
-        <BrandCharacter src="/brand/detective-inspecting.svg" tag={ar ? "الأدلة مترابطة" : "Evidence, connected"} className="w-24 shrink-0 sm:w-44 lg:w-56" />
+        <BrandCharacter src="/brand/detective-inspecting.svg" tag={ar ? "الأدلة مترابطة" : "Evidence, connected"} className="w-20 shrink-0 sm:w-36 lg:w-44" />
       </div>
       <svg aria-hidden viewBox="0 0 100 4" preserveAspectRatio="none" className="mt-5 h-3 w-full text-red-500/70">
         <motion.path d="M0 2 L100 2" stroke="currentColor" strokeWidth="0.7" strokeDasharray="3 2" fill="none"
@@ -100,7 +100,7 @@ export function Process({ section, lang }: { section: Tables<"sections">; steps:
       <div className="relative">
         <BrandCharacter src="/brand/prop-key.svg"
           tag={lang === "en" ? "Strategy moves first" : "الاستراتيجية تتحرك أولًا"}
-          className="pointer-events-none absolute -top-6 end-0 hidden w-28 opacity-90 lg:block xl:w-36" />
+          className="pointer-events-none absolute -top-4 end-2 hidden w-24 opacity-90 lg:block xl:w-28" />
         <div ref={ref} className="relative ms-2 border-s border-border ps-6 sm:ms-4 sm:ps-8 md:ms-8 md:ps-14">
           <motion.div className="absolute -start-px top-0 h-full w-0.5 origin-top bg-primary" style={{ scaleY: reduced ? 1 : scrollYProgress }} />
           {PHASES.map((step, index) => (

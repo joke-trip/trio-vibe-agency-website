@@ -210,7 +210,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                     : `${i + 1} of ${SERVICES.length}: ${service.title_en}`
                 }
                 aria-hidden={i !== index}
-                className="relative grid min-h-[23rem] w-full shrink-0 items-center gap-2 px-5 pb-14 pt-10 sm:min-h-[22rem] sm:px-10 lg:min-h-[26rem] lg:grid-cols-[1.1fr_0.9fr] lg:px-14"
+                className="relative grid min-h-[21rem] w-full shrink-0 items-center gap-2 px-5 pb-14 pt-8 sm:min-h-[20rem] sm:px-10 lg:min-h-[23rem] lg:grid-cols-[1.1fr_0.9fr] lg:px-14"
               >
                 <span aria-hidden className="evidence-pin start-8 top-6" />
                 <span aria-hidden className="evidence-stamp end-5 top-6 sm:end-10">
@@ -222,10 +222,10 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                       ? `ملف قضية ${String(i + 1).padStart(2, "0")}`
                       : `Case file ${String(i + 1).padStart(2, "0")}`}
                   </p>
-                  <h3 className="mt-4 font-display text-[clamp(2rem,7vw,3.6rem)] font-bold leading-[1.12] rtl:leading-[1.3]">
+                  <h3 className="mt-4 font-display text-[clamp(1.85rem,6vw,3rem)] font-bold leading-[1.12] rtl:leading-[1.3]">
                     {ar ? service.title_ar : service.title_en}
                   </h3>
-                  <p className="mt-4 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">
+                  <p className="mt-3 max-w-xl text-base leading-7 text-muted-foreground">
                     {ar ? service.body_ar : service.body_en}
                   </p>
                   <ul className="mt-6 flex flex-wrap gap-2" aria-label={ar ? "تشمل" : "Includes"}>
@@ -247,7 +247,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                 </div>
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute bottom-14 end-0 w-32 opacity-35 sm:relative sm:bottom-auto sm:end-auto sm:mx-auto sm:w-full sm:max-w-sm sm:opacity-100"
+                  className="pointer-events-none absolute bottom-14 end-2 w-24 opacity-35 sm:relative sm:bottom-auto sm:end-auto sm:mx-auto sm:w-full sm:max-w-sm sm:opacity-100"
                 >
                   <img
                     src={service.image}
@@ -256,7 +256,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                     height={BRAND_IMAGE_DIMS[service.image]?.height ?? 912}
                     loading="lazy"
                     draggable={false}
-                    className="evidence-figure mx-auto max-h-40 w-auto select-none object-contain sm:max-h-72 lg:max-h-80"
+                    className="evidence-figure mx-auto max-h-32 w-auto select-none object-contain sm:max-h-56 lg:max-h-64"
                   />
                 </div>
               </div>

@@ -205,7 +205,7 @@ export function ServiceIndex({ capabilities, services, lang, variant: _variant =
               aria-labelledby={`services-${group.key}-title`}
               className="service-file spotlight scroll-mt-40 overflow-hidden rounded-3xl border border-border bg-card p-4 sm:p-7"
             >
-              <div className="flex items-start gap-3 sm:gap-6">
+              <div className="flex items-center gap-3 sm:gap-5">
                 <div className="min-w-[min(15rem,100%)] flex-1">
                   <p className="bidi-num text-xs font-bold text-primary">
                     0{groupIndex + 1} <span className="text-muted-foreground">/ 04</span>
@@ -228,11 +228,11 @@ export function ServiceIndex({ capabilities, services, lang, variant: _variant =
                   height={760}
                   loading="lazy"
                   decoding="async"
-                  className="h-24 w-auto shrink-0 self-start object-contain sm:h-44 lg:h-52 object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)]"
+                  className="h-20 w-auto shrink-0 self-center object-contain sm:h-32 lg:h-40 drop-shadow-[0_18px_30px_rgba(0,0,0,0.6)]"
                 />
               </div>
 
-              <ol className="mt-4 grid gap-2.5 sm:mt-5 sm:grid-cols-2 sm:gap-3 xl:grid-cols-3">
+              <ol className="mt-4 grid gap-2 sm:mt-5 sm:grid-cols-2 sm:gap-2.5 xl:grid-cols-3">
                 {group.items.map((item, itemIndex) => {
                   const Icon = ICONS[item.slug] ?? Sparkles;
                   return (
@@ -241,15 +241,15 @@ export function ServiceIndex({ capabilities, services, lang, variant: _variant =
                         href={`/${lang}/services/${item.slug}`}
                         className={`group flex h-full min-h-11 items-start gap-3 rounded-2xl border transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-[0_18px_36px_-20px_oklch(72.3%_0.181_48.5/0.8)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                           item.nested
-                            ? "relative border-dashed border-primary/35 bg-primary/[0.05] p-3.5 ps-4 before:absolute before:inset-y-3 before:start-0 before:w-1 before:rounded-full before:bg-primary/80"
-                            : "border-border bg-background/20 p-4"
+                            ? "relative border-dashed border-primary/35 bg-primary/[0.05] p-3 ps-3.5 before:absolute before:inset-y-3 before:start-0 before:w-1 before:rounded-full before:bg-primary/80"
+                            : "border-border bg-background/20 p-3.5"
                         }`}
                       >
-                        <span className={`grid shrink-0 place-items-center rounded-xl bg-primary/15 text-primary ${item.nested ? "size-9" : "size-11"}`}>
+                        <span className={`grid shrink-0 place-items-center rounded-xl bg-primary/15 text-primary ${item.nested ? "size-8" : "size-10"}`}>
                           <Icon aria-hidden className={item.nested ? "size-4" : "size-5"} />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className={`flex flex-wrap items-center gap-x-2 gap-y-1 leading-6 ${item.nested ? "text-sm font-semibold" : "text-base font-bold"}`}>
+                          <span className={`flex flex-wrap items-center gap-x-2 gap-y-1 leading-6 ${item.nested ? "text-sm font-semibold" : "text-[0.95rem] font-bold"}`}>
                             {ar ? item.ar : item.en}
                             {item.nested ? (
                               <span className="shrink-0 rounded-full border border-primary/50 bg-primary/15 px-2 py-0.5 text-xs font-bold leading-4 text-primary">
@@ -257,7 +257,7 @@ export function ServiceIndex({ capabilities, services, lang, variant: _variant =
                               </span>
                             ) : null}
                           </span>
-                          <span className="mt-1 line-clamp-2 block text-sm leading-6 text-muted-foreground sm:line-clamp-none">{itemIntro(item, ar)}</span>
+                          <span className="mt-1 line-clamp-2 block text-sm leading-6 text-muted-foreground">{itemIntro(item, ar)}</span>
                         </span>
                         <ArrowUpRight aria-hidden className="mt-1 size-4 shrink-0 text-primary rtl:-scale-x-100" />
                       </a>

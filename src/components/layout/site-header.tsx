@@ -460,7 +460,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               <span aria-hidden className="hdr-lang-pin" />
               <LanguageToggle lang={lang} path={pathname} />
             </span>
-            <span className="hidden 2xl:block">
+            <span className="hidden xl:block">
               <Cta href={`/${lang}/contact`} className="hdr-cta whitespace-nowrap px-5">
                 {labels.start}
               </Cta>
@@ -556,7 +556,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                       to={link.to}
                       params={link.params}
                       aria-current={isActive(link.href) ? "page" : undefined}
-                      className={`hdr-menu-link group relative flex min-h-12 items-center gap-3 border-b border-border py-2 ps-9 font-display text-[1.5rem] font-bold leading-tight ${isActive(link.href) ? "is-active text-primary" : ""}`}
+                      className={`hdr-menu-link group relative flex min-h-11 items-center gap-3 border-b border-border py-1.5 ps-9 font-display text-[1.25rem] font-bold leading-tight ${isActive(link.href) ? "is-active text-primary" : ""}`}
                     >
                       <span aria-hidden className="hdr-menu-pin" />
                       <span aria-hidden dir="ltr" className="hdr-case-no hdr-case-no-menu">
@@ -602,7 +602,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 </div>
               </motion.div>
               {sectors.length ? (
-                <div className="menu-sectors border-b border-border py-4">
+                <div className="menu-sectors border-b border-border py-3">
                   <p className="eyebrow mb-3">{labels.sectors}</p>
                   <div className="flex flex-wrap gap-2">
                     {sectors.map((sector, sectorIndex) => (
@@ -613,7 +613,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                         aria-current={
                           pathname === `/${lang}/work/${sector.slug}` ? "page" : undefined
                         }
-                        className="hdr-sector-chip flex min-h-11 items-center gap-2 rounded-full bg-card/70 px-4 py-2 text-sm font-medium btn-secondary"
+                        className="hdr-sector-chip flex min-h-11 items-center gap-1.5 rounded-full bg-card/70 px-3 py-1.5 text-[0.82rem] font-medium btn-secondary"
                       >
                         <span aria-hidden dir="ltr" className="hdr-case-no">
                           {caseNo(sectorIndex)}

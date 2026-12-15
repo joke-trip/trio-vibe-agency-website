@@ -2376,9 +2376,7 @@ select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
 .section-shell{scroll-margin-top:6.5rem}
 .section-shell h2,.home-page h2{text-wrap:balance}
 .home-page .proof-cluster{border-radius:0}
-.home-jump-nav{isolation:isolate}
-.home-jump-nav ul{mask-image:linear-gradient(to right,transparent,black 2%,black 98%,transparent)}
-@media(max-width:640px){.home-jump-nav{top:5.25rem}.section-shell{padding-block:1.25rem}}
+@media(max-width:640px){.section-shell{padding-block:1.25rem}}
 @media(min-width:1024px) and (max-width:1279px){
   .hdr-bar{gap:.5rem!important;padding-inline:.75rem!important}
   .hdr-link{padding-inline:.45rem!important;font-size:.8rem!important}
@@ -2390,10 +2388,10 @@ select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
    Navigation/header/footer keep their own patterns; content lists share one. */
 main :where(ul,ol){list-style:none}
 main :where(ul,ol)>li{min-width:0}
-main :where(.prose-article ul,.prose-article ol){display:grid;gap:.65rem;margin-block:1rem 1.25rem;padding-inline-start:1.35rem}
+main :where(.prose-article ul,.prose-article ol){display:grid;gap:.45rem;margin-block:.85rem 1.1rem;padding-inline-start:1.25rem}
 main .prose-article ul{list-style:disc}
 main .prose-article ol{list-style:decimal}
-main .prose-article li{line-height:1.9;padding-inline-start:.25rem}
+main .prose-article li{line-height:1.75;padding-inline-start:.2rem;text-wrap:pretty}
 main .prose-article li::marker{color:var(--primary);font-weight:700}
 main :where([class*="overflow-x-auto"]){scroll-padding-inline:1rem;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
 main :where([class*="overflow-x-auto"])>*{scroll-snap-align:start}
@@ -2422,3 +2420,14 @@ main :where([class*="overflow-x-auto"])>*{scroll-snap-align:start}
 /* Arabic display choice: Alexandria for headings only; IBM Plex Sans Arabic remains body/UI, Poppins remains Latin/numbers. */
 :root{--type-ar-heading:"Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif}
 html[dir="rtl"] :where(h1,h2,h3){font-family:var(--type-ar-heading);letter-spacing:0}
+
+/* Presentation balance: detective artwork never crops; lists stay compact. */
+main img[src*="/brand/detective-"]{object-fit:contain;object-position:center bottom}
+main :where(p,li){text-wrap:pretty}
+@media(max-width:767px){main :where(ul,ol){row-gap:.5rem}}
+
+/* Compact presentation pass: no cropped detective labels, sane type weights. */
+.hero-detective-label{max-width:7.5rem;white-space:normal;text-align:center;line-height:1.35}
+.font-black{font-weight:800}
+html[dir="rtl"] h1{line-height:1.28}
+html[dir="rtl"] :where(h2,h3){line-height:1.4}

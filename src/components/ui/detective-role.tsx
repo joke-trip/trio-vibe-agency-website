@@ -19,12 +19,12 @@ export function DetectiveRoleCard({
     <div className={`evidence-board relative overflow-hidden rounded-3xl border border-border ${className}`}>
       <span aria-hidden className="evidence-string case-thread opacity-70" style={{ top: "0.65rem" }} />
       <span aria-hidden className="evidence-pin start-6 top-4 z-10" />
-      <div className={`relative z-[1] grid items-end gap-3 ${compact ? "grid-cols-[0.85fr_1.15fr] p-4" : "grid-cols-[0.9fr_1.1fr] p-5 sm:p-7"}`}>
-        <div className="relative mx-auto w-full max-w-44">
+      <div className={`relative z-[1] grid items-center gap-3 ${compact ? "grid-cols-[0.72fr_1.28fr] p-4" : "grid-cols-[0.72fr_1.28fr] p-5 sm:p-6"}`}>
+        <div className="relative mx-auto w-full max-w-28 sm:max-w-36">
           <BrandCharacter
             src={role.detective}
             label={ar ? `${role.title_ar} من Trio Vibe` : `${role.title_en} from Trio Vibe`}
-            className="w-full"
+            className="w-full" imgClassName="mx-auto max-h-56 w-auto sm:max-h-64"
           />
           <img
             src={role.prop}
@@ -34,10 +34,10 @@ export function DetectiveRoleCard({
             height={160}
             loading="lazy"
             decoding="async"
-            className="absolute -bottom-2 end-0 h-20 w-14 object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)] sm:h-24 sm:w-16"
+            className="absolute bottom-0 -end-2 h-14 w-10 object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)] sm:h-16 sm:w-12"
           />
         </div>
-        <div className="min-w-0 pb-2">
+        <div className="min-w-0">
           <p className="text-xs font-black uppercase tracking-[0.16em] text-primary rtl:tracking-normal">
             {ar ? "ملف المحقق" : "Detective file"}
           </p>
