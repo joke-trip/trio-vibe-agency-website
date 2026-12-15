@@ -5,29 +5,42 @@ type R2Bucket = {
   delete(keys: string | string[]): Promise<void>;
 };
 
-function bindings(): Record<string, R2Bucket | undefined> {
-  return (globalThis as unknown as { __TV_ENV?: Record<string, R2Bucket | undefined> }).__TV_ENV ?? {};
+async function bindings(): Promise<Record<string, R2Bucket | undefined>> {
+  const g = globalThis as unknown as Record<string, unknown>;
+  const candidates: unknown[] = [g["__TV_ENV"], g["__env__"], (process as unknown as { env?: unknown }).env];
+  try {
+    const specifier = "cloudflare:workers";
+    const mod = (await import(/* @vite-ignore */ specifier)) as { env?: unknown };
+    candidates.unshift(mod.env);
+  } catch { /* not in workers runtime */ }
+  for (const candidate of candidates) {
+    if (candidate && typeof candidate === "object") {
+      const record = candidate as Record<string, R2Bucket | undefined>;
+      if (record["MEDIA_BUCKET"] || record["DOCUMENTS_BUCKET"]) return record;
+    }
+  }
+  return {};
 }
 
-export function r2Bucket(bucket: string): R2Bucket {
-  const all = bindings();
+export async function r2Bucket(bucket: string): Promise<R2Bucket> {
+  const all = await bindings();
   const binding = bucket === "media" ? all["MEDIA_BUCKET"] : all["DOCUMENTS_BUCKET"];
   if (!binding) throw new Error(`R2 binding missing for bucket ${bucket}`);
   return binding;
 }
 
 export async function r2Put(bucket: string, path: string, data: ArrayBuffer, contentType: string) {
-  await r2Bucket(bucket).put(path, data, {
+  await (await r2Bucket(bucket)).put(path, data, {
     httpMetadata: { contentType, cacheControl: "public, max-age=31536000, immutable" },
   });
 }
 
 export async function r2Remove(bucket: string, paths: string[]) {
-  if (paths.length) await r2Bucket(bucket).delete(paths);
+  if (paths.length) await (await r2Bucket(bucket)).delete(paths);
 }
 
 export async function r2Download(bucket: string, path: string, filename?: string) {
-  const object = await r2Bucket(bucket).get(path);
+  const object = await (await r2Bucket(bucket)).get(path);
   if (!object) return new Response("Not found", { status: 404 });
   const name = filename ?? path.split("/").pop() ?? "file";
   return new Response(object.body, {
