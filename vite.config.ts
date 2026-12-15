@@ -11,6 +11,16 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
   vite: {
+    // Build identity for the deployment-versioned edge cache
+    // (src/lib/edge-cache.ts): Cloudflare Workers Builds exposes the
+    // commit being built, so every release namespaces its cache
+    // automatically and no manual purge is ever needed. Local builds
+    // fall back to "dev" (unversioned key, same as before).
+    define: {
+      __TV_BUILD_ID__: JSON.stringify(
+        process.env["WORKERS_CI_COMMIT_SHA"] || process.env["WORKERS_CI_BUILD_UUID"] || "dev",
+      ),
+    },
     // Dev only: when node_modules is a symlink to a sibling checkout,
     // Vite's fs allow-list 403s the Fontsource woff2 files and the
     // page silently falls back to system fonts. Allow the parent

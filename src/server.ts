@@ -120,8 +120,21 @@ export default {
         await runWithRequestEnv(env, () => handler.fetch(request, env, ctx))));
       // Deployment version namespaces the edge cache: each Cloudflare
       // deploy gets a fresh key space automatically, so new HTML is
-      // served immediately and no manual purge is ever needed.
-      const version = (env as { CF_VERSION_METADATA?: { id?: string } } | undefined)?.CF_VERSION_METADATA?.id;
+      // served immediately and no manual purge is ever needed. The
+      // version_metadata binding is the primary source; the build-time
+      // commit id covers environments where the binding is absent.
+      let version = (env as { CF_VERSION_METADATA?: { id?: string } } | undefined)?.CF_VERSION_METADATA?.id;
+      if (!version) {
+        try {
+          const cf = await import(/* @vite-ignore */ "cloudflare:workers") as {
+            env?: { CF_VERSION_METADATA?: { id?: string } };
+          };
+          version = cf.env?.CF_VERSION_METADATA?.id;
+        } catch { /* not on Workers */ }
+      }
+      if (!version && typeof __TV_BUILD_ID__ !== "undefined" && __TV_BUILD_ID__ !== "dev") {
+        version = __TV_BUILD_ID__;
+      }
       return await withEdgeCache(request, url, ctx, origin, undefined, version);
     } catch (error) {
       console.error(error);
