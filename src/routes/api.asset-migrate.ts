@@ -21,18 +21,25 @@ export const Route = createFileRoute("/api/asset-migrate")({
         if (!auth.startsWith("Bearer ") || (await sha256Hex(auth.slice(7))) !== TOKEN_SHA256) {
           return new Response("Forbidden", { status: 403 });
         }
-        const url = new URL(request.url);
-        const key = url.searchParams.get("key") ?? "";
-        if (!PREFIXES.some((p) => key.startsWith(p)) || key.includes("..") || key.length > 220) {
-          return new Response("Bad key", { status: 400 });
+        // Batch multipart: field name = R2 key, value = file bytes.
+        const form = await request.formData();
+        let count = 0;
+        let bytes = 0;
+        for (const [key, value] of form.entries()) {
+          if (typeof value === "string") continue;
+          if (!PREFIXES.some((p) => key.startsWith(p)) || key.includes("..") || key.length > 220) {
+            return new Response("Bad key", { status: 400 });
+          }
+          const body = await value.arrayBuffer();
+          if (!body.byteLength || body.byteLength > 8 * 1024 * 1024) {
+            return new Response("Bad size", { status: 400 });
+          }
+          const type = key.endsWith(".mp4") ? "video/mp4" : "image/svg+xml";
+          await r2Put("media", key, body, type);
+          count++;
+          bytes += body.byteLength;
         }
-        const body = await request.arrayBuffer();
-        if (!body.byteLength || body.byteLength > 8 * 1024 * 1024) {
-          return new Response("Bad size", { status: 400 });
-        }
-        const type = key.endsWith(".mp4") ? "video/mp4" : "image/svg+xml";
-        await r2Put("media", key, body, type);
-        return Response.json({ ok: true, key, bytes: body.byteLength });
+        return Response.json({ ok: true, count, bytes });
       },
     },
   },
