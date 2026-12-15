@@ -9,10 +9,10 @@ async function bindings(): Promise<Record<string, R2Bucket | undefined>> {
   const g = globalThis as unknown as Record<string, unknown>;
   const candidates: unknown[] = [g["__TV_ENV"], g["__env__"], (process as unknown as { env?: unknown }).env];
   try {
-    const specifier = "cloudflare:workers";
-    const mod = (await import(/* @vite-ignore */ specifier)) as { env?: unknown };
-    candidates.unshift(mod.env);
-  } catch { /* not in workers runtime */ }
+    const server = (await import("@tanstack/react-start/server")) as unknown as { getRequest?: () => unknown };
+    const req = server.getRequest?.() as { context?: { cloudflare?: { env?: unknown } } } | undefined;
+    candidates.unshift(req?.context?.cloudflare?.env);
+  } catch { /* no request context */ }
   for (const candidate of candidates) {
     if (candidate && typeof candidate === "object") {
       const record = candidate as Record<string, R2Bucket | undefined>;
