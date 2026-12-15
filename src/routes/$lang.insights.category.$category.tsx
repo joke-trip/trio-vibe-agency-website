@@ -7,7 +7,7 @@ import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
 import { fitMetaDescription, parsePageParam } from "@/lib/seo-text";
 
 export const Route = createFileRoute("/$lang/insights/category/$category")({
-  validateSearch: (search: Record<string, unknown>): { page?: number } => ({ page: parsePageParam(search["page"]) > 1 ? parsePageParam(search["page"]) : undefined }),
+  validateSearch: (search: Record<string, unknown>): { page?: number } => { const page = parsePageParam(search["page"]); return page > 1 ? { page } : {}; },
   loaderDeps: ({ search }) => ({ page: search["page"] ?? 1 }),
   loader: async ({ params, deps }) => {
     const canonical = categoryAlias[params.category];

@@ -2,11 +2,11 @@
 @import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
 @import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
 @import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
-@import "@fontsource/ibm-plex-sans-arabic/latin-400.css";
-@import "@fontsource/ibm-plex-sans-arabic/latin-500.css";
-@import "@fontsource/ibm-plex-sans-arabic/latin-600.css";
-@import "@fontsource/ibm-plex-sans-arabic/latin-700.css";
-@import "@fontsource-variable/space-grotesk/wght.css";
+@import "@fontsource/poppins/latin-400.css";
+@import "@fontsource/poppins/latin-500.css";
+@import "@fontsource/poppins/latin-600.css";
+@import "@fontsource/poppins/latin-700.css";
+@import "@fontsource/poppins/latin-800.css";
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -127,8 +127,8 @@
   --motion-time-67: 3s;
   --motion-time-68: 4s;
   --motion-time-69: 0ms;
-  --type-display: "Space Grotesk Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --type-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --type-display: "Poppins", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --type-body: "Poppins", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --type-ar-display: "IBM Plex Sans Arabic", system-ui, sans-serif;
   --type-ar-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
   --type-tracking-1: 0.16em;
@@ -1172,14 +1172,10 @@ h1,h2,h3{overflow-wrap:normal;word-break:normal}
   .welcome3d-chip-2{inset-inline-end:3%;transform:translateZ(46px)}
 }
 
-/* --- Numerals pass (2026-12-14): one numeral voice in both languages ---
-   Western digits beside Arabic were rendering in Changa / IBM Plex Sans
-   Arabic while English used Space Grotesk / Manrope, so the same number
-   looked like a different font, size and baseline in each language and
-   sat awkwardly inside Arabic lines. Latin-first stacks fix it at the
-   root: Manrope/Space Grotesk carry digits and Latin, Arabic glyphs fall
-   through to the Arabic faces. No markup change, every inline count,
-   price, date and metric inherits it. */
+/* --- Type system (2026-12-15): Poppins carries Latin/digits in both
+   languages; IBM Plex Sans Arabic carries Arabic glyphs. STV is not
+   shipped until a written commercial webfont/self-host licence is
+   obtained, so no unlicensed font files are redistributed. */
 :root{
 }
 html[dir="rtl"] body{font-family:var(--type-ar-body)}
@@ -1187,9 +1183,8 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] .font-d
 /* Tabular, lining digits everywhere numbers are read as data, so counts
    align in columns and counters never jitter while counting. */
 body{font-variant-numeric:tabular-nums lining-nums}
-/* Isolated number tokens: same face both languages, optically level with
-   Arabic (Manrope digits sit a touch high beside Arabic at equal size),
-   never split across lines, no letter-spacing on the token. */
+/* Isolated number tokens: Poppins in both languages, optically level
+   with Arabic, never split across lines, no letter-spacing. */
 .bidi-num,.stat-value,.stat-num,.price-range{
   font-family:var(--type-display);
   font-variant-numeric:tabular-nums lining-nums;

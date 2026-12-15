@@ -16,16 +16,17 @@ no gold, no cream/serif template look).
 
 ## Typography (current, binding — verified against `src/styles.css` 2026-12-15)
 - Two families site-wide, self-hosted via Fontsource (no Google Fonts):
-  Latin display "Space Grotesk Variable" (`--type-display`); Arabic
-  display/body and Latin body "IBM Plex Sans Arabic" 400–700, Arabic+Latin
-  subsets (`--type-body`, `--type-ar-display`, `--type-ar-body`).
-- Superseded and NOT loaded: Dubai, Readex Pro, Poppins, Lora, Changa,
-  Manrope, Fraunces. Do not reintroduce a third family or swap either
-  current family without an explicit owner decision; this document was
-  corrected to match the shipped code, the fonts were not changed.
+  Latin display/body and numerals "Poppins" 400–800 (`--type-display`,
+  `--type-body`); Arabic display/body "IBM Plex Sans Arabic" 400–700,
+  Arabic subset (`--type-ar-display`, `--type-ar-body`).
+- Owner-requested STV Arabic (Regular/Bold only) is NOT shipped: no
+  written commercial webfont/self-host licence was found, and its file
+  metadata says all rights reserved. Ship STV only after that licence is
+  documented. Lufga is likewise not shipped without a paid Web licence;
+  Poppins (SIL OFL 1.1) is the licensed English choice.
 - Arabic: letter-spacing 0 always; heading line-height ≥ 1.35; no clipped
   letter tails; body ≥ 16px, mobile body 17px.
-- Numerals: Space Grotesk tabular (`.stat-value`/`.bidi-num`), always
+- Numerals: Poppins tabular (`.stat-value`/`.bidi-num`), always
   `dir="ltr"` isolated (`.bidi-num`), so
   `12×`, `+4`, `158 ألف+ ر.س` read correctly inside RTL text.
 - Section numbers: Western digits `01…07` in both languages, sequential,
@@ -85,8 +86,8 @@ no gold, no cream/serif template look).
   drift on hero, marquee pauses on interaction, reduced-motion respected.
 
 ## Type update 2026-12-15 (supersedes the 2026-12-13 note)
-Current shipped type is the two-family system above: Space Grotesk Variable
-(Latin display) + IBM Plex Sans Arabic (Arabic display/body, Latin body).
-The 2026-12-13 Changa/Readex Pro/Manrope/Fraunces plan is not in the code
-and must not be treated as current. Custom brand dropdowns only (no native
+Current shipped type is Poppins (Latin display/body/numerals) + IBM Plex
+Sans Arabic (Arabic display/body). STV remains pending a written
+commercial webfont/self-host licence and must not be redistributed before
+then. Custom brand dropdowns only (no native
 select), real WhatsApp glyph, cinematic loader with progress.
