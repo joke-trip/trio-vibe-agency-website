@@ -14,7 +14,7 @@ export const Route = createFileRoute("/api/documents/$")({
           return await r2Download("documents", path);
         } catch (error) {
           console.error("document download failed", error);
-          return new Response(`Document error: ${error instanceof Error ? error.message : String(error)}`, { status: 500 });
+          return new Response("Document unavailable", { status: 500 });
         }
       },
     },

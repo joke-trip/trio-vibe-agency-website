@@ -2003,3 +2003,8 @@ svg.lucide{flex:none}
   .proof-cluster section{padding-block:.85rem}
 }
 @media(prefers-reduced-motion:reduce){.welcome3d-orbit,.welcome3d-dot,.tv-beam{animation:none!important}}
+
+/* Fix round 2026-12-15: one loader timing, hero CTA earlier on phones. */
+html,body{background-color:#050403}
+.loading-screen{animation:tvLoaderOut .3s cubic-bezier(.22,1,.36,1) .6s forwards}
+@media(max-width:640px){.hero-main .welcome3d{aspect-ratio:16/8.2}}

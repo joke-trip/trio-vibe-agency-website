@@ -23,3 +23,10 @@ export function unwrap<T>(result: { data: T | null; error: { message: string } |
   }
   return result.data as NonNullable<T>;
 }
+
+/** Non-throwing unwrap for public pages: one failing table must not
+ *  take down the whole page; callers merge code fallback content. */
+export function unwrapOr<T>(result: { data: T | null; error: { message: string } | null }, fallback: T): T {
+  if (result.error) console.error("[content] query failed, using fallback:", result.error.message);
+  return result.error || result.data === null ? fallback : result.data;
+}

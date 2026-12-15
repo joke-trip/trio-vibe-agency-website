@@ -35,6 +35,7 @@ import { Route as LangServicesIndexRouteImport } from './routes/$lang.services.i
 import { Route as LangServicesSlugRouteImport } from './routes/$lang.services.$slug'
 import { Route as LangWorkIndexRouteImport } from './routes/$lang.work.index'
 import { Route as LangWorkSectorRouteImport } from './routes/$lang.work.$sector'
+import { Route as ApiDocumentsSplatRouteImport } from './routes/api.documents.$'
 import { Route as LangInsightsCategoryCategoryRouteImport } from './routes/$lang.insights.category.$category'
 import { Route as LangWorkCaseSlugRouteImport } from './routes/$lang.work.case.$slug'
 
@@ -167,6 +168,11 @@ const LangWorkSectorRoute = LangWorkSectorRouteImport.update({
   path: '/$sector',
   getParentRoute: () => LangWorkRoute,
 } as any)
+const ApiDocumentsSplatRoute = ApiDocumentsSplatRouteImport.update({
+  id: '/api/documents/$',
+  path: '/api/documents/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LangInsightsCategoryCategoryRoute =
   LangInsightsCategoryCategoryRouteImport.update({
     id: '/category/$category',
@@ -202,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/$lang/markets/$market': typeof LangMarketsMarketRoute
   '/$lang/services/$slug': typeof LangServicesSlugRoute
   '/$lang/work/$sector': typeof LangWorkSectorRoute
+  '/api/documents/$': typeof ApiDocumentsSplatRoute
   '/$lang/insights/': typeof LangInsightsIndexRoute
   '/$lang/services/': typeof LangServicesIndexRoute
   '/$lang/work/': typeof LangWorkIndexRoute
@@ -228,6 +235,7 @@ export interface FileRoutesByTo {
   '/$lang/markets/$market': typeof LangMarketsMarketRoute
   '/$lang/services/$slug': typeof LangServicesSlugRoute
   '/$lang/work/$sector': typeof LangWorkSectorRoute
+  '/api/documents/$': typeof ApiDocumentsSplatRoute
   '/$lang/insights': typeof LangInsightsIndexRoute
   '/$lang/services': typeof LangServicesIndexRoute
   '/$lang/work': typeof LangWorkIndexRoute
@@ -259,6 +267,7 @@ export interface FileRoutesById {
   '/$lang/markets/$market': typeof LangMarketsMarketRoute
   '/$lang/services/$slug': typeof LangServicesSlugRoute
   '/$lang/work/$sector': typeof LangWorkSectorRoute
+  '/api/documents/$': typeof ApiDocumentsSplatRoute
   '/$lang/insights/': typeof LangInsightsIndexRoute
   '/$lang/services/': typeof LangServicesIndexRoute
   '/$lang/work/': typeof LangWorkIndexRoute
@@ -290,6 +299,7 @@ export interface FileRouteTypes {
     | '/$lang/markets/$market'
     | '/$lang/services/$slug'
     | '/$lang/work/$sector'
+    | '/api/documents/$'
     | '/$lang/insights/'
     | '/$lang/services/'
     | '/$lang/work/'
@@ -316,6 +326,7 @@ export interface FileRouteTypes {
     | '/$lang/markets/$market'
     | '/$lang/services/$slug'
     | '/$lang/work/$sector'
+    | '/api/documents/$'
     | '/$lang/insights'
     | '/$lang/services'
     | '/$lang/work'
@@ -346,6 +357,7 @@ export interface FileRouteTypes {
     | '/$lang/markets/$market'
     | '/$lang/services/$slug'
     | '/$lang/work/$sector'
+    | '/api/documents/$'
     | '/$lang/insights/'
     | '/$lang/services/'
     | '/$lang/work/'
@@ -364,6 +376,7 @@ export interface RootRouteChildren {
   RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   DownloadsFileRoute: typeof DownloadsFileRoute
+  ApiDocumentsSplatRoute: typeof ApiDocumentsSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -550,6 +563,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangWorkSectorRouteImport
       parentRoute: typeof LangWorkRoute
     }
+    '/api/documents/$': {
+      id: '/api/documents/$'
+      path: '/api/documents/$'
+      fullPath: '/api/documents/$'
+      preLoaderRoute: typeof ApiDocumentsSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/$lang/insights/category/$category': {
       id: '/$lang/insights/category/$category'
       path: '/category/$category'
@@ -651,6 +671,7 @@ const rootRouteChildren: RootRouteChildren = {
   RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   DownloadsFileRoute: DownloadsFileRoute,
+  ApiDocumentsSplatRoute: ApiDocumentsSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

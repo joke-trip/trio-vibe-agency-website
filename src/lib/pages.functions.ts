@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createPublicClient, unwrap } from "./public-client.server";
+import { createPublicClient, unwrapOr } from "./public-client.server";
 import { parseSettings } from "./settings";
 import { resolveMedia, resolvePaths } from "./media.server";
 import type { MediaRow, SettingsRow } from "./content.types";
@@ -12,7 +12,7 @@ import { fallbackArticlesForSector, fallbackArticlesForService, fallbackSectors,
 const lang = z.enum(["en", "ar"]);
 // Bucket visibility is NOT assumed: signed first, public fallback.
 async function shell(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
-  const settings = unwrap(await client.from("site_settings").select("key,value")) as SettingsRow[];
+  const settings = unwrapOr(await client.from("site_settings").select("key,value"), []) as SettingsRow[];
   const parsed = parseSettings(settings, language, requestSiteUrl(process.env["SITE_URL"]));
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const urls = await resolvePaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]);
@@ -56,13 +56,13 @@ export const getSectorContent = createServerFn({ method: "GET" })
     ]);
     const sectorCounts: Record<string, number> = {};
     sectorMedia.filter((row) => !isRemovedMedia(row)).forEach((row) => { if (row.sector_id) sectorCounts[row.sector_id] = (sectorCounts[row.sector_id] ?? 0) + 1; });
-    const rows = unwrap(mediaResult).filter((row) => !isRemovedMedia(row));
+    const rows = unwrapOr(mediaResult, []).filter((row) => !isRemovedMedia(row));
     const articleIds = links.map((link) => link.article_id);
     // Article lookup and media signing are independent: one round.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [dbArticles, signedMedia] = await Promise.all([
       articleIds.length
-        ? client.from("articles").select("*").eq("status", "published").eq("visible", true).in("id", articleIds).limit(6).then(unwrap)
+        ? client.from("articles").select("*").eq("status", "published").eq("visible", true).in("id", articleIds).limit(6).then((r) => unwrapOr(r, []))
         : Promise.resolve([]),
       resolveMedia(supabaseAdmin, rows),
     ]);
@@ -112,9 +112,9 @@ export const getServiceContent = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const articlesAndMedia = Promise.all([
       ids.length
-        ? client.from("articles").select("*").eq("status", "published").eq("visible", true).in("id", ids).limit(6).then(unwrap)
+        ? client.from("articles").select("*").eq("status", "published").eq("visible", true).in("id", ids).limit(6).then((r) => unwrapOr(r, []))
         : Promise.resolve([]),
-      client.from("media").select("*").in("section", ["hero", "positioning"]).then(unwrap)
+      client.from("media").select("*").in("section", ["hero", "positioning"]).then((r) => unwrapOr(r, []))
         .then((mediaRows) => resolveMedia(supabaseAdmin, mediaRows as MediaRow[])),
     ]);
     const priceEn = priceRangeFor(service.discipline, "en");

@@ -64,7 +64,10 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
                   <bdi dir="ltr" className="bidi-num">{counts[sector.id] ?? 0}</bdi>{" "}
                   <span>{imageWord(counts[sector.id] ?? 0, ar)}</span>
                 </span>
-              </div> : null}
+              </div> : <div className="relative grid aspect-[16/10] place-items-center border-b border-border bg-[radial-gradient(circle_at_50%_40%,oklch(72.3%_0.181_48.5/0.28),transparent_65%)]">
+                <span className="font-display text-3xl font-bold text-primary"><bdi dir="ltr" className="bidi-num">{counts[sector.id] ?? 0}</bdi></span>
+                <span className="absolute bottom-2.5 start-2.5 rounded-full bg-black/65 px-2.5 py-1 text-xs font-semibold text-white"><bdi dir="ltr" className="bidi-num">{counts[sector.id] ?? 0}</bdi> {imageWord(counts[sector.id] ?? 0, ar)}</span>
+              </div>}
               <div className="flex flex-1 items-start justify-between gap-2 p-3 sm:p-4">
                 <h3 className="min-h-[3.5rem] font-display text-base font-bold leading-snug sm:min-h-0 sm:text-lg"><bdi>{localized(sector, "name", lang)}</bdi></h3>
                 <ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />

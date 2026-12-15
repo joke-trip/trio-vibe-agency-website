@@ -152,7 +152,7 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
           <a key={seed.slug} href={`/${lang}/insights/${seed.slug}`}
             className="group flex min-w-[82%] snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/50 sm:min-w-[55%] md:min-w-0">
             <img src={seed.brandCover} alt="" width={960} height={540} loading="lazy" decoding="async"
-              className="aspect-[16/9] w-full object-cover" />
+              className="aspect-[16/9] w-full bg-black object-contain" />
             <span className="flex flex-1 flex-col p-3.5 sm:p-4">
               <span className="font-display text-base font-bold leading-snug">{ar ? seed.title_ar : seed.title_en}</span>
               <span className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{ar ? seed.excerpt_ar : seed.excerpt_en}</span>

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createPublicClient, unwrap } from "./public-client.server";
+import { createPublicClient, unwrapOr } from "./public-client.server";
 import { parseSettings } from "./settings";
 import { resolveMedia, resolvePaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
@@ -12,7 +12,7 @@ import { normalizeArticleBody, readingMinutes } from "./article-body";
 
 const lang = z.enum(["en", "ar"]);
 async function context(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
-  const settings = unwrap(await client.from("site_settings").select("*"));
+  const settings = unwrapOr(await client.from("site_settings").select("*"), []);
   const parsed = parseSettings(settings, language, requestSiteUrl(process.env["SITE_URL"]));
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const urls = await resolvePaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]);
@@ -38,7 +38,7 @@ export const getInsights = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls, admin } = await context(client, data.lang);
-    const dbCategories = unwrap(await client.from("article_categories").select("*").eq("visible", true).order("sort_order"));
+    const dbCategories = unwrapOr(await client.from("article_categories").select("*").eq("visible", true).order("sort_order"), []);
     // Rename legacy slugs (brand12/performance2026) to canonical names and
     // dedupe, so one category never appears twice under two labels.
     const normalized = dbCategories.map((c) => {
@@ -67,7 +67,7 @@ export const getInsights = createServerFn({ method: "GET" })
     const result = await query.order("published_at", { ascending: false }).limit(100);
     // A fallback-only category has no DB rows of its own; unfiltered DB
     // articles must not leak into it.
-    const dbArticles = data.category && !dbCategoryId ? [] : unwrap(result);
+    const dbArticles = data.category && !dbCategoryId ? [] : unwrapOr(result, []);
     const local = fallbackArticles.filter((a) =>
       !dbArticles.some((d) => d.slug_en === a.slug_en) &&
       (!categoryId || a.category_id === categoryId || categories.find((c) => c.id === categoryId)?.slug === fallbackCategories.find((c) => c.id === a.category_id)?.slug) &&
@@ -192,11 +192,11 @@ export const getArticle = createServerFn({ method: "GET" })
     // covers from sector archives (also in parallel).
     const [media, documentSigned, relatedMedia] = await Promise.all([
       article.cover_media_id
-        ? client.from("media").select("*").eq("id", article.cover_media_id).then(unwrap).then((rows) => resolveMedia(admin, rows))
+        ? client.from("media").select("*").eq("id", article.cover_media_id).then((r) => unwrapOr(r, [])).then((rows) => resolveMedia(admin, rows))
         : Promise.resolve({} as Record<string, import("./content.types").Media>),
       resolvePaths(admin, "documents", documents.map((doc) => doc.storage_path)),
       relatedCoverIds.length
-        ? client.from("media").select("*").in("id", relatedCoverIds).then(unwrap).then((rows) => resolveMedia(admin, rows))
+        ? client.from("media").select("*").in("id", relatedCoverIds).then((r) => unwrapOr(r, [])).then((rows) => resolveMedia(admin, rows))
         : Promise.resolve({} as Record<string, import("./content.types").Media>),
     ]);
     await Promise.all([

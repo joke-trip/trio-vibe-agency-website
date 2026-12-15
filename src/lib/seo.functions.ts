@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createPublicClient, unwrap } from "./public-client.server";
+import { createPublicClient, unwrapOr } from "./public-client.server";
 import { fallbackArticles } from "./fallback-content";
 
 export { SHORT_REDIRECTS } from "./short-redirects";
@@ -21,10 +21,10 @@ export const getRedirect = createServerFn({ method: "GET" })
 export const getSitemapContent = createServerFn({ method: "GET" }).handler(async () => {
   const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
   const [sections, services, sectors, articles] = await Promise.all([
-    client.from("sections").select("key,updated_at").eq("visible", true).then(unwrap),
-    client.from("services").select("slug,updated_at").eq("status", "published").eq("visible", true).then(unwrap),
-    client.from("sectors").select("slug,updated_at").eq("visible", true).then(unwrap),
-    client.from("articles").select("slug_en,slug_ar,updated_at,published_at").eq("status", "published").eq("visible", true).lte("published_at", new Date().toISOString()).then(unwrap),
+    client.from("sections").select("key,updated_at").eq("visible", true).then((r) => unwrapOr(r, [])),
+    client.from("services").select("slug,updated_at").eq("status", "published").eq("visible", true).then((r) => unwrapOr(r, [])),
+    client.from("sectors").select("slug,updated_at").eq("visible", true).then((r) => unwrapOr(r, [])),
+    client.from("articles").select("slug_en,slug_ar,updated_at,published_at").eq("status", "published").eq("visible", true).lte("published_at", new Date().toISOString()).then((r) => unwrapOr(r, [])),
   ]);
   // The 48 long-form articles live in fallback-content with no verified
   // publish date; a published_at filter alone drops them from the
@@ -39,8 +39,8 @@ export const getSitemapContent = createServerFn({ method: "GET" }).handler(async
 export const getRssContent = createServerFn({ method: "GET" }).handler(async () => {
   const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
   const [settings, articles] = await Promise.all([
-    client.from("site_settings").select("key,value").then(unwrap),
-    client.from("articles").select("slug_en,slug_ar,title_en,title_ar,excerpt_en,excerpt_ar,published_at,updated_at").eq("status", "published").eq("visible", true).not("published_at", "is", null).lte("published_at", new Date().toISOString()).order("published_at", { ascending: false }).limit(50).then(unwrap),
+    client.from("site_settings").select("key,value").then((r) => unwrapOr(r, [])),
+    client.from("articles").select("slug_en,slug_ar,title_en,title_ar,excerpt_en,excerpt_ar,published_at,updated_at").eq("status", "published").eq("visible", true).not("published_at", "is", null).lte("published_at", new Date().toISOString()).order("published_at", { ascending: false }).limit(50).then((r) => unwrapOr(r, [])),
   ]);
   // RSS needs a real pubDate, so undated long-form articles stay out
   // rather than getting an invented date; dated fallback articles merge

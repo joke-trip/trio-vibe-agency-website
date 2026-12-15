@@ -22,7 +22,7 @@ export const submitBrief = createServerFn({ method: "POST" })
     // VITE_TURNSTILE_SITE_KEY value for this server-side check.
     const secret = process.env["TURNSTILE_SECRET_KEY"];
     const siteKey = process.env["TURNSTILE_SITE_KEY"] || process.env["VITE_TURNSTILE_SITE_KEY"];
-    if (Boolean(secret) !== Boolean(siteKey)) {
+    if (!secret || !siteKey) {
       return {
         ok: false as const,
         code: "turnstile_misconfigured" as const,
@@ -38,8 +38,8 @@ export const submitBrief = createServerFn({ method: "POST" })
           method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body,
           signal: AbortSignal.timeout(5000),
         });
-        const result = await verification.json() as { success?: boolean; action?: string };
-        if (!verification.ok || !result.success || (result.action && result.action !== "contact_brief")) return { ok: false as const, code: "turnstile_failed" as const, message: "Please try the security check again." };
+        const result = await verification.json() as { success?: boolean; action?: string; hostname?: string };
+        if (!verification.ok || !result.success || (result.action && result.action !== "contact_brief") || (result.hostname && !["triovibe.agency","www.triovibe.agency"].includes(result.hostname))) return { ok: false as const, code: "turnstile_failed" as const, message: "Please try the security check again." };
       } catch {
         return { ok: false as const, code: "turnstile_failed" as const, message: "Please try the security check again." };
       }

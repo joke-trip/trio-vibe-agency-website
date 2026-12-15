@@ -1,5 +1,6 @@
 name = "trio-vibe"
 compatibility_date = "2026-12-13"
+compatibility_flags = ["nodejs_compat"]
 # TanStack Start on Cloudflare Workers. Build: npm run build (see README).
 # Set these in the Cloudflare dashboard (Settings -> Variables and Secrets);
 # never commit real values here:
@@ -7,6 +8,7 @@ compatibility_date = "2026-12-13"
 #   SUPABASE_SERVICE_ROLE_KEY (encrypted secret, server only),
 #   SITE_URL (absolute origin, no trailing slash),
 #   TURNSTILE_SECRET_KEY (encrypted secret), VITE_TURNSTILE_SITE_KEY,
+#   DOCUMENT_SIGNING_SECRET (encrypted secret, independent HMAC key),
 #   CONTACT_NOTIFICATION_WEBHOOK (encrypted secret),
 #   VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY.
 

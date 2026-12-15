@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createPublicClient, unwrap } from "./public-client.server";
+import { createPublicClient, unwrapOr } from "./public-client.server";
 import { parseSettings } from "./settings";
 import { resolveMedia, resolvePaths } from "./media.server";
 import type { MediaRow, SettingsRow } from "./content.types";
@@ -57,22 +57,22 @@ async function loadHomeContent(lang: "en" | "ar") {
       settings, sections, stats, cases, portfolio, capabilities, channels, pillars, steps,
       toolGroups, tools, documents, services, sectors, articles, categories,
     ] = await Promise.all([
-      client.from("site_settings").select("key,value").then(unwrap) as Promise<SettingsRow[]>,
-      client.from("sections").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("stats").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("cases").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("portfolio_items").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("capabilities").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("channels").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("pillars").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("process_steps").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("tool_groups").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("tools").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("documents").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("services").select("*").eq("status", "published").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("sectors").select("*").eq("visible", true).order("sort_order").then(unwrap),
-      client.from("articles").select("*").eq("status", "published").eq("visible", true).order("published_at", { ascending: false }).limit(3).then(unwrap),
-      client.from("article_categories").select("*").eq("visible", true).order("sort_order").then(unwrap),
+      client.from("site_settings").select("key,value").then((r) => unwrapOr(r, [])) as Promise<SettingsRow[]>,
+      client.from("sections").select("*").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      client.from("stats").select("*").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      client.from("cases").select("*").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      client.from("portfolio_items").select("*").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      client.from("capabilities").select("*").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      client.from("channels").select("*").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      client.from("pillars").select("*").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      client.from("process_steps").select("*").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      client.from("tool_groups").select("*").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      client.from("tools").select("*").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      client.from("documents").select("*").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      client.from("services").select("*").eq("status", "published").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      client.from("sectors").select("*").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      client.from("articles").select("*").eq("status", "published").eq("visible", true).order("published_at", { ascending: false }).limit(3).then((r) => unwrapOr(r, [])),
+      client.from("article_categories").select("*").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
     ]);
     const mergedSectors = fallbackSectors.map((fb) => fixSectorName(sectors.find((r) => r.slug === fb.slug) ?? fb));
     const mergedServices = [...services, ...fallbackServices.filter((fb) => !services.some((r) => r.slug === fb.slug))];
@@ -94,7 +94,7 @@ async function loadHomeContent(lang: "en" | "ar") {
     const mediaFilter = ids.size ? `sector_id.not.is.null,id.in.(${[...ids].join(",")})` : "sector_id.not.is.null";
     let mediaResult = await client.from("media").select(MEDIA_COLUMNS).eq("visible", true).or(mediaFilter).order("sort_order");
     if (mediaResult.error) mediaResult = await client.from("media").select("*").eq("visible", true).or(mediaFilter).order("sort_order") as typeof mediaResult;
-    const allMedia = unwrap(mediaResult) as unknown as MediaRow[];
+    const allMedia = unwrapOr(mediaResult, []) as unknown as MediaRow[];
     const sectorMediaRaw = allMedia.filter((row) => row.sector_id);
     const mediaRows = allMedia.filter((row) => ids.has(row.id));
     const parsed = parseSettings(settings, data.lang, requestSiteUrl(process.env["SITE_URL"]));
@@ -111,7 +111,8 @@ async function loadHomeContent(lang: "en" | "ar") {
       const list = bySector.get(row.sector_id) ?? [];
       list.push(row); bySector.set(row.sector_id, list);
     });
-    const coverRows = mergedSectors.map((sector) => bySector.get(sector.id)?.[0]).filter(Boolean) as typeof sectorMedia;
+    const coverBySector = new Map(mergedSectors.map((sector) => [sector.id, bySector.get(sector.id)?.[0]] as const).filter(([, row]) => Boolean(row)));
+    const coverRows = [...coverBySector.values()] as typeof sectorMedia;
     const wallRows: typeof sectorMedia = [];
     mergedSectors.forEach((sector) => { const list = bySector.get(sector.id) ?? []; const row = list[1] ?? list[0]; if (row) wallRows.push(row); });
     // All four signing rounds in parallel: referenced media, brand
@@ -124,7 +125,7 @@ async function loadHomeContent(lang: "en" | "ar") {
       resolveMedia(supabaseAdmin, [...coverRows, ...wallRows]),
     ]);
     const sectorCovers: Record<string, (typeof sectorSigned)[string]> = {};
-    mergedSectors.forEach((sector, i) => { const row = coverRows[i]; if (row && sectorSigned[row.id]) sectorCovers[sector.id] = sectorSigned[row.id]!; });
+    coverBySector.forEach((row, sectorId) => { if (row && sectorSigned[row.id]) sectorCovers[sectorId] = sectorSigned[row.id]!; });
     const sectorWall = wallRows.map((row) => sectorSigned[row.id]).filter(Boolean);
     const caseCovers: Record<string, never> = {};
     return {

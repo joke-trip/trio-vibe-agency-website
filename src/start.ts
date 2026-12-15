@@ -3,17 +3,6 @@ import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/r
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
-const envMiddleware = createMiddleware().server(async (ctx) => {
-  const c = ctx as unknown as Record<string, unknown>;
-  const g = globalThis as unknown as Record<string, unknown>;
-  g["__TV_CTX"] = c;
-  const context = c["context"] as { cloudflare?: { env?: unknown } } | undefined;
-  if (context?.cloudflare?.env) g["__TV_ENV"] = context.cloudflare.env;
-  const request = c["request"] as { context?: { cloudflare?: { env?: unknown } } } | undefined;
-  if (request?.context?.cloudflare?.env) g["__TV_ENV"] = request.context.cloudflare.env;
-  return ctx.next();
-});
-
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
     return await next();
@@ -34,6 +23,6 @@ const csrfMiddleware = createCsrfMiddleware({
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [envMiddleware, errorMiddleware, csrfMiddleware],
+  requestMiddleware: [errorMiddleware, csrfMiddleware],
   functionMiddleware: [attachSupabaseAuth],
 }));
