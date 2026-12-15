@@ -3,11 +3,9 @@ import { isIndexableSiteUrl } from "@/lib/site-url";
 
 export function fitTitle(title: string): string {
   let value = title.trim();
-  if (value.length <= 60) return value;
-  value = value.replace(/\s+(?:in Egypt, Saudi Arabia & the UAE|في مصر والسعودية والإمارات)(?=\s+— Trio Vibe$)/, "");
-  if (value.length <= 60) return value;
+  if (value.length <= 65) return value;
   value = value.replace(/\s+— Trio Vibe$/, "");
-  if (value.length <= 60) return value;
+  if (value.length <= 65) return value;
   const cut = value.slice(0, 61);
   const boundary = Math.max(cut.lastIndexOf(" "), cut.lastIndexOf("،"), cut.lastIndexOf(","));
   return (boundary > 24 ? cut.slice(0, boundary) : value.slice(0, 60)).trim();
