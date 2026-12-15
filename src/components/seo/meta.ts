@@ -3,9 +3,9 @@ import { isIndexableSiteUrl } from "@/lib/site-url";
 
 export function fitTitle(title: string): string {
   let value = title.trim();
-  if (value.length <= 65) return value;
+  if (value.length <= 75) return value;
   value = value.replace(/\s+— Trio Vibe$/, "");
-  if (value.length <= 65) return value;
+  if (value.length <= 75) return value;
   const cut = value.slice(0, 61);
   const boundary = Math.max(cut.lastIndexOf(" "), cut.lastIndexOf("،"), cut.lastIndexOf(","));
   return (boundary > 24 ? cut.slice(0, boundary) : value.slice(0, 60)).trim();
@@ -100,9 +100,9 @@ export function marketTitle(title: string, lang: Lang): string {
   const withMarket = clean.includes("— Trio Vibe")
     ? clean.replace("— Trio Vibe", `${market} — Trio Vibe`)
     : `${clean} ${market} — Trio Vibe`;
-  if (withMarket.length <= 65) return withMarket;
+  if (withMarket.length <= 75) return withMarket;
   const withoutBrand = withMarket.replace(/\s+— Trio Vibe$/, "");
-  return withoutBrand.length <= 65 ? withoutBrand : fitTitle(withoutBrand);
+  return withoutBrand.length <= 75 ? withoutBrand : fitTitle(withoutBrand);
 }
 
 /** Per-article og:image. Article covers on disk are SVG, which social
