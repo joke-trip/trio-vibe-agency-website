@@ -1,5 +1,3 @@
-import { env } from "cloudflare:workers";
-
 type R2ObjectBody = { body: ReadableStream; size: number; httpMetadata?: { contentType?: string; cacheControl?: string } };
 type R2Bucket = {
   get(key: string): Promise<R2ObjectBody | null>;
@@ -7,10 +5,13 @@ type R2Bucket = {
   delete(keys: string | string[]): Promise<void>;
 };
 
-const bindings = env as unknown as Record<string, R2Bucket | undefined>;
+function bindings(): Record<string, R2Bucket | undefined> {
+  return (globalThis as unknown as { __TV_ENV?: Record<string, R2Bucket | undefined> }).__TV_ENV ?? {};
+}
 
 export function r2Bucket(bucket: string): R2Bucket {
-  const binding = bucket === "media" ? bindings["MEDIA_BUCKET"] : bindings["DOCUMENTS_BUCKET"];
+  const all = bindings();
+  const binding = bucket === "media" ? all["MEDIA_BUCKET"] : all["DOCUMENTS_BUCKET"];
   if (!binding) throw new Error(`R2 binding missing for bucket ${bucket}`);
   return binding;
 }
@@ -32,7 +33,7 @@ export async function r2Download(bucket: string, path: string, filename?: string
   return new Response(object.body, {
     headers: {
       "Content-Type": object.httpMetadata?.contentType ?? "application/octet-stream",
-      "Content-Disposition": `attachment; filename="${name.replace(/"/g, "")}"`,
+      "Content-Disposition": `attachment; filename="${name}"`,
       "Cache-Control": "private, max-age=0",
     },
   });
