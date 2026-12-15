@@ -5,19 +5,30 @@ type R2Bucket = {
   delete(keys: string | string[]): Promise<void>;
 };
 
+function findBindings(value: unknown, depth: number, seen: Set<unknown>): Record<string, R2Bucket | undefined> | null {
+  if (!value || typeof value !== "object" || depth < 0 || seen.has(value)) return null;
+  seen.add(value);
+  const record = value as Record<string, unknown>;
+  if (record["MEDIA_BUCKET"] || record["DOCUMENTS_BUCKET"]) return record as Record<string, R2Bucket | undefined>;
+  for (const key of Object.keys(record)) {
+    try {
+      const found = findBindings(record[key], depth - 1, seen);
+      if (found) return found;
+    } catch { /* ignore getters */ }
+  }
+  return null;
+}
+
 async function bindings(): Promise<Record<string, R2Bucket | undefined>> {
   const g = globalThis as unknown as Record<string, unknown>;
-  const candidates: unknown[] = [g["__TV_ENV"], g["__env__"], (process as unknown as { env?: unknown }).env];
+  const candidates: unknown[] = [g["__TV_ENV"], g["__TV_CTX"], g["__env__"], (process as unknown as { env?: unknown }).env];
   try {
     const server = (await import("@tanstack/react-start/server")) as unknown as { getRequest?: () => unknown };
-    const req = server.getRequest?.() as { context?: { cloudflare?: { env?: unknown } } } | undefined;
-    candidates.unshift(req?.context?.cloudflare?.env);
+    candidates.unshift(server.getRequest?.());
   } catch { /* no request context */ }
   for (const candidate of candidates) {
-    if (candidate && typeof candidate === "object") {
-      const record = candidate as Record<string, R2Bucket | undefined>;
-      if (record["MEDIA_BUCKET"] || record["DOCUMENTS_BUCKET"]) return record;
-    }
+    const found = findBindings(candidate, 5, new Set());
+    if (found) return found;
   }
   return {};
 }
