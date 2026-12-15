@@ -10,3 +10,7 @@ export function runWithRequestEnv<T>(env: unknown, fn: () => T): T {
 export function requestEnv(): Record<string, unknown> {
   return storage.getStore() ?? isolateEnv;
 }
+
+export function captureRequestEnv(env: unknown) {
+  if (env && typeof env === "object") isolateEnv = env as Record<string, unknown>;
+}
