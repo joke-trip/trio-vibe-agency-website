@@ -17,6 +17,7 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
   const ar = lang === "ar";
   const reduced = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const touchX = useRef<number | null>(null);
   const open = index !== null && items[index] !== undefined;
   const step = useCallback((dir: 1 | -1) => {
@@ -24,11 +25,24 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
     onIndex((index + dir + items.length) % items.length);
   }, [index, items.length, onIndex]);
 
+  // Open/close lifecycle only: scroll lock + focus in, focus back out.
+  // Kept separate from the key handler so stepping between images never
+  // runs the cleanup and steals focus back to the thumbnail.
   useEffect(() => {
     if (!open) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeRef.current?.focus();
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      returnFocusRef.current?.focus();
+      returnFocusRef.current = null;
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowRight") step(ar ? -1 : 1);
@@ -43,7 +57,7 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
       }
     };
     document.addEventListener("keydown", onKey);
-    return () => { document.body.style.overflow = prevOverflow; document.removeEventListener("keydown", onKey); };
+    return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose, step, ar]);
 
   const item = open ? items[index] : undefined;

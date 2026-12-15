@@ -2008,3 +2008,45 @@ svg.lucide{flex:none}
 html,body{background-color:#050403}
 .loading-screen{animation:tvLoaderOut .3s cubic-bezier(.22,1,.36,1) .6s forwards}
 @media(max-width:640px){.hero-main .welcome3d{aspect-ratio:16/8.2}}
+
+/* --- Hologram/hero/background unification 2026-12-15 ---
+   One light source behind the hologram, one ambient layer elsewhere;
+   card edges align with the header grid; brandline is real text. */
+:root{--holo-ease:cubic-bezier(.22,1,.36,1);--section-pad:clamp(1.25rem,4vw,2.75rem)}
+/* Card: compensate translateZ(80px)/perspective(1200px) magnification
+   (~1.071x) so visible edges match the container/header edges. */
+#top .hero-main .welcome3d-card{width:min(520px,89%)}
+.welcome3d-chip-0{inset-inline-start:2.5%}
+.welcome3d-chip-1{inset-inline-end:2.5%}
+.welcome3d-chip-2{inset-inline-end:3.5%}
+/* Logo raster tagline is faint: crop its strip, show crisp real text. */
+.welcome3d-logo{clip-path:inset(0 0 15% 0);margin-bottom:-6.5%}
+.welcome3d-brandline{margin-top:.45rem;font-family:var(--type-display);font-weight:600;
+  font-size:clamp(.82rem,2.6vw,1.05rem);letter-spacing:.16em;color:#fff;
+  text-shadow:0 0 14px oklch(72.3% .181 48.5/.85),0 1px 2px rgba(0,0,0,.8)}
+/* Pause control sits in the scene corner, never over card text. */
+.welcome3d>button{inset-inline-start:auto;inset-inline-end:.25rem;bottom:.25rem}
+/* Sheen is driven by tilt (motion x), not an independent loop. */
+.welcome3d-sheen{animation:none;transform:none;opacity:.9}
+/* Floor reflection: soft mirrored glow under the card. */
+.welcome3d-floor{box-shadow:0 18px 44px -12px oklch(72.3% .181 48.5/.55)}
+/* Background: single ambient rhythm; beam/lights share one duration. */
+.tv-light-a,.tv-light-b,.tv-light-c,.tv-beam{animation-duration:26s}
+.hero-glow-b{animation-duration:26s}
+@media(max-width:640px){
+  .tv-light-b{display:none}
+  .hero-main .welcome3d{aspect-ratio:16/8.8}
+}
+/* Sections/cards/scrollers: one shell rhythm. */
+.home-page>section,.proof-cluster>section{padding-block:var(--section-pad)}
+.proof-cluster section{padding-block:calc(var(--section-pad)*.55)}
+[class*="overflow-x-auto"]{scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+[class*="overflow-x-auto"]>*{scroll-snap-align:start}
+.service-file,.evidence-board{border-radius:var(--brand-radius)}
+/* Type: two families total; display distinguished by weight/scale.
+   Arabic never letter-spaced; English display gets tight tracking. */
+h1,h2,h3,.font-display{font-weight:700;text-wrap:balance}
+html[dir="ltr"] h1,html[dir="ltr"] h2{letter-spacing:-.015em}
+html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{letter-spacing:0;font-weight:700}
+.eyebrow{font-weight:700}
+@media(prefers-reduced-motion:reduce){.welcome3d-sheen{opacity:.5}}

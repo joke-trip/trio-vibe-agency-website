@@ -1,7 +1,6 @@
 import {
   animate,
   motion,
-  useInView,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -35,7 +34,16 @@ export function Welcome3D({
   const ar = lang === "ar";
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { amount: 0.15 });
+  // Start alive on first paint (hero is above the fold): assuming visible
+  // until the observer says otherwise avoids the frozen-then-jumps start.
+  const [inView, setInView] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry?.isIntersecting ?? true), { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   // Visible pause control for the whole scene; the first touch also stops
   // the autonomous drift for good, so the scene never fights the finger.
   const [internalPaused, setInternalPaused] = useState(false);
@@ -67,13 +75,16 @@ export function Welcome3D({
     [0, 1],
     [reduced || userPaused ? 0 : 6, reduced || userPaused ? 0 : -6],
   );
+  const sheenX = useTransform(px, [0, 1], ["-45%", "45%"]);
   const chips = ar ? ["الهوية", "المحتوى", "النمو"] : ["Identity", "Content", "Growth"];
-  const [touched, setTouched] = useState(false);
+  const [interacting, setInteracting] = useState(false);
+  const resumeTimer = useRef<number | undefined>(undefined);
+  const pointerDown = useRef(false);
   const paused = userPaused || !inView;
   // Touch devices: gentle autonomous 3D drift so the scene moves on its
   // own; a finger drag overrides it via onPointer below.
   useEffect(() => {
-    if (reduced || paused || touched || typeof window === "undefined") return;
+    if (reduced || paused || interacting || typeof window === "undefined") return;
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const controls = [
       animate(px, [0.5, 0.62, 0.5, 0.38, 0.5], {
@@ -88,9 +99,22 @@ export function Welcome3D({
       }),
     ];
     return () => controls.forEach((c) => c.stop());
-  }, [reduced, paused, touched, px, py]);
+  }, [reduced, paused, interacting, px, py]);
+  const release = () => {
+    pointerDown.current = false;
+    // Spring back to centre, then resume the autonomous drift shortly
+    // after — touch must never leave the hologram stuck tilted.
+    animate(px, 0.5, { type: "spring", stiffness: 90, damping: 14 });
+    animate(py, 0.5, { type: "spring", stiffness: 90, damping: 14 });
+    window.clearTimeout(resumeTimer.current);
+    resumeTimer.current = window.setTimeout(() => setInteracting(false), 1400);
+  };
   const onPointer = (e: React.PointerEvent) => {
-    if (e.pointerType === "touch") setTouched(true);
+    if (e.pointerType === "touch") {
+      if (!pointerDown.current) return; // never fight vertical scroll
+      window.clearTimeout(resumeTimer.current);
+      setInteracting(true);
+    }
     if (reduced || userPaused || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     if (!Number.isFinite(e.clientX) || !rect.width) return;
@@ -103,12 +127,11 @@ export function Welcome3D({
       data-stage={stage}
       className={`welcome3d${paused ? " welcome3d-paused" : ""}`}
       onPointerMove={onPointer}
-      onPointerDown={onPointer}
+      onPointerDown={(e) => { pointerDown.current = true; onPointer(e); }}
+      onPointerUp={release}
+      onPointerCancel={release}
       onPointerLeave={(e) => {
-        if (e.pointerType === "mouse") {
-          px.set(0.5);
-          py.set(0.5);
-        }
+        if (e.pointerType === "mouse") release();
       }}
     >
       <motion.div
@@ -141,13 +164,14 @@ export function Welcome3D({
             </p>
             <img
               src={LOGO_DATA_URI}
-              alt="Trio Vibe"
+              alt="Trio Vibe — you imagine, we creat"
               width="480"
               height="142"
               fetchPriority="high"
               decoding="sync"
               className="welcome3d-logo"
             />
+            <p className="welcome3d-brandline" dir="ltr">you imagine, we creat</p>
             <p className="welcome3d-tag">
               {ar
                 ? "هوية · محتوى · نمو يقاس بالأرقام"
@@ -160,7 +184,7 @@ export function Welcome3D({
               <i />
               <i />
             </span>
-            <span aria-hidden className="welcome3d-sheen" />
+            <motion.span aria-hidden className="welcome3d-sheen" {...(reduced ? {} : { style: { x: sheenX } })} />
           </div>
           {chips.map((chip, i) => (
             <span
