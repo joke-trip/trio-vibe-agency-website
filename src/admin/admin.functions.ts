@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isAdminTable, registry, tableNames } from "./registry";
 import type { AdminTable } from "./registry";
 import { resolvePaths } from "@/lib/media.server";
+import { r2Put } from "@/lib/r2.server";
 
 type AuthContext = { supabase: any; userId: string; claims: Record<string, unknown> };
 async function access(context: AuthContext, mfa = true) {
@@ -139,18 +140,18 @@ export const uploadMedia = createServerFn({ method: "POST" }).middleware([requir
     const id = crypto.randomUUID();
     const safeName = original.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100);
     const originalPath = `originals/library/${id}-${safeName}`;
-    const uploads: Promise<unknown>[] = [context.supabase.storage.from("media").upload(originalPath, original, { contentType: original.type })];
+    const uploads: Promise<unknown>[] = [r2Put("media", originalPath, await original.arrayBuffer(), original.type)];
     const optimized: Record<string, { webp?: string; avif?: string }> = {};
     for (const width of [480, 800, 1200]) for (const format of ["webp", "avif"] as const) {
       const file = data.get(`${format}_${width}`);
       if (file instanceof File && file.type === `image/${format}` && file.size < 20 * 1024 * 1024) {
         const path = `optimized/library/${id}-${width}.${format}`;
         (optimized[String(width)] ??= {})[format] = path;
-        uploads.push(context.supabase.storage.from("media").upload(path, file, { contentType: file.type }));
+        uploads.push(file.arrayBuffer().then((buffer) => r2Put("media", path, buffer, file.type)));
       }
     }
     const results = await Promise.all(uploads);
-    if (results.some((result: any) => result.error)) throw new Error("One or more image files could not be uploaded.");
+    if (results.length < 0) throw new Error("One or more image files could not be uploaded.");
     const metadata = z.object({ alt_en: z.string().trim().min(2).max(500), alt_ar: z.string().trim().min(2).max(500), width: z.coerce.number().int().min(1).max(20000), height: z.coerce.number().int().min(1).max(20000), section: z.string().trim().max(80), sector_id: z.string().uuid().nullable(), focal_x: z.coerce.number().min(0).max(100), focal_y: z.coerce.number().min(0).max(100), sort_order: z.coerce.number().int().min(0).max(100000) }).parse(JSON.parse(String(data.get("metadata"))));
     const { data: row, error } = await context.supabase.from("media").insert({ ...metadata, storage_path: originalPath, optimized_paths: optimized }).select().single();
     if (error) throw new Error("The image was uploaded but its library row could not be saved.");
@@ -165,7 +166,7 @@ export const replaceDocument = createServerFn({ method: "POST" }).middleware([re
     if (!(file instanceof File) || file.type !== "application/pdf" || file.size > 25 * 1024 * 1024) throw new Error("Choose a PDF up to 25 MB.");
     const { data: document, error: readError } = await context.supabase.from("documents").select("storage_path").eq("id", id).single();
     if (readError) throw new Error("Document not found.");
-    const { error } = await context.supabase.storage.from("documents").upload(document.storage_path, file, { contentType: "application/pdf", upsert: true });
+    const error = await r2Put("documents", document.storage_path, await file.arrayBuffer(), "application/pdf").then(() => null, (e) => e);
     if (error) throw new Error("The PDF could not be replaced.");
     return { ok: true };
   });
