@@ -2135,3 +2135,6 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{letter-spacing:0;font-w
 @media(prefers-reduced-motion:reduce){
   .welcome3d-logo-wrap,.welcome3d-logo{animation:none!important}
 }
+@media(max-width:640px){
+  #top .hero-main .welcome3d-tag{font-size:.84rem;max-width:calc(100% - 4.75rem);white-space:normal;text-align:center}
+}
