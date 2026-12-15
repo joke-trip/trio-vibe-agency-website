@@ -1,0 +1,12 @@
+name = "trio-vibe-migrate"
+main = "worker.js"
+compatibility_date = "2025-09-02"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "trio-vibe-media"
+
+[[r2_buckets]]
+binding = "DOCUMENTS_BUCKET"
+bucket_name = "trio-vibe-documents"
