@@ -71,6 +71,7 @@ function applyHeaders(request: Request, response: Response): Response {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      (globalThis as any).__TV_ENV = env;
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return applyHeaders(request, await normalizeCatastrophicSsrResponse(response));
