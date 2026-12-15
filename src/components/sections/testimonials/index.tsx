@@ -573,13 +573,6 @@ export function Testimonials({ lang }: { lang: Lang }) {
             </button>
           </div>
         </div>
-        <nav aria-label={ar ? "فهرس شهادات العملاء" : "Testimonial index"} className="mt-4">
-          <ul className="flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {TESTIMONIALS.map((item, i) => (
-              <li key={item.name_en} className="shrink-0 snap-start"><button type="button" onClick={() => goTo(i)} aria-current={i === index} className={`chip-link ${i === index ? "border-primary bg-primary/10 text-primary" : "border-border bg-card/60 text-muted-foreground hover:border-primary/60 hover:text-primary"}`}><bdi>{ar ? item.name_ar : item.name_en}</bdi></button></li>
-            ))}
-          </ul>
-        </nav>
         <p className="mt-3 text-xs leading-5 text-muted-foreground">
           {ar
             ? "الشهادات بكلمات العملاء نفسها، ونطاق الشغل المذكور فيها يعكس وقت تنفيذها."

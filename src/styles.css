@@ -2409,7 +2409,6 @@ main :where([class*="overflow-x-auto"])>*{scroll-snap-align:start}
 @media(min-width:640px){:root{--gutter:1.5rem;--header-offset:calc(7.5rem + env(safe-area-inset-top))}}
 .page-top{padding-top:var(--header-offset)}
 .card-surface{border-radius:var(--card-radius);border:1px solid var(--card-border);background:var(--card);box-shadow:var(--card-shadow)}
-.chip-link{display:inline-flex;min-height:var(--chip-h);align-items:center;gap:.5rem;border-radius:999px;border:1px solid var(--border);padding-inline:1rem;font-size:.875rem;font-weight:700}
 .icon-btn{display:grid;width:var(--icon-btn);height:var(--icon-btn);min-width:var(--icon-btn);min-height:var(--icon-btn);place-items:center;border-radius:999px;border:1px solid var(--border)}
 .scroller-cards,.scroller-chips{overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:var(--gutter);overscroll-behavior-inline:contain;scrollbar-width:none}
 .scroller-cards::-webkit-scrollbar,.scroller-chips::-webkit-scrollbar{display:none}

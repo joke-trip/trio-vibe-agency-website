@@ -179,21 +179,6 @@ export function ServiceIndex({ capabilities, services, lang, variant: _variant =
 
   return (
     <>
-      {/* Anchor jump-nav: all four groups stay visible below; these links
-          only scroll, they never hide or swap content. */}
-      <nav aria-label={ar ? "مجموعات الخدمات" : "Service groups"} className="sticky top-24 z-30 flex gap-2 overflow-x-auto rounded-2xl border border-border/70 bg-background/85 p-2 backdrop-blur-xl sm:flex-wrap sm:overflow-visible">
-        {GROUPS.map((group, index) => (
-          <a
-            key={group.key}
-            href={`#services-${group.key}`}
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <span className="bidi-num text-xs font-bold text-primary">0{index + 1}</span>
-            {ar ? group.name_ar : group.name_en}
-            <span className="bidi-num rounded-full bg-primary/15 px-2 py-0.5 text-xs font-bold text-primary">{group.items.length}</span>
-          </a>
-        ))}
-      </nav>
 
       <div className="mt-4 space-y-4 lg:space-y-6">
         {GROUPS.map((group, groupIndex) => {

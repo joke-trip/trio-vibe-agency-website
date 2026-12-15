@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { getHomeContent } from "@/lib/home.functions";
 import { PortfolioUnified } from "@/components/sections/work/portfolio-unified";
@@ -37,58 +36,6 @@ export const Route = createFileRoute("/$lang/work/")({
   component: WorkRoute,
 });
 
-// Sticky jump bar between the two halves of this page — sectors and
-// their companies above, Case studies below — so the client can cross
-// between them from anywhere on the page, on mobile and desktop. It
-// sits as a direct child of <main>, so it stays stuck through both
-// sections instead of scrolling away with the first one.
-function WorkJumpNav({ ar }: { ar: boolean }) {
-  const [active, setActive] = useState<"sectors" | "cases">("cases");
-
-  useEffect(() => {
-    const update = () => {
-      const archive = document.getElementById("portfolio-sectors");
-      setActive(archive && archive.getBoundingClientRect().top <= 220 ? "sectors" : "cases");
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-
-  const linkClass = (isActive: boolean) =>
-    `flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-full px-2 py-2 text-center text-[0.8rem] transition-colors min-[400px]:text-sm sm:flex-none sm:px-6 ${isActive ? "btn-chip-active font-semibold" : "btn-chip"}`;
-
-  return (
-    <div className="container-site sticky top-[4.5rem] z-40">
-      <nav
-        aria-label={ar ? "أقسام معرض الأعمال" : "Portfolio sections"}
-        className="mx-auto flex w-full gap-1 rounded-full border border-border bg-background/95 p-1 shadow-lg shadow-black/20 backdrop-blur sm:w-fit"
-      >
-        <a
-          href="#case-studies"
-          aria-current={active === "cases" ? "true" : undefined}
-          onClick={() => setActive("cases")}
-          className={linkClass(active === "cases")}
-        >
-          {ar ? "دراسات الحالة حسب الخدمة" : "Case studies by service"}
-        </a>
-        <a
-          href="#portfolio-sectors"
-          aria-current={active === "sectors" ? "true" : undefined}
-          onClick={() => setActive("sectors")}
-          className={linkClass(active === "sectors")}
-        >
-          {ar ? "أرشيف الصور حسب القطاع" : "Visual archive by sector"}
-        </a>
-      </nav>
-    </div>
-  );
-}
-
 function WorkRoute() {
   const content = Route.useLoaderData();
   const ar = content.lang === "ar";
@@ -107,7 +54,6 @@ function WorkRoute() {
             : "Case studies come first, organised by our four services: strategy, branding, content and websites. Below them sits a separate visual archive by sector and company, so the story never mixes with image samples."}
         </p>
       </section>
-      <WorkJumpNav ar={ar} />
       <div className="[&>section]:scroll-mt-36">
         <CaseStudies lang={content.lang} />
       </div>

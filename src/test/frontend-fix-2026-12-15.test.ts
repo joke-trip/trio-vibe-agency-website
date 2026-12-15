@@ -49,4 +49,23 @@ describe("frontend follow-up: fonts, home presentation", () => {
     expect(home).not.toContain('aria-label={lang === "en" ? "On this page"');
     expect(read("src/styles.css")).toContain("scroll-margin-top:6.5rem");
   });
+
+  it("no duplicate name-chip or jump indexes anywhere", () => {
+    const files = [
+      "src/components/sections/work/case-studies.tsx",
+      "src/components/sections/testimonials/index.tsx",
+      "src/components/sections/service-index.tsx",
+      "src/routes/$lang.work.case.$slug.tsx",
+      "src/routes/$lang.work.index.tsx",
+    ].map(read).join("\n");
+    for (const gone of [
+      "فهرس شهادات العملاء", "Testimonial index",
+      "كل دراسات الحالة", "All case studies",
+      "مجموعات الخدمات", "Service groups",
+      "أقسام الحالة", "Case sections",
+      "أقسام معرض الأعمال", "Portfolio sections",
+      "WorkJumpNav", "chip-link",
+    ]) expect(files).not.toContain(gone);
+    expect(read("src/styles.css")).not.toContain(".chip-link");
+  });
 });

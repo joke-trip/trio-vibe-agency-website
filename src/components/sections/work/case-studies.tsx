@@ -366,13 +366,6 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
             );
           })}
         </div>
-        <nav aria-label={ar ? "كل دراسات الحالة" : "All case studies"} className="mt-4">
-          <ul className="flex flex-wrap gap-2">
-            {caseStudies.map((c) => (
-              <li key={c.slug}><a href={`/${lang}/work/case/${c.slug}`} className="chip-link border-border bg-card/60 text-muted-foreground hover:border-primary/60 hover:text-primary"><bdi>{c.client}</bdi></a></li>
-            ))}
-          </ul>
-        </nav>
         <p className="mt-3 text-center text-xs text-muted-foreground">
           {ar
             ? "اضغط أي ملف أو اسحب اللوحة — كل قضية تُفتح في مكانها"
