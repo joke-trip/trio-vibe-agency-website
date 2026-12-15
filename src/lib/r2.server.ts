@@ -7,10 +7,18 @@ type R2Bucket = {
 
 import { requestEnv } from "./request-env.server";
 
+function findBindings(value: unknown, depth: number, seen: Set<unknown>): Record<string, R2Bucket | undefined> | null {
+  if (!value || typeof value !== "object" || depth < 0 || seen.has(value)) return null;
+  seen.add(value);
+  const record = value as Record<string, unknown>;
+  if (record["MEDIA_BUCKET"] || record["DOCUMENTS_BUCKET"]) return record as Record<string, R2Bucket | undefined>;
+  for (const key of Object.keys(record)) {
+    try { const found = findBindings(record[key], depth - 1, seen); if (found) return found; } catch { /* ignore */ }
+  }
+  return null;
+}
 async function bindings(): Promise<Record<string, R2Bucket | undefined>> {
-  const env = requestEnv() as Record<string, R2Bucket | undefined>;
-  if (env["MEDIA_BUCKET"] || env["DOCUMENTS_BUCKET"]) return env;
-  return {};
+  return findBindings(requestEnv(), 6, new Set()) ?? {};
 }
 
 export async function r2Bucket(bucket: string): Promise<R2Bucket> {

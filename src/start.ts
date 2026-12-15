@@ -6,7 +6,7 @@ import { captureRequestEnv } from "./lib/request-env.server";
 
 const envMiddleware = createMiddleware().server(async (ctx) => {
   const c = ctx as unknown as Record<string, any>;
-  captureRequestEnv(c["context"]?.cloudflare?.env ?? c["request"]?.context?.cloudflare?.env ?? c["context"]?.env);
+  captureRequestEnv(c);
   return ctx.next();
 });
 
