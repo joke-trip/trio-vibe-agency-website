@@ -190,11 +190,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      // Default title/description: not-found renders and the
+      // ssr:false admin shell otherwise ship HTML with no <title>.
+      // Page heads override these.
+      { title: "Trio Vibe — Marketing Agency in Egypt, Saudi Arabia & the UAE" },
+      { name: "description", content: "Brand identity, content systems and performance campaigns for brands in Egypt, Saudi Arabia and the UAE, with published pricing." },
       { property: "og:site_name", content: "Trio Vibe" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "shortcut icon", href: "/favicon.ico" },
     ],
   }),
   shellComponent: RootShell,
@@ -343,9 +349,14 @@ function RootComponent() {
       }).data.subscription.unsubscribe,
     [router],
   );
+  // Admin/auth are ssr:false tools: the animated background's
+  // reduced-motion/small-screen state differs between the SSR shell
+  // and a phone's first client render (hydration mismatch), and it
+  // only costs compositing there. Keep it on public pages only.
+  const isToolRoute = pathname.startsWith("/admin") || pathname.startsWith("/auth");
   return (
     <QueryClientProvider client={queryClient}>
-      <BackgroundGlow />
+      {isToolRoute ? null : <BackgroundGlow />}
       <div id="main-content" className="relative z-[1]">
         <Outlet />
       </div>

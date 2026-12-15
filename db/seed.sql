@@ -1,3 +1,5 @@
+-- STATUS 2026-12-15: fresh-rebuild data only. NEVER re-run on live (overwrites
+-- admin edits). See docs/DB-AND-ASSETS.md.
 -- Trio Vibe complete bilingual seed. Run after all schema migrations.
 
 -- 01-settings.sql

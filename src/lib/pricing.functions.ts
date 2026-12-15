@@ -58,10 +58,13 @@ export const getPricingPlans = createServerFn({ method: "GET" })
           };
         };
       }).from("pricing_plans");
-      // select("*") on purpose: deliverables/excluded/duration columns
-      // land via db/master-audit-pricing-columns.sql, and naming a
-      // missing column would error the whole query into the [] fallback.
-      const { data, error } = await table.select("*").eq("visible", true).order("sort_order");
+      // Explicit columns; deliverables/excluded/duration land via
+      // db/master-audit-pricing-columns.sql, so if naming them errors
+      // (migration pending) retry once with the base list instead of
+      // dropping to the [] fallback or select("*").
+      const base = "slug,name_en,name_ar,promise_en,promise_ar,who_en,who_ar,features_en,features_ar,price_from,billing_period,most_chosen,sort_order,visible";
+      let { data, error } = await table.select(`${base},deliverables_en,deliverables_ar,excluded_en,excluded_ar,duration_en,duration_ar`).eq("visible", true).order("sort_order");
+      if (error) ({ data, error } = await table.select(base).eq("visible", true).order("sort_order"));
       if (error || !data) return [];
       return data.map(toPlan).filter((plan): plan is Plan => plan !== null);
     } catch {

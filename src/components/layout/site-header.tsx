@@ -391,7 +391,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 ? "calc(0.5rem + env(safe-area-inset-top))"
                 : "calc(0.75rem + env(safe-area-inset-top))",
           }}
-          className={`hdr-bar pointer-events-auto relative z-[60] flex items-center justify-between gap-3 rounded-2xl border px-3 transition-[background-color,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-5 xl:px-4 ${shrunk && !open ? "py-1" : "py-2"} ${open ? "border-transparent bg-transparent shadow-none" : shrunk ? "border-border bg-background/85 shadow-[0_18px_44px_-18px_rgb(0_0_0/0.85)] backdrop-blur-xl" : "border-border/60 bg-background/55 backdrop-blur-md"}`}
+          className={`hdr-bar pointer-events-auto relative z-[60] flex items-center justify-between gap-3 rounded-2xl border px-3 transition-[background-color,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-5 xl:px-4 ${shrunk && !open ? "py-1" : "py-2"} ${open || shrunk ? "border-primary/25 bg-[oklch(12.5%_0.01_45/0.97)] shadow-[0_18px_44px_-18px_rgb(0_0_0/0.9)]" : "border-primary/20 bg-[oklch(13%_0.01_45/0.94)] shadow-[0_14px_36px_-20px_rgb(0_0_0/0.9)]"}`}
         >
           <span aria-hidden className="hdr-glow" />
           <span aria-hidden className="hdr-thread-line" />
@@ -524,12 +524,12 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               initial={
                 reduced
                   ? { opacity: 0 }
-                  : { opacity: 0, x: ar ? "-8%" : "8%", clipPath: "inset(0 0 100% 0)" }
+                  : { opacity: 0, y: -14 }
               }
-              animate={{ opacity: 1, x: 0, clipPath: "inset(0 0 0% 0)" }}
+              animate={{ opacity: 1, y: 0 }}
               exit={reduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
               transition={{ duration: reduced ? 0 : 0.34, ease }}
-              className="mobile-menu hdr-menu pointer-events-auto fixed inset-0 z-50 flex h-dvh flex-col overflow-y-auto bg-background/92 px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(5.5rem+env(safe-area-inset-top))] backdrop-blur-xl sm:px-8 lg:hidden"
+              className="mobile-menu hdr-menu pointer-events-auto fixed inset-0 z-50 flex h-dvh flex-col overflow-y-auto overscroll-contain bg-[#0b0806] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(5.25rem+env(safe-area-inset-top))] sm:px-8 lg:hidden"
             >
               <div aria-hidden dir="ltr" className="hdr-tape">
                 <span className="hdr-tape-track">
@@ -537,7 +537,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                   <span>{labels.tape.repeat(4)}</span>
                 </span>
               </div>
-              <p className="eyebrow mb-2 mt-5 flex items-center gap-3">
+              <p className="eyebrow mb-1 mt-3 flex items-center gap-3">
                 <span>{labels.menu}</span>
                 <span aria-hidden className="hdr-case-no hdr-case-no-lg inline-flex items-baseline gap-1">
                   <bdi dir="ltr">{String(links.length).padStart(2, "0")}</bdi>
@@ -556,7 +556,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                       to={link.to}
                       params={link.params}
                       aria-current={isActive(link.href) ? "page" : undefined}
-                      className={`hdr-menu-link group relative flex min-h-14 items-center gap-3 border-b border-border py-3 ps-9 font-display text-[1.75rem] font-bold leading-tight ${isActive(link.href) ? "is-active text-primary" : ""}`}
+                      className={`hdr-menu-link group relative flex min-h-12 items-center gap-3 border-b border-border py-2 ps-9 font-display text-[1.5rem] font-bold leading-tight ${isActive(link.href) ? "is-active text-primary" : ""}`}
                     >
                       <span aria-hidden className="hdr-menu-pin" />
                       <span aria-hidden dir="ltr" className="hdr-case-no hdr-case-no-menu">
@@ -572,7 +572,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 initial={reduced ? false : { opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: reduced ? 0 : 0.38, duration: 0.45, ease }}
-                className="mt-6"
+                className="mt-4"
               >
                 <Cta href={`/${lang}/contact`} className="w-full">
                   {labels.start}

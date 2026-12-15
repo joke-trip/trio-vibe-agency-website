@@ -1,6 +1,7 @@
 import { localSrcSet, localThumb } from "@/lib/responsive-image";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { getHomeContent } from "@/lib/home.functions";
+import { getShellContent } from "@/lib/shell.functions";
+import { fitMetaDescription } from "@/lib/seo-text";
 import { pageHead, jsonLd, breadcrumbJsonLd } from "@/components/seo/meta";
 import { localized } from "@/lib/content.types";
 import { contactHref } from "@/lib/contact-prefill";
@@ -13,7 +14,9 @@ import { trackEvent } from "@/lib/analytics";
 
 export const Route = createFileRoute("/$lang/work/case/$slug")({
   loader: async ({ params }) => {
-    const content = await getHomeContent({ data: { lang: params.lang as "en" | "ar" } });
+    // Shell only: this page needs siteUrl/ogUrl/lang, not the whole
+    // home payload (sections, portfolio, media) it used to serialize.
+    const content = await getShellContent({ data: { lang: params.lang as "en" | "ar" } });
     const study = caseStudyBySlug(params.slug);
     if (!study) throw notFound();
     return { content, study };
@@ -25,7 +28,7 @@ export const Route = createFileRoute("/$lang/work/case/$slug")({
       siteUrl: loaderData?.content.siteUrl ?? "",
       path: `/${lang}/work/case/${params.slug}`,
       title: loaderData?.study ? `${loaderData.study.client} — ${lang === "ar" ? "دراسة حالة" : "Case study"} — Trio Vibe` : "Trio Vibe",
-      description: loaderData?.study ? (lang === "ar" ? loaderData.study.summary_ar : loaderData.study.summary_en) : "",
+      description: loaderData?.study ? fitMetaDescription(lang === "ar" ? loaderData.study.summary_ar : loaderData.study.summary_en, lang) : "",
       ...(loaderData?.content.ogUrl ? { image: loaderData.content.ogUrl } : {}),
     });
     return { ...head, scripts: [

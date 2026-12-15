@@ -25,9 +25,32 @@ export function BackgroundGlow() {
     return () => query.removeEventListener("change", update);
   }, []);
   const calm = reduced || smallScreen;
+  // Pause infinite decorative animations while their element is off
+  // screen (evidence figures, marquees, hero scene): identity motion
+  // resumes untouched when scrolled back into view.
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.target.classList.toggle("anim-offscreen", !e.isIntersecting)),
+      { rootMargin: "80px" },
+    );
+    const scan = () =>
+      document
+        .querySelectorAll(".evidence-figure,.marquee-track,.welcome3d,.hero-detective-figure,.hdr-tape-track")
+        .forEach((el) => io.observe(el));
+    scan();
+    let queued = false;
+    const mo = new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; scan(); });
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => { io.disconnect(); mo.disconnect(); };
+  }, []);
   const { scrollYProgress } = useScroll();
   const y = useTransform(scrollYProgress, [0, 1], ["-6%", reduced ? "-6%" : "34%"]);
-  const glowOpacity = useTransform(scrollYProgress, [0, 0.08, 0.2, 1], [1, 0.72, 0.42, 0.34]);
+  const glowOpacity = useTransform(scrollYProgress, [0, 0.08, 0.2, 1], [0.62, 0.5, 0.34, 0.26]);
   const x = useTransform(scrollYProgress, [0, 0.5, 1], ["0%", reduced ? "0%" : "6%", "0%"]);
   const px = useMotionValue(-400);
   const py = useMotionValue(-400);
@@ -46,7 +69,7 @@ export function BackgroundGlow() {
     };
   }, [calm, px, py]);
   return (
-    <motion.div aria-hidden className="tv-bg" style={{ opacity: reduced ? 0.55 : glowOpacity }}>
+    <motion.div aria-hidden className="tv-bg" style={{ opacity: reduced ? 0.4 : glowOpacity }}>
       <motion.div className="tv-bg-glow" style={{ y, x, ...(calm ? null : { willChange: "transform, opacity" as const }) }}
         animate={calm ? { scale: 1, opacity: 0.85 } : { scale: [1, 1.14, 1], opacity: [0.75, 1, 0.75] }}
         transition={calm ? { duration: 0 } : { duration: 7, repeat: Infinity, ease: "easeInOut" }} />

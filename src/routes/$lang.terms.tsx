@@ -13,7 +13,7 @@ export const Route = createFileRoute("/$lang/terms")({
       siteUrl: loaderData?.siteUrl ?? "",
       path: `/${lang}/terms`,
       title: lang === "en" ? "Terms & Conditions — Trio Vibe" : "الشروط والأحكام — Trio Vibe",
-      description: lang === "en" ? "The basic terms for using the Trio Vibe website and requesting a quote." : "الشروط الأساسية لاستخدام موقع Trio Vibe وطلب عرض سعر.",
+      description: lang === "en" ? "The basic terms for using the Trio Vibe website and requesting a quote: scope, pricing, payment, revisions, delivery dates, intellectual property and cancellation." : "الشروط الأساسية لاستخدام موقع Trio Vibe وطلب عرض سعر: النطاق والتسعير والدفع والمراجعات ومواعيد التسليم والملكية الفكرية والإلغاء.",
     });
     return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "الشروط" : "Terms", ""]])] };
   },

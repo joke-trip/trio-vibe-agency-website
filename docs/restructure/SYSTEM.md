@@ -14,4 +14,4 @@ Checkpoint: no tool checkpoint feature used; rollback branch is `restructure/sta
 | better-accessibility | focus, targets, labels, motion | yes |
 
 Token groups found: color, radius, three font generations, ease/duration, gradients, component utilities, keyframes.
-Font files in repo at baseline: none; four Google families loaded remotely (Space Grotesk, Manrope, Changa, IBM Plex Sans Arabic).
+Font files in repo at baseline: none; four Google families loaded remotely (Space Grotesk, Manrope, Changa, IBM Plex Sans Arabic). Historical baseline only — current shipped type is two self-hosted Fontsource families (Space Grotesk Variable + IBM Plex Sans Arabic); see TYPE.md and DESIGN-SYSTEM.md.

@@ -5,9 +5,10 @@ import { getInsights } from "@/lib/insights.functions";
 import { localized } from "@/lib/content.types";
 import { InsightsIndex } from "@/components/insights/insights-index";
 import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
+import { fitMetaDescription, parsePageParam } from "@/lib/seo-text";
 
 export const Route = createFileRoute("/$lang/insights/category/$category")({
-  validateSearch: z.object({ page: z.coerce.number().int().min(1).optional() }),
+  validateSearch: z.object({ page: z.unknown().transform(parsePageParam).optional() }),
   loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
   loader: async ({ params, deps }) => {
     const canonical = categoryAlias[params.category];
@@ -18,7 +19,8 @@ export const Route = createFileRoute("/$lang/insights/category/$category")({
     const lang = params.lang as "en" | "ar";
     const category = loaderData?.categories.find((item) => item.slug === params.category);
     const name = category ? localized(category, "title", lang) : "Articles";
-    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/insights/category/${params.category}`, title: lang === "en" ? `${name} Articles — Trio Vibe` : `مقالات ${name} — Trio Vibe`, description: lang === "en" ? `${name} articles for brands in Egypt, Saudi Arabia and the UAE, published by Trio Vibe.` : `مقالات ${name} للعلامات في مصر والسعودية والإمارات، منشورة من Trio Vibe.` });
+    const page = loaderData?.page ?? 1;
+    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/insights/category/${params.category}${page > 1 ? `?page=${page}` : ""}`, title: lang === "en" ? `${name} Articles — Trio Vibe` : `مقالات ${name} — Trio Vibe`, description: fitMetaDescription(lang === "en" ? `${name} articles for brands in Egypt, Saudi Arabia and the UAE, published by Trio Vibe.` : `مقالات ${name} للعلامات في مصر والسعودية والإمارات، منشورة من Trio Vibe.`, lang, lang === "en" ? "Practical guides with checklists, costs and methods you can apply before spending on campaigns." : "أدلة عملية بقوائم فحص وتكاليف وطرق تقدر تطبقها قبل ما تصرف على الحملات.") });
     return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "المقالات" : "Articles", `/${lang}/insights`], [name, ""]])] };
   },
   component: CategoryRoute,

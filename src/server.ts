@@ -58,20 +58,31 @@ function applyHeaders(request: Request, response: Response): Response {
   headers.set("content-security-policy", "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://media.triovibe.agency https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; media-src 'self' blob: https://media.triovibe.agency; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
   headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
   const privatePath = url.pathname.startsWith("/admin") || url.pathname.startsWith("/auth") || url.pathname.startsWith("/api/");
-  if (privatePath) headers.set("x-robots-tag", "noindex, nofollow");
+  if (privatePath || response.status === 404) headers.set("x-robots-tag", "noindex, nofollow");
+  if (response.status === 404) headers.set("cache-control", "public, s-maxage=300, stale-while-revalidate=3600");
   const assetPath = /^\/(assets|brand|brand-logos|client-logos|articles|case-studies)\//.test(url.pathname);
   if (assetPath) {
     headers.set("cache-control", url.pathname.startsWith("/assets/")
       ? "public, max-age=31536000, immutable"
       : "public, max-age=2592000, stale-while-revalidate=604800");
-  } else if (request.method === "GET" && response.status < 400 && !privatePath && (headers.get("content-type") ?? "").includes("text/html")) {
-    headers.set("cache-control", "public, s-maxage=60, stale-while-revalidate=300");
+  } else if (request.method === "GET" && response.status === 200 && !privatePath && (headers.get("content-type") ?? "").includes("text/html")) {
+    // 60s s-maxage sent nearly every view back to SSR; a burst then
+    // queued on the worker (1102/503). Public pages change only on an
+    // admin edit, so cache 10 minutes at the edge, serve stale for an
+    // hour while revalidating, and keep serving stale for a day if the
+    // origin errors instead of surfacing the 503.
+    headers.set("cache-control", "public, s-maxage=600, stale-while-revalidate=3600, stale-if-error=86400");
   }
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    // Browsers and crawlers probe /favicon.ico even when the page
+    // declares a PNG icon; it 404'd. Send them to the real icon.
+    if (new URL(request.url).pathname === "/favicon.ico") {
+      return applyHeaders(request, new Response(null, { status: 301, headers: { location: "/favicon.png", "cache-control": "public, max-age=2592000, immutable" } }));
+    }
     try {
       const handler = await getServerEntry();
       const response = await runWithRequestEnv(env, () => handler.fetch(request, env, ctx));

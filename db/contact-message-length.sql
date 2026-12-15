@@ -1,3 +1,6 @@
+-- STATUS 2026-12-15: SUPERSEDED by supabase/migrations/20261214063629_*.sql
+-- (drops the message/service checks, adds validate_contact_submission_text trigger).
+-- Kept for history; do not run on current live. See docs/DB-AND-ASSETS.md.
 -- Contact message length: relax the 10-char minimum.
 -- Run manually in the Supabase SQL editor (project rule: do not
 -- edit supabase/migrations by hand). Safe to re-run.

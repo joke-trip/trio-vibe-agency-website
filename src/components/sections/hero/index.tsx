@@ -201,7 +201,7 @@ export function Hero({
                     : "إيقاف تدوير المراحل"
               }
               onClick={() => setUserPaused((v) => !v)}
-              className="grid size-11 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="grid size-[44px] shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {userPaused ? (
                 <Play aria-hidden className="size-5" />

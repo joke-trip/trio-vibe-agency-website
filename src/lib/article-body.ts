@@ -334,14 +334,14 @@ export function readingMinutes(markdown: string, lang: Lang): number {
 export function articleSeoTitle({ seoTitle, title }: { seoTitle?: string | null; title: string }): string {
   const suffix = " — Trio Vibe";
   const stored = (seoTitle ?? "").trim();
-  if (stored && stored.length <= 65 && !stored.includes(" | ")) {
+  if (stored && stored.length + (stored.includes("Trio Vibe") ? 0 : suffix.length) <= 60 && !stored.includes(" | ")) {
     return stored.includes("Trio Vibe") ? stored : `${stored}${suffix}`;
   }
   const clean = title.trim().replace(/\s+/g, " ");
-  if (clean.length + suffix.length <= 65) return `${clean}${suffix}`;
+  if (clean.length + suffix.length <= 60) return `${clean}${suffix}`;
   const clause = clean.split(/(?<=[؟?])\s+|:\s+|\s+—\s+/)[0]?.trim() ?? "";
-  if (clause.length >= 12 && clause.includes(" ") && clause.length + suffix.length <= 65) return `${clause}${suffix}`;
-  const budget = 65 - suffix.length;
+  if (clause.length >= 12 && clause.includes(" ") && clause.length + suffix.length <= 60) return `${clause}${suffix}`;
+  const budget = 60 - suffix.length;
   const trimmed = clean.slice(0, budget).replace(/\s+\S*$/, "").replace(/[\s:،,؛;-]+$/, "");
   return `${trimmed}${suffix}`;
 }

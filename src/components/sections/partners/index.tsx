@@ -40,7 +40,7 @@ export function Partners({ lang }: { lang: Lang }) {
         </Reveal>
       </div>
       <div
-        className={`marquee-viewport partners-viewport relative mt-4 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] ${userPaused ? "overflow-x-auto" : ""}`}
+        dir="ltr" className={`marquee-viewport partners-viewport relative mt-4 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] ${userPaused ? "overflow-x-auto" : ""}`}
         onMouseEnter={() => setHoverPaused(true)}
         onMouseLeave={() => setHoverPaused(false)}
         onFocus={() => setHoverPaused(true)}

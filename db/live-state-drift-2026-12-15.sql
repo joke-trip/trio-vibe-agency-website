@@ -1,3 +1,6 @@
+-- STATUS 2026-12-15: PARTLY SUPERSEDED by 202612150001_live_state_alignment.sql
+-- (founders/author_id/bucket flags). The 4 redirect rows below exist ONLY here.
+-- See docs/DB-AND-ASSETS.md.
 -- Record live state verified 2026-12-15 so rebuilds match production.
 -- Idempotent; does not recreate founders or widen access.
 alter table public.articles drop column if exists author_id;

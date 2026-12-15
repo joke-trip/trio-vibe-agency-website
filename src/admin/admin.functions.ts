@@ -54,9 +54,9 @@ export const getAdminData = createServerFn({ method: "GET" }).middleware([requir
     ]);
     const articleIds = (rows ?? []).map((row: any) => row.id);
     const [serviceLinks, sectorLinks, relatedLinks] = articleIds.length ? await Promise.all([
-      context.supabase.from("article_services").select("*").in("article_id", articleIds),
-      context.supabase.from("article_sectors").select("*").in("article_id", articleIds),
-      context.supabase.from("article_related").select("*").in("article_id", articleIds),
+      context.supabase.from("article_services").select("article_id,service_id").in("article_id", articleIds),
+      context.supabase.from("article_sectors").select("article_id,sector_id").in("article_id", articleIds),
+      context.supabase.from("article_related").select("article_id,related_article_id").in("article_id", articleIds),
     ]) : [{ data: [] }, { data: [] }, { data: [] }];
     return { rows: rows ?? [], role, options: { services: services.data ?? [], sectors: sectors.data ?? [], categories: categories.data ?? [], media: media.data ?? [], serviceLinks: serviceLinks.data ?? [], sectorLinks: sectorLinks.data ?? [], relatedLinks: relatedLinks.data ?? [] } };
   });

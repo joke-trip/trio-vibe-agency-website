@@ -13,7 +13,7 @@ export const Route = createFileRoute("/$lang/privacy")({
       siteUrl: loaderData?.siteUrl ?? "",
       path: `/${lang}/privacy`,
       title: lang === "en" ? "Privacy Policy — Trio Vibe" : "سياسة الخصوصية — Trio Vibe",
-      description: lang === "en" ? "How Trio Vibe handles the details you send through this website." : "كيف تتعامل Trio Vibe مع البيانات التي ترسلها عبر هذا الموقع.",
+      description: lang === "en" ? "How Trio Vibe handles the details you send through this website: what the contact form collects, why it is used, where it is stored, and how to ask for it to be deleted." : "كيف تتعامل Trio Vibe مع البيانات التي ترسلها عبر هذا الموقع: ما الذي يجمعه نموذج التواصل، ولماذا يُستخدم، وأين يُحفظ، وكيف تطلب حذفه.",
     });
     return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "سياسة الخصوصية" : "Privacy", ""]])] };
   },

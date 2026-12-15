@@ -84,10 +84,17 @@ export function parseContactPrefill(raw: ContactPrefill): ContactPrefill {
 /** Build the /contact href the calculator and plan cards link to. */
 export function contactHref(lang: string, prefill: ContactPrefill): string {
   const params = new URLSearchParams();
-  for (const key of ["service", "market", "scope", "timeline", "budget", "plan", "intent", "summary"] as const) {
+  for (const key of ["service", "market", "scope", "timeline", "budget", "plan", "intent"] as const) {
     const value = prefill[key];
     if (value) params.set(key, value);
   }
+  // The free-text summary made contact URLs hundreds of characters
+  // (article/case titles, URL-encoded Arabic) on every page that links
+  // to contact. Structured codes already pre-fill the form, so the
+  // summary only rides along when it is the sole hand-off (the typed
+  // goal box), capped short. parseContactPrefill still accepts legacy
+  // summary links.
+  if (!params.size && prefill.summary) params.set("summary", prefill.summary.trim().slice(0, 120));
   const query = params.toString();
   return `/${lang}/contact${query ? `?${query}` : ""}`;
 }

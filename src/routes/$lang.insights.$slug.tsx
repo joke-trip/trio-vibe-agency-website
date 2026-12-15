@@ -13,6 +13,8 @@ import { Downloads } from "@/components/sections/downloads";
 import { articleBrandCover, articleLinks, categoryAlias, fallbackArticles, fallbackCategories } from "@/lib/fallback-content";
 import { localSrcSet } from "@/lib/responsive-image";
 import { contactHref } from "@/lib/contact-prefill";
+import { SHORT_REDIRECTS } from "@/lib/short-redirects";
+import { fitMetaDescription } from "@/lib/seo-text";
 import { trackEvent } from "@/lib/analytics";
 import { ogArticleSeeds } from "@/lib/og-articles";
 import { detectiveRoleById, detectiveRoleForCategory } from "@/lib/detective-system";
@@ -21,6 +23,11 @@ import { DetectiveRoleCard } from "@/components/ui/detective-role";
 export const Route = createFileRoute("/$lang/insights/$slug")({
   loader: async ({ params }) => {
     const lang = params.lang as "en" | "ar";
+    // Legacy category-shaped URLs (e.g. /en/insights/marketing-strategy)
+    // match this article route, so the splat redirect handler never sees
+    // them and they 404'd. Honour the static redirect map first.
+    const legacy = SHORT_REDIRECTS[`/${lang}/insights/${params.slug}`];
+    if (legacy) throw redirect({ href: legacy, code: 301 });
     const content = await getArticle({ data: { lang, slug: params.slug } });
     if (!content) throw notFound();
     // The language switcher only swaps the /en|/ar prefix. When this
@@ -40,12 +47,18 @@ export const Route = createFileRoute("/$lang/insights/$slug")({
     // the UAE" to an already long stored seo_title produced ~190-char
     // titles that truncated mid-word. articleSeoTitle caps at 65 chars.
     const title = article ? articleSeoTitle({ seoTitle: localized(article, "seo_title", lang), title: localized(article, "title", lang) }) : "Articles — Trio Vibe";
-    const description = article ? localized(article, "seo_description", lang) || localized(article, "excerpt", lang) : "Trio Vibe Articles";
+    const description = article ? fitMetaDescription(localized(article, "seo_description", lang) || localized(article, "excerpt", lang), lang, localized(article, "excerpt", lang)) : "Trio Vibe Articles";
     // Canonical/hreflang use each language's own slug (slug_ar may differ
     // from slug_en on DB articles) instead of blindly swapping the prefix
     // on the visited URL. og:image is a real JPEG, never the SVG cover.
+    // Raster cover when the article has one; otherwise the stable
+    // branded JPEG. The old per-title query URL served identical bytes
+    // under hundreds of cache keys and some crawlers dropped it.
+    const coverSrc = loaderData?.cover?.src;
     const ogImage = article
-      ? articleOgImage({ siteUrl: loaderData?.siteUrl ?? "", title: localized(article, "title", lang), lang, coverSrc: loaderData?.cover?.src })
+      ? (coverSrc && /\.(jpe?g|png|webp)(\?|$)/i.test(coverSrc) && !/\/object\/(public|sign)\//.test(coverSrc)
+          ? articleOgImage({ siteUrl: loaderData?.siteUrl ?? "", title: localized(article, "title", lang), lang, coverSrc })
+          : `${loaderData?.siteUrl ?? ""}/og-default.jpg`)
       : loaderData?.ogUrl;
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: article ? `/${lang}/insights/${slugFor(article, lang)}` : `/${lang}/insights/${params.slug}`, ...(article ? { alternatePath: `/${lang === "ar" ? "en" : "ar"}/insights/${slugFor(article, lang === "ar" ? "en" : "ar")}` } : {}), title, description, ...(ogImage ? { image: ogImage } : {}), type: "article" });
     return { ...head, scripts: [jsonLd({ "@context": "https://schema.org", "@graph": [

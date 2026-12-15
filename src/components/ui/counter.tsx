@@ -36,11 +36,11 @@ export function Counter({
     }
     if (!inView) return;
     const controls = animate(0, value, {
-      duration: 1.7,
+      duration: 1.15,
       delay,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: setDisplay,
-      onComplete: () => setLanded(true),
+      onComplete: () => { setDisplay(value); setLanded(true); },
     });
     return () => controls.stop();
   }, [delay, inView, reduced, value]);

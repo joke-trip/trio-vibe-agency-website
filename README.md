@@ -35,19 +35,36 @@ secrets must be added as encrypted secrets, not plain variables.
 
 ## Database (Supabase)
 
-1. Apply the base migrations `supabase/migrations/20261213010009_*.sql` …
-   `20261213011942_*.sql` in filename order (SQL editor or Supabase CLI).
-2. Then apply `supabase/migrations/202612130001_review_fixes.sql` **after**
-   them, despite its earlier filename — it references the base tables and
-   `private.is_editor()`. It is idempotent (safe to re-run) and creates the
-   public-read `media`/`documents` buckets, contact email/phone fields, the
-   pricing/budget tables with deny-by-default RLS, 3 pricing plans with empty
-   prices, Arabic sector/channel fixes, and the 12 published capability
-   services.
-3. Run `db/seed.sql` for site content (sections, sectors, work, services…).
-4. Upload the media files and the two content-plan PDFs to the `media` and
-   `documents` buckets at the `storage_path`s the seed references.
-5. Admin access: create the admin user in Supabase Auth, add their email to
+Full inventory, manual-file status and the squash plan:
+[`docs/DB-AND-ASSETS.md`](docs/DB-AND-ASSETS.md). Do not edit
+`supabase/migrations/` by hand (Lovable-managed, see `AGENTS.md`); schema
+changes go through Lovable. Filename order is **not** apply order:
+
+1. Apply the base migrations `20261213010009_*.sql` … `20261213011942_*.sql`
+   in filename order (SQL editor or Supabase CLI).
+2. Then apply `202612130001_review_fixes.sql`, then
+   `202612130002_home_review_fixes.sql`, despite their earlier filenames —
+   they reference the base tables and `private.is_editor()`. Note:
+   `202612130001` makes the `documents` bucket public-read and `202612130002`
+   restores founder copy; both are superseded by step 4 and must **never be
+   re-run on the live DB** after it.
+3. Then `20261214063136_*.sql` and `20261214063629_*.sql` (pricing/budget
+   tables, contact columns and message-length trigger).
+4. Then `202612150001_live_state_alignment.sql` (idempotent): `media` bucket
+   public-read, `documents` bucket **private** (signed URLs only),
+   append-only `audit_logs`, and `founders` + `articles.author_id` removed
+   (guarded: only when `founders` is empty).
+5. Manual files in `db/` are **not** migrations and nothing runs them
+   automatically. Some are superseded by the migrations above; others
+   (admin grants, contact security/lead-source, brand-group columns,
+   pricing detail columns, redirects) exist only there. Check the status
+   table in `docs/DB-AND-ASSETS.md` before running any of them, and never
+   re-run full `db/seed.sql` on the live DB (it overwrites admin edits).
+6. On a fresh rebuild only: run `db/seed.sql` for site content (sections,
+   sectors, work, services…), then upload the media files and the two
+   content-plan PDFs to the `media` and `documents` buckets at the
+   `storage_path`s the seed references.
+7. Admin access: create the admin user in Supabase Auth, add their email to
    `public.admin_users` (`role = 'admin'`, `active = true`), then sign in at
    `/auth` and enrol a TOTP second factor. Editing requires MFA (`aal2`);
    RLS write policies enforce the same. "Forgot password?" on `/auth` sends a

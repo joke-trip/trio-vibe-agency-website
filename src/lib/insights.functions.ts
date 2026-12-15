@@ -9,10 +9,19 @@ import { isRemovedMedia } from "./brand-groups";
 import { articleCoverSector, articleLinks, categoryAlias, fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "./fallback-content";
 import { ogArticleBodies } from "./og-article-bodies.server";
 import { normalizeArticleBody, readingMinutes } from "./article-body";
+import { COLUMNS, mediaSelect } from "./columns";
+import { cachedContent } from "./server-cache";
+
+// Stable public download URLs; signed URLs minted per article page
+// expired, bloated HTML and fragmented the edge cache.
+const downloadUrls = (documents: { language: string }[]) =>
+  Object.fromEntries(documents.map((doc) => [doc.language, `/downloads/trio-vibe-content-plan-${doc.language}.pdf`]));
+const publicDocuments = <T extends { storage_path: string }>(documents: T[]): T[] =>
+  documents.map((doc) => ({ ...doc, storage_path: "" }));
 
 const lang = z.enum(["en", "ar"]);
 async function context(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
-  const settings = unwrapOr(await client.from("site_settings").select("*"), []);
+  const settings = unwrapOr(await client.from("site_settings").select(COLUMNS.site_settings), []);
   const parsed = parseSettings(settings, language, requestSiteUrl(process.env["SITE_URL"]));
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const urls = await resolvePaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]);
@@ -27,7 +36,8 @@ async function attachSectorCovers(client: ReturnType<typeof createPublicClient>,
   const sectors = await client.from("sectors").select("id,slug").in("slug", slugs).then((r) => (r.error ? [] : r.data ?? []));
   // Each sector's cover lookup + signing in parallel, not one by one.
   await Promise.all(sectors.map(async (sector) => {
-    const rows = await client.from("media").select("*").eq("sector_id", sector.id).eq("visible", true).order("sort_order").limit(8).then((r) => (r.error ? [] : (r.data ?? []).filter((row) => !isRemovedMedia(row)).slice(0, 1)));
+    const mediaQuery = (columns: typeof COLUMNS.media_base) => client.from("media").select(columns).eq("sector_id", sector.id).eq("visible", true).order("sort_order").limit(8);
+    const rows = await mediaQuery(mediaSelect).then(async (r) => r.error ? mediaQuery(COLUMNS.media_base) : r).then((r) => (r.error ? [] : (r.data ?? []).filter((row) => !isRemovedMedia(row)).slice(0, 1)));
     if (!rows.length) return;
     const signed = await resolveMedia(admin, rows);
     need.filter((a) => articleCoverSector[a.slug_en] === sector.slug).forEach((a) => { a.cover_media_id = rows[0]!.id; Object.assign(media, signed); });
@@ -35,10 +45,12 @@ async function attachSectorCovers(client: ReturnType<typeof createPublicClient>,
 }
 export const getInsights = createServerFn({ method: "GET" })
   .inputValidator(z.object({ lang, query: z.string().max(100).default(""), category: z.string().max(80).default(""), page: z.number().int().min(1).max(1000).default(1) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data }) => cachedContent(`insights|${data.lang}|${data.category}|${data.query}|${data.page}|${requestSiteUrl(process.env["SITE_URL"])}`, () => loadInsights(data)));
+
+async function loadInsights(data: { lang: "en" | "ar"; query: string; category: string; page: number }) {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls, admin } = await context(client, data.lang);
-    const dbCategories = unwrapOr(await client.from("article_categories").select("*").eq("visible", true).order("sort_order"), []);
+    const dbCategories = unwrapOr(await client.from("article_categories").select(COLUMNS.article_categories).eq("visible", true).order("sort_order"), []);
     // Rename legacy slugs (brand12/performance2026) to canonical names and
     // dedupe, so one category never appears twice under two labels.
     const normalized = dbCategories.map((c) => {
@@ -55,7 +67,7 @@ export const getInsights = createServerFn({ method: "GET" })
     // real DB category ids filter the DB query; fallback articles below
     // are matched by slug instead.
     const dbCategoryId = categoryId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(categoryId) ? categoryId : undefined;
-    let query = client.from("articles").select("*", { count: "exact" }).eq("status", "published").eq("visible", true);
+    let query = client.from("articles").select(COLUMNS.articles_full, { count: "exact" }).eq("status", "published").eq("visible", true);
     if (dbCategoryId) query = query.eq("category_id", dbCategoryId);
     if (data.query) {
       const safe = data.query.replace(/[%,]/g, " ");
@@ -84,6 +96,10 @@ export const getInsights = createServerFn({ method: "GET" })
     const merged = [...dbArticles.map(deepen), ...local]
       .sort((a, b) => depth(b) - depth(a) || Date.parse(b.published_at ?? b.created_at) - Date.parse(a.published_at ?? a.created_at));
     const PAGE_SIZE = 9;
+    const totalPages = Math.max(1, Math.ceil(merged.length / PAGE_SIZE));
+    // page=99 used to render an empty 200 (soft 404). Out-of-range
+    // pages are a real 404; page 1 of an empty result stays a page.
+    if (data.page > totalPages) return null;
     // Reading minutes are computed here, from the actual full body in
     // each language with the declared formula in article-body.ts, before
     // bodies are stripped from the list payload. The card therefore shows
@@ -109,14 +125,16 @@ export const getInsights = createServerFn({ method: "GET" })
     void admin;
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
-      articles, featured, categories: visibleCategories, media, total: merged.length,
+      articles, featured, categories: visibleCategories, media, total: merged.length, totalPages,
       page: data.page, query: data.query, category: data.category,
     };
-  });
+}
 
 export const getArticle = createServerFn({ method: "GET" })
   .inputValidator(z.object({ lang, slug: z.string().min(1).max(180) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data }) => cachedContent(`article|${data.lang}|${data.slug}|${requestSiteUrl(process.env["SITE_URL"])}`, () => loadArticle(data)));
+
+async function loadArticle(data: { lang: "en" | "ar"; slug: string }) {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls, admin } = await context(client, data.lang);
     // Fast path: the 11 published articles live in fallback-content with
@@ -125,21 +143,20 @@ export const getArticle = createServerFn({ method: "GET" })
     const fast = fallbackArticles.find((a) => a.slug_en === data.slug || a.slug_ar === data.slug);
     if (fast) {
       const [documents, downloadSections] = await Promise.all([
-        client.from("documents").select("*").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
-        client.from("sections").select("*").eq("key", "downloads").eq("visible", true).then((r) => (r.error ? [] : r.data ?? [])),
+        client.from("documents").select(COLUMNS.documents).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
+        client.from("sections").select(COLUMNS.sections).eq("key", "downloads").eq("visible", true).then((r) => (r.error ? [] : r.data ?? [])),
       ]);
-      const documentSigned = await resolvePaths(admin, "documents", documents.map((doc) => doc.storage_path));
       return {
         ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
         article: ogArticleBodies[fast.slug_en] ? { ...fast, body_en: ogArticleBodies[fast.slug_en]!.en, body_ar: ogArticleBodies[fast.slug_en]!.ar } : fast,
         category: fallbackCategories.find((item) => item.id === fast.category_id) ?? null,
         cover: null,
-        services: fallbackServices.filter((s) => s.slug === articleLinks[fast.slug_en]?.service),
+        services: fallbackServices.filter((s) => s.slug === articleLinks[fast.slug_en]?.service).map((s) => ({ ...s, body_en: "", body_ar: "" })),
         sectors: fallbackSectors.filter((s) => s.slug === (articleLinks[fast.slug_en]?.sector ?? articleCoverSector[fast.slug_en])),
-        related: (articleLinks[fast.slug_en]?.related ?? []).map((slug) => fallbackArticles.find((a) => a.slug_en === slug)).filter((a): a is NonNullable<typeof a> => Boolean(a)),
+        related: (articleLinks[fast.slug_en]?.related ?? []).map((slug) => fallbackArticles.find((a) => a.slug_en === slug)).filter((a): a is NonNullable<typeof a> => Boolean(a)).map((a) => ({ ...a, body_en: "", body_ar: "" })),
         relatedMedia: {} as Record<string, import("./content.types").Media>,
-        documents, downloadSection: downloadSections[0] ?? null,
-        documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
+        documents: publicDocuments(documents), downloadSection: downloadSections[0] ?? null,
+        documentUrls: downloadUrls(documents),
       };
     }
     // Look the slug up in both languages: the header language switcher
@@ -147,7 +164,7 @@ export const getArticle = createServerFn({ method: "GET" })
     // the article (the route then redirects to the canonical slug for
     // the language) instead of 404ing when slug_ar differs from slug_en.
     const bySlug = (column: "slug_en" | "slug_ar") =>
-      client.from("articles").select("*").eq(column, data.slug).eq("status", "published").eq("visible", true).maybeSingle();
+      client.from("articles").select(COLUMNS.articles_full).eq(column, data.slug).eq("status", "published").eq("visible", true).maybeSingle();
     let articleResult = await bySlug(data.lang === "ar" ? "slug_ar" : "slug_en");
     if (!articleResult.data && !articleResult.error) {
       articleResult = await bySlug(data.lang === "ar" ? "slug_en" : "slug_ar");
@@ -163,20 +180,20 @@ export const getArticle = createServerFn({ method: "GET" })
     const fullBody = ogArticleBodies[deepened.slug_en];
     const article: Tables<"articles"> = fullBody ? { ...deepened, body_en: fullBody.en, body_ar: fullBody.ar } : deepened;
     const [categories, serviceLinks, sectorLinks, relatedLinks, documents, downloadSections] = await Promise.all([
-      client.from("article_categories").select("*").then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("article_categories").select(COLUMNS.article_categories).then((r) => (r.error ? [] : r.data ?? [])),
       client.from("article_services").select("service_id").eq("article_id", article.id).then((r) => (r.error ? [] : r.data ?? [])),
       client.from("article_sectors").select("sector_id").eq("article_id", article.id).then((r) => (r.error ? [] : r.data ?? [])),
       client.from("article_related").select("related_article_id").eq("article_id", article.id).then((r) => (r.error ? [] : r.data ?? [])),
-      client.from("documents").select("*").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
-      client.from("sections").select("*").eq("key", "downloads").eq("visible", true).then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("documents").select(COLUMNS.documents).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("sections").select(COLUMNS.sections).eq("key", "downloads").eq("visible", true).then((r) => (r.error ? [] : r.data ?? [])),
     ]);
     const serviceIds = serviceLinks.map((link) => link.service_id);
     const sectorIds = sectorLinks.map((link) => link.sector_id);
     const relatedIds = relatedLinks.map((link) => link.related_article_id);
     const [services, sectors, related] = await Promise.all([
-      serviceIds.length ? client.from("services").select("*").in("id", serviceIds).then((r) => (r.error ? [] : r.data ?? [])) : [],
-      sectorIds.length ? client.from("sectors").select("*").in("id", sectorIds).then((r) => (r.error ? [] : r.data ?? [])) : [],
-      relatedIds.length ? client.from("articles").select("*").eq("status", "published").in("id", relatedIds).then((r) => (r.error ? [] : r.data ?? [])) : [],
+      serviceIds.length ? client.from("services").select(COLUMNS.services).in("id", serviceIds).then((r) => (r.error ? [] : r.data ?? [])) : [],
+      sectorIds.length ? client.from("sectors").select(COLUMNS.sectors).in("id", sectorIds).then((r) => (r.error ? [] : r.data ?? [])) : [],
+      relatedIds.length ? client.from("articles").select(COLUMNS.articles_list).eq("status", "published").in("id", relatedIds).then((r) => (r.error ? [] : r.data ?? [])) : [],
     ]);
     // Fallback related articles come from the topical link graph
     // (category/role/shared vocabulary, inbound-balanced), never the
@@ -190,28 +207,28 @@ export const getArticle = createServerFn({ method: "GET" })
     // Cover media, document signing and related-cover media are
     // independent rounds: run them in parallel, then fill any missing
     // covers from sector archives (also in parallel).
-    const [media, documentSigned, relatedMedia] = await Promise.all([
+    const [media, relatedMedia] = await Promise.all([
       article.cover_media_id
-        ? client.from("media").select("*").eq("id", article.cover_media_id).then((r) => unwrapOr(r, [])).then((rows) => resolveMedia(admin, rows))
+        ? client.from("media").select(mediaSelect).eq("id", article.cover_media_id).then(async (r) => unwrapOr(r.error ? await client.from("media").select(COLUMNS.media_base).eq("id", article.cover_media_id!) : r, [])).then((rows) => resolveMedia(admin, rows))
         : Promise.resolve({} as Record<string, import("./content.types").Media>),
-      resolvePaths(admin, "documents", documents.map((doc) => doc.storage_path)),
       relatedCoverIds.length
-        ? client.from("media").select("*").in("id", relatedCoverIds).then((r) => unwrapOr(r, [])).then((rows) => resolveMedia(admin, rows))
+        ? client.from("media").select(mediaSelect).in("id", relatedCoverIds).then(async (r) => unwrapOr(r.error ? await client.from("media").select(COLUMNS.media_base).in("id", relatedCoverIds) : r, [])).then((rows) => resolveMedia(admin, rows))
         : Promise.resolve({} as Record<string, import("./content.types").Media>),
     ]);
+    const relatedPublic = relatedList.map((a) => ({ ...a, body_en: "", body_ar: "" })) as Tables<"articles">[];
     await Promise.all([
       article.cover_media_id ? Promise.resolve() : attachSectorCovers(client, admin, [article], media),
-      attachSectorCovers(client, admin, relatedList, relatedMedia),
+      attachSectorCovers(client, admin, relatedPublic, relatedMedia),
     ]);
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
       article,
       category: (() => { const found = categories.find((item) => item.id === article.category_id); const canonical = found ? categoryAlias[found.slug] : undefined; const fb = canonical ? fallbackCategories.find((x) => x.slug === canonical) : undefined; return found && fb ? { ...found, slug: canonical!, title_en: fb.title_en, title_ar: fb.title_ar } : found; })() ?? fallbackCategories.find((item) => item.id === article.category_id) ?? (fbMatch ? fallbackCategories.find((item) => item.id === fbMatch.category_id) ?? null : null),
       cover: article.cover_media_id ? media[article.cover_media_id] ?? null : null,
-      services: services.length ? services : fallbackServices.filter((s) => s.slug === articleLinks[article.slug_en]?.service),
+      services: (services.length ? services : fallbackServices.filter((s) => s.slug === articleLinks[article.slug_en]?.service)).map((s) => ({ ...s, body_en: "", body_ar: "" })),
       sectors: sectors.length ? sectors : fallbackSectors.filter((s) => s.slug === (articleLinks[article.slug_en]?.sector ?? articleCoverSector[article.slug_en])),
-      related: relatedList, relatedMedia,
-      documents, downloadSection: downloadSections[0] ?? null,
-      documentUrls: Object.fromEntries(documents.map((doc) => [doc.language, documentSigned.get(doc.storage_path) ?? ""])),
+      related: relatedPublic, relatedMedia,
+      documents: publicDocuments(documents), downloadSection: downloadSections[0] ?? null,
+      documentUrls: downloadUrls(documents),
     };
-  });
+}

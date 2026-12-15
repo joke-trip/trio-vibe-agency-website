@@ -331,7 +331,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
   };
 
   const controlClass =
-    "grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+    "grid size-[44px] place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
   const lastVisible = Math.min(index + perView, TESTIMONIALS.length);
 
   return (
@@ -469,7 +469,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
                         onClick={() => setExpanded(expanded === i ? null : i)}
                         aria-expanded={expanded === i}
                         tabIndex={visible ? 0 : -1}
-                        className="mt-2 min-h-11 self-start text-sm font-bold text-primary underline-offset-4 hover:underline"
+                        className="mt-1 inline-flex min-h-[44px] items-center self-start px-1 text-sm font-bold text-primary underline-offset-4 hover:underline"
                       >
                         {expanded === i
                           ? ar
@@ -500,7 +500,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
                     ar ? `اذهب إلى شهادة ${item.name_ar}` : `Go to ${item.name_en}’s testimonial`
                   }
                   aria-current={i === index}
-                  className="group grid min-h-11 flex-1 place-items-center px-0.5"
+                  className="group grid min-h-[44px] flex-1 place-items-center px-0.5"
                 >
                   <span
                     className={`block h-2 w-full rounded-full transition-colors motion-reduce:transition-none ${

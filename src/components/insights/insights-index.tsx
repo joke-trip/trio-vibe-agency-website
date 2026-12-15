@@ -28,12 +28,12 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
     return `${categoryPage ? `/${lang}/insights/category/${category}` : `/${lang}/insights`}${params.size ? `?${params}` : ""}`;
   };
   const clearHref = categoryPage && category ? `/${lang}/insights/category/${category}` : `/${lang}/insights`;
-  return <main className="container-site pb-12 pt-24 md:pt-28">
-    <div className="grid items-center gap-6 lg:grid-cols-[1.15fr_0.85fr]"><div><p className="eyebrow">{ar ? "Trio Vibe / المقالات" : "Trio Vibe / Articles"}</p>
-    <h1 className="mt-5 max-w-5xl font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-tight">{categoryPage && categoryTitle ? labelFor(categoryTitle) : ar ? "أفكار مفيدة، بلا ضجيج." : "Useful thinking. No marketing noise."}</h1>
-    <p className="mt-5 max-w-2xl leading-8 text-muted-foreground">{ar ? "أفكار عملية لأصحاب الشركات ومديري التسويق في مصر والسعودية والإمارات، عن قرارات لا يحلها مزيد من النشاط. كل مقال له محقق ودور ودليل وخطوة تالية." : "Practical thinking for owners and marketing leaders in Egypt, Saudi Arabia and the UAE, about decisions more activity alone will not solve. Every article has a detective, a role, evidence and a next step."}</p></div>
+  return <main className="container-site pb-12 pt-[6.5rem] md:pt-28">
+    <div className="grid items-center gap-4 lg:grid-cols-[1.15fr_0.85fr] lg:gap-6"><div><p className="eyebrow">{ar ? "Trio Vibe / المقالات" : "Trio Vibe / Articles"}</p>
+    <h1 className="mt-3 max-w-5xl font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-tight">{categoryPage && categoryTitle ? labelFor(categoryTitle) : ar ? "أفكار مفيدة، بلا ضجيج." : "Useful thinking. No marketing noise."}</h1>
+    <p className="mt-3 max-w-2xl leading-8 text-muted-foreground">{ar ? "أفكار عملية لأصحاب الشركات ومديري التسويق في مصر والسعودية والإمارات، عن قرارات لا يحلها مزيد من النشاط. كل مقال له محقق ودور ودليل وخطوة تالية." : "Practical thinking for owners and marketing leaders in Egypt, Saudi Arabia and the UAE, about decisions more activity alone will not solve. Every article has a detective, a role, evidence and a next step."}</p><div className="mt-4 flex flex-wrap gap-2.5"><a href={`/${lang}/contact`} className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-primary">{ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}</a><a href="#insights-search" className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-secondary">{ar ? "تصفح المقالات" : "Browse articles"}</a></div></div>
     <DetectiveRoleCard role={detectiveRoleById("market-strategist")} lang={lang} compact /></div>
-    <form action={`/${lang}/insights`} role="search" className="mt-8 flex flex-col gap-3 sm:flex-row">
+    <form action={`/${lang}/insights`} role="search" className="mt-5 flex flex-col gap-3 sm:flex-row">
       <label htmlFor="insights-search" className="sr-only">{ar ? "ابحث في المقالات المنشورة" : "Search published articles"}</label>
       <input id="insights-search" type="search" name="q" defaultValue={query} maxLength={100} placeholder={ar ? "ابحث في المقالات المنشورة" : "Search published articles"} className="min-h-12 w-full rounded-full border border-border bg-card px-5 py-3 text-sm outline-none focus:border-primary" />
       <button type="submit" className="min-h-12 rounded-full px-7 py-3 text-sm font-semibold btn-primary">{ar ? "بحث" : "Search"}</button>

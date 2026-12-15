@@ -19,7 +19,7 @@ const sectorRows: [string, string, string, string, string][] = [
 ];
 export const fallbackSectors = sectorRows.map(([slug, name_en, name_ar, intro_en, intro_ar], i) => ({
   id: `fallback-sector-${slug}`, slug, name_en, name_ar, intro_en, intro_ar,
-  seo_title_en: `${name_en} Marketing & Design Work in Egypt, Saudi Arabia & the UAE — Trio Vibe`, seo_title_ar: `تسويق وتصميم ${name_ar} في مصر والسعودية والإمارات — Trio Vibe`,
+  seo_title_en: `${name_en} Marketing & Design — Trio Vibe`, seo_title_ar: `تسويق وتصميم ${name_ar} — Trio Vibe`,
   seo_description_en: intro_en, seo_description_ar: intro_ar,
   sort_order: i + 1, visible: true, created_at: now, updated_at: now,
 })) as unknown as Tables<"sectors">[];
@@ -94,8 +94,9 @@ ${(serviceIncludes[slug]?.ar ?? []).map((x) => `- ${x}`).join("\n") || "- نطا
 ## كيف يسير العمل؟
 
 مكالمة قصيرة، ثم نطاق وسعر مكتوبان، وبعدها إنتاج على دفعات قابلة للمراجعة.`, 
-  seo_title_en: `${title_en} Services in Egypt, Saudi Arabia & the UAE — Trio Vibe`, seo_title_ar: `خدمات ${title_ar} في مصر والسعودية والإمارات — Trio Vibe`,
-  seo_description_en: intro_en, seo_description_ar: intro_ar,
+  seo_title_en: `${title_en} — Trio Vibe`, seo_title_ar: `${title_ar} — Trio Vibe`,
+  seo_description_en: `${intro_en} Includes: ${(serviceIncludes[slug]?.en ?? []).slice(0, 3).join("; ").toLowerCase() || "a written scope with deliverables, quantities and dates fixed before work starts"}.`,
+  seo_description_ar: `${intro_ar} يشمل: ${(serviceIncludes[slug]?.ar ?? []).slice(0, 3).join("؛ ") || "نطاق مكتوب بمخرجات وكميات ومواعيد تثبت قبل بدء العمل"}.`,
   status: "published", visible: true, sort_order: i + 1, created_at: now, updated_at: now,
 })) as unknown as Tables<"services">[];
 
@@ -263,7 +264,7 @@ export const fallbackArticles = articleSeeds.map((a, i) => ({
   author_id: null, cover_media_id: null, featured: i === 0, status: "published", visible: true,
   published_at: a.date || null, news_date: a.date ? a.date.slice(0, 10) : null, primary_keyword_en: a.keyword_en, primary_keyword_ar: a.keyword_ar,
   search_intent_en: a.keyword_en, search_intent_ar: a.keyword_ar,
-  seo_title_en: `${a.keyword_en} in Egypt, Saudi Arabia & the UAE | ${a.title_en} — Trio Vibe`, seo_title_ar: `${a.keyword_ar} في مصر والسعودية والإمارات | ${a.title_ar} — Trio Vibe`,
+  seo_title_en: a.title_en, seo_title_ar: a.title_ar,
   seo_description_en: a.excerpt_en, seo_description_ar: a.excerpt_ar,
   source_name: a.source_name ?? null, source_url: a.source_url ?? null, sort_order: i + 1, created_at: now, updated_at: now,
 })) as unknown as Tables<"articles">[];

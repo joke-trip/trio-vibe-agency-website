@@ -30,8 +30,8 @@ export function AnimatedHeading({ text, className = "", as: Tag = "h2", delay = 
           <motion.span
             className="inline-block will-change-transform"
             variants={{
-              hidden: { y: "110%", opacity: 0, rotate: 1.5, filter: "blur(6px)" },
-              show: { y: "0%", opacity: 1, rotate: 0, filter: "blur(0px)", transition: { duration: 0.9, ease: EASE } },
+              hidden: { y: "110%", opacity: 0 },
+              show: { y: "0%", opacity: 1, transition: { duration: 0.7, ease: EASE } },
             }}
           >
             {word}
@@ -70,11 +70,18 @@ export function Tilt({ children, className = "", max = 6 }: { children: ReactNod
       animate(px, [0.5, 0.68, 0.5, 0.32, 0.5], { duration: 9, repeat: Infinity, ease: "easeInOut" }),
       animate(py, [0.5, 0.38, 0.55, 0.62, 0.5], { duration: 11, repeat: Infinity, ease: "easeInOut" }),
     ];
-    const onVisibility = () =>
-      controls.forEach((c) => (document.hidden ? c.pause() : c.play()));
-    document.addEventListener("visibilitychange", onVisibility);
+    let onScreen = true;
+    const sync = () =>
+      controls.forEach((c) => (document.hidden || !onScreen ? c.pause() : c.play()));
+    const io =
+      typeof IntersectionObserver !== "undefined" && ref.current
+        ? new IntersectionObserver(([entry]) => { onScreen = entry?.isIntersecting ?? true; sync(); }, { threshold: 0.05 })
+        : null;
+    if (io && ref.current) io.observe(ref.current);
+    document.addEventListener("visibilitychange", sync);
     return () => {
-      document.removeEventListener("visibilitychange", onVisibility);
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", sync);
       controls.forEach((c) => c.stop());
     };
   }, [reduced, px, py]);

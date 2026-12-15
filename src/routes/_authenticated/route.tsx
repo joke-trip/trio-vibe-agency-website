@@ -8,5 +8,5 @@ export const Route = createFileRoute("/_authenticated")({
     if (error || !data.user) throw redirect({ to: "/auth" });
   },
   component: () => <Outlet />,
-  head: () => ({ meta: [{ name: "robots", content: "noindex,nofollow,noarchive" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Content editor — Trio Vibe" }, { name: "robots", content: "noindex,nofollow,noarchive" }, { name: "twitter:card", content: "summary" }] }),
 });

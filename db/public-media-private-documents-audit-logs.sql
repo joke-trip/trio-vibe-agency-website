@@ -1,3 +1,6 @@
+-- STATUS 2026-12-15: SUPERSEDED by supabase/migrations/202612150001_live_state_alignment.sql
+-- (same buckets/policies/audit_logs, verified by diff). Kept as manual fallback only;
+-- do not run on a DB where that migration already applied. See docs/DB-AND-ASSETS.md.
 -- Public media / private documents + audit_logs (manual, idempotent).
 --
 -- MANUAL STEP (Abdo): run this whole file yourself in the Supabase SQL

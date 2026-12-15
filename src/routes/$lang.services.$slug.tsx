@@ -10,6 +10,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { slugFor } from "@/lib/url";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
 import { contactHref } from "@/lib/contact-prefill";
+import { fitMetaDescription } from "@/lib/seo-text";
 import { trackEvent } from "@/lib/analytics";
 import { ogServiceBySlug } from "@/lib/og-services";
 import { detectiveRoleById, type DetectiveRoleId } from "@/lib/detective-system";
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/$lang/services/$slug")({
     const lang = params.lang as "en" | "ar";
     const service = loaderData?.service;
     const title = service ? marketTitle(localized(service, "seo_title", lang) || (lang === "ar" ? `خدمات ${localized(service, "title", lang)} — Trio Vibe` : `${localized(service, "title", lang)} Services — Trio Vibe`), lang) : "Service — Trio Vibe";
-    const description = service ? localized(service, "seo_description", lang) || localized(service, "intro", lang) : "Trio Vibe service.";
+    const description = service ? fitMetaDescription(localized(service, "seo_description", lang) || localized(service, "intro", lang), lang, localized(service, "intro", lang)) : "Trio Vibe service.";
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/services/${params.slug}`, title, description });
     const graph: object[] = [
       { "@type": "Service", name: service ? localized(service, "title", lang) : "Service", provider: { "@type": "Organization", name: "Trio Vibe" }, areaServed: ["Egypt", "Saudi Arabia", "UAE"], description },

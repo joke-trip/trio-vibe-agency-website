@@ -1,3 +1,6 @@
+-- STATUS 2026-12-15: MANUAL-ONLY — short-URL redirect rows exist in no migration.
+-- A rebuild from migrations alone will NOT reproduce live until Lovable
+-- encodes this as a migration. See docs/DB-AND-ASSETS.md.
 -- Short menu URLs -> English canonical routes (301). Idempotent.
 insert into public.redirects (old_path,new_path,status_code,sort_order,visible) values
 ('/about','/en/about',301,10,true),

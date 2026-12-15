@@ -6,27 +6,20 @@ import { resolvePaths } from "./media.server";
 import type { SettingsRow } from "./content.types";
 import { requestSiteUrl } from "./server-context";
 import { fallbackSectors, fixSectorName } from "./fallback-content";
+import { cachedContent } from "./server-cache";
 
-// Short in-isolate cache, same 60s trade as home content: shell
-// settings/sectors/logo change only when the owner edits in admin, so
-// repeat views inside a minute skip the settings+sectors queries and
-// the logo signing round trip. Errors are never cached. Signed logo
-// URLs live 7200s, far beyond the 60s cache window.
-const SHELL_CACHE_TTL_MS = 60_000;
-const shellCache = new Map<string, { at: number; value: Awaited<ReturnType<typeof loadShellContent>> }>();
-
+// In-isolate cache with in-flight dedupe (server-cache.ts), 5-minute
+// TTL: shell settings/sectors/logo change only when the owner edits in
+// admin. Errors fall back to code defaults and are not cached as hits
+// beyond the same window the edge already serves.
 export const getShellContent = createServerFn({ method: "GET" })
   .inputValidator(z.object({ lang: z.enum(["en", "ar"]) }))
-  .handler(async ({ data }) => {
-    const key = `${data.lang}|${requestSiteUrl(process.env["SITE_URL"])}`;
-    const hit = shellCache.get(key);
-    if (hit && Date.now() - hit.at < SHELL_CACHE_TTL_MS) return hit.value;
-    let value;
-    try { value = await loadShellContent(data.lang); }
-    catch { const parsed = parseSettings([], data.lang, requestSiteUrl(process.env["SITE_URL"])); value = { ...parsed, sectors: fallbackSectors, logoUrl: "", ogUrl: "" }; }
-    shellCache.set(key, { at: Date.now(), value });
-    return value;
-  });
+  .handler(async ({ data }) =>
+    cachedContent(`shell|${data.lang}|${requestSiteUrl(process.env["SITE_URL"])}`, async () => {
+      try { return await loadShellContent(data.lang); }
+      catch { const parsed = parseSettings([], data.lang, requestSiteUrl(process.env["SITE_URL"])); return { ...parsed, sectors: fallbackSectors, logoUrl: "", ogUrl: "" }; }
+    }),
+  );
 
 async function loadShellContent(lang: "en" | "ar") {
     const data = { lang };
@@ -41,7 +34,9 @@ async function loadShellContent(lang: "en" | "ar") {
     const signed = await resolvePaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]);
     return {
       ...parsed,
-      sectors: (sectors.length ? sectors : fallbackSectors).map((sector) => fixSectorName(sector)),
+      // Header/footer only read slug + name; full sector rows (intro/SEO
+      // in both languages) rode along on every page.
+      sectors: (sectors.length ? sectors : fallbackSectors).map((sector) => { const fixed = fixSectorName(sector); return { slug: fixed.slug, name_en: fixed.name_en, name_ar: fixed.name_ar }; }),
       logoUrl: signed.get(parsed.brand.logo_path) ?? "",
       ogUrl: signed.get(parsed.brand.og_path) ?? "",
     };

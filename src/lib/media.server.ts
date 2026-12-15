@@ -89,7 +89,9 @@ export function toMedia(row: MediaRow, urls: Map<string, string>): Media {
     if (d.webp && urls.has(d.webp)) webp.push(`${urls.get(d.webp)} ${width}w`);
     if (d.avif && urls.has(d.avif)) avif.push(`${urls.get(d.avif)} ${width}w`);
   }
-  return { ...row, src: urls.get(row.storage_path) ?? "", webpSrcSet: webp.join(", "), avifSrcSet: avif.join(", ") };
+  // optimized_paths is already expanded into the srcSets; shipping the
+  // raw JSON too duplicated every derivative URL in SSR HTML.
+  return { ...row, optimized_paths: {}, src: urls.get(row.storage_path) ?? "", webpSrcSet: webp.join(", "), avifSrcSet: avif.join(", ") };
 }
 
 export async function resolveMedia(_admin: Admin, rows: MediaRow[]): Promise<Record<string, Media>> {

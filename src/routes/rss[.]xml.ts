@@ -7,37 +7,49 @@ import { configuredSiteUrl, isIndexableSiteUrl } from "@/lib/site-url";
 
 function xml(value: string) { return value.replace(/[<>&"']/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[char]!); }
 
+const CACHE = "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400";
+
+// One language per feed: /rss.xml is English, /rss.xml?lang=ar is
+// Arabic. The old feed interleaved both languages, so every article
+// appeared twice and readers could not subscribe to one language.
 export const Route = createFileRoute("/rss.xml")({
-  server: { handlers: { GET: async () => {
+  server: { handlers: { GET: async ({ request }) => {
+    const lang = new URL(request.url).searchParams.get("lang") === "ar" ? "ar" : "en";
     // Pre-domain: no feed items pointing at the temporary host.
     if (!isIndexableSiteUrl(configuredSiteUrl(process.env["SITE_URL"]))) {
-      return new Response(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Trio Vibe</title><link>/en/insights</link><description>Articles</description></channel></rss>`, { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=300" } });
+      return new Response(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Trio Vibe</title><link>/${lang}/insights</link><description>Articles</description><language>${lang}</language></channel></rss>`, { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": CACHE } });
     }
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const now = new Date();
     const safe = async <T,>(p: PromiseLike<T>): Promise<T | []> => { try { return await p; } catch { return []; } };
     const [settingsRows, dbArticles] = await Promise.all([
-      safe(client.from("site_settings").select("*").then(unwrap)),
-      safe(client.from("articles").select("*").eq("status", "published").eq("visible", true)
+      safe(client.from("site_settings").select("key,value,created_at,updated_at").then(unwrap)),
+      safe(client.from("articles").select("slug_en,slug_ar,title_en,title_ar,excerpt_en,excerpt_ar,published_at,updated_at").eq("status", "published").eq("visible", true)
         .not("published_at", "is", null).lte("published_at", now.toISOString())
         .order("published_at", { ascending: false }).limit(50).then(unwrap)),
     ]);
     const articles = [...dbArticles, ...fallbackArticles.filter((a) => !dbArticles.some((d) => d.slug_en === a.slug_en))];
     const origin = configuredSiteUrl(process.env["SITE_URL"]);
-    const { seo } = parseSettings(settingsRows, "en", origin);
+    const { seo } = parseSettings(settingsRows, lang, origin);
     // Belt and braces: never emit null, future or unparseable pubDates.
-    const published = articles.filter((article) => {
-      if (!article.published_at) return false;
-      const date = new Date(article.published_at);
-      return !Number.isNaN(date.getTime()) && date.getTime() <= now.getTime();
-    });
-    const items = published.flatMap((article) => (["en", "ar"] as const).flatMap((lang) => {
+    const published = articles
+      .filter((article) => {
+        if (!article.published_at) return false;
+        const date = new Date(article.published_at);
+        return !Number.isNaN(date.getTime()) && date.getTime() <= now.getTime();
+      })
+      .sort((a, b) => Date.parse(b.published_at!) - Date.parse(a.published_at!))
+      .slice(0, 50);
+    const items = published.flatMap((article) => {
       const slug = lang === "ar" ? article.slug_ar : article.slug_en;
       const title = localized(article, "title", lang);
       if (!slug || !title) return [];
       const link = `${origin}/${lang}/insights/${slug}`;
-      return [`<item><title>${xml(title)}</title><link>${xml(link)}</link><guid isPermaLink="true">${xml(link)}</guid><description>${xml(localized(article, "excerpt", lang))}</description><pubDate>${new Date(article.published_at!).toUTCString()}</pubDate><language>${lang}</language></item>`];
-    })).join("");
-    return new Response(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${xml(seo.title_en)}</title><link>${xml(`${origin}/en/insights`)}</link><description>${xml(seo.description_en)}</description><lastBuildDate>${now.toUTCString()}</lastBuildDate>${items}</channel></rss>`, { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=300" } });
+      return [`<item><title>${xml(title)}</title><link>${xml(link)}</link><guid isPermaLink="true">${xml(link)}</guid><description>${xml(localized(article, "excerpt", lang))}</description><pubDate>${new Date(article.published_at!).toUTCString()}</pubDate></item>`];
+    }).join("");
+    const self = `${origin}/rss.xml${lang === "ar" ? "?lang=ar" : ""}`;
+    const channelTitle = lang === "ar" ? seo.title_ar : seo.title_en;
+    const channelDescription = lang === "ar" ? seo.description_ar : seo.description_en;
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${xml(channelTitle)}</title><link>${xml(`${origin}/${lang}/insights`)}</link><description>${xml(channelDescription)}</description><language>${lang}</language><atom:link href="${xml(self)}" rel="self" type="application/rss+xml"/><lastBuildDate>${now.toUTCString()}</lastBuildDate>${items}</channel></rss>`, { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": CACHE } });
   } } },
 });

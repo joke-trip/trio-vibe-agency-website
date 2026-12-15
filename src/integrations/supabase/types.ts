@@ -45,6 +45,55 @@ export type Database = {
         }
         Relationships: []
       }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_user_id: string | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          id: string
+          ip_address: string | null
+          metadata: Json
+          new_data: Json | null
+          old_data: Json | null
+          request_id: string | null
+          user_agent: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_user_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json
+          new_data?: Json | null
+          old_data?: Json | null
+          request_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_user_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json
+          new_data?: Json | null
+          old_data?: Json | null
+          request_id?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       article_categories: {
         Row: {
           created_at: string
@@ -174,7 +223,6 @@ export type Database = {
       }
       articles: {
         Row: {
-          author_id: string | null
           body_ar: string
           body_en: string
           category_id: string | null
@@ -207,7 +255,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          author_id?: string | null
           body_ar?: string
           body_en?: string
           category_id?: string | null
@@ -239,7 +286,6 @@ export type Database = {
           visible?: boolean
         }
         Update: {
-          author_id?: string | null
           body_ar?: string
           body_en?: string
           category_id?: string | null
@@ -271,13 +317,6 @@ export type Database = {
           visible?: boolean
         }
         Relationships: [
-          {
-            foreignKeyName: "articles_author_id_fkey"
-            columns: ["author_id"]
-            isOneToOne: false
-            referencedRelation: "founders"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "articles_category_id_fkey"
             columns: ["category_id"]
@@ -720,60 +759,6 @@ export type Database = {
             columns: ["service_id"]
             isOneToOne: false
             referencedRelation: "services"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      founders: {
-        Row: {
-          bio_ar: string
-          bio_en: string
-          created_at: string
-          id: string
-          media_id: string | null
-          name_ar: string
-          name_en: string
-          role_ar: string
-          role_en: string
-          sort_order: number
-          updated_at: string
-          visible: boolean
-        }
-        ComputedFields: never
-        Insert: {
-          bio_ar?: string
-          bio_en?: string
-          created_at?: string
-          id?: string
-          media_id?: string | null
-          name_ar: string
-          name_en: string
-          role_ar?: string
-          role_en?: string
-          sort_order?: number
-          updated_at?: string
-          visible?: boolean
-        }
-        Update: {
-          bio_ar?: string
-          bio_en?: string
-          created_at?: string
-          id?: string
-          media_id?: string | null
-          name_ar?: string
-          name_en?: string
-          role_ar?: string
-          role_en?: string
-          sort_order?: number
-          updated_at?: string
-          visible?: boolean
-        }
-        Relationships: [
-          {
-            foreignKeyName: "founders_media_id_fkey"
-            columns: ["media_id"]
-            isOneToOne: false
-            referencedRelation: "media"
             referencedColumns: ["id"]
           },
         ]

@@ -5,6 +5,7 @@ import { getShellContent } from "@/lib/shell.functions";
 import { pageHead, jsonLd, breadcrumbJsonLd } from "@/components/seo/meta";
 import { marketPages } from "@/lib/master-audit-content";
 import { contactHref } from "@/lib/contact-prefill";
+import { fitMetaDescription } from "@/lib/seo-text";
 import { Cta } from "@/components/ui/cta";
 import { Reveal } from "@/components/ui/reveal";
 
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/$lang/markets/$market")({
       siteUrl: loaderData?.shell.siteUrl ?? "",
       path: `/${lang}/markets/${params.market}`,
       title: page ? (ar ? page.title_ar : page.title_en) : "Trio Vibe",
-      description: page ? (ar ? page.description_ar : page.description_en) : "",
+      description: page ? fitMetaDescription(ar ? page.description_ar : page.description_en, lang, ar ? page.intro_ar : page.intro_en) : "",
       ...(loaderData?.shell.ogUrl ? { image: loaderData.shell.ogUrl } : {}),
     });
     return { ...head, scripts: [

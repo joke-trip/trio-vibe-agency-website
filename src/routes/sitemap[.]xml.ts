@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createPublicClient } from "@/lib/public-client.server";
-import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "@/lib/fallback-content";
+import { categoryAlias, fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "@/lib/fallback-content";
 import { marketSlugs } from "@/lib/master-audit-content";
 import { configuredSiteUrl, isIndexableSiteUrl } from "@/lib/site-url";
 
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: { handlers: { GET: async () => {
     // Pre-domain: no sitemap URLs on the temporary host.
     if (!isIndexableSiteUrl(configuredSiteUrl(process.env["SITE_URL"]))) {
-      return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=300" } });
+      return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400" } });
     }
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const now = new Date().toISOString();
@@ -56,9 +56,32 @@ export const Route = createFileRoute("/sitemap.xml")({
     if (allArticles.length) {
       const published = allArticles; const categories = allCategories;
       entries.push({ en: "/en/insights", ar: "/ar/insights", modified: latest(published) });
-      const usedCategoryIds = new Set(published.map((article) => article.category_id).filter(Boolean));
-      categories.filter((category) => usedCategoryIds.has(category.id) && category.slug)
-        .forEach((category) => entries.push({ en: `/en/insights/category/${category.slug}`, ar: `/ar/insights/category/${category.slug}`, modified: latest(published.filter((a) => a.category_id === category.id)) ?? category.updated_at }));
+      // Canonical category slugs only. DB rows may still carry legacy
+      // slugs (brand12, performance2026, marketing-strategy...) whose
+      // category URLs redirect, while the canonical pages they redirect
+      // to were missing from the sitemap. Resolve every article's
+      // category through the alias map — DB id, fallback id, or the
+      // fallback catalogue entry for the same slug — and emit each
+      // canonical category that actually has articles, once.
+      const slugByCategoryId = new Map(categories.map((c) => [c.id, categoryAlias[c.slug] ?? c.slug]));
+      const fallbackSlugByArticle = new Map(fallbackArticles.map((a) => [a.slug_en, fallbackCategories.find((c) => c.id === a.category_id)?.slug]));
+      const categoryModified = new Map<string, string | null | undefined>();
+      for (const article of published) {
+        const slug = (article.category_id ? slugByCategoryId.get(article.category_id) : undefined) ?? fallbackSlugByArticle.get(article.slug_en);
+        if (!slug) continue;
+        const current = categoryModified.get(slug);
+        if (!current || (article.updated_at && article.updated_at > current)) categoryModified.set(slug, article.updated_at);
+      }
+      // Fallback categories with catalogue articles exist as pages even
+      // when every article also has a DB row under a legacy category.
+      for (const category of fallbackCategories) {
+        if (fallbackArticles.some((a) => a.category_id === category.id) && !categoryModified.has(category.slug)) {
+          categoryModified.set(category.slug, category.updated_at);
+        }
+      }
+      for (const [slug, modified] of categoryModified) {
+        entries.push({ en: `/en/insights/category/${slug}`, ar: `/ar/insights/category/${slug}`, modified });
+      }
       published.forEach((article) => entries.push({ en: `/en/insights/${article.slug_en}`, ar: `/ar/insights/${article.slug_ar}`, modified: article.updated_at }));
     }
     const serviceSlugs = new Set([...services.map((s) => s.slug), ...fallbackServices.map((s) => s.slug)]);
@@ -78,6 +101,6 @@ export const Route = createFileRoute("/sitemap.xml")({
     // rows when DB and fallback sources overlap.
     const unique = [...new Map(entries.filter((e) => e.en !== "/" && e.ar !== "/").map((e) => [e.en, e])).values()];
     const body = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${unique.map((entry) => urlXml(entry, "en") + urlXml(entry, "ar")).join("")}</urlset>`;
-    return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=300" } });
+    return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400" } });
   } } },
 });

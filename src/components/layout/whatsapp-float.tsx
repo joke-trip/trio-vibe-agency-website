@@ -7,7 +7,8 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
   const digits = phone.replace(/\D/g, "");
   const [blocked, setBlocked] = useState(false);
   const [pastHero, setPastHero] = useState(false);
-  const hidden = blocked || !pastHero;
+  const [scrolling, setScrolling] = useState(false);
+  const hidden = blocked || !pastHero || scrolling;
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const pastHeroRef = useRef(false);
   const rescanRef = useRef<(() => void) | null>(null);
@@ -23,12 +24,20 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
         setPastHero(next);
       }
     };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    let idle = 0;
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+      // Never sit over copy while the page is moving; reappear when idle.
+      setScrolling(true);
+      window.clearTimeout(idle);
+      idle = window.setTimeout(() => setScrolling(false), 900);
+    };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(idle);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
@@ -51,7 +60,7 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
       { threshold: 0.08 },
     );
     const scan = () => {
-      const targets = [...document.querySelectorAll("footer, form, button[type='submit'], #start")];
+      const targets = [...document.querySelectorAll("footer, form, button[type='submit'], #start, [role='dialog'], .mobile-menu")];
       const current = new Set(targets);
       visible.forEach((el) => {
         if (!current.has(el)) {
@@ -67,7 +76,7 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
     // most mutations (carousels, counters, menus) never add a blocker.
     // Only rescan when an added/removed node is, or contains, one of the
     // blocker selectors; route changes rescan via the effect below.
-    const BLOCKER = "footer, form, button[type='submit'], #start";
+    const BLOCKER = "footer, form, button[type='submit'], #start, [role='dialog'], .mobile-menu";
     const touchesBlocker = (node: Node) =>
       node instanceof Element && (node.matches(BLOCKER) || node.querySelector(BLOCKER) !== null);
     let queued = false;

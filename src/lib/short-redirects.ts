@@ -11,4 +11,5 @@ export const SHORT_REDIRECTS: Record<string, string> = {
   "/en/marketing-agency-uae": "/en/markets/uae",
   "/ar/insights/marketing-strategy": "/ar/insights/category/e-marketing-tips",
   "/en/insights/marketing-strategy": "/en/insights/category/e-marketing-tips",
+  "/insights/marketing-strategy": "/ar/insights/category/e-marketing-tips",
 };

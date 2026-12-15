@@ -1,3 +1,6 @@
+-- STATUS 2026-12-15: MANUAL-ONLY — revoke anon insert + lead attribution columns exist in no migration.
+-- A rebuild from migrations alone will NOT reproduce live until Lovable
+-- encodes this as a migration. See docs/DB-AND-ASSETS.md.
 -- Contact-form security + structured lead attribution.
 -- Apply via Lovable/Supabase (project rule: do not edit
 -- supabase/migrations by hand). Until this runs, the live database

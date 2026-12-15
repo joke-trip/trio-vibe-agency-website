@@ -14,6 +14,7 @@ import { Lightbox } from "@/components/ui/lightbox";
 import { brandForMedia, brandsForSector } from "@/lib/brand-groups";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { Link } from "@tanstack/react-router";
+import { fitMetaDescription } from "@/lib/seo-text";
 
 export const Route = createFileRoute("/$lang/work/$sector")({
   loader: async ({ params }) => { const canonical = sectorAlias[params.sector]; if (canonical && canonical !== params.sector) throw redirect({ to: "/$lang/work/$sector", params: { lang: params.lang, sector: canonical }, replace: true }); const data = await getSectorContent({ data: { lang: params.lang as "en" | "ar", slug: params.sector, page: 1 } }); if (!data) throw notFound(); return data; },
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/$lang/work/$sector")({
     const lang = params.lang as "en" | "ar";
     const name = loaderData ? localized(loaderData.sector, "name", lang) : "Work";
     const title = loaderData ? marketTitle(localized(loaderData.sector, "seo_title", lang) || (lang === "ar" ? `تسويق وتصميم ${name} — Trio Vibe` : `${name} Marketing & Design Work — Trio Vibe`), lang) : "Sector work — Trio Vibe";
-    const description = loaderData ? localized(loaderData.sector, "seo_description", lang) || localized(loaderData.sector, "intro", lang) : "Trio Vibe work archive.";
+    const description = loaderData ? fitMetaDescription(localized(loaderData.sector, "seo_description", lang) || localized(loaderData.sector, "intro", lang), lang, localized(loaderData.sector, "intro", lang)) : "Trio Vibe work archive.";
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/work/${params.sector}`, title, description });
     return { ...head, scripts: [jsonLd({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Trio Vibe", item: `${loaderData?.siteUrl ?? ""}/${lang}` },

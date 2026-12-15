@@ -14,12 +14,19 @@ no gold, no cream/serif template look).
 - One memorable element: the living orange glow behind the page + animated
   creative wall. Everything else stays quiet and disciplined.
 
-## Typography (Velvet)
-- Arabic: "Dubai", then "Readex Pro". English/display: "Poppins" heavy.
-  Lora italic is a limited English accent only, never Arabic headings.
+## Typography (current, binding — verified against `src/styles.css` 2026-12-15)
+- Two families site-wide, self-hosted via Fontsource (no Google Fonts):
+  Latin display "Space Grotesk Variable" (`--type-display`); Arabic
+  display/body and Latin body "IBM Plex Sans Arabic" 400–700, Arabic+Latin
+  subsets (`--type-body`, `--type-ar-display`, `--type-ar-body`).
+- Superseded and NOT loaded: Dubai, Readex Pro, Poppins, Lora, Changa,
+  Manrope, Fraunces. Do not reintroduce a third family or swap either
+  current family without an explicit owner decision; this document was
+  corrected to match the shipped code, the fonts were not changed.
 - Arabic: letter-spacing 0 always; heading line-height ≥ 1.35; no clipped
   letter tails; body ≥ 16px, mobile body 17px.
-- Numerals: Poppins tabular, always `dir="ltr"` isolated (`.bidi-num`), so
+- Numerals: Space Grotesk tabular (`.stat-value`/`.bidi-num`), always
+  `dir="ltr"` isolated (`.bidi-num`), so
   `12×`, `+4`, `158 ألف+ ر.س` read correctly inside RTL text.
 - Section numbers: Western digits `01…07` in both languages, sequential,
   only where order is real (home sections, process steps).
@@ -77,5 +84,9 @@ no gold, no cream/serif template look).
   mixing in UI strings. Motion: transform/opacity, Velvet ease, touch 3D
   drift on hero, marquee pauses on interaction, reduced-motion respected.
 
-## Type update 2026-12-13
-Arabic display Changa/Readex Pro, Arabic body IBM Plex Sans Arabic; English display Space Grotesk, body Manrope, accent Fraunces italic. Custom brand dropdowns only (no native select), real WhatsApp glyph, cinematic loader with progress.
+## Type update 2026-12-15 (supersedes the 2026-12-13 note)
+Current shipped type is the two-family system above: Space Grotesk Variable
+(Latin display) + IBM Plex Sans Arabic (Arabic display/body, Latin body).
+The 2026-12-13 Changa/Readex Pro/Manrope/Fraunces plan is not in the code
+and must not be treated as current. Custom brand dropdowns only (no native
+select), real WhatsApp glyph, cinematic loader with progress.

@@ -1,3 +1,6 @@
+-- STATUS 2026-12-15: MANUAL-ONLY — admin write grants + private schema execute grants exist in no migration.
+-- A rebuild from migrations alone will NOT reproduce live until Lovable
+-- encodes this as a migration. See docs/DB-AND-ASSETS.md.
 -- Admin write grants (manual, idempotent — safe to re-run).
 --
 -- MANUAL STEP (Abdo): run this file yourself in the Supabase SQL Editor.
