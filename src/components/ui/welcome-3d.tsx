@@ -162,16 +162,27 @@ export function Welcome3D({
             >
               {ar ? "أهلًا بيك في" : "WELCOME TO"}
             </p>
-            <img
-              src={LOGO_DATA_URI}
-              alt="Trio Vibe — you imagine, we creat"
-              width="480"
-              height="142"
-              fetchPriority="high"
-              decoding="sync"
-              className="welcome3d-logo"
-            />
-            <p className="welcome3d-brandline" dir="ltr">you imagine, we creat</p>
+            <span className="welcome3d-logo-wrap" role="img" aria-label="Trio Vibe — you imagine, we creat">
+              <img
+                src={LOGO_DATA_URI}
+                alt=""
+                aria-hidden
+                width="480"
+                height="142"
+                fetchPriority="high"
+                decoding="sync"
+                className="welcome3d-logo welcome3d-logo-main"
+              />
+              <img
+                src={LOGO_DATA_URI}
+                alt=""
+                aria-hidden
+                width="480"
+                height="142"
+                decoding="sync"
+                className="welcome3d-logo welcome3d-logo-tagline"
+              />
+            </span>
             <p className="welcome3d-tag">
               {ar
                 ? "هوية · محتوى · نمو يقاس بالأرقام"
