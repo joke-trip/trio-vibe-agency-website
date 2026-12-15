@@ -2477,3 +2477,19 @@ html[dir="rtl"] :where(h2,h3){line-height:1.4}
   #top .hero-main .welcome3d-logo-wrap{width:min(620px,78%)}
   #top .hero-detective{inset-inline-start:calc(var(--det-w)*-.48)}
 }
+
+/* Desktop hero logo centring fix (2026-12-16): an older rule capped the
+   logo <img> at min(430px,82%) inside the 620px wrap, so the visible
+   logo sat ~98px left of the card centre while kicker/tag/chart were
+   centred, and the wrap's own float moved it against the card. On
+   desktop the image now fills its centred wrap and has no independent
+   float: logo and copy ride the card's tilt/float as one layer.
+   Mobile is untouched. */
+@media(min-width:1024px){
+  #top .hero-main .welcome3d-logo-wrap{
+    align-self:center;margin-inline:auto;animation:none;
+  }
+  #top .hero-main .welcome3d-logo{
+    width:100%;height:100%;margin:0;animation:none;
+  }
+}
