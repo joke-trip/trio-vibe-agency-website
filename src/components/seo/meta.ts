@@ -102,7 +102,9 @@ export function marketTitle(title: string, lang: Lang): string {
   const withMarket = clean.includes("— Trio Vibe")
     ? clean.replace("— Trio Vibe", `${market} — Trio Vibe`)
     : `${clean} ${market} — Trio Vibe`;
-  return withMarket.length <= 60 ? withMarket : fitTitle(clean);
+  if (withMarket.length <= 65) return withMarket;
+  const withoutBrand = withMarket.replace(/\s+— Trio Vibe$/, "");
+  return withoutBrand.length <= 65 ? withoutBrand : fitTitle(withoutBrand);
 }
 
 /** Per-article og:image. Article covers on disk are SVG, which social

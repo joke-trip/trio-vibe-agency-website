@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getHomeContent } from "@/lib/home.functions";
 import { HomePage } from "@/components/sections/home-page";
-import { pageHead, jsonLd } from "@/components/seo/meta";
+import { marketTitle, pageHead, jsonLd } from "@/components/seo/meta";
 
 export const Route = createFileRoute("/$lang/")({
   // Loader data stays fresh for a minute on client navigation (the
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/$lang/")({
   loader: ({ params }) => getHomeContent({ data: { lang: params.lang as "en" | "ar" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
-    const title = loaderData?.seo[`title_${lang}`] ?? "Trio Vibe — Marketing Agency in Egypt, Saudi Arabia & the UAE";
+    const title = marketTitle(loaderData?.seo[`title_${lang}`] ?? "", lang) || "Trio Vibe — Marketing Agency in Egypt, Saudi Arabia & the UAE";
     const rawDescription = loaderData?.seo[`description_${lang}`] ?? "";
     const description = rawDescription.length >= 110 ? rawDescription : lang === "ar"
       ? "وكالة إبداع ونمو في مصر والسعودية والإمارات: هوية بصرية ومحتوى وإعلانات مدفوعة ومواقع، بأسعار منشورة ورد خلال يوم عمل واحد."

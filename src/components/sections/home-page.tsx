@@ -95,6 +95,8 @@ export function HomePage({ content }: { content: HomeContent }) {
         {([
           ["#proof", lang === "en" ? "Results" : "النتائج"],
           ["#case-studies", lang === "en" ? "Case studies" : "دراسات الحالة"],
+          ["#testimonials", lang === "en" ? "Testimonials" : "الشهادات"],
+          ["#sectors", lang === "en" ? "Sectors" : "القطاعات"],
           ["#service-files", lang === "en" ? "Services" : "الخدمات"],
           ["#pricing", lang === "en" ? "Pricing" : "الأسعار"],
           ["#process", lang === "en" ? "How we work" : "طريقة العمل"],

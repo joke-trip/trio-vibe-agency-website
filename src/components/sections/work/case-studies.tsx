@@ -328,10 +328,6 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 aria-current={active}
                 aria-label={ar ? `افتح ملف ${no}: ${c.client}` : `Open file ${no}: ${c.client}`}
                 onClick={() => select(c)}
-                onMouseEnter={() => {
-                  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) select(c);
-                }}
-                onFocus={() => select(c)}
                 className={`case-tab group relative w-[8.75rem] shrink-0 overflow-hidden rounded-xl border text-start transition-[border-color,transform,opacity] duration-200 motion-reduce:transition-none sm:w-44 ${
                   active
                     ? "border-primary opacity-100"
@@ -370,7 +366,14 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
             );
           })}
         </div>
-        <p className="mt-2 text-center text-xs text-muted-foreground">
+        <nav aria-label={ar ? "كل دراسات الحالة" : "All case studies"} className="mt-4">
+          <ul className="flex flex-wrap gap-2">
+            {caseStudies.map((c) => (
+              <li key={c.slug}><a href={`/${lang}/work/case/${c.slug}`} className="chip-link border-border bg-card/60 text-muted-foreground hover:border-primary/60 hover:text-primary"><bdi>{c.client}</bdi></a></li>
+            ))}
+          </ul>
+        </nav>
+        <p className="mt-3 text-center text-xs text-muted-foreground">
           {ar
             ? "اضغط أي ملف أو اسحب اللوحة — كل قضية تُفتح في مكانها"
             : "Select a file or swipe the board — each case opens in place"}

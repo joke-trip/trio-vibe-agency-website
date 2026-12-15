@@ -251,11 +251,11 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         onMouseEnter={() => setHoverIndex(index)}
         onFocus={() => setHoverIndex(index)}
         onClick={hasDrop ? () => setDropClosed(true) : undefined}
-        className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[0.85rem] font-medium transition-colors duration-300 hover:text-foreground focus-visible:text-foreground xl:px-3.5 xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
+        className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[0.85rem] font-medium transition-colors duration-300 hover:text-foreground focus-visible:text-foreground xl:px-2.5 xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
       >
         {/* Case-file numbers return at xl; hiding them at lg is what buys
             the width for the start CTA without clipping any label. */}
-        <span aria-hidden dir="ltr" className="hdr-case-no hidden xl:block">
+        <span aria-hidden dir="ltr" className="hdr-case-no hidden 2xl:block">
           {caseNo(index)}
         </span>
         <span>{link.label}</span>
@@ -403,7 +403,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               "name",
               lang,
             )}
-            className={`hdr-logo relative z-[60] flex min-h-11 min-w-0 shrink items-center md:shrink-0 ${shrunk && !open ? "w-24 min-[400px]:w-28 sm:w-36 md:w-40 lg:w-28 xl:w-40" : "w-28 min-[400px]:w-32 sm:w-40 md:w-44 lg:w-32 xl:w-44"}`}
+            className={`hdr-logo relative z-[60] flex min-h-11 min-w-0 shrink items-center md:shrink-0 ${shrunk && !open ? "w-24 min-[400px]:w-28 sm:w-36 md:w-40 lg:w-28 xl:w-36" : "w-28 min-[400px]:w-32 sm:w-40 md:w-44 lg:w-32 xl:w-36"}`}
           >
             <img
               src={LOGO_DATA_URI}
@@ -460,8 +460,8 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               <span aria-hidden className="hdr-lang-pin" />
               <LanguageToggle lang={lang} path={pathname} />
             </span>
-            <span className="hidden xl:block">
-              <Cta href={`/${lang}/contact`} className="hdr-cta whitespace-nowrap">
+            <span className="hidden 2xl:block">
+              <Cta href={`/${lang}/contact`} className="hdr-cta whitespace-nowrap px-5">
                 {labels.start}
               </Cta>
             </span>
