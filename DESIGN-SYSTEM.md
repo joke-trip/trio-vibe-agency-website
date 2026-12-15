@@ -17,7 +17,7 @@ no gold, no cream/serif template look).
 ## Typography (current, binding — verified against `src/styles.css` 2026-12-15)
 - Two families site-wide, self-hosted via Fontsource (no Google Fonts):
   Latin display/body and numerals "Poppins" 400–800 (`--type-display`,
-  `--type-body`); Arabic display/body "IBM Plex Sans Arabic" 400–700,
+  `--type-body`); Arabic display/body "IBM Plex Sans Arabic (body/UI) + Alexandria (Arabic headings only)" 400–700,
   Arabic subset (`--type-ar-display`, `--type-ar-body`).
 - Owner-requested STV Arabic (Regular/Bold only) is NOT shipped: no
   written commercial webfont/self-host licence was found, and its file

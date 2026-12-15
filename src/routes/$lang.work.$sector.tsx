@@ -83,7 +83,7 @@ function SectorRoute() {
   };
   const detail = sectorDetail[sector.slug];
   const others = initial.sectors.filter((item) => item.slug !== sector.slug);
-  return <main className="container-site pb-16 pt-28 md:pt-32">
+  return <main className="container-site pb-16 page-top">
     <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="mb-6 flex flex-wrap gap-2 text-sm text-muted-foreground">
       <Link to="/$lang" params={{ lang }} className="inline-flex min-h-11 items-center hover:text-primary">Trio Vibe</Link><span aria-hidden>/</span>
       <Link to="/$lang/work" params={{ lang }} className="inline-flex min-h-11 items-center hover:text-primary">{ar ? "معرض الأعمال" : "Portfolio"}</Link><span aria-hidden>/</span>

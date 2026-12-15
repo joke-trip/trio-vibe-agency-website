@@ -419,7 +419,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
 
           <nav
             ref={navRef}
-            className="hdr-nav relative hidden items-center gap-0.5 lg:flex xl:gap-1"
+            className="hdr-nav relative hidden min-w-0 items-center gap-0 lg:flex xl:gap-1"
             aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}
             onMouseLeave={() => setHoverIndex(null)}
             onBlur={(e) => {
@@ -460,7 +460,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               <span aria-hidden className="hdr-lang-pin" />
               <LanguageToggle lang={lang} path={pathname} />
             </span>
-            <span className="hidden lg:block">
+            <span className="hidden xl:block">
               <Cta href={`/${lang}/contact`} className="hdr-cta whitespace-nowrap">
                 {labels.start}
               </Cta>

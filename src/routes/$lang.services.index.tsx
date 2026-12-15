@@ -32,7 +32,7 @@ function ServicesRoute() {
   const { lang } = content;
   const ar = lang === "ar";
   return (
-    <main className="container-site pb-24 pt-28 md:pt-40">
+    <main className="container-site pb-24 page-top">
       <p className="eyebrow">{ar ? "الخدمات" : "Services"}</p>
       <h1 className="mt-4 max-w-4xl font-display text-[clamp(2rem,5vw,3.4rem)] font-bold leading-tight">
         {ar ? "خدماتنا" : "Our services"}

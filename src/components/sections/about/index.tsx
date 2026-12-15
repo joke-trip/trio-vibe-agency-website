@@ -229,7 +229,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
   const current = t.cases[activeCase] ?? t.cases[0];
 
   return (
-    <main className="overflow-x-clip pb-10 pt-24 md:pt-28">
+    <main className="overflow-x-clip pb-10 page-top">
       <section className="container-site relative">
         <div aria-hidden className="hero-glow" />
         <div className="relative grid items-center gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">

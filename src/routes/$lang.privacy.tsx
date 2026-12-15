@@ -48,7 +48,7 @@ function PrivacyRoute() {
         ["Your rights", `You can ask at any time what data we hold about you, or ask us to correct or delete it, by writing to ${email}.`],
       ];
   return (
-    <main className="container-site max-w-3xl pb-24 pt-32 md:pt-40">
+    <main className="container-site max-w-3xl pb-24 page-top">
       <p className="eyebrow">{ar ? "الخصوصية" : "Privacy"}</p>
       <h1 className="mt-4 font-display text-[clamp(2rem,5vw,3.2rem)] font-bold leading-tight">
         {ar ? "بياناتك، ببساطة" : "Your data, in plain language"}

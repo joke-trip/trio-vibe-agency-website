@@ -93,7 +93,7 @@ function WorkRoute() {
   const content = Route.useLoaderData();
   const ar = content.lang === "ar";
   return (
-    <main className="pt-28">
+    <main className="page-top">
       <section className="container-site pb-6 pt-10 sm:pt-14">
         <p className="eyebrow">{ar ? "معرض الأعمال" : "Portfolio"}</p>
         <h1 className="mt-3 font-display text-[clamp(1.9rem,5vw,3rem)] font-bold leading-tight">

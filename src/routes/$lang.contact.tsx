@@ -28,5 +28,5 @@ function ContactRoute() {
   const content = Route.useLoaderData();
   const search = Route.useSearch();
   const section = content.sections[0];
-  return <main className="pt-28">{section ? <Contact section={section} contact={content.contact} capabilities={content.capabilities} lang={content.lang} initial={parseContactPrefill(search)} /> : null}</main>;
+  return <main className="page-top">{section ? <Contact section={section} contact={content.contact} capabilities={content.capabilities} lang={content.lang} initial={parseContactPrefill(search)} /> : null}</main>;
 }

@@ -48,7 +48,7 @@ function MarketRoute() {
   const discovery = ar ? "أريد تشخيص تسويقي: مراجعة وضعي الحالي والرد بنقطة البداية وأول إصلاح." : "I would like a marketing diagnostic: a review of my current picture, with the starting point and first fix.";
   const others = marketPages.filter((m) => m.slug !== page.slug);
   return (
-    <main className="container-site pb-20 pt-28 sm:pt-36">
+    <main className="container-site pb-20 page-top">
       <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="text-sm text-muted-foreground">
         <a className="inline-flex min-h-11 items-center hover:text-primary" href={`/${lang}/services`}>{ar ? "الخدمات" : "Services"}</a>
         <span aria-hidden> / </span>

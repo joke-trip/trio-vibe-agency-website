@@ -46,7 +46,7 @@ function TermsRoute() {
         ["Contact", `For any question about these terms, write to ${email} or use the contact page.`],
       ];
   return (
-    <main className="container-site max-w-3xl pb-24 pt-32 md:pt-40">
+    <main className="container-site max-w-3xl pb-24 page-top">
       <p className="eyebrow">{ar ? "الشروط" : "Terms"}</p>
       <h1 className="mt-4 font-display text-[clamp(2rem,5vw,3.2rem)] font-bold leading-tight">
         {ar ? "شروط واضحة بلا تعقيد" : "Clear terms, no fine-print games"}

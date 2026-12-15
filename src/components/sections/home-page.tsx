@@ -90,8 +90,8 @@ export function HomePage({ content }: { content: HomeContent }) {
         hero lets a visitor reach the deciding sections in one tap
         instead of scrolling 13k px; nothing is removed or folded
         away, and every target keeps its full content. */}
-    <nav aria-label={lang === "en" ? "On this page" : "في هذه الصفحة"} className="container-site pb-2 pt-1">
-      <ul className="flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <nav aria-label={lang === "en" ? "On this page" : "في هذه الصفحة"} className="home-jump-nav container-site sticky top-[5.75rem] z-30 pb-2 pt-1">
+      <ul className="flex snap-x gap-2 overflow-x-auto rounded-2xl border border-border/70 bg-background/85 p-2 backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {([
           ["#proof", lang === "en" ? "Results" : "النتائج"],
           ["#case-studies", lang === "en" ? "Case studies" : "دراسات الحالة"],

@@ -131,7 +131,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
   );
 
   return (
-    <main className="container-site pb-14 pt-24 sm:pt-28">
+    <main className="container-site pb-14 page-top">
       <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="text-sm text-muted-foreground">
         <a className="inline-flex min-h-11 items-center hover:text-primary" href={`/${lang}/work`}>{ar ? "معرض الأعمال" : "Portfolio"}</a>
         <span aria-hidden> / </span>

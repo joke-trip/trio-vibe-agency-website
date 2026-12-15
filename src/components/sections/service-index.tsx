@@ -91,6 +91,13 @@ const GROUPS: { key: string; code: string; detail: string; name_en: string; name
 
 // One semantically matched Lucide icon per service (decorative beside
 // visible text, so aria-hidden at render).
+const arPlural = new Intl.PluralRules("ar");
+function serviceWord(count: number, ar: boolean) {
+  if (!ar) return count === 1 ? "service" : "services";
+  const forms = { one: "خدمة", two: "خدمتان", few: "خدمات", many: "خدمةً", other: "خدمة" };
+  return forms[arPlural.select(count) as keyof typeof forms] ?? forms.other;
+}
+
 const ICONS: Record<string, LucideIcon> = {
   "market-research": Search,
   "customer-research": Users,
@@ -208,7 +215,7 @@ export function ServiceIndex({ capabilities, services, lang, variant: _variant =
                   </h3>
                   <p className="mt-2 max-w-xl text-base leading-7 text-muted-foreground">{ar ? group.intro_ar : group.intro_en}</p>
                   <p className="mt-2 text-sm font-semibold text-primary">
-                    {ar ? `${group.items.length} خدمة في هذا الملف` : `${group.items.length} services in this file`}
+                    {ar ? `${group.items.length} ${serviceWord(group.items.length, ar)} في هذا الملف` : `${group.items.length} ${serviceWord(group.items.length, ar)} in this file`}
                   </p>
                 </div>
                 {/* Detective stays visible on mobile too — smaller and above
@@ -260,7 +267,7 @@ export function ServiceIndex({ capabilities, services, lang, variant: _variant =
               </ol>
 
               <div className="mt-4 flex flex-wrap gap-2.5 sm:mt-5 sm:gap-3">
-                <Cta href={contactHref(lang, { service: group.code, summary })}>{ar ? `ابدأ بـ${group.name_ar}` : `Start with ${group.name_en}`}</Cta>
+                <Cta href={contactHref(lang, { service: group.code, summary })}>{ar ? `ابدأ ب${group.name_ar}` : `Start with ${group.name_en}`}</Cta>
                 <Cta href={`/${lang}/services/${group.detail}`} secondary>{ar ? "تفاصيل الخدمة" : "Service details"}</Cta>
               </div>
             </section>

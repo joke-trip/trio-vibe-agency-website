@@ -2,6 +2,9 @@
 @import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
 @import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
 @import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+@import "@fontsource/alexandria/arabic-600.css";
+@import "@fontsource/alexandria/arabic-700.css";
+@import "@fontsource/alexandria/arabic-800.css";
 @import "@fontsource/poppins/latin-400.css";
 @import "@fontsource/poppins/latin-500.css";
 @import "@fontsource/poppins/latin-600.css";
@@ -2365,3 +2368,57 @@ select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
 /* Jump-nav targets clear the fixed header when landed on. */
 #proof,#case-studies,#service-files,#pricing,#process,#start,#sectors,#partners,#testimonials{
   scroll-margin-top:6.5rem}
+
+/* Organization pass (2026-12-15): one presentation system across sections.
+   Cards, scrollers and section headers share radius, border, shadow and
+   spacing rhythm on mobile and desktop; content and identity unchanged. */
+:root{--card-radius:1rem;--card-border:oklch(100% 0 0/.10);--card-shadow:0 18px 42px -30px rgb(0 0 0/.9)}
+.section-shell{scroll-margin-top:6.5rem}
+.section-shell h2,.home-page h2{text-wrap:balance}
+.home-page .proof-cluster{border-radius:0}
+.home-jump-nav{isolation:isolate}
+.home-jump-nav ul{mask-image:linear-gradient(to right,transparent,black 2%,black 98%,transparent)}
+@media(max-width:640px){.home-jump-nav{top:5.25rem}.section-shell{padding-block:1.25rem}}
+@media(min-width:1024px) and (max-width:1279px){
+  .hdr-bar{gap:.5rem!important;padding-inline:.75rem!important}
+  .hdr-link{padding-inline:.45rem!important;font-size:.8rem!important}
+  .hdr-logo{width:7rem!important}
+}
+.case-tab,.service-card>a,.spotlight.card-lift{border-radius:var(--card-radius)}
+
+/* Lists organization pass: consistent rhythm, markers, snap and measurements.
+   Navigation/header/footer keep their own patterns; content lists share one. */
+main :where(ul,ol){list-style:none}
+main :where(ul,ol)>li{min-width:0}
+main :where(.prose-article ul,.prose-article ol){display:grid;gap:.65rem;margin-block:1rem 1.25rem;padding-inline-start:1.35rem}
+main .prose-article ul{list-style:disc}
+main .prose-article ol{list-style:decimal}
+main .prose-article li{line-height:1.9;padding-inline-start:.25rem}
+main .prose-article li::marker{color:var(--primary);font-weight:700}
+main :where([class*="overflow-x-auto"]){scroll-padding-inline:1rem;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+main :where([class*="overflow-x-auto"])>*{scroll-snap-align:start}
+@media(max-width:767px){
+  main :where([class*="overflow-x-auto"]){scrollbar-width:none}
+  main :where([class*="overflow-x-auto"])::-webkit-scrollbar{display:none}
+  main :where(ul,ol)>li>a{min-height:44px}
+}
+@media(min-width:768px){
+  main :where([class*="md:grid"])>li,main :where([class*="lg:grid"])>li{height:100%}
+}
+
+/* Organization tokens + list measurements */
+:root{--gutter:1rem;--header-offset:calc(7rem + env(safe-area-inset-top));--list-gap:.75rem;--chip-h:2.75rem;--icon-btn:2.75rem}
+@media(min-width:640px){:root{--gutter:1.5rem;--header-offset:calc(7.5rem + env(safe-area-inset-top))}}
+.page-top{padding-top:var(--header-offset)}
+.card-surface{border-radius:var(--card-radius);border:1px solid var(--card-border);background:var(--card);box-shadow:var(--card-shadow)}
+.chip-link{display:inline-flex;min-height:var(--chip-h);align-items:center;gap:.5rem;border-radius:999px;border:1px solid var(--border);padding-inline:1rem;font-size:.875rem;font-weight:700}
+.icon-btn{display:grid;width:var(--icon-btn);height:var(--icon-btn);min-width:var(--icon-btn);min-height:var(--icon-btn);place-items:center;border-radius:999px;border:1px solid var(--border)}
+.scroller-cards,.scroller-chips{overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:var(--gutter);overscroll-behavior-inline:contain;scrollbar-width:none}
+.scroller-cards::-webkit-scrollbar,.scroller-chips::-webkit-scrollbar{display:none}
+.scroller-cards>*{scroll-snap-align:start}
+@media(max-width:767px){.scroller-cards>*{flex-basis:min(82%,24rem)}}
+
+
+/* Arabic display choice: Alexandria for headings only; IBM Plex Sans Arabic remains body/UI, Poppins remains Latin/numbers. */
+:root{--type-ar-heading:"Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif}
+html[dir="rtl"] :where(h1,h2,h3){font-family:var(--type-ar-heading);letter-spacing:0}
