@@ -3,6 +3,17 @@ import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/r
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
+const envMiddleware = createMiddleware().server(async (ctx) => {
+  const c = ctx as unknown as Record<string, unknown>;
+  const g = globalThis as unknown as Record<string, unknown>;
+  g["__TV_CTX"] = c;
+  const context = c["context"] as { cloudflare?: { env?: unknown } } | undefined;
+  if (context?.cloudflare?.env) g["__TV_ENV"] = context.cloudflare.env;
+  const request = c["request"] as { context?: { cloudflare?: { env?: unknown } } } | undefined;
+  if (request?.context?.cloudflare?.env) g["__TV_ENV"] = request.context.cloudflare.env;
+  return ctx.next();
+});
+
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
     return await next();
@@ -18,20 +29,11 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   }
 });
 
-// Start installs this automatically when src/start.ts is absent; defining the
-// file opts out, so re-add it explicitly to keep server functions protected
-// from cross-site requests.
 const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
-// requestMiddleware runs on every request; functionMiddleware only on server functions, where
-// client sendContext is unvalidated input. Append to these arrays, never replace them.
-// Enabling Lovable Cloud adds functionMiddleware: [attachSupabaseAuth], the bearer token that
-// requireSupabaseAuth server functions need. Add it by hand only if Lovable Cloud or a
-// user-managed Supabase project is connected, no middleware here sets Authorization, and the
-// project did not intentionally replace it.
 export const startInstance = createStart(() => ({
+  requestMiddleware: [envMiddleware, errorMiddleware, csrfMiddleware],
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));
