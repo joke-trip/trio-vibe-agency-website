@@ -9,7 +9,7 @@ describe("case-study dossier board", () => {
 
     expect(screen.getByRole("heading", { name: "INTEXT" })).toBeInTheDocument();
     expect(document.querySelectorAll("[data-case-tab]")).toHaveLength(20);
-    fireEvent.click(screen.getByRole("button", { name: /01 MCC/ }));
+    fireEvent.click(document.querySelector("[data-case-tab=\"mcc-security\"]")!);
     expect(screen.getByRole("heading", { name: "MCC" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /افتح الملف كاملًا/ })).toHaveAttribute(
       "href",
