@@ -142,6 +142,36 @@ export const getHomeContent = createServerFn({ method: "GET" })
     );
   });
 
+// Home sections must never vanish because one table failed: if the
+// sections query comes back empty (DB hiccup, cold project), the home
+// still renders from the code copy in sectionCopy instead of dropping
+// the hero, proof, process and downloads blocks off the page.
+const FALLBACK_SECTION_ORDER = ["hero", "proof", "work", "capabilities", "process", "downloads"] as const;
+
+function withFallbackSections<T>(rows: T[]): T[] {
+  if (rows.length) return rows;
+  return FALLBACK_SECTION_ORDER.map((key, index): T => {
+    const copy = sectionCopy[key] ?? {};
+    return {
+      id: `fallback-${key}`,
+      key,
+      sort_order: index,
+      visible: true,
+      media_id: null,
+      eyebrow_en: copy["eyebrow_en"] ?? "",
+      eyebrow_ar: copy["eyebrow_ar"] ?? "",
+      headline_en: copy["headline_en"] ?? "",
+      headline_ar: copy["headline_ar"] ?? "",
+      sub_en: copy["sub_en"] ?? "",
+      sub_ar: copy["sub_ar"] ?? "",
+      body_en: "",
+      body_ar: "",
+      created_at: "",
+      updated_at: "",
+    } as unknown as T;
+  });
+}
+
 async function loadHomeContent(lang: "en" | "ar", scope: Scope) {
     const home = scope === "home";
     const full = scope === "full";
@@ -237,12 +267,12 @@ async function loadHomeContent(lang: "en" | "ar", scope: Scope) {
       ...parsed,
       logoUrl: brandUrls.get(parsed.brand.logo_path) ?? "",
       ogUrl: brandUrls.get(parsed.brand.og_path) ?? "",
-      sections: sections.filter((s) => s.key !== "team").map((s) => {
+      sections: withFallbackSections(sections.filter((s) => s.key !== "team").map((s) => {
         const merged = sectionCopy[s.key] ? { ...sectionCopy[s.key], ...Object.fromEntries(Object.entries(s).filter(([, v]) => v !== null && v !== "")) } : s;
         // Home sections were selected without body/timestamps; keep the
         // shape explicit instead of shipping undefined fields.
         return home ? { ...merged, body_en: merged.body_en ?? "", body_ar: merged.body_ar ?? "", created_at: merged.created_at ?? "", updated_at: merged.updated_at ?? "" } : merged;
-      }), stats,
+      })), stats,
       // cases/portfolio/channels/pillars/tools/steps are not rendered by
       // any home/services/work template; shipping their rows only
       // inflated SSR HTML. Fields stay (empty) for the HomeContent shape.
