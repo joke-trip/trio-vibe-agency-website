@@ -1,0 +1,1 @@
+import{n as e,t}from"./createServerFn-CmggESP1.js";import{a as n,t as r}from"./schemas-D_qdO5ZY.js";n({lang:r([`en`,`ar`]),scope:r([`home`,`work`,`services`,`full`]).optional()});var i=t({method:`GET`}).handler(e(`93cc14db84bcaa603c8a70c17576066b9a33700dc1c2ffa5c3307a08d4539468`));export{i as t};
