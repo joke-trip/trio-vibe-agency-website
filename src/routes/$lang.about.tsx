@@ -16,7 +16,7 @@ export const Route = createFileRoute("/$lang/about")({
     const description =
       lang === "en"
         ? "Every brand has a case. Trio Vibe gathers evidence, connects identity, content and advertising, and measures the result in Egypt, Saudi Arabia and the UAE."
-        : "كل براند يستاهل مكان على الطاولة. Trio Vibe تجمع الأدلة وتربط الهوية والمحتوى والإعلان وتقيس النتيجة في مصر والسعودية والإمارات.";
+        : "كل براند عنده قضية. Trio Vibe تجمع الأدلة وتربط الهوية والمحتوى والإعلان وتقيس النتيجة في مصر والسعودية والإمارات.";
     const head = pageHead({
       lang,
       siteUrl,
