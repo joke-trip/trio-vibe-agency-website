@@ -160,7 +160,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               type="button"
               onClick={() => step(-1)}
               aria-label={ar ? "الملف السابق" : "Previous file"}
-              className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+              className="btn-icon"
             >
               <ArrowLeft className="size-5 rtl:-scale-x-100" />
             </button>
@@ -168,7 +168,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               type="button"
               onClick={() => step(1)}
               aria-label={ar ? "الملف التالي" : "Next file"}
-              className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+              className="btn-icon"
             >
               <ArrowRight className="size-5 rtl:-scale-x-100" />
             </button>

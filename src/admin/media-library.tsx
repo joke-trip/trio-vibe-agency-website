@@ -100,7 +100,7 @@ export function MediaLibrary() {
     finally { setBusy(false); }
   };
 
-  const input = "mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary";
+  const input = "mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-4 py-3 text-base outline-none transition-colors duration-200 focus:border-primary";
   return (
     <div>
       {error ? <p role="alert" className="mb-4 text-sm text-primary">{error}</p> : null}
@@ -110,18 +110,18 @@ export function MediaLibrary() {
         <h2 className="flex items-center gap-2 font-display text-2xl"><ImageUp className="size-5" /> Upload image</h2>
         <p className="mt-2 text-sm text-muted-foreground">PNG, JPEG, WebP or AVIF up to 20 MB. Alt text in both languages is required.</p>
         <div className="mt-5 grid gap-5 md:grid-cols-2">
-          <label className="text-xs text-muted-foreground">Image file<input required type="file" name="original" accept="image/png,image/jpeg,image/webp,image/avif" className={input} /></label>
-          <label className="text-xs text-muted-foreground">Section<input value={section} onChange={(e) => setSection(e.target.value)} className={input} /></label>
-          <label className="text-xs text-muted-foreground">Alt text (English) *<input required minLength={2} value={altEn} onChange={(e) => setAltEn(e.target.value)} className={input} /></label>
-          <label className="text-xs text-muted-foreground">Alt text (Arabic) *<input required minLength={2} dir="rtl" value={altAr} onChange={(e) => setAltAr(e.target.value)} className={input} /></label>
+          <label className="text-sm font-medium">Image file<input required type="file" name="original" accept="image/png,image/jpeg,image/webp,image/avif" className={input} /></label>
+          <label className="text-sm font-medium">Section<input value={section} onChange={(e) => setSection(e.target.value)} className={input} /></label>
+          <label className="text-sm font-medium">Alt text (English) *<input required minLength={2} value={altEn} onChange={(e) => setAltEn(e.target.value)} className={input} /></label>
+          <label className="text-sm font-medium">Alt text (Arabic) *<input required minLength={2} dir="rtl" value={altAr} onChange={(e) => setAltAr(e.target.value)} className={input} /></label>
         </div>
-        <button disabled={busy} className="mt-6 rounded-full bg-primary px-6 py-3 text-sm text-primary-foreground disabled:opacity-50">{busy ? "Working…" : "Upload"}</button>
+        <button disabled={busy} className="mt-6 inline-flex min-h-12 items-center rounded-full px-6 text-sm font-semibold btn-primary">{busy ? "Working…" : "Upload"}</button>
       </form>
 
       <div className="mt-8 flex flex-wrap items-center gap-4">
         <label className="relative min-w-64 flex-1">
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search alt text, path or section…" aria-label="Search media" className="w-full rounded-lg border border-border bg-background py-2 pe-3 ps-10 text-sm outline-none focus:border-primary" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search alt text, path or section…" aria-label="Search media" className="min-h-12 w-full rounded-xl border border-border bg-background py-3 pe-4 ps-11 text-base outline-none transition-colors duration-200 focus:border-primary" />
         </label>
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
           <input type="checkbox" checked={onlyMissingAlt} onChange={(e) => setOnlyMissingAlt(e.target.checked)} className="accent-primary" />
@@ -146,7 +146,7 @@ export function MediaLibrary() {
                 <p className="mt-1 truncate text-sm text-muted-foreground" dir="rtl">{row.alt_ar || "(بدون نص بديل)"}</p>
                 <p className="mt-2 truncate text-xs text-muted-foreground">{row.storage_path}{row.width && row.height ? ` · ${row.width}×${row.height}` : ""}{row.section ? ` · ${row.section}` : ""}</p>
                 {missingAlt(row) ? <p className="mt-2 flex items-center gap-1 text-xs text-primary"><AlertTriangle className="size-3" /> Missing alt text</p> : null}
-                <button type="button" onClick={() => void copy(row.signedUrl || url || "")} className="mt-3 flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs hover:text-primary">
+                <button type="button" onClick={() => void copy(row.signedUrl || url || "")} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm btn-secondary">
                   <Copy className="size-3" /> Copy public URL
                 </button>
               </figcaption>
@@ -164,8 +164,8 @@ export function MediaLibrary() {
               <p className="truncate text-sm font-medium">{doc.title_en ?? doc.storage_path} <span className="text-xs uppercase text-muted-foreground">({doc.language})</span></p>
               <p className="mt-1 truncate text-xs text-muted-foreground">{doc.storage_path}{doc.file_size ? ` · ${doc.file_size}` : ""}</p>
             </div>
-            <button type="button" onClick={() => void copy(doc.signedUrl || publicUrl("documents", doc.storage_path))} className="flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs hover:text-primary"><Copy className="size-3" /> Copy public URL</button>
-            <label className="cursor-pointer rounded-full bg-primary px-4 py-2 text-xs text-primary-foreground">
+            <button type="button" onClick={() => void copy(doc.signedUrl || publicUrl("documents", doc.storage_path))} className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm btn-secondary"><Copy className="size-3" /> Copy public URL</button>
+            <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 py-2 text-sm font-semibold btn-primary">
               Replace PDF
               <input type="file" accept="application/pdf" className="sr-only" disabled={busy} onChange={(e) => { void onReplace(doc.id, e.target.files?.[0] ?? null); e.target.value = ""; }} />
             </label>

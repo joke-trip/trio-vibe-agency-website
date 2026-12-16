@@ -64,7 +64,7 @@ function WorkRoute() {
       {/* Short hero: the cases start immediately below. */}
       <section className="container-site pb-5 pt-8 sm:pt-10">
         <p className="eyebrow">{ar ? "معرض الأعمال" : "Portfolio"}</p>
-        <h1 className="mt-2 font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-tight">
+        <h1 className="page-title mt-2 font-display font-bold leading-tight">
           {ar ? "الشغل نفسه، من غير لف." : "The work itself, no detours."}
         </h1>
         <p className="mt-2 max-w-2xl leading-7 text-muted-foreground">

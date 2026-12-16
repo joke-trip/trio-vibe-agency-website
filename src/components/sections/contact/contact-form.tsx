@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, CheckCircle2, ChevronDown, Mail, X } from "lucide-react";
 import { BrandSelect, WhatsAppIcon } from "@/components/ui/brand-select";
 import { RouteLink as Link } from "@/components/ui/internal-link";
@@ -127,6 +127,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   const startedRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
   const turnstileSiteKey = import.meta.env["VITE_TURNSTILE_SITE_KEY"] as string | undefined;
   const turnstileRef = useRef<HTMLDivElement>(null);
   const turnstileWidgetId = useRef<string | undefined>(undefined);
@@ -474,7 +475,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
     requestAnimationFrame(refreshCompleted);
   };
 
-  const input = "min-h-11 w-full scroll-mt-40 rounded-xl border border-border bg-card px-4 py-3 text-base outline-none transition-colors placeholder:font-normal focus:border-primary";
+  const input = "min-h-12 w-full scroll-mt-40 rounded-xl border border-border bg-card px-4 py-3 text-base outline-none transition-colors duration-200 placeholder:font-normal focus:border-primary";
   // Clear red error state: red border + ring, not just coloured text.
   const inputCls = (field: string) => fieldErrors[field] ? `${input} border-red-400 ring-1 ring-red-400/70 focus:border-red-400` : input;
   const groupCls = (field: string) => `scroll-mt-40 rounded-2xl border p-4 ${fieldErrors[field] ? "border-red-400 ring-1 ring-red-400/70" : "border-border/60"}`;
@@ -486,7 +487,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   // Phone and email are not both optional: either one alone is enough,
   // and the label says exactly that instead of a bare "(optional)".
   const oneOfTag = <span className="text-sm font-normal text-primary"> ({lang === "en" ? "phone or email — one is enough" : "الهاتف أو البريد، واحد كفاية"})</span>;
-  const chip = "flex min-h-11 scroll-mt-40 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors has-checked:border-primary has-checked:bg-[linear-gradient(120deg,oklch(84%_.125_64),oklch(76%_.17_52)_55%,oklch(69%_.185_44))] has-checked:font-semibold has-checked:text-primary-foreground has-checked:shadow-[0_12px_28px_-12px_oklch(72.3%_.181_48.5/.85)] hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
+  const chip = "flex min-h-11 scroll-mt-40 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors duration-200 has-checked:border-primary has-checked:bg-[image:var(--gradient-cta)] has-checked:font-semibold has-checked:text-primary-foreground has-checked:shadow-[0_12px_28px_-12px_oklch(72.3%_.181_48.5/.85)] hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
   // Reserved error slot: the line is always there (empty = nbsp), so an
   // error appearing/clearing never pushes the form up or down.
   const errorText = (field: string): string | undefined => {
@@ -675,11 +676,11 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
 
     <AnimatePresence>
       {popout ? (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] grid place-items-center bg-black/70 p-4 backdrop-blur-sm" onClick={() => setPopout(null)}>
-          <motion.div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="contact-popout-title" initial={{ opacity: 0, y: 32, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.98 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }} className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl border border-primary/40 bg-background p-6 shadow-2xl outline-none sm:p-8" onClick={(e) => e.stopPropagation()}>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.25 }} className="fixed inset-0 z-[90] grid place-items-center bg-black/70 p-4 backdrop-blur-sm" onClick={() => setPopout(null)}>
+          <motion.div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="contact-popout-title" initial={reduced ? { opacity: 0 } : { opacity: 0, y: 32, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }} transition={{ duration: reduced ? 0 : 0.35, ease: [0.16, 1, 0.3, 1] }} className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl border border-primary/40 bg-background p-6 shadow-2xl outline-none sm:p-8" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-4">
-              <motion.span initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.12, type: "spring", stiffness: 260, damping: 18 }} className="grid size-14 shrink-0 place-items-center rounded-full bg-primary/15 text-primary"><CheckCircle2 className="size-8" /></motion.span>
-              <button type="button" onClick={() => setPopout(null)} aria-label={t.close} className="grid size-11 shrink-0 place-items-center rounded-full border border-border hover:border-primary"><X className="size-5" /></button>
+              <motion.span initial={reduced ? { opacity: 0 } : { scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={reduced ? { duration: 0 } : { delay: 0.12, type: "spring", stiffness: 260, damping: 18 }} className="grid size-14 shrink-0 place-items-center rounded-full bg-primary/15 text-primary"><CheckCircle2 className="size-8" /></motion.span>
+              <button type="button" onClick={() => setPopout(null)} aria-label={t.close} className="btn-icon shrink-0"><X className="size-5" /></button>
             </div>
             <h3 id="contact-popout-title" className="mt-4 font-display text-2xl sm:text-3xl">{popout.saved ? t.successTitle : t.failTitle}</h3>
             <p className="mt-3 text-base leading-8 text-muted-foreground">{popout.saved ? successBody : t.failBody}</p>

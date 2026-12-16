@@ -45,7 +45,7 @@ function ServicesRoute() {
           {" · "}
           {ar ? "أربع مجموعات · 42 خدمة" : "Four groups · 42 services"}
         </p>
-        <h1 className="mt-3 max-w-4xl text-balance font-display text-[clamp(2rem,5vw,3.4rem)] font-bold leading-tight">
+        <h1 className="page-title mt-3 max-w-4xl text-balance font-display font-bold leading-tight">
           {ar ? "خدماتنا" : "Our services"}
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-8 text-foreground/80">

@@ -242,11 +242,7 @@ export function WorkArchive({
     searching && content && visibleItems.length === 0 && visibleLogos.length === 0;
 
   const chipClass = (active: boolean) =>
-    `inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-sm leading-[1.65] transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-      active
-        ? "border-primary bg-primary font-semibold text-primary-foreground"
-        : "border-primary/40 bg-black font-medium text-foreground hover:border-primary"
-    }`;
+    `inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm leading-[1.65] ${active ? "btn-chip-active" : "btn-chip"}`;
 
   return (
     <div>
@@ -302,7 +298,7 @@ export function WorkArchive({
             type="button"
             onClick={() => setQuery("")}
             aria-label={ar ? "مسح البحث" : "Clear search"}
-            className="absolute end-1.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-primary/50 bg-black text-primary transition-colors hover:border-primary motion-reduce:transition-none"
+            className="btn-icon absolute end-1.5 top-[calc(50%-22px)]"
           >
             <X className="size-5" aria-hidden />
           </button>

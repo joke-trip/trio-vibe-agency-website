@@ -211,7 +211,7 @@ export function Hero({
                     : "إيقاف تدوير المراحل"
               }
               onClick={() => setUserPaused((v) => !v)}
-              className="grid size-[44px] shrink-0 place-items-center rounded-full border border-primary/60 bg-black/70 text-primary shadow-[0_0_18px_-6px_oklch(72.3%_0.181_48.5/0.8)] transition-colors hover:border-primary hover:bg-black hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="btn-icon shrink-0"
             >
               {userPaused ? (
                 <Play aria-hidden className="size-5" />
@@ -245,7 +245,7 @@ export function Hero({
                     type="button"
                     aria-pressed={active}
                     onClick={() => setStage(index)}
-                    className={`hero-stage relative block min-h-11 w-full overflow-hidden rounded-xl border px-3 py-2.5 text-start transition-[border-color,background-color,opacity] duration-500 ${active ? "is-active border-primary/70 bg-primary/10 shadow-[0_0_24px_-6px_oklch(72.3%_0.181_48.5/0.8)]" : "border-border bg-card/20 hover:bg-card/50"}`}
+                    className={`hero-stage relative block min-h-11 w-full overflow-hidden rounded-xl border px-3 py-2.5 text-start transition-[border-color,background-color,opacity] duration-300 ${active ? "is-active border-primary/70 bg-primary/10 shadow-[0_0_24px_-6px_oklch(72.3%_0.181_48.5/0.8)]" : "border-border bg-card/20 hover:bg-card/50"}`}
                   >
                     <span
                       aria-hidden

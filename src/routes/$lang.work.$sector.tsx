@@ -97,7 +97,7 @@ function SectorRoute() {
     </nav>
     <SectorStrip sectors={initial.sectors} counts={initial.sectorCounts} lang={lang} activeSlug={sector.slug} />
     <p className="eyebrow mt-10">{ar ? "أرشيف أعمال حقيقي" : "Real work archive"}</p>
-    <h1 className="mt-4 max-w-5xl font-display text-[clamp(2rem,5vw,3.2rem)] font-bold leading-tight">{localized(sector, "name", lang)}</h1>
+    <h1 className="page-title mt-4 max-w-5xl font-display font-bold leading-tight">{localized(sector, "name", lang)}</h1>
     <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">{localized(sector, "intro", lang)}</p>
     <p className="mt-4 text-base font-semibold text-primary"><bdi dir="ltr" className="bidi-num">{initial.total}</bdi>{" "}<span>{imageWord(initial.total, ar)}</span>{" "}<span>{ar ? "من أعمالنا في هذا القطاع" : "of our work in this sector"}</span></p>
     {detail ? <section className="mt-10 grid gap-6 rounded-2xl border border-border bg-card p-7 md:grid-cols-[1.1fr_0.9fr] md:p-9">

@@ -86,7 +86,7 @@ export function HomeSituations({ lang }: { lang: Lang }) {
       <div className="mt-6 flex gap-2 overflow-x-auto pb-2 lg:grid lg:grid-cols-5 lg:overflow-visible" role="group" aria-label={ar ? "أوضاع العملاء" : "Client situations"}>
         {SITUATIONS.map((situation, index) => (
           <button key={situation.id} type="button" aria-pressed={index === active} onClick={() => setActive(index)}
-            className={`min-h-12 shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition-colors lg:rounded-2xl lg:px-3 ${index === active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card/60 text-muted-foreground hover:border-primary/60 hover:text-foreground"}`}>
+            className={`min-h-12 shrink-0 rounded-full px-4 py-2 text-sm font-bold lg:px-3 ${index === active ? "btn-chip-active" : "btn-chip"}`}>
             {ar ? situation.title_ar : situation.title_en}
           </button>
         ))}
@@ -200,10 +200,10 @@ export function HomeGuidance({ lang }: { lang: Lang }) {
             const expanded = open === index;
             return (
               <div key={faq.q_en} className={!showAllFaq && index >= 3 ? "hidden lg:block" : undefined}>
-                <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? -1 : index)} className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-start font-display text-lg font-bold">
-                  {ar ? faq.q_ar : faq.q_en}<ChevronDown className={`size-5 shrink-0 text-primary transition-transform motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} />
+                <button type="button" id={`home-faq-${index}-button`} aria-expanded={expanded} aria-controls={`home-faq-${index}-panel`} onClick={() => setOpen(expanded ? -1 : index)} className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-start font-display text-lg font-bold">
+                  {ar ? faq.q_ar : faq.q_en}<ChevronDown aria-hidden className={`size-5 shrink-0 text-primary transition-transform duration-200 motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} />
                 </button>
-                {expanded ? <p className="pb-5 leading-8 text-muted-foreground">{ar ? faq.a_ar : faq.a_en}</p> : null}
+                {expanded ? <p id={`home-faq-${index}-panel`} role="region" aria-labelledby={`home-faq-${index}-button`} className="pb-5 leading-8 text-muted-foreground">{ar ? faq.a_ar : faq.a_en}</p> : null}
               </div>
             );
           })}

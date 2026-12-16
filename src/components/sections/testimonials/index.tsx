@@ -330,8 +330,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
     setDragging(false);
   };
 
-  const controlClass =
-    "grid size-[44px] place-items-center rounded-full border border-primary/60 bg-black/70 text-primary shadow-[0_0_18px_-6px_oklch(72.3%_0.181_48.5/0.8)] transition-colors hover:border-primary hover:bg-black hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  const controlClass = "btn-icon shrink-0";
   const lastVisible = Math.min(index + perView, TESTIMONIALS.length);
 
   return (

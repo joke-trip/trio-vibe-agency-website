@@ -163,6 +163,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
             <button
               type="button"
               onClick={() => { setTouchPaused(false); setUserPaused((value) => !value); }}
+              aria-pressed={userPaused}
               aria-label={
                 userPaused
                   ? ar
@@ -172,7 +173,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                     ? "إيقاف السلايدر"
                     : "Pause slider"
               }
-              className="grid size-11 place-items-center rounded-full border border-primary/60 bg-black/70 text-primary shadow-[0_0_18px_-6px_oklch(72.3%_0.181_48.5/0.8)] transition-colors hover:border-primary hover:bg-black hover:text-primary"
+              className="btn-icon"
             >
               {userPaused ? <Play className="size-5" /> : <Pause className="size-5" />}
             </button>
@@ -180,7 +181,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
               type="button"
               onClick={() => go(index - 1)}
               aria-label={ar ? "الخدمة السابقة" : "Previous service"}
-              className="grid size-11 place-items-center rounded-full border border-primary/60 bg-black/70 text-primary shadow-[0_0_18px_-6px_oklch(72.3%_0.181_48.5/0.8)] transition-colors hover:border-primary hover:bg-black hover:text-primary"
+              className="btn-icon"
             >
               <ArrowLeft className="size-5 rtl:-scale-x-100" />
             </button>
@@ -188,7 +189,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
               type="button"
               onClick={() => go(index + 1)}
               aria-label={ar ? "الخدمة التالية" : "Next service"}
-              className="grid size-11 place-items-center rounded-full border border-primary/60 bg-black/70 text-primary shadow-[0_0_18px_-6px_oklch(72.3%_0.181_48.5/0.8)] transition-colors hover:border-primary hover:bg-black hover:text-primary"
+              className="btn-icon"
             >
               <ArrowRight className="size-5 rtl:-scale-x-100" />
             </button>

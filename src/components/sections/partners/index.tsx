@@ -33,7 +33,7 @@ export function Partners({ lang }: { lang: Lang }) {
             type="button"
             onClick={() => setUserPaused((value) => !value)}
             aria-pressed={userPaused}
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold border border-primary/60 bg-black/70 text-primary shadow-[0_0_18px_-6px_oklch(72.3%_0.181_48.5/0.8)] transition-colors hover:border-primary hover:bg-black hover:text-primary"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold btn-secondary"
           >
             {userPaused ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}
             {userPaused ? (ar ? "تشغيل الشريط" : "Play logo strip") : (ar ? "إيقاف الشريط" : "Pause logo strip")}
@@ -67,7 +67,7 @@ export function Partners({ lang }: { lang: Lang }) {
                 className="group flex h-[8.75rem] w-40 shrink-0 flex-col items-center justify-start gap-2.5 rounded-2xl px-2 py-2.5 transition-colors hover:bg-card/60 focus-visible:bg-card/60 sm:h-40 sm:w-48"
               >
                 <BrandLogo brand={brand} lang={lang} />
-                <span className="line-clamp-2 flex h-10 max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors group-hover:text-primary">{name}</span>
+                <span className="line-clamp-3 flex min-h-[3.75rem] max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors duration-200 group-hover:text-primary">{name}</span>
               </Link>
             );
           })}

@@ -3,7 +3,7 @@ import { LOGO_DATA_URI } from "@/lib/logo-data";
 import { trackEvent } from "@/lib/analytics";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 
-const linkClass = "flex min-h-11 min-w-11 items-center transition-colors hover:text-primary";
+const linkClass = "flex min-h-11 min-w-11 items-center transition-colors duration-200 hover:text-primary";
 
 export function SiteFooter({ shell }: { shell: ShellContent }) {
   const { lang, contact } = shell;
@@ -26,7 +26,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
         </div>
         <nav aria-label={ar ? "استكشف" : "Explore"}>
           <p className="eyebrow mb-4">{ar ? "استكشف" : "Explore"}</p>
-          <div className="grid gap-1 text-sm text-muted-foreground">
+          <div className="grid gap-2 text-sm text-muted-foreground">
             <Link className={linkClass} to="/$lang" params={{ lang }}>{ar ? "الرئيسية" : "Home"}</Link>
             <Link className={linkClass} to="/$lang/work" params={{ lang }}>{ar ? "معرض الأعمال" : "Portfolio"}</Link>
             <Link className={linkClass} to="/$lang/services" params={{ lang }}>{ar ? "الخدمات" : "Services"}</Link>
@@ -38,13 +38,13 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
         </nav>
         <nav aria-label={ar ? "القطاعات" : "Sectors"}>
           <p className="eyebrow mb-4">{ar ? "القطاعات" : "Sectors"}</p>
-          <div className="grid gap-1 text-sm text-muted-foreground">
+          <div className="grid gap-2 text-sm text-muted-foreground">
             {shell.sectors?.map((sector) => <Link key={sector.slug} className={linkClass} to="/$lang/work/$sector" params={{ lang, sector: sector.slug }}><bdi>{localized(sector, "name", lang)}</bdi></Link>)}
           </div>
         </nav>
         <nav aria-label={ar ? "الأسواق" : "Markets"}>
           <p className="eyebrow mb-4">{ar ? "الأسواق" : "Markets"}</p>
-          <div className="grid gap-1 text-sm text-muted-foreground">
+          <div className="grid gap-2 text-sm text-muted-foreground">
             <Link className={linkClass} to="/$lang/markets/$market" params={{ lang, market: "egypt" }}>{ar ? "وكالة تسويق في مصر" : "Marketing agency in Egypt"}</Link>
             <Link className={linkClass} to="/$lang/markets/$market" params={{ lang, market: "saudi-arabia" }}>{ar ? "وكالة تسويق في السعودية" : "Marketing agency in Saudi Arabia"}</Link>
             <Link className={linkClass} to="/$lang/markets/$market" params={{ lang, market: "uae" }}>{ar ? "وكالة تسويق في الإمارات" : "Marketing agency in the UAE"}</Link>
@@ -52,13 +52,13 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
         </nav>
         <div>
           <p className="eyebrow mb-4">{ar ? "تواصل" : "Contact"}</p>
-          <div className="grid gap-1 text-sm text-muted-foreground">
-            {contact.email ? <a className={linkClass} href={`mailto:${contact.email}`} dir="ltr"><bdi>{contact.email}</bdi></a> : null}
-            {contact.whatsapp ? <a className={linkClass} href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click", { location: "footer" })} dir="ltr"><bdi>{contact.phone_display}</bdi></a> : null}
-            {contact.instagram_url ? <a className={linkClass} href={contact.instagram_url} target="_blank" rel="noopener noreferrer" dir="ltr"><bdi>{contact.instagram_handle}</bdi></a> : null}
+          <div className="grid gap-2 text-sm text-muted-foreground">
+            {contact.email ? <a className={linkClass} href={`mailto:${contact.email}`}><bdi dir="ltr">{contact.email}</bdi></a> : null}
+            {contact.whatsapp ? <a className={linkClass} href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click", { location: "footer" })}><bdi dir="ltr">{contact.phone_display}</bdi></a> : null}
+            {contact.instagram_url ? <a className={linkClass} href={contact.instagram_url} target="_blank" rel="noopener noreferrer"><bdi dir="ltr">{contact.instagram_handle}</bdi></a> : null}
           </div>
           <p className="eyebrow mb-4 mt-8">{ar ? "قانوني" : "Legal"}</p>
-          <div className="grid gap-1 text-sm text-muted-foreground">
+          <div className="grid gap-2 text-sm text-muted-foreground">
             <Link className={linkClass} to="/$lang/privacy" params={{ lang }}>{ar ? "سياسة الخصوصية" : "Privacy policy"}</Link>
             <Link className={linkClass} to="/$lang/terms" params={{ lang }}>{ar ? "الشروط والأحكام" : "Terms"}</Link>
           </div>

@@ -66,7 +66,7 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
         aria-expanded={open}
         aria-controls={listId}
         {...(labelId
-          ? { "aria-labelledby": labelId }
+          ? { "aria-labelledby": `${labelId} ${listId}-value` }
           : { "aria-label": selected ? `${label}: ${selected.label}` : label })}
         aria-activedescendant={open ? `${listId}-${active}` : undefined}
         onClick={() => {
@@ -82,10 +82,10 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
             window.setTimeout(() => { suppressClickRef.current = false; }, 0);
           }
         }}
-        className={`flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border bg-black/55 px-4 py-3 text-start text-base shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md transition-[border-color] duration-300 hover:shadow-[0_0_24px_-12px_oklch(72.3%_0.181_48.5/0.75)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${open ? "border-primary" : "border-border hover:border-primary/60"}`}
+        className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border bg-black/55 px-4 py-3 text-start text-base shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md transition-[border-color,box-shadow] duration-200 hover:shadow-[0_0_24px_-12px_oklch(72.3%_0.181_48.5/0.75)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${open ? "border-primary" : "border-border hover:border-primary/60"}`}
       >
-        <span className={`min-w-0 truncate ${selected ? "font-medium" : "text-muted-foreground"}`}>{selected?.label ?? placeholder}</span>
-        <ChevronDown aria-hidden className={`size-5 shrink-0 text-primary transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+        <span id={`${listId}-value`} className={`min-w-0 truncate ${selected ? "font-medium" : "text-muted-foreground"}`}>{selected?.label ?? placeholder}</span>
+        <ChevronDown aria-hidden className={`size-5 shrink-0 text-primary transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
       <AnimatePresence>
         {open ? (
@@ -97,7 +97,7 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, pointerEvents: "none" as const }}
             transition={{ duration: reduced ? 0.01 : 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-x-0 top-full z-30 mt-2 max-h-72 min-w-[16rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-primary/25 bg-[#171310] p-1.5 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.85)]"
+            className="absolute inset-x-0 top-full z-30 mt-2 max-h-72 min-w-[16rem] max-w-[calc(100vw-2rem)] origin-top overflow-y-auto rounded-xl border border-primary/25 bg-[#171310] p-1.5 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.85)]"
           >
             {options.map((option, i) => (
               <li
@@ -108,7 +108,7 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
                 onMouseEnter={() => setActive(i)}
                 onPointerDown={(e) => { e.preventDefault(); choose(option); }}
                 onClick={() => choose(option)}
-                className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-start text-base transition-colors ${i === active ? "bg-primary/15 text-foreground" : "text-muted-foreground"} ${option.value === value ? "font-semibold text-primary" : ""}`}
+                className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3.5 py-2.5 text-start text-base transition-colors duration-200 ${i === active ? "bg-primary/15 text-foreground" : "text-muted-foreground"} ${option.value === value ? "font-semibold text-primary" : ""}`}
               >
                 <span>{option.label}{option.hint ? <span className="ms-2 text-sm text-muted-foreground">{option.hint}</span> : null}</span>
                 {option.value === value ? <Check aria-hidden className="size-5 shrink-0 text-primary" /> : null}

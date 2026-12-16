@@ -7,9 +7,10 @@ import { pageHead, jsonLd, breadcrumbJsonLd, pickOgImage } from "@/components/se
 import { contactHref } from "@/lib/contact-prefill";
 import { caseCoverImage, caseStudies, caseStudyBySlug } from "@/lib/case-studies";
 import { caseDetails } from "@/lib/case-studies-detail";
-import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { BeforeAfter } from "@/components/sections/work/before-after";
+import { Lightbox } from "@/components/ui/lightbox";
 import { beforeAfterPairs } from "@/components/sections/work/before-after-pairs";
 import { trackEvent } from "@/lib/analytics";
 
@@ -86,16 +87,9 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
   const [shown, setShown] = useState(24);
   const story = (ar ? detail?.sections_ar : detail?.sections_en) ?? [];
   useEffect(() => { trackEvent("case_study_open", { case: study.slug, language: lang }); }, [study.slug, lang]);
-  const close = useCallback(() => setOpen(null), []);
-  const step = useCallback((d: number) => setOpen((v) => (v === null ? v : (v + d + gallery.length) % gallery.length)), [gallery.length]);
-  useEffect(() => {
-    if (open === null) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); if (e.key === "ArrowRight") step(ar ? -1 : 1); if (e.key === "ArrowLeft") step(ar ? 1 : -1); };
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
-  }, [open, close, step, ar]);
-  const current = open !== null ? gallery[open] : null;
+  // One shared accessible lightbox (focus trap, zoom, swipe) for the
+  // case gallery too — no second hand-rolled dialog.
+  const lightboxItems = gallery.map((img) => ({ ...img, webpSrcSet: localSrcSet(img.src) }));
 
   // One fixed reading order on every case page, so the client never gets
   // lost: summary, before/after, numbers, challenge, strategy, execution,
@@ -130,7 +124,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
 
       <section id="summary" className="scroll-mt-28">
         <p className="eyebrow mt-2">{ar ? study.sector_ar : study.sector_en} · {ar ? study.market_ar : study.market_en} · {ar ? study.duration_ar : study.duration_en}</p>
-        <h1 className="mt-2 font-display text-[clamp(1.7rem,5vw,2.8rem)] font-bold leading-tight [unicode-bidi:plaintext]">{study.client}: {ar ? study.title_ar : study.title_en}</h1>
+        <h1 className="article-title mt-2 font-display font-bold leading-tight [unicode-bidi:plaintext]">{study.client}: {ar ? study.title_ar : study.title_en}</h1>
         <p className="mt-3 max-w-3xl text-base leading-7 text-muted-foreground [unicode-bidi:plaintext]">{ar ? study.summary_ar : study.summary_en}</p>
         <p className="mt-2 text-sm font-semibold text-primary">{ar ? study.services_ar : study.services_en}</p>
       </section>
@@ -229,7 +223,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
                 <button type="button" onClick={() => setOpen(i)} aria-label={`${ar ? "تكبير" : "Enlarge"}: ${ar ? img.caption_ar : img.caption_en}`} className="group block w-full overflow-hidden rounded-xl border border-border bg-card text-start focus-visible:outline-2 focus-visible:outline-primary">
                   <span className="relative block overflow-hidden">
                     <img src={ar && img.src_ar ? img.src_ar : img.src} srcSet={localSrcSet(ar && img.src_ar ? img.src_ar : img.src)} sizes="(max-width: 640px) 50vw, 25vw" alt={ar ? img.alt_ar : img.alt_en} width={img.w} height={img.h} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "auto" : "low"} decoding="async" className="aspect-[4/3] w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none" />
-                    <span aria-hidden className="absolute start-2.5 top-2.5 size-2 rounded-full bg-red-600 shadow-[0_0_0_3px_rgba(220,38,38,0.25)]" />
+                    <span aria-hidden className="absolute start-2.5 top-2.5 size-2 rounded-full bg-primary shadow-[0_0_0_3px_oklch(72.3%_0.181_48.5/0.25)]" />
                   </span>
                   <span className="block px-3 py-2 text-[13px] leading-5 text-muted-foreground [unicode-bidi:plaintext]">{ar ? img.caption_ar : img.caption_en}</span>
                 </button>
@@ -290,22 +284,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
         </Link>
       </nav>
 
-      {current ? (
-        <div role="dialog" aria-modal="true" aria-label={ar ? current.caption_ar : current.caption_en} className="fixed inset-0 z-[90] flex flex-col bg-black/92 p-4" onClick={close}>
-          <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 text-white">
-            <p className="text-sm" dir="ltr">{(open ?? 0) + 1} / {gallery.length}</p>
-            <button type="button" onClick={close} aria-label={ar ? "إغلاق" : "Close"} className="inline-flex size-11 items-center justify-center rounded-full border border-white/30 hover:border-primary"><X className="size-5" /></button>
-          </div>
-          <figure className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col items-center justify-center" onClick={(e) => e.stopPropagation()}>
-            <img src={(ar && current.src_ar ? current.src_ar : current.src).replace("-480.", "-960.")} srcSet={localSrcSet(ar && current.src_ar ? current.src_ar : current.src)} sizes="100vw" alt={ar ? current.alt_ar : current.alt_en} width={current.w} height={current.h} className="max-h-[78vh] w-auto max-w-full rounded-xl object-contain" />
-            <figcaption className="mt-3 max-w-3xl text-center text-sm leading-6 text-white/85 [unicode-bidi:plaintext]">{ar ? current.caption_ar : current.caption_en}</figcaption>
-          </figure>
-          <div className="mx-auto flex w-full max-w-5xl justify-between" onClick={(e) => e.stopPropagation()}>
-            <button type="button" onClick={() => step(-1)} aria-label={ar ? "السابق" : "Previous"} className="inline-flex size-11 items-center justify-center rounded-full border border-white/30 text-white hover:border-primary"><ChevronLeft className="size-5 rtl:rotate-180" /></button>
-            <button type="button" onClick={() => step(1)} aria-label={ar ? "التالي" : "Next"} className="inline-flex size-11 items-center justify-center rounded-full border border-white/30 text-white hover:border-primary"><ChevronRight className="size-5 rtl:rotate-180" /></button>
-          </div>
-        </div>
-      ) : null}
+      <Lightbox items={lightboxItems} index={open} lang={lang} onClose={() => setOpen(null)} onIndex={setOpen} />
     </main>
   );
 }

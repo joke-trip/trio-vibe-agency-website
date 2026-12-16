@@ -50,7 +50,7 @@ function PrivacyRoute() {
   return (
     <main className="container-site max-w-3xl pb-24 page-top">
       <p className="eyebrow">{ar ? "الخصوصية" : "Privacy"}</p>
-      <h1 className="mt-4 font-display text-[clamp(2rem,5vw,3.2rem)] font-bold leading-tight">
+      <h1 className="page-title mt-4 font-display font-bold leading-tight">
         {ar ? "بياناتك، ببساطة" : "Your data, in plain language"}
       </h1>
       <p className="mt-5 text-sm text-muted-foreground">{ar ? "تاريخ السريان: 13 ديسمبر 2026" : "Effective date: 13 December 2026"}</p>

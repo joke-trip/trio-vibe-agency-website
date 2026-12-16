@@ -48,7 +48,7 @@ function TermsRoute() {
   return (
     <main className="container-site max-w-3xl pb-24 page-top">
       <p className="eyebrow">{ar ? "الشروط" : "Terms"}</p>
-      <h1 className="mt-4 font-display text-[clamp(2rem,5vw,3.2rem)] font-bold leading-tight">
+      <h1 className="page-title mt-4 font-display font-bold leading-tight">
         {ar ? "شروط واضحة بلا تعقيد" : "Clear terms, no fine-print games"}
       </h1>
       <p className="mt-5 text-sm text-muted-foreground">{ar ? "تاريخ السريان: 13 ديسمبر 2026" : "Effective date: 13 December 2026"}</p>

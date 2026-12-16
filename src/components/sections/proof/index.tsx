@@ -130,7 +130,7 @@ export function Proof({
             type="button"
             onClick={() => scrollRow(-1)}
             aria-label={ar ? "الحالة السابقة" : "Previous case"}
-            className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+            className="btn-icon"
           >
             <ChevronLeft className="size-5 rtl:-scale-x-100" />
           </button>
@@ -138,7 +138,7 @@ export function Proof({
             type="button"
             onClick={() => scrollRow(1)}
             aria-label={ar ? "الحالة التالية" : "Next case"}
-            className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+            className="btn-icon"
           >
             <ChevronRight className="size-5 rtl:-scale-x-100" />
           </button>

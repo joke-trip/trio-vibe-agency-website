@@ -152,7 +152,7 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
   return (
     <section id="pricing" className={`container-site py-3 sm:py-5 lg:py-7 ${teaser ? "pricing-teaser" : ""}`}>
       <p className="eyebrow">{teaser ? (ar ? "06 — الأسعار" : "06 — Pricing") : (ar ? "الأسعار" : "Pricing")}</p>
-      {headingLevel === 1 ? <h1 className="mt-3 font-display font-bold">{ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}</h1> : <h2 className="mt-3 font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold">{ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}</h2>}
+      {headingLevel === 1 ? <h1 className="page-title mt-3 font-display font-bold">{ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}</h1> : <h2 className="section-title mt-3 font-display font-bold">{ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}</h2>}
       <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">{ar ? "حسابات الإعلانات والصفحات والموقع تبقى باسمك، ونعمل من خلال الصلاحيات التي تمنحها. ميزانية الإعلانات منفصلة عن أتعابنا." : "Ad accounts, pages and your website stay in your name; we work through the access you grant. Ad spend is separate from our fee."}</p>
       <div className="mt-4 flex flex-wrap gap-2.5">
         <SmartLink href={contactHref(lang, { intent: "diagnostic" })} onClick={() => trackEvent("diagnostic_click", { location: "pricing_top" })} className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-primary">{ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}</SmartLink>
@@ -163,7 +163,7 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
         {plans.map(p => { const most = p.most_chosen ?? p.slug === "growth"; const features = p.slug === "launch" ? [...(ar ? LAUNCH_OUTPUTS.ar : LAUNCH_OUTPUTS.en)] : ar ? p.features_ar : p.features_en; const includes = p.slug === "partner" && !features.some(f => /growth|النمو/i.test(f)) ? (ar ? "كل ما في باقة النمو: نظام المحتوى الشهري وإدارة السوشيال ميديا والحملات المدفوعة وشراء الإعلانات والمراجعة الشهرية" : "Everything in Growth: the monthly content system, social media management, paid campaigns & media buying, and the monthly review") : null; return (
           <article key={p.slug} className={`card-lift relative flex w-[80vw] max-w-sm shrink-0 snap-start scroll-mt-32 flex-col md:w-auto md:max-w-none rounded-2xl border bg-card p-5 sm:p-6 ${most ? "border-primary shadow-[0_24px_50px_-24px_oklch(72.3%_0.181_48.5/0.55)]" : "border-border"}`}>
             {most ? <span className="absolute -top-3.5 start-5 rounded-full bg-[linear-gradient(120deg,oklch(81.2%_0.135_62),oklch(72.3%_0.181_48.5))] px-3 py-1 text-[13px] font-bold text-primary-foreground shadow-[0_10px_24px_-10px_oklch(72.3%_0.181_48.5/0.9)]">{ar ? "موصى بها" : "Recommended"}</span> : null}
-            {headingLevel === 1 ? <h2 className="mt-2 text-2xl font-bold">{ar ? p.name_ar : p.name_en}</h2> : <h3 className="mt-2 text-2xl font-bold">{ar ? p.name_ar : p.name_en}</h3>}
+            {headingLevel === 1 ? <h2 className="mt-2 text-[clamp(1.5rem,2.5vw,1.875rem)] font-bold">{ar ? p.name_ar : p.name_en}</h2> : <h3 className="mt-2 text-[clamp(1.5rem,2.5vw,1.875rem)] font-bold">{ar ? p.name_ar : p.name_en}</h3>}
             <p className="mt-2 text-base leading-7 text-muted-foreground">{ar ? p.promise_ar : p.promise_en}</p>
             <p className="mt-4 text-xl font-bold text-[oklch(81.2%_0.135_62)]">{PLAN_RANGES[p.slug] ? <span className="bidi-num">${fmt(PLAN_RANGES[p.slug]!.min)}–${fmt(PLAN_RANGES[p.slug]!.max)}</span> : (ar ? "اطلب عرض" : "Request a quote")}{PLAN_RANGES[p.slug] ? <span className="text-sm font-medium text-muted-foreground"> {PLAN_RANGES[p.slug]!.per === "month" ? (ar ? "/ شهري" : "/ month") : (ar ? "/ للمشروع" : "/ project")}</span> : null}</p>
             {(() => {
@@ -193,7 +193,7 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
               {duration ? <p><strong className="text-foreground">{ar ? "المدة: " : "Duration: "}</strong>{duration}</p> : null}
               {excluded ? <p><strong className="text-foreground">{ar ? "غير مشمول: " : "Not included: "}</strong>{excluded}</p> : null}
             </div>); })()}
-            <div className="mt-auto pt-6"><SmartLink onClick={() => trackEvent("pricing_plan_click", { plan: p.slug })} href={contactHref(lang, { plan: p.slug, summary: (ar ? "الباقة: " : "Plan: ") + (ar ? p.name_ar : p.name_en) + (PLAN_RANGES[p.slug] ? " (" + iso("$" + fmt(PLAN_RANGES[p.slug]!.min) + " – $" + fmt(PLAN_RANGES[p.slug]!.max)) + ")" : "") })} className={`inline-flex min-h-12 w-full items-center justify-center rounded-full px-6 font-semibold transition-transform hover:-translate-y-0.5 ${most ? "btn-primary" : "btn-secondary"}`}>{ar ? `اطلب عرض لباقة ${p.name_ar}` : `Request a ${p.name_en} proposal`}</SmartLink></div>
+            <div className="mt-auto pt-6"><SmartLink onClick={() => trackEvent("pricing_plan_click", { plan: p.slug })} href={contactHref(lang, { plan: p.slug, summary: (ar ? "الباقة: " : "Plan: ") + (ar ? p.name_ar : p.name_en) + (PLAN_RANGES[p.slug] ? " (" + iso("$" + fmt(PLAN_RANGES[p.slug]!.min) + " – $" + fmt(PLAN_RANGES[p.slug]!.max)) + ")" : "") })} className={`inline-flex min-h-12 w-full items-center justify-center rounded-full px-6 font-semibold ${most ? "btn-primary" : "btn-secondary"}`}>{ar ? `اطلب عرض لباقة ${p.name_ar}` : `Request a ${p.name_en} proposal`}</SmartLink></div>
           </article>); })}
       </div>
       <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">{ar ? "النطاقات بتتداخل لأن حجم الشغل مختلف: الانطلاق مشروع مرة واحدة، والنمو شغل شهري، والشريك يشمل كل ما في النمو وفوقه مسؤولية أوسع عن الهوية والمحتوى والأداء. الرقم داخل النطاق يتحرك حسب الخدمة والسوق وحجم العمل." : "The ranges overlap because the scope differs: Launch is a one-time project, Growth is monthly work, and Partner includes everything in Growth plus wider accountability for identity, content and performance. Where you land inside a range moves with service, market and scope."}</p>
@@ -221,7 +221,7 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
         </div>
       ) : (
       <div className="mt-4 rounded-2xl border border-border bg-card p-4 sm:p-6">
-        <h2 className="text-2xl font-bold">{ar ? "احسب ميزانيتك" : "Set your budget"}</h2>
+        <h2 className="text-[clamp(1.5rem,2.5vw,1.875rem)] font-bold">{ar ? "احسب ميزانيتك" : "Set your budget"}</h2>
         <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{ar ? "اختار الخدمة والسوق وحجم العمل والمدة، والنطاق التقديري هيظهر تحت على طول." : "Choose service, market, scope and timeline — the estimated range appears below right away."}</p>
         <div className="mt-3 flex items-center gap-3">
           <div role="progressbar" aria-label={ar ? "تقدم اختيارات الحاسبة" : "Calculator choices progress"} aria-valuemin={0} aria-valuemax={4} aria-valuenow={chosenCount} className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">

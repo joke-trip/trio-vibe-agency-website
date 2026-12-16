@@ -223,7 +223,7 @@ export function Welcome3D({
                 px.set(0.5);
                 py.set(0.5);
               }}
-              className="absolute bottom-3 start-3 z-20 grid size-[44px] cursor-pointer place-items-center rounded-full border border-primary/70 bg-black/85 text-primary shadow-[0_0_18px_-6px_oklch(72.3%_0.181_48.5/0.9)] backdrop-blur-md transition-[transform,border-color,color] duration-300 hover:border-primary hover:text-foreground hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+              className="btn-icon absolute bottom-3 start-3 z-20 backdrop-blur-md"
             >
               {userPaused ? (
                 <Play aria-hidden className="size-5" />

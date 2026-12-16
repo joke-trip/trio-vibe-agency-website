@@ -42,9 +42,8 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   const preMenuRef = useRef<HTMLInputElement>(null);
   const [shrunk, setShrunk] = useState(false);
   const [dropClosed, setDropClosed] = useState(false);
-  // True while the pointer or keyboard focus is inside the Portfolio
-  // dropdown wrapper (the panel itself opens via CSS :hover/:focus-within).
-  const [dropActive, setDropActive] = useState(false);
+  // Pointer/keyboard presence inside the Portfolio dropdown wrapper is
+  // tracked in refs below (the panel opens via CSS :hover/:focus-within).
   const dropHoverRef = useRef(false);
   const dropFocusRef = useRef(false);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
@@ -299,12 +298,10 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         to={link.to}
         params={link.params}
         aria-current={active ? "page" : undefined}
-        aria-haspopup={hasDrop ? "true" : undefined}
-        aria-expanded={hasDrop ? dropActive && !dropClosed : undefined}
         onMouseEnter={() => setHoverIndex(index)}
         onFocus={() => setHoverIndex(index)}
         onClick={hasDrop ? () => setDropClosed(true) : undefined}
-        className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[0.85rem] font-medium transition-colors duration-300 hover:text-foreground focus-visible:text-foreground xl:px-4 xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
+        className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[0.85rem] font-medium transition-colors duration-200 hover:text-foreground focus-visible:text-foreground xl:px-4 xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
       >
         {/* Case-file numbers return at xl; hiding them at lg is what buys
             the width for the start CTA without clipping any label. */}
@@ -327,21 +324,16 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         className="hdr-has-drop relative flex"
         onMouseEnter={() => {
           dropHoverRef.current = true;
-          setDropActive(true);
           // Fresh entry re-arms a panel closed by scroll/navigation;
           // Escape keeps it closed because the pointer never left.
           setDropClosed(false);
         }}
         onMouseLeave={() => {
           dropHoverRef.current = false;
-          if (!dropFocusRef.current) {
-            setDropActive(false);
-            setDropClosed(false);
-          }
+          if (!dropFocusRef.current) setDropClosed(false);
         }}
         onFocus={(e) => {
           dropFocusRef.current = true;
-          setDropActive(true);
           // Only a focus arriving from outside re-arms; Escape returning
           // focus to the trigger (relatedTarget inside) must stay closed.
           if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropClosed(false);
@@ -349,10 +341,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         onBlur={(e) => {
           if (e.currentTarget.contains(e.relatedTarget as Node)) return;
           dropFocusRef.current = false;
-          if (!dropHoverRef.current) {
-            setDropActive(false);
-            setDropClosed(false);
-          }
+          if (!dropHoverRef.current) setDropClosed(false);
         }}
       >
         {anchor}
@@ -567,7 +556,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               tabIndex={hydrated ? 0 : -1}
               aria-hidden={hydrated ? undefined : true}
               onClick={() => (open ? close() : setOpen(true))}
-              className="hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-primary/50 bg-[#050403] shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_26px_-12px_oklch(72.3%_0.181_48.5/0.8)] transition-[border-color,transform] duration-300 hover:border-primary active:scale-95 lg:hidden"
+              className="hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-primary/50 bg-[#050403] shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_26px_-12px_oklch(72.3%_0.181_48.5/0.8)] transition-[border-color,transform] duration-200 hover:border-primary active:scale-[0.97] lg:hidden"
               aria-expanded={open}
               aria-haspopup="dialog"
               aria-controls="mobile-menu"
@@ -590,7 +579,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               <label
                 htmlFor="prehydration-menu-toggle"
                 aria-hidden
-                className="prehydration-menu-label absolute inset-0 z-10 cursor-pointer rounded-full transition-transform duration-150 active:scale-95"
+                className="prehydration-menu-label absolute inset-0 z-10 cursor-pointer rounded-full transition-transform duration-150 active:scale-[0.97]"
               >
                 <span aria-hidden className="prehydration-menu-close">
                   <X className="size-6" strokeWidth={2.5} />
@@ -630,7 +619,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               }
               animate={{ opacity: 1, y: 0 }}
               exit={reduced ? { opacity: 0, pointerEvents: "none" } : { opacity: 0, y: -12, pointerEvents: "none" }}
-              transition={{ duration: reduced ? 0 : 0.34, ease }}
+              transition={{ duration: reduced ? 0 : 0.3, ease }}
               className="mobile-menu hdr-menu pointer-events-auto fixed inset-0 z-50 flex h-dvh flex-col overflow-y-auto overscroll-contain bg-[#050403] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(6rem+env(safe-area-inset-top))] sm:px-8 lg:hidden"
             >
               <div aria-hidden dir="ltr" className="hdr-tape">
@@ -654,7 +643,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                     key={link.href}
                     initial={reduced ? false : { opacity: 0, y: 22 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: reduced ? 0 : 0.06 + index * 0.055, duration: 0.45, ease }}
+                    transition={{ delay: reduced ? 0 : 0.04 + index * 0.04, duration: 0.3, ease }}
                   >
                     <Link
                       to={link.to}
@@ -676,7 +665,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               <motion.div
                 initial={reduced ? false : { opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: reduced ? 0 : 0.38, duration: 0.45, ease }}
+                transition={{ delay: reduced ? 0 : 0.3, duration: 0.3, ease }}
                 className="mt-4"
               >
                 <Cta href={`/${lang}/contact`} onClick={closeMenu} className="w-full">

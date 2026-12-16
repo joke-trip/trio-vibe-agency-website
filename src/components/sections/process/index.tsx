@@ -37,7 +37,7 @@ function Suspects({ lang }: { lang: Lang }) {
         </div>
         <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-inspecting.webp" tag={ar ? "الأدلة مترابطة" : "Evidence, connected"} className="w-20 shrink-0 sm:w-36 lg:w-44" />
       </div>
-      <svg aria-hidden viewBox="0 0 100 4" preserveAspectRatio="none" className="mt-5 h-3 w-full text-red-500/70">
+      <svg aria-hidden viewBox="0 0 100 4" preserveAspectRatio="none" className="mt-5 h-3 w-full text-primary/70">
         <motion.path d="M0 2 L100 2" stroke="currentColor" strokeWidth="0.7" strokeDasharray="3 2" fill="none"
           initial={reduced ? false : { pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, ease: "easeOut" }} />
       </svg>
@@ -48,7 +48,7 @@ function Suspects({ lang }: { lang: Lang }) {
             <button key={s.name} type="button" aria-expanded={active}
               onClick={() => setOpen(i)} onPointerEnter={(e) => { if (e.pointerType === "mouse") setOpen(i); }}
               className={`group relative overflow-hidden rounded-2xl border p-4 text-start transition-colors sm:p-5 ${active ? "border-primary/70 bg-card" : "border-border bg-card/50 hover:border-primary/40"}`}>
-              <span aria-hidden className="absolute end-3 top-3 size-2.5 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.9)]" />
+              <span aria-hidden className="absolute end-3 top-3 size-2.5 rounded-full bg-primary shadow-[0_0_10px_oklch(72.3%_0.181_48.5/0.9)]" />
               <Icon className="size-6 text-primary" />
               <span className="mt-3 block font-display text-lg font-bold">{s.name}</span>
               <span className={`mt-1 text-sm leading-6 text-muted-foreground ${active ? "block" : "hidden sm:block"}`}>{s.charge}</span>

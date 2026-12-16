@@ -31,11 +31,17 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-orange-soft: var(--brand-orange-soft);
+  --color-orange-deep: var(--brand-orange-deep);
+  /* One monotonic radius scale: 8 / 10 / 12 / 16 / 20 / 28.
+     rounded-xl = inputs, rounded-2xl = cards/panels, rounded-3xl =
+     large panels/dialogs, pills stay 999px in the button family. */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 8px);
-  --radius-2xl: calc(var(--radius) + 16px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 16px);
 }
 
 :root {
@@ -213,6 +219,14 @@
   --card-radius:1rem;--card-shadow:0 18px 42px -30px rgb(0 0 0/.9);
   --header-offset:calc(7rem + env(safe-area-inset-top));--icon-btn:2.75rem;
   --type-ar-heading:"Poppins","Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif;
+  /* Semantic control layer (2026-12-16 coordination): one gradient,
+     one focus offset, one duration ladder, one radius per role.
+     Component rules below consume these instead of restating values. */
+  --gradient-cta:linear-gradient(120deg,oklch(84% .125 64),oklch(76% .17 52) 55%,oklch(69% .185 44));
+  --focus-offset:2px;
+  --dur-press:.16s; --dur-fast:.2s; --dur-base:.3s; --dur-slow:.45s; --dur-menu:.24s;
+  --radius-input:1rem; --radius-panel:1.25rem; --radius-row:.75rem;
+  --control-h:3rem; --control-h-lg:3.25rem;
 }
 
 @layer base {
@@ -226,9 +240,25 @@
   }
   html[dir="rtl"] body { font-family:var(--type-body); }
   ::selection { background: var(--primary); color: var(--primary-foreground); }
-  :focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: var(--focus-offset); }
   img { max-width: 100%; }
   input, textarea, select { color-scheme: dark; }
+  /* Touch floor + pointer affordance live in the base layer, so an
+     explicit min-h-* utility at the call site always wins (the old
+     unlayered 44/45px rules silently overrode min-h-12 down to 44). */
+  a, button, summary, [role="button"] { min-height: 44px; }
+  button:not(:disabled), [role="button"], summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  .font-display { font-weight: 700; }
+  /* Text inputs: 44px floor and 16px text (no iOS focus zoom), in the
+     base layer so call-site geometry wins. Checkbox/radio/file/hidden
+     are excluded: the floor stretched the 24px brand checkbox. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+  select, textarea {
+    min-height: 44px;
+    font-size: max(16px, 1em);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
   ::placeholder { color: color-mix(in oklab, var(--muted-foreground) 75%, transparent); opacity: 1; }
 }
 
@@ -251,6 +281,9 @@
   font-style: italic;
   font-weight:var(--type-weight-2);
 }
+@utility page-title { font-size: clamp(2rem, 5vw, 3.4rem); }
+@utility section-title { font-size: clamp(1.75rem, 4.5vw, 2.75rem); }
+@utility article-title { font-size: clamp(1.9rem, 4.2vw, 3rem); }
 @utility glass {
   background: oklch(18.5% 0.011 45 / 0.76);
   backdrop-filter: blur(18px);
@@ -276,7 +309,7 @@ html[dir="rtl"] .marquee-track { animation-name: marquee-rtl; }
 @media(hover:hover) and (pointer:fine){.marquee-track:hover { animation-play-state: paused; }}
 
 /* --- Review fixes: Arabic, mobile, loading, language toggle --- */
-html[dir="rtl"] *, html[dir="rtl"] .eyebrow { letter-spacing:var(--type-tracking-2); }
+html[dir="rtl"] *:not([dir="ltr"]):not([dir="ltr"] *) { letter-spacing:var(--type-tracking-2); }
 html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3 { line-height:var(--type-leading-5); }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -353,7 +386,6 @@ article::after{display:none}
   .eyebrow{font-size:var(--type-size-9)}
 }
 /* touch targets */
-.filter-scroll button,.filter-scroll a{min-height:44px}
 
 /* --- Home review fixes: readable Arabic body, tighter rhythm --- */
 
@@ -386,16 +418,14 @@ section[id]{scroll-margin-top:7.5rem}
 @media (prefers-reduced-motion:reduce){.skeleton{animation:none}}
 
 /* --- Distinctive brand type system (2026-12-13 professional pass) --- */
-.headline-accent{font-family:var(--type-display);font-style:normal;font-weight:var(--type-weight-3)}
-html[dir="rtl"] h1 .headline-accent,html[dir="rtl"] h2 .headline-accent,html[dir="rtl"] h3 .headline-accent{font-family:var(--type-ar-heading,"Poppins","Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif)}
-html[dir="rtl"] .headline-accent{
-  font-weight:var(--type-weight-3);
+.headline-accent{
+  font-family:var(--type-display);font-style:normal;font-weight:var(--type-weight-3);
   background: var(--gradient-orange);
   background-clip: text;
+  -webkit-background-clip: text;
   color: transparent;
-  font-family:var(--type-ar-display);
-  font-style:normal;
 }
+html[dir="rtl"] .headline-accent{font-family:var(--type-ar-heading)}
 .stat-value,.bidi-num{
   white-space:nowrap;
   font-family:var(--type-display);
@@ -485,7 +515,7 @@ html[dir="rtl"] .prose-article h2{line-height:var(--type-leading-11)}
 article{display:flex;flex-direction:column}
 article>a,article>div:last-child{margin-top:auto}
 img{max-width:100%}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:var(--motion-time-23)!important;transition-duration:var(--motion-time-23)!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:var(--motion-time-23)!important;animation-iteration-count:1!important;transition-duration:var(--motion-time-23)!important;scroll-behavior:auto!important}}
 
 /* --- Home/work/motion pass 2026-12-13 (subagent scope) --- */
 .marquee-track.is-paused{animation-play-state:paused!important}
@@ -855,7 +885,7 @@ html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
 /* logo + language + burger pins */
 .hdr-logo-pin,.hdr-lang-pin,.hdr-burger-pin{
   position:absolute;width:.5rem;height:.5rem;border-radius:999px;pointer-events:none;
-  background:radial-gradient(circle at 35% 30%,#ffd9b0,var(--hdr-red) 58%,var(--brand-orange-deep));
+  background:radial-gradient(circle at 35% 30%,#ffd9b0,var(--brand-orange-deep) 58%,var(--brand-orange-deep));
   box-shadow:0 2px 6px rgb(0 0 0/.6),0 0 10px rgb(249 115 22/.55);
 }
 .hdr-logo:focus-visible .hdr-logo-pin{opacity:1;transform:scale(1)}
@@ -890,7 +920,7 @@ html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
 .hdr-case-no-lg{font-size:var(--type-size-32);transform:none;color:var(--brand-orange-soft)}
 .hdr-case-no-menu{font-size:var(--type-size-15);transform:none}
 .hdr-link.is-active .hdr-case-no{color:var(--primary)}
-.hdr-chevron{transition:transform var(--motion-time-49) var(--ease-out)}
+.hdr-chevron{transition:transform var(--dur-menu) var(--ease-out)}
 .hdr-has-drop:focus-within .hdr-chevron{transform:rotate(180deg)}
 @media(hover:hover){.hdr-has-drop:hover .hdr-chevron{transform:rotate(180deg)}}
 
@@ -898,7 +928,7 @@ html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
 .hdr-pin{
   position:absolute;left:0;bottom:.28rem;width:.55rem;height:.55rem;border-radius:999px;z-index:3;
   pointer-events:none;
-  background:radial-gradient(circle at 35% 30%,#ffd9b0,var(--hdr-red) 58%,var(--brand-orange-deep));
+  background:radial-gradient(circle at 35% 30%,#ffd9b0,var(--brand-orange-deep) 58%,var(--brand-orange-deep));
   box-shadow:0 2px 6px rgb(0 0 0/.65),0 0 12px rgb(249 115 22/.7);
   transition:transform var(--motion-time-26) var(--ease-out),opacity var(--motion-time-22) var(--ease-out);
   will-change:transform;
@@ -910,21 +940,21 @@ html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
   width:min(21rem,92vw);padding-top:.85rem;
   transform:translateX(-50%) translateY(8px);
   transform-origin:50% 0;opacity:0;visibility:hidden;pointer-events:none;
-  transition:opacity var(--motion-time-51) var(--ease-out),transform var(--motion-time-47) var(--ease-out),visibility var(--motion-time-33) linear var(--motion-time-47);
+  transition:opacity var(--dur-menu) var(--ease-out),transform var(--dur-menu) var(--ease-out),visibility 0s linear var(--dur-menu);
 }
 html[dir="rtl"] .hdr-dropdown{transform:translateX(50%) translateY(8px)}
 .hdr-has-drop:focus-within .hdr-dropdown{
   opacity:1;visibility:visible;pointer-events:auto;
   transform:translateX(-50%) translateY(0);
-  transition:opacity var(--motion-time-51) var(--ease-out),transform var(--motion-time-47) var(--ease-out),visibility var(--motion-time-33);
+  transition:opacity var(--dur-menu) var(--ease-out),transform var(--dur-menu) var(--ease-out),visibility 0s;
 }
 html[dir="rtl"] .hdr-has-drop:focus-within .hdr-dropdown{transform:translateX(50%) translateY(0)}
 @media(hover:hover){
-  .hdr-has-drop:hover .hdr-dropdown{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0);transition:opacity var(--motion-time-51) var(--ease-out),transform var(--motion-time-47) var(--ease-out),visibility var(--motion-time-33)}
+  .hdr-has-drop:hover .hdr-dropdown{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0);transition:opacity var(--dur-menu) var(--ease-out),transform var(--dur-menu) var(--ease-out),visibility 0s}
   html[dir="rtl"] .hdr-has-drop:hover .hdr-dropdown{transform:translateX(50%) translateY(0)}
 }
 .hdr-dropdown-panel{
-  position:relative;display:block;border-radius:1.1rem;overflow:hidden;
+  position:relative;display:block;border-radius:var(--radius-panel);overflow:hidden;
   border:1px solid oklch(100% 0 0/.13);
   background:
     radial-gradient(circle at 88% 0%,oklch(72.3% .181 48.5/.22),transparent 46%),
@@ -935,12 +965,12 @@ html[dir="rtl"] .hdr-has-drop:focus-within .hdr-dropdown{transform:translateX(50
 }
 .hdr-dropdown-panel::before{
   content:"";position:absolute;inset-inline:0;top:0;height:2px;pointer-events:none;
-  background:linear-gradient(90deg,transparent,var(--hdr-red) 22%,var(--primary) 58%,var(--hdr-red) 82%,transparent);
+  background:linear-gradient(90deg,transparent,var(--brand-orange-deep) 22%,var(--primary) 58%,var(--brand-orange-deep) 82%,transparent);
   box-shadow:0 0 12px rgb(249 115 22/.55);
 }
 .hdr-drop-pin{
   position:absolute;top:.55rem;width:.6rem;height:.6rem;border-radius:999px;z-index:2;pointer-events:none;
-  background:radial-gradient(circle at 35% 30%,#ffd9b0,var(--hdr-red) 58%,var(--brand-orange-deep));
+  background:radial-gradient(circle at 35% 30%,#ffd9b0,var(--brand-orange-deep) 58%,var(--brand-orange-deep));
   box-shadow:0 2px 6px rgb(0 0 0/.65),0 0 10px rgb(249 115 22/.6);
 }
 .hdr-drop-pin-a{inset-inline-start:.8rem}
@@ -956,7 +986,7 @@ html[dir="rtl"] .hdr-has-drop:focus-within .hdr-dropdown{transform:translateX(50
    genuinely short viewport scrolls, with room for the last row. */
 .hdr-drop-list{display:block;max-height:none;overflow:visible;padding:.4rem}
 @media(max-height:560px){.hdr-drop-list{max-height:calc(100dvh - 11rem);overflow-y:auto;padding-bottom:.8rem;scrollbar-width:thin}}
-.hdr-drop-row{border-radius:.7rem}
+.hdr-drop-row{border-radius:var(--radius-row)}
 .hdr-drop-row:focus-visible{background:oklch(100% 0 0/.05)}
 @media(hover:hover) and (pointer:fine){.hdr-drop-row:hover{background:oklch(100% 0 0/.05)}}
 /* Custom clear buttons own the search-field end: hide the native
@@ -965,7 +995,7 @@ input[type="search"]::-webkit-search-cancel-button,input[type="search"]::-webkit
 .hdr-drop-row[aria-current="page"]{color:var(--brand-orange-soft);background:oklch(72.3% .181 48.5/.16);font-weight:700}
 .hdr-drop-dot{
   width:.45rem;height:.45rem;border-radius:999px;flex-shrink:0;
-  background:radial-gradient(circle at 35% 30%,#ffd9b0,var(--hdr-red) 58%,var(--brand-orange-deep));
+  background:radial-gradient(circle at 35% 30%,#ffd9b0,var(--brand-orange-deep) 58%,var(--brand-orange-deep));
   box-shadow:0 0 8px rgb(249 115 22/.55);
   transition:transform var(--motion-time-22) var(--ease-out);
 }
@@ -989,10 +1019,10 @@ html[dir="rtl"] .hdr-tape-track{letter-spacing:var(--type-tracking-3)}
 @keyframes hdrTape{to{transform:translateX(-50%)}}
 .hdr-menu-link:focus-visible .hdr-menu-pin{transform:translateY(-50%) scale(1.35)}
 @media(hover:hover) and (pointer:fine){.hdr-menu-link:hover .hdr-menu-pin{transform:translateY(-50%) scale(1.35)}}
-.hdr-menu-link.is-active{color:var(--primary-foreground);background:linear-gradient(120deg,oklch(84% .125 64),oklch(76% .17 52) 55%,oklch(72.3% .181 48.5));border-radius:.9rem;box-shadow:0 14px 30px -14px oklch(72.3% .181 48.5/.8)}
+.hdr-menu-link.is-active{color:var(--primary-foreground);background:var(--gradient-cta);border-radius:var(--radius-row);box-shadow:0 14px 30px -14px oklch(72.3% .181 48.5/.8)}
 .hdr-menu-link.is-active .hdr-menu-pin{transform:translateY(-50%) scale(1.35);background:#050403;box-shadow:0 0 0 2px rgb(0 0 0/.35),0 2px 6px rgb(0 0 0/.65)}
 .hdr-menu-link.is-active .hdr-case-no{color:var(--primary-foreground)}
-.hdr-sector-chip[aria-current="page"]{border-color:transparent;color:var(--primary-foreground);background:linear-gradient(120deg,oklch(84% .125 64),oklch(76% .17 52) 55%,oklch(72.3% .181 48.5));font-weight:700}
+.hdr-sector-chip[aria-current="page"]{border-color:transparent;color:var(--primary-foreground);background:var(--gradient-cta);font-weight:700}
 /* keep the short-viewport compaction working with the new menu structure */
 @media(max-height:900px){
   .hdr-menu .hdr-menu-link{min-height:3rem;padding-top:.3rem;padding-bottom:.3rem;font-size:var(--type-size-29)}
@@ -1013,7 +1043,7 @@ html[dir="rtl"] .hdr-tape-track{letter-spacing:var(--type-tracking-3)}
    letters, the language pill stops eating header width, Western digits
    sit optically level beside Arabic, and the Welcome chips stay inside
    the screen. Motion itself is untouched. */
-h1,h2,h3{overflow-wrap:normal;word-break:normal}
+h1,h2,h3,h4{overflow-wrap:normal;word-break:normal}
 .bidi-num{
   direction: ltr;
   unicode-bidi: isolate;
@@ -1022,7 +1052,7 @@ h1,h2,h3{overflow-wrap:normal;word-break:normal}
 }
 @media(max-width:640px){
   .lang-toggle{font-size:var(--type-size-10)}
-  .lang-toggle a,.lang-toggle button{min-width:0;padding-inline:.55rem}
+  .lang-toggle a{padding-inline:.55rem}
   .hdr-lang{padding-inline:.25rem}
   .welcome3d-chip{
     backdrop-filter:none;
@@ -1124,7 +1154,7 @@ html,body,a,button{touch-action:manipulation}
   .hero-detective{width:5rem}
   .stat-value{font-size:var(--type-size-37)}
 }
-h1,h2,h3,.headline-accent{overflow-wrap:normal;word-break:normal}
+h1,h2,h3,h4,.headline-accent{overflow-wrap:normal;word-break:normal}
 
 /* --- Hero stages + floating header + organized section motion (2026-12-14) ---
    Trio Vibe identity only: investigation case-file stages (identity /
@@ -1247,15 +1277,18 @@ html[dir="rtl"] .hero-stage-bar{transform-origin:right center}
   .hero-detective-flash-tap,.hero-detective-bullet-tap,.hero-detective-thread-tap,.hero-detective-impact{animation:none!important;opacity:0!important}
 }
 
-/* Unified button family (hero CTA language, site-wide) */
+/* Unified button family (hero CTA language, site-wide).
+   Geometry tiers are set at the call site: chip/icon 44px, standard
+   48px, large CTA 52px, submit 56px. The family owns shape, colour,
+   timing and press feedback only. */
 .btn-primary,.btn-secondary,.btn-chip,.btn-chip-active{
-  position:relative;isolation:isolate;overflow:hidden;border-radius:999px;
+  position:relative;isolation:isolate;overflow:hidden;border-radius:999px;cursor:pointer;
   font-family:var(--type-display,inherit);font-weight:var(--type-weight-3);
-  transition:transform var(--motion-time-22) var(--ease-out),border-color var(--motion-time-3) var(--ease-out),background-color var(--motion-time-3) var(--ease-out),color var(--motion-time-22) ease}
+  transition:transform var(--dur-fast) var(--ease-out),border-color var(--dur-base) var(--ease-out),background-color var(--dur-base) var(--ease-out),color var(--dur-fast) ease,box-shadow var(--dur-base) var(--ease-out)}
 html[dir="rtl"] .btn-primary,html[dir="rtl"] .btn-secondary,html[dir="rtl"] .btn-chip,html[dir="rtl"] .btn-chip-active{font-family:var(--type-ar-display,inherit)}
 .btn-primary,.btn-chip-active{
   border:1px solid oklch(90% .06 70/.55);color:var(--primary-foreground,#1a0e04);
-  background:linear-gradient(120deg,oklch(84% .125 64),oklch(76% .17 52) 55%,oklch(69% .185 44));
+  background:var(--gradient-cta);
   box-shadow:inset 0 1px 0 rgb(255 255 255/.35),0 16px 36px -14px oklch(72.3% .181 48.5/.8)}
 .btn-primary::after{content:"";position:absolute;inset:0;z-index:-1;
   background:linear-gradient(115deg,transparent 32%,rgb(255 255 255/.32) 50%,transparent 68%);
@@ -1273,14 +1306,29 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
   .btn-secondary:hover,.btn-chip:hover{transform:translateY(-2px);border-color:oklch(72.3% .181 48.5/.85);color:var(--foreground);
     box-shadow:inset 0 1px 0 rgb(255 255 255/.1),0 0 26px -8px oklch(72.3% .181 48.5/.75)}
 }
-.btn-primary:active,.btn-secondary:active,.btn-chip:active,.btn-chip-active:active{transform:scale(.97)}
-.btn-primary:focus-visible,.btn-secondary:focus-visible,.btn-chip:focus-visible,.btn-chip-active:focus-visible{
-  outline:2px solid var(--primary);outline-offset:2px}
-.btn-primary:disabled,.btn-secondary:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn-primary:active,.btn-secondary:active,.btn-chip:active,.btn-chip-active:active{transform:scale(.97);transition-duration:var(--dur-press)}
+.btn-primary:disabled,.btn-secondary:disabled,.btn-chip:disabled,.btn-chip-active:disabled{opacity:.55;cursor:not-allowed;transform:none}
+/* Icon member: one treatment for every round icon button (carousel,
+   pause, lightbox, dialog close, archive clear, admin edit/delete).
+   .btn-icon-lg is the 48px lightbox tier. Positioning stays at the
+   call site; shape/colour/timing live here only. */
+.btn-icon{
+  display:grid;place-items:center;width:var(--icon-btn);height:var(--icon-btn);
+  border-radius:999px;border:1px solid oklch(72.3% .181 48.5/.6);
+  background:rgb(0 0 0/.7);color:var(--primary);cursor:pointer;
+  box-shadow:0 0 18px -6px oklch(72.3% .181 48.5/.8);
+  transition:transform var(--dur-fast) var(--ease-out),border-color var(--dur-fast) ease,background-color var(--dur-fast) ease,color var(--dur-fast) ease,box-shadow var(--dur-base) var(--ease-out),opacity var(--dur-fast) ease}
+.btn-icon-lg{width:var(--control-h);height:var(--control-h)}
+@media(hover:hover) and (pointer:fine){
+  .btn-icon:hover{transform:translateY(-1px);border-color:var(--primary);background:rgb(0 0 0/.9);
+    box-shadow:0 0 24px -8px oklch(72.3% .181 48.5/.8)}
+}
+.btn-icon:active{transform:scale(.97);transition-duration:var(--dur-press)}
+.btn-icon:disabled{opacity:.4;cursor:not-allowed;transform:none}
 @media(prefers-reduced-motion:reduce){
-  .btn-primary,.btn-secondary,.btn-chip,.btn-chip-active{transition:none}
+  .btn-primary,.btn-secondary,.btn-chip,.btn-chip-active,.btn-icon{transition:none}
   .btn-primary::after{display:none}
-  .btn-primary:hover,.btn-secondary:hover,.btn-chip:hover{transform:none}
+  .btn-primary:hover,.btn-secondary:hover,.btn-chip:hover,.btn-icon:hover{transform:none}
 }
 
 /* Review fixes 2026-12-14 (domain excluded): shorter hero, chips inside
@@ -1300,7 +1348,6 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
     border-radius:999px;
     gap:0;
   }
-  .whatsapp-float .cta-pin{display:none}
 }
 
 /* Review fixes 2026-12-14 (round 2): readable chips, compact desktop hero */
@@ -1345,16 +1392,17 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
 @media(min-width:1024px) and (max-width:1279px){
   .lang-globe{display:none}
   .hdr-nav{padding:.25rem}
-  .hdr-cta{min-height:2.75rem;padding-inline:1rem;font-size:var(--type-size-5)}
+  .hdr-cta{padding-inline:1rem;font-size:var(--type-size-5)}
   .hdr-cta>span:last-child{display:none}
 }
+.hdr-cta{min-height:var(--control-h);padding-block:.5rem}
 /* No permanent will-change on buttons (or hero lines / header thread):
    promote only while actually interacting. */
-a.will-change-transform,.btn-primary,.btn-secondary,.btn-chip,.btn-chip-active,
+a.will-change-transform,.btn-primary,.btn-secondary,.btn-chip,.btn-chip-active,.btn-icon,
 .hero-line,.case-photo,.hdr-glow,.hdr-thread,.hdr-pin,.hdr-tape-track,
 .loading-screen .loading-logo{will-change:auto}
 a.will-change-transform:hover,a.will-change-transform:focus-visible,
-.btn-primary:hover,.btn-secondary:hover,.btn-chip:hover,.btn-chip-active:hover{will-change:transform}
+.btn-primary:hover,.btn-secondary:hover,.btn-chip:hover,.btn-chip-active:hover,.btn-icon:hover{will-change:transform}
 /* Fewer, slower infinite animations on phones; identity motion (card
    float, chips, orbit, marquee) stays. */
 @media(max-width:768px){
@@ -1387,7 +1435,7 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
   background:var(--primary);color:var(--primary-foreground,#1a0e04);
   transition:top var(--motion-time-19) ease;
 }
-.skip-link:focus,.skip-link:focus-visible{top:calc(.75rem + env(safe-area-inset-top));outline:2px solid var(--ring);outline-offset:2px}
+.skip-link:focus,.skip-link:focus-visible{top:calc(.75rem + env(safe-area-inset-top));outline:2px solid var(--ring);outline-offset:var(--focus-offset)}
 /* Calmer float/bob so animated boxes stay inside their reserved space. */
 
 .hero-main .welcome3d-card{
@@ -1647,11 +1695,7 @@ html.tab-hidden #top::before{animation-play-state:paused}
 /* Visible keyboard focus on the hero detective button. */
 /* Touch targets >=44px (unlayered rules below beat the layered utilities,
    so they must carry the 44px themselves). */
-footer a{
-  display:inline-flex;
-  align-items:center;
-  min-height:44px;
-}
+footer a{display:inline-flex;align-items:center}
 @media(max-height:900px){.mobile-menu .menu-sectors a{
     font-size:var(--type-size-15);
     padding:.25rem .75rem;
@@ -1714,32 +1758,13 @@ footer a{
   .welcome3d{padding-block:.65rem}
   .hero-sub{line-height:var(--type-leading-12)}
 }
-@media (hover:none){
-  button,[role="button"],summary{min-height:44px}
-  nav a,footer a{min-height:44px}
-}
 @media (prefers-reduced-motion:reduce){.service-card{animation:none!important}}
-a,button,summary{min-height:45px}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: var(--motion-time-2) !important; animation-iteration-count: 1 !important; transition-duration: var(--motion-time-2) !important; scroll-behavior: auto !important; }
-}
-
-/* Stage 7 accessibility/layout */
-:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
-@media (max-width: 480px) {
-  button, a[role="button"], input, select, textarea { min-height: 44px; }
-  html, body { overflow-x: clip; }
-}
 
 /* Comprehensive fix round 2026-12-15: brand/button/icon/spacing guards.
    Hero keeps Welcome card first with no-glue gaps; secondary motion calms
    on small screens; horizontal scrollers get snap + hidden raw scrollbars;
    sticky layers reserve scroll margin so headings are not clipped. */
 section[id],article[id],[id]{scroll-margin-top:7.5rem}
-.btn-primary,.btn-secondary{min-height:3rem}
-.btn-chip,.btn-chip-active{min-height:2.75rem}
 button,a{-webkit-tap-highlight-color:transparent}
 svg.lucide{stroke-width:1.75;flex:none}
 [class*="overflow-x-auto"]::-webkit-scrollbar{display:none}
@@ -1799,13 +1824,12 @@ html,body{background-color:#050403}
 .service-file,.evidence-board{border-radius:var(--brand-radius)}
 /* Type: two families total; display distinguished by weight/scale.
    Arabic never letter-spaced; English display gets tight tracking. */
-h1,h2,h3,.font-display{
+h1,h2,h3,h4{
   font-family:var(--type-display);
-  font-weight:700;
   text-wrap:balance;
 }
 html[dir="ltr"] h1,html[dir="ltr"] h2{letter-spacing:-.015em}
-html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{letter-spacing:0;font-weight:700;font-family:var(--type-ar-heading)}
+html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] h4{letter-spacing:0;font-family:var(--type-ar-heading)}
 @media(prefers-reduced-motion:reduce){.welcome3d-sheen{opacity:.5}}
 
 /* Hero logo 2026-12-15: original complete logo, both parts animated.
@@ -1886,11 +1910,7 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{letter-spacing:0;font-w
    (.anim-offscreen), reduced-motion static, calmer ambient layers so
    text never sits on a giant orange wash.
    ===================================================================== */
-.site-header{
-  isolation:isolate;
-  --hdr-red:oklch(58.6% .171 39);
-  --hdr-red-bright:oklch(72.3% .181 48.5);
-}
+.site-header{isolation:isolate}
 .container-site{width:min(100% - 2rem,80rem)}
 @media(min-width:640px){.container-site{width:min(100% - 3rem,80rem)}}
 body{
@@ -1946,7 +1966,7 @@ body{
   border-radius:999px;
   z-index:1;
   transform:translateY(-50%);
-  background:radial-gradient(circle at 35% 30%,#ffd9b0,var(--hdr-red) 58%,var(--brand-orange-deep));
+  background:radial-gradient(circle at 35% 30%,#ffd9b0,var(--brand-orange-deep) 58%,var(--brand-orange-deep));
   box-shadow:0 2px 6px rgb(0 0 0/.65),0 0 10px rgb(249 115 22/.55);
   transition:transform var(--motion-time-22) var(--ease-out);
   width:.5rem;
@@ -2168,8 +2188,7 @@ html.tab-hidden .tv-bg *{animation-play-state:paused}
 #top .hero-main .welcome3d-chip-0{top:1rem;inset-inline-start:calc(3% + .8rem);transform:translateZ(40px)}
 #top .hero-main .welcome3d-chip-1{top:1rem;inset-inline-end:calc(3% + .8rem);transform:translateZ(40px)}
 #top .hero-main .welcome3d-chip-2{bottom:.85rem;inset-inline-end:calc(3% + .8rem);transform:translateZ(40px)}
-.welcome3d-card>button{width:44px;height:44px;min-width:44px;min-height:44px;
-  inset-inline-start:.75rem;inset-inline-end:auto;bottom:.75rem;background:oklch(12% .01 45/.92)}
+.welcome3d-card>button{inset-inline-start:.75rem;inset-inline-end:auto;bottom:.75rem}
 @media(max-width:640px){
   #top{padding-top:calc(6.5rem + env(safe-area-inset-top))}
     #top h1{font-size:clamp(1.9rem,8.2vw,2.35rem);line-height:1.32}
@@ -2177,10 +2196,9 @@ html.tab-hidden .tv-bg *{animation-play-state:paused}
 }
 @media(min-width:1024px){#top h1{font-size:clamp(3rem,4vw,3.5rem);line-height:1.12}html[dir="rtl"] #top h1{line-height:1.32}}
 
-/* Touch targets >=44 everywhere, incl. breadcrumb + article links */
-a,button,summary,[role="button"]{min-height:44px}
+/* Breadcrumb links: inline-flex so the base 44px floor applies */
 nav ol a,nav ul a,[aria-label*="readcrumb"] a,[class*="breadcrumb"] a{
-  display:inline-flex;align-items:center;min-height:44px;padding-inline:.35rem}
+  display:inline-flex;align-items:center;padding-inline:.35rem}
 .prose-article a{
   color:var(--primary);
   text-decoration:underline;
@@ -2190,27 +2208,7 @@ nav ol a,nav ul a,[aria-label*="readcrumb"] a,[class*="breadcrumb"] a{
   box-decoration-break:clone;
   -webkit-box-decoration-break:clone;
 }
-.prose-article li a,.prose-article td a{display:inline-flex;align-items:center;min-height:44px}
-article a,aside a{min-height:44px}
-input,select,textarea{
-  font-variant-numeric:tabular-nums lining-nums;
-  min-height:44px;
-  font-size:max(16px,1em);
-}
-label{min-height:44px}
-.btn-primary::before{
-  content:"";
-  position:absolute;
-  top:.45rem;
-  inset-inline-start:.7rem;
-  width:.42rem;
-  height:.42rem;
-  border-radius:50%;
-  background:oklch(55% .21 25);
-  box-shadow:0 0 0 2px rgb(0 0 0/.35),0 0 10px oklch(55% .21 25/.9);
-  z-index:1;
-  display:none;
-} /* red dot on every CTA read as a leak */
+.prose-article li a,.prose-article td a{display:inline-flex;align-items:center}
 
 /* No text below 12px */
 .eyebrow{
@@ -2270,7 +2268,7 @@ small{font-size:max(12px,.8em)}
   border-radius:1rem;
   filter:none;
   outline:2px solid var(--primary);
-  outline-offset:3px;
+  outline-offset:var(--focus-offset);
 }
 @media(max-width:768px){
   .welcome3d-dot,.welcome3d-orbit{animation:none!important}
@@ -2367,17 +2365,6 @@ html[dir="rtl"] .partners-viewport .marquee-track{animation-name:marquee-ltr}
   }
 }
 @media(prefers-reduced-motion:reduce){.welcome3d-chart{animation:none!important}}
-.cta-pin{
-  position:absolute;
-  top:.45rem;
-  inset-inline-start:.7rem;
-  width:.42rem;
-  height:.42rem;
-  border-radius:50%;
-  background:oklch(55% .21 25);
-  box-shadow:0 0 0 2px rgb(0 0 0/.35),0 0 10px oklch(55% .21 25/.9);
-  display:none!important;
-}
 .hero-detective-target i{
   position:absolute;
   inset:0;
@@ -2428,7 +2415,7 @@ html.tab-hidden *:not(.loading-screen,.loading-screen *),html.tab-hidden *:not(.
    inputs that only styled :focus border colour. */
 a:focus-visible,button:focus-visible,input:focus-visible,
 select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
-  outline:2px solid var(--primary,oklch(72.3% .181 48.5));outline-offset:2px}
+  outline:2px solid var(--primary,oklch(72.3% .181 48.5));outline-offset:var(--focus-offset)}
 
 /* Jump-nav targets clear the fixed header when landed on. */
 #proof,#case-studies,#service-files,#pricing,#process,#start,#sectors,#partners,#testimonials{
@@ -2473,7 +2460,7 @@ main :where([class*="overflow-x-auto"])>*{scroll-snap-align:start}
 .page-top{padding-top:var(--header-offset)}
 
 /* Arabic display choice: Alexandria for headings only; IBM Plex Sans Arabic remains body/UI, Poppins remains Latin/numbers. */
-html[dir="rtl"] h1.eyebrow,html[dir="rtl"] h2.eyebrow,html[dir="rtl"] h3.eyebrow{font-family:var(--type-ar-heading)}
+html[dir="rtl"] h1.eyebrow,html[dir="rtl"] h2.eyebrow,html[dir="rtl"] h3.eyebrow,html[dir="rtl"] h4.eyebrow{font-family:var(--type-ar-heading)}
 
 /* Presentation balance: detective artwork never crops; lists stay compact. */
 main img[src*="/brand/detective-"]{object-fit:contain;object-position:center bottom}
@@ -2484,7 +2471,7 @@ main :where(p,li){text-wrap:pretty}
 .hero-detective-label{max-width:7.5rem;white-space:normal;text-align:center;line-height:1.35}
 .font-black{font-weight:800}
 html[dir="rtl"] .font-black{font-weight:700}
-html[dir="rtl"] :where(h1,h2,h3).font-black{font-weight:800}
+html[dir="rtl"] :where(h1,h2,h3,h4).font-black{font-weight:800}
 html[dir="rtl"] h1{line-height:1.28}
 html[dir="rtl"] :where(h2,h3){line-height:1.4}
 
@@ -2577,13 +2564,15 @@ html.is-zoomed header .backdrop-blur-md,html.is-zoomed .hdr-bar{
 
 /* Pre-hydration mobile menu (CSS-only): the checkbox toggles a static
    SSR link panel until React hydrates and the fallback unmounts. */
-.prehydration-menu-toggle{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.prehydration-menu-toggle{position:absolute;inset-inline-end:1rem;top:50%;translate:0 -50%;width:44px;height:44px;opacity:0;pointer-events:none}
+@media(min-width:640px){.prehydration-menu-toggle{inset-inline-end:1.5rem}}
+.prehydration-menu-toggle:focus-visible{outline:none}
 .prehydration-menu{display:none;color:var(--foreground);overflow-x:clip}
 .prehydration-menu>*{flex-shrink:0}
-.prehydration-menu a[aria-current="page"]{color:var(--primary-foreground);background:linear-gradient(120deg,oklch(84% .125 64),oklch(76% .17 52) 55%,oklch(72.3% .181 48.5));border-radius:.9rem}
+.prehydration-menu a[aria-current="page"]{color:var(--primary-foreground);background:var(--gradient-cta);border-radius:var(--radius-row)}
 .prehydration-menu-close{display:none}
 .prehydration-menu-toggle:checked ~ .container-site .prehydration-menu-close{display:grid;place-items:center;width:100%;height:100%;border-radius:999px;background:#050403;color:var(--brand-orange-soft)}
 .prehydration-menu-toggle:checked ~ .prehydration-menu{display:flex}
 .prehydration-menu-toggle:checked ~ .container-site .hdr-burger{border-color:var(--primary)}
-.prehydration-menu-toggle:focus-visible ~ .container-site .prehydration-menu-label{outline:2px solid var(--ring);outline-offset:4px}
+.prehydration-menu-toggle:focus-visible ~ .container-site .prehydration-menu-label{outline:2px solid var(--ring);outline-offset:var(--focus-offset)}
 @media(min-width:1024px){.prehydration-menu,.prehydration-menu-label,.prehydration-menu-toggle{display:none!important}}

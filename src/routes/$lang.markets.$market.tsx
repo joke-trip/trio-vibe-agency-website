@@ -56,7 +56,7 @@ function MarketRoute() {
         <span aria-current="page">{ar ? page.name_ar : page.name_en}</span>
       </nav>
       <p className="eyebrow mt-4">{ar ? `سوق ${page.name_ar}` : `${page.name_en} market`}</p>
-      <h1 className="mt-3 max-w-4xl font-display text-[clamp(2rem,5.5vw,3.4rem)] font-bold leading-tight">{ar ? page.headline_ar : page.headline_en}</h1>
+      <h1 className="page-title mt-3 max-w-4xl font-display font-bold leading-tight">{ar ? page.headline_ar : page.headline_en}</h1>
       <p className="mt-6 max-w-3xl text-lg leading-9 text-muted-foreground">{ar ? page.intro_ar : page.intro_en}</p>
       <div className="mt-8 flex flex-wrap gap-3">
         <Cta href={`/${lang}/contact`}>{ar ? "ابدأ مشروعك" : "Start a project"}</Cta>

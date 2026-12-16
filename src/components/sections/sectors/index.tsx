@@ -67,7 +67,7 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
               </div>}
               <div className="flex flex-1 items-start justify-between gap-2 p-3 sm:p-4">
                 <h3 className="min-h-[3.5rem] font-display text-base font-bold leading-snug sm:min-h-0 sm:text-lg"><bdi>{localized(sector, "name", lang)}</bdi></h3>
-                <ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
+                <ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
               </div>
             </Link>
           </StaggerItem>

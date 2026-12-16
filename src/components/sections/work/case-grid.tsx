@@ -56,11 +56,7 @@ export function CaseGrid({
   const filtering = filter !== "all";
 
   const chipClass = (active: boolean) =>
-    `inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-sm leading-[1.65] transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-      active
-        ? "border-primary bg-primary font-semibold text-primary-foreground"
-        : "border-primary/40 bg-black font-medium text-foreground hover:border-primary"
-    }`;
+    `inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm leading-[1.65] ${active ? "btn-chip-active" : "btn-chip"}`;
 
   return (
     <div>
@@ -164,7 +160,7 @@ export function CaseGrid({
                   />
                 </span>
                 <span className="flex flex-1 flex-col p-4 sm:p-5">
-                  <span className="text-[13px] font-bold uppercase ltr:tracking-[0.14em] text-muted-foreground [unicode-bidi:plaintext]">
+                  <span className="block min-h-10 text-[13px] font-bold uppercase leading-5 ltr:tracking-[0.14em] text-muted-foreground [unicode-bidi:plaintext]">
                     {ar ? item.sector_ar : item.sector_en}
                     <span aria-hidden className="mx-1.5 text-primary">
                       ·
@@ -174,7 +170,7 @@ export function CaseGrid({
                   <h3 className="mt-2 font-display text-xl font-bold leading-snug text-foreground [unicode-bidi:plaintext]">
                     <bdi>{item.client}</bdi>
                   </h3>
-                  <span className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground [unicode-bidi:plaintext]">
+                  <span className="mt-2 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-muted-foreground [unicode-bidi:plaintext]">
                     {metric ? (
                       <>
                         <bdi dir="ltr" className="font-display text-base font-black text-primary">

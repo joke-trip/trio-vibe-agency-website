@@ -178,7 +178,7 @@ const stepIcons = [Search, Link2, PenTool, BarChart3];
 function RedThread() {
   const reduced = useReducedMotion();
   return (
-    <svg aria-hidden viewBox="0 0 100 4" preserveAspectRatio="none" className="h-3 w-full text-red-500/80">
+    <svg aria-hidden viewBox="0 0 100 4" preserveAspectRatio="none" className="h-3 w-full text-primary/80">
       <motion.path
         d="M0 2 L100 2"
         stroke="currentColor"
@@ -222,7 +222,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
         <div className="relative grid items-center gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
           <Reveal>
             <p className="eyebrow">{t.eyebrow}</p>
-            <h1 className="mt-4 max-w-3xl font-display text-[clamp(2.1rem,4.6vw,3.4rem)] font-bold leading-[1.18] rtl:leading-[1.4]">{t.title}</h1>
+            <h1 className="page-title mt-4 max-w-3xl font-display font-bold leading-[1.18] rtl:leading-[1.4]">{t.title}</h1>
             <p className="mt-4 max-w-2xl text-base leading-[1.8] text-muted-foreground sm:text-lg sm:leading-[1.8]">{t.intro}</p>
             <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
               <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">{t.start}</Cta>
@@ -231,7 +231,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
           </Reveal>
           <Reveal delay={0.08} className="relative mx-auto w-full max-w-xl">
             <div className="spotlight relative overflow-hidden rounded-[2rem] border border-primary/25 bg-card/70 p-4 shadow-[0_32px_90px_-42px_rgba(0,0,0,0.95)] backdrop-blur sm:p-8">
-              <span aria-hidden className="absolute end-5 top-5 size-3 rounded-full bg-red-500 shadow-[0_0_18px_rgba(239,68,68,0.95)]" />
+              <span aria-hidden className="absolute end-5 top-5 size-3 rounded-full bg-primary shadow-[0_0_18px_oklch(72.3%_0.181_48.5/0.95)]" />
               <BrandCharacter
                 src="https://media.triovibe.agency/site/v2/brand/detective-mobile.webp"
                 tag={t.detectiveTag}
@@ -255,7 +255,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
           <Stagger className="grid gap-5">
             {t.story.map((paragraph, index) => (
               <StaggerItem key={paragraph} className="spotlight relative overflow-hidden rounded-3xl border border-border bg-card/60 p-5 sm:p-8">
-                <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-red-500 shadow-[0_0_14px_rgba(239,68,68,0.9)]" />
+                <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.9)]" />
                 <span dir="ltr" className="font-display text-sm font-bold text-primary">0{index + 1}</span>
                 <p className={`mt-4 leading-[1.85] text-muted-foreground ${index === 2 ? "font-display text-2xl font-bold leading-[1.85] text-foreground" : "text-base sm:text-lg"}`}>{paragraph}</p>
               </StaggerItem>
@@ -282,7 +282,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                     onPointerEnter={(event) => { if (event.pointerType === "mouse") setActiveCase(index); }}
                     className={`group relative min-h-20 overflow-hidden rounded-3xl border p-5 text-start transition-[border-color,background-color,transform] duration-300 motion-reduce:transition-none sm:p-6 ${active ? "border-primary/70 bg-card shadow-[0_24px_60px_-34px_rgba(0,0,0,0.95)]" : "border-border bg-card/45 hover:border-primary/40"}`}
                   >
-                    <span aria-hidden className={`absolute end-5 top-5 size-2.5 rounded-full transition-colors ${active ? "bg-red-500 shadow-[0_0_14px_rgba(239,68,68,0.95)]" : "bg-muted-foreground/40"}`} />
+                    <span aria-hidden className={`absolute end-5 top-5 size-2.5 rounded-full transition-colors ${active ? "bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.95)]" : "bg-muted-foreground/40"}`} />
                     <span dir="ltr" className="font-display text-xs font-bold text-primary">CASE 0{index + 1}</span>
                     <span className="mt-2 block pe-8 font-display text-xl font-bold leading-8 sm:text-2xl">{item.title}</span>
                   </button>
@@ -322,7 +322,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
             const Icon = stepIcons[index] ?? Search;
             return (
               <StaggerItem key={step.title} className="spotlight group relative overflow-hidden rounded-3xl border border-border bg-card/60 p-5 transition-colors hover:border-primary/50 sm:p-7">
-                <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-red-500 shadow-[0_0_14px_rgba(239,68,68,0.9)]" />
+                <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.9)]" />
                 <div className="flex items-center justify-between gap-4">
                   <span className="grid size-12 place-items-center rounded-2xl border border-primary/35 bg-primary/10 text-primary transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none">
                     <Icon className="size-6" />
@@ -369,7 +369,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
           {t.markets.map((market) => (
             <StaggerItem key={market.slug}>
               <Link to="/$lang/markets/$market" params={{ lang, market: market.slug }} className="spotlight group relative block min-h-36 overflow-hidden rounded-3xl border border-border bg-card/60 p-5 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7">
-                <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-red-500 shadow-[0_0_14px_rgba(239,68,68,0.9)]" />
+                <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.9)]" />
                 <Globe2 className="size-8 text-primary transition-transform duration-300 group-hover:rotate-12 motion-reduce:transition-none" />
                 <h3 className="mt-8 font-display text-3xl font-bold">{market.name}</h3>
                 <p className="mt-3 max-w-sm leading-[1.85] text-muted-foreground">{market.body}</p>

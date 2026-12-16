@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Lang, Media } from "@/lib/content.types";
+import type { Lang } from "@/lib/content.types";
 
 // Accessible image lightbox: Esc/backdrop close, arrow + swipe navigation,
 // focus trapped on the dialog, scroll locked, caption from the image's own
@@ -10,8 +10,27 @@ import type { Lang, Media } from "@/lib/content.types";
 // tapped point, pinch scales 1x-3x, one finger drags while zoomed, and
 // +/-/0 keys plus zoom buttons cover keyboard and switch users. Swipe
 // navigation only runs at 1x, so panning never flips the image.
+// Minimal item shape: archive Media rows satisfy it as-is, and case
+// galleries map onto it (Arabic variant + separate caption preserved),
+// so every gallery shares this one dialog instead of rebuilding it.
+export type LightboxItem = {
+  id?: string;
+  src: string;
+  src_ar?: string;
+  alt_en: string;
+  alt_ar: string;
+  caption_en?: string;
+  caption_ar?: string;
+  width?: number | null;
+  height?: number | null;
+  w?: number;
+  h?: number;
+  webpSrcSet?: string | undefined;
+  avifSrcSet?: string | undefined;
+};
+
 export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
-  items: Media[];
+  items: LightboxItem[];
   total?: number;
   index: number | null;
   lang: Lang;
@@ -173,9 +192,13 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
   };
 
   const item = open ? items[index] : undefined;
-  const caption = item ? (ar ? item.alt_ar : item.alt_en)
+  const stripArchive = (text: string) => text
     .replace(/\s*من أرشيف أعمال Trio Vibe$/, "")
-    .replace(/\s*from the Trio Vibe work archive$/, "") : "";
+    .replace(/\s*from the Trio Vibe work archive$/, "");
+  const alt = item ? stripArchive(ar ? item.alt_ar : item.alt_en) : "";
+  const caption = item ? stripArchive((ar ? item.caption_ar : item.caption_en) ?? (ar ? item.alt_ar : item.alt_en)) : "";
+  const itemSrc = item ? (ar && item.src_ar ? item.src_ar : item.src) : "";
+  const useSrcSets = !(ar && item?.src_ar);
 
   return (
     <AnimatePresence>
@@ -202,12 +225,12 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
         >
           <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3">
             <p className="text-sm text-white/80"><span className="bidi-num" dir="ltr">{index + 1} / {total ?? items.length}</span></p>
-            <button ref={closeRef} type="button" onClick={onClose} aria-label={ar ? "إغلاق" : "Close"} className="size-11 grid place-items-center rounded-full border border-primary/45 bg-black/60 text-white backdrop-blur-md transition-[transform,border-color,color] duration-300 hover:border-primary hover:text-primary hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer">
+            <button ref={closeRef} type="button" onClick={onClose} aria-label={ar ? "إغلاق" : "Close"} className="btn-icon shrink-0">
               <X className="size-5" />
             </button>
           </div>
           <motion.figure
-            key={item.id}
+            key={item.id ?? item.src}
             initial={reduced ? false : { opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
@@ -223,13 +246,13 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
               onDoubleClick={(e) => toggleZoom(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())}
             >
               <picture className="contents">
-                {item.avifSrcSet ? <source type="image/avif" srcSet={item.avifSrcSet} sizes="100vw" /> : null}
-                {item.webpSrcSet ? <source type="image/webp" srcSet={item.webpSrcSet} sizes="100vw" /> : null}
+                {useSrcSets && item.avifSrcSet ? <source type="image/avif" srcSet={item.avifSrcSet} sizes="100vw" /> : null}
+                {useSrcSets && item.webpSrcSet ? <source type="image/webp" srcSet={item.webpSrcSet} sizes="100vw" /> : null}
                 <img
-                  src={item.src}
-                  alt={caption}
-                  width={item.width}
-                  height={item.height}
+                  src={itemSrc}
+                  alt={alt}
+                  width={item.width ?? item.w}
+                  height={item.height ?? item.h}
                   loading="eager"
                   decoding="async"
                   draggable={false}
@@ -245,16 +268,16 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
             {caption ? <figcaption className="mt-4 max-w-2xl text-center text-base leading-7 text-white/90">{caption}</figcaption> : null}
           </motion.figure>
           <div className="mx-auto flex w-full max-w-5xl items-center justify-center gap-3" onClick={(e) => e.stopPropagation()}>
-            <button type="button" onClick={() => step(-1)} aria-label={ar ? "الصورة السابقة" : "Previous image"} className="size-12 grid place-items-center rounded-full border border-primary/45 bg-black/60 text-white backdrop-blur-md transition-[transform,border-color,color] duration-300 hover:border-primary hover:text-primary hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer">
+            <button type="button" onClick={() => step(-1)} aria-label={ar ? "الصورة السابقة" : "Previous image"} className="btn-icon btn-icon-lg">
               {ar ? <ChevronRight className="size-6" /> : <ChevronLeft className="size-6" />}
             </button>
-            <button type="button" onClick={() => zoomBy(1 / 1.5)} disabled={zoom.scale <= 1} aria-label={ar ? "تصغير الصورة" : "Zoom out"} className="size-12 grid place-items-center rounded-full border border-primary/45 bg-black/60 text-white backdrop-blur-md transition-[transform,border-color,color,opacity] duration-300 hover:border-primary hover:text-primary hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer">
+            <button type="button" onClick={() => zoomBy(1 / 1.5)} disabled={zoom.scale <= 1} aria-label={ar ? "تصغير الصورة" : "Zoom out"} className="btn-icon btn-icon-lg">
               <ZoomOut className="size-6" />
             </button>
-            <button type="button" onClick={() => zoomBy(1.5)} disabled={zoom.scale >= 3} aria-label={ar ? "تكبير الصورة" : "Zoom in"} className="size-12 grid place-items-center rounded-full border border-primary/45 bg-black/60 text-white backdrop-blur-md transition-[transform,border-color,color,opacity] duration-300 hover:border-primary hover:text-primary hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer">
+            <button type="button" onClick={() => zoomBy(1.5)} disabled={zoom.scale >= 3} aria-label={ar ? "تكبير الصورة" : "Zoom in"} className="btn-icon btn-icon-lg">
               <ZoomIn className="size-6" />
             </button>
-            <button type="button" onClick={() => step(1)} aria-label={ar ? "الصورة التالية" : "Next image"} className="size-12 grid place-items-center rounded-full border border-primary/45 bg-black/60 text-white backdrop-blur-md transition-[transform,border-color,color] duration-300 hover:border-primary hover:text-primary hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer">
+            <button type="button" onClick={() => step(1)} aria-label={ar ? "الصورة التالية" : "Next image"} className="btn-icon btn-icon-lg">
               {ar ? <ChevronLeft className="size-6" /> : <ChevronRight className="size-6" />}
             </button>
           </div>

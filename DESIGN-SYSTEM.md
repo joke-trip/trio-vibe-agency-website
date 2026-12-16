@@ -10,7 +10,8 @@ no gold, no cream/serif template look).
 - Primary orange: `oklch(72.3% 0.181 48.5)`; soft `oklch(81.2% 0.135 62)`;
   deep `oklch(58.6% 0.171 39)`. Orange is the only accent. No second hue.
 - Foreground warm white; muted foreground must stay ≥ 4.5:1 on background.
-- Radius: 0.75rem base; cards 1rem (rounded-2xl), pills fully rounded.
+- Radius: one monotonic scale — sm 8 / md 10 / lg 12 / xl 16 (inputs) /
+  2xl 20 (cards, panels) / 3xl 28 (large panels, dialogs); pills 999px.
 - One memorable element: the living orange glow behind the page + animated
   creative wall. Everything else stays quiet and disciplined.
 
@@ -84,6 +85,40 @@ no gold, no cream/serif template look).
 - Arabic copy: one professional human register (simple fusha), no dialect
   mixing in UI strings. Motion: transform/opacity, Velvet ease, touch 3D
   drift on hero, marquee pauses on interaction, reduced-motion respected.
+
+## Coordination pass 2026-12-16 (buttons, menus, type — binding)
+- One button family in `src/styles.css`: `.btn-primary`, `.btn-secondary`,
+  `.btn-chip`, `.btn-chip-active`, `.btn-icon` (+ `.btn-icon-lg` 48px for
+  lightbox controls). Geometry tiers at the call site only: chip/icon
+  44px, standard 48px, large CTA (`Cta`) 52px, submit 56px. The family
+  owns shape (pill), the shared `--gradient-cta`, press scale .97, hover
+  lift (hover-capable fine pointers only) and disabled state. No ad-hoc
+  flat `bg-primary` buttons, no per-component icon-button strings.
+- Semantic tokens: `--gradient-cta`, `--focus-offset: 2px`,
+  `--dur-press .16s / --dur-fast .2s / --dur-base .3s / --dur-slow .45s /
+  --dur-menu .24s`, `--radius-input/panel/row`, `--control-h 48px`,
+  `--control-h-lg 52px`, `--icon-btn 44px`. New component rules consume
+  these; do not restate literal gradients/durations/offsets.
+- Touch floor (44px), cursor affordance, input 16px text and display
+  weight live in `@layer base` so call-site utilities win. No unlayered
+  global min-height rules — they silently override `min-h-*`.
+- Orange is the only accent, including pins/threads/dots. Red is
+  functional only: form error states. No decorative red anywhere.
+- Headings: h1–h4 Arabic = Alexandria, body/UI = IBM Plex Sans Arabic,
+  Latin/numbers = Poppins (Poppins-first stacks are intentional). Title
+  scale utilities: `.page-title` clamp(2rem,5vw,3.4rem),
+  `.section-title` clamp(1.75rem,4.5vw,2.75rem),
+  `.article-title` clamp(1.9rem,4.2vw,3rem). Arabic letter-spacing 0,
+  except true `dir="ltr"` islands keep Latin tracking.
+- Forms: inputs `rounded-xl` 16px text, labels 14px medium minimum
+  (contact 16px), BrandSelect matches the same geometry; accessible
+  name of a select includes label + selected value.
+- One shared `Lightbox` for every gallery (archive, case pages);
+  never a second hand-rolled dialog. Mono font only for admin
+  code/JSON/markdown editing; the MFA code is Poppins tabular.
+- Menus: desktop dropdown 240ms, mobile drawer 300ms with 40ms link
+  stagger, pre-hydration CSS menu stays functional and its toggle is a
+  real 44px target on the burger (no ghost focus).
 
 ## Type update 2026-12-15 (supersedes the 2026-12-13 note)
 Current shipped type is Poppins (Latin display/body/numerals) + IBM Plex
