@@ -87,7 +87,7 @@ describe("localized identity covers for the five performance cases", () => {
       }
     }
   });
-  it("labels the covers as Trio Vibe artwork, never client evidence", () => {
+  it("labels the covers as Trio Vibe artwork, never client proof", () => {
     for (const slug of slugs) {
       const c = caseStudies.find((x) => x.slug === slug)!;
       const d = caseDetails[slug]!;
@@ -95,10 +95,10 @@ describe("localized identity covers for the five performance cases", () => {
       expect(c.alt_en).toMatch(/cover artwork/i);
       expect(c.alt_en).toMatch(/not client documentation/i);
       expect(c.alt_ar).toContain("ليس مستندًا من العميل");
-      expect(cover.caption_en).toMatch(/not client evidence/i);
-      expect(cover.caption_ar).toContain("ليس دليلًا");
-      expect(d.evidence_en).toMatch(/not client evidence/i);
-      expect(d.evidence_ar).toContain("ليس دليلًا من العميل");
+      expect(cover.caption_en).toMatch(/not client proof/i);
+      expect(cover.caption_ar).toContain("ليس إثباتًا");
+      expect(d.evidence_en).toMatch(/not client proof/i);
+      expect(d.evidence_ar).toContain("ليس إثباتًا");
     }
   });
 });

@@ -4,8 +4,8 @@ import type { Lang } from "@/lib/content.types";
 import { BRAND_IMAGE_DIMS } from "@/components/ui/brand-image-dims";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 
-// "Case files" service slider: four service areas pinned to an evidence board,
-// tied together by the brand's orange thread. Auto-advances gently every 4.5s
+// "Family file" service slider: four service areas as sheets in the family
+// folder, tied together by the brand's orange thread. Auto-advances gently every 4.5s
 // (slower than the old pace so a slide can actually be read in Arabic),
 // pauses on hover/focus/touch, supports mouse + touch drag and keyboard
 // arrows, and never auto-plays under prefers-reduced-motion.
@@ -155,8 +155,8 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
             </p>
             <h2 className="mt-3 max-w-2xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-tight rtl:leading-[1.35]">
               {ar
-                ? "أربعة مجالات، وفريق واحد يربط الخيوط."
-                : "Four areas, one team connecting the threads."}
+                ? "أربعة مجالات، وملف عيلة واحد يجمعها."
+                : "Four areas, one family file that holds them together."}
             </h2>
           </div>
           <div className="flex items-center gap-2">
@@ -232,13 +232,13 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
               >
                 <span aria-hidden className="evidence-pin start-8 top-6" />
                 <span aria-hidden className="evidence-stamp end-5 top-6 sm:end-10">
-                  {ar ? "دليل" : "Evidence"}
+                  {ar ? "كلمتنا كلمة" : "Our word stands"}
                 </span>
                 <div className="relative z-10">
                   <p className="text-xs font-bold uppercase ltr:tracking-[0.18em] text-primary">
                     {ar
-                      ? `ملف قضية ${String(i + 1).padStart(2, "0")}`
-                      : `Case file ${String(i + 1).padStart(2, "0")}`}
+                      ? `ملف العيلة ${String(i + 1).padStart(2, "0")}`
+                      : `Family file ${String(i + 1).padStart(2, "0")}`}
                   </p>
                   <h3 className="mt-4 font-display text-[clamp(1.85rem,6vw,3rem)] font-bold leading-[1.12] rtl:leading-[1.3]">
                     {ar ? service.title_ar : service.title_en}
@@ -261,7 +261,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                     tabIndex={i === index ? 0 : -1}
                     className="mt-8 inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary"
                   >
-                    {ar ? "افتح هذا الملف" : "Open this file"}
+                    {ar ? "افتح ملف العيلة" : "Open the family file"}
                   </Link>
                 </div>
                 <div
@@ -305,8 +305,8 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
         </div>
         <p className="mt-3 text-center text-xs text-muted-foreground">
           {ar
-            ? "اسحب أو استخدم الأسهم للتنقل بين الخدمات"
-            : "Drag or use the arrows to move between files"}
+            ? "اسحب أو استخدم الأسهم للتنقل بين ملفات العيلة"
+            : "Drag or use the arrows to move between family files"}
         </p>
       </div>
     </section>

@@ -14,8 +14,8 @@ const SITUATIONS = [
     title_ar: "بداية أو إطلاق جديد",
     lead_en: "Test the opportunity before the full budget is committed.",
     lead_ar: "اختبر الفرصة قبل ما تلتزم بالميزانية كلها.",
-    signs_en: ["The position is still unclear", "Demand is not proven yet", "Price and audience need evidence"],
-    signs_ar: ["مكانك في السوق لسه مش واضح", "الطلب مش مثبت لحد دلوقتي", "السعر والجمهور محتاجين دليل"],
+    signs_en: ["The position is still unclear", "Demand is not proven yet", "Price and audience need numbers to stand on"],
+    signs_ar: ["مكانك في السوق لسه مش واضح", "الطلب مش مثبت لحد دلوقتي", "السعر والجمهور محتاجين أرقام نقف عليها"],
     connect_en: ["Market and customer research", "Positioning and naming", "Identity, pricing and launch plan"],
     connect_ar: ["دراسة السوق والعميل", "التموضع واختيار الاسم", "الهوية والتسعير وخطة الإطلاق"],
   },
@@ -23,8 +23,8 @@ const SITUATIONS = [
     id: "growth",
     title_en: "Growing what already sells",
     title_ar: "نمو نشاط بيبيع بالفعل",
-    lead_en: "Find what is working, fix the leak, then scale with evidence.",
-    lead_ar: "نعرف إيه اللي شغال، نصلح التسريب، وبعدين نكبر بدليل.",
+    lead_en: "Find what is working, fix the leak, then scale on clear numbers.",
+    lead_ar: "نعرف إيه اللي شغال، نصلح التسريب، وبعدين نكبر بأرقام واضحة.",
     signs_en: ["Activity is high, results are uneven", "Ads bring views more than buyers", "Follow-up loses interested people"],
     signs_ar: ["نشاط كتير ونتيجة مش ثابتة", "الإعلان بيجيب مشاهدات أكتر من مشترين", "المتابعة بتضيع ناس مهتمة"],
     connect_en: ["Marketing and experience audit", "Content and campaign system", "Analytics, retention and conversion fixes"],
@@ -37,7 +37,7 @@ const SITUATIONS = [
     lead_en: "What worked at home may need a different promise, price or channel.",
     lead_ar: "اللي نجح في سوقك ممكن يحتاج وعدًا أو سعرًا أو قناة مختلفة.",
     signs_en: ["Competitors and habits are unfamiliar", "The offer needs local proof", "Entry cost is hard to judge"],
-    signs_ar: ["المنافسون وعادات الشراء مش مألوفة", "العرض محتاج دليل يناسب السوق", "تكلفة الدخول صعب تقديرها"],
+    signs_ar: ["المنافسون وعادات الشراء مش مألوفة", "العرض محتاج إثبات يناسب السوق", "تكلفة الدخول صعب تقديرها"],
     connect_en: ["Market and competitor research", "Entry and pricing strategy", "Localised identity, content and campaigns"],
     connect_ar: ["دراسة السوق والمنافسين", "استراتيجية دخول وتسعير", "هوية ومحتوى وحملات مناسبة للسوق"],
   },
@@ -46,7 +46,7 @@ const SITUATIONS = [
     title_en: "Selling to companies",
     title_ar: "البيع للشركات",
     lead_en: "Decision makers need a clear position and proof they can defend internally.",
-    lead_ar: "صاحب القرار محتاج تموضعًا واضحًا ودليلًا يقدر يدافع عنه داخل شركته.",
+    lead_ar: "صاحب القرار محتاج تموضعًا واضحًا وإثباتًا يقدر يدافع عنه داخل شركته.",
     signs_en: ["The profile does not explain the value", "Enquiries are broad and unqualified", "Sales materials tell different stories"],
     signs_ar: ["ملف الشركة مش بيشرح القيمة بوضوح", "الطلبات عامة وغير مؤهلة", "مواد البيع بتحكي قصص مختلفة"],
     connect_en: ["Positioning and message system", "Company profile and presentations", "Website and qualified enquiry path"],
@@ -96,7 +96,7 @@ export function HomeSituations({ lang }: { lang: Lang }) {
         <span aria-hidden className="evidence-stamp end-5 top-5">{ar ? "الطاولة مفتوحة" : "The table is open"}</span>
         <div key={item.id} className="relative z-10 grid gap-7 lg:grid-cols-[0.9fr_1fr_1fr] lg:gap-10">
           <div>
-            <p className="ps-8 text-xs font-bold text-primary">{ar ? `الحالة ${String(active + 1).padStart(2, "0")}` : `Case ${String(active + 1).padStart(2, "0")}`}</p>
+            <p className="ps-8 text-xs font-bold text-primary">{ar ? `ملف العيلة ${String(active + 1).padStart(2, "0")}` : `Family file ${String(active + 1).padStart(2, "0")}`}</p>
             <h3 className="mt-3 font-display text-3xl font-bold leading-tight rtl:leading-[1.35]">{ar ? item.title_ar : item.title_en}</h3>
             <p className="mt-3 text-base leading-8 text-muted-foreground">{ar ? item.lead_ar : item.lead_en}</p>
             <Link to="/$lang/contact" params={{ lang }} search={{ intent: "diagnostic" }} className="btn-primary mt-6 inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-semibold">
@@ -128,8 +128,8 @@ const FAQS = [
   },
   {
     q_en: "Does every project begin with research?", q_ar: "هل كل مشروع لازم يبدأ ببحث؟",
-    a_en: "No. If you already have reliable evidence, we review and build on it. Research is recommended only when the decision needs it.",
-    a_ar: "لا. لو عندك دليل موثوق، بنراجعه ونبني عليه. البحث بنقترحه بس لما القرار يحتاجه.",
+    a_en: "No. If you already have reliable numbers, we review and build on them. Research is recommended only when the decision needs it.",
+    a_ar: "لا. لو عندك أرقام موثوقة، بنراجعها ونبني عليها. البحث بنقترحه بس لما القرار يحتاجه.",
   },
   {
     q_en: "How is the scope agreed?", q_ar: "إزاي بنتفق على نطاق الشغل؟",

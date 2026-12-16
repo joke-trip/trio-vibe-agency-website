@@ -1,16 +1,16 @@
 import { useEffect } from "react";
 
 /**
- * Living hologram background for the whole page, in the language of
- * the first hero hologram (welcome-3d): tilted orbital rings, an
- * orbiting light, a perspective floor grid, a slow sheen sweep and
- * floating dots on brand black/orange. Pure CSS transform/opacity,
- * no JS animation; reduced-motion and tab-hidden pause live in
- * styles.css, and the zoom guard hides the layer while pinch-zooming.
+ * Living family background for the whole page: tilted cigar-smoke
+ * rings, one orbiting cigar ember, a perspective family-ledger
+ * ruling floor, a slow sheen sweep and drifting embers on brand
+ * black/orange. Pure CSS transform/opacity, no JS animation;
+ * reduced-motion and tab-hidden pause live in styles.css, and the
+ * zoom guard hides the layer while pinch-zooming.
  */
 export function BackgroundGlow() {
   // Pause infinite decorative animations while their element is off
-  // screen (evidence figures, marquees, hero scene): identity motion
+  // screen (folder figures, marquees, hero scene): identity motion
   // resumes untouched when scrolled back into view.
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
@@ -29,7 +29,7 @@ export function BackgroundGlow() {
     // The MutationObserver below must not scan before that first idle
     // scan either: hydration itself mutates the DOM, and observing
     // then toggles .anim-offscreen on not-yet-hydrated lazy sections
-    // (service-slider evidence figures) — the same mismatch.
+    // (service-slider folder figures) — the same mismatch.
     let armed = false;
     const arm = () => { armed = true; scan(); };
     if (typeof window.requestIdleCallback === "function") {

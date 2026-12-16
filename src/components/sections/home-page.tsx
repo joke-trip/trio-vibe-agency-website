@@ -88,6 +88,7 @@ export function HomePage({ content }: { content: HomeContent }) {
   const unnumbered = (key: string) => { const s = section(key); return s ? { ...s, eyebrow_en: strip(s.eyebrow_en), eyebrow_ar: strip(s.eyebrow_ar) } : s; };
   return <main className="home-page">
     {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
+    <FamilyFile lang={lang} />
     {/* One proof cluster, not five separate proof blocks: results, brand
         logos, cases, testimonials and sectors keep every item and their
         order, but share one frame and tighter inner spacing so the
@@ -160,6 +161,53 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
               <span className="mt-3 text-sm font-bold text-primary">{ar ? "اقرأ المقال" : "Read the article"}</span>
             </span>
           </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// The family file, opened: three sheets (identity / content / growth) in the
+// folder shape — tab header, checklist rows, owner counters only.
+function FamilyFile({ lang }: { lang: "ar" | "en" }) {
+  const ar = lang === "ar";
+  const sheets = ar
+    ? [
+        { n: "01", tab: "هوية", title: "الهوية على الورق.", rows: ["لوجو وأنظمة استخدام", "ألوان وتباين", "مقياس خطوط", "صوت العلامة"] },
+        { n: "02", tab: "محتوى", title: "المحتوى في الدفتر.", rows: ["تقويم محتوى شهري", "ريلز وفيديو", "كوبي يبيع", "تصميمات سوشيال"] },
+        { n: "03", tab: "نمو", title: "النمو بالأرقام.", rows: ["+121 حملة نفّذناها", "+95 عميل عملنا معه", "+04 سنين خبرة", "ميزانية تحت عينك"] },
+      ]
+    : [
+        { n: "01", tab: "Identity", title: "Identity, on paper.", rows: ["Logo & lockups", "Palette & contrast", "Type scale", "Brand voice"] },
+        { n: "02", tab: "Content", title: "Content, in the ledger.", rows: ["Monthly content calendar", "Reels & video", "Copy that sells", "Social design"] },
+        { n: "03", tab: "Growth", title: "Growth, in numbers.", rows: ["+121 campaigns run", "+95 clients served", "+04 years of craft", "Budget under your eye"] },
+      ];
+  return (
+    <section className="container-site py-6 sm:py-8" aria-label={ar ? "افتح ملف العيلة" : "Open the family file"}>
+      <p className="eyebrow">{ar ? "الملف · ثلاث تبويبات" : "The file · Three tabs"}</p>
+      <h2 className="mt-2 font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
+        {ar ? <>افتح <span className="headline-accent">ملف العيلة.</span></> : <>Open <span className="headline-accent">the family file.</span></>}
+      </h2>
+      <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">
+        {ar ? "كل تبويب شيت من دفتر العيلة: هوية ومحتوى ونمو، بنظام واحد وكلمة واحدة." : "Each tab is a sheet from the family ledger: identity, content and growth — one system, one word."}
+      </p>
+      <div className="mt-5 grid gap-4 md:grid-cols-3">
+        {sheets.map((sheet) => (
+          <Reveal key={sheet.n} className="evidence-board relative overflow-hidden rounded-3xl border border-border p-5 pt-12">
+            <p className="absolute start-0 top-0 rounded-ee-2xl border-b border-e border-primary/40 bg-black/70 px-4 py-2 text-xs font-bold uppercase ltr:tracking-[0.18em] text-primary">
+              <span dir="ltr">{sheet.n}</span> · {sheet.tab}
+            </p>
+            <span aria-hidden className="evidence-pin end-5 top-4" />
+            <h3 className="font-display text-xl font-bold">{sheet.title}</h3>
+            <ul className="mt-4 divide-y divide-border/60">
+              {sheet.rows.map((row) => (
+                <li key={row} className="flex items-center gap-2.5 py-2.5 text-sm leading-6">
+                  <span aria-hidden className="size-2 shrink-0 rounded-[2px] bg-primary" />
+                  {row}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         ))}
       </div>
     </section>

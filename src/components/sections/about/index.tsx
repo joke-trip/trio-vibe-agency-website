@@ -23,7 +23,7 @@ const copy = {
     eyebrow: "بيت العيلة · من نحن",
     title: "كل براند يستاهل مكان على الطاولة.",
     intro:
-      "منتج كويس ومحدش شايفه، أو إعلان بيصرف ومحدش بيكمل، أو هوية شكلها حلو ومش بتقول حاجة. هنا تبدأ قضيتنا.",
+      "منتج كويس ومحدش شايفه، أو إعلان بيصرف ومحدش بيكمل، أو هوية شكلها حلو ومش بتقول حاجة. من هنا يبدأ مجلس العيلة.",
     storyTitle: "قصتنا",
     story: [
       "Trio Vibe اتولدت من فكرة بسيطة: العيلة بتسمع الأول. نفهم العميل والسوق والمنافس، وبعدين نرسم الطريق.",
@@ -55,13 +55,13 @@ const copy = {
     howTitle: "التحليل أولًا. ثم التنفيذ.",
     steps: [
       { title: "نسمع الأول", body: "نفهم العميل والسوق والمنافس، ونراجع ما عندك قبل ما نقترح أي خطوة." },
-      { title: "نربط الخيوط", body: "نحوّل اللي عرفناه إلى رسالة وعرض واتجاه واضح للهوية والمحتوى." },
+      { title: "نفتح ملف العيلة", body: "نحوّل اللي عرفناه إلى رسالة وعرض واتجاه واضح للهوية والمحتوى." },
       { title: "نصنع ونطلق", body: "ننفذ الهوية والمحتوى والحملات بنظام واحد، من غير شغل متقطع." },
-      { title: "نقيس ونحسّن", body: "نتابع النتيجة، ونوضح ما تغيّر، ونبني الخطوة التالية على دليل لا على انطباع." },
+      { title: "نقيس ونحسّن", body: "نتابع النتيجة، ونوضح ما تغيّر، ونبني الخطوة التالية على أرقام لا على انطباع." },
     ],
     teamEyebrow: "تخصصات الفريق",
     teamTitle: "فريق واحد، تخصصات بتكمل بعضها.",
-    teamSub: "كل جزء في مشروعك له صاحب تخصص ومسؤولية واضحة، من أول دليل لحد آخر رقم.",
+    teamSub: "كل جزء في مشروعك له صاحب تخصص ومسؤولية واضحة، من أول قعدة على الطاولة لحد آخر رقم.",
     specialties: [
       { title: "استراتيجية وهوية", body: "تموضع ورسالة وهوية بصرية تتفتكر وتتطبق بثبات." },
       { title: "محتوى وسوشيال ميديا", body: "أفكار وكتابة وتصميم يناسب جمهورك ومنصاتك." },
@@ -71,7 +71,7 @@ const copy = {
       { title: "تحليل وتقارير", body: "أرقام مفهومة تقول لك أين تذهب ميزانيتك وما الخطوة التالية." },
     ],
     numbersEyebrow: "أرقامنا",
-    numbersTitle: "أرقام لها حالات خلفها.",
+    numbersTitle: "أرقام وراها شغل عيلة.",
     stats: [
       { value: 4, prefix: "+", suffix: "", digits: 2, label: "سنة خبرة" },
       { value: 121, prefix: "+", suffix: "", digits: 1, label: "حملة نفّذناها" },
@@ -85,8 +85,8 @@ const copy = {
       { slug: "saudi-arabia", name: "السعودية", body: "رسائل ومحتوى يناسب السوق السعودي وجمهوره." },
       { slug: "uae", name: "الإمارات", body: "هوية وحملات لعلامات تعمل في الإمارات والخليج." },
     ],
-    ctaEyebrow: "قضيتك التالية",
-    ctaTitle: "قول لنا علامتك واقفة فين، ونبدأ من الدليل الصحيح.",
+    ctaEyebrow: "مكانك على الطاولة",
+    ctaTitle: "قول لنا علامتك واقفة فين، وخد مكانك على الطاولة.",
     ctaBody: "رد خلال يوم عمل واحد، ومن غير أي التزام.",
     start: "ابدأ مشروعك",
     work: "شوف أعمالنا",
@@ -99,7 +99,7 @@ const copy = {
     eyebrow: "The Family House · About us",
     title: "Every brand has a case.",
     intro:
-      "A good product nobody sees, ads that spend without converting, or an identity that looks polished and says very little. That is where our case begins.",
+      "A good product nobody sees, ads that spend without converting, or an identity that looks polished and says very little. That is where the family sits down.",
     storyTitle: "Our story",
     story: [
       "Trio Vibe was built on a simple idea: work like a family. Listen first, understand the customer, the market and the competitor, then draw the road.",
@@ -131,13 +131,13 @@ const copy = {
     howTitle: "Analysis first. Then execution.",
     steps: [
       { title: "Listen first", body: "We understand your customer, market and competitors, and review what you already have before proposing a move." },
-      { title: "Connect the threads", body: "We turn what we learn into a clear message, offer and direction for identity and content." },
+      { title: "Open the family file", body: "We turn what we learn into a clear message, offer and direction for identity and content." },
       { title: "Create and launch", body: "Identity, content and campaigns are produced as one system, not disconnected pieces." },
       { title: "Measure and improve", body: "We track the result, explain what changed, and base the next step on numbers." },
     ],
     teamEyebrow: "Team specialties",
     teamTitle: "One team. Specialties that complete each other.",
-    teamSub: "Every part of your project has a specialist and clear ownership, from the first clue to the final number.",
+    teamSub: "Every part of your project has a specialist and clear ownership, from the first sitting at the table to the final number.",
     specialties: [
       { title: "Strategy & identity", body: "Positioning, message and a visual identity people remember and teams can apply consistently." },
       { title: "Content & social media", body: "Ideas, writing and design matched to your audience and platforms." },
@@ -147,7 +147,7 @@ const copy = {
       { title: "Analysis & reporting", body: "Readable numbers that show where budget goes and what happens next." },
     ],
     numbersEyebrow: "Our numbers",
-    numbersTitle: "Numbers with cases behind them.",
+    numbersTitle: "Numbers with the family behind them.",
     stats: [
       { value: 4, prefix: "+", suffix: "", digits: 2, label: "Years of experience" },
       { value: 121, prefix: "+", suffix: "", digits: 1, label: "Campaigns we've run" },
@@ -161,8 +161,8 @@ const copy = {
       { slug: "saudi-arabia", name: "Saudi Arabia", body: "Messages and content shaped for the Saudi market and its audience." },
       { slug: "uae", name: "UAE", body: "Identity and campaigns for brands operating in the UAE and the Gulf." },
     ],
-    ctaEyebrow: "Your next case",
-    ctaTitle: "Tell us where your brand stands. We start by listening.",
+    ctaEyebrow: "Your seat at the table",
+    ctaTitle: "Tell us where your brand stands. Take your seat at the table.",
     ctaBody: "A reply within one business day, with no commitment.",
     start: "Start a project",
     work: "View our work",
@@ -283,7 +283,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                     className={`group relative min-h-20 overflow-hidden rounded-3xl border p-5 text-start transition-[border-color,background-color,transform] duration-300 motion-reduce:transition-none sm:p-6 ${active ? "border-primary/70 bg-card shadow-[0_24px_60px_-34px_rgba(0,0,0,0.95)]" : "border-border bg-card/45 hover:border-primary/40"}`}
                   >
                     <span aria-hidden className={`absolute end-5 top-5 size-2.5 rounded-full transition-colors ${active ? "bg-red-500 shadow-[0_0_14px_rgba(239,68,68,0.95)]" : "bg-muted-foreground/40"}`} />
-                    <span dir="ltr" className="font-display text-xs font-bold text-primary">CASE 0{index + 1}</span>
+                    <span dir={lang === "ar" ? "rtl" : "ltr"} className="font-display text-xs font-bold text-primary">{lang === "ar" ? `ملف العيلة 0${index + 1}` : `FAMILY FILE 0${index + 1}`}</span>
                     <span className="mt-2 block pe-8 font-display text-xl font-bold leading-8 sm:text-2xl">{item.title}</span>
                   </button>
                 );

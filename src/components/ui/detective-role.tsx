@@ -2,9 +2,9 @@ import type { Lang } from "@/lib/content.types";
 import type { DetectiveRole } from "@/lib/detective-system";
 import { BrandCharacter } from "./brand-character";
 
-// Reusable detective-role presentation for articles, pages and social-post
-// templates: same character, role-specific prop, red evidence pin/thread and
-// a short case label. Keep the detective on one side and copy on the other;
+// Reusable family-role presentation for articles, pages and social-post
+// templates: same overcoated character, role-specific prop and a short
+// family-file label. Keep the character on one side and copy on the other;
 // never place body text over the character.
 export function DetectiveRoleCard({
   role, lang, compact = false, className = "",
@@ -39,7 +39,7 @@ export function DetectiveRoleCard({
         </div>
         <div className="min-w-0">
           <p className="text-xs font-black uppercase tracking-[0.16em] text-primary rtl:tracking-normal">
-            {ar ? "ملف المحقق" : "Detective file"}
+            {ar ? "ملف العيلة" : "Family file"}
           </p>
           <p className="mt-1 font-display text-xl font-black leading-tight rtl:leading-[1.4] sm:text-2xl">
             {ar ? role.title_ar : role.title_en}

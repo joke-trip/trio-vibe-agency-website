@@ -12,7 +12,7 @@ import { trackEvent } from "@/lib/analytics";
 
 // Hero: the Welcome card is the main hero and the first thing on the page;
 // below it the agency section — headline rises line by line (CSS animation,
-// content visible even without JS), CTAs, then a lit 3-stage case file —
+// content visible even without JS), CTAs, then a lit 3-tab family file —
 // identity / content / growth — cycling in sync with the Welcome scene
 // chips. Arabic lines are never split into letters and never letter-spaced.
 const STAGE_MS = 4200;
@@ -105,7 +105,16 @@ export function Hero({
         </motion.div>
 
         {/* Then the agency section: headline, CTAs and the lit stages. */}
-        <div className="reveal-anim mx-auto max-w-3xl text-center">
+        <div className="family-folder evidence-board reveal-anim relative mx-auto mt-4 max-w-3xl overflow-hidden rounded-3xl border border-primary/30 px-4 pb-6 pt-10 text-center sm:px-8">
+          <span aria-hidden className="evidence-pin start-6 top-4" />
+          <p className="absolute start-0 top-0 rounded-ee-2xl border-b border-e border-primary/40 bg-black/70 px-4 py-2 text-xs font-bold uppercase ltr:tracking-[0.18em] text-primary">
+            {lang === "en" ? "Family file · No. 2026-001" : "ملف العيلة · رقم 2026-001"}
+          </p>
+          <span aria-hidden className="evidence-stamp end-4 top-9 sm:end-6">{lang === "en" ? "Seat open" : "المكان مفتوح"}</span>
+          <div className="mb-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-1 text-sm text-muted-foreground">
+            <span>{lang === "en" ? "Client" : "العميل"} <strong className="text-foreground">[ {lang === "en" ? "your business" : "مشروعك"} ]</strong></span>
+            <span>{lang === "en" ? "Status" : "الحالة"} <strong className="text-primary">● {lang === "en" ? "Open" : "مفتوح"}</strong></span>
+          </div>
           <p
             className="eyebrow hero-fade mx-auto mb-1 w-fit justify-center md:mb-3"
             style={{ animationDelay: "0.02s" }}
