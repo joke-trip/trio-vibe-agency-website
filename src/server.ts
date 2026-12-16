@@ -173,7 +173,7 @@ export default {
       // Temporary one-time upload: real WebP files decoded from the
       // WebP-in-SVG wrappers, to site/v2/*.webp on R2. Token hash only,
       // auto-expires; removed in the closing commit after upload.
-      const gone = (why = "gone") => applyHeaders(request, new Response(JSON.stringify({ error: "gone" }), {
+      const gone = (why = "gone") => applyHeaders(request, new Response(JSON.stringify({ error: why }), {
         status: 410, headers: { "content-type": "application/json", "cache-control": "private, no-store" },
       }), url);
       if (Date.now() > 1797430872000 || request.method !== "POST") return gone("expiry-method");
