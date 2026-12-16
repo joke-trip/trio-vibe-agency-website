@@ -37,6 +37,8 @@ export function Hero({
   const paused = hoverPaused || userPaused || welcomePaused;
   const still = reduced || welcomePaused;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  // Phone figure: a slow rise under the scroll, on top of the entrance below.
+  const figureY = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : -34]);
   const y = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 26]);
   const cardOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 1, still ? 1 : 0.88]);
   const lines = localized(section, "headline", lang)
@@ -125,18 +127,30 @@ export function Hero({
           {/* Phone opens on the film still: the made man at a size that
               carries the screen, lit from the front-left, bleeding off the
               frame edge and fading into the dark where the copy starts. */}
-          <div aria-hidden className="relative -mx-4 -mt-2 h-[340px] sm:hidden">
-            <div className="absolute inset-0 bg-[radial-gradient(58%_58%_at_72%_38%,oklch(72.3%_0.181_48.5/0.26),transparent_72%)]" />
-            <img
+          <motion.div
+            aria-hidden
+            style={{ y: figureY }}
+            className="relative -mx-4 -mt-2 h-[340px] overflow-visible sm:hidden"
+          >
+            <motion.div
+              className="absolute inset-0 bg-[radial-gradient(58%_58%_at_72%_38%,oklch(72.3%_0.181_48.5/0.26),transparent_72%)]"
+              initial={still ? false : { opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+            />
+            <motion.img
               src="https://media.triovibe.agency/site/v2/brand/detective-gun.webp"
               alt=""
               width={512}
               height={711}
               loading="eager"
               decoding="async"
-              className="absolute bottom-6 end-[-3.5rem] h-[300px] w-auto opacity-95 [mask-image:linear-gradient(to_bottom,black_42%,rgba(0,0,0,0.55)_68%,transparent_94%)] drop-shadow-[0_26px_46px_rgba(0,0,0,0.55)]"
+              initial={still ? false : { opacity: 0, y: 34, scale: 1.04 }}
+              animate={{ opacity: 0.95, y: 0, scale: 1 }}
+              transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1], delay: 0.06 }}
+              className="absolute bottom-6 end-[-3.5rem] h-[300px] w-auto [mask-image:linear-gradient(to_bottom,black_42%,rgba(0,0,0,0.55)_68%,transparent_94%)] drop-shadow-[0_26px_46px_rgba(0,0,0,0.55)]"
             />
-          </div>
+          </motion.div>
           <p
             className="eyebrow hero-fade mx-auto mb-1 w-fit justify-center md:mb-3"
             style={{ animationDelay: "0.02s" }}
