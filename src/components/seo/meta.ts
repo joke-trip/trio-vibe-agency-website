@@ -119,7 +119,7 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
         // images are absolutized: a relative og:image is ignored.
         const usable = image && !/\/object\/(public|sign)\//.test(image) && !/\.svg(\?|$)/i.test(image) && !/^http:\/\//i.test(image) && !/^data:/i.test(image)
           ? (image.startsWith("/") ? abs(image) : image)
-          : abs("/og-default.jpg");
+          : abs("/og-default.jpg?v=3");
         const isDefault = usable.includes("/og-default.jpg");
         const type = /\.png(\?|$)/i.test(usable) ? "image/png" : /\.webp(\?|$)/i.test(usable) ? "image/webp" : /\.jpe?g(\?|$)/i.test(usable) ? "image/jpeg" : undefined;
         return [
@@ -192,5 +192,5 @@ export function articleOgImage({ siteUrl, title, lang, coverSrc }: {
   // The og route serves one branded image and ignores title/lang;
   // per-article query strings only fragmented its immutable cache.
   void title; void lang;
-  return `${base}/og-default.jpg`;
+  return `${base}/og-default.jpg?v=3`;
 }

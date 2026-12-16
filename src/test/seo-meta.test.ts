@@ -126,7 +126,7 @@ describe("page-specific OG images", () => {
     ).toBe("https://media.triovibe.agency/site/v2/articles/generated/x.webp");
     expect(
       articleOgImage({ siteUrl: "https://triovibe.agency", title: "T", lang: "ar" }),
-    ).toBe("https://triovibe.agency/og-default.jpg");
+    ).toBe("https://triovibe.agency/og-default.jpg?v=3");
   });
 
   it("pageHead ships the specific image and a clean description", () => {

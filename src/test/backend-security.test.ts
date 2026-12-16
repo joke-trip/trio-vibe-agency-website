@@ -246,13 +246,13 @@ describe("private document signing", () => {
 describe("seo helpers", () => {
   it("article og image has no cache-fragmenting query", () => {
     expect(articleOgImage({ siteUrl: "https://triovibe.agency", title: "Hello", lang: "en" }))
-      .toBe("https://triovibe.agency/og-default.jpg");
+      .toBe("https://triovibe.agency/og-default.jpg?v=3");
   });
 
   it("rejects http/data og images", () => {
     const head = pageHead({ lang: "en", siteUrl: "https://triovibe.agency", path: "/en", title: "T", description: "D", image: "http://evil.example/x.png" });
     const og = head.meta.find((m) => "property" in m && m.property === "og:image") as { content: string };
-    expect(og.content).toBe("https://triovibe.agency/og-default.jpg");
+    expect(og.content).toBe("https://triovibe.agency/og-default.jpg?v=3");
   });
 });
 
