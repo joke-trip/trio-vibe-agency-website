@@ -1,19 +1,17 @@
 import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Compass, Fingerprint, Megaphone, MonitorSmartphone, type LucideIcon } from "lucide-react";
 import type { Lang } from "@/lib/content.types";
 import { contactHref } from "@/lib/contact-prefill";
 import { ogServiceBySlug } from "@/lib/og-services";
 import { RouteLink as Link } from "@/components/ui/internal-link";
-import { Cta } from "@/components/ui/cta";
 
-// Services index, simplified: one situation entry, then the four groups
-// (Marketing & Strategy, Branding & Design, Content & Digital Marketing,
-// Websites & Apps) as quiet sections. All 42 services stay, in the same
-// order, as compact rows — name + one benefit line. Sub-services
-// (nested) are the same row at a smaller size: no badges, no indent, no
-// dashed boxes. Black ground, orange only as the signal (group number,
-// row arrow, the single CTA after the groups). No per-card animation;
-// the page's one light entrance lives on the hero in the route.
+// Services index in the old ogagencye spirit: simple, clear rows —
+// every group numbered 01-04 with its icon and detective image, every
+// service a row with its investigation-prop image, name, one benefit
+// line and an orange arrow. Black ground, orange the only accent;
+// descriptions sit at foreground/80 so they stay readable on black.
+// The situation form lives quietly below the list (secondary button),
+// so it never competes with the hero's primary CTA.
 type Item = { slug: string; en: string; ar: string; nested?: boolean };
 const GROUPS: { key: string; name_en: string; name_ar: string; intro_en: string; intro_ar: string; items: Item[] }[] = [
   { key: "strategy", name_en: "Marketing & Strategy", name_ar: "التسويق والاستراتيجية",
@@ -111,6 +109,38 @@ function itemIntro(item: Item, ar: boolean): string {
   return extra ? (ar ? extra.ar : extra.en) : "";
 }
 
+// One icon + detective image per group (same assets the home slider
+// uses), so each of the four groups reads at a glance.
+const GROUP_VISUALS: Record<string, { icon: LucideIcon; image: string }> = {
+  strategy: { icon: Compass, image: "https://media.triovibe.agency/site/v1/brand/detective-magnifier.svg" },
+  brand: { icon: Fingerprint, image: "https://media.triovibe.agency/site/v1/brand/detective-lapel.svg" },
+  content: { icon: Megaphone, image: "https://media.triovibe.agency/site/v1/brand/detective-notes.svg" },
+  web: { icon: MonitorSmartphone, image: "https://media.triovibe.agency/site/v1/brand/detective-mobile.svg" },
+};
+
+// Prop images for the services that predate the transferred taxonomy;
+// transferred services read theirs from og-services, so every one of
+// the 42 rows carries an image.
+const PROP_BASE = "https://media.triovibe.agency/site/v1/brand/";
+const EXTRA_PROPS: Record<string, string> = {
+  "marketing-strategy": `${PROP_BASE}prop-map.svg`,
+  "branding-strategy": `${PROP_BASE}prop-fedora.svg`,
+  "brand-identity": `${PROP_BASE}fingerprint-evidence.svg`,
+  "logo-design": `${PROP_BASE}prop-stamp.svg`,
+  "content-creation": `${PROP_BASE}prop-typewriter.svg`,
+  "social-media-design": `${PROP_BASE}prop-exhibit-tag.svg`,
+  "creative-strategy": `${PROP_BASE}prop-magnifier.svg`,
+  "video-editing": `${PROP_BASE}prop-camera.svg`,
+  "reels-short-form": `${PROP_BASE}prop-microphone.svg`,
+  "social-media-management": `${PROP_BASE}prop-telephone.svg`,
+  "paid-advertising": `${PROP_BASE}prop-exhibit-tag.svg`,
+  "media-buying": `${PROP_BASE}prop-stopwatch.svg`,
+};
+
+function itemProp(item: Item): string {
+  return ogServiceBySlug.get(item.slug)?.prop ?? EXTRA_PROPS[item.slug] ?? `${PROP_BASE}prop-folder.svg`;
+}
+
 export function ServiceIndex({ lang }: { lang: Lang }) {
   const ar = lang === "ar";
   const [situation, setSituation] = useState("");
@@ -118,10 +148,79 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
 
   return (
     <>
-      {/* The one situation entry: the typed situation travels into the
-          contact form summary, not an empty label. */}
+      <div className="mt-12 space-y-14">
+        {GROUPS.map((group, groupIndex) => {
+          const visual = GROUP_VISUALS[group.key]!;
+          const GroupIcon = visual.icon;
+          return (
+          <section key={group.key} id={`services-${group.key}`} aria-labelledby={`services-${group.key}-title`} className="scroll-mt-28">
+            <div className="flex items-center gap-4 sm:gap-5">
+              <span dir="ltr" className="grid size-14 shrink-0 place-items-center rounded-2xl border border-primary/60 bg-black font-display text-lg font-bold tabular-nums text-primary sm:size-16 sm:text-xl">
+                {String(groupIndex + 1).padStart(2, "0")}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <GroupIcon aria-hidden className="size-6 shrink-0 text-primary" />
+                  <h2 id={`services-${group.key}-title`} className="text-balance font-display text-2xl font-bold leading-tight sm:text-3xl">
+                    {ar ? group.name_ar : group.name_en}
+                  </h2>
+                  <span className="text-sm font-medium text-foreground/70">
+                    {group.items.length} {serviceWord(group.items.length, ar)}
+                  </span>
+                </div>
+                <p className="mt-1.5 max-w-2xl leading-7 text-foreground/80">{ar ? group.intro_ar : group.intro_en}</p>
+              </div>
+              <img
+                src={visual.image}
+                alt=""
+                aria-hidden
+                width={160}
+                height={192}
+                loading="lazy"
+                decoding="async"
+                className="hidden h-24 w-20 shrink-0 object-contain sm:block"
+              />
+            </div>
+            <ol className="mt-5 divide-y divide-primary/15 border-y border-primary/25">
+              {group.items.map((item) => (
+                <li key={item.slug}>
+                  <Link
+                    to="/$lang/services/$slug"
+                    params={{ lang, slug: item.slug }}
+                    className="group grid min-h-11 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-0.5 rounded-xl px-2 py-3 transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:grid-cols-[auto_minmax(0,4fr)_minmax(0,6fr)_auto] sm:gap-x-5"
+                  >
+                    <span aria-hidden className={`row-span-2 grid shrink-0 place-items-center overflow-hidden rounded-xl border border-primary/30 bg-black transition-colors group-hover:border-primary sm:row-span-1 ${item.nested ? "size-10" : "size-12"}`}>
+                      <img
+                        src={itemProp(item)}
+                        alt=""
+                        width={96}
+                        height={96}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-contain p-1.5"
+                      />
+                    </span>
+                    <span className={`col-start-2 leading-6 group-hover:text-primary ${item.nested ? "text-sm font-semibold" : "font-bold"}`}>
+                      {ar ? item.ar : item.en}
+                    </span>
+                    <span className={`col-start-2 line-clamp-2 text-foreground/80 sm:col-start-3 sm:line-clamp-1 ${item.nested ? "text-[0.8125rem] leading-5" : "text-sm leading-6"}`}>
+                      {itemIntro(item, ar)}
+                    </span>
+                    <ArrowUpRight aria-hidden className="col-start-3 row-span-2 size-5 shrink-0 text-primary opacity-70 transition-opacity group-hover:opacity-100 rtl:-scale-x-100 sm:col-start-4 sm:row-span-1" />
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+          );
+        })}
+      </div>
+
+      {/* The situation entry sits quietly below the list: the typed
+          situation travels into the contact form summary, and the
+          secondary button keeps the hero CTA the page's one primary. */}
       <form
-        className="mt-10 border-y border-border py-5"
+        className="mt-14 rounded-3xl border border-primary/30 bg-black/60 p-5 sm:p-7"
         onSubmit={(e) => {
           e.preventDefault();
           const text = situation.trim();
@@ -129,10 +228,13 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
           window.location.href = contactHref(lang, { summary: ar ? `موقفي: ${text}` : `My situation: ${text}` });
         }}
       >
-        <label htmlFor="situation-input" className="block max-w-2xl font-display text-lg font-bold leading-8">
-          {ar ? "عندك موقف ومش عارف تبدأ منين؟ اكتبه في سطر، ونقترح أول خطوة قبل أي التزام." : "Have a situation and do not know where to start? Write it in one line and we will suggest the first step before any commitment."}
+        <label htmlFor="situation-input" className="block max-w-2xl font-display text-lg font-bold leading-8 sm:text-xl">
+          {ar ? "مش لاقي خدمتك في القائمة؟" : "Do not see your service in the list?"}
         </label>
-        <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+        <p className="mt-1 max-w-2xl leading-7 text-foreground/80">
+          {ar ? "اكتب موقفك في سطر واحد، ونقترح أول خطوة قبل أي التزام." : "Write your situation in one line and we will suggest the first step before any commitment."}
+        </p>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <input
             id="situation-input"
             name="situation"
@@ -143,59 +245,19 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
             aria-invalid={situationError || undefined}
             aria-describedby={situationError ? "situation-error" : undefined}
             onChange={(e) => { setSituation(e.target.value); setSituationError(false); }}
-            placeholder={ar ? "مثال: أصرف على الإعلانات والمبيعات لا تتحرك" : "Example: I spend on ads and sales do not move"}
-            className="min-h-12 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-base outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"
+            placeholder={ar ? "مثال: بصرف على الإعلانات والمبيعات ثابتة…" : "Example: ad spend is up, sales are flat…"}
+            className="min-h-12 w-full min-w-0 flex-1 rounded-xl border border-primary/35 bg-black px-4 py-3 text-base text-foreground outline-none transition-colors placeholder:text-foreground/55 focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"
           />
-          <button type="submit" className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 font-semibold btn-primary">
+          <button type="submit" className="btn-secondary inline-flex min-h-12 shrink-0 items-center justify-center rounded-full px-6 py-3 font-semibold">
             {ar ? "ابدأ من موقفك" : "Start from your situation"}
           </button>
         </div>
         {situationError ? (
-          <p id="situation-error" role="alert" className="mt-2 text-sm font-medium text-destructive">
+          <p id="situation-error" role="alert" className="mt-2 text-sm font-semibold text-primary">
             {ar ? "اكتب موقفك في سطر واحد على الأقل." : "Write your situation first, even in one line."}
           </p>
         ) : null}
       </form>
-
-      <div className="mt-12 space-y-12">
-        {GROUPS.map((group, groupIndex) => (
-          <section key={group.key} id={`services-${group.key}`} aria-labelledby={`services-${group.key}-title`} className="scroll-mt-28">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span aria-hidden className="bidi-num text-sm font-bold text-primary">0{groupIndex + 1}</span>
-              <h2 id={`services-${group.key}-title`} className="font-display text-2xl font-bold leading-tight sm:text-3xl">
-                {ar ? group.name_ar : group.name_en}
-              </h2>
-              <span className="text-sm text-muted-foreground">
-                {group.items.length} {serviceWord(group.items.length, ar)}
-              </span>
-            </div>
-            <p className="mt-2 max-w-2xl leading-7 text-muted-foreground">{ar ? group.intro_ar : group.intro_en}</p>
-            <ol className="mt-4 divide-y divide-border border-y border-border">
-              {group.items.map((item) => (
-                <li key={item.slug}>
-                  <Link
-                    to="/$lang/services/$slug"
-                    params={{ lang, slug: item.slug }}
-                    className="group grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)_auto] sm:gap-x-6"
-                  >
-                    <span className={item.nested ? "text-sm font-semibold leading-6" : "font-bold leading-6"}>
-                      {ar ? item.ar : item.en}
-                    </span>
-                    <span className={`col-span-2 line-clamp-2 text-muted-foreground sm:col-span-1 sm:line-clamp-1 ${item.nested ? "text-[0.8125rem] leading-5" : "text-sm leading-6"}`}>
-                      {itemIntro(item, ar)}
-                    </span>
-                    <ArrowUpRight aria-hidden className="col-start-2 row-start-1 size-4 shrink-0 self-center text-muted-foreground transition-colors group-hover:text-primary rtl:-scale-x-100 sm:col-start-3" />
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
-      </div>
-
-      <div className="mt-12">
-        <Cta href={contactHref(lang, {})}>{ar ? "كلمنا عن مشروعك" : "Talk to us about your project"}</Cta>
-      </div>
     </>
   );
 }

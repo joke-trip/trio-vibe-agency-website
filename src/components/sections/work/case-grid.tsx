@@ -3,7 +3,6 @@ import type { Lang } from "@/lib/content.types";
 import { caseCoverImage, caseStudies, serviceAreas, type ServiceAreaId } from "@/lib/case-studies";
 import { localSrcSet, localThumb } from "@/lib/responsive-image";
 import { RouteLink as Link } from "@/components/ui/internal-link";
-import { StaggerItem } from "@/components/ui/reveal";
 
 // Portfolio case grid (simplification 2026-12-16): every case visible at
 // once as one unified card — image, sector, market, name, one result
@@ -11,9 +10,11 @@ import { StaggerItem } from "@/components/ui/reveal";
 // a results count and a reset; the route owns the filter value so it
 // lives in the URL (?service=…). The dossier carousel, file drawer,
 // drag/swipe stepping and the four big service-nav cards that used to
-// sit on this page are gone. Performance figures stay labelled
-// source-reported exactly as in the source material; scope cases show
-// their delivered services instead of an invented number.
+// sit on this page are gone. Card result lines use plain customer
+// wording (no internal "reported in source" phrasing, no investment
+// figure as the headline); scope cases show their delivered services
+// instead of an invented number. No reveal/opacity wrapper and no
+// masked scroll strip: filter and cards are plainly visible on mobile.
 export type CaseFilter = "all" | ServiceAreaId;
 
 // Arabic counted nouns via CLDR plural categories (same pattern as
@@ -23,6 +24,21 @@ function caseWord(count: number, ar: boolean): string {
   if (!ar) return count === 1 ? "case" : "cases";
   const forms = { one: "حالة", two: "حالة", few: "حالات", many: "حالةً", other: "حالة" };
   return forms[arPlural.select(count) as keyof typeof forms] ?? forms.other;
+}
+
+// Headline metric for a card: first result figure, never the
+// investment line, with internal source phrasing stripped for display.
+function cardMetric(item: (typeof caseStudies)[number], ar: boolean) {
+  const metric =
+    item.metrics.find((m) => !/investment|استثمار/.test(m.label_en + m.label_ar)) ??
+    item.metrics[0];
+  if (!metric) return null;
+  const label = (ar ? metric.label_ar : metric.label_en)
+    .replace(/\s*(?:reported in source|in source)$/i, "")
+    .replace(/^reported\s+/i, "")
+    .replace(/\s*مُبلَّغ(?:ة|ون)? في المصدر$/, "")
+    .trim();
+  return { value: metric.value, label };
 }
 
 export function CaseGrid({
@@ -40,15 +56,17 @@ export function CaseGrid({
   const filtering = filter !== "all";
 
   const chipClass = (active: boolean) =>
-    `inline-flex min-h-11 shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-sm leading-[1.65] transition-colors motion-reduce:transition-none ${
-      active ? "border-primary bg-primary font-semibold text-primary-foreground" : "btn-chip"
+    `inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-sm leading-[1.65] transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+      active
+        ? "border-primary bg-primary font-semibold text-primary-foreground"
+        : "border-primary/40 bg-black font-medium text-foreground hover:border-primary"
     }`;
 
   return (
     <div>
       {/* The one filter: service area, active state + count per chip. */}
       <div
-        className="filter-scroll no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        className="flex flex-wrap gap-2"
         role="group"
         aria-label={ar ? "فلترة دراسات الحالة حسب الخدمة" : "Filter case studies by service"}
       >
@@ -117,66 +135,64 @@ export function CaseGrid({
 
       {/* One grid, every matching case visible — no carousel, no drawer. */}
       <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-        {visible.map((item, index) => {
-          const metric = item.metrics[0];
+        {visible.map((item) => {
+          const metric = cardMetric(item, ar);
           return (
             <li key={item.slug} className="min-w-0">
-              <StaggerItem delay={Math.min(index, 8) * 0.04} className="h-full">
-                <Link
-                  to="/$lang/work/case/$slug"
-                  params={{ lang, slug: item.slug }}
-                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/70 motion-reduce:transition-none"
-                >
-                  <span className="block overflow-hidden bg-black">
-                    <img
-                      src={localThumb(caseCoverImage(item, ar))}
-                      srcSet={localSrcSet(caseCoverImage(item, ar))}
-                      sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 400px"
-                      alt={ar ? item.alt_ar : item.alt_en}
-                      width={1440}
-                      height={900}
-                      loading="lazy"
-                      decoding="async"
-                      fetchPriority="low"
-                      draggable={false}
-                      className="aspect-[16/10] w-full select-none object-contain object-center"
+              <Link
+                to="/$lang/work/case/$slug"
+                params={{ lang, slug: item.slug }}
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-primary/25 bg-black transition-colors hover:border-primary motion-reduce:transition-none"
+              >
+                <span className="block overflow-hidden bg-black">
+                  <img
+                    src={localThumb(caseCoverImage(item, ar))}
+                    srcSet={localSrcSet(caseCoverImage(item, ar))}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 400px"
+                    alt={ar ? item.alt_ar : item.alt_en}
+                    width={1440}
+                    height={900}
+                    loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
+                    draggable={false}
+                    className="aspect-[16/10] w-full select-none object-contain object-center"
+                  />
+                </span>
+                <span className="flex flex-1 flex-col p-4 sm:p-5">
+                  <span className="text-xs font-bold uppercase ltr:tracking-[0.14em] text-muted-foreground [unicode-bidi:plaintext]">
+                    {ar ? item.sector_ar : item.sector_en}
+                    <span aria-hidden className="mx-1.5 text-primary">
+                      ·
+                    </span>
+                    {ar ? item.market_ar : item.market_en}
+                  </span>
+                  <h3 className="mt-2 font-display text-xl font-bold leading-snug text-foreground [unicode-bidi:plaintext]">
+                    <bdi>{item.client}</bdi>
+                  </h3>
+                  <span className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground [unicode-bidi:plaintext]">
+                    {metric ? (
+                      <>
+                        <bdi dir="ltr" className="font-display text-base font-black text-primary">
+                          {metric.value}
+                        </bdi>{" "}
+                        {metric.label}
+                      </>
+                    ) : ar ? (
+                      item.services_ar
+                    ) : (
+                      item.services_en
+                    )}
+                  </span>
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-primary">
+                    {ar ? "افتح الحالة" : "Open the case"}
+                    <ArrowUpRight
+                      aria-hidden
+                      className="size-4 transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none rtl:-scale-x-100"
                     />
                   </span>
-                  <span className="flex flex-1 flex-col p-4 sm:p-5">
-                    <span className="text-xs font-bold uppercase ltr:tracking-[0.14em] text-muted-foreground [unicode-bidi:plaintext]">
-                      {ar ? item.sector_ar : item.sector_en}
-                      <span aria-hidden className="mx-1.5 text-primary">
-                        ·
-                      </span>
-                      {ar ? item.market_ar : item.market_en}
-                    </span>
-                    <h3 className="mt-2 font-display text-xl font-bold leading-snug [unicode-bidi:plaintext]">
-                      <bdi>{item.client}</bdi>
-                    </h3>
-                    <span className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground [unicode-bidi:plaintext]">
-                      {metric ? (
-                        <>
-                          <bdi dir="ltr" className="font-display text-base font-black text-primary">
-                            {metric.value}
-                          </bdi>{" "}
-                          {ar ? metric.label_ar : metric.label_en}
-                        </>
-                      ) : ar ? (
-                        item.services_ar
-                      ) : (
-                        item.services_en
-                      )}
-                    </span>
-                    <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-primary">
-                      {ar ? "افتح الحالة" : "Open the case"}
-                      <ArrowUpRight
-                        aria-hidden
-                        className="size-4 transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none rtl:-scale-x-100"
-                      />
-                    </span>
-                  </span>
-                </Link>
-              </StaggerItem>
+                </span>
+              </Link>
             </li>
           );
         })}

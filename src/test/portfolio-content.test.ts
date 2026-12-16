@@ -63,10 +63,10 @@ describe("work archive", () => {
     expect(container.querySelectorAll('button[aria-label*="عمل مارفي"]')).toHaveLength(8);
     expect(container.querySelectorAll('button[aria-label*="عمل روزيل"]')).toHaveLength(2);
     expect(container.textContent).toContain("عيادة مارفي — عمل مارفي 1");
-    expect(container.textContent).toContain("عرض 10 من 10 صور · 2 شركة · 68 شعارًا");
+    expect(container.textContent).toContain("10 صور · 2 شركة");
     expect(screen.queryByRole("button", { name: /عرض المزيد|عرض أقل|هذه الشركة فقط/ })).toBeNull();
     // Logos in the same section, contain-fit with explicit dimensions.
-    expect(screen.getByRole("heading", { name: "شركات أخرى عملنا معها" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /شركات أخرى عملنا معها/ })).toBeInTheDocument();
     const logo = container.querySelector('img[alt*="Pistachio"]')!;
     expect(logo).toHaveAttribute("loading", "lazy");
     expect(logo.className).toContain("object-contain");

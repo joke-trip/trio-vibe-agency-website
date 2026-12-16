@@ -8,7 +8,6 @@ import { getSectorContent } from "@/lib/pages.functions";
 import { MediaImage } from "@/components/ui/media-image";
 import { Lightbox } from "@/components/ui/lightbox";
 import { RouteLink as Link } from "@/components/ui/internal-link";
-import { StaggerItem } from "@/components/ui/reveal";
 import { brandForMedia } from "@/lib/brand-groups";
 import { ogClientLogos } from "@/lib/og-client-logos";
 
@@ -18,7 +17,8 @@ import { ogClientLogos } from "@/lib/og-client-logos";
 // that narrows the companies' images and the logo wall together. The
 // former company chips, per-company cards, "this company only" buttons
 // and show-more pagination are gone: every image of the active sector is
-// visible in one flat grid, captioned with its company, and the lightbox
+// visible at its natural aspect (no letterbox bars, no crop, no reveal
+// opacity), captioned with its company and sector, and the lightbox
 // still walks the current filter. Sector stays in the URL hash
 // (#sector-<slug>) so existing deep links keep working.
 
@@ -88,6 +88,19 @@ function normalizeSearch(value: string): string {
     .replace(/ئ/g, "ي")
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660))
     .trim();
+}
+
+// Visible logo caption from the published alt text: company name and
+// its sector ("Pistachio logo, oriental & western sweets client of
+// Trio Vibe: …" / "شعار صيّب، عميل Trio Vibe في مجال منظفات…: …").
+function logoCaption(logo: (typeof ogClientLogos)[number], ar: boolean) {
+  if (ar) {
+    const name = logo.alt_ar.match(/^شعار\s+([^،:]+)/)?.[1]?.trim() || logo.name_en;
+    const sector = logo.alt_ar.match(/في مجال\s+(.+?)(?::|$)/)?.[1]?.trim() ?? "";
+    return { name, sector };
+  }
+  const sector = logo.alt_en.match(/logo,\s+(.+?)\s+client of Trio Vibe/)?.[1]?.trim() ?? "";
+  return { name: logo.name_en, sector };
 }
 
 export function WorkArchive({
@@ -209,9 +222,11 @@ export function WorkArchive({
       .trim();
     if (raw && !/تصميم \d+ في مجال|design \d+ from/.test(raw))
       return brandName && !raw.includes(brandName) ? `${brandName} — ${raw}` : raw;
-    return ar
-      ? `${brandName ? `${brandName} — ` : ""}عمل تصميم — صورة ${index + 1}`
-      : `${brandName ? `${brandName} — ` : ""}Design work — image ${index + 1}`;
+    const sectorName = sector ? localized(sector, "name", lang) : "";
+    return (
+      [brandName, sectorName].filter(Boolean).join(" · ") ||
+      (ar ? `صورة ${index + 1}` : `Image ${index + 1}`)
+    );
   };
 
   const openLightbox = (item: Media) =>
@@ -227,15 +242,17 @@ export function WorkArchive({
     searching && content && visibleItems.length === 0 && visibleLogos.length === 0;
 
   const chipClass = (active: boolean) =>
-    `inline-flex min-h-11 shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-sm leading-[1.65] transition-colors motion-reduce:transition-none ${
-      active ? "border-primary bg-primary font-semibold text-primary-foreground" : "btn-chip"
+    `inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-sm leading-[1.65] transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+      active
+        ? "border-primary bg-primary font-semibold text-primary-foreground"
+        : "border-primary/40 bg-black font-medium text-foreground hover:border-primary"
     }`;
 
   return (
     <div>
       {/* The one filter: sector, with its image count on each chip. */}
       <div
-        className="filter-scroll no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        className="flex flex-wrap gap-2"
         role="group"
         aria-label={ar ? "فلترة الأرشيف حسب القطاع" : "Filter the archive by sector"}
       >
@@ -292,11 +309,27 @@ export function WorkArchive({
         ) : null}
       </div>
 
+      {/* Count once: "31 images · 5 companies" — the old line repeated
+          the total ("Showing 31 of 31 … · 68 logos") and read as wrong.
+          While searching it becomes "Showing X of Y images". */}
       <p className="mt-3 text-sm text-muted-foreground" role="status" aria-live="polite">
-        {ar ? (
+        {searching ? (
+          ar ? (
+            <>
+              عرض{" "}
+              <span className="bidi-num font-semibold text-foreground">{visibleItems.length}</span>{" "}
+              من <span className="bidi-num font-semibold text-foreground">{total}</span>{" "}
+              {imageWord(total, ar)}
+            </>
+          ) : (
+            <>
+              Showing{" "}
+              <span className="bidi-num font-semibold text-foreground">{visibleItems.length}</span>{" "}
+              of <span className="bidi-num font-semibold text-foreground">{total}</span> images
+            </>
+          )
+        ) : (
           <>
-            عرض{" "}
-            <span className="bidi-num font-semibold text-foreground">{visibleItems.length}</span> من{" "}
             <span className="bidi-num font-semibold text-foreground">{total}</span>{" "}
             {imageWord(total, ar)}
             {companies.size ? (
@@ -307,26 +340,7 @@ export function WorkArchive({
                 </span>{" "}
                 {companyWord(companies.size, ar)}
               </>
-            ) : null}{" "}
-            · <span className="bidi-num font-semibold text-foreground">{visibleLogos.length}</span>{" "}
-            {logoWord(visibleLogos.length, ar)}
-          </>
-        ) : (
-          <>
-            Showing{" "}
-            <span className="bidi-num font-semibold text-foreground">{visibleItems.length}</span> of{" "}
-            <span className="bidi-num font-semibold text-foreground">{total}</span> images
-            {companies.size ? (
-              <>
-                {" "}
-                · <span className="bidi-num font-semibold text-foreground">
-                  {companies.size}
-                </span>{" "}
-                companies
-              </>
-            ) : null}{" "}
-            · <span className="bidi-num font-semibold text-foreground">{visibleLogos.length}</span>{" "}
-            logos
+            ) : null}
           </>
         )}
       </p>
@@ -359,30 +373,27 @@ export function WorkArchive({
       ) : (
         <>
           {visibleItems.length ? (
-            <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+            <ul className="mt-5 columns-2 gap-3 sm:gap-5 lg:columns-3">
               {visibleItems.map((item, index) => (
-                <li key={item.id} className="min-w-0">
-                  <StaggerItem delay={Math.min(index, 8) * 0.04}>
-                    <button
-                      type="button"
-                      onClick={() => openLightbox(item)}
-                      aria-label={caption(item, index)}
-                      className="group block w-full text-start"
-                    >
-                      <MediaImage
-                        media={item}
-                        lang={lang}
-                        altFallback={caption(item, index)}
-                        contain
-                        ratio="classic"
-                        className="rounded-xl border border-border transition-colors group-hover:border-primary/70 motion-reduce:transition-none"
-                        sizes="(max-width: 640px) 50vw, 33vw"
-                      />
-                      <span className="mt-2 line-clamp-2 block text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6">
-                        {caption(item, index)}
-                      </span>
-                    </button>
-                  </StaggerItem>
+                <li key={item.id} className="mb-4 min-w-0 break-inside-avoid sm:mb-5">
+                  <button
+                    type="button"
+                    onClick={() => openLightbox(item)}
+                    aria-label={caption(item, index)}
+                    className="group block w-full text-start"
+                  >
+                    <MediaImage
+                      media={item}
+                      lang={lang}
+                      altFallback={caption(item, index)}
+                      aspectRatio={null}
+                      className="rounded-xl border border-primary/25 bg-black transition-colors group-hover:border-primary motion-reduce:transition-none"
+                      sizes="(max-width: 640px) 50vw, 33vw"
+                    />
+                    <span className="mt-2 line-clamp-2 block text-xs font-medium leading-5 text-foreground sm:text-sm sm:leading-6">
+                      {caption(item, index)}
+                    </span>
+                  </button>
                 </li>
               ))}
             </ul>
@@ -413,31 +424,46 @@ export function WorkArchive({
         </>
       )}
 
-      {/* Client logos, same section, same search. Neutral plate only so
-          dark marks stay legible; the marks themselves are contain-fit. */}
+      {/* Client logos, same section, same search. Each logo carries its
+          company name and sector in visible text; the light plate is
+          only so dark marks stay legible, framed by the black card. */}
       {visibleLogos.length ? (
-        <div className="mt-10 border-t border-border pt-6">
-          <h3 className="font-display text-lg font-bold">
-            {ar ? "شركات أخرى عملنا معها" : "More businesses we have worked with"}
+        <div className="mt-10 border-t border-primary/25 pt-6">
+          <h3 className="font-display text-lg font-bold text-foreground">
+            {ar ? "شركات أخرى عملنا معها" : "More businesses we have worked with"}{" "}
+            <span className="text-sm font-semibold text-primary">
+              <span className="bidi-num">{visibleLogos.length}</span>{" "}
+              {logoWord(visibleLogos.length, ar)}
+            </span>
           </h3>
-          <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-2.5 lg:grid-cols-8">
-            {visibleLogos.map((logo) => (
-              <li
-                key={logo.src}
-                className="flex h-16 items-center justify-center rounded-xl border border-border bg-[#f4f4f5] p-2 sm:h-20"
-              >
-                <img
-                  src={logo.src}
-                  alt={ar ? logo.alt_ar : logo.alt_en}
-                  width={logo.w}
-                  height={logo.h}
-                  loading="lazy"
-                  decoding="async"
-                  fetchPriority="low"
-                  className="max-h-full w-auto max-w-full object-contain"
-                />
-              </li>
-            ))}
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {visibleLogos.map((logo) => {
+              const { name, sector: logoSector } = logoCaption(logo, ar);
+              return (
+                <li key={logo.src} className="rounded-xl border border-primary/25 bg-black p-3">
+                  <span className="flex h-16 items-center justify-center rounded-lg bg-[#f4f4f5] p-2 sm:h-20">
+                    <img
+                      src={logo.src}
+                      alt={ar ? logo.alt_ar : logo.alt_en}
+                      width={logo.w}
+                      height={logo.h}
+                      loading="lazy"
+                      decoding="async"
+                      fetchPriority="low"
+                      className="max-h-full w-auto max-w-full object-contain"
+                    />
+                  </span>
+                  <span className="mt-2 block truncate text-sm font-semibold text-foreground">
+                    <bdi>{name}</bdi>
+                  </span>
+                  {logoSector ? (
+                    <span className="block truncate text-xs leading-5 text-primary">
+                      <bdi>{logoSector}</bdi>
+                    </span>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         </div>
       ) : null}

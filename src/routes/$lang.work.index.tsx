@@ -80,8 +80,12 @@ function WorkRoute() {
         aria-labelledby="case-studies-title"
         className="container-site scroll-mt-36 pb-12"
       >
-        <h2 id="case-studies-title" className="sr-only">
-          {ar ? "دراسات الحالة" : "Case studies"}
+        <p className="eyebrow">{ar ? "دراسات الحالة" : "Case studies"}</p>
+        <h2
+          id="case-studies-title"
+          className="mb-5 mt-2 font-display text-[clamp(1.5rem,3.5vw,2.25rem)] font-bold leading-tight text-foreground"
+        >
+          {ar ? "حالات حقيقية، بنتائجها" : "Real cases, with their results"}
         </h2>
         <CaseGrid lang={content.lang} filter={service ?? "all"} onFilterChange={onFilterChange} />
       </section>
