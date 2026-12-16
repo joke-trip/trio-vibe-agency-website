@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, Fingerprint, LayoutGrid, Megaphone, MonitorSmartphone, Shapes } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, Fingerprint, Megaphone, MonitorSmartphone, Shapes } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
 import { SectionShell } from "@/components/ui/section-shell";

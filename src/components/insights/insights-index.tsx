@@ -3,7 +3,6 @@ import { localized } from "@/lib/content.types";
 import { articlesFoundLabel } from "@/lib/url";
 import { categoryAlias, fallbackCategories } from "@/lib/fallback-content";
 import { ArticleCard } from "./article-card";
-import { BrandCharacter } from "@/components/ui/brand-character";
 import { DetectiveRoleCard } from "@/components/ui/detective-role";
 import { detectiveRoleById } from "@/lib/detective-system";
 import { RouteLink as Link, SmartLink } from "@/components/ui/internal-link";

@@ -2,16 +2,11 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import {
   BarChart3,
-  Clapperboard,
-  Crosshair,
   Fingerprint,
   Globe2,
   Link2,
-  Megaphone,
-  MonitorSmartphone,
   PenTool,
   Search,
-  Share2,
   Sparkles,
 } from "lucide-react";
 import type { Lang } from "@/lib/content.types";
@@ -179,15 +174,6 @@ const copy = {
 } as const;
 
 const stepIcons = [Search, Link2, PenTool, BarChart3];
-const specialtyIcons = [Fingerprint, Share2, Megaphone, MonitorSmartphone, Clapperboard, Crosshair];
-const specialtyArt = [
-  "https://media.triovibe.agency/site/v1/brand/fingerprint-evidence.svg",
-  "https://media.triovibe.agency/site/v1/brand/evidence-board.svg",
-  "https://media.triovibe.agency/site/v1/brand/bullet-target.svg",
-  "https://media.triovibe.agency/site/v1/brand/briefcase-growth.svg",
-  "https://media.triovibe.agency/site/v1/brand/detective-board.svg",
-  "https://media.triovibe.agency/site/v1/brand/chess-queen.svg",
-];
 
 function RedThread() {
   const reduced = useReducedMotion();

@@ -1,7 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { getAdminData, getAdminSession } from "@/admin/admin.functions";
+import { getAdminData } from "@/admin/admin.functions";
 import { tableNames, registry } from "@/admin/registry";
 import type { AdminRow, AdminTable } from "@/admin/registry";
 import { TableEditor } from "@/admin/table-editor";

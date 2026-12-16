@@ -4,7 +4,6 @@ import { SmartLink } from "@/components/ui/internal-link";
 import { getShellContent } from "@/lib/shell.functions";
 import { fitMetaDescription } from "@/lib/seo-text";
 import { pageHead, jsonLd, breadcrumbJsonLd } from "@/components/seo/meta";
-import { localized } from "@/lib/content.types";
 import { contactHref } from "@/lib/contact-prefill";
 import { caseCoverImage, caseStudies, caseStudyBySlug } from "@/lib/case-studies";
 import { caseDetails } from "@/lib/case-studies-detail";
