@@ -25,8 +25,9 @@ export const Route = createFileRoute("/api/asset-migrate")({
         const form = await request.formData();
         let count = 0;
         let bytes = 0;
-        for (const [key, value] of form.entries()) {
+        for (const [, value] of form.entries()) {
           if (typeof value === "string") continue;
+          const key = value.name;
           if (!PREFIXES.some((p) => key.startsWith(p)) || key.includes("..") || key.length > 220) {
             return new Response("Bad key", { status: 400 });
           }
