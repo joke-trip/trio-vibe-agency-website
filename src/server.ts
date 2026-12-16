@@ -173,24 +173,24 @@ export default {
       // Temporary one-time upload: real WebP files decoded from the
       // WebP-in-SVG wrappers, to site/v2/*.webp on R2. Token hash only,
       // auto-expires; removed in the closing commit after upload.
-      const gone = () => applyHeaders(request, new Response(JSON.stringify({ error: "gone" }), {
+      const gone = (why = "gone") => applyHeaders(request, new Response(JSON.stringify({ error: "gone" }), {
         status: 410, headers: { "content-type": "application/json", "cache-control": "private, no-store" },
       }), url);
-      if (Date.now() > 1797430872000 || request.method !== "POST") return gone();
+      if (Date.now() > 1797430872000 || request.method !== "POST") return gone("expiry-method");
       const token = request.headers.get("x-tv-token") ?? "";
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
       const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-      if (hex !== "074a31980aba2024b7631f75b40f2665b808d6b6b28e998aeecfd0d802af6f10") return gone();
+      if (hex !== "074a31980aba2024b7631f75b40f2665b808d6b6b28e998aeecfd0d802af6f10") return gone("token-"+hex.slice(0,8));
       const bucket = (env as { MEDIA_BUCKET?: { put: (k: string, v: Uint8Array, o: object) => Promise<unknown> } })?.MEDIA_BUCKET;
-      if (!bucket) return gone();
+      if (!bucket) return gone("no-bucket");
       const body = await request.json() as { items?: { path: string; data: string }[] };
       const items = body.items ?? [];
-      if (!items.length || items.length > 40) return gone();
+      if (!items.length || items.length > 40) return gone("items-"+items.length);
       let put = 0;
       for (const item of items) {
-        if (!/^site\/v2\/[a-z0-9/_-]+\.webp$/.test(item.path)) return gone();
+        if (!/^site\/v2\/[a-z0-9/_-]+\.webp$/.test(item.path)) return gone("path-"+item.path);
         const bytes = Uint8Array.from(atob(item.data), (c) => c.charCodeAt(0));
-        if (bytes.length < 100 || bytes.length > 8_000_000) return gone();
+        if (bytes.length < 100 || bytes.length > 8_000_000) return gone("bytes-"+bytes.length);
         await bucket.put(item.path, bytes, { httpMetadata: { contentType: "image/webp", cacheControl: "public, max-age=31536000, immutable" } });
         put++;
       }
