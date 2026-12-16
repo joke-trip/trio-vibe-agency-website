@@ -5,6 +5,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { runWithRequestEnv } from "./lib/request-env.server";
 import { languageRedirect, SHORT_REDIRECTS } from "./lib/short-redirects";
 import { addVary, cacheKind, isPrivatePath, publicCacheControl, withEdgeCache } from "./lib/edge-cache";
+import logoSvg from "./assets/trio-vibe-logo.svg?raw";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -188,8 +189,15 @@ export default {
     if (redirectTarget && (request.method === "GET" || request.method === "HEAD")) {
       return applyHeaders(request, new Response(null, { status: 301, headers: { location: redirectTarget + url.search } }), url);
     }
+    if (url.pathname === "/brand/trio-vibe-logo-v2.svg") {
+      // Owner-supplied logo, served from the bundle at a versioned path:
+      // one cacheable file for header, hero, footer, loader and favicon.
+      return applyHeaders(request, new Response(request.method === "HEAD" ? null : logoSvg, {
+        headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" },
+      }), url);
+    }
     if (url.pathname === "/favicon.ico") {
-      return applyHeaders(request, new Response(null, { status: 301, headers: { location: "https://media.triovibe.agency/site/v1/brand/trio-vibe-logo.svg", "cache-control": "public, max-age=2592000, immutable" } }), url);
+      return applyHeaders(request, new Response(null, { status: 301, headers: { location: "/brand/trio-vibe-logo-v2.svg", "cache-control": "public, max-age=2592000, immutable" } }), url);
     }
     try {
       // The SSR entry is loaded lazily inside origin: an edge-cache

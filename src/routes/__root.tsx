@@ -217,7 +217,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             { rel: "preload", as: "font", type: "font/woff2", href: poppins700, crossOrigin: "anonymous" as const },
           ]),
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/svg+xml", href: "https://media.triovibe.agency/site/v1/brand/trio-vibe-logo.svg" },
+      { rel: "icon", type: "image/svg+xml", href: "/brand/trio-vibe-logo-v2.svg" },
       { rel: "shortcut icon", href: "/favicon.ico" },
       { rel: "alternate", type: "application/rss+xml", title: ar ? "مقالات Trio Vibe" : "Trio Vibe Articles", href: ar ? "/rss.xml?lang=ar" : "/rss.xml" },
     ],

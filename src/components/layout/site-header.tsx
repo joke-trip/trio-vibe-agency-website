@@ -503,8 +503,8 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
             <img
               src={LOGO_DATA_URI}
               alt="Trio Vibe"
-              width="987"
-              height="293"
+              width="3328"
+              height="891"
               fetchPriority="high"
               decoding="async"
               className="h-auto w-full"

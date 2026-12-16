@@ -167,8 +167,8 @@ export function Welcome3D({
                 src={LOGO_DATA_URI}
                 alt=""
                 aria-hidden
-                width="987"
-                height="293"
+                width="3328"
+                height="891"
                 fetchPriority="high"
                 decoding="sync"
                 className="welcome3d-logo"
