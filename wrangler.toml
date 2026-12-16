@@ -10,6 +10,7 @@ compatibility_flags = ["nodejs_compat"]
 #   TURNSTILE_SECRET_KEY (encrypted secret), VITE_TURNSTILE_SITE_KEY,
 #   DOCUMENT_SIGNING_SECRET (encrypted secret, independent HMAC key),
 #   CONTACT_NOTIFICATION_WEBHOOK (encrypted secret),
+#   CONTACT_NOTIFICATION_WEBHOOK_SECRET (encrypted secret, HMAC signing),
 #   VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY.
 
 [vars]

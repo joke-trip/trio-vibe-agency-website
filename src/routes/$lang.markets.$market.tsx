@@ -3,7 +3,6 @@ import { trackEvent } from "@/lib/analytics";
 import { Check } from "lucide-react";
 import { getShellContent } from "@/lib/shell.functions";
 import { pageHead, jsonLd, breadcrumbJsonLd } from "@/components/seo/meta";
-import { marketPages } from "@/lib/master-audit-content";
 import { contactHref } from "@/lib/contact-prefill";
 import { fitMetaDescription } from "@/lib/seo-text";
 import { Cta } from "@/components/ui/cta";
@@ -14,10 +13,14 @@ import { Reveal } from "@/components/ui/reveal";
 // office, client or result, and no keyword stuffing.
 export const Route = createFileRoute("/$lang/markets/$market")({
   loader: async ({ params }) => {
+    // Dynamic import: the market catalogue must not ride in the entry
+    // bundle / every page's modulepreload list for three pages.
+    const { marketPages } = await import("@/lib/master-audit-content");
     const page = marketPages.find((m) => m.slug === params.market);
     if (!page) throw notFound();
     const shell = await getShellContent({ data: { lang: params.lang as "en" | "ar" } });
-    return { shell, page };
+    const others = marketPages.filter((m) => m.slug !== page.slug).map((m) => ({ slug: m.slug, name_en: m.name_en, name_ar: m.name_ar }));
+    return { shell, page, others };
   },
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
@@ -41,16 +44,15 @@ export const Route = createFileRoute("/$lang/markets/$market")({
 });
 
 function MarketRoute() {
-  const { shell, page } = Route.useLoaderData();
+  const { shell, page, others } = Route.useLoaderData();
   const lang = shell.lang;
   const ar = lang === "ar";
   const whatsapp = (shell.contact.whatsapp || shell.contact.phone || "").replace(/\D/g, "");
   const discovery = ar ? "أريد تشخيص تسويقي: مراجعة وضعي الحالي والرد بنقطة البداية وأول إصلاح." : "I would like a marketing diagnostic: a review of my current picture, with the starting point and first fix.";
-  const others = marketPages.filter((m) => m.slug !== page.slug);
   return (
     <main className="container-site pb-20 page-top">
       <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="text-sm text-muted-foreground">
-        <Link className="inline-flex min-h-11 items-center hover:text-primary" to="/$lang/services" params={{ lang }}>{ar ? "الخدمات" : "Services"}</Link>
+        <Link className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-primary" to="/$lang/services" params={{ lang }}>{ar ? "الخدمات" : "Services"}</Link>
         <span aria-hidden> / </span>
         <span aria-current="page">{ar ? page.name_ar : page.name_en}</span>
       </nav>

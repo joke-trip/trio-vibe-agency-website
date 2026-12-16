@@ -34,6 +34,12 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   const ar = lang === "ar";
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [open, setOpen] = useState(false);
+  // Pre-hydration menu: SSR ships a checkbox + label + static link panel
+  // (CSS-only, no JS) so a tap before hydration opens a safe nav instead
+  // of hitting a dead button. On mount the fallback unmounts and any
+  // already-open state transfers into the real drawer.
+  const [hydrated, setHydrated] = useState(false);
+  const preMenuRef = useRef<HTMLInputElement>(null);
   const [shrunk, setShrunk] = useState(false);
   const [dropClosed, setDropClosed] = useState(false);
   // True while the pointer or keyboard focus is inside the Portfolio
@@ -81,6 +87,13 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     setDropClosed(true);
     setHoverIndex(null);
   }, [pathname]);
+
+  // Declared after the pathname effect so its mount run cannot close a
+  // menu the visitor already opened through the pre-hydration fallback.
+  useEffect(() => {
+    if (preMenuRef.current?.checked) setOpen(true);
+    setHydrated(true);
+  }, []);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -411,6 +424,45 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
       >
         {labels.skip}
       </a>
+      {!hydrated ? (
+        <>
+          <input
+            ref={preMenuRef}
+            id="prehydration-menu-toggle"
+            type="checkbox"
+            className="prehydration-menu-toggle"
+            aria-label={ar ? "فتح القائمة" : "Open menu"}
+          />
+          <nav
+            className="prehydration-menu pointer-events-auto fixed inset-0 z-40 flex-col overflow-y-auto overscroll-contain bg-[#0b0806] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(5.25rem+env(safe-area-inset-top))] lg:hidden"
+            aria-label={ar ? "تنقل الجوال" : "Mobile navigation"}
+          >
+            <label
+              htmlFor="prehydration-menu-toggle"
+              className="mb-2 flex min-h-11 cursor-pointer items-center justify-between border-b border-border font-display text-lg font-bold"
+            >
+              <span>{labels.menu}</span>
+              <span aria-hidden className="text-2xl leading-none text-primary">×</span>
+            </label>
+            {links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={isActive(link.href) ? "page" : undefined}
+                className={`flex min-h-11 items-center border-b border-border py-1.5 font-display text-[1.25rem] font-bold leading-tight ${isActive(link.href) ? "text-primary" : ""}`}
+              >
+                {link.label}
+              </a>
+            ))}
+            <a
+              href={`/${lang}/contact`}
+              className="mt-4 flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-primary"
+            >
+              {labels.start}
+            </a>
+          </nav>
+        </>
+      ) : null}
       <div className="container-site">
         <div
           style={{
@@ -494,9 +546,12 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 {labels.start}
               </Cta>
             </span>
+            <span className="relative shrink-0 lg:hidden">
             <button
               ref={toggleRef}
               type="button"
+              tabIndex={hydrated ? 0 : -1}
+              aria-hidden={hydrated ? undefined : true}
               onClick={() => (open ? close() : setOpen(true))}
               className="hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-primary/40 bg-[linear-gradient(150deg,oklch(22%_0.03_48/0.9),oklch(13%_0.012_45/0.9))] shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_26px_-12px_oklch(72.3%_0.181_48.5/0.8)] backdrop-blur-md transition-[border-color,transform] duration-300 hover:border-primary/75 active:scale-95 lg:hidden"
               aria-expanded={open}
@@ -525,6 +580,14 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 />
               </span>
             </button>
+            {!hydrated ? (
+              <label
+                htmlFor="prehydration-menu-toggle"
+                aria-hidden
+                className="prehydration-menu-label absolute inset-0 z-10 cursor-pointer rounded-full transition-transform duration-150 active:scale-95"
+              />
+            ) : null}
+            </span>
           </div>
         </div>
       </div>

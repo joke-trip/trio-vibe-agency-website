@@ -323,25 +323,7 @@ export function readingMinutes(markdown: string, lang: Lang): number {
   return Math.max(1, Math.ceil(countArticleWords(markdown) / READING_WORDS_PER_MINUTE[lang]));
 }
 
-/**
- * Search title for an article. The stored fallback seo_title repeats the
- * keyword, the market list and the full title ("… | <full title> — Trio
- * Vibe", ~190 chars EN), which search results truncate mid-word. Prefer a
- * stored title only when it is already short; otherwise build one from
- * the article title: first clause when the title is long, word-boundary
- * trim as a last resort, brand suffix exactly once, no ellipsis.
- */
-export function articleSeoTitle({ seoTitle, title }: { seoTitle?: string | null; title: string }): string {
-  const suffix = " — Trio Vibe";
-  const stored = (seoTitle ?? "").trim();
-  if (stored && stored.length + (stored.includes("Trio Vibe") ? 0 : suffix.length) <= 60 && !stored.includes(" | ")) {
-    return stored.includes("Trio Vibe") ? stored : `${stored}${suffix}`;
-  }
-  const clean = title.trim().replace(/\s+/g, " ");
-  if (clean.length + suffix.length <= 60) return `${clean}${suffix}`;
-  const clause = clean.split(/(?<=[؟?])\s+|:\s+|\s+—\s+/)[0]?.trim() ?? "";
-  if (clause.length >= 12 && clause.includes(" ") && clause.length + suffix.length <= 60) return `${clause}${suffix}`;
-  const budget = 60 - suffix.length;
-  const trimmed = clean.slice(0, budget).replace(/\s+\S*$/, "").replace(/[\s:،,؛;-]+$/, "");
-  return `${trimmed}${suffix}`;
-}
+// articleSeoTitle lives in seo-text.ts (route head imports it from the
+// entry bundle; this module is component-only) and is re-exported here
+// for existing callers.
+export { articleSeoTitle } from "./seo-text";

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { forwardRef, type AnchorHTMLAttributes, type ReactNode } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SiteHeader } from "@/components/layout/site-header";
@@ -72,6 +73,21 @@ afterEach(() => {
 });
 
 describe("mobile menu", () => {
+  it("ships a CSS-only pre-hydration fallback in SSR markup, removed after hydration", () => {
+    installMatchMedia();
+    const html = renderToString(<SiteHeader shell={shell} />);
+    // Checkbox + label + static links: a tap before hydration opens the
+    // panel with no JS, and the dead burger is out of the tab order.
+    expect(html).toContain('id="prehydration-menu-toggle"');
+    expect(html).toContain("prehydration-menu-label");
+    expect(html).toContain('href="/ar/services"');
+    expect(html).toContain('tabindex="-1"');
+
+    render(<SiteHeader shell={shell} />);
+    expect(document.getElementById("prehydration-menu-toggle")).toBeNull();
+    expect(screen.getByRole("button", { name: "فتح القائمة" })).not.toHaveAttribute("tabindex", "-1");
+  });
+
   it("closes when the current page's drawer link is tapped", () => {
     installMatchMedia();
     render(

@@ -8,7 +8,12 @@ export function fitTitle(title: string): string {
   if (value.length <= 75) return value;
   const cut = value.slice(0, 61);
   const boundary = Math.max(cut.lastIndexOf(" "), cut.lastIndexOf("،"), cut.lastIndexOf(","));
-  return (boundary > 24 ? cut.slice(0, boundary) : value.slice(0, 60)).trim();
+  // Never end on the separator itself ("...Services in Egypt,") or on a
+  // dangling conjunction/preposition the cut stranded.
+  return (boundary > 24 ? cut.slice(0, boundary) : value.slice(0, 60))
+    .replace(/[\s,،;؛:—–-]+$/, "")
+    .replace(/\s+(?:&|and|in|on|for|with|في|و|مع|من)$/i, "")
+    .trim();
 }
 
 export function pageHead({ lang, siteUrl, path, title, description, image, type = "website", alternatePath }: {
@@ -24,6 +29,12 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
   const canonical = abs(path);
   // No duplicated title segments ("X | X — Trio Vibe") from CMS seo fields.
   let cleanTitle = [...new Set(title.replace(/تريو فايب/g, "Trio Vibe").split(" | ").map((s) => s.trim()).filter(Boolean))].join(" | ");
+  // Brand once only: a stored home title like "Trio Vibe — وكالة… — Trio
+  // Vibe" keeps the trailing brand segment and drops the leading repeat.
+  const segments = cleanTitle.split(" — ");
+  if (segments.filter((s) => s.trim() === "Trio Vibe").length > 1) {
+    cleanTitle = segments.filter((s, i) => s.trim() !== "Trio Vibe" || i === segments.length - 1).join(" — ");
+  }
   // Short meta: search snippets cut ~155 chars; trim on a word boundary
   // instead of shipping a description that truncates mid-word.
   if (lang === "ar" && cleanTitle === "Trio Vibe — وكالة الإبداع والنمو") cleanTitle = "وكالة تسويق وتصميم في مصر والسعودية والإمارات — Trio Vibe";

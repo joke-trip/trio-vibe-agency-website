@@ -3,6 +3,7 @@ import { getPricingPlans } from "@/lib/pricing.functions";
 import { getShellContent } from "@/lib/shell.functions";
 import { PricingSection, type Plan } from "@/components/pricing/pricing-section";
 import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
+import { LAUNCH_OUTPUTS } from "@/lib/plan-details";
 
 // Shown until pricing_plans is migrated/populated. No prices on purpose:
 // the final quote comes after a short call, never invented numbers.
@@ -13,8 +14,8 @@ const defaultPlans: Plan[] = [
     name_ar: "الانطلاق",
     promise_en: "Identity and a first content system.", promise_ar: "هوية وأول نظام محتوى.",
     who_en: "For new brands and relaunches.", who_ar: "لعلامات جديدة أو إعادة إطلاق.",
-    features_en: ["Brand identity essentials", "Core social media design system", "Launch-ready content direction"],
-    features_ar: ["أساسيات الهوية البصرية", "نظام تصميم أساسي للسوشيال ميديا", "اتجاه محتوى جاهز للإطلاق"],
+    features_en: [...LAUNCH_OUTPUTS.en],
+    features_ar: [...LAUNCH_OUTPUTS.ar],
     price_from: null,
   },
   {

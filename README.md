@@ -32,6 +32,7 @@ secrets must be added as encrypted secrets, not plain variables.
 | `TURNSTILE_SECRET_KEY` | server **secret** | DEFERRED until Cloudflare/domain step — leave empty for now |
 | `VITE_TURNSTILE_SITE_KEY` | browser | DEFERRED until Cloudflare/domain step — leave empty for now |
 | `CONTACT_NOTIFICATION_WEBHOOK` | server **secret** | optional contact-brief notification hook |
+| `CONTACT_NOTIFICATION_WEBHOOK_SECRET` | server **secret** | HMAC-SHA256 signing key for webhook deliveries (unsigned when unset) |
 | `DOCUMENT_SIGNING_SECRET` | server **secret** | HMAC key for private document URLs (falls back to service key) |
 | `MEDIA_BASE_URL` | server | public R2 media origin (default in `wrangler.toml`) |
 

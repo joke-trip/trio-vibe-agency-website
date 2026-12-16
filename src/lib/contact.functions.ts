@@ -113,8 +113,14 @@ export const submitBrief = createServerFn({ method: "POST" })
     const webhook = process.env["CONTACT_NOTIFICATION_WEBHOOK"];
     if (webhook) {
       // Notification only: no click ids, no message body, short timeout.
+      // Signed with HMAC-SHA256 when CONTACT_NOTIFICATION_WEBHOOK_SECRET
+      // is configured (see contact-webhook.server.ts); unsigned only
+      // when no secret is available for the receiver to verify with.
       const { gclid: _g, fbclid: _f, ...leadSource } = data.lead_source ?? {};
-      await fetch(webhook, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(5000), body: JSON.stringify({ event: "new_brief", event_id: data.event_id ?? null, name: data.name, email: data.email, phone: data.phone, market: data.market, service_needed: data.service_needed, budget_range: data.budget_range, intent: data.intent ?? "project", lead_source: leadSource }) }).catch(() => undefined);
+      const payload = JSON.stringify({ event: "new_brief", event_id: data.event_id ?? null, name: data.name, email: data.email, phone: data.phone, market: data.market, service_needed: data.service_needed, budget_range: data.budget_range, intent: data.intent ?? "project", lead_source: leadSource });
+      const { contactWebhookHeaders } = await import("./contact-webhook.server");
+      const headers = contactWebhookHeaders(payload, process.env["CONTACT_NOTIFICATION_WEBHOOK_SECRET"], data.event_id);
+      await fetch(webhook, { method: "POST", headers, signal: AbortSignal.timeout(5000), body: payload }).catch(() => undefined);
     }
     return { ok: true as const };
   });

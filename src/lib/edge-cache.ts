@@ -14,9 +14,14 @@
 //    feed files are cacheable. Cookies/authorization bypass entirely
 //    (a personalized response must never enter or leave the shared
 //    cache), as do admin/auth/api/downloads/_serverFn/root.
-//  - A response is stored — and a stored entry is served — only after
-//    validating status, content-type and body shape for its kind.
-//    Empty/invalid entries are deleted, never served as HIT.
+//  - A response is stored only after validating status, content-type
+//    and body shape for its kind. Entries written by this module carry
+//    resolved metadata (cached-at, content ETag, byte length), so a
+//    HIT/STALE answer streams the stored body without decoding,
+//    re-encoding or re-hashing hundreds of KB on every request —
+//    that per-hit body work was pure Worker CPU. Legacy entries
+//    without that metadata are body-validated before serving, and
+//    empty/invalid entries are deleted, never served as HIT.
 //  - On origin 5xx/429/invalid/empty (or a thrown error) a still-valid
 //    cached entry is served stale for up to a day (stale-if-error);
 //    without one, an invalid 200 becomes a no-store 502 instead of a
@@ -24,13 +29,24 @@
 //  - Tracking parameters (utm_*, click ids) are stripped from the
 //    cache key so campaign links share one entry instead of minting
 //    unbounded variants; ?page=1 is canonicalised away by the caller.
-//  - The cache key is namespaced by the Worker deployment version
-//    (CF_VERSION_METADATA binding). The Cache API survives deploys,
-//    so without this a new release kept serving the previous HTML —
-//    referencing hashed assets the new deploy had already deleted —
-//    until the fresh+SWR window expired, and every edit appeared to
-//    need a manual purge. A new deployment now mints a new key
-//    namespace automatically; old entries are orphaned and expire.
+//  - The fresh/SWR cache key is namespaced by the Worker deployment
+//    version (CF_VERSION_METADATA binding). The Cache API survives
+//    deploys, so without this a new release kept serving the previous
+//    HTML — referencing hashed assets the new deploy had already
+//    deleted — until the fresh+SWR window expired, and every edit
+//    appeared to need a manual purge. A new deployment now mints a
+//    new key namespace automatically; old entries are orphaned and
+//    expire.
+//  - A second, version-independent copy is kept under a stable key
+//    and is read ONLY when the origin fails. Version namespacing
+//    alone made stale-if-error theoretical right after a deploy (the
+//    new namespace is empty, so the first SSR failure was a 500 even
+//    though the previous release's page was still in the Cache API).
+//    The stable copy is never served fresh/SWR, so deploys stay
+//    visible immediately; it only answers instead of a 5xx.
+//  - The ETag is a deterministic hash of the body alone (not the
+//    deployment version), so an unchanged page keeps its validator
+//    across deploys and If-None-Match revalidation can answer 304.
 //  - Browsers/shared caches downstream always revalidate HTML and
 //    feeds (max-age=0, must-revalidate): the versioned edge cache
 //    above is the only layer allowed to answer from storage, so a
@@ -75,7 +91,8 @@ export function isCacheableRequest(request: Request, url: URL): boolean {
 
 /** Cache key URL: tracking params removed, remaining params sorted,
  *  namespaced by deployment version so a new release never reads the
- *  previous release's HTML from the deploy-surviving Cache API. */
+ *  previous release's HTML from the deploy-surviving Cache API. With
+ *  no version this is the stable stale-if-error key. */
 export function normalizedCacheUrl(url: URL, version?: string): string {
   const clean = new URL(url.toString());
   for (const key of [...clean.searchParams.keys()]) {
@@ -91,24 +108,28 @@ export function normalizedCacheUrl(url: URL, version?: string): string {
  * Body-shape validation per kind. Deliberately strict: a real page of
  * this site is tens of KB of HTML with a closing </html>; feeds are
  * complete XML documents. Anything else with status 200 is a broken
- * render and must not be cached or served as a hit.
+ * render and must not be cached or served as a hit. Only the head and
+ * tail are inspected — lowercasing/scanning the whole body on every
+ * store was measurable Worker CPU for zero extra safety, since the
+ * opening marker lives at the start and the closing marker at the end.
  */
 export function isValidCachedBody(kind: CacheKind, status: number, contentType: string, body: string): boolean {
-  if (status !== 200 || !body || body.trim().length === 0) return false;
+  if (status !== 200 || !body) return false;
   const type = contentType.toLowerCase();
+  const head = body.slice(0, 4096);
+  const tail = body.length > 4096 ? body.slice(-4096) : body;
   if (kind === "html") {
     if (!type.includes("text/html")) return false;
     if (body.length < 1000) return false;
-    const lower = body.toLowerCase();
-    return lower.includes("<html") && lower.includes("</html>") && !lower.includes('"unhandled":true');
+    return /<html(?:\s|>)/i.test(head) && /<\/html>/i.test(tail) && !head.includes('"unhandled":true');
   }
   if (kind === "rss") {
-    return (type.includes("xml")) && body.includes("<rss") && body.includes("</rss>");
+    return type.includes("xml") && head.includes("<rss") && tail.includes("</rss>");
   }
   if (kind === "sitemap") {
-    return type.includes("xml") && body.includes("<urlset") && body.includes("</urlset>");
+    return type.includes("xml") && head.includes("<urlset") && tail.includes("</urlset>");
   }
-  return type.includes("text/plain") && body.includes("User-agent:");
+  return type.includes("text/plain") && head.includes("User-agent:");
 }
 
 export function publicCacheControl(_kind: CacheKind): string {
@@ -124,16 +145,13 @@ export function publicCacheControl(_kind: CacheKind): string {
   return "public, max-age=0, must-revalidate, stale-if-error=86400";
 }
 
-/** Weak ETag from body + deployment version (cyrb53; not security). */
-export function etagFor(body: string, version?: string): string {
+/** Weak ETag from the body alone (cyrb53; not security). Deliberately
+ *  version-independent: identical HTML keeps the same validator
+ *  across deploys, so revalidation stays a 304 instead of a full
+ *  re-download after every release. */
+export function etagFor(body: string): string {
   let h1 = 0xdeadbeef ^ body.length;
   let h2 = 0x41c6ce57 ^ body.length;
-  const seed = version ?? "";
-  for (let i = 0; i < seed.length; i++) {
-    const ch = seed.charCodeAt(i);
-    h1 = Math.imul(h1 ^ ch, 2654435761);
-    h2 = Math.imul(h2 ^ ch, 1597334677);
-  }
   for (let i = 0; i < body.length; i++) {
     const ch = body.charCodeAt(i);
     h1 = Math.imul(h1 ^ ch, 2654435761);
@@ -153,6 +171,21 @@ function ifNoneMatchHits(request: Request, etag: string): boolean {
   });
 }
 
+/** Merge values into Vary without dropping what the origin declared. */
+export function addVary(headers: Headers, ...values: string[]): void {
+  const existing = headers.get("vary");
+  if (existing?.trim() === "*") return;
+  const seen = new Set((existing ?? "").split(",").map((v) => v.trim().toLowerCase()).filter(Boolean));
+  const merged = existing ? [existing] : [];
+  for (const value of values) {
+    if (!seen.has(value.toLowerCase())) {
+      seen.add(value.toLowerCase());
+      merged.push(value);
+    }
+  }
+  headers.set("vary", merged.join(", "));
+}
+
 type WaitCtx = { waitUntil?: (p: Promise<unknown>) => void };
 type EdgeCache = {
   match: (key: Request) => Promise<Response | undefined>;
@@ -160,28 +193,90 @@ type EdgeCache = {
   delete?: (key: Request) => Promise<boolean>;
 };
 
-function serveCached(request: Request, kind: CacheKind, cached: Response, body: string, state: string, version?: string): Response {
-  const headers = new Headers(cached.headers);
+type CachedEntry = {
+  response: Response;
+  /** Set only when the body had to be read (legacy entry validation). */
+  body?: string;
+  age: number;
+  etag: string;
+  byteLength: number;
+};
+
+function contentTypeMatches(kind: CacheKind, contentType: string): boolean {
+  const type = contentType.toLowerCase();
+  if (kind === "html") return type.includes("text/html");
+  if (kind === "robots") return type.includes("text/plain");
+  return type.includes("xml");
+}
+
+/**
+ * Read one cache entry. Entries stored by this module are trusted via
+ * their resolved metadata (they were body-validated before put), so
+ * the body is not decoded here. Anything without complete metadata
+ * is body-validated; invalid entries are deleted and reported as a
+ * miss so a poisoned/empty entry is never served.
+ */
+async function readEntry(cache: EdgeCache, key: Request, kind: CacheKind): Promise<CachedEntry | undefined> {
+  let cached: Response | undefined;
+  try {
+    cached = await cache.match(key);
+  } catch {
+    return undefined;
+  }
+  if (!cached || cached.status !== 200) return undefined;
+  const cachedAt = Number(cached.headers.get("x-tv-cached-at") ?? 0);
+  const age = cachedAt ? Date.now() - cachedAt : Infinity;
+  const etag = cached.headers.get("etag") ?? "";
+  const byteLength = Number(cached.headers.get("x-tv-byte-length") ?? cached.headers.get("content-length") ?? 0);
+  const minBytes = kind === "html" ? 1000 : 1;
+  if (
+    cachedAt > 0 && etag && byteLength >= minBytes &&
+    contentTypeMatches(kind, cached.headers.get("content-type") ?? "")
+  ) {
+    return { response: cached, age, etag, byteLength };
+  }
+  const body = await cached.clone().text().catch(() => "");
+  if (!isValidCachedBody(kind, cached.status, cached.headers.get("content-type") ?? "", body)) {
+    await cache.delete?.(key).catch(() => undefined);
+    return undefined;
+  }
+  return {
+    response: cached,
+    body,
+    age,
+    etag: etag || etagFor(body),
+    byteLength: byteLength || new Blob([body]).size,
+  };
+}
+
+function serveCached(request: Request, kind: CacheKind, entry: CachedEntry, state: string, version?: string): Response {
+  const headers = new Headers(entry.response.headers);
   headers.delete("x-tv-cached-at");
+  headers.delete("x-tv-byte-length");
   headers.delete("set-cookie");
   headers.set("x-tv-cache", state);
   if (version) headers.set("x-tv-version", version);
   // Never leak the internal storage header (max-age=86400) to browsers.
   headers.set("cache-control", publicCacheControl(kind));
-  const etag = headers.get("etag") ?? etagFor(body, version);
-  headers.set("etag", etag);
-  if (ifNoneMatchHits(request, etag)) {
+  headers.set("etag", entry.etag);
+  // The stored representation is the identity body; Cloudflare may
+  // compress it per Accept-Encoding, and cookie/authorization
+  // requests bypass this cache, so shared caches must key on them.
+  addVary(headers, "Accept-Encoding", "Cookie", "Authorization");
+  if (ifNoneMatchHits(request, entry.etag)) {
     headers.delete("content-length");
     return new Response(null, { status: 304, headers });
   }
   if (request.method === "HEAD") {
     // HEAD answers from the GET cache entry: same headers, no body,
     // content-length of the body a GET would have returned.
-    headers.set("content-length", String(new TextEncoder().encode(body).length));
+    headers.set("content-length", String(entry.byteLength));
     return new Response(null, { status: 200, headers });
   }
   headers.delete("content-length");
-  return new Response(body, { status: 200, headers });
+  // Stream the stored body as-is when it was never decoded; only
+  // legacy entries (body already read for validation) go via string.
+  return new Response(entry.body ?? entry.response.body, { status: 200, headers });
 }
 
 export async function withEdgeCache(
@@ -197,46 +292,52 @@ export async function withEdgeCache(
   if (!cache || !kind || !isCacheableRequest(request, url)) return origin();
 
   const key = new Request(normalizedCacheUrl(url, version), { method: "GET" });
-  let cached: Response | undefined;
-  let cachedBody = "";
-  let age = Infinity;
-  try {
-    cached = await cache.match(key);
-    if (cached) {
-      cachedBody = await cached.clone().text();
-      const cachedAt = Number(cached.headers.get("x-tv-cached-at") ?? 0);
-      age = cachedAt ? Date.now() - cachedAt : Infinity;
-      if (!isValidCachedBody(kind, cached.status, cached.headers.get("content-type") ?? "", cachedBody)) {
-        // Poisoned/empty entry from before this validation existed:
-        // drop it and treat as a miss — never serve an empty HIT.
-        await cache.delete?.(key).catch(() => undefined);
-        cached = undefined;
-        cachedBody = "";
-        age = Infinity;
+  const stableKey = version
+    ? new Request(normalizedCacheUrl(url), { method: "GET" })
+    : key;
+  const entry = await readEntry(cache, key, kind);
+  const hasUsableStale = Boolean(entry) && entry!.age < EDGE_STALE_IF_ERROR_MS;
+
+  /** Last good copy for an origin failure: the versioned entry when
+   *  usable, otherwise the stable cross-deploy copy (read lazily, so
+   *  the happy path pays no extra cache lookup). */
+  const staleOnError = async (): Promise<Response | undefined> => {
+    if (hasUsableStale) return serveCached(request, kind, entry!, "STALE-ERROR", version);
+    if (stableKey !== key) {
+      const stable = await readEntry(cache, stableKey, kind);
+      if (stable && stable.age < EDGE_STALE_IF_ERROR_MS) {
+        return serveCached(request, kind, stable, "STALE-ERROR", version);
       }
     }
-  } catch {
-    cached = undefined;
-  }
-  const hasUsableStale = Boolean(cached) && age < EDGE_STALE_IF_ERROR_MS;
-
-  const store = async (res: Response, body: string): Promise<boolean> => {
-    if (!isValidCachedBody(kind, res.status, res.headers.get("content-type") ?? "", body)) return false;
-    const headers = new Headers(res.headers);
-    headers.delete("set-cookie");
-    headers.set("cache-control", "public, max-age=86400");
-    headers.set("x-tv-cached-at", String(Date.now()));
-    headers.set("etag", etagFor(body, version));
-    if (version) headers.set("x-tv-version", version);
-    try {
-      await cache.put(key, new Response(body, { status: 200, headers }));
-      return true;
-    } catch {
-      return false;
-    }
+    return undefined;
   };
 
-  if (cached && age < EDGE_FRESH_MS) return serveCached(request, kind, cached, cachedBody, "HIT", version);
+  const store = async (res: Response, body: string): Promise<string | undefined> => {
+    if (!isValidCachedBody(kind, res.status, res.headers.get("content-type") ?? "", body)) return undefined;
+    const etag = etagFor(body);
+    const headers = new Headers(res.headers);
+    headers.delete("set-cookie");
+    headers.delete("content-length");
+    headers.set("cache-control", "public, max-age=86400");
+    headers.set("x-tv-cached-at", String(Date.now()));
+    headers.set("x-tv-byte-length", String(new Blob([body]).size));
+    headers.set("etag", etag);
+    if (version) headers.set("x-tv-version", version);
+    addVary(headers, "Accept-Encoding", "Cookie", "Authorization");
+    try {
+      const puts = [cache.put(key, new Response(body, { status: 200, headers }))];
+      if (stableKey !== key) {
+        puts.push(cache.put(stableKey, new Response(body, { status: 200, headers })));
+      }
+      await Promise.all(puts);
+    } catch {
+      // A failed put only costs the next request a re-render; the
+      // validated body is still served below.
+    }
+    return etag;
+  };
+
+  if (entry && entry.age < EDGE_FRESH_MS) return serveCached(request, kind, entry, "HIT", version);
   // HEAD is answered from a GET render: SSR returns no body for HEAD,
   // which body validation (correctly) rejects — that turned every
   // cold-cache HEAD into a 502 MISS-INVALID. The GET response is
@@ -245,57 +346,62 @@ export async function withEdgeCache(
   const getRequest = request.method === "HEAD"
     ? new Request(request.url, { method: "GET", headers: request.headers })
     : undefined;
-  if (cached && age < EDGE_SWR_MS) {
+  if (entry && entry.age < EDGE_SWR_MS) {
     // Revalidate in the background; store() validates, so a broken
-    // revalidation can never overwrite the good stale entry.
+    // revalidation can never overwrite the good stale entry. The
+    // promise is created and consumed inside this request's
+    // waitUntil scope — it is never shared with another request.
     (ctx as WaitCtx)?.waitUntil?.(
       origin(getRequest)
-        .then(async (res) => { await store(res, await res.clone().text()); })
+        .then(async (res) => { if (res.status === 200) await store(res, await res.text()); })
         .catch(() => undefined),
     );
-    return serveCached(request, kind, cached, cachedBody, "STALE", version);
+    return serveCached(request, kind, entry, "STALE", version);
   }
 
   let fresh: Response;
   try {
     fresh = await origin(getRequest);
   } catch (error) {
-    if (hasUsableStale) return serveCached(request, kind, cached!, cachedBody, "STALE-ERROR", version);
+    const stale = await staleOnError();
+    if (stale) return stale;
     throw error;
   }
 
   if (fresh.status >= 500 || fresh.status === 429) {
-    if (hasUsableStale) return serveCached(request, kind, cached!, cachedBody, "STALE-ERROR", version);
+    const stale = await staleOnError();
+    if (stale) return stale;
     const headers = new Headers(fresh.headers);
     headers.set("cache-control", "no-store");
     headers.set("x-tv-cache", "MISS");
-  if (version) headers.set("x-tv-version", version);
+    if (version) headers.set("x-tv-version", version);
     return new Response(request.method === "HEAD" ? null : fresh.body, { status: fresh.status, statusText: fresh.statusText, headers });
   }
 
   if (fresh.status === 200) {
-    const body = await fresh.clone().text();
+    const body = await fresh.text();
     if (!isValidCachedBody(kind, fresh.status, fresh.headers.get("content-type") ?? "", body)) {
-      if (hasUsableStale) return serveCached(request, kind, cached!, cachedBody, "STALE-ERROR", version);
+      const stale = await staleOnError();
+      if (stale) return stale;
       console.error(`[edge-cache] invalid 200 body for ${url.pathname} (${body.length} bytes, ${fresh.headers.get("content-type") ?? "no content-type"})`);
       return new Response("Temporarily unavailable", {
         status: 502,
         headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-tv-cache": "MISS-INVALID", "retry-after": "60" },
       });
     }
-    await store(fresh, body);
+    const etag = await store(fresh, body) ?? etagFor(body);
     const headers = new Headers(fresh.headers);
     headers.set("x-tv-cache", "MISS");
     if (version) headers.set("x-tv-version", version);
     headers.set("cache-control", publicCacheControl(kind));
-    const etag = etagFor(body, version);
     headers.set("etag", etag);
+    addVary(headers, "Accept-Encoding", "Cookie", "Authorization");
     if (ifNoneMatchHits(request, etag)) {
       headers.delete("content-length");
       return new Response(null, { status: 304, headers });
     }
     if (request.method === "HEAD") {
-      headers.set("content-length", String(new TextEncoder().encode(body).length));
+      headers.set("content-length", String(new Blob([body]).size));
       return new Response(null, { status: 200, headers });
     }
     headers.delete("content-length");

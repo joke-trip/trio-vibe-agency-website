@@ -32,9 +32,10 @@ describe("edge cache HEAD handling", () => {
     expect(res.status).toBe(200);
     expect(await res.text()).toBe("");
     expect(res.headers.get("content-length")).toBe(String(HTML.length));
-    expect(res.headers.get("etag")).toBe(etagFor(HTML, "v1"));
+    expect(res.headers.get("etag")).toBe(etagFor(HTML));
     expect(seen).toEqual(["GET"]);
-    expect(cache.store.size).toBe(1);
+    // Versioned entry + stable stale-if-error copy.
+    expect(cache.store.size).toBe(2);
 
     // Warm HEAD answers from the GET cache without touching origin.
     const res2 = await withEdgeCache(
@@ -59,7 +60,7 @@ describe("edge cache HEAD handling", () => {
     const url = new URL("https://triovibe.agency/en");
     await withEdgeCache(new Request(url), url, {}, origin, cache, "v1");
     const res = await withEdgeCache(
-      new Request(url, { headers: { "if-none-match": etagFor(HTML, "v1") } }),
+      new Request(url, { headers: { "if-none-match": etagFor(HTML) } }),
       url,
       {},
       async () => {
@@ -70,6 +71,20 @@ describe("edge cache HEAD handling", () => {
     );
     expect(res.status).toBe(304);
     expect(await res.text()).toBe("");
+  });
+
+  it("ETag is stable across deployment versions and Vary is declared", async () => {
+    const cache = fakeCache();
+    const url = new URL("https://triovibe.agency/ar");
+    const origin = async () =>
+      new Response(HTML, { status: 200, headers: { "content-type": "text/html" } });
+    const first = await withEdgeCache(new Request(url), url, {}, origin, cache, "v1");
+    // Same body under a new deployment version: same validator.
+    const second = await withEdgeCache(new Request(url), url, {}, origin, cache, "v2");
+    expect(second.headers.get("etag")).toBe(first.headers.get("etag"));
+    expect(first.headers.get("vary")).toContain("Accept-Encoding");
+    expect(first.headers.get("vary")).toContain("Cookie");
+    expect(first.headers.get("vary")).toContain("Authorization");
   });
 
   it("public cache policy revalidates but allows stale-if-error", () => {

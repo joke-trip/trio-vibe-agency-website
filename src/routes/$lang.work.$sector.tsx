@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { getSectorContent } from "@/lib/pages.functions";
 import type { Media } from "@/lib/content.types";
 import { cleanLegacyArabic, localized } from "@/lib/content.types";
-import { sectorAlias, sectorDetail } from "@/lib/fallback-content";
+import { sectorDetail } from "@/lib/fallback-content";
+import { sectorAlias } from "@/lib/route-aliases";
 import { marketTitle, pageHead, jsonLd } from "@/components/seo/meta";
 import { MediaImage } from "@/components/ui/media-image";
 import { Cta } from "@/components/ui/cta";
@@ -85,8 +86,8 @@ function SectorRoute() {
   const others = initial.sectors.filter((item) => item.slug !== sector.slug);
   return <main className="container-site pb-16 page-top">
     <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="mb-6 flex flex-wrap gap-2 text-sm text-muted-foreground">
-      <Link to="/$lang" params={{ lang }} className="inline-flex min-h-11 items-center hover:text-primary">Trio Vibe</Link><span aria-hidden>/</span>
-      <Link to="/$lang/work" params={{ lang }} className="inline-flex min-h-11 items-center hover:text-primary">{ar ? "معرض الأعمال" : "Portfolio"}</Link><span aria-hidden>/</span>
+      <Link to="/$lang" params={{ lang }} className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-primary">Trio Vibe</Link><span aria-hidden>/</span>
+      <Link to="/$lang/work" params={{ lang }} className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-primary">{ar ? "معرض الأعمال" : "Portfolio"}</Link><span aria-hidden>/</span>
       <span aria-current="page" className="text-primary">{localized(sector, "name", lang)}</span>
     </nav>
     <SectorStrip sectors={initial.sectors} counts={initial.sectorCounts} lang={lang} activeSlug={sector.slug} />

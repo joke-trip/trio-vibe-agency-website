@@ -12,6 +12,7 @@ import { fillGaps, preferDbBody } from "@/lib/content-merge";
 import { auditMetadata } from "@/lib/audit.server";
 import { isSafeDocumentPath, verifyDocumentSignature } from "@/lib/media.server";
 import { articleOgImage, pageHead } from "@/components/seo/meta";
+import { contactWebhookHeaders, signContactWebhook } from "@/lib/contact-webhook.server";
 
 const html = (body = "x".repeat(2000)) =>
   new Response(`<!doctype html><html><body>${body}${"x".repeat(2000)}</body></html>`, {
@@ -128,6 +129,31 @@ describe("edge cache validation", () => {
     expect(second.headers.get("x-tv-cache")).toBe("STALE-ERROR");
     expect(second.headers.get("cache-control")).not.toContain("max-age=86400");
   });
+
+  it("serves the previous deploy's copy stale when SSR fails after a release", async () => {
+    const cache = fakeCache();
+    const url = new URL("https://triovibe.agency/ar");
+    const first = await withEdgeCache(new Request(url), url, {}, async () => html("previous-release"), cache, "version-1");
+    expect(first.status).toBe(200);
+    // New deployment namespace is empty; origin now 500s. The stable
+    // stale-if-error copy must answer instead of the 500.
+    const second = await withEdgeCache(
+      new Request(url), url, {},
+      async () => new Response("err", { status: 503 }),
+      cache, "version-2",
+    );
+    expect(second.status).toBe(200);
+    expect(second.headers.get("x-tv-cache")).toBe("STALE-ERROR");
+    expect(await second.text()).toContain("previous-release");
+    // And a thrown origin error takes the same path.
+    const third = await withEdgeCache(
+      new Request(url), url, {},
+      async () => { throw new Error("1102"); },
+      cache, "version-2",
+    );
+    expect(third.status).toBe(200);
+    expect(third.headers.get("x-tv-cache")).toBe("STALE-ERROR");
+  });
 });
 
 describe("server content cache", () => {
@@ -146,6 +172,27 @@ describe("server content cache", () => {
     await new Promise((r) => setTimeout(r, 5));
     const value = await cachedContent("test-stale", async () => { throw new Error("db down"); }, 1);
     expect(value).toBe("v1");
+  });
+
+  it("never shares an in-flight promise between concurrent callers", async () => {
+    let calls = 0;
+    const load = async () => {
+      const mine = ++calls;
+      await new Promise((r) => setTimeout(r, 5));
+      return mine;
+    };
+    const [a, b] = await Promise.all([
+      cachedContent("test-no-share", load, 60_000),
+      cachedContent("test-no-share", load, 60_000),
+    ]);
+    // Each caller ran its own loader in its own context (Workers
+    // cross-request promise sharing is the P0 being removed); the
+    // resolved value is then reused within the TTL.
+    expect(calls).toBe(2);
+    expect([a, b].sort()).toEqual([1, 2]);
+    const third = await cachedContent("test-no-share", load, 60_000);
+    expect(calls).toBe(2);
+    expect(third).toBe(a);
   });
 
   it("stays bounded", async () => {
@@ -218,9 +265,37 @@ describe("migration and env hygiene", () => {
     expect(sql).not.toMatch(/drop table|delete from|truncate/i);
   });
 
+  it("admin binding migration binds confirmed accounts and drops user_metadata", () => {
+    const sql = readFileSync("supabase/migrations/202612160003_admin_bind_user_id.sql", "utf8");
+    expect(sql).toContain("email_confirmed_at is not null");
+    expect(sql).toContain("set user_id = u.id");
+    expect(sql).not.toContain("-> 'user_metadata'");
+    expect(sql).not.toMatch(/drop table|delete from|truncate/i);
+  });
+
+  it("grants migration limits site_settings to the public keys", () => {
+    const sql = readFileSync("supabase/migrations/202612160004_grants_site_settings.sql", "utf8");
+    expect(sql).toContain("key in ('brand', 'contact', 'seo', 'analytics')");
+    expect(sql).toContain("revoke insert, update, delete, truncate, references, trigger");
+    expect(sql).toContain("revoke all on public.contact_rate_limits from public, anon, authenticated");
+    expect(sql).not.toMatch(/drop table|delete from|truncate table/i);
+  });
+
+  it("contact webhook is HMAC-signed when a secret is configured", () => {
+    const payload = JSON.stringify({ event: "new_brief" });
+    const signed = contactWebhookHeaders(payload, "test-secret", "evt-1", 1_700_000_000_000);
+    expect(signed["x-triovibe-timestamp"]).toBe("1700000000");
+    expect(signed["x-triovibe-signature"]).toBe(signContactWebhook(payload, "test-secret", "1700000000"));
+    expect(signed["x-triovibe-signature"]).toMatch(/^sha256=[0-9a-f]{64}$/);
+    expect(signed["x-triovibe-event-id"]).toBe("evt-1");
+    // No secret available: unsigned, but still delivered.
+    const unsigned = contactWebhookHeaders(payload, undefined, null);
+    expect(unsigned["x-triovibe-signature"]).toBeUndefined();
+  });
+
   it(".env.example names every server variable the code reads", () => {
     const example = readFileSync(".env.example", "utf8");
-    for (const name of ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SITE_URL", "TURNSTILE_SECRET_KEY", "DOCUMENT_SIGNING_SECRET", "MEDIA_BASE_URL", "CONTACT_NOTIFICATION_WEBHOOK"]) {
+    for (const name of ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SITE_URL", "TURNSTILE_SECRET_KEY", "DOCUMENT_SIGNING_SECRET", "MEDIA_BASE_URL", "CONTACT_NOTIFICATION_WEBHOOK", "CONTACT_NOTIFICATION_WEBHOOK_SECRET"]) {
       expect(example).toContain(`${name}=`);
     }
     expect(readFileSync(".gitignore", "utf8")).toContain(".env");

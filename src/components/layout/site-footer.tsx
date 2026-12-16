@@ -3,7 +3,7 @@ import { LOGO_DATA_URI } from "@/lib/logo-data";
 import { trackEvent } from "@/lib/analytics";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 
-const linkClass = "flex min-h-11 items-center transition-colors hover:text-primary";
+const linkClass = "flex min-h-11 min-w-11 items-center transition-colors hover:text-primary";
 
 export function SiteFooter({ shell }: { shell: ShellContent }) {
   const { lang, contact } = shell;

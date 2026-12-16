@@ -25,7 +25,7 @@ const SERVICES = [
     title_en: "Branding & Design",
     title_ar: "العلامة والتصميم",
     body_en: "From the idea behind the brand to identity, packaging, profiles and print files ready to use.",
-    body_ar: "من فكرة العلامة إلى الهوية والعبوات والبروفايل وملفات الطباعة الجاهزة للاستخدام.",
+    body_ar: "من فكرة العلامة إلى الهوية والعبوات وملف الشركة وملفات الطباعة الجاهزة للاستخدام.",
     tags: [["branding-strategy","Positioning","تموضع"],["naming-verbal-identity","Naming","اختيار الاسم"],["brand-identity","Visual identity","هوية بصرية"],["packaging-design","Packaging","عبوات"],["company-profiles-presentations","Profiles","بروفايل شركة"],["print-design-production","Print design","تصميم مطبوعات"]],
     image: "https://media.triovibe.agency/site/v1/brand/detective-lapel.svg", href: "brand",
   },

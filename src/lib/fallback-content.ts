@@ -23,7 +23,7 @@ export const fallbackSectors = sectorRows.map(([slug, name_en, name_ar, intro_en
   seo_description_en: intro_en, seo_description_ar: intro_ar,
   sort_order: i + 1, visible: true, created_at: now, updated_at: now,
 })) as unknown as Tables<"sectors">[];
-export const sectorAlias: Record<string, string> = { agency: "agency-b2b", charity: "nonprofit-charity", nonprofit: "nonprofit-charity", business: "business-management", medical: "medical-clinics", beauty: "beauty-aesthetics", products: "products-ecommerce" };
+export { sectorAlias, categoryAlias } from "./route-aliases";
 // Correct Arabic names and sector descriptions regardless of legacy DB
 // spellings (ايجنسي/ادارة اعمال) and generic intros, so each sector shows
 // its own way of working immediately after publish.
@@ -165,14 +165,6 @@ export const fallbackCategories = [
   ["performance-media-buying", "Performance & Media Buying", "الأداء وشراء الإعلانات"],
   ["sector-guides", "Sector Guides", "أدلة القطاعات"],
 ].map(([slug, title_en, title_ar], i) => ({ id: `fallback-cat-${slug}`, slug, title_en, title_ar, sort_order: i + 1, visible: true, created_at: now, updated_at: now })) as unknown as Tables<"article_categories">[];
-// Legacy DB category slugs (brand12 / performance2026 style) map to the
-// canonical category; old URLs redirect instead of duplicating categories.
-export const categoryAlias: Record<string, string> = {
-  brand12: "brand-identity", "brand-12": "brand-identity", brand: "brand-identity",
-  performance2026: "performance-media-buying", "performance-2026": "performance-media-buying", performance: "performance-media-buying",
-  tips: "e-marketing-tips", sectors: "sector-guides",
-  "marketing-strategy": "e-marketing-tips", strategy: "e-marketing-tips",
-};
 export const articleCoverSector: Record<string, string> = Object.fromEntries(articleSeeds.map((a) => [a.slug, a.cover]));
 // Every article cover is a generated brand-identity creative in
 // public/articles/generated/ (compressed WebP, 1200x675) — never an old

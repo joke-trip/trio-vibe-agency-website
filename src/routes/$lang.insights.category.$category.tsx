@@ -1,5 +1,5 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
-import { categoryAlias } from "@/lib/fallback-content";
+import { categoryAlias } from "@/lib/route-aliases";
 import { getInsights } from "@/lib/insights.functions";
 import { localized } from "@/lib/content.types";
 import { InsightsIndex } from "@/components/insights/insights-index";

@@ -219,7 +219,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               />
               <span aria-hidden className="case-tape" />
               <img
-                src={caseCoverImage(item, ar)}
+                src={localThumb(caseCoverImage(item, ar))}
                 srcSet={localSrcSet(caseCoverImage(item, ar))}
                 sizes="(max-width: 640px) 92vw, 576px"
                 fetchPriority="low"

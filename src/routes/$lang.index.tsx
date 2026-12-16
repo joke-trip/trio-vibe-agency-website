@@ -8,7 +8,7 @@ export const Route = createFileRoute("/$lang/")({
   // server function caches the same window); sections themselves are
   // all in the initial DOM/SSR output.
   staleTime: 60_000,
-  loader: ({ params }) => getHomeContent({ data: { lang: params.lang as "en" | "ar" } }),
+  loader: ({ params }) => getHomeContent({ data: { lang: params.lang as "en" | "ar", scope: "home" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
     const title = marketTitle(loaderData?.seo[`title_${lang}`] ?? "", lang) || "Trio Vibe — Marketing Agency in Egypt, Saudi Arabia & the UAE";

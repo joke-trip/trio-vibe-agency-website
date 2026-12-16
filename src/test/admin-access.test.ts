@@ -31,7 +31,7 @@ describe("admin allowlist matching", () => {
     ).toEqual({ kind: "verified_email", bindUserId: true });
     expect(
       adminMatch(
-        { email: "abdoooha131ssan@gmail.com", user_metadata: { email_verified: true } },
+        { email: "abdoooha131ssan@gmail.com", app_metadata: { email_verified: true } },
         false,
       ),
     ).toEqual({ kind: "verified_email", bindUserId: true });
@@ -50,10 +50,23 @@ describe("admin allowlist matching", () => {
     });
   });
 
+  it("never accepts user_metadata.email_verified (user-editable in Supabase)", () => {
+    // The impersonation case: register a future allowlisted email,
+    // set the flag by hand, enrol own MFA. Must stay denied.
+    expect(
+      adminMatch(
+        { email: "abdoooha131ssan@gmail.com", user_metadata: { email_verified: true } },
+        false,
+      ),
+    ).toEqual({ kind: "denied", reason: "email_not_verified" });
+    expect(emailIsVerified({ user_metadata: { email_verified: true } })).toBe(false);
+    expect(emailIsVerified({ user_metadata: "nope" })).toBe(false);
+  });
+
   it("emailIsVerified only accepts explicit true flags", () => {
     expect(emailIsVerified({})).toBe(false);
     expect(emailIsVerified({ email_verified: "yes" })).toBe(false);
-    expect(emailIsVerified({ user_metadata: "nope" })).toBe(false);
+    expect(emailIsVerified({ email_verified: true })).toBe(true);
     expect(emailIsVerified({ app_metadata: { email_verified: true } })).toBe(true);
   });
 });

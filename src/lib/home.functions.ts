@@ -21,7 +21,12 @@ const sectionCopy: Record<string, Record<string, string>> = {
   process: { headline_en: "Diagnose first. Then build.", headline_ar: "نشخّص أولًا، ثم نبني.", sub_en: "Four phases, sized to your project.", sub_ar: "أربع مراحل، بحجم يناسب مشروعك." },
 };
 
-const input = z.object({ lang: z.enum(["en", "ar"]) });
+// scope "home" is the slim payload for /$lang only: the home template
+// renders sections/steps/documents/sectors/covers/media and hardcodes
+// its article picks and results, so services/capabilities/articles/
+// categories/stats (~40 KB of serialized SSR HTML) are neither queried
+// nor shipped. The services/work indexes keep the default full scope.
+const input = z.object({ lang: z.enum(["en", "ar"]), scope: z.enum(["home", "full"]).optional() });
 
 // Bucket visibility is NOT assumed: signed URLs first, public fallback
 // (resolveMedia/resolvePaths). Public URLs alone broke images live when
@@ -40,10 +45,11 @@ const MEDIA_COLUMNS = mediaSelect;
 export const getHomeContent = createServerFn({ method: "GET" })
   .inputValidator(input)
   .handler(async ({ data }) =>
-    cachedContent(`home|${data.lang}|${requestSiteUrl(process.env["SITE_URL"])}`, () => loadHomeContent(data.lang), undefined, { cacheIf: (v) => v.sections.length > 0 || v.stats.length > 0 }),
+    cachedContent(`home|${data.scope ?? "full"}|${data.lang}|${requestSiteUrl(process.env["SITE_URL"])}`, () => loadHomeContent(data.lang, data.scope ?? "full"), undefined, { cacheIf: (v) => v.sections.length > 0 || v.stats.length > 0 }),
   );
 
-async function loadHomeContent(lang: "en" | "ar") {
+async function loadHomeContent(lang: "en" | "ar", scope: "home" | "full") {
+    const slim = scope === "home";
     // Dynamic import: the 78KB fallback catalogue is server-only and
     // must not ride in the client bundle / modulepreload list.
     const { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices, fixSectorName } = await import("./fallback-content.server");
@@ -56,32 +62,32 @@ async function loadHomeContent(lang: "en" | "ar") {
     ] = await Promise.all([
       client.from("site_settings").select("key,value").then((r) => unwrapOr(r, [])) as Promise<SettingsRow[]>,
       client.from("sections").select(COLUMNS.sections).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
-      client.from("stats").select(COLUMNS.stats).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
-      client.from("capabilities").select(COLUMNS.capabilities).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      slim ? Promise.resolve([]) : client.from("stats").select(COLUMNS.stats).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      slim ? Promise.resolve([]) : client.from("capabilities").select(COLUMNS.capabilities).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
       client.from("process_steps").select(COLUMNS.process_steps).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
       client.from("documents").select(COLUMNS.documents).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
-      client.from("services").select(COLUMNS.services_list).eq("status", "published").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      slim ? Promise.resolve([]) : client.from("services").select(COLUMNS.services_list).eq("status", "published").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
       client.from("sectors").select(COLUMNS.sectors).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
-      client.from("articles").select(COLUMNS.articles_list).eq("status", "published").eq("visible", true).order("published_at", { ascending: false }).limit(3).then((r) => unwrapOr(r, [])),
-      client.from("article_categories").select(COLUMNS.article_categories).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      slim ? Promise.resolve([]) : client.from("articles").select(COLUMNS.articles_list).eq("status", "published").eq("visible", true).order("published_at", { ascending: false }).limit(3).then((r) => unwrapOr(r, [])),
+      slim ? Promise.resolve([]) : client.from("article_categories").select(COLUMNS.article_categories).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
     ]);
     // Fallback fills missing rows only; a row the owner unpublished
     // or hid in admin stays unpublished (fallback-guard.server.ts).
     const [suppressedSectors, suppressedServices, suppressedArticles] = await Promise.all([
       suppressedFallbackSlugs("sectors", fallbackSectors.map((f) => f.slug)),
-      suppressedFallbackSlugs("services", fallbackServices.map((f) => f.slug)),
-      suppressedFallbackSlugs("articles", fallbackArticles.map((f) => f.slug_en)),
+      slim ? Promise.resolve(new Set<string>()) : suppressedFallbackSlugs("services", fallbackServices.map((f) => f.slug)),
+      slim ? Promise.resolve(new Set<string>()) : suppressedFallbackSlugs("articles", fallbackArticles.map((f) => f.slug_en)),
     ]);
     const mergedSectors = fallbackSectors.filter((fb) => !suppressedSectors.has(fb.slug)).map((fb) => fixSectorName(sectors.find((r) => r.slug === fb.slug) ?? fb));
-    const mergedServices = [...services, ...fallbackServices.filter((fb) => !suppressedServices.has(fb.slug) && !services.some((r) => r.slug === fb.slug))].map((s) => ({ ...s, body_en: "", body_ar: "", seo_title_en: "", seo_title_ar: "", seo_description_en: "", seo_description_ar: "" }));
+    const mergedServices = slim ? [] : [...services, ...fallbackServices.filter((fb) => !suppressedServices.has(fb.slug) && !services.some((r) => r.slug === fb.slug))].map((s) => ({ ...s, body_en: "", body_ar: "", seo_title_en: "", seo_title_ar: "", seo_description_en: "", seo_description_ar: "" }));
     const disciplineSlugs = new Set(["brand", "content", "performance"]);
-    const mergedCapabilities = [...capabilities, ...fallbackServices
+    const mergedCapabilities = slim ? [] : [...capabilities, ...fallbackServices
       .filter((fb) => !suppressedServices.has(fb.slug) && !disciplineSlugs.has(fb.slug) && !capabilities.some((r) => r.title_en === fb.title_en))
       .map((fb) => ({ id: `fallback-cap-${fb.slug}`, discipline: fb.discipline, title_en: fb.title_en, title_ar: fb.title_ar, description_en: fb.intro_en, description_ar: fb.intro_ar, sort_order: fb.sort_order, visible: true, created_at: fb.created_at, updated_at: fb.updated_at }))];
     // List payloads never carry bodies/SEO internals into SSR HTML.
     const stripArticle = <T extends object>(row: T) => ({ ...row, body_en: "", body_ar: "", seo_title_en: "", seo_title_ar: "", seo_description_en: "", seo_description_ar: "", primary_keyword_en: null, primary_keyword_ar: null, search_intent_en: null, search_intent_ar: null });
-    const mergedArticles = [...articles, ...fallbackArticles.filter((fb) => !suppressedArticles.has(fb.slug_en) && !articles.some((a) => a.slug_en === fb.slug_en))].slice(0, 3).map(stripArticle);
-    const mergedCategories = [...categories, ...fallbackCategories.filter((c) => !categories.some((d) => d.slug === c.slug))];
+    const mergedArticles = slim ? [] : [...articles, ...fallbackArticles.filter((fb) => !suppressedArticles.has(fb.slug_en) && !articles.some((a) => a.slug_en === fb.slug_en))].slice(0, 3).map(stripArticle);
+    const mergedCategories = slim ? [] : [...categories, ...fallbackCategories.filter((c) => !categories.some((d) => d.slug === c.slug))];
     const ids = new Set<string>();
     [...sections.filter((s) => s.key !== "team"), ...mergedArticles].forEach((row) => {
       const mediaId = "media_id" in row ? row.media_id : (row as { cover_media_id?: string | null }).cover_media_id;
@@ -103,8 +109,9 @@ async function loadHomeContent(lang: "en" | "ar") {
     sectorMedia.forEach((row) => {
       if (row.sector_id) sectorCounts[row.sector_id] = (sectorCounts[row.sector_id] ?? 0) + 1;
     });
-    // Sector covers (first real image per sector) + a diverse creative wall
-    // (two images per sector, interleaved) so all 8 sectors are visible.
+    // Sector covers (first real image per sector) so all 8 sectors are
+    // visible. The old sectorWall duplicate set was rendered by no
+    // template; shipping it cost ~9 KB of SSR HTML per page.
     const bySector = new Map<string, typeof sectorMedia>();
     sectorMedia.forEach((row) => {
       if (!row.sector_id) return;
@@ -113,21 +120,19 @@ async function loadHomeContent(lang: "en" | "ar") {
     });
     const coverBySector = new Map(mergedSectors.map((sector) => [sector.id, bySector.get(sector.id)?.[0]] as const).filter(([, row]) => Boolean(row)));
     const coverRows = [...coverBySector.values()] as typeof sectorMedia;
-    const wallRows: typeof sectorMedia = [];
-    mergedSectors.forEach((sector) => { const list = bySector.get(sector.id) ?? []; const row = list[1] ?? list[0]; if (row) wallRows.push(row); });
     // Signing rounds in parallel: referenced media, brand logo/OG
-    // and sector covers/wall are independent.
+    // and sector covers are independent.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Documents link to the stable /downloads route below; signing
     // them here only minted expiring URLs nobody rendered.
     const [media, brandUrls, sectorSigned] = await Promise.all([
       resolveMedia(supabaseAdmin, mediaRows),
       resolvePaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]),
-      resolveMedia(supabaseAdmin, [...coverRows, ...wallRows]),
+      resolveMedia(supabaseAdmin, coverRows),
     ]);
     const sectorCovers: Record<string, (typeof sectorSigned)[string]> = {};
     coverBySector.forEach((row, sectorId) => { if (row && sectorSigned[row.id]) sectorCovers[sectorId] = sectorSigned[row.id]!; });
-    const sectorWall = wallRows.map((row) => sectorSigned[row.id]).filter(Boolean);
+    const sectorWall: never[] = [];
     const caseCovers: Record<string, never> = {};
     return {
       ...parsed,

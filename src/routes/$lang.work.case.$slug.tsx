@@ -121,7 +121,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
   return (
     <main className="container-site pb-14 page-top">
       <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="text-sm text-muted-foreground">
-        <Link className="inline-flex min-h-11 items-center hover:text-primary" to="/$lang/work" params={{ lang }}>{ar ? "معرض الأعمال" : "Portfolio"}</Link>
+        <Link className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-primary" to="/$lang/work" params={{ lang }}>{ar ? "معرض الأعمال" : "Portfolio"}</Link>
         <span aria-hidden> / </span>
         <span aria-current="page" className="[unicode-bidi:plaintext]">{study.client}</span>
       </nav>

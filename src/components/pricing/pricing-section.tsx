@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import { BrandSelect, WhatsAppIcon } from "@/components/ui/brand-select";
 import { budgetFitKind, estimateRange, planRecommendation, recommendedPlanSlug } from "@/lib/pricing-estimate";
 import { contactHref } from "@/lib/contact-prefill";
-import { planDetails } from "@/lib/master-audit-content";
+import { LAUNCH_OUTPUTS, planDetails } from "@/lib/plan-details";
 import { trackEvent } from "@/lib/analytics";
 import { PLAN_RANGES } from "@/lib/pricing-ranges";
 import { RouteLink as Link, SmartLink } from "@/components/ui/internal-link";
@@ -134,7 +134,10 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
                  narrower than the one below it, whatever features the
                  admin saved. Skipped only when the saved features already
                  say it (the home teaser list does). */
-              const features = ar ? p.features_ar : p.features_en;
+              // Launch outputs are single-sourced (LAUNCH_OUTPUTS) so the
+              // home teaser and this page can never diverge, whatever
+              // feature text was saved for the plan.
+              const features = p.slug === "launch" ? [...(ar ? LAUNCH_OUTPUTS.ar : LAUNCH_OUTPUTS.en)] : ar ? p.features_ar : p.features_en;
               const includes = p.slug === "partner" && !features.some(f => /growth|النمو/i.test(f))
                 ? (ar ? "كل ما في باقة النمو: نظام المحتوى الشهري وإدارة السوشيال ميديا والحملات المدفوعة وشراء الإعلانات والمراجعة الشهرية" : "Everything in Growth: the monthly content system, social media management, paid campaigns & media buying, and the monthly review")
                 : null;

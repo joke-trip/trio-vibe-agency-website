@@ -10,14 +10,28 @@
   never stored, poisoned entries are deleted, and with no valid stale
   copy an invalid 200 becomes a no-store 502.
 - Origin 5xx/429/invalid/throw serves the last valid copy stale for
-  up to a day (`x-tv-cache: STALE-ERROR`).
+  up to a day (`x-tv-cache: STALE-ERROR`). A version-independent
+  stable copy is kept for exactly this path (read only on origin
+  failure, never served fresh), so stale-if-error also works on the
+  first requests after a deploy when the new version namespace is
+  still empty.
+- ETag is a deterministic hash of the body alone (stable across
+  deploys); public HTML/feeds declare
+  `Vary: Accept-Encoding, Cookie, Authorization` (root also
+  `Accept-Language`). HIT/STALE answers stream the stored body via
+  resolved metadata (cached-at/ETag/byte-length) without decoding or
+  re-hashing it, and a cache HIT never imports the SSR bundle.
 - Tracking params are stripped from cache keys; `?page=1` 301s to the
   bare listing URL. Asset cache headers apply only to 200s (a 404
   asset is no longer immutable for a year); 5xx is always no-store.
 
 ## Content cache & Supabase load
-- In-isolate cache is bounded (200 keys), refuses degraded payloads
-  (`cacheIf`), and serves stale-if-error for 1 h with the error logged.
+- In-isolate cache stores resolved values only — never an in-flight
+  Promise (Workers cross-request promise sharing caused intermittent
+  SSR 500s; same for the SSR entry import in `src/server.ts`).
+  Bounded (200 keys), refuses degraded payloads (`cacheIf`), serves
+  stale-if-error for 1 h with the error logged and a 30 s retry
+  backoff while stale data is available.
 - Every server Supabase fetch has a 5 s timeout
   (`src/lib/fetch-timeout.ts`; the same one-liner is in the generated
   `client.server.ts`/`auth-middleware.ts` — reapply after regen).
@@ -44,11 +58,33 @@
   server-side and stamped with a server-fixed version, rate limit
   keyed on `cf-connecting-ip` (not spoofable XFF), honeypot + timing
   trap (too fast / future / stale), event_id dedupe.
+- Webhook deliveries are HMAC-SHA256 signed
+  (`x-triovibe-signature: sha256=…` over `<timestamp>.<body>`, plus
+  `x-triovibe-timestamp`/`x-triovibe-event-id`) when
+  `CONTACT_NOTIFICATION_WEBHOOK_SECRET` is set; unsigned only when
+  no secret is configured. The webhook itself is still unset live,
+  so no instant notifications until both vars are configured.
 - Migration `202612160001` encodes the previously manual-only SQL:
   revoke anon/authenticated insert, attribution + consent columns,
   guarded unique event_id index, admin write grants, and closing
   anonymous listing of the media storage bucket. Idempotent; no data
   modified. Auto-applies on merge to main (Supabase GitHub sync).
+
+## Admin allowlist & grants
+
+- `user_metadata.email_verified` is never accepted (user-editable in
+  Supabase): code (`src/admin/admin-access.ts`) and SQL
+  (`private.email_is_verified()`) accept only the top-level claim and
+  `app_metadata`. Migration `202612160003` first binds
+  `admin_users.user_id` from confirmed auth accounts (exact single
+  email match, not already bound elsewhere), then drops the
+  user_metadata branch — bound rows need no email claim at all.
+- Migration `202612160004`: `site_settings` public reads limited to
+  `brand`/`contact`/`seo`/`analytics` (the only keys the site
+  renders); PUBLIC loses all table grants, anon is SELECT-only,
+  authenticated loses truncate/references/trigger and insert/delete
+  on contact/audit/rate-limit tables. Admin/editor CRUD behind RLS
+  is unchanged.
 
 ## Audit logs
 - Every admin mutation (create/update/delete/reorder/relations/

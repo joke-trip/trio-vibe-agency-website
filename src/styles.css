@@ -120,8 +120,8 @@
   --motion-time-69: 0ms;
   --type-display: "Poppins", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --type-body: "Poppins", "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --type-ar-display: "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --type-ar-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --type-ar-display: "Poppins", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --type-ar-body: "Poppins", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --type-tracking-1: 0.16em;
   --type-tracking-2: 0 !important;
   --type-tracking-3: 0;
@@ -212,7 +212,7 @@
   --section-pad:clamp(1.5rem,4vw,2.75rem);
   --card-radius:1rem;--card-shadow:0 18px 42px -30px rgb(0 0 0/.9);
   --header-offset:calc(7rem + env(safe-area-inset-top));--icon-btn:2.75rem;
-  --type-ar-heading:"Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --type-ar-heading:"Poppins","Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif;
 }
 
 @layer base {
@@ -423,7 +423,7 @@ section[id]{scroll-margin-top:5.5rem}
 
 /* --- Distinctive brand type system (2026-12-13 professional pass) --- */
 .headline-accent{font-family:var(--type-display);font-style:normal;font-weight:var(--type-weight-3)}
-html[dir="rtl"] h1 .headline-accent,html[dir="rtl"] h2 .headline-accent,html[dir="rtl"] h3 .headline-accent{font-family:var(--type-ar-heading,"Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif)}
+html[dir="rtl"] h1 .headline-accent,html[dir="rtl"] h2 .headline-accent,html[dir="rtl"] h3 .headline-accent{font-family:var(--type-ar-heading,"Poppins","Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif)}
 html[dir="rtl"] .headline-accent{
   font-weight:var(--type-weight-3);
   background: var(--gradient-orange);
@@ -453,7 +453,7 @@ html[dir="rtl"] .loading-bar i{transform-origin:right}
 .loading-pct{position:absolute;bottom:calc(18vh + 1rem);left:50%;transform:translateX(-50%);font-family:var(--type-display);font-size:var(--type-size-15);letter-spacing:var(--type-tracking-5);color:var(--brand-orange-soft)}
 @keyframes loading-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 /* custom checkbox/textarea brand states */
-input[type="checkbox"].brand-check{appearance:none;width:1.35rem;height:1.35rem;border-radius:.4rem;border:1.5px solid var(--border);background:var(--card);display:grid;place-content:center;cursor:pointer;transition:background var(--motion-time-19),border-color var(--motion-time-19);flex-shrink:0}
+input[type="checkbox"].brand-check{appearance:none;width:1.5rem;height:1.5rem;border-radius:.4rem;border:1.5px solid var(--border);background:var(--card);display:grid;place-content:center;cursor:pointer;transition:background var(--motion-time-19),border-color var(--motion-time-19);flex-shrink:0}
 input[type="checkbox"].brand-check::before{content:"";width:.8rem;height:.8rem;transform:scale(0);transition:transform var(--motion-time-20) var(--ease-premium);background:var(--primary-foreground);clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%)}
 input[type="checkbox"].brand-check:checked{background:var(--primary);border-color:var(--primary)}
 input[type="checkbox"].brand-check:checked::before{transform:scale(1)}
@@ -2517,6 +2517,8 @@ main :where(p,li){text-wrap:pretty}
 /* Compact presentation pass: no cropped detective labels, sane type weights. */
 .hero-detective-label{max-width:7.5rem;white-space:normal;text-align:center;line-height:1.35}
 .font-black{font-weight:800}
+html[dir="rtl"] .font-black{font-weight:700}
+html[dir="rtl"] :where(h1,h2,h3).font-black{font-weight:800}
 html[dir="rtl"] h1{line-height:1.28}
 html[dir="rtl"] :where(h2,h3){line-height:1.4}
 
@@ -2606,3 +2608,12 @@ html.is-zoomed header .backdrop-blur-md,html.is-zoomed .hdr-bar{
      repaint on every scroll/zoom frame; dots stay, mask goes. */
   body::before{mask-image:none;-webkit-mask-image:none;opacity:.5}
 }
+
+/* Pre-hydration mobile menu (CSS-only): the checkbox toggles a static
+   SSR link panel until React hydrates and the fallback unmounts. */
+.prehydration-menu-toggle{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.prehydration-menu{display:none}
+.prehydration-menu-toggle:checked ~ .prehydration-menu{display:flex}
+.prehydration-menu-toggle:checked ~ .container-site .hdr-burger{border-color:var(--primary)}
+.prehydration-menu-toggle:focus-visible ~ .container-site .prehydration-menu-label{outline:2px solid var(--ring);outline-offset:4px}
+@media(min-width:1024px){.prehydration-menu,.prehydration-menu-label,.prehydration-menu-toggle{display:none!important}}

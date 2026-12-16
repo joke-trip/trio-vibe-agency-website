@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Lang, Media } from "@/lib/content.types";
 import { cleanLegacyArabic } from "@/lib/content.types";
+import { mediumDerivativeSrc } from "@/lib/responsive-image";
 
 // Unified aspect ratios for every image slot on the site. Callers pass
 // `ratio="card"` (etc.) instead of inventing a new proportion; an explicit
@@ -51,8 +52,11 @@ export function MediaImage({ media, lang, className = "", imageClassName = "", e
       <picture className="block h-full w-full">
         {media.avifSrcSet ? <source type="image/avif" srcSet={media.avifSrcSet} sizes={sizes} /> : null}
         {media.webpSrcSet ? <source type="image/webp" srcSet={media.webpSrcSet} sizes={sizes} /> : null}
+        {/* Fallback src is the medium derivative, never the >1 MB
+            original (that stays for the lightbox): scanners/crawlers
+            and no-<picture> browsers fetch src even with a srcSet. */}
         <img
-          src={media.src} alt={finalAlt} width={media.width} height={media.height}
+          src={mediumDerivativeSrc(media.webpSrcSet, media.avifSrcSet) ?? media.src} alt={finalAlt} width={media.width} height={media.height}
           loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "low"} decoding="async"
           className={`h-full w-full ${fitContain ? `object-contain object-center ${textSafe ? "p-2 sm:p-3" : ""}` : "object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.035] motion-reduce:transition-none"} ${imageClassName}`}
           style={{ objectPosition }}

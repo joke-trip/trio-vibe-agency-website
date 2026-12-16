@@ -48,7 +48,7 @@ const SITUATIONS = [
     lead_en: "Decision makers need a clear position and proof they can defend internally.",
     lead_ar: "صاحب القرار محتاج تموضعًا واضحًا ودليلًا يقدر يدافع عنه داخل شركته.",
     signs_en: ["The profile does not explain the value", "Enquiries are broad and unqualified", "Sales materials tell different stories"],
-    signs_ar: ["البروفايل مش بيشرح القيمة بوضوح", "الطلبات عامة وغير مؤهلة", "مواد البيع بتحكي قصص مختلفة"],
+    signs_ar: ["ملف الشركة مش بيشرح القيمة بوضوح", "الطلبات عامة وغير مؤهلة", "مواد البيع بتحكي قصص مختلفة"],
     connect_en: ["Positioning and message system", "Company profile and presentations", "Website and qualified enquiry path"],
     connect_ar: ["نظام تموضع ورسائل", "بروفايل شركة وعروض تقديمية", "موقع ومسار طلبات مؤهلة"],
   },

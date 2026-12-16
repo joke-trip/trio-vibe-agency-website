@@ -30,10 +30,10 @@ export function BrandCharacter({ src, label, tag, className = "", imgClassName =
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
       <motion.div {...(reduced ? {} : { style: { rotateX, rotateY, transformStyle: "preserve-3d" as const }, animate: inView ? { y: [0, -4, 0] } : { y: 0 } })}
         transition={{ repeat: Infinity, duration: 5.5, ease: "easeInOut" }}>
-        <img src={src} alt={label ?? "Trio Vibe brand artwork"} width={BRAND_IMAGE_DIMS[src]?.width ?? 760} height={BRAND_IMAGE_DIMS[src]?.height ?? 912} draggable={false} loading={eager ? "eager" : "lazy"} decoding="async"
+        <img src={src} alt="" aria-hidden width={BRAND_IMAGE_DIMS[src]?.width ?? 760} height={BRAND_IMAGE_DIMS[src]?.height ?? 912} draggable={false} loading={eager ? "eager" : "lazy"} decoding="async"
           className={`pointer-events-none h-auto w-full object-contain drop-shadow-[0_24px_44px_rgba(0,0,0,0.65)] ${imgClassName}`} />
         {tag ? (
-          <span className="absolute bottom-3 start-3 -rotate-3 rounded-md border border-primary/50 bg-black/75 px-2.5 py-1 text-xs font-bold text-primary backdrop-blur-sm">
+          <span className="absolute bottom-3 start-3 max-w-[calc(100%-1.5rem)] -rotate-3 whitespace-normal break-words rounded-md border border-primary/50 bg-black/75 px-2.5 py-1 text-center text-xs font-bold leading-tight text-primary backdrop-blur-sm">
             {tag}
           </span>
         ) : null}

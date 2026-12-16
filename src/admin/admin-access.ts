@@ -1,12 +1,19 @@
 // Admin allowlist matching rules (pure, unit-tested).
 //
 // The allowlist row is matched by user_id first. The email fallback
-// exists only so the owner row seeded by email (db/seed.sql) keeps
+// exists only so an allowlist row seeded by email (db/seed.sql) keeps
 // working before its user_id is bound — and it is allowed ONLY when
 // the token proves the email is verified. Without that, anyone who
 // could register an account with the owner's email (if sign-ups are
 // open and confirmation is off) would inherit admin by email match,
 // MFA enrolment on their own account included.
+//
+// `user_metadata` is editable by the user themselves in Supabase, so
+// a user_metadata.email_verified flag proves nothing and is never
+// accepted here (or in the SQL mirror, private.email_is_verified()).
+// Only the top-level claim and app_metadata — neither user-writable —
+// count. Existing rows are bound to user_id by migration
+// 202612160003, so the primary path needs no email claim at all.
 //
 // On a verified-email match the caller binds admin_users.user_id to
 // the token subject, so every later login matches by id alone.
@@ -20,8 +27,6 @@ function verifiedFlag(value: unknown): boolean {
 /** True when the JWT claims prove ownership of the email address. */
 export function emailIsVerified(claims: AdminClaims): boolean {
   if (verifiedFlag(claims["email_verified"])) return true;
-  const userMeta = claims["user_metadata"];
-  if (userMeta && typeof userMeta === "object" && verifiedFlag((userMeta as AdminClaims)["email_verified"])) return true;
   const appMeta = claims["app_metadata"];
   if (appMeta && typeof appMeta === "object" && verifiedFlag((appMeta as AdminClaims)["email_verified"])) return true;
   return false;

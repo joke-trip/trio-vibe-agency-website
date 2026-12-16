@@ -20,6 +20,10 @@ Rebuild from zero, in this order:
 10. `202612160001_contact_security_admin_grants.sql` — grants/security
 11. `202612160002_admin_email_verified.sql` — verified-email admin match
     (read its owner-lockout check before applying to live)
+12. `202612160003_admin_bind_user_id.sql` — bind admin user_id from
+    confirmed auth accounts; drop the user_metadata email branch
+13. `202612160004_grants_site_settings.sql` — site_settings public
+    keys only (brand/contact/seo/analytics); broad grants narrowed
 
 Then seed with `db/seed.sql` if needed. The `db/*.sql` files are
 manual one-offs already folded into the migrations above where noted;
