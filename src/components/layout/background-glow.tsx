@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 /**
  * Living hologram background for the whole page, in the language of
- * the first hero hologram (welcome-3d): tilted orbital rings, an
+ * the first hero hologram: tilted orbital rings, an
  * orbiting light, a perspective floor grid, a slow sheen sweep and
  * floating dots on brand black/orange. Pure CSS transform/opacity,
  * no JS animation; reduced-motion and tab-hidden pause live in
@@ -20,7 +20,7 @@ export function BackgroundGlow() {
     );
     const scan = () =>
       document
-        .querySelectorAll(".evidence-figure,.marquee-track,.welcome3d,.hero-detective-figure,.hdr-tape-track")
+        .querySelectorAll(".evidence-figure,.marquee-track,.case-file-detective,.hdr-tape-track")
         .forEach((el) => io.observe(el));
     // Same hydration guard as the root observer: do not mutate SSR
     // classNames until the lazy route tree has hydrated.

@@ -92,7 +92,7 @@ export function HomePage({ content }: { content: HomeContent }) {
         logos, cases, testimonials and sectors keep every item and their
         order, but share one frame and tighter inner spacing so the
         evidence reads once, in sequence, instead of repeating itself. */}
-    <section aria-label={lang === "en" ? "Proof: results, brands, cases, testimonials and sectors" : "الإثبات: النتائج والعلامات ودراسات الحالة وآراء العملاء والقطاعات"} className="proof-cluster border-y border-border/60 bg-card/20 [&_section]:py-4 sm:[&_section]:py-5">
+    <section aria-label={lang === "en" ? "Proof: results, brands, cases, testimonials and sectors" : "الإثبات: النتائج والعلامات ودراسات الحالة وآراء العملاء والقطاعات"} className="proof-cluster border-y border-primary/25 bg-card/20 [&_section]:py-4 sm:[&_section]:py-5">
       {section("proof") ? <Proof compact section={section("proof")!} cases={content.cases} media={content.media} lang={lang} /> : null}
       <Partners lang={lang} />
       <CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Case studies" : "02 — دراسات الحالة"} />
@@ -110,6 +110,7 @@ export function HomePage({ content }: { content: HomeContent }) {
     <section id="start" className="container-site py-6 sm:py-8 lg:py-10">
       <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-4 py-5 text-center sm:px-24 sm:py-8 lg:px-36">
         <div aria-hidden className="hero-glow" />
+        <p aria-hidden className="case-file-no absolute start-4 top-0 z-10 !mt-0">{lang === "en" ? "Case file · No. 2026-001" : "ملف قضية · رقم 2026-001"}</p>
         <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/prop-exhibit-tag.webp" className="pointer-events-none absolute end-4 top-5 z-0 w-16 opacity-90 sm:end-6 sm:w-24 lg:w-28" />
         <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-approaching.webp" tag={lang === "en" ? "Your move." : "دورك الآن."} className="pointer-events-none absolute bottom-5 start-5 z-0 hidden w-24 md:block lg:w-28" />
         <p className="eyebrow relative z-10">{lang === "en" ? "10 — Let's build" : "10 — لنبدأ"}</p>
