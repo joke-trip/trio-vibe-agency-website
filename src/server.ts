@@ -5,6 +5,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { runWithRequestEnv } from "./lib/request-env.server";
 import { languageRedirect, SHORT_REDIRECTS } from "./lib/short-redirects";
 import { isPrivatePath, withEdgeCache } from "./lib/edge-cache";
+import { BACKFILL_PATH, handleBackfill } from "./lib/backfill-endpoint.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -110,6 +111,9 @@ export default {
     // Browsers and crawlers probe /favicon.ico even when the page
     // declares a PNG icon; it 404'd. Send them to the real icon.
     const url = new URL(request.url);
+    if (url.pathname === BACKFILL_PATH) {
+      return applyHeaders(request, await runWithRequestEnv(env, () => handleBackfill(request, env)));
+    }
     // ?page=1 is the same document as the bare listing URL; serving
     // both split canonical signals and minted a second edge entry.
     if ((request.method === "GET" || request.method === "HEAD") && /^\/(ar|en)\/insights(\/category\/[^/]+)?$/.test(url.pathname) && url.searchParams.get("page") === "1") {
