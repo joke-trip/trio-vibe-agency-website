@@ -368,7 +368,7 @@ footer .container-site{text-align:start}
 @media (max-width:640px){}
 
 /* --- Living orange background (visible, scroll-linked) --- */
-@media (prefers-reduced-motion:reduce){.tv-bg-glow{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.tv-bg *{animation:none!important}}
 
 /* --- Restructure + animation pass (Emil/GSAP principles, Velvet ease) --- */
 .card-lift{transition:transform var(--motion-time-3) var(--ease-out),border-color var(--motion-time-3) var(--ease-out)}
@@ -674,22 +674,11 @@ html[dir="rtl"] .stat-bar i{transform-origin:right center}
   .stat-counter.is-landed .stat-live{animation:none!important}
 }
 
-/* --- Animated brand lights background 2026-12-13 --- */
-.tv-light-a{width:340px;height:340px;top:8%;left:4%;background:radial-gradient(circle,oklch(81.2% .135 62/.34) 0%,transparent 68%);animation:tvLightDriftA var(--motion-time-42) ease-in-out infinite alternate}
-.tv-light-b{width:260px;height:260px;top:52%;right:2%;background:radial-gradient(circle,oklch(72.3% .181 48.5/.36) 0%,transparent 68%);animation:tvLightDriftB var(--motion-time-43) ease-in-out infinite alternate}
-.tv-light-c{width:190px;height:190px;bottom:6%;left:22%;background:radial-gradient(circle,oklch(88% .12 70/.30) 0%,transparent 68%);animation:tvLightDriftA var(--motion-time-44) ease-in-out infinite alternate-reverse}
-@keyframes tvLightDriftA{from{transform:translate3d(0,0,0) scale(.9);opacity:.65}50%{opacity:1}to{transform:translate3d(16vw,12vh,0) scale(1.18);opacity:.8}}
-@keyframes tvLightDriftB{from{transform:translate3d(0,0,0) scale(1.12);opacity:.85}50%{opacity:.6}to{transform:translate3d(-14vw,-16vh,0) scale(.88);opacity:1}}
-@keyframes tvBeamSweep{from{transform:rotate(14deg) translateX(-16vw);opacity:.55}to{transform:rotate(14deg) translateX(14vw);opacity:1}}
-@media(max-width:768px){
-  .tv-pointer-light{width:380px;height:380px;margin:-190px 0 0 -190px}
-  .tv-light-a{width:240px;height:240px}
-  .tv-light-b{width:200px;height:200px}
-  .tv-beam{width:52vw}
-}
-@media(prefers-reduced-motion:reduce){
-  .tv-light,.tv-beam{animation:none!important}
-}
+/* --- Unified evidence background 2026-12-16: ring, thread, pins.
+   Transform/opacity only; one slow rhythm, brand black/orange. --- */
+@keyframes tvEvidenceRing{from{transform:scale(.96) rotate(0deg);opacity:.5}to{transform:scale(1.04) rotate(6deg);opacity:.85}}
+@keyframes tvEvidenceThread{from{transform:rotate(-18deg) translate3d(-4%,0,0);opacity:.35}to{transform:rotate(-18deg) translate3d(4%,0,0);opacity:.7}}
+@keyframes tvEvidencePin{from{transform:scale(.8);opacity:.35}to{transform:scale(1.25);opacity:.95}}
 
 /* --- Improvement plan P0/P2: calmer lights outside hero, contrast, Welcome depth --- */
 .text-muted-foreground{color:oklch(89% .01 60)}
@@ -1348,7 +1337,7 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
    promote only while actually interacting. */
 a.will-change-transform,.btn-primary,.btn-secondary,.btn-chip,.btn-chip-active,
 .hero-line,.case-photo,.hdr-glow,.hdr-thread,.hdr-pin,.hdr-tape-track,
-.tv-pointer-light,.tv-light,.loading-screen .loading-logo{will-change:auto}
+.tv-bg *, .loading-screen .loading-logo{will-change:auto}
 a.will-change-transform:hover,a.will-change-transform:focus-visible,
 .btn-primary:hover,.btn-secondary:hover,.btn-chip:hover,.btn-chip-active:hover{will-change:transform}
 /* Fewer, slower infinite animations on phones; identity motion (card
@@ -1359,7 +1348,6 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
     animation:none;
     opacity:.85;
   }
-  .tv-light{animation:none}
   .welcome3d-ring-b,.welcome3d-dot-b,.welcome3d-dot-c{display:none}
   .welcome3d-orbit{animation-duration:var(--motion-time-42)}
   .welcome3d-sheen{animation-duration:var(--motion-time-13)}
@@ -1614,7 +1602,7 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
     width:min(560px,94%);
   }}
 @media(max-width:768px){
-  .tv-light-c,.tv-beam{display:none}
+  .tv-evidence-pin-c{display:none}
     #top .welcome3d-ring-b,#top .welcome3d-orbit,#top .welcome3d-dot{animation-play-state:paused}
 }
 
@@ -1640,7 +1628,7 @@ html[dir="rtl"] .eyebrow-line{transform-origin:right center}
 }
 
 /* Ambient glow/drift pauses while the tab is hidden (hero sets the class). */
-html.tab-hidden body::after,html.tab-hidden .hero-glow,html.tab-hidden .tv-bg-glow,
+html.tab-hidden body::after,html.tab-hidden .hero-glow,html.tab-hidden .tv-bg *,
 html.tab-hidden #top::before{animation-play-state:paused}
 /* Visible keyboard focus on the hero detective button. */
 /* Touch targets >=44px (unlayered rules below beat the layered utilities,
@@ -1744,10 +1732,10 @@ svg.lucide{stroke-width:1.75;flex:none}
 @media(max-width:640px){
   .welcome3d-orbit,.welcome3d-dot{display:none}
   .welcome3d-ring-b{display:none}
-  .tv-light-c,.tv-beam{display:none}
+  .tv-evidence-pin-c{display:none}
   .proof-cluster section{padding-block:.85rem}
 }
-@media(prefers-reduced-motion:reduce){.welcome3d-orbit,.welcome3d-dot,.tv-beam{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.welcome3d-orbit,.welcome3d-dot,.tv-bg *{animation:none!important}}
 
 /* Fix round 2026-12-15: one loader timing, hero CTA earlier on phones. */
 html,body{background-color:#050403}
@@ -1788,10 +1776,9 @@ html,body{background-color:#050403}
   opacity:.9;
 }
 /* Floor reflection: soft mirrored glow under the card. */
-/* Background: single ambient rhythm; beam/lights share one duration. */
-.tv-light-a,.tv-light-b,.tv-light-c,.tv-beam{animation-duration:26s}
+/* Background: single ambient rhythm shared by ring, thread and pins. */
 @media(max-width:640px){
-  .tv-light-b{display:none}
+  .tv-evidence-pin-b{display:none}
   .hero-main .welcome3d{aspect-ratio:16/8.8}
 }
 /* Sections/cards/scrollers: one shell rhythm. */
@@ -2027,65 +2014,50 @@ body{
   radial-gradient(60% 40% at 8% 100%,oklch(19% .032 42/.5) 0%,transparent 60%),
   linear-gradient(180deg,#0d0906 0%,#070504 45%,#0a0705 100%);
 }
-.tv-bg-glow{
+.tv-evidence-ring{
   position:absolute;
-  top:-18vh;
-  inset-inline-end:-12vw;
-  border-radius:50%;
-  width:54vw;
-  height:54vw;
-  max-width:560px;
-  max-height:560px;
-  background:radial-gradient(circle,oklch(72.3% .181 48.5/.20) 0%,oklch(58.6% .171 39/.08) 42%,transparent 68%);
-}
-.tv-bg-glow-b{
-  top:auto;
-  bottom:-30vh;
-  inset-inline-end:auto;
-  inset-inline-start:-16vw;
-  width:44vw;
-  height:44vw;
-  max-width:460px;
-  max-height:460px;
-  background:radial-gradient(circle,oklch(81.2% .135 62/.13) 0%,transparent 68%);
-}
-.tv-light{
-  position:absolute;
+  top:-22vmin;
+  inset-inline-end:-18vmin;
+  width:72vmin;
+  height:72vmin;
+  max-width:620px;
+  max-height:620px;
   border-radius:50%;
   pointer-events:none;
-  will-change:transform,opacity;
-  opacity:.32;
-}.tv-beam{
+  background:repeating-radial-gradient(circle,transparent 0 26px,oklch(72.3% .181 48.5/.14) 26px 27px,transparent 27px 54px);
+  -webkit-mask-image:radial-gradient(circle,#000 0 58%,transparent 72%);
+  mask-image:radial-gradient(circle,#000 0 58%,transparent 72%);
+  animation:tvEvidenceRing 26s ease-in-out infinite alternate;
+}
+.tv-evidence-thread{
   position:absolute;
-  top:-30%;
-  left:55%;
-  width:34vw;
-  height:160%;
+  top:38%;
+  left:-20%;
+  width:140%;
+  height:2px;
   pointer-events:none;
-  background:linear-gradient(100deg,transparent,oklch(72.3% .181 48.5/.10) 45%,oklch(88% .12 70/.16) 50%,oklch(72.3% .181 48.5/.10) 55%,transparent);
-  transform:rotate(14deg);
-  animation:tvBeamSweep var(--motion-time-45) ease-in-out infinite alternate;
-  opacity:.25;
-}.tv-pointer-light{
+  background:linear-gradient(90deg,transparent,oklch(72.3% .181 48.5/.55) 30%,oklch(81.2% .135 62/.8) 50%,oklch(72.3% .181 48.5/.55) 70%,transparent);
+  animation:tvEvidenceThread 26s ease-in-out infinite alternate;
+}
+.tv-evidence-pin{
   position:absolute;
-  top:0;
-  left:0;
+  width:10px;
+  height:10px;
   border-radius:50%;
   pointer-events:none;
-  will-change:transform;
-  background:radial-gradient(circle,oklch(72.3% .181 48.5/.30) 0%,oklch(58.6% .171 39/.14) 42%,transparent 68%);
-  opacity:.5;
-  width:380px;
-  height:380px;
-  margin:-190px 0 0 -190px;
+  background:radial-gradient(circle at 35% 35%,oklch(88% .12 70),oklch(72.3% .181 48.5) 60%,oklch(58.6% .171 39));
+  box-shadow:0 0 18px 4px oklch(72.3% .181 48.5/.45);
+  animation:tvEvidencePin 5.2s ease-in-out infinite alternate;
 }
+.tv-evidence-pin-a{top:24%;inset-inline-start:16%}
+.tv-evidence-pin-b{top:52%;inset-inline-end:14%;animation-delay:-1.7s}
+.tv-evidence-pin-c{bottom:16%;inset-inline-start:38%;animation-delay:-3.4s}
 .hero-glow{
   position:absolute;
   inset:auto -10% -30% auto;
   border-radius:50%;
   pointer-events:none;
   background:radial-gradient(circle,oklch(72.3% .181 48.5/.22) 0%,transparent 68%);
-  filter:blur(45px);
   animation:tvHaloPulse var(--motion-time-7) ease-in-out infinite alternate;
   will-change:transform,opacity;
   width:46vw;
@@ -2119,10 +2091,9 @@ body{
   height:min(36vw,380px);
 }
 @media(max-width:640px){
-  .tv-bg-glow{width:72vw;height:72vw}.tv-bg-glow-b{display:none}
+  .tv-evidence-ring{width:88vmin;height:88vmin}
   #top .hero-glow{width:62vw;height:62vw;opacity:.45}
   #top .hero-glow-b{display:none}
-  .tv-light-a{width:180px;height:180px;opacity:.25}
 }
 
 /* Hologram: near-black glass (not grey), soft edge, chips inside frame */
@@ -2278,20 +2249,17 @@ small{font-size:max(12px,.8em)}
   outline-offset:3px;
 }
 @media(max-width:768px){
-  .tv-light,.tv-beam,.welcome3d-dot,.welcome3d-orbit{animation:none!important}
+  .welcome3d-dot,.welcome3d-orbit{animation:none!important}
   .welcome3d-ring-a{animation-duration:30s}
   .welcome3d-chart i{animation-duration:3.2s}
   .hero-detective-figure{animation-duration:6s}
   .marquee-track{animation-duration:64s}
   .hdr-tape-track{animation-duration:34s}
 }
-@media(min-width:769px){
-  .tv-light,.tv-beam{animation:none!important} /* static ambience on desktop too */
-}
 html.tab-hidden .marquee-track,html.tab-hidden .hdr-tape-track,
 html.tab-hidden .welcome3d *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){
-  .marquee-track,.hdr-tape-track,.welcome3d *,.hero-glow,.tv-bg-glow,
+  .marquee-track,.hdr-tape-track,.welcome3d *,.hero-glow,.tv-bg *,
   .loading-screen,.loading-screen *{animation:none!important}
   .loading-screen{display:none!important}
   html{scroll-behavior:auto}

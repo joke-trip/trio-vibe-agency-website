@@ -83,3 +83,18 @@ describe("pinch-zoom guard 2026-12-16", () => {
     expect(root).not.toContain("maximum-scale");
   });
 });
+
+describe("unified evidence background 2026-12-16", () => {
+  it("is pure CSS transform/opacity with reduced-motion and tab-hidden pause", () => {
+    const comp = read("src/components/layout/background-glow.tsx");
+    expect(comp).not.toContain("motion/react");
+    expect(comp).toContain("tv-evidence-ring");
+    expect(comp).toContain("tv-evidence-thread");
+    const css = read("src/styles.css");
+    expect(css).toContain("@keyframes tvEvidenceRing");
+    expect(css).not.toContain(".tv-bg-glow");
+    expect(css).not.toContain(".tv-pointer-light");
+    expect(css).toContain(".tv-bg *{animation:none!important}");
+    expect(css).toContain("html.tab-hidden .tv-bg *");
+  });
+});
