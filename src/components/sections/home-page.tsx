@@ -95,7 +95,7 @@ export function HomePage({ content }: { content: HomeContent }) {
     <section aria-label={lang === "en" ? "Proof: results, brands, cases, testimonials and sectors" : "الإثبات: النتائج والعلامات ودراسات الحالة وآراء العملاء والقطاعات"} className="proof-cluster border-y border-border/60 bg-card/20 [&_section]:py-4 sm:[&_section]:py-5">
       {section("proof") ? <Proof compact section={section("proof")!} cases={content.cases} media={content.media} lang={lang} /> : null}
       <Partners lang={lang} />
-      <CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Case studies" : "02 — دراسات الحالة"} />
+      <CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — The work we take on" : "02 — الأعمال التي نقبلها"} />
       <Testimonials lang={lang} />
       <Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"} />
     </section>
@@ -110,8 +110,7 @@ export function HomePage({ content }: { content: HomeContent }) {
     <section id="start" className="container-site py-6 sm:py-8 lg:py-10">
       <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-4 py-5 text-center sm:px-24 sm:py-8 lg:px-36">
         <div aria-hidden className="hero-glow" />
-        <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/prop-exhibit-tag.webp" className="pointer-events-none absolute end-4 top-5 z-0 w-16 opacity-90 sm:end-6 sm:w-24 lg:w-28" />
-        <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-approaching.webp" tag={lang === "en" ? "Your move." : "دورك الآن."} className="pointer-events-none absolute bottom-5 start-5 z-0 hidden w-24 md:block lg:w-28" />
+        <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-gun.webp" tag={lang === "en" ? "Your move." : "دورك الآن."} className="pointer-events-none absolute bottom-4 start-4 z-0 hidden w-24 md:block lg:w-28" />
         <p className="eyebrow relative z-10">{lang === "en" ? "10 — Let's build" : "10 — لنبدأ"}</p>
         <h2 className="relative z-10 mx-auto mt-3 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
           {lang === "en" ? "Tell us what needs to change. We reply within one business day." : "قول لنا إيه اللي محتاج يتغير، ونرد خلال يوم عمل واحد."}
@@ -136,10 +135,10 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
   const picks = homeArticlePicks;
   if (!picks.length) return null;
   return (
-    <section className="container-site py-6 sm:py-8" aria-label={ar ? "مقالات من ملف القضية" : "Articles from the case file"}>
+    <section className="container-site py-6 sm:py-8" aria-label={ar ? "مقالات من ملاحظاتنا" : "Articles from our notes"}>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2.5">
         <div>
-          <p className="eyebrow">{ar ? "من ملف القضية" : "From the case file"}</p>
+          <p className="eyebrow">{ar ? "من ملاحظاتنا" : "From our notes"}</p>
           <h2 className="mt-2 font-display text-[clamp(1.5rem,3vw,2rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
             {ar ? "اقرأ قبل ما تقرر" : "Read before you decide"}
           </h2>

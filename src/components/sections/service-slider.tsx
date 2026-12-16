@@ -135,7 +135,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
       ref={rootRef}
       id="service-files"
       aria-roledescription="carousel"
-      aria-label={ar ? "خدماتنا — ملفات القضية" : "Our services — case files"}
+      aria-label={ar ? "خدماتنا" : "Our services"}
       className="relative overflow-hidden py-4 sm:py-6"
       onMouseEnter={() => setInteractionPaused(true)}
       onMouseLeave={() => setInteractionPaused(false)}
@@ -151,7 +151,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">
-              {ar ? "05 — خدماتنا · ملفات القضية" : "05 — Services · Case files"}
+              {ar ? "05 — خدماتنا · ما نفعله لعملائنا" : "05 — Services · What we do for our people"}
             </p>
             <h2 className="mt-3 max-w-2xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-tight rtl:leading-[1.35]">
               {ar
@@ -237,8 +237,8 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                 <div className="relative z-10">
                   <p className="text-xs font-bold uppercase ltr:tracking-[0.18em] text-primary">
                     {ar
-                      ? `ملف قضية ${String(i + 1).padStart(2, "0")}`
-                      : `Case file ${String(i + 1).padStart(2, "0")}`}
+                      ? `خدمة ${String(i + 1).padStart(2, "0")}`
+                      : `Service ${String(i + 1).padStart(2, "0")}`}
                   </p>
                   <h3 className="mt-4 font-display text-[clamp(1.85rem,6vw,3rem)] font-bold leading-[1.12] rtl:leading-[1.3]">
                     {ar ? service.title_ar : service.title_en}
@@ -261,7 +261,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                     tabIndex={i === index ? 0 : -1}
                     className="mt-8 inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary"
                   >
-                    {ar ? "افتح هذا الملف" : "Open this file"}
+                    {ar ? "افتح هذه الخدمة" : "See this service"}
                   </Link>
                 </div>
                 <div
@@ -305,7 +305,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
         </div>
         <p className="mt-3 text-center text-xs text-muted-foreground">
           {ar
-            ? "اسحب أو استخدم الأسهم للتنقل بين الملفات"
+            ? "اسحب أو استخدم الأسهم للتنقل بين الخدمات"
             : "Drag or use the arrows to move between files"}
         </p>
       </div>

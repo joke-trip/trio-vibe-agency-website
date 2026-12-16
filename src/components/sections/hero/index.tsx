@@ -6,7 +6,6 @@ import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { Cta } from "@/components/ui/cta";
 import { Welcome3D } from "@/components/ui/welcome-3d";
-import { HeroDetective } from "@/components/ui/hero-detective";
 import { contactHref } from "@/lib/contact-prefill";
 import { trackEvent } from "@/lib/analytics";
 
@@ -101,7 +100,22 @@ export function Hero({
             paused={welcomePaused}
             onPausedChange={setWelcomePaused}
           />
-          <HeroDetective lang={lang} progress={scrollYProgress} paused={welcomePaused} />
+          {/* The made man: the family figure, cropped at the frame edge,
+              warm rim light, faded into the dark at the feet. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute bottom-2 end-[-2rem] z-0 hidden w-40 select-none sm:block lg:end-2 lg:bottom-0 lg:w-60"
+          >
+            <img
+              src="https://media.triovibe.agency/site/v2/brand/detective-gun.webp"
+              alt=""
+              width={512}
+              height={711}
+              loading="eager"
+              decoding="async"
+              className="h-auto w-full opacity-95 [mask-image:linear-gradient(to_bottom,black_74%,transparent)] drop-shadow-[0_24px_44px_rgba(0,0,0,0.66)]"
+            />
+          </div>
         </motion.div>
 
         {/* Then the agency section: headline, CTAs and the lit stages. */}
@@ -136,7 +150,7 @@ export function Hero({
               {lang === "en" ? "Book a marketing diagnostic" : "احجز تشخيص تسويقي"}
             </Cta>
             <Cta href={`/${lang}/work`} secondary className="hero-cta w-full sm:w-auto">
-              {lang === "en" ? "View our work" : "شوف أعمالنا"}
+              {lang === "en" ? "The work we take on" : "الأعمال التي نقبلها"}
             </Cta>
           </div>
           <p
@@ -144,8 +158,8 @@ export function Hero({
             style={{ animationDelay: "0.2s" }}
           >
             {lang === "en"
-              ? "Identity, content and ads as one system that brings customers, not just views — clinics, beauty, e-commerce and services in Egypt, Saudi Arabia and the UAE."
-              : "الهوية والمحتوى والإعلانات في نظام واحد بيجيب عملاء، مش مجرد مشاهدات — للعيادات والتجميل والتجارة الإلكترونية والخدمات في مصر والسعودية والإمارات."}
+              ? "Identity, content and ads as one system that brings customers, not just views. One team at one table, for clinics, beauty, e-commerce and services in Egypt, Saudi Arabia and the UAE."
+              : "الهوية والمحتوى والإعلانات في نظام واحد يجلب عملاء، لا مجرد مشاهدات. فريق واحد على طاولة واحدة، للعيادات والتجميل والتجارة الإلكترونية والخدمات في مصر والسعودية والإمارات."}
           </p>
           {/* What the diagnostic actually returns — no free/duration claim:
               the starting point and first fix, a reply within one business

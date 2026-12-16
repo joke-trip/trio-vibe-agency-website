@@ -93,10 +93,10 @@ export function HomeSituations({ lang }: { lang: Lang }) {
       </div>
       <Reveal className="evidence-board relative mt-3 overflow-hidden rounded-3xl border border-border p-5 sm:p-8 lg:p-10">
         <span aria-hidden className="evidence-pin start-6 top-6" />
-        <span aria-hidden className="evidence-stamp end-5 top-5">{ar ? "ملف مفتوح" : "Open file"}</span>
+        <span aria-hidden className="evidence-stamp end-5 top-5">{ar ? "على الطاولة" : "At the table"}</span>
         <div key={item.id} className="relative z-10 grid gap-7 lg:grid-cols-[0.9fr_1fr_1fr] lg:gap-10">
           <div>
-            <p className="ps-8 text-xs font-bold text-primary">{ar ? `الحالة ${String(active + 1).padStart(2, "0")}` : `Case ${String(active + 1).padStart(2, "0")}`}</p>
+            <p className="ps-8 text-xs font-bold text-primary">{ar ? `الموقف ${String(active + 1).padStart(2, "0")}` : `Situation ${String(active + 1).padStart(2, "0")}`}</p>
             <h3 className="mt-3 font-display text-3xl font-bold leading-tight rtl:leading-[1.35]">{ar ? item.title_ar : item.title_en}</h3>
             <p className="mt-3 text-base leading-8 text-muted-foreground">{ar ? item.lead_ar : item.lead_en}</p>
             <Link to="/$lang/contact" params={{ lang }} search={{ intent: "diagnostic" }} className="btn-primary mt-6 inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-semibold">

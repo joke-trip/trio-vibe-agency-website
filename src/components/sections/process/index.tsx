@@ -29,7 +29,7 @@ function Suspects({ lang }: { lang: Lang }) {
     <div className="relative mb-5 sm:mb-10">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">{ar ? "ملف القضية" : "The case file"}</p>
+          <p className="eyebrow">{ar ? "الطاولة" : "The table"}</p>
           <h3 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
             {ar ? "لماذا يحقق إعلانك مشاهدات من غير نتائج؟" : "Why do your ads get views but no results?"}
           </h3>

@@ -123,13 +123,13 @@ export function Proof({
       <ResultsGrid lang={lang} roomy />
       <div className="mt-10 flex items-center justify-between gap-3 sm:mt-14">
         <p className="text-xs font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
-          {ar ? "اسحب لتصفّح الحالات" : "Drag to browse the cases"}
+          {ar ? "اسحب لتصفّح الأعمال" : "Drag to browse the work"}
         </p>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => scrollRow(-1)}
-            aria-label={ar ? "الحالة السابقة" : "Previous case"}
+            aria-label={ar ? "العمل السابق" : "Previous work"}
             className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
           >
             <ChevronLeft className="size-5 rtl:-scale-x-100" />
@@ -137,7 +137,7 @@ export function Proof({
           <button
             type="button"
             onClick={() => scrollRow(1)}
-            aria-label={ar ? "الحالة التالية" : "Next case"}
+            aria-label={ar ? "العمل التالي" : "Next work"}
             className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
           >
             <ChevronRight className="size-5 rtl:-scale-x-100" />
