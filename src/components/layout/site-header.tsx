@@ -439,7 +439,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               alt="Trio Vibe"
               width="987"
               height="293"
-              fetchPriority="auto"
+              fetchPriority="high"
               decoding="async"
               className="h-auto w-full"
             />

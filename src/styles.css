@@ -203,7 +203,7 @@
      it beat the old late :root block. */
   --ease-out:cubic-bezier(0.16,1,0.3,1);
   --ease-count:cubic-bezier(.65,0,.35,1); --ease-smooth:cubic-bezier(0.22,1,0.36,1); --dur-fade:.55s;
-  --muted-foreground:oklch(86% .01 60);
+  --muted-foreground:oklch(89% .01 60);
   --ease-premium:var(--ease-out);
   --brand-radius:1.25rem;
   --type-size-1:.75rem; --type-size-24:clamp(.75rem,2.6vw,.95rem);
@@ -238,7 +238,7 @@
   margin-inline: auto;
 }
 @utility eyebrow {
-  color: var(--primary);
+  color: var(--brand-orange-soft);
   font-size:var(--type-size-1);
   font-weight:var(--type-weight-1);
   letter-spacing:var(--type-tracking-1);
@@ -394,7 +394,7 @@ article::after{display:none}
 /* --- Mobile type scale pass (390px): Velvet fonts, readable sizes --- */
 @media (max-width:640px){
   body{font-size:var(--type-size-8)}
-  .text-muted-foreground{color:oklch(84% .01 60)}
+  .text-muted-foreground{color:oklch(88% .01 60)}
 }
 
 /* --- Published-site cleanup: no lazy section jumps, sane spacing --- */
@@ -732,7 +732,7 @@ html[dir="rtl"] .stat-bar i{transform-origin:right center}
 }
 
 /* --- Improvement plan P0/P2: calmer lights outside hero, contrast, Welcome depth --- */
-.text-muted-foreground{color:oklch(87% .01 60)}
+.text-muted-foreground{color:oklch(89% .01 60)}
 /* Kicker/logo/chart bars are animation:none!important in their base rules;
    excluded here so their play-state stays running, as when their late
    animation:none blocks followed this rule. :where() keeps specificity. */
@@ -2049,6 +2049,9 @@ body{
 .tv-bg{
   position:fixed;
   inset:0;
+  width:100vw;
+  height:100lvh;
+  contain:strict;
   z-index:0;
   pointer-events:none;
   overflow:hidden;

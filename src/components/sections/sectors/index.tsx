@@ -54,9 +54,6 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
               to="/$lang/work/$sector"
               params={{ lang, sector: sector.slug }}
               className="spotlight card-lift group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card"
-              aria-label={ar
-                ? `أعمال ${localized(sector, "name", lang)} — ${counts[sector.id] ?? 0} ${imageWord(counts[sector.id] ?? 0, ar)}`
-                : `${localized(sector, "name", lang)} work — ${counts[sector.id] ?? 0} ${imageWord(counts[sector.id] ?? 0, ar)}`}
             >
               {covers[sector.id] ? <div className="relative">
                 <MediaImage media={covers[sector.id]} lang={lang} className="aspect-[16/10]! border-b border-border" sizes="(max-width: 640px) 50vw, 25vw" />

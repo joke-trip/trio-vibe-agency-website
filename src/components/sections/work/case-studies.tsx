@@ -328,7 +328,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 type="button"
                 data-case-tab={c.slug}
                 aria-current={active}
-                aria-label={ar ? `افتح ملف ${no}: ${c.client}` : `Open file ${no}: ${c.client}`}
+                aria-label={ar ? `${no} ${c.client} ${serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_ar ?? ""} — افتح ملف القضية` : `${no} ${c.client} ${serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_en ?? ""} — open the case file`}
                 onClick={() => select(c)}
                 className={`case-tab group relative w-[8.75rem] shrink-0 overflow-hidden rounded-xl border text-start transition-[border-color,transform,opacity] duration-200 motion-reduce:transition-none sm:w-44 ${
                   active

@@ -14,7 +14,7 @@ import { AboutTeaser } from "./about";
 import { Testimonials } from "./testimonials";
 import { BrandCharacter } from "@/components/ui/brand-character";
 import { HomeGuidance, HomeSituations } from "./home-guidance";
-import { ogArticleSeeds } from "@/lib/og-articles";
+import { homeArticlePicks } from "@/lib/home-article-picks";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 
 // Default plans: no prices (price_from stays null -> "Request a quote") and no
@@ -131,9 +131,7 @@ export function HomePage({ content }: { content: HomeContent }) {
 // with an answer. Seeds only — bodies stay server-side.
 function HomeArticles({ lang }: { lang: "ar" | "en" }) {
   const ar = lang === "ar";
-  const picks = ["agency-cost", "seven-questions-before-agency", "brand-identity-or-marketing"]
-    .map((slug) => ogArticleSeeds.find((seed) => seed.slug === slug))
-    .filter((seed): seed is (typeof ogArticleSeeds)[number] => Boolean(seed));
+  const picks = homeArticlePicks;
   if (!picks.length) return null;
   return (
     <section className="container-site py-6 sm:py-8" aria-label={ar ? "مقالات من ملف القضية" : "Articles from the case file"}>

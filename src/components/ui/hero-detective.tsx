@@ -134,11 +134,8 @@ export function HeroDetective({
           <span className="hero-detective-scene relative block rtl:-scale-x-100">
             <img
               src="https://media.triovibe.agency/site/v1/brand/detective-gun.svg"
-              alt={
-                ar
-                  ? "محقق Trio Vibe يصيب هدف النمو"
-                  : "Trio Vibe detective hitting the growth target"
-              }
+              alt=""
+              aria-hidden
               width={512}
               height={711}
               draggable={false}

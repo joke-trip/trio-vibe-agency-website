@@ -6,7 +6,6 @@ import { resolveMedia, resolvePaths } from "./media.server";
 import type { MediaRow, SettingsRow } from "./content.types";
 import { requestSiteUrl } from "./server-context";
 import { isRemovedMedia } from "./brand-groups";
-import { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices, fixSectorName } from "./fallback-content";
 import { COLUMNS, mediaSelect } from "./columns";
 import { cachedContent } from "./server-cache";
 import { suppressedFallbackSlugs } from "./fallback-guard.server";
@@ -45,6 +44,9 @@ export const getHomeContent = createServerFn({ method: "GET" })
   );
 
 async function loadHomeContent(lang: "en" | "ar") {
+    // Dynamic import: the 78KB fallback catalogue is server-only and
+    // must not ride in the client bundle / modulepreload list.
+    const { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices, fixSectorName } = await import("./fallback-content");
     const data = { lang };
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     // One parallel batch (settings included; it used to block the rest).
