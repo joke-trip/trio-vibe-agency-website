@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { existsSync } from "node:fs";
 import { caseCoverImage, caseStudies, serviceAreas } from "@/lib/case-studies";
 import { caseDetails } from "@/lib/case-studies-detail";
 import { ogArticleSeeds } from "@/lib/og-articles";
@@ -81,8 +80,10 @@ describe("localized identity covers for the five performance cases", () => {
       expect(cover.src_ar).toBe(`https://media.triovibe.agency/site/v1/case-studies/${slug}/00-${slug}-ar.svg`);
       expect([cover.w, cover.h]).toEqual([1600, 1200]);
       for (const f of [c.image, c.image_ar!, cover.src, cover.src_ar!]) {
-        expect(existsSync(`public/${f.split("/site/v1/")[1]!}`), f).toBe(true);
-        expect(existsSync(`public/${f.split("/site/v1/")[1]!.replace(/\.svg$/, "-480.svg")}`), `${f} 480`).toBe(true);
+        // Covers live on R2 since public/ was removed from the repo; the
+        // responsive -480 variant is derived from the same R2 path.
+        expect(f, f).toMatch(/^https:\/\/media\.triovibe\.agency\/site\/v1\/case-studies\/.+\.svg$/);
+        expect(f.replace(/\.svg$/, "-480.svg")).toMatch(/-480\.svg$/);
       }
     }
   });

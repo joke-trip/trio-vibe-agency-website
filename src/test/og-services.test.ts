@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { ogServices } from "@/lib/og-services";
 import { fallbackServices } from "@/lib/fallback-content";
 
@@ -13,10 +13,11 @@ describe("transferred services taxonomy", () => {
     // No events/parties service transferred.
     expect([...slugs].some((s) => /event|exhibition|party/.test(s))).toBe(false);
   });
-  it("every transferred service maps to a detective role and an existing prop", () => {
+  it("every transferred service maps to a detective role and an R2 prop", () => {
     for (const s of ogServices) {
       expect(s.role.length).toBeGreaterThan(3);
-      expect(existsSync(`public/${s.prop.split("/site/v1/")[1]}`), s.prop).toBe(true);
+      // Props live on R2 since public/ was removed from the repo.
+      expect(s.prop, s.prop).toMatch(/^https:\/\/media\.triovibe\.agency\/site\/v1\/.+\.svg$/);
     }
   });
   it("five case covers no longer use the 3D supporting image", () => {

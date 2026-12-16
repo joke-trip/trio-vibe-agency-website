@@ -1,5 +1,3 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -35,7 +33,8 @@ describe("client testimonials carousel", () => {
       ["Ahmed Saqr", "https://media.triovibe.agency/site/v1/case-studies/kgy/kgy-card-480.svg"],
     ]);
     for (const item of TESTIMONIALS) {
-      expect(existsSync(join(process.cwd(), "public", item.image.split("/site/v1/")[1]!))).toBe(true);
+      // Thumbnails live on R2 since public/ was removed from the repo.
+      expect(item.image).toMatch(/^https:\/\/media\.triovibe\.agency\/site\/v1\/.+\.svg$/);
     }
   });
 
