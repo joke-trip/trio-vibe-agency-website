@@ -65,14 +65,14 @@ const rows: Row[] = [
 ];
 
 const roleCover: Record<DetectiveRoleId, string> = {
-  "market-strategist": "/brand/detective-thinking.svg",
-  "brand-architect": "/brand/detective-pointing.svg",
-  "content-producer": "/brand/detective-hero.svg",
-  "digital-engineer": "/brand/evidence-board.svg",
-  "media-planner": "/brand/bullet-target.svg",
-  "community-builder": "/brand/fingerprint-evidence.svg",
-  "experience-designer": "/brand/evidence-board.svg",
-  "account-lead": "/brand/briefcase-growth.svg",
+  "market-strategist": "https://media.triovibe.agency/site/v1/brand/detective-thinking.svg",
+  "brand-architect": "https://media.triovibe.agency/site/v1/brand/detective-pointing.svg",
+  "content-producer": "https://media.triovibe.agency/site/v1/brand/detective-hero.svg",
+  "digital-engineer": "https://media.triovibe.agency/site/v1/brand/evidence-board.svg",
+  "media-planner": "https://media.triovibe.agency/site/v1/brand/bullet-target.svg",
+  "community-builder": "https://media.triovibe.agency/site/v1/brand/fingerprint-evidence.svg",
+  "experience-designer": "https://media.triovibe.agency/site/v1/brand/evidence-board.svg",
+  "account-lead": "https://media.triovibe.agency/site/v1/brand/briefcase-growth.svg",
 };
 
 const roleMethod: Record<DetectiveRoleId, { en: string[]; ar: string[]; mistakes_en: string[]; mistakes_ar: string[] }> = {
@@ -148,7 +148,7 @@ export const ogArticleSeeds: OgArticleSeed[] = rows.map((row) => {
     keyword_en: title_en.replace(/[?:“”]/g, "").slice(0, 80),
     keyword_ar: title_ar.replace(/[؟:«»]/g, "").slice(0, 80),
     cover: "agency-b2b",
-    brandCover: `/articles/generated/${slug}.svg`,
+    brandCover: `https://media.triovibe.agency/site/v1/articles/generated/${slug}.svg`,
   };
 });
 

@@ -72,17 +72,17 @@ describe("localized identity covers for the five performance cases", () => {
   it("ships distinct EN/AR cover files (master + 480) for card and gallery", () => {
     for (const slug of slugs) {
       const c = caseStudies.find((x) => x.slug === slug)!;
-      expect(c.image).toBe(`/case-studies/${slug}/00-${slug}.svg`);
-      expect(c.image_ar).toBe(`/case-studies/${slug}/00-${slug}-ar.svg`);
+      expect(c.image).toBe(`https://media.triovibe.agency/site/v1/case-studies/${slug}/00-${slug}.svg`);
+      expect(c.image_ar).toBe(`https://media.triovibe.agency/site/v1/case-studies/${slug}/00-${slug}-ar.svg`);
       expect(caseCoverImage(c, true)).toBe(c.image_ar);
       expect(caseCoverImage(c, false)).toBe(c.image);
       const cover = caseDetails[slug]!.gallery[0]!;
-      expect(cover.src).toBe(`/case-studies/${slug}/00-${slug}.svg`);
-      expect(cover.src_ar).toBe(`/case-studies/${slug}/00-${slug}-ar.svg`);
+      expect(cover.src).toBe(`https://media.triovibe.agency/site/v1/case-studies/${slug}/00-${slug}.svg`);
+      expect(cover.src_ar).toBe(`https://media.triovibe.agency/site/v1/case-studies/${slug}/00-${slug}-ar.svg`);
       expect([cover.w, cover.h]).toEqual([1600, 1200]);
       for (const f of [c.image, c.image_ar!, cover.src, cover.src_ar!]) {
-        expect(existsSync(`public${f}`), f).toBe(true);
-        expect(existsSync(`public${f.replace(/\.svg$/, "-480.svg")}`), `${f} 480`).toBe(true);
+        expect(existsSync(`public/${f.split("/site/v1/")[1]!}`), f).toBe(true);
+        expect(existsSync(`public/${f.split("/site/v1/")[1]!.replace(/\.svg$/, "-480.svg")}`), `${f} 480`).toBe(true);
       }
     }
   });
@@ -111,15 +111,15 @@ describe("OG articles and detective system", () => {
       expect(article.title_en.length).toBeGreaterThan(5);
       expect(article.body_ar).toContain("## ملف القضية");
       expect(article.body_en).toContain("## The case file");
-      expect(article.brandCover).toBe(`/articles/generated/${article.slug}.svg`);
+      expect(article.brandCover).toBe(`https://media.triovibe.agency/site/v1/articles/generated/${article.slug}.svg`);
     }
   });
   it("defines eight detective roles with Trio Vibe props", () => {
     expect(detectiveRoles).toHaveLength(8);
     expect(new Set(detectiveRoles.map((r) => r.detective)).size).toBe(8);
     for (const role of detectiveRoles) {
-      expect(role.detective).toMatch(/^\/brand\/detective-/);
-      expect(role.prop).toMatch(/^\/brand\//);
+      expect(role.detective).toMatch(/\/site\/v1\/brand\/detective-/);
+      expect(role.prop).toMatch(/\/site\/v1\/brand\//);
       expect(role.title_ar.length).toBeGreaterThan(3);
       expect(role.job_en.length).toBeGreaterThan(20);
     }

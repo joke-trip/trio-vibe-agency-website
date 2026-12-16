@@ -16,7 +16,7 @@ describe("transferred services taxonomy", () => {
   it("every transferred service maps to a detective role and an existing prop", () => {
     for (const s of ogServices) {
       expect(s.role.length).toBeGreaterThan(3);
-      expect(existsSync(`public${s.prop}`), s.prop).toBe(true);
+      expect(existsSync(`public/${s.prop.split("/site/v1/")[1]}`), s.prop).toBe(true);
     }
   });
   it("five case covers no longer use the 3D supporting image", () => {

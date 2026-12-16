@@ -180,12 +180,12 @@ const copy = {
 const stepIcons = [Search, Link2, PenTool, BarChart3];
 const specialtyIcons = [Fingerprint, Share2, Megaphone, MonitorSmartphone, Clapperboard, Crosshair];
 const specialtyArt = [
-  "/brand/fingerprint-evidence.svg",
-  "/brand/evidence-board.svg",
-  "/brand/bullet-target.svg",
-  "/brand/briefcase-growth.svg",
-  "/brand/detective-board.svg",
-  "/brand/chess-queen.svg",
+  "https://media.triovibe.agency/site/v1/brand/fingerprint-evidence.svg",
+  "https://media.triovibe.agency/site/v1/brand/evidence-board.svg",
+  "https://media.triovibe.agency/site/v1/brand/bullet-target.svg",
+  "https://media.triovibe.agency/site/v1/brand/briefcase-growth.svg",
+  "https://media.triovibe.agency/site/v1/brand/detective-board.svg",
+  "https://media.triovibe.agency/site/v1/brand/chess-queen.svg",
 ];
 
 function RedThread() {
@@ -246,7 +246,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
             <div className="spotlight relative overflow-hidden rounded-[2rem] border border-primary/25 bg-card/70 p-4 shadow-[0_32px_90px_-42px_rgba(0,0,0,0.95)] backdrop-blur sm:p-8">
               <span aria-hidden className="absolute end-5 top-5 size-3 rounded-full bg-red-500 shadow-[0_0_18px_rgba(239,68,68,0.95)]" />
               <BrandCharacter
-                src="/brand/detective-mobile.svg"
+                src="https://media.triovibe.agency/site/v1/brand/detective-mobile.svg"
                 tag={t.detectiveTag}
                 eager
                 className="mx-auto w-[min(52vw,200px)] sm:w-[220px] lg:w-[240px]" imgClassName="mx-auto max-h-[430px] w-auto sm:max-h-[520px]"
@@ -257,7 +257,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                 <span dir="ltr" className="text-muted-foreground">TRIO VIBE</span>
               </div>
             </div>
-            <BrandCharacter src="/brand/fingerprint-evidence.svg" className="absolute -bottom-4 -start-2 hidden w-24 opacity-95 sm:block lg:-start-6 lg:w-28" />
+            <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/fingerprint-evidence.svg" className="absolute -bottom-4 -start-2 hidden w-24 opacity-95 sm:block lg:-start-6 lg:w-28" />
           </Reveal>
         </div>
       </section>
@@ -322,7 +322,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                   </div>
                 </motion.div>
               </AnimatePresence>
-              <BrandCharacter src="/brand/bullet-target.svg" className="pointer-events-none absolute -bottom-6 end-2 w-20 opacity-55 sm:w-24" />
+              <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/bullet-target.svg" className="pointer-events-none absolute -bottom-6 end-2 w-20 opacity-55 sm:w-24" />
             </div>
           </div>
         </div>
@@ -395,8 +395,8 @@ export function AboutPage({ lang }: { lang: Lang }) {
       <section className="container-site mt-7 sm:mt-10">
         <Reveal className="relative overflow-hidden rounded-[2rem] border border-primary/30 bg-card px-5 py-7 text-center sm:px-10 sm:py-12">
           <div aria-hidden className="hero-glow" />
-          <BrandCharacter src="/brand/chess-queen.svg" className="pointer-events-none absolute -bottom-6 start-3 hidden w-20 opacity-90 md:block lg:w-24" />
-          <BrandCharacter src="/brand/briefcase-growth.svg" className="pointer-events-none absolute -top-3 end-3 hidden w-28 opacity-90 md:block lg:w-32" />
+          <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/chess-queen.svg" className="pointer-events-none absolute -bottom-6 start-3 hidden w-20 opacity-90 md:block lg:w-24" />
+          <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/briefcase-growth.svg" className="pointer-events-none absolute -top-3 end-3 hidden w-28 opacity-90 md:block lg:w-32" />
           <p className="eyebrow relative">{t.ctaEyebrow}</p>
           <h2 className="relative mx-auto mt-4 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.35] rtl:leading-[1.55]">{t.ctaTitle}</h2>
           <p className="relative mx-auto mt-5 max-w-2xl leading-[1.85] text-muted-foreground">{t.ctaBody}</p>
@@ -431,8 +431,8 @@ export function AboutTeaser({ lang }: { lang: Lang }) {
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-sm">
-            <BrandCharacter src="/brand/detective-casefile.svg" tag={t.detectiveTag} className="mx-auto w-[min(62vw,260px)]" />
-            <BrandCharacter src="/brand/evidence-board.svg" className="absolute -bottom-3 end-2 w-24 opacity-95 sm:w-28" />
+            <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/detective-casefile.svg" tag={t.detectiveTag} className="mx-auto w-[min(62vw,260px)]" />
+            <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/evidence-board.svg" className="absolute -bottom-3 end-2 w-24 opacity-95 sm:w-28" />
           </div>
         </div>
       </Reveal>

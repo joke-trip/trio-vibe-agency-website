@@ -17,7 +17,7 @@ const SERVICES = [
     body_en: "Research, audits, positioning, pricing and launch decisions made before serious spend begins.",
     body_ar: "دراسة وتدقيق وتموضع وتسعير وقرارات إطلاق تتحسم قبل ما يبدأ الإنفاق الكبير.",
     tags: [["market-research","Market research","أبحاث السوق"],["customer-research","Customer segmentation","تقسيم العملاء"],["marketing-audits","Audits","تدقيق"],["pricing-strategy","Pricing","تسعير"],["launch-market-entry","Market entry","دخول سوق"],["outsourced-marketing-team","Outsourced team","فريق تسويق خارجي"]],
-    image: "/brand/detective-magnifier.svg", href: "strategy",
+    image: "https://media.triovibe.agency/site/v1/brand/detective-magnifier.svg", href: "strategy",
   },
   {
     id: "branding-design",
@@ -26,7 +26,7 @@ const SERVICES = [
     body_en: "From the idea behind the brand to identity, packaging, profiles and print files ready to use.",
     body_ar: "من فكرة العلامة إلى الهوية والعبوات والبروفايل وملفات الطباعة الجاهزة للاستخدام.",
     tags: [["branding-strategy","Positioning","تموضع"],["naming-verbal-identity","Naming","اختيار الاسم"],["brand-identity","Visual identity","هوية بصرية"],["packaging-design","Packaging","عبوات"],["company-profiles-presentations","Profiles","بروفايل شركة"],["print-design-production","Print design","تصميم مطبوعات"]],
-    image: "/brand/detective-lapel.svg", href: "brand",
+    image: "https://media.triovibe.agency/site/v1/brand/detective-lapel.svg", href: "brand",
   },
   {
     id: "content-digital",
@@ -35,7 +35,7 @@ const SERVICES = [
     body_en: "Content, social, paid media, SEO, retention and analytics connected to one measurable goal.",
     body_ar: "محتوى وسوشيال ميديا وإعلانات وSEO واحتفاظ وقياس، كلها مربوطة بهدف واحد قابل للقياس.",
     tags: [["content-creation","Creative content","محتوى إبداعي"],["photo-video-production","Photo & video","تصوير وفيديو"],["social-media-management","Social media","سوشيال ميديا"],["media-buying","Media buying","شراء إعلانات"],["seo","SEO","SEO"],["analytics-conversion","CRM & analytics","متابعة العملاء والقياس"]],
-    image: "/brand/detective-notes.svg", href: "content",
+    image: "https://media.triovibe.agency/site/v1/brand/detective-notes.svg", href: "content",
   },
   {
     id: "websites-apps",
@@ -44,7 +44,7 @@ const SERVICES = [
     body_en: "Websites, landing pages, online stores and apps built around the visitor's next step, then maintained.",
     body_ar: "مواقع وصفحات هبوط ومتاجر وتطبيقات مبنية حول خطوة الزائر التالية، مع متابعة وصيانة.",
     tags: [["website-design-development","Websites","مواقع"],["landing-pages","Landing pages","صفحات هبوط"],["ecommerce","E-commerce","متاجر إلكترونية"],["mobile-apps","Mobile apps","تطبيقات"],["website-maintenance-hosting","Maintenance & hosting","صيانة واستضافة"]],
-    image: "/brand/detective-mobile.svg", href: "websites-apps",
+    image: "https://media.triovibe.agency/site/v1/brand/detective-mobile.svg", href: "websites-apps",
   },
 ] as const;
 

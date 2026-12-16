@@ -7,9 +7,9 @@ describe("frontend fix round 2026-12-15", () => {
   it("reel stays lazy until the visitor presses play", () => {
     // MP4 conversion is prepared locally, but the GitHub connector cannot
     // push binary files; keep the text reel until it can move to R2.
-    expect(existsSync("public/case-studies/proenglish-uae/reel.b64.txt")).toBe(true);
+    expect(readFileSync("src/lib/case-studies-detail.ts", "utf8")).toContain("site/v1/case-studies/proenglish-uae/reel.mp4");
     const slug = read("src/routes/$lang.work.case.$slug.tsx");
-    expect(slug).toContain("onClick={load}");
+    expect(slug).toContain("setPlaying(true)");
   });
   it("partner logos are lazy, not eager below the fold", () => {
     expect(read("src/components/ui/brand-logo.tsx")).toContain('loading="lazy"');

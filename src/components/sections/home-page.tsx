@@ -107,8 +107,8 @@ export function HomePage({ content }: { content: HomeContent }) {
     <section id="start" className="container-site py-6 sm:py-8 lg:py-10">
       <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-4 py-5 text-center sm:px-10 sm:py-8">
         <div aria-hidden className="hero-glow" />
-        <BrandCharacter src="/brand/prop-exhibit-tag.svg" className="absolute end-4 top-5 w-20 opacity-90 sm:end-10 sm:w-36" />
-        <BrandCharacter src="/brand/detective-approaching.svg" tag={lang === "en" ? "Your move." : "دورك الآن."} className="absolute bottom-2 start-2 hidden w-28 md:block lg:w-32" />
+        <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/prop-exhibit-tag.svg" className="absolute end-4 top-5 w-20 opacity-90 sm:end-10 sm:w-36" />
+        <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/detective-approaching.svg" tag={lang === "en" ? "Your move." : "دورك الآن."} className="absolute bottom-2 start-2 hidden w-28 md:block lg:w-32" />
         <p className="eyebrow relative">{lang === "en" ? "10 — Let's build" : "10 — لنبدأ"}</p>
         <h2 className="relative mx-auto mt-3 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
           {lang === "en" ? "Tell us what needs to change. We reply within one business day." : "قول لنا إيه اللي محتاج يتغير، ونرد خلال يوم عمل واحد."}

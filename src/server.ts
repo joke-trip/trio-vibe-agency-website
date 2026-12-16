@@ -112,7 +112,7 @@ export default {
       return applyHeaders(request, new Response(null, { status: 301, headers: { location: redirectTarget + url.search } }));
     }
     if (url.pathname === "/favicon.ico") {
-      return applyHeaders(request, new Response(null, { status: 301, headers: { location: "/favicon.png", "cache-control": "public, max-age=2592000, immutable" } }));
+      return applyHeaders(request, new Response(null, { status: 301, headers: { location: "https://media.triovibe.agency/site/v1/brand/trio-vibe-logo.svg", "cache-control": "public, max-age=2592000, immutable" } }));
     }
     try {
       const handler = await getServerEntry();

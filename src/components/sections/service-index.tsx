@@ -25,7 +25,7 @@ import { Cta } from "@/components/ui/cta";
 // a Lucide icon and a short description in both languages.
 type Item = { slug: string; en: string; ar: string; nested?: boolean };
 const GROUPS: { key: string; code: string; detail: string; name_en: string; name_ar: string; intro_en: string; intro_ar: string; image: string; items: Item[] }[] = [
-  { key: "strategy", code: "strategy", detail: "strategy", name_en: "Marketing & Strategy", name_ar: "التسويق والاستراتيجية", image: "/brand/detective-magnifier.svg",
+  { key: "strategy", code: "strategy", detail: "strategy", name_en: "Marketing & Strategy", name_ar: "التسويق والاستراتيجية", image: "https://media.triovibe.agency/site/v1/brand/detective-magnifier.svg",
     intro_en: "Research, audits, positioning, pricing and launch decisions made before serious spend begins.",
     intro_ar: "بحث ومراجعة وتحديد مكانك في السوق والتسعير وقرارات الإطلاق، قبل ما تصرف مبلغ كبير.",
     items: [
@@ -37,7 +37,7 @@ const GROUPS: { key: string; code: string; detail: string; name_en: string; name
       { slug: "launch-market-entry", en: "Launch & Market Entry Strategy", ar: "استراتيجية الإطلاق ودخول الأسواق" },
       { slug: "outsourced-marketing-team", en: "Outsourced Marketing Team", ar: "فريق تسويق خارجي" },
     ] },
-  { key: "brand", code: "brand", detail: "brand", name_en: "Branding & Design", name_ar: "العلامة والتصميم", image: "/brand/detective-lapel.svg",
+  { key: "brand", code: "brand", detail: "brand", name_en: "Branding & Design", name_ar: "العلامة والتصميم", image: "https://media.triovibe.agency/site/v1/brand/detective-lapel.svg",
     intro_en: "From the idea behind the brand to identity, packaging, profiles and print files ready to use.",
     intro_ar: "من فكرة البراند للهوية والتغليف والبروفايل وملفات الطباعة الجاهزة للاستخدام.",
     items: [
@@ -51,7 +51,7 @@ const GROUPS: { key: string; code: string; detail: string; name_en: string; name
       { slug: "pitch-deck-design", en: "Pitch Deck Design", ar: "تصميم عروض المستثمرين", nested: true },
       { slug: "print-design-production", en: "Print Design & Production", ar: "تصميم وتنفيذ المطبوعات" },
     ] },
-  { key: "content", code: "content", detail: "content", name_en: "Content & Digital Marketing", name_ar: "المحتوى والتسويق الرقمي", image: "/brand/detective-notes.svg",
+  { key: "content", code: "content", detail: "content", name_en: "Content & Digital Marketing", name_ar: "المحتوى والتسويق الرقمي", image: "https://media.triovibe.agency/site/v1/brand/detective-notes.svg",
     intro_en: "Content, social, paid media, SEO, retention and analytics connected to one measurable goal.",
     intro_ar: "محتوى وسوشيال ميديا وإعلانات وسيو ومتابعة للعملاء وقياس، كلها مربوطة بهدف واحد نقدر نقيسه.",
     items: [
@@ -77,7 +77,7 @@ const GROUPS: { key: string; code: string; detail: string; name_en: string; name
       { slug: "whatsapp-marketing", en: "WhatsApp Marketing", ar: "التسويق عبر واتساب", nested: true },
       { slug: "analytics-conversion", en: "Marketing Analytics & Conversion Optimisation", ar: "التحليلات وتحسين التحويل" },
     ] },
-  { key: "web", code: "web", detail: "websites-apps", name_en: "Websites & Apps", name_ar: "المواقع والتطبيقات", image: "/brand/detective-mobile.svg",
+  { key: "web", code: "web", detail: "websites-apps", name_en: "Websites & Apps", name_ar: "المواقع والتطبيقات", image: "https://media.triovibe.agency/site/v1/brand/detective-mobile.svg",
     intro_en: "Websites, landing pages, online stores and apps built around the visitor's next step, then maintained.",
     intro_ar: "مواقع وصفحات هبوط ومتاجر وتطبيقات مبنية على خطوة الزائر اللي بعدها، مع متابعة وصيانة.",
     items: [
