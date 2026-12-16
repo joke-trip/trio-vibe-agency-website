@@ -122,6 +122,22 @@ export function Hero({
 
         {/* Then the agency section: headline, CTAs and the lit stages. */}
         <div className="reveal-anim mx-auto max-w-3xl text-center">
+          {/* Phone opens on the film still: the made man at a size that
+              carries the screen, lit from the front-left, bleeding off the
+              frame edge and fading into the dark where the copy starts. */}
+          <div aria-hidden className="relative -mx-4 -mt-2 h-[320px] overflow-hidden sm:hidden">
+            <div className="absolute inset-0 bg-[radial-gradient(58%_62%_at_72%_42%,oklch(72.3%_0.181_48.5/0.30),transparent_70%)]" />
+            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[#050403]" />
+            <img
+              src="https://media.triovibe.agency/site/v2/brand/detective-gun.webp"
+              alt=""
+              width={512}
+              height={711}
+              loading="eager"
+              decoding="async"
+              className="absolute bottom-0 end-[-3.5rem] h-[330px] w-auto opacity-95 [mask-image:linear-gradient(to_bottom,black_70%,transparent)] drop-shadow-[0_30px_50px_rgba(0,0,0,0.7)]"
+            />
+          </div>
           <p
             className="eyebrow hero-fade mx-auto mb-1 w-fit justify-center md:mb-3"
             style={{ animationDelay: "0.02s" }}
@@ -154,19 +170,6 @@ export function Hero({
             <Cta href={`/${lang}/work`} secondary className="hero-cta w-full sm:w-auto">
               {lang === "en" ? "The work we take on" : "الأعمال التي نقبلها"}
             </Cta>
-          </div>
-          {/* Phone: the family stands in the first screen, under the action,
-              masked into the dark so he never covers a line of copy. */}
-          <div aria-hidden className="pointer-events-none mx-auto mt-2 flex w-full justify-end sm:hidden">
-            <img
-              src="https://media.triovibe.agency/site/v2/brand/detective-gun.webp"
-              alt=""
-              width={512}
-              height={711}
-              loading="eager"
-              decoding="async"
-              className="h-40 w-auto opacity-95 [mask-image:linear-gradient(to_bottom,black_72%,transparent)]"
-            />
           </div>
           <p
             className="hero-sub hero-fade mx-auto mt-3 max-w-xl text-[0.95rem] leading-6 text-muted-foreground sm:text-base sm:leading-7 md:mt-3 md:text-lg md:leading-8"
