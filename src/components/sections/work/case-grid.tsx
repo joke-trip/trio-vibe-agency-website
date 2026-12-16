@@ -135,14 +135,18 @@ export function CaseGrid({
 
       {/* One grid, every matching case visible — no carousel, no drawer. */}
       <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-        {visible.map((item) => {
+        {visible.map((item, index) => {
           const metric = cardMetric(item, ar);
           return (
-            <li key={item.slug} className="min-w-0">
+            <li
+              key={item.slug}
+              className="work-card-in min-w-0"
+              style={{ "--work-delay": `${Math.min(index, 11) * 45}ms` } as React.CSSProperties}
+            >
               <Link
                 to="/$lang/work/case/$slug"
                 params={{ lang, slug: item.slug }}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-primary/25 bg-black transition-colors hover:border-primary motion-reduce:transition-none"
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-primary/25 bg-black transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 <span className="block overflow-hidden bg-black">
                   <img

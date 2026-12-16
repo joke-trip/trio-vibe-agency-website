@@ -778,6 +778,8 @@ html[dir="rtl"] .evidence-stamp{letter-spacing:var(--type-tracking-3);transform:
    (selecting a file); the stamp lands like a real stamp, the red thread
    draws across, metrics stagger in. Reduced motion is handled globally. */
 .case-board{animation:caseFileIn var(--motion-time-26) var(--ease-out) both}
+.work-card-in{animation:caseFileIn var(--motion-time-26) var(--ease-out) both;animation-delay:var(--work-delay,0ms)}
+@media(prefers-reduced-motion:reduce){.work-card-in{animation:none}}
 @keyframes caseFileIn{from{opacity:0;transform:translateY(14px) scale(.992)}to{opacity:1;transform:none}}
 .case-thread{transform-origin:0 50%;animation:caseThread var(--motion-time-17) var(--ease-out) both}
 html[dir="rtl"] .case-thread{transform-origin:100% 50%}

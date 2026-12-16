@@ -373,24 +373,32 @@ export function WorkArchive({
       ) : (
         <>
           {visibleItems.length ? (
-            <ul className="mt-5 columns-2 gap-3 sm:gap-5 lg:columns-3">
+            <ul
+              key={activeSector}
+              className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3"
+            >
               {visibleItems.map((item, index) => (
-                <li key={item.id} className="mb-4 min-w-0 break-inside-avoid sm:mb-5">
+                <li
+                  key={item.id}
+                  className="work-card-in min-w-0"
+                  style={{ "--work-delay": `${Math.min(index, 11) * 45}ms` } as React.CSSProperties}
+                >
                   <button
                     type="button"
                     onClick={() => openLightbox(item)}
                     aria-label={caption(item, index)}
-                    className="group block w-full text-start"
+                    className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-primary/25 bg-black text-start transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                   >
                     <MediaImage
                       media={item}
                       lang={lang}
                       altFallback={caption(item, index)}
-                      aspectRatio={null}
-                      className="rounded-xl border border-primary/25 bg-black transition-colors group-hover:border-primary motion-reduce:transition-none"
+                      ratio="classic"
+                      contain
+                      className="bg-black"
                       sizes="(max-width: 640px) 50vw, 33vw"
                     />
-                    <span className="mt-2 line-clamp-2 block text-xs font-medium leading-5 text-foreground sm:text-sm sm:leading-6">
+                    <span className="line-clamp-2 block px-3 py-2.5 text-xs font-medium leading-5 text-foreground sm:px-4 sm:text-sm sm:leading-6">
                       {caption(item, index)}
                     </span>
                   </button>
@@ -440,7 +448,7 @@ export function WorkArchive({
             {visibleLogos.map((logo) => {
               const { name, sector: logoSector } = logoCaption(logo, ar);
               return (
-                <li key={logo.src} className="rounded-xl border border-primary/25 bg-black p-3">
+                <li key={logo.src} className="rounded-xl border border-primary/25 bg-black p-3 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0">
                   <span className="flex h-16 items-center justify-center rounded-lg bg-[#f4f4f5] p-2 sm:h-20">
                     <img
                       src={logo.src}
