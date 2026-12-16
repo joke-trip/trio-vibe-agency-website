@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, Fingerprint, Megaphone, MonitorSmartphone, Shapes } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { MafiaIcon, type MafiaIconName } from "@/components/ui/mafia-icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
 import { SectionShell } from "@/components/ui/section-shell";
@@ -26,7 +27,7 @@ function countedWord(count: number, ar: boolean, forms: { one: string; two: stri
 const fileWord = (n: number, ar: boolean) =>
   countedWord(n, ar, { one: "ملف", two: "ملف", few: "ملفات", many: "ملفًا", other: "ملف", enOne: "file", enMany: "files" });
 
-const areaIcons = { "marketing-strategy": Compass, "branding-design": Shapes, "content-digital": Megaphone, "websites-apps": MonitorSmartphone } as const;
+const areaIcons: Record<string, MafiaIconName> = { "marketing-strategy": "chess-queen", "branding-design": "signet-ring", "content-digital": "toast", "websites-apps": "skeleton-key" };
 
 export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string }) {
   const ar = lang === "ar";
@@ -108,7 +109,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
   const activeArea = serviceAreas.find((area) => area.id === filter);
 
   return (
-    <SectionShell
+    <SectionShell icon="toast"
       id="case-studies"
       className="scroll-mt-36"
       eyebrow={eyebrow ?? (ar ? "دراسات الحالة" : "Case studies")}
@@ -128,11 +129,11 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
       >
         <div className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4" role="group" aria-label={ar ? "أقسام دراسات الحالة حسب الخدمة" : "Case-study service areas"}>
           {serviceAreas.map((area) => {
-            const Icon = areaIcons[area.id];
+            const iconName = areaIcons[area.id]!;
             const count = caseStudies.filter((c) => c.serviceAreas.includes(area.id)).length;
             return (
               <button key={area.id} type="button" aria-pressed={filter === area.id} onClick={() => applyFilter(filter === area.id ? "all" : area.id)} className={`min-h-11 rounded-2xl border p-3 text-start transition-colors sm:p-4 ${filter === area.id ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/60"}`}>
-                <span className="flex items-center justify-between gap-2"><Icon aria-hidden className="size-5 text-primary" /><span className="inline-flex items-baseline gap-1 text-xs font-bold text-muted-foreground"><bdi dir="ltr">{count}</bdi>{" "}<span>{fileWord(count, ar)}</span></span></span>
+                <span className="flex items-center justify-between gap-2"><MafiaIcon name={iconName} size={22} className="text-primary" /><span className="inline-flex items-baseline gap-1 text-xs font-bold text-muted-foreground"><bdi dir="ltr">{count}</bdi>{" "}<span>{fileWord(count, ar)}</span></span></span>
                 <span className="mt-2 block font-display font-bold">{ar ? area.title_ar : area.title_en}</span>
                 <span className="mt-1 hidden text-xs leading-5 text-muted-foreground sm:block">{ar ? area.body_ar : area.body_en}</span>
               </button>
@@ -271,8 +272,8 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               <div className="mt-4 flex flex-wrap gap-1.5" aria-label={ar ? "خدمات هذا الملف" : "Services in this file"}>
                 {item.serviceAreas.map((areaId) => {
                   const area = serviceAreas.find((a) => a.id === areaId)!;
-                  const Icon = areaIcons[areaId];
-                  return <span key={areaId} className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold ${areaId === item.primaryServiceArea ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}><Icon aria-hidden className="size-3.5" />{ar ? area.title_ar : area.title_en}{areaId === item.primaryServiceArea ? (ar ? " · الأساسية" : " · primary") : ""}</span>;
+                  const iconName = areaIcons[areaId]!;
+                  return <span key={areaId} className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold ${areaId === item.primaryServiceArea ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}><MafiaIcon name={iconName} size={15} />{ar ? area.title_ar : area.title_en}{areaId === item.primaryServiceArea ? (ar ? " · الأساسية" : " · primary") : ""}</span>;
                 })}
               </div>
 
@@ -298,7 +299,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 </dl>
               ) : (
                 <p className="mt-5 flex items-start gap-2.5 border-y border-dashed border-white/15 py-4 text-[15px] font-semibold leading-7">
-                  <Fingerprint aria-hidden className="mt-1 size-5 shrink-0 text-primary" />
+                  <MafiaIcon name="wax-seal" size={22} className="mt-1 shrink-0 text-primary" />
                   <span className="[unicode-bidi:plaintext]">
                     {ar ? item.services_ar : item.services_en}
                   </span>

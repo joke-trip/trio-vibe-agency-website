@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ArrowUpRight, Compass, Fingerprint, Megaphone, MonitorSmartphone, type LucideIcon } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { MafiaIcon, type MafiaIconName } from "@/components/ui/mafia-icons";
 import type { Lang } from "@/lib/content.types";
 import { contactHref } from "@/lib/contact-prefill";
 import { ogServiceBySlug } from "@/lib/og-services";
@@ -111,11 +112,11 @@ function itemIntro(item: Item, ar: boolean): string {
 
 // One icon + detective image per group (same assets the home slider
 // uses), so each of the four groups reads at a glance.
-const GROUP_VISUALS: Record<string, { icon: LucideIcon; image: string }> = {
-  strategy: { icon: Compass, image: "https://media.triovibe.agency/site/v2/brand/detective-magnifier.webp" },
-  brand: { icon: Fingerprint, image: "https://media.triovibe.agency/site/v2/brand/detective-lapel.webp" },
-  content: { icon: Megaphone, image: "https://media.triovibe.agency/site/v2/brand/detective-notes.webp" },
-  web: { icon: MonitorSmartphone, image: "https://media.triovibe.agency/site/v2/brand/detective-mobile.webp" },
+const GROUP_VISUALS: Record<string, { icon: MafiaIconName; image: string }> = {
+  strategy: { icon: "chess-queen", image: "https://media.triovibe.agency/site/v2/brand/detective-magnifier.webp" },
+  brand: { icon: "signet-ring", image: "https://media.triovibe.agency/site/v2/brand/detective-lapel.webp" },
+  content: { icon: "toast", image: "https://media.triovibe.agency/site/v2/brand/detective-notes.webp" },
+  web: { icon: "skeleton-key", image: "https://media.triovibe.agency/site/v2/brand/detective-mobile.webp" },
 };
 
 // Prop images for the services that predate the transferred taxonomy;
@@ -151,7 +152,7 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
       <div className="mt-12 space-y-14">
         {GROUPS.map((group, groupIndex) => {
           const visual = GROUP_VISUALS[group.key]!;
-          const GroupIcon = visual.icon;
+          
           return (
           <section key={group.key} id={`services-${group.key}`} aria-labelledby={`services-${group.key}-title`} className="scroll-mt-28">
             <div className="flex items-center gap-4 sm:gap-5">
@@ -160,7 +161,7 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <GroupIcon aria-hidden className="size-6 shrink-0 text-primary" />
+                  <MafiaIcon name={visual.icon} size={26} className="shrink-0 text-primary" />
                   <h2 id={`services-${group.key}-title`} className="text-balance font-display text-2xl font-bold leading-tight sm:text-3xl">
                     {ar ? group.name_ar : group.name_en}
                   </h2>

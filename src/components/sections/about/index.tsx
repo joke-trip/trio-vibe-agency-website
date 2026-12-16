@@ -1,14 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
-import {
-  BarChart3,
-  Fingerprint,
-  Globe2,
-  Link2,
-  PenTool,
-  Search,
-  Sparkles,
-} from "lucide-react";
+import { MafiaIcon, MafiaSeal, type MafiaIconName } from "@/components/ui/mafia-icons";
 import type { Lang } from "@/lib/content.types";
 import { BrandCharacter } from "@/components/ui/brand-character";
 import { detectiveRoles } from "@/lib/detective-system";
@@ -173,7 +165,7 @@ const copy = {
   },
 } as const;
 
-const stepIcons = [Search, Link2, PenTool, BarChart3];
+const stepIcons: MafiaIconName[] = ["family-table", "skeleton-key", "overcoat", "ledger"];
 
 function RedThread() {
   const reduced = useReducedMotion();
@@ -240,7 +232,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
               />
               <RedThread />
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm font-semibold">
-                <span className="inline-flex items-center gap-2 text-primary"><Fingerprint className="size-5" />{t.storyTitle}</span>
+                <span className="inline-flex items-center gap-2 text-primary"><MafiaIcon name="signet-ring" size={20} />{t.storyTitle}</span>
                 <span dir="ltr" className="text-muted-foreground">TRIO VIBE</span>
               </div>
             </div>
@@ -254,8 +246,8 @@ export function AboutPage({ lang }: { lang: Lang }) {
           <SectionHeading eyebrow={lang === "ar" ? "بيت العيلة" : "The Family House"} title={t.storyTitle} />
           <Stagger className="grid gap-5">
             {t.story.map((paragraph, index) => (
-              <StaggerItem key={paragraph} className="spotlight relative overflow-hidden rounded-3xl border border-border bg-card/60 p-5 sm:p-8">
-                <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-red-500 shadow-[0_0_14px_rgba(239,68,68,0.9)]" />
+              <StaggerItem key={paragraph} className="mafia-card spotlight relative overflow-hidden p-5 sm:p-8">
+                <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_.181_48.5/.9)]" />
                 <span dir="ltr" className="font-display text-sm font-bold text-primary">0{index + 1}</span>
                 <p className={`mt-4 leading-[1.85] text-muted-foreground ${index === 2 ? "font-display text-2xl font-bold leading-[1.85] text-foreground" : "text-base sm:text-lg"}`}>{paragraph}</p>
               </StaggerItem>
@@ -300,7 +292,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                   transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
                   className="relative z-10 pb-16 sm:pb-20"
                 >
-                  <Sparkles className="size-8 text-primary" />
+                  <MafiaIcon name="cigar" size={32} className="text-primary" />
                   <h3 className="mt-6 font-display text-3xl font-bold leading-[1.85]">{current.title}</h3>
                   <p className="mt-5 text-base leading-[1.85] text-muted-foreground sm:text-lg">{current.clue}</p>
                   <div className="mt-7 border-t border-dashed border-primary/40 pt-6">
@@ -319,13 +311,13 @@ export function AboutPage({ lang }: { lang: Lang }) {
         <SectionHeading eyebrow={t.howEyebrow} title={t.howTitle} />
         <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {t.steps.map((step, index) => {
-            const Icon = stepIcons[index] ?? Search;
+            const iconName = stepIcons[index] ?? "wax-seal";
             return (
-              <StaggerItem key={step.title} className="spotlight group relative overflow-hidden rounded-3xl border border-border bg-card/60 p-5 transition-colors hover:border-primary/50 sm:p-7">
-                <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-red-500 shadow-[0_0_14px_rgba(239,68,68,0.9)]" />
+              <StaggerItem key={step.title} className="mafia-card spotlight group relative overflow-hidden p-5 transition-colors hover:border-primary/50 sm:p-7">
+                <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_.181_48.5/.9)]" />
                 <div className="flex items-center justify-between gap-4">
                   <span className="grid size-12 place-items-center rounded-2xl border border-primary/35 bg-primary/10 text-primary transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none">
-                    <Icon className="size-6" />
+                    <MafiaIcon name={iconName} size={24} />
                   </span>
                   <span dir="ltr" className="font-display text-3xl font-bold text-primary/80">0{index + 1}</span>
                 </div>
@@ -368,9 +360,9 @@ export function AboutPage({ lang }: { lang: Lang }) {
         <Stagger className="grid gap-4 md:grid-cols-3">
           {t.markets.map((market) => (
             <StaggerItem key={market.slug}>
-              <Link to="/$lang/markets/$market" params={{ lang, market: market.slug }} className="spotlight group relative block min-h-36 overflow-hidden rounded-3xl border border-border bg-card/60 p-5 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7">
-                <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-red-500 shadow-[0_0_14px_rgba(239,68,68,0.9)]" />
-                <Globe2 className="size-8 text-primary transition-transform duration-300 group-hover:rotate-12 motion-reduce:transition-none" />
+              <Link to="/$lang/markets/$market" params={{ lang, market: market.slug }} className="mafia-card spotlight group relative block min-h-36 overflow-hidden p-5 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7">
+                <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_.181_48.5/.9)]" />
+                <MafiaSeal name="family-table" size={22} />
                 <h3 className="mt-8 font-display text-3xl font-bold">{market.name}</h3>
                 <p className="mt-3 max-w-sm leading-[1.85] text-muted-foreground">{market.body}</p>
               </Link>

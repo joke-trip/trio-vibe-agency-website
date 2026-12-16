@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion, useScroll } from "motion/react";
 import { useRef, useState } from "react";
-import { Crosshair, Gift, MousePointerClick } from "lucide-react";
+import { MafiaIcon, type MafiaIconName } from "@/components/ui/mafia-icons";
 import type { Lang } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
@@ -15,13 +15,13 @@ function Suspects({ lang }: { lang: Lang }) {
   const reduced = useReducedMotion();
   const [open, setOpen] = useState(0);
   const suspects = [
-    { icon: Crosshair, name: ar ? "اللي بيسرق نتيجتك 01: الاستهداف" : "Stealing your result #1: Targeting",
+    { icon: "chess-queen" as MafiaIconName, name: ar ? "اللي بيسرق نتيجتك 01: الاستهداف" : "Stealing your result #1: Targeting",
       charge: ar ? "تخاطب الجميع، فلا يشعر أحد أنك تخاطبه." : "Talking to everyone, so no one feels spoken to.",
       clear: ar ? "نحدد العميل المناسب والمنصة التي يستخدمها فعلًا." : "We pinpoint the right customer and the platform they actually use." },
-    { icon: Gift, name: ar ? "اللي بيسرق نتيجتك 02: العرض" : "Stealing your result #2: The offer",
+    { icon: "toast" as MafiaIconName, name: ar ? "اللي بيسرق نتيجتك 02: العرض" : "Stealing your result #2: The offer",
       charge: ar ? "محتوى جيد من غير عرض واضح لا يبيع." : "Good content without a clear offer does not sell.",
       clear: ar ? "نصيغ عرضًا واضحًا يبين فرقك عن المنافسين." : "We shape a clear offer that shows how you differ." },
-    { icon: MousePointerClick, name: ar ? "اللي بيسرق نتيجتك 03: CTA" : "Stealing your result #3: The CTA",
+    { icon: "skeleton-key" as MafiaIconName, name: ar ? "اللي بيسرق نتيجتك 03: CTA" : "Stealing your result #3: The CTA",
       charge: ar ? "اهتمام من غير خطوة تالية واضحة يضيع." : "Interest with no clear next step is lost.",
       clear: ar ? "دعوة واضحة في مكانها الصحيح تحوّل الاهتمام إلى قرار." : "A clear call to action turns interest into a decision." },
   ];
@@ -37,19 +37,19 @@ function Suspects({ lang }: { lang: Lang }) {
         </div>
         <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-inspecting.webp" tag={ar ? "كلمتنا واحدة" : "Our word is one"} className="w-20 shrink-0 sm:w-36 lg:w-44" />
       </div>
-      <svg aria-hidden viewBox="0 0 100 4" preserveAspectRatio="none" className="mt-5 h-3 w-full text-red-500/70">
+      <svg aria-hidden viewBox="0 0 100 4" preserveAspectRatio="none" className="mt-5 h-3 w-full text-primary/60">
         <motion.path d="M0 2 L100 2" stroke="currentColor" strokeWidth="0.7" strokeDasharray="3 2" fill="none"
           initial={reduced ? false : { pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, ease: "easeOut" }} />
       </svg>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         {suspects.map((s, i) => {
-          const Icon = s.icon; const active = open === i;
+          const active = open === i;
           return (
             <button key={s.name} type="button" aria-expanded={active}
               onClick={() => setOpen(i)} onPointerEnter={(e) => { if (e.pointerType === "mouse") setOpen(i); }}
-              className={`group relative overflow-hidden rounded-2xl border p-4 text-start transition-colors sm:p-5 ${active ? "border-primary/70 bg-card" : "border-border bg-card/50 hover:border-primary/40"}`}>
-              <span aria-hidden className="absolute end-3 top-3 size-2.5 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.9)]" />
-              <Icon className="size-6 text-primary" />
+              className={`mafia-card group relative overflow-hidden p-4 text-start sm:p-5 ${active ? "border-primary/70" : ""}`}>
+              <span aria-hidden className="absolute end-3 top-3 size-2.5 rounded-full bg-primary shadow-[0_0_10px_oklch(72.3%_.181_48.5/.9)]" />
+              <MafiaIcon name={s.icon} size={26} className="text-primary" />
               <span className="mt-3 block font-display text-lg font-bold">{s.name}</span>
               <span className={`mt-1 text-sm leading-6 text-muted-foreground ${active ? "block" : "hidden sm:block"}`}>{s.charge}</span>
               <AnimatePresence initial={false}>
@@ -82,7 +82,7 @@ export function Process({ section, lang }: { section: Tables<"sections">; steps:
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 70%", "end 60%"] });
   return (
-    <SectionShell id="process" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}>
+    <SectionShell icon="skeleton-key" id="process" eyebrow={localized(section, "eyebrow", lang)} title={localized(section, "headline", lang)} sub={localized(section, "sub", lang)}>
       <Suspects lang={lang} />
       {/* Evidence method: what we define, watch and report at each stage. */}
       <div className="mb-5 flex snap-x snap-mandatory gap-2 overflow-x-auto pb-2 sm:mb-10 sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:pb-0">
@@ -91,7 +91,7 @@ export function Process({ section, lang }: { section: Tables<"sections">; steps:
           { t_en: "While we work", t_ar: "أثناء العمل", b_en: "Media, content and sales signals stay in one view the team can read.", b_ar: "إشارات الإعلانات والمحتوى والمبيعات في صورة واحدة واضحة." },
           { t_en: "At decision time", t_ar: "وقت القرار", b_en: "Every report says what changed, the strongest number, and the next test.", b_ar: "كل تقرير يوضح ما تغيّر، وأقوى رقم، والاختبار التالي." },
         ].map((item) => (
-          <div key={item.t_en} className="min-w-[72%] snap-start rounded-2xl border border-border bg-card/60 p-3 sm:min-w-0 sm:p-5">
+          <div key={item.t_en} className="mafia-card min-w-[72%] snap-start p-3 sm:min-w-0 sm:p-5">
             <h3 className="font-display text-sm font-bold text-primary sm:text-lg">{lang === "ar" ? item.t_ar : item.t_en}</h3>
             <p className="mt-2 text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6">{lang === "ar" ? item.b_ar : item.b_en}</p>
           </div>

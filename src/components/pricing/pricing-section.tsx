@@ -153,7 +153,7 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
       <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{ar ? "الأسعار المعروضة بالدولار الأمريكي لأغراض المقارنة. العرض النهائي يُصدر كتابةً بعملة سوقك — الجنيه المصري أو الريال السعودي أو الدرهم الإماراتي — مع توضيح أي ضرائب أو رسوم قبل بدء العمل، وميزانية الإعلانات منفصلة عن أتعاب الوكالة." : "Prices shown are in US dollars for comparison. Your final proposal is issued in writing in your market currency — Egyptian pounds, Saudi riyals or UAE dirhams — with any taxes or fees stated before work starts, and ad spend stays separate from our agency fee."}</p>
       <div id="pricing-plans" ref={plansRef} onScroll={onPlansScroll} className="-mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 pt-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
         {plans.map(p => { const most = p.most_chosen ?? p.slug === "growth"; return (
-          <article key={p.slug} className={`card-lift relative flex w-[80vw] max-w-sm shrink-0 snap-start flex-col md:w-auto md:max-w-none rounded-2xl border bg-card p-5 sm:p-6 ${most ? "border-primary shadow-[0_24px_50px_-24px_oklch(72.3%_0.181_48.5/0.55)]" : "border-border"}`}>
+          <article key={p.slug} className={`card-lift relative flex w-[80vw] max-w-sm shrink-0 snap-start flex-col md:w-auto md:max-w-none mafia-card p-5 sm:p-6 ${most ? "border-primary shadow-[0_24px_50px_-24px_oklch(72.3%_0.181_48.5/0.55)]" : "border-border"}`}>
             {most ? <span className="absolute -top-3.5 start-5 rounded-full bg-[linear-gradient(120deg,oklch(81.2%_0.135_62),oklch(72.3%_0.181_48.5))] px-3 py-1 text-xs font-bold text-primary-foreground shadow-[0_10px_24px_-10px_oklch(72.3%_0.181_48.5/0.9)]">{ar ? "موصى بها" : "Recommended"}</span> : null}
             {headingLevel === 1 ? <h2 className="mt-2 text-2xl font-bold">{ar ? p.name_ar : p.name_en}</h2> : <h3 className="mt-2 text-2xl font-bold">{ar ? p.name_ar : p.name_en}</h3>}
             <p className="mt-2 text-base leading-7 text-muted-foreground">{ar ? p.promise_ar : p.promise_en}</p>
@@ -211,12 +211,12 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
       </div>
       {teaser ? null : <p className="mt-4 text-sm leading-6 text-muted-foreground">{ar ? "الكميات والمواعيد تُثبّت كتابةً في العرض قبل البدء، لكل باقة حسب حجم العمل." : "Quantities and dates are fixed in writing in the proposal before we start, sized to each plan's scope."}</p>}
       {teaser ? (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/30 bg-card p-5 sm:p-6">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 mafia-card p-5 sm:p-6">
           <p className="max-w-xl text-base leading-7 text-muted-foreground">{ar ? "احسب نطاقك التقديري في صفحة الأسعار." : "Estimate your range on the pricing page."}</p>
           <Link to="/$lang/pricing" params={{ lang }} className="inline-flex min-h-12 items-center rounded-full px-6 py-3 font-semibold btn-primary">{ar ? "احسب ميزانيتك" : "Estimate my budget"}</Link>
         </div>
       ) : (
-      <div className="mt-4 rounded-2xl border border-border bg-card p-4 sm:p-6">
+      <div className="mt-4 mafia-card p-4 sm:p-6">
         <h2 className="text-2xl font-bold">{ar ? "احسب ميزانيتك" : "Set your budget"}</h2>
         <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{ar ? "اختار الخدمة والسوق وحجم العمل والمدة، والنطاق التقديري هيظهر تحت على طول." : "Choose service, market, scope and timeline — the estimated range appears below right away."}</p>
         <div className="mt-3 flex items-center gap-3">

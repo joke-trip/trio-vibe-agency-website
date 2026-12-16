@@ -146,7 +146,7 @@ export function CaseGrid({
               <Link
                 to="/$lang/work/case/$slug"
                 params={{ lang, slug: item.slug }}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-primary/25 bg-black transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="group flex h-full flex-col overflow-hidden mafia-card transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 <span className="block overflow-hidden bg-black">
                   <img

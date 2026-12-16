@@ -38,7 +38,7 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
   const ar = lang === "ar";
   const total = sectors.reduce((sum, sector) => sum + (counts[sector.id] ?? 0), 0);
   return (
-    <SectionShell
+    <SectionShell icon="family-table"
       id="sectors"
       className="scroll-mt-28"
       eyebrow={eyebrow}
@@ -53,7 +53,7 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
             <Link
               to="/$lang/work/$sector"
               params={{ lang, sector: sector.slug }}
-              className="spotlight card-lift group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card"
+              className="spotlight card-lift group flex h-full flex-col overflow-hidden mafia-card"
             >
               {covers[sector.id] ? <div className="relative">
                 <MediaImage media={covers[sector.id]} lang={lang} className="aspect-[16/10]! border-b border-border" sizes="(max-width: 640px) 50vw, 25vw" />

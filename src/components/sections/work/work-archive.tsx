@@ -395,7 +395,7 @@ export function WorkArchive({
                     type="button"
                     onClick={() => openLightbox(item)}
                     aria-label={caption(item, index)}
-                    className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-primary/25 bg-black text-start transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                    className="group flex h-full w-full flex-col overflow-hidden mafia-card text-start transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                   >
                     <MediaImage
                       media={item}

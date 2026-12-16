@@ -19,6 +19,7 @@ import { homeArticlePicks } from "@/lib/home-article-picks";
 import { localSrcSet, localThumb } from "@/lib/responsive-image";
 import { LAUNCH_OUTPUTS } from "@/lib/plan-details";
 import { RouteLink as Link } from "@/components/ui/internal-link";
+import { MafiaChapter } from "@/components/ui/section-shell";
 
 // Default plans: no prices (price_from stays null -> "Request a quote") and no
 // invented metrics. Growth carries the "Recommended" badge only.
@@ -90,6 +91,7 @@ export function HomePage({ content }: { content: HomeContent }) {
   return <main className="home-page">
     {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
     <FamilyFile lang={lang} />
+    <MafiaChapter icon="ledger" label={lang === "en" ? "Act I · The proof" : "الفصل الأول · الإثبات"} />
     {/* One proof cluster, not five separate proof blocks: results, brand
         logos, cases, testimonials and sectors keep every item and their
         order, but share one frame and tighter inner spacing so the
@@ -101,16 +103,18 @@ export function HomePage({ content }: { content: HomeContent }) {
       <Testimonials lang={lang} />
       <Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Our Tables · Sectors" : "03 — مجالسنا · القطاعات"} />
     </section>
+    <MafiaChapter icon="chess-queen" label={lang === "en" ? "Act II · The offer" : "الفصل الثاني · العرض"} />
     <HomeSituations lang={lang} />
     <ServiceSlider lang={lang} />
     <PricingSection teaser lang={lang} plans={defaultPlans.map((p) => p.slug === "growth" ? { ...p, most_chosen: true } : p)} whatsapp={content.contact.whatsapp} />
+    <MafiaChapter icon="agreement" label={lang === "en" ? "Act III · The agreement" : "الفصل الثالث · الاتفاق"} />
     {section("process") ? <Process section={numbered("process","07")!} steps={content.steps} lang={lang} /> : null}
     <AboutTeaser lang={lang} />
     {section("downloads") ? <section className="container-site py-6 sm:py-8"><Downloads compact section={unnumbered("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}
     <HomeGuidance lang={lang} />
     <HomeArticles lang={lang} />
     <section id="start" className="container-site py-6 sm:py-8 lg:py-10">
-      <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-4 py-5 text-center sm:px-24 sm:py-8 lg:px-36">
+      <Reveal className="mafia-card relative overflow-hidden px-4 py-5 text-center sm:px-24 sm:py-8 lg:px-36">
         <div aria-hidden className="hero-glow" />
         <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/prop-exhibit-tag.webp" className="pointer-events-none absolute end-4 top-5 z-0 w-16 opacity-90 sm:end-6 sm:w-24 lg:w-28" />
         <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-approaching.webp" tag={lang === "en" ? "Your move." : "دورك الآن."} className="pointer-events-none absolute bottom-5 start-5 z-0 hidden w-24 md:block lg:w-28" />
@@ -153,7 +157,7 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
       <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 pb-2 md:grid md:grid-cols-3 md:overflow-visible md:pb-0">
         {picks.map((seed) => (
           <Link key={seed.slug} to="/$lang/insights/$slug" params={{ lang, slug: seed.slug }}
-            className="group flex min-w-[82%] snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/50 sm:min-w-[55%] md:min-w-0">
+            className="mafia-card group flex min-w-[82%] snap-start flex-col overflow-hidden sm:min-w-[55%] md:min-w-0">
             <img src={localThumb(seed.brandCover)} srcSet={localSrcSet(seed.brandCover)} sizes="(max-width: 768px) 82vw, 33vw" alt="" aria-hidden width={960} height={540} loading="lazy" decoding="async" fetchPriority="low"
               className="aspect-[16/9] w-full bg-black object-contain" />
             <span className="flex flex-1 flex-col p-3.5 sm:p-4">

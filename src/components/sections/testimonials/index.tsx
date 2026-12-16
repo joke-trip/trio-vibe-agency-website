@@ -413,7 +413,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
                   {...(!visible ? ({ inert: true } as Record<string, unknown>) : {})}
                   className="w-full shrink-0 pe-2 sm:pe-3 lg:w-1/2 xl:w-1/3"
                 >
-                  <div className="flex h-full flex-col rounded-2xl border border-border/80 bg-card/80 p-4 shadow-[0_12px_32px_rgba(0,0,0,0.18)] sm:p-5">
+                  <div className="flex h-full flex-col mafia-card p-4 shadow-[0_12px_32px_rgba(0,0,0,0.18)] sm:p-5">
                     <figcaption className="flex items-center gap-3">
                       <span
                         className={`grid h-14 w-20 shrink-0 place-items-center overflow-hidden rounded-[14px] ring-1 ring-white/15 ${

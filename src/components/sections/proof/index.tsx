@@ -114,7 +114,7 @@ export function Proof({
   }
 
   return (
-    <SectionShell
+    <SectionShell icon="ledger"
       id="proof"
       eyebrow={localized(section, "eyebrow", lang)}
       title={localized(section, "headline", lang)}
@@ -151,7 +151,7 @@ export function Proof({
         {cases.map((item, index) => (
           <article
             key={item.id}
-            className="group w-[82vw] max-w-md shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/50 sm:w-[52vw] lg:w-[36vw]"
+            className="group w-[82vw] max-w-md shrink-0 snap-start overflow-hidden mafia-card transition-colors hover:border-primary/50 sm:w-[52vw] lg:w-[36vw]"
           >
             <MediaImage
               media={item.media_id ? media[item.media_id] : null}
