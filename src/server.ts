@@ -6,6 +6,7 @@ import { runWithRequestEnv } from "./lib/request-env.server";
 import { languageRedirect, SHORT_REDIRECTS } from "./lib/short-redirects";
 import { addVary, cacheKind, isPrivatePath, publicCacheControl, withEdgeCache } from "./lib/edge-cache";
 import logoSvg from "./assets/trio-vibe-logo.svg?raw";
+import { r2Put } from "./lib/r2.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -181,8 +182,7 @@ export default {
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
       const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
       if (hex !== "074a31980aba2024b7631f75b40f2665b808d6b6b28e998aeecfd0d802af6f10") return gone("token-"+hex.slice(0,8));
-      const bucket = (env as { MEDIA_BUCKET?: { put: (k: string, v: Uint8Array, o: object) => Promise<unknown> } })?.MEDIA_BUCKET;
-      if (!bucket) return gone("no-bucket");
+
       const body = await request.json() as { items?: { path: string; data: string }[] };
       const items = body.items ?? [];
       if (!items.length || items.length > 40) return gone("items-"+items.length);
@@ -191,7 +191,7 @@ export default {
         if (!/^site\/v2\/[a-z0-9/_-]+\.webp$/.test(item.path)) return gone("path-"+item.path);
         const bytes = Uint8Array.from(atob(item.data), (c) => c.charCodeAt(0));
         if (bytes.length < 100 || bytes.length > 8_000_000) return gone("bytes-"+bytes.length);
-        await bucket.put(item.path, bytes, { httpMetadata: { contentType: "image/webp", cacheControl: "public, max-age=31536000, immutable" } });
+        await r2Put("media", item.path, bytes.buffer as ArrayBuffer, "image/webp");
         put++;
       }
       return applyHeaders(request, new Response(JSON.stringify({ put }), {
