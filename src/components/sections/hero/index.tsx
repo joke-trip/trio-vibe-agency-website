@@ -94,12 +94,14 @@ export function Hero({
           className="hero-main group relative mx-auto w-full"
         >
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
-          <Welcome3D
-            lang={lang}
-            stage={stage}
-            paused={welcomePaused}
-            onPausedChange={setWelcomePaused}
-          />
+          <div className="hidden sm:block">
+            <Welcome3D
+              lang={lang}
+              stage={stage}
+              paused={welcomePaused}
+              onPausedChange={setWelcomePaused}
+            />
+          </div>
           {/* The made man: the family figure, cropped at the frame edge,
               warm rim light, faded into the dark at the feet. */}
           <div
@@ -152,6 +154,19 @@ export function Hero({
             <Cta href={`/${lang}/work`} secondary className="hero-cta w-full sm:w-auto">
               {lang === "en" ? "The work we take on" : "الأعمال التي نقبلها"}
             </Cta>
+          </div>
+          {/* Phone: the family stands in the first screen, under the action,
+              masked into the dark so he never covers a line of copy. */}
+          <div aria-hidden className="pointer-events-none mx-auto mt-2 flex w-full justify-end sm:hidden">
+            <img
+              src="https://media.triovibe.agency/site/v2/brand/detective-gun.webp"
+              alt=""
+              width={512}
+              height={711}
+              loading="eager"
+              decoding="async"
+              className="h-40 w-auto opacity-95 [mask-image:linear-gradient(to_bottom,black_72%,transparent)]"
+            />
           </div>
           <p
             className="hero-sub hero-fade mx-auto mt-3 max-w-xl text-[0.95rem] leading-6 text-muted-foreground sm:text-base sm:leading-7 md:mt-3 md:text-lg md:leading-8"
