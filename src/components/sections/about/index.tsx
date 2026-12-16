@@ -20,19 +20,19 @@ import { RouteLink as Link } from "@/components/ui/internal-link";
 
 const copy = {
   ar: {
-    eyebrow: "من نحن — ملف القضية",
-    title: "كل براند عنده قضية.",
+    eyebrow: "بيت العيلة · من نحن",
+    title: "كل براند يستاهل مكان على الطاولة.",
     intro:
       "منتج كويس ومحدش شايفه، أو إعلان بيصرف ومحدش بيكمل، أو هوية شكلها حلو ومش بتقول حاجة. هنا تبدأ قضيتنا.",
     storyTitle: "قصتنا",
     story: [
-      "Trio Vibe اتولدت من فكرة بسيطة: نشتغل زي المحقق. نجمع الأدلة الأول، نفهم العميل والسوق والمنافس، وبعدين نربط الخيوط.",
-      "هوية تتفتكر، محتوى يتشاف، وإعلان يجيب نتيجة تتقاس. من أول خيط أحمر على لوحة الأدلة لحد آخر رقم في التقرير.",
+      "Trio Vibe اتولدت من فكرة بسيطة: العيلة بتسمع الأول. نفهم العميل والسوق والمنافس، وبعدين نرسم الطريق.",
+      "هوية تتفتكر، محتوى يتشاف، وإعلان يجيب نتيجة تتقاس. كلمتنا واحدة من أول قعدة لآخر رقم في التقرير.",
       "عشان كده شعارنا العملي واضح: أنت تتخيل، وإحنا نصنع.",
     ],
-    detectiveTag: "نجمع الأدلة أولًا",
-    evidenceEyebrow: "لوحة الأدلة",
-    evidenceTitle: "اضغط كل دليل، وشوف هنربط الخيط إزاي.",
+    detectiveTag: "نسمع الأول",
+    evidenceEyebrow: "مجلس العيلة",
+    evidenceTitle: "اضغط كل مشكلة، وشوف هنحلها إزاي.",
     evidenceHint: "ثلاث مشاكل بنشوفها كثير، ولكل واحدة بداية حل واضحة.",
     cases: [
       {
@@ -54,7 +54,7 @@ const copy = {
     howEyebrow: "كيف نشتغل",
     howTitle: "التحليل أولًا. ثم التنفيذ.",
     steps: [
-      { title: "نجمع الأدلة", body: "نفهم العميل والسوق والمنافس، ونراجع ما عندك قبل ما نقترح أي خطوة." },
+      { title: "نسمع الأول", body: "نفهم العميل والسوق والمنافس، ونراجع ما عندك قبل ما نقترح أي خطوة." },
       { title: "نربط الخيوط", body: "نحوّل اللي عرفناه إلى رسالة وعرض واتجاه واضح للهوية والمحتوى." },
       { title: "نصنع ونطلق", body: "ننفذ الهوية والمحتوى والحملات بنظام واحد، من غير شغل متقطع." },
       { title: "نقيس ونحسّن", body: "نتابع النتيجة، ونوضح ما تغيّر، ونبني الخطوة التالية على دليل لا على انطباع." },
@@ -91,24 +91,24 @@ const copy = {
     start: "ابدأ مشروعك",
     work: "شوف أعمالنا",
     teaserEyebrow: "08 — من نحن",
-    teaserTitle: "كل براند عنده قضية. وإحنا بنحقق فيها.",
-    teaserBody: "نجمع الأدلة، نربط الخيوط، ونحوّل الهوية والمحتوى والإعلان إلى نظام واحد يجيب نتيجة تتقاس.",
+    teaserTitle: "كل براند يستاهل مكان على الطاولة.",
+    teaserBody: "نسمع الأول، ونرسم الطريق، ونحوّل الهوية والمحتوى والإعلان إلى نظام واحد يجيب نتيجة تتقاس.",
     teaserCta: "تعرّف علينا",
   },
   en: {
-    eyebrow: "About us — The case file",
+    eyebrow: "The Family House · About us",
     title: "Every brand has a case.",
     intro:
       "A good product nobody sees, ads that spend without converting, or an identity that looks polished and says very little. That is where our case begins.",
     storyTitle: "Our story",
     story: [
-      "Trio Vibe was built on a simple idea: work like a detective. Gather the evidence first, understand the customer, the market and the competitor, then connect the threads.",
-      "An identity people remember, content people notice, and advertising that produces a result you can measure. From the first red thread on the evidence board to the last number in the report.",
+      "Trio Vibe was built on a simple idea: work like a family. Listen first, understand the customer, the market and the competitor, then draw the road.",
+      "An identity people remember, content people notice, and advertising that produces a result you can measure. Our word is one, from the first sitting to the last number in the report.",
       "Our working promise is clear: you imagine, we create.",
     ],
-    detectiveTag: "Evidence first",
-    evidenceEyebrow: "The evidence board",
-    evidenceTitle: "Open each clue. See how we connect it.",
+    detectiveTag: "We listen first",
+    evidenceEyebrow: "The family table",
+    evidenceTitle: "Open each problem. See how we solve it.",
     evidenceHint: "Three problems we see often, each with a clear place to start.",
     cases: [
       {
@@ -130,10 +130,10 @@ const copy = {
     howEyebrow: "How we work",
     howTitle: "Analysis first. Then execution.",
     steps: [
-      { title: "Gather evidence", body: "We understand your customer, market and competitors, and review what you already have before proposing a move." },
+      { title: "Listen first", body: "We understand your customer, market and competitors, and review what you already have before proposing a move." },
       { title: "Connect the threads", body: "We turn what we learn into a clear message, offer and direction for identity and content." },
       { title: "Create and launch", body: "Identity, content and campaigns are produced as one system, not disconnected pieces." },
-      { title: "Measure and improve", body: "We track the result, explain what changed, and base the next step on evidence." },
+      { title: "Measure and improve", body: "We track the result, explain what changed, and base the next step on numbers." },
     ],
     teamEyebrow: "Team specialties",
     teamTitle: "One team. Specialties that complete each other.",
@@ -162,13 +162,13 @@ const copy = {
       { slug: "uae", name: "UAE", body: "Identity and campaigns for brands operating in the UAE and the Gulf." },
     ],
     ctaEyebrow: "Your next case",
-    ctaTitle: "Tell us where your brand stands. We start with the right evidence.",
+    ctaTitle: "Tell us where your brand stands. We start by listening.",
     ctaBody: "A reply within one business day, with no commitment.",
     start: "Start a project",
     work: "View our work",
     teaserEyebrow: "08 — About us",
-    teaserTitle: "Every brand has a case. We investigate it.",
-    teaserBody: "We gather evidence, connect the threads, and turn identity, content and advertising into one measurable system.",
+    teaserTitle: "Take your seat — your place at the table is ready.",
+    teaserBody: "We listen first, draw the road, and turn identity, content and advertising into one measurable system.",
     teaserCta: "Meet Trio Vibe",
   },
 } as const;
@@ -251,7 +251,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
 
       <section className="container-site mt-7 sm:mt-10">
         <div className="grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
-          <SectionHeading eyebrow={lang === "ar" ? "ملف القضية" : "The case file"} title={t.storyTitle} />
+          <SectionHeading eyebrow={lang === "ar" ? "بيت العيلة" : "The Family House"} title={t.storyTitle} />
           <Stagger className="grid gap-5">
             {t.story.map((paragraph, index) => (
               <StaggerItem key={paragraph} className="spotlight relative overflow-hidden rounded-3xl border border-border bg-card/60 p-5 sm:p-8">

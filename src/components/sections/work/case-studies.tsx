@@ -112,7 +112,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
       id="case-studies"
       className="scroll-mt-36"
       eyebrow={eyebrow ?? (ar ? "دراسات الحالة" : "Case studies")}
-      title={ar ? "افتح ملفًا. شاهد الدليل بنفسك." : "Open a file. See the evidence yourself."}
+      title={ar ? "كل حكاية وراها نتيجة. شوفها بنفسك." : "Every story ends in a result. See it yourself."}
       sub={
         ar
           ? "عشرين دراسة حالة مرتبة حسب خدماتنا الأربع. ابدأ بالخدمة اللي محتاجها، وكل ملف يوضح خدمته الأساسية والخدمات المرتبطة بيه."
@@ -142,11 +142,11 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
         <p className="mb-3 text-sm leading-6 text-muted-foreground" role="status">
           {activeArea
             ? ar ? `تعرض الآن ملفات ${activeArea.title_ar}. بعض المشروعات تظهر في أكثر من قسم لأنها جمعت أكثر من خدمة.` : `Showing ${activeArea.title_en} files. Integrated projects can appear in more than one area.`
-            : ar ? "كل الملفات ظاهرة. اختار خدمة عشان نضيّق الدليل على احتياجك." : "All files are visible. Choose a service to narrow the evidence to your need."}
+            : ar ? "كل الحكايات ظاهرة. اختار خدمة عشان تشوف اللي يخصك." : "All stories are visible. Choose a service to see what fits you."}
         </p>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <button type="button" aria-pressed={filter === "all"} onClick={() => applyFilter("all")} className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors motion-reduce:transition-none ${filter === "all" ? "btn-chip-active" : "btn-chip"}`}>
-            <bdi>{ar ? "كل الملفات" : "All files"}</bdi>{" "}
+            <bdi>{ar ? "كل الحكايات" : "All stories"}</bdi>{" "}
             <span className="ms-1.5 inline-flex items-baseline gap-1 text-xs opacity-75">
               <bdi dir="ltr">{caseStudies.length}</bdi>
               <span>{fileWord(caseStudies.length, ar)}</span>
@@ -179,7 +179,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
           key={item.slug}
           aria-live="polite"
           aria-label={
-            ar ? `ملف قضية ${fileNo}: ${item.client}` : `Case file ${fileNo}: ${item.client}`
+            ar ? `حكاية ${fileNo}: ${item.client}` : `Story ${fileNo}: ${item.client}`
           }
           className="evidence-board case-board relative overflow-hidden rounded-3xl border border-border"
           style={{ touchAction: "pan-y" }}
@@ -211,7 +211,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
         >
           <div aria-hidden className="evidence-string case-thread" />
           <span aria-hidden className="case-folder-tab">
-            {ar ? <>ملف قضية <bdi dir="ltr">{fileNo}</bdi></> : <>Case file <bdi dir="ltr">{fileNo}</bdi></>}
+            {ar ? <>حكاية <bdi dir="ltr">{fileNo}</bdi></> : <>Story <bdi dir="ltr">{fileNo}</bdi></>}
           </span>
           <span aria-hidden className="evidence-stamp case-stamp end-4 top-5 sm:end-8">
             {item.kind === "performance"
@@ -334,7 +334,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
           ref={railRef}
           className="case-drawer no-scrollbar mt-3 flex gap-2.5 overflow-x-auto pb-1"
           role="group"
-          aria-label={ar ? "درج ملفات القضايا" : "Case file drawer"}
+          aria-label={ar ? "حكايات المجلس" : "Stories from the table"}
         >
           {visible.map((c) => {
             const active = c.slug === item.slug;
@@ -386,7 +386,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
         </div>
         <p className="mt-3 text-center text-xs text-muted-foreground">
           {ar
-            ? "اضغط أي ملف أو اسحب اللوحة — كل قضية تُفتح في مكانها"
+            ? "اضغط أي حكاية أو اسحب — كل حكاية تتفتح في مكانها"
             : "Select a file or swipe the board — each case opens in place"}
         </p>
       </div>

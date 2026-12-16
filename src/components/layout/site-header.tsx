@@ -179,7 +179,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         sectors: "معرض الأعمال حسب القطاع",
         menu: "القائمة",
         allWork: "كل معرض الأعمال",
-        tape: "أدلة — ملفات القضايا — TRIO VIBE — ",
+        tape: "مجلس العيلة — TRIO VIBE — كلمتنا كلمة — ",
         current: "أنت هنا",
         skip: "تخطَّ إلى المحتوى",
       }
@@ -195,7 +195,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         sectors: "Portfolio by sector",
         menu: "Menu",
         allWork: "All Portfolio",
-        tape: "EVIDENCE — CASE FILES — TRIO VIBE — ",
+        tape: "THE FAMILY TABLE — TRIO VIBE — OUR WORD IS OUR BOND — ",
         current: "You are here",
         skip: "Skip to content",
       };

@@ -15,13 +15,13 @@ function Suspects({ lang }: { lang: Lang }) {
   const reduced = useReducedMotion();
   const [open, setOpen] = useState(0);
   const suspects = [
-    { icon: Crosshair, name: ar ? "المتهم الأول: الاستهداف" : "Suspect #1: Targeting",
+    { icon: Crosshair, name: ar ? "اللي بيسرق نتيجتك 01: الاستهداف" : "Stealing your result #1: Targeting",
       charge: ar ? "تخاطب الجميع، فلا يشعر أحد أنك تخاطبه." : "Talking to everyone, so no one feels spoken to.",
       clear: ar ? "نحدد العميل المناسب والمنصة التي يستخدمها فعلًا." : "We pinpoint the right customer and the platform they actually use." },
-    { icon: Gift, name: ar ? "المتهم الثاني: العرض" : "Suspect #2: The offer",
+    { icon: Gift, name: ar ? "اللي بيسرق نتيجتك 02: العرض" : "Stealing your result #2: The offer",
       charge: ar ? "محتوى جيد من غير عرض واضح لا يبيع." : "Good content without a clear offer does not sell.",
       clear: ar ? "نصيغ عرضًا واضحًا يبين فرقك عن المنافسين." : "We shape a clear offer that shows how you differ." },
-    { icon: MousePointerClick, name: ar ? "المتهم الثالث: CTA" : "Suspect #3: The CTA",
+    { icon: MousePointerClick, name: ar ? "اللي بيسرق نتيجتك 03: CTA" : "Stealing your result #3: The CTA",
       charge: ar ? "اهتمام من غير خطوة تالية واضحة يضيع." : "Interest with no clear next step is lost.",
       clear: ar ? "دعوة واضحة في مكانها الصحيح تحوّل الاهتمام إلى قرار." : "A clear call to action turns interest into a decision." },
   ];
@@ -29,13 +29,13 @@ function Suspects({ lang }: { lang: Lang }) {
     <div className="relative mb-5 sm:mb-10">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">{ar ? "ملف القضية" : "The case file"}</p>
+          <p className="eyebrow">{ar ? "طريقة العيلة · كيف نعمل" : "The Family Way · How we work"}</p>
           <h3 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
             {ar ? "لماذا يحقق إعلانك مشاهدات من غير نتائج؟" : "Why do your ads get views but no results?"}
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">{ar ? "اضغط كل متهم لترى كيف نعالجه." : "Tap each suspect to see how we fix it."}</p>
         </div>
-        <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-inspecting.webp" tag={ar ? "الأدلة مترابطة" : "Evidence, connected"} className="w-20 shrink-0 sm:w-36 lg:w-44" />
+        <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-inspecting.webp" tag={ar ? "كلمتنا واحدة" : "Our word is one"} className="w-20 shrink-0 sm:w-36 lg:w-44" />
       </div>
       <svg aria-hidden viewBox="0 0 100 4" preserveAspectRatio="none" className="mt-5 h-3 w-full text-red-500/70">
         <motion.path d="M0 2 L100 2" stroke="currentColor" strokeWidth="0.7" strokeDasharray="3 2" fill="none"
@@ -89,7 +89,7 @@ export function Process({ section, lang }: { section: Tables<"sections">; steps:
         {[
           { t_en: "Before we start", t_ar: "قبل البدء", b_en: "We define the goal, what counts as a qualified result, and what must be trackable.", b_ar: "نحدد الهدف، وما يُعد نتيجة مؤهلة، وما يجب قياسه." },
           { t_en: "While we work", t_ar: "أثناء العمل", b_en: "Media, content and sales signals stay in one view the team can read.", b_ar: "إشارات الإعلانات والمحتوى والمبيعات في صورة واحدة واضحة." },
-          { t_en: "At decision time", t_ar: "وقت القرار", b_en: "Every report says what changed, the strongest evidence, and the next test.", b_ar: "كل تقرير يوضح ما تغيّر، وأقوى دليل، والاختبار التالي." },
+          { t_en: "At decision time", t_ar: "وقت القرار", b_en: "Every report says what changed, the strongest number, and the next test.", b_ar: "كل تقرير يوضح ما تغيّر، وأقوى رقم، والاختبار التالي." },
         ].map((item) => (
           <div key={item.t_en} className="min-w-[72%] snap-start rounded-2xl border border-border bg-card/60 p-3 sm:min-w-0 sm:p-5">
             <h3 className="font-display text-sm font-bold text-primary sm:text-lg">{lang === "ar" ? item.t_ar : item.t_en}</h3>

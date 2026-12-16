@@ -135,7 +135,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
       ref={rootRef}
       id="service-files"
       aria-roledescription="carousel"
-      aria-label={ar ? "خدماتنا — ملفات القضية" : "Our services — case files"}
+      aria-label={ar ? "شغل العيلة — خدماتنا" : "What the family does — our services"}
       className="relative overflow-hidden py-4 sm:py-6"
       onMouseEnter={() => setInteractionPaused(true)}
       onMouseLeave={() => setInteractionPaused(false)}
@@ -151,7 +151,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">
-              {ar ? "05 — خدماتنا · ملفات القضية" : "05 — Services · Case files"}
+              {ar ? "05 — شغل العيلة · خدماتنا" : "05 — What the Family Does · Services"}
             </p>
             <h2 className="mt-3 max-w-2xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-tight rtl:leading-[1.35]">
               {ar
@@ -305,7 +305,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
         </div>
         <p className="mt-3 text-center text-xs text-muted-foreground">
           {ar
-            ? "اسحب أو استخدم الأسهم للتنقل بين الملفات"
+            ? "اسحب أو استخدم الأسهم للتنقل بين الخدمات"
             : "Drag or use the arrows to move between files"}
         </p>
       </div>

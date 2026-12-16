@@ -31,6 +31,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-orange-soft: var(--brand-orange-soft);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -40,23 +41,23 @@
 
 :root {
   color-scheme: dark;
-  --background: oklch(14.5% 0.008 45);
+  --background: oklch(10.5% 0.005 45);
   --foreground: oklch(96.8% 0.004 60);
-  --card: oklch(18.5% 0.011 45);
+  --card: oklch(13.5% 0.008 45);
   --card-foreground: oklch(96.8% 0.004 60);
   --primary: oklch(72.3% 0.181 48.5);
   --primary-foreground: oklch(16% 0.02 45);
-  --secondary: oklch(21.5% 0.014 45);
+  --secondary: oklch(15.5% 0.009 45);
   --secondary-foreground: oklch(96.8% 0.004 60);
-  --muted: oklch(21.5% 0.014 45);
-  --accent: oklch(24.5% 0.02 45);
+  --muted: oklch(15.5% 0.009 45);
+  --accent: oklch(17.5% 0.012 45);
   --accent-foreground: oklch(96.8% 0.004 60);
-  --border: oklch(100% 0 0 / 0.1);
+  --border: oklch(72.3% 0.181 48.5 / 0.16);
   --input: oklch(100% 0 0 / 0.14);
   --ring: oklch(72.3% 0.181 48.5);
   --brand-orange-soft: oklch(81.2% 0.135 62);
   --brand-orange-deep: oklch(58.6% 0.171 39);
-  --radius: 0.75rem;
+  --radius: 0.5rem;
   --motion-time-1: 38s;
   --motion-time-2: 0.01ms;
   --motion-time-3: .45s;
@@ -205,12 +206,12 @@
   --ease-count:cubic-bezier(.65,0,.35,1); --ease-smooth:cubic-bezier(0.22,1,0.36,1); --dur-fade:.55s;
   --muted-foreground:oklch(89% .01 60);
   --ease-premium:var(--ease-out);
-  --brand-radius:1.25rem;
+  --brand-radius:.875rem;
   --type-size-1:.75rem; --type-size-24:clamp(.75rem,2.6vw,.95rem);
   --type-size-26:.75rem; --type-size-32:.75rem;
   --type-size-33:.75rem; --type-size-36:.75rem;
-  --section-pad:clamp(1.5rem,4vw,2.75rem);
-  --card-radius:1rem;--card-shadow:0 18px 42px -30px rgb(0 0 0/.9);
+  --section-pad:clamp(1.75rem,4.5vw,3.5rem);
+  --card-radius:.75rem;--card-shadow:inset 0 1px 0 oklch(72.3% .181 48.5/.14),0 18px 42px -30px rgb(0 0 0/.95);
   --header-offset:calc(7rem + env(safe-area-inset-top));--icon-btn:2.75rem;
   --type-ar-heading:"Poppins","Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif;
 }
@@ -779,13 +780,13 @@ html[dir="rtl"] .case-thread{transform-origin:100% 50%}
 .case-folder-tab{
   position:absolute;top:0;inset-inline-start:1.25rem;z-index:2;pointer-events:none;
   padding:.55rem 1.1rem .45rem;border-radius:0 0 .8rem .8rem;
-  background:linear-gradient(180deg,#f3e3c2,#e4c88f);color:#3d2c1c;
+  background:linear-gradient(180deg,#241407,#170d04);color:oklch(88% .04 60);
   font-size:var(--type-size-9);font-weight:var(--type-weight-5);box-shadow:0 10px 22px -12px rgb(0 0 0/.8);
 }
 .case-stamp{animation:caseStamp var(--motion-time-47) var(--ease-out) var(--motion-time-48) both}
 @keyframes caseStamp{from{opacity:0;scale:1.7}to{opacity:.92;scale:1}}
 .case-photo{
-  background:linear-gradient(180deg,#f7ecd4,#ead9b4);padding:.65rem .65rem .35rem;
+  background:linear-gradient(180deg,#1c1106,#120a03);padding:.65rem .65rem .35rem;
   border-radius:6px;transform:rotate(-1.1deg);
   box-shadow:0 34px 60px -28px rgb(0 0 0/.9),0 0 0 1px rgb(0 0 0/.35);
   transition:transform var(--motion-time-49) var(--ease-out);will-change:transform;
@@ -1237,13 +1238,13 @@ html[dir="rtl"] .hero-stage-bar{transform-origin:right center}
 
 /* Unified button family (hero CTA language, site-wide) */
 .btn-primary,.btn-secondary,.btn-chip,.btn-chip-active{
-  position:relative;isolation:isolate;overflow:hidden;border-radius:999px;
+  position:relative;isolation:isolate;overflow:hidden;border-radius:14px;
   font-family:var(--type-display,inherit);font-weight:var(--type-weight-3);
   transition:transform var(--motion-time-22) var(--ease-out),border-color var(--motion-time-3) var(--ease-out),background-color var(--motion-time-3) var(--ease-out),color var(--motion-time-22) ease}
 html[dir="rtl"] .btn-primary,html[dir="rtl"] .btn-secondary,html[dir="rtl"] .btn-chip,html[dir="rtl"] .btn-chip-active{font-family:var(--type-ar-display,inherit)}
 .btn-primary,.btn-chip-active{
   border:1px solid oklch(90% .06 70/.55);color:var(--primary-foreground,#1a0e04);
-  background:linear-gradient(120deg,oklch(84% .125 64),oklch(76% .17 52) 55%,oklch(69% .185 44));
+  background:linear-gradient(120deg,oklch(80% .14 60),oklch(72.3% .181 48.5) 55%,oklch(62% .18 42));
   box-shadow:inset 0 1px 0 rgb(255 255 255/.35),0 16px 36px -14px oklch(72.3% .181 48.5/.8)}
 .btn-primary::after{content:"";position:absolute;inset:0;z-index:-1;
   background:linear-gradient(115deg,transparent 32%,rgb(255 255 255/.32) 50%,transparent 68%);

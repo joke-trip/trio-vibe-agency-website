@@ -93,7 +93,7 @@ export function HomeSituations({ lang }: { lang: Lang }) {
       </div>
       <Reveal className="evidence-board relative mt-3 overflow-hidden rounded-3xl border border-border p-5 sm:p-8 lg:p-10">
         <span aria-hidden className="evidence-pin start-6 top-6" />
-        <span aria-hidden className="evidence-stamp end-5 top-5">{ar ? "ملف مفتوح" : "Open file"}</span>
+        <span aria-hidden className="evidence-stamp end-5 top-5">{ar ? "الطاولة مفتوحة" : "The table is open"}</span>
         <div key={item.id} className="relative z-10 grid gap-7 lg:grid-cols-[0.9fr_1fr_1fr] lg:gap-10">
           <div>
             <p className="ps-8 text-xs font-bold text-primary">{ar ? `الحالة ${String(active + 1).padStart(2, "0")}` : `Case ${String(active + 1).padStart(2, "0")}`}</p>

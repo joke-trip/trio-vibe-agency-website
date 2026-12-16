@@ -15,11 +15,11 @@ const personalNames = [
 ];
 
 describe("About us", () => {
-  it("tells the detective story in Arabic without personal names", async () => {
+  it("tells the family story in Arabic without personal names", async () => {
     const { container } = render(<AboutPage lang="ar" />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "كل براند عنده قضية." })).toBeInTheDocument();
-    expect(screen.getByText(/نشغل زي المحقق|نشتغل زي المحقق/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "كل براند يستاهل مكان على الطاولة." })).toBeInTheDocument();
+    expect(screen.getByText(/العيلة بتسمع الأول/)).toBeInTheDocument();
     expect(screen.getByText(/أنت تتخيل، وإحنا نصنع/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "التحليل أولًا. ثم التنفيذ." })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "فريق واحد، تخصصات بتكمل بعضها." })).toBeInTheDocument();

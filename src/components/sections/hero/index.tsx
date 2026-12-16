@@ -47,14 +47,14 @@ export function Hero({
   const stages =
     lang === "en"
       ? [
-          { label: "Identity", desc: "A mark people recognize" },
-          { label: "Content", desc: "Content that sells" },
-          { label: "Growth", desc: "Campaigns measured in numbers" },
+          { label: "Identity", desc: "A name recognised at a glance" },
+          { label: "Content", desc: "Words worthy of your standing — that sell" },
+          { label: "Growth", desc: "Numbers that respect your budget" },
         ]
       : [
-          { label: "هوية", desc: "علامة يتعرّف عليها الناس" },
-          { label: "محتوى", desc: "محتوى يبيع" },
-          { label: "نمو", desc: "حملات تُقاس بالأرقام" },
+          { label: "هوية", desc: "اسم يتعرف من أول نظرة" },
+          { label: "محتوى", desc: "كلام يليق بمقامك ويبيع" },
+          { label: "نمو", desc: "أرقام تحترم ميزانيتك" },
         ];
 
   // Pause the ambient glows/background drift while the tab is hidden
@@ -144,8 +144,8 @@ export function Hero({
             style={{ animationDelay: "0.2s" }}
           >
             {lang === "en"
-              ? "Identity, content and ads as one system that brings customers, not just views — clinics, beauty, e-commerce and services in Egypt, Saudi Arabia and the UAE."
-              : "الهوية والمحتوى والإعلانات في نظام واحد بيجيب عملاء، مش مجرد مشاهدات — للعيادات والتجميل والتجارة الإلكترونية والخدمات في مصر والسعودية والإمارات."}
+              ? "Take a seat at our table and your brand becomes family: identity, content and ads as one system that brings customers, not just views — clinics, beauty, e-commerce and services in Egypt, Saudi Arabia and the UAE."
+              : "من أول ما تقعد معانا على الطاولة، علامتك بتبقى من العيلة: هوية ومحتوى وإعلانات في نظام واحد بيجيب عملاء، مش مجرد مشاهدات — للعيادات والتجميل والتجارة الإلكترونية والخدمات في مصر والسعودية والإمارات."}
           </p>
           {/* What the diagnostic actually returns — no free/duration claim:
               the starting point and first fix, a reply within one business
@@ -155,8 +155,8 @@ export function Hero({
             style={{ animationDelay: "0.36s" }}
           >
             {lang === "en"
-              ? "The diagnostic reviews your current picture. Within one business day you get the starting point and the first fix — no package commitment."
-              : "هنراجع وضعك الحالي، وخلال يوم عمل واحد توصلك نقطة البداية وأول حاجة محتاجة تتصلح — من غير التزام بباقة."}
+              ? "Sit with us once: we review where you stand, and within one business day you get the starting point and the first fix — no package commitment."
+              : "اقعد معانا قعدة واحدة: هنراجع وضعك الحالي، وخلال يوم عمل واحد توصلك نقطة البداية وأول حاجة محتاجة تتصلح — من غير التزام بباقة."}
           </p>
           {/* One proof line in the first screen; the full counters follow
               in section 01. Owner figures, unchanged. */}
