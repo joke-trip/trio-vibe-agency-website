@@ -271,7 +271,12 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
     const code = String(data.get("country_code") ?? "+20");
     // Egyptian numbers are typed with a leading 0 locally (010…); with the
     // +20 dial code that single zero is dropped, never all leading zeros.
-    const local = String(data.get("phone_local") ?? "").replace(/[\s()-]/g, "").replace(/^0/, "");
+    // Accept a pasted full number too: drop a repeated dial code, then
+    // the single local leading zero (010… with +20 selected).
+    const dialDigits = code.replace(/\D/g, "");
+    let local = String(data.get("phone_local") ?? "").replace(/[\s()-]/g, "").replace(/^\+/, "");
+    if (dialDigits && local.startsWith(dialDigits) && local.length > dialDigits.length + 5) local = local.slice(dialDigits.length);
+    local = local.replace(/^0/, "");
     const packed = packServiceNeeded(data.getAll("service_needed").map(String));
     const values: Record<string, string> = {
       name: String(data.get("name") ?? ""), brand: String(data.get("brand") ?? ""),
@@ -297,7 +302,9 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
     // Phone OR email: validate whichever was given; require at least one.
     if (local) {
       const phoneOk = code === "+20" ? /^1[0125]\d{8}$/.test(local) : /^\d{6,14}$/.test(local);
-      if (!phoneOk) errors["phone"] = fieldErrorText["phone"];
+      if (!phoneOk) errors["phone"] = values["email"]
+        ? (lang === "en" ? "Fix this phone number, or clear it — your email alone is enough." : "صلّح رقم الهاتف أو امسحه، البريد اللي سيبته كفاية.")
+        : fieldErrorText["phone"];
     } else if (!values["email"]) {
       errors["phone"] = lang === "en" ? "Leave a phone/WhatsApp number or an email — one is enough for us to reply." : "سيب رقم هاتف/واتساب أو بريد إلكتروني، واحد منهم كفاية عشان نرد عليك.";
       delete errors["email"];
@@ -305,6 +312,9 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
       delete errors["phone"];
     }
     if (!values["email"]) delete errors["email"];
+    else if (errors["email"] && local && !errors["phone"]) {
+      errors["email"] = lang === "en" ? "Fix this email, or clear it — your phone/WhatsApp alone is enough." : "صلّح البريد الإلكتروني أو امسحه، رقم الهاتف/واتساب اللي سيبته كفاية.";
+    }
     return errors;
   };
   const focusField = (field: string) => {
@@ -468,6 +478,9 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   // Diagnostic path only: brand and budget are optional and say so,
   // instead of carrying the required asterisk.
   const optionalTag = <span className="text-sm font-normal text-muted-foreground"> ({t.optional})</span>;
+  // Phone and email are not both optional: either one alone is enough,
+  // and the label says exactly that instead of a bare "(optional)".
+  const oneOfTag = <span className="text-sm font-normal text-primary"> ({lang === "en" ? "phone or email — one is enough" : "الهاتف أو البريد، واحد كفاية"})</span>;
   const chip = "flex min-h-11 scroll-mt-40 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors has-checked:border-primary has-checked:bg-[linear-gradient(120deg,oklch(84%_.125_64),oklch(76%_.17_52)_55%,oklch(69%_.185_44))] has-checked:font-semibold has-checked:text-primary-foreground has-checked:shadow-[0_12px_28px_-12px_oklch(72.3%_.181_48.5/.85)] hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
   // Reserved error slot: the line is always there (empty = nbsp), so an
   // error appearing/clearing never pushes the form up or down.
@@ -536,15 +549,15 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="contact-phone" className={labelClass}>{t.phone}{optionalTag}</label>
+          <label htmlFor="contact-phone" className={labelClass}>{t.phone}{oneOfTag}</label>
           <div dir="ltr" className="flex gap-2">
             <BrandSelect name="country_code" value={countryCode} onChange={(v) => { setCountryCode(v); requestAnimationFrame(refreshCompleted); }} label={t.country} placeholder="+20" className="w-40 shrink-0 sm:w-44" options={COUNTRIES.map((c) => ({ value: c.code, label: `${c.code} ${lang === "en" ? c.en : c.ar}` }))} />
             <input id="contact-phone" name="phone_local" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={15} dir="ltr" placeholder={countryCode === "+20" ? "10xx xxx xxxx" : t.placeholders.phone} aria-invalid={fieldErrors["phone"] ? true : undefined} aria-describedby={[describedBy("phone"), "contact-phone-hint"].filter(Boolean).join(" ")} className={`${inputCls("phone")} min-w-0 flex-1`} />
           </div>
-          <p id="contact-phone-hint" className="mt-2 min-h-5 text-sm leading-5 text-muted-foreground">{countryCode === "+20" ? (lang === "en" ? <>Optional — Egyptian mobile without the leading zero, e.g. <span dir="ltr">10xx xxx xxxx</span>.</> : <>اختياري — رقم موبايل مصري بدون صفر البداية، مثال <span dir="ltr">10xx xxx xxxx</span>.</>) : (lang === "en" ? "Optional — your mobile without the country code." : "اختياري — رقم موبايلك بدون كود الدولة.")}</p>
+          <p id="contact-phone-hint" className="mt-2 min-h-5 text-sm leading-5 text-muted-foreground">{countryCode === "+20" ? (lang === "en" ? <>Egyptian mobile without the leading zero, e.g. <span dir="ltr">10xx xxx xxxx</span>.</> : <>رقم موبايل مصري بدون صفر البداية، مثال <span dir="ltr">10xx xxx xxxx</span>.</>) : (lang === "en" ? "Your mobile without the country code." : "رقم موبايلك بدون كود الدولة.")}</p>
           {errorFor("phone")}
         </div>
-        <div><label htmlFor="contact-email" className={labelClass}>{t.email}{optionalTag}</label><input id="contact-email" name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder="name@example.com" dir="ltr" aria-invalid={fieldErrors["email"] ? true : undefined} aria-describedby={describedBy("email")} className={inputCls("email")} />{errorFor("email")}</div>
+        <div><label htmlFor="contact-email" className={labelClass}>{t.email}{oneOfTag}</label><input id="contact-email" name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder="name@example.com" dir="ltr" aria-invalid={fieldErrors["email"] ? true : undefined} aria-describedby={describedBy("email")} className={inputCls("email")} />{errorFor("email")}</div>
       </div>
 
       <p className="text-sm text-muted-foreground">{lang === "en" ? "Phone/WhatsApp or email — one is enough. Leave whichever you actually check." : "هاتف/واتساب أو بريد إلكتروني، واحد منهم كفاية. سيب اللي بتتابعه فعلًا."}</p>
@@ -557,7 +570,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         <div className="grid gap-5">
           {([
             { group: "Strategy", name: lang === "en" ? "Marketing & Strategy" : "التسويق والاستراتيجية" },
-            { group: "Brand", name: lang === "en" ? "Brand & Design" : "العلامة والتصميم" },
+            { group: "Brand", name: lang === "en" ? "Branding & Design" : "العلامة والتصميم" },
             { group: "Content", name: lang === "en" ? "Content, Digital Marketing & Performance" : "المحتوى والتسويق الرقمي والأداء" },
             { group: "Web", name: lang === "en" ? "Websites & Apps" : "المواقع والتطبيقات" },
           ]).map((group) => (

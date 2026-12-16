@@ -108,18 +108,18 @@ export function HomePage({ content }: { content: HomeContent }) {
     <HomeGuidance lang={lang} />
     <HomeArticles lang={lang} />
     <section id="start" className="container-site py-6 sm:py-8 lg:py-10">
-      <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-4 py-5 text-center sm:px-10 sm:py-8">
+      <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-4 py-5 text-center sm:px-24 sm:py-8 lg:px-36">
         <div aria-hidden className="hero-glow" />
-        <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/prop-exhibit-tag.svg" className="absolute end-4 top-5 w-20 opacity-90 sm:end-10 sm:w-36" />
-        <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/detective-approaching.svg" tag={lang === "en" ? "Your move." : "دورك الآن."} className="absolute bottom-2 start-2 hidden w-28 md:block lg:w-32" />
-        <p className="eyebrow relative">{lang === "en" ? "10 — Let's build" : "10 — لنبدأ"}</p>
-        <h2 className="relative mx-auto mt-3 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
+        <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/prop-exhibit-tag.svg" className="pointer-events-none absolute end-4 top-5 z-0 w-16 opacity-90 sm:end-6 sm:w-24 lg:w-28" />
+        <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/detective-approaching.svg" tag={lang === "en" ? "Your move." : "دورك الآن."} className="pointer-events-none absolute bottom-5 start-5 z-0 hidden w-24 md:block lg:w-28" />
+        <p className="eyebrow relative z-10">{lang === "en" ? "10 — Let's build" : "10 — لنبدأ"}</p>
+        <h2 className="relative z-10 mx-auto mt-3 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
           {lang === "en" ? "Tell us what needs to change. We reply within one business day." : "قول لنا إيه اللي محتاج يتغير، ونرد خلال يوم عمل واحد."}
         </h2>
-        <p className="relative mx-auto mt-3 max-w-2xl text-base leading-7 text-muted-foreground sm:mt-4 sm:text-lg sm:leading-8">
+        <p className="relative z-10 mx-auto mt-3 max-w-2xl text-base leading-7 text-muted-foreground sm:mt-4 sm:text-lg sm:leading-8">
           {lang === "en" ? "No commitment before a written scope." : "من غير أي التزام قبل نطاق مكتوب."}
         </p>
-        <div className="relative mt-4 flex flex-wrap justify-center gap-2.5 sm:mt-6 sm:gap-3">
+        <div className="relative z-10 mt-4 flex flex-wrap justify-center gap-2.5 sm:mt-6 sm:gap-3">
           <Cta href={`/${lang}/contact`}>{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>
           <Cta href={`/${lang}/work`} secondary>{lang === "en" ? "View our work" : "شوف أعمالنا"}</Cta>
         </div>

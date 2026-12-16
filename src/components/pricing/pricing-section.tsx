@@ -102,6 +102,20 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
   const goToPlan = (i: number) => {
     plansRef.current?.querySelectorAll<HTMLElement>("article")[i]?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
   };
+  // Entering the page or switching language always starts on the first
+  // plan card. The row stays mounted across a language switch (and the
+  // browser may restore its scroll offset), so reset it explicitly;
+  // scrollLeft 0 is the start edge in both directions.
+  useEffect(() => {
+    const reset = () => {
+      const el = plansRef.current;
+      if (el) el.scrollLeft = 0;
+      setPlanIndex(0);
+    };
+    reset();
+    const frame = requestAnimationFrame(reset);
+    return () => cancelAnimationFrame(frame);
+  }, [lang]);
   const summary = [
     service && `${ar ? "الخدمة" : "Service"}: ${labelOf(services, service)}`,
     market && `${ar ? "السوق" : "Market"}: ${labelOf(markets, market)}`,

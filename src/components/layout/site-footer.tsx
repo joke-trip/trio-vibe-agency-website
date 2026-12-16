@@ -1,4 +1,4 @@
-import type { ShellContent } from "@/lib/content.types";
+import { localized, type ShellContent } from "@/lib/content.types";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
 import { trackEvent } from "@/lib/analytics";
 import { RouteLink as Link } from "@/components/ui/internal-link";
@@ -39,7 +39,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
         <nav aria-label={ar ? "القطاعات" : "Sectors"}>
           <p className="eyebrow mb-4">{ar ? "القطاعات" : "Sectors"}</p>
           <div className="grid gap-1 text-sm text-muted-foreground">
-            {shell.sectors?.map((sector) => <Link key={sector.slug} className={linkClass} to="/$lang/work/$sector" params={{ lang, sector: sector.slug }}><bdi>{ar ? sector.name_ar : sector.name_en}</bdi></Link>)}
+            {shell.sectors?.map((sector) => <Link key={sector.slug} className={linkClass} to="/$lang/work/$sector" params={{ lang, sector: sector.slug }}><bdi>{localized(sector, "name", lang)}</bdi></Link>)}
           </div>
         </nav>
         <nav aria-label={ar ? "الأسواق" : "Markets"}>
@@ -47,7 +47,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
           <div className="grid gap-1 text-sm text-muted-foreground">
             <Link className={linkClass} to="/$lang/markets/$market" params={{ lang, market: "egypt" }}>{ar ? "وكالة تسويق في مصر" : "Marketing agency in Egypt"}</Link>
             <Link className={linkClass} to="/$lang/markets/$market" params={{ lang, market: "saudi-arabia" }}>{ar ? "وكالة تسويق في السعودية" : "Marketing agency in Saudi Arabia"}</Link>
-            <Link className={linkClass} to="/$lang/markets/$market" params={{ lang, market: "uae" }}>{ar ? "وكالة هوية وتسويق في الإمارات" : "Branding agency for UAE brands"}</Link>
+            <Link className={linkClass} to="/$lang/markets/$market" params={{ lang, market: "uae" }}>{ar ? "وكالة تسويق في الإمارات" : "Marketing agency in the UAE"}</Link>
           </div>
         </nav>
         <div>

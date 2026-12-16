@@ -7,7 +7,7 @@ import { localSrcSet, localThumb } from "@/lib/responsive-image";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 
 // Case studies as one open investigation dossier instead of ten identical
-// cards: a pinned evidence photo, red thread and stamp on the board, and a
+// cards: a pinned evidence photo, orange thread and stamp on the board, and a
 // compact file drawer underneath for all ten cases. Selecting a file swaps
 // the dossier in place (click, swipe, arrows or keyboard), so the section
 // stays short on mobile and desktop while every case remains one tap away.
@@ -31,7 +31,7 @@ const areaIcons = { "marketing-strategy": Compass, "branding-design": Shapes, "c
 export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string }) {
   const ar = lang === "ar";
   const [filter, setFilter] = useState<Filter>("all");
-  const [activeSlug, setActiveSlug] = useState(caseStudies[2]!.slug);
+  const [activeSlug, setActiveSlug] = useState(caseStudies[0]!.slug);
   const railRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLElement>(null);
   const dragStart = useRef<number | null>(null);
@@ -59,16 +59,33 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
     if (!list.some((c) => c.slug === activeSlug)) setActiveSlug(list[0]!.slug);
   };
 
+  // Entering the page or switching language always starts on the first
+  // card with no filter; the component stays mounted across a language
+  // switch, so state would otherwise keep the previous file.
+  useEffect(() => {
+    setFilter("all");
+    setActiveSlug(caseStudies[0]!.slug);
+    const rail = railRef.current;
+    if (rail) rail.scrollLeft = 0;
+  }, [lang]);
+
   // Keep the open file visible inside the drawer without moving the page.
+  // The first file sits at the drawer's start edge: jump straight there
+  // instead of smooth-centring it (which also fought the reset above).
   useEffect(() => {
     const rail = railRef.current;
     const tab = rail?.querySelector<HTMLElement>(`[data-case-tab="${item.slug}"]`);
-    if (!rail || !tab || typeof rail.scrollTo !== "function") return;
+    if (!rail || !tab) return;
+    if (activeIndex === 0) {
+      rail.scrollLeft = 0;
+      return;
+    }
+    if (typeof rail.scrollTo !== "function") return;
     rail.scrollTo({
       left: tab.offsetLeft - rail.clientWidth / 2 + tab.clientWidth / 2,
       behavior: "smooth",
     });
-  }, [item.slug]);
+  }, [item.slug, activeIndex]);
 
   // Gentle evidence-photo tilt, fine pointers only, transform written
   // directly to the element (no React re-render per pointer move).
@@ -115,7 +132,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
             const count = caseStudies.filter((c) => c.serviceAreas.includes(area.id)).length;
             return (
               <button key={area.id} type="button" aria-pressed={filter === area.id} onClick={() => applyFilter(filter === area.id ? "all" : area.id)} className={`min-h-11 rounded-2xl border p-3 text-start transition-colors sm:p-4 ${filter === area.id ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/60"}`}>
-                <span className="flex items-center justify-between gap-2"><Icon aria-hidden className="size-5 text-primary" /><span className="inline-flex items-baseline gap-1 text-xs font-bold text-muted-foreground"><bdi dir="ltr">{count}</bdi>{" "}<span className="sr-only">{fileWord(count, ar)}</span></span></span>
+                <span className="flex items-center justify-between gap-2"><Icon aria-hidden className="size-5 text-primary" /><span className="inline-flex items-baseline gap-1 text-xs font-bold text-muted-foreground"><bdi dir="ltr">{count}</bdi>{" "}<span>{fileWord(count, ar)}</span></span></span>
                 <span className="mt-2 block font-display font-bold">{ar ? area.title_ar : area.title_en}</span>
                 <span className="mt-1 hidden text-xs leading-5 text-muted-foreground sm:block">{ar ? area.body_ar : area.body_en}</span>
               </button>
@@ -206,10 +223,10 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 : "Verified scope"}
           </span>
 
-          <div className="relative z-[1] grid items-center gap-5 px-4 pb-6 pt-14 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:px-12 lg:pb-9 lg:pt-16">
+          <div className="relative z-[1] grid items-start gap-5 px-4 pb-6 pt-16 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:px-12 lg:pb-9 lg:pt-20">
             <figure
               ref={photoRef}
-              className="case-photo relative mx-auto w-full max-w-xl sm:max-w-xl"
+              className="case-photo relative z-0 mx-auto w-full max-w-[34rem]"
               onPointerMove={tilt}
               onPointerLeave={untilt}
             >
@@ -237,8 +254,8 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               </figcaption>
             </figure>
 
-            <div className="min-w-0">
-              <p className="text-xs font-bold uppercase ltr:tracking-[0.16em] text-primary [unicode-bidi:plaintext]">
+            <div className="relative z-10 min-w-0 lg:pt-2">
+              <p className="text-start text-xs font-bold uppercase ltr:tracking-[0.16em] text-primary [unicode-bidi:plaintext]">
                 {ar ? item.sector_ar : item.sector_en} · {ar ? item.duration_ar : item.duration_en}
               </p>
               <h3 className="mt-2 font-display text-[clamp(1.5rem,3.5vw,2.25rem)] font-black leading-[1.15] rtl:leading-[1.35] [unicode-bidi:plaintext]">
@@ -349,7 +366,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                   />
                   <span
                     aria-hidden
-                    className={`absolute start-2 top-2 size-2 rounded-full shadow-[0_0_0_3px_rgba(220,38,38,0.25)] ${active ? "bg-red-500" : "bg-red-800"}`}
+                    className={`absolute start-2 top-2 size-2 rounded-full shadow-[0_0_0_3px_oklch(72.3%_0.181_48.5/0.25)] ${active ? "bg-primary" : "bg-black/70 ring-1 ring-primary/50"}`}
                   />
                   <span
                     aria-hidden

@@ -11,7 +11,7 @@ import type { Lang } from "@/lib/content.types";
  * a target on the card's side edge, clear of logo/tagline/chart.
  * The shot fires early in the scroll (while both figure and card are on
  * screen): recoil -> muzzle flash -> travelling tracer -> target hit ->
- * red evidence thread that fades away. Tap/click/Enter (or mouse hover,
+ * orange evidence thread that fades away. Tap/click/Enter (or mouse hover,
  * throttled) fires again with the same sequence. Transform/opacity only;
  * fully static for reduced motion. The scene mirrors in RTL so the gun
  * always aims into the card, never off-screen.
@@ -144,7 +144,7 @@ export function HeroDetective({
               decoding="async"
               className="hero-detective-figure pointer-events-none h-auto w-full drop-shadow-[0_24px_44px_rgba(0,0,0,0.65)]"
             />
-            {/* Red evidence thread from muzzle to target (fades after the hit) */}
+            {/* Orange evidence thread from muzzle to target (fades after the hit) */}
             <motion.span
               aria-hidden
               style={{ scaleX: threadScale, opacity: threadOpacity }}

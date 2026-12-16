@@ -17,6 +17,20 @@ describe("service case-files slider", () => {
     expect(screen.getByRole("button", { name: "اذهب إلى العلامة والتصميم" })).toHaveAttribute("aria-current", "true");
   });
 
+  it("returns to the first card when the language switches", () => {
+    const { container, rerender } = render(<ServiceSlider lang="ar" />);
+    fireEvent.click(screen.getByRole("button", { name: "الخدمة التالية" }));
+    fireEvent.click(screen.getByRole("button", { name: "الخدمة التالية" }));
+    const track = container.querySelector(".evidence-board > div:nth-child(2)") as HTMLElement;
+    expect(track.style.transform).toContain("-200%");
+    rerender(<ServiceSlider lang="en" />);
+    expect(track.style.transform).toContain("0%");
+    expect(screen.getByRole("button", { name: "Go to Marketing & Strategy" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+  });
+
   it("shows the requested English service names", () => {
     render(<ServiceSlider lang="en" />);
 

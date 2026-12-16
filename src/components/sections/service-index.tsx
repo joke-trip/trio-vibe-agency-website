@@ -201,7 +201,7 @@ export function ServiceIndex({ capabilities, services, lang, variant: _variant =
                   </h3>
                   <p className="mt-2 max-w-xl text-base leading-7 text-muted-foreground">{ar ? group.intro_ar : group.intro_en}</p>
                   <p className="mt-2 text-sm font-semibold text-primary">
-                    {ar ? `${group.items.length} ${serviceWord(group.items.length, ar)} في هذا الملف` : `${group.items.length} ${serviceWord(group.items.length, ar)} in this file`}
+                    {ar ? `${group.items.length} ${serviceWord(group.items.length, ar)} في هذا القسم` : `${group.items.length} ${serviceWord(group.items.length, ar)} in this section`}
                   </p>
                 </div>
                 {/* Detective stays visible on mobile too — smaller and above

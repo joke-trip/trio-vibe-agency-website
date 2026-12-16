@@ -33,7 +33,7 @@ export function fixSectorName<T extends { slug?: string; name_ar?: string; intro
 }
 
 const serviceRows: [string, string, string, string, string, string][] = [
-  ["brand", "Brand", "Brand", "الهوية والعلامة", "How your business looks and sounds, decided before production.", "شكل نشاطك وصوته، يُحسمان قبل الإنتاج."],
+  ["brand", "Brand", "Branding & Design", "العلامة والتصميم", "How your business looks and sounds, decided before production.", "شكل نشاطك وصوته، يُحسمان قبل الإنتاج."],
   ["content", "Content", "Content", "المحتوى", "Posts, video and copy in one recognisable style.", "منشورات وفيديو وكتابة بأسلوب واحد يمكن تمييزه."],
   ["performance", "Performance", "Performance", "الأداء والنمو", "Paid campaigns measured by return, not reach.", "حملات مدفوعة تُقاس بالعائد، لا بالوصول."],
   ["logo-design", "Brand", "Logo Design", "تصميم الشعارات", "A clear mark, from storefront sign to small avatar.", "شعار واضح، من لافتة المحل إلى صورة الحساب الصغيرة."],

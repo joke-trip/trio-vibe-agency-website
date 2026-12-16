@@ -6,7 +6,7 @@ import { Cta } from "@/components/ui/cta";
 import { ServiceIndex } from "@/components/sections/service-index";
 import { contactHref } from "@/lib/contact-prefill";
 
-// Services index: one four-door map — Marketing & Strategy, Brand &
+// Services index: one four-door map — Marketing & Strategy, Branding &
 // Design, Content & Digital Marketing, Websites & Apps — each with its
 // real capabilities or, for websites/apps, a clear contact door.
 export const Route = createFileRoute("/$lang/services/")({
@@ -41,7 +41,7 @@ function ServicesRoute() {
       <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
         {ar
           ? "أربعة أبواب واضحة: التسويق والاستراتيجية، العلامة والتصميم، المحتوى والتسويق الرقمي، والمواقع والتطبيقات — بفريق واحد مسؤول عن النتيجة، لعلامات في مصر والسعودية والإمارات. اختار حسب المشكلة اللي قدامك، مش حسب اسم الخدمة."
-          : "Four clear doors: Marketing & Strategy, Brand & Design, Content & Digital Marketing, and Websites & Apps — with one team accountable for the result, for brands in Egypt, Saudi Arabia and the UAE. Choose by the problem you face, not by the service name."}
+          : "Four clear doors: Marketing & Strategy, Branding & Design, Content & Digital Marketing, and Websites & Apps — with one team accountable for the result, for brands in Egypt, Saudi Arabia and the UAE. Choose by the problem you face, not by the service name."}
       </p>
       <div className="mt-7 flex flex-wrap gap-3">
         <Cta href={contactHref(lang, { intent: "diagnostic" })}>{ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}</Cta>
@@ -50,7 +50,7 @@ function ServicesRoute() {
       <section aria-label={ar ? "اختار حسب المشكلة" : "Choose by problem"} className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 md:grid md:snap-none md:overflow-visible md:pb-0 lg:grid-cols-4">
         {[
           { href: `/${lang}/services/strategy`, title: ar ? "أصرف ولا أعرف أين أبدأ" : "I spend and do not know where to start", text: ar ? "باب التسويق والاستراتيجية: جمهور وتموضع وعرض وخطة قنوات تُحسم قبل الإنتاج أو الإنفاق." : "Marketing & Strategy door: audience, positioning, offer and channel plan decided before production or spend." },
-          { href: `/${lang}/services/brand`, title: ar ? "شكلي لا يشبه سعري" : "My look does not match my price", text: ar ? "باب العلامة والتصميم: شعار ونظام بصري وقواعد يستطيع فريقك اتباعها." : "Brand & Design door: logo, visual system and rules your team can follow." },
+          { href: `/${lang}/services/brand`, title: ar ? "شكلي لا يشبه سعري" : "My look does not match my price", text: ar ? "باب العلامة والتصميم: شعار ونظام بصري وقواعد يستطيع فريقك اتباعها." : "Branding & Design door: logo, visual system and rules your team can follow." },
           { href: `/${lang}/services/content`, title: ar ? "أنشر ولا يحدث شيء" : "I post and nothing happens", text: ar ? "باب المحتوى والتسويق الرقمي: خطة وتصميم وفيديو وحملات مدفوعة تُقاس بالمحادثات والطلبات." : "Content & Digital Marketing door: plan, design, video and paid campaigns measured by conversations and orders." },
           { href: `/${lang}/services/websites-apps`, title: ar ? "أحتاج موقعًا أو تطبيقًا يبيع" : "I need a website or app that sells", text: ar ? "باب المواقع والتطبيقات: موقع شركة أو متجر أو تطبيق، بنطاق مكتوب قبل البناء." : "Websites & Apps door: a company site, store or app, with a written scope before build." },
         ].map((item) => <SmartLink key={item.href} href={item.href} className="min-w-[82%] snap-start rounded-2xl border border-border bg-card p-4 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6 md:min-w-0"><h2 className="font-display text-xl font-bold">{item.title}</h2><p className="mt-3 leading-7 text-muted-foreground">{item.text}</p></SmartLink>)}

@@ -186,7 +186,51 @@ export function Welcome3D({
               <i />
               <i />
             </span>
-            <motion.span aria-hidden className="welcome3d-sheen" {...(reduced ? {} : { style: { x: sheenX } })} />
+            {/* Sheen sits behind the card content (z-index in styles.css)
+                so it never washes over the inner logo, and it fades out
+                on pause instead of freezing over it. */}
+            <motion.span
+              aria-hidden
+              className="welcome3d-sheen"
+              {...(reduced
+                ? {}
+                : {
+                    style: { x: sheenX },
+                    initial: false,
+                    animate: { opacity: userPaused ? 0 : 0.32 },
+                    transition: { duration: 0.35 },
+                  })}
+            />
+            {/* Pause control lives inside the card's bottom-start edge
+                (dir set explicitly: the card itself is dir="ltr"), in the
+                reserved strip clear of the tagline and chart. */}
+            <button
+              type="button"
+              dir={ar ? "rtl" : "ltr"}
+              aria-pressed={userPaused}
+              aria-label={
+                userPaused
+                  ? ar
+                    ? "تشغيل حركة الترحيب"
+                    : "Play welcome animation"
+                  : ar
+                    ? "إيقاف حركة الترحيب"
+                    : "Pause welcome animation"
+              }
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() => {
+                setUserPaused(!userPaused);
+                px.set(0.5);
+                py.set(0.5);
+              }}
+              className="absolute bottom-3 start-3 z-20 grid size-[44px] cursor-pointer place-items-center rounded-full border border-primary/70 bg-black/85 text-primary shadow-[0_0_18px_-6px_oklch(72.3%_0.181_48.5/0.9)] backdrop-blur-md transition-[transform,border-color,color] duration-300 hover:border-primary hover:text-foreground hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+            >
+              {userPaused ? (
+                <Play aria-hidden className="size-5" />
+              ) : (
+                <Pause aria-hidden className="size-5" />
+              )}
+            </button>
           </div>
           {chips.map((chip, i) => (
             <span
@@ -202,32 +246,6 @@ export function Welcome3D({
           <span aria-hidden className="welcome3d-dot welcome3d-dot-c" />
         </motion.div>
       </motion.div>
-      <button
-        type="button"
-        aria-pressed={userPaused}
-        aria-label={
-          userPaused
-            ? ar
-              ? "تشغيل حركة الترحيب"
-              : "Play welcome animation"
-            : ar
-              ? "إيقاف حركة الترحيب"
-              : "Pause welcome animation"
-        }
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={() => {
-          setUserPaused(!userPaused);
-          px.set(0.5);
-          py.set(0.5);
-        }}
-        className="absolute bottom-3 start-3 z-20 grid size-[44px] cursor-pointer place-items-center rounded-full border border-primary/45 bg-black/60 text-primary backdrop-blur-md transition-[transform,border-color,color] duration-300 hover:border-primary hover:text-foreground hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
-      >
-        {userPaused ? (
-          <Play aria-hidden className="size-5" />
-        ) : (
-          <Pause aria-hidden className="size-5" />
-        )}
-      </button>
     </div>
   );
 }

@@ -33,7 +33,7 @@ export function BrandCharacter({ src, label, tag, className = "", imgClassName =
         <img src={src} alt="" aria-hidden width={BRAND_IMAGE_DIMS[src]?.width ?? 760} height={BRAND_IMAGE_DIMS[src]?.height ?? 912} draggable={false} loading={eager ? "eager" : "lazy"} decoding="async"
           className={`pointer-events-none h-auto w-full object-contain drop-shadow-[0_24px_44px_rgba(0,0,0,0.65)] ${imgClassName}`} />
         {tag ? (
-          <span className="absolute bottom-3 start-3 max-w-[calc(100%-1.5rem)] -rotate-3 whitespace-normal break-words rounded-md border border-primary/50 bg-black/75 px-2.5 py-1 text-center text-xs font-bold leading-tight text-primary backdrop-blur-sm">
+          <span className="absolute bottom-4 start-4 max-w-[calc(100%-2rem)] -rotate-3 whitespace-normal break-words rounded-md border border-primary/60 bg-black/85 px-3 py-1.5 text-center text-xs font-bold leading-[1.65] text-primary backdrop-blur-sm">
             {tag}
           </span>
         ) : null}

@@ -244,7 +244,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                 <span dir="ltr" className="text-muted-foreground">TRIO VIBE</span>
               </div>
             </div>
-            <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/fingerprint-evidence.svg" className="absolute -bottom-4 -start-2 hidden w-24 opacity-95 sm:block lg:-start-6 lg:w-28" />
+            <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/fingerprint-evidence.svg" className="pointer-events-none absolute -top-5 start-5 z-10 hidden w-16 opacity-95 sm:block lg:w-20" />
           </Reveal>
         </div>
       </section>
@@ -380,14 +380,14 @@ export function AboutPage({ lang }: { lang: Lang }) {
       </section>
 
       <section className="container-site mt-7 sm:mt-10">
-        <Reveal className="relative overflow-hidden rounded-[2rem] border border-primary/30 bg-card px-5 py-7 text-center sm:px-10 sm:py-12">
+        <Reveal className="relative overflow-hidden rounded-[2rem] border border-primary/30 bg-card px-5 py-7 text-center sm:px-28 sm:py-12 lg:px-36">
           <div aria-hidden className="hero-glow" />
-          <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/chess-queen.svg" className="pointer-events-none absolute -bottom-6 start-3 hidden w-20 opacity-90 md:block lg:w-24" />
-          <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/briefcase-growth.svg" className="pointer-events-none absolute -top-3 end-3 hidden w-28 opacity-90 md:block lg:w-32" />
-          <p className="eyebrow relative">{t.ctaEyebrow}</p>
-          <h2 className="relative mx-auto mt-4 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.35] rtl:leading-[1.55]">{t.ctaTitle}</h2>
-          <p className="relative mx-auto mt-5 max-w-2xl leading-[1.85] text-muted-foreground">{t.ctaBody}</p>
-          <div className="relative mt-8 grid gap-3 sm:flex sm:flex-wrap sm:justify-center">
+          <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/chess-queen.svg" className="pointer-events-none absolute bottom-4 start-4 z-0 hidden w-16 opacity-90 md:block lg:w-20" />
+          <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/briefcase-growth.svg" className="pointer-events-none absolute end-4 top-4 z-0 hidden w-20 opacity-90 md:block lg:w-24" />
+          <p className="eyebrow relative z-10">{t.ctaEyebrow}</p>
+          <h2 className="relative z-10 mx-auto mt-4 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.35] rtl:leading-[1.55]">{t.ctaTitle}</h2>
+          <p className="relative z-10 mx-auto mt-5 max-w-2xl leading-[1.85] text-muted-foreground">{t.ctaBody}</p>
+          <div className="relative z-10 mt-8 grid gap-3 sm:flex sm:flex-wrap sm:justify-center">
             <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">{t.start}</Cta>
             <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">{t.work}</Cta>
           </div>
@@ -419,7 +419,7 @@ export function AboutTeaser({ lang }: { lang: Lang }) {
           </div>
           <div className="relative mx-auto w-full max-w-sm">
             <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/detective-casefile.svg" tag={t.detectiveTag} className="mx-auto w-[min(62vw,260px)]" />
-            <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/evidence-board.svg" className="absolute -bottom-3 end-2 w-24 opacity-95 sm:w-28" />
+            <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/evidence-board.svg" className="pointer-events-none absolute -bottom-2 end-0 w-20 opacity-90 sm:w-24" />
           </div>
         </div>
       </Reveal>

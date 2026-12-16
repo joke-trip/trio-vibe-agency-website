@@ -5,7 +5,7 @@ import { BRAND_IMAGE_DIMS } from "@/components/ui/brand-image-dims";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 
 // "Case files" service slider: four service areas pinned to an evidence board,
-// tied together by the brand's red thread. Auto-advances gently every 4.5s
+// tied together by the brand's orange thread. Auto-advances gently every 4.5s
 // (slower than the old pace so a slide can actually be read in Arabic),
 // pauses on hover/focus/touch, supports mouse + touch drag and keyboard
 // arrows, and never auto-plays under prefers-reduced-motion.
@@ -67,6 +67,23 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
   const go = useCallback((next: number) => {
     setIndex(((next % SERVICES.length) + SERVICES.length) % SERVICES.length);
   }, []);
+
+  // Entering the page or switching language always starts on the first
+  // card, instantly (no backward sweep through the other slides). The
+  // component stays mounted across a language switch, so state would
+  // otherwise keep the previous slide.
+  const [resetting, setResetting] = useState(false);
+  useEffect(() => {
+    setResetting(true);
+    setIndex(0);
+    setDragX(0);
+    setDragging(false);
+    setUserPaused(false);
+    setInteractionPaused(false);
+    setTouchPaused(false);
+    const frame = requestAnimationFrame(() => setResetting(false));
+    return () => cancelAnimationFrame(frame);
+  }, [lang]);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -155,7 +172,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                     ? "إيقاف السلايدر"
                     : "Pause slider"
               }
-              className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+              className="grid size-11 place-items-center rounded-full border border-primary/60 bg-black/70 text-primary shadow-[0_0_18px_-6px_oklch(72.3%_0.181_48.5/0.8)] transition-colors hover:border-primary hover:bg-black hover:text-primary"
             >
               {userPaused ? <Play className="size-5" /> : <Pause className="size-5" />}
             </button>
@@ -163,7 +180,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
               type="button"
               onClick={() => go(index - 1)}
               aria-label={ar ? "الخدمة السابقة" : "Previous service"}
-              className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+              className="grid size-11 place-items-center rounded-full border border-primary/60 bg-black/70 text-primary shadow-[0_0_18px_-6px_oklch(72.3%_0.181_48.5/0.8)] transition-colors hover:border-primary hover:bg-black hover:text-primary"
             >
               <ArrowLeft className="size-5 rtl:-scale-x-100" />
             </button>
@@ -171,7 +188,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
               type="button"
               onClick={() => go(index + 1)}
               aria-label={ar ? "الخدمة التالية" : "Next service"}
-              className="grid size-11 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+              className="grid size-11 place-items-center rounded-full border border-primary/60 bg-black/70 text-primary shadow-[0_0_18px_-6px_oklch(72.3%_0.181_48.5/0.8)] transition-colors hover:border-primary hover:bg-black hover:text-primary"
             >
               <ArrowRight className="size-5 rtl:-scale-x-100" />
             </button>
@@ -195,7 +212,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
         >
           <div aria-hidden className="evidence-string" />
           <div
-            className={`flex w-full ${dragging ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"} motion-reduce:transition-none`}
+            className={`flex w-full ${dragging || resetting ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"} motion-reduce:transition-none`}
             dir="ltr"
             style={{ transform: `translateX(calc(${-index * 100}% + ${dragX}px))` }}
           >

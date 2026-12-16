@@ -70,6 +70,19 @@ function pick(label: string, option: string | RegExp) {
   fireEvent.click(screen.getByRole("option", { name: option }));
 }
 
+describe("PricingSection plan carousel", () => {
+  it("starts on the first plan and resets there on language switch", () => {
+    const { container, rerender } = render(
+      <PricingSection teaser lang="ar" plans={plans} whatsapp="201000000000" />,
+    );
+    const row = container.querySelector("#pricing-plans") as HTMLElement;
+    expect(row.scrollLeft).toBe(0);
+    row.scrollLeft = -320;
+    rerender(<PricingSection teaser lang="en" plans={plans} whatsapp="201000000000" />);
+    expect(row.scrollLeft).toBe(0);
+  });
+});
+
 describe("PricingSection calculator", () => {
   it("shows no send button early, floors at Launch, and links structured params", () => {
     render(<PricingSection lang="ar" plans={plans} whatsapp="201000000000" />);
@@ -169,7 +182,7 @@ describe("ContactForm", () => {
     fireEvent.change(screen.getByLabelText(/^رقم الهاتف/), { target: { value: "12345" } });
     fireEvent.change(screen.getByLabelText(/^البريد الإلكتروني/), { target: { value: "a@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "تابع إلى مشروعك" }));
-    expect(screen.getByText("اكتب رقم هاتف صحيح.")).toBeTruthy();
+    expect(screen.getByText("صلّح رقم الهاتف أو امسحه، البريد اللي سيبته كفاية.")).toBeTruthy();
   });
 
   it("lets an empty optional message through step 3 to review", () => {
@@ -273,11 +286,11 @@ describe("all 42 services in the form", () => {
     expect(packed.service_needed.split("، ").length + packed.overflow.length).toBe(42);
   });
 
-  it("phone/email say optional, consent is not invalid before submit", () => {
+  it("phone/email say one of the two is enough, consent is not invalid before submit", () => {
     const { container } = render(<ContactForm lang="en" capabilities={capabilities} />);
-    expect(screen.getByLabelText(/Phone \/ WhatsApp \(optional\)/)).toBeTruthy();
-    expect(screen.getByLabelText(/Email \(optional\)/)).toBeTruthy();
-    expect(screen.getByText(/Optional — Egyptian mobile/)).toBeTruthy();
+    expect(screen.getByLabelText(/Phone \/ WhatsApp \(phone or email — one is enough\)/)).toBeTruthy();
+    expect(screen.getByLabelText(/Email \(phone or email — one is enough\)/)).toBeTruthy();
+    expect(screen.getByText(/Egyptian mobile without the leading zero/)).toBeTruthy();
     const consent = container.querySelector("#contact-consent") as HTMLInputElement;
     expect(consent.required).toBe(false);
     expect(consent.getAttribute("aria-invalid")).toBeNull();

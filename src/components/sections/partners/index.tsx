@@ -33,7 +33,7 @@ export function Partners({ lang }: { lang: Lang }) {
             type="button"
             onClick={() => setUserPaused((value) => !value)}
             aria-pressed={userPaused}
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-bold text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold border border-primary/60 bg-black/70 text-primary shadow-[0_0_18px_-6px_oklch(72.3%_0.181_48.5/0.8)] transition-colors hover:border-primary hover:bg-black hover:text-primary"
           >
             {userPaused ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}
             {userPaused ? (ar ? "تشغيل الشريط" : "Play logo strip") : (ar ? "إيقاف الشريط" : "Pause logo strip")}

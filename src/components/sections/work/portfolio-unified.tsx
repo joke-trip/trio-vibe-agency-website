@@ -241,7 +241,7 @@ export function PortfolioUnified({
   const chipRow =
     "filter-scroll no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0";
   const chipClass = (active: boolean) =>
-    `min-h-11 shrink-0 snap-start whitespace-nowrap rounded-full border px-4 py-2 text-sm transition-colors ${active ? "border-primary bg-primary font-semibold text-primary-foreground" : "btn-chip"}`;
+    `inline-flex min-h-11 shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-sm leading-[1.65] transition-colors ${active ? "border-primary bg-primary font-semibold text-primary-foreground" : "btn-chip"}`;
 
   const imageGrid = (groupItems: Media[], key: string, moreLabel: string) => {
     const shown = shownCount(key, groupItems.length);
@@ -262,7 +262,7 @@ export function PortfolioUnified({
                 lang={lang}
                 altFallback={caption(item, index)}
                 contain
-                className="aspect-[4/5]! rounded-xl border border-border"
+                className="aspect-[4/3]! rounded-xl border border-border"
                 sizes="(max-width: 640px) 50vw, 33vw"
               />
               <p className="mt-2 line-clamp-2 text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6">
@@ -333,7 +333,7 @@ export function PortfolioUnified({
               className={chipClass(active)}
             >
               <bdi>{localized(s, "name", lang)}</bdi>
-              <bdi dir="ltr" className="bidi-num ms-2.5 text-xs opacity-80">{counts[s.id] ?? 0}</bdi>
+              <bdi dir="ltr" className="bidi-num text-xs opacity-80">{counts[s.id] ?? 0}</bdi>
               {" "}<span className="sr-only">{imageWord(counts[s.id] ?? 0, ar)}</span>
             </button>
           );
@@ -379,7 +379,7 @@ export function PortfolioUnified({
               aria-label={ar ? "جارٍ تحميل صور القطاع" : "Loading sector images"}
             >
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="skeleton aspect-[4/5] rounded-xl" />
+                <div key={i} className="skeleton aspect-[4/3] rounded-xl" />
               ))}
             </div>
           ) : failed && !content ? (
@@ -426,7 +426,7 @@ export function PortfolioUnified({
                         type="button"
                         onClick={() => applyQuery("")}
                         aria-label={ar ? "مسح البحث" : "Clear search"}
-                        className="absolute end-1.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:text-primary"
+                        className="absolute end-1.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-primary/50 bg-black/80 text-primary transition-colors hover:border-primary hover:bg-black"
                       >
                         <X className="size-5" aria-hidden />
                       </button>
@@ -459,7 +459,7 @@ export function PortfolioUnified({
                         className={`${chipClass(brandFilter === brand.slug)} text-xs font-semibold`}
                       >
                         <bdi dir="auto">{ar ? brand.name_ar : brand.name_en}</bdi>
-                        <bdi dir="ltr" className="bidi-num ms-2.5 opacity-80">{brandItems.length}</bdi>
+                        <bdi dir="ltr" className="bidi-num opacity-80">{brandItems.length}</bdi>
                         {" "}<span className="sr-only">{imageWord(brandItems.length, ar)}</span>
                       </button>
                     ))}

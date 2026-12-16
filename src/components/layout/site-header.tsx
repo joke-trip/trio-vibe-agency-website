@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { trackEvent } from "@/lib/analytics";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowUpRight, ChevronDown, Mail } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Mail, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/brand-select";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ShellContent } from "@/lib/content.types";
@@ -11,10 +11,10 @@ import { LanguageToggle } from "@/components/layout/language-toggle";
 import { Cta } from "@/components/ui/cta";
 
 // Investigation-board header: glass evidence panel on desktop with case-file
-// numbers, a red thread + pin indicator that slides (transform only) to the
+// numbers, an orange thread + pin indicator that slides (transform only) to the
 // active / hovered link, an orange glow that trails the cursor, and a
 // Portfolio dropdown previewing the sector case files. Mobile keeps the
-// full-screen drawer, now with an evidence-tape strip, a vertical red thread
+// full-screen drawer, now with an evidence-tape strip, a vertical orange thread
 // through pinned case numbers. Language toggle stays visible, links are
 // min-h-11 (44px), everything is reduced-motion safe and RTL/LTR aware.
 // Arabic counted nouns via CLDR plural categories (same pattern as
@@ -120,12 +120,16 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
 
   useEffect(() => {
     if (!open) return;
+    if (drawerRef.current) {
+      drawerRef.current.scrollTop = 0;
+      drawerRef.current.scrollLeft = 0;
+    }
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const drawer = drawerRef.current;
     const focusables = () =>
       drawer ? [...drawer.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")] : [];
-    const timer = setTimeout(() => focusables()[0]?.focus(), reduced ? 0 : 320);
+    const timer = setTimeout(() => focusables()[0]?.focus({ preventScroll: true }), reduced ? 0 : 320);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         close();
@@ -174,8 +178,9 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         start: "ابدأ مشروعك",
         sectors: "معرض الأعمال حسب القطاع",
         menu: "القائمة",
-        allWork: "كل ملفات معرض الأعمال",
+        allWork: "كل معرض الأعمال",
         tape: "أدلة — ملفات القضايا — TRIO VIBE — ",
+        current: "أنت هنا",
         skip: "تخطَّ إلى المحتوى",
       }
     : {
@@ -189,8 +194,9 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         start: "Start a project",
         sectors: "Portfolio by sector",
         menu: "Menu",
-        allWork: "All Portfolio files",
+        allWork: "All Portfolio",
         tape: "EVIDENCE — CASE FILES — TRIO VIBE — ",
+        current: "You are here",
         skip: "Skip to content",
       };
   const links = [
@@ -275,6 +281,12 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   useEffect(() => () => cancelAnimationFrame(glowFrameRef.current), []);
 
   const sectors = shell.sectors ?? [];
+  const currentSector = sectors.find((sector) => pathname === `/${lang}/work/${sector.slug}`);
+  const currentLabel = currentSector
+    ? ar
+      ? currentSector.name_ar
+      : currentSector.name_en
+    : (links[activeIndex]?.label ?? labels.menu);
 
   const renderDesktopLink = (link: (typeof links)[number], index: number) => {
     const active = isActive(link.href);
@@ -292,14 +304,14 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         onMouseEnter={() => setHoverIndex(index)}
         onFocus={() => setHoverIndex(index)}
         onClick={hasDrop ? () => setDropClosed(true) : undefined}
-        className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[0.85rem] font-medium transition-colors duration-300 hover:text-foreground focus-visible:text-foreground xl:px-2.5 xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
+        className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[0.85rem] font-medium transition-colors duration-300 hover:text-foreground focus-visible:text-foreground xl:px-4 xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
       >
         {/* Case-file numbers return at xl; hiding them at lg is what buys
             the width for the start CTA without clipping any label. */}
         <span aria-hidden dir="ltr" className="hdr-case-no hidden 2xl:block">
           {caseNo(index)}
         </span>
-        <span>{link.label}</span>
+        <span className="px-[0.12em] leading-[1.65]">{link.label}</span>
         {hasDrop ? <ChevronDown aria-hidden className="hdr-chevron size-3.5 shrink-0" /> : null}
       </Link>
     );
@@ -362,9 +374,9 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               to="/$lang/work"
               params={{ lang }}
               onClick={() => setDropClosed(true)}
-              className="hdr-drop-head flex min-h-11 items-center gap-2 px-4"
+              className="hdr-drop-head flex min-h-11 items-center gap-2 px-5"
             >
-              <span className="text-sm font-bold">{labels.allWork}</span>
+              <span className="px-[0.12em] text-sm font-bold leading-[1.65]">{labels.allWork}</span>
               {/* The shell only carries the sector list, so the count is
                   labelled as sectors (its real source), not case files. */}
               <span className="hdr-case-no hdr-case-no-lg inline-flex items-baseline gap-1">
@@ -387,7 +399,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                     {caseNo(sectorIndex)}
                   </span>
                   <span className="min-w-0 truncate">
-                    <bdi>{ar ? sector.name_ar : sector.name_en}</bdi>
+                    <bdi>{localized(sector, "name", lang)}</bdi>
                   </span>
                   <ArrowUpRight
                     aria-hidden
@@ -434,22 +446,24 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
             aria-label={ar ? "فتح القائمة" : "Open menu"}
           />
           <nav
-            className="prehydration-menu pointer-events-auto fixed inset-0 z-40 flex-col overflow-y-auto overscroll-contain bg-[#0b0806] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(5.25rem+env(safe-area-inset-top))] lg:hidden"
+            className="prehydration-menu pointer-events-auto fixed inset-0 z-40 flex-col overflow-y-auto overscroll-contain bg-[#050403] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(6rem+env(safe-area-inset-top))] lg:hidden"
             aria-label={ar ? "تنقل الجوال" : "Mobile navigation"}
           >
             <label
               htmlFor="prehydration-menu-toggle"
               className="mb-2 flex min-h-11 cursor-pointer items-center justify-between border-b border-border font-display text-lg font-bold"
             >
-              <span>{labels.menu}</span>
-              <span aria-hidden className="text-2xl leading-none text-primary">×</span>
+              <span className="min-w-0">
+                {labels.current}: <span className="text-primary">{currentLabel}</span>
+              </span>
+              <X aria-hidden className="size-6 shrink-0 text-primary" strokeWidth={2.5} />
             </label>
             {links.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 aria-current={isActive(link.href) ? "page" : undefined}
-                className={`flex min-h-11 items-center border-b border-border py-1.5 font-display text-[1.25rem] font-bold leading-tight ${isActive(link.href) ? "text-primary" : ""}`}
+                className={`flex min-h-11 items-center border-b border-border py-1.5 font-display text-[1.25rem] font-bold leading-tight ${isActive(link.href) ? "text-primary" : "text-foreground"}`}
               >
                 {link.label}
               </a>
@@ -471,7 +485,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 ? "calc(0.5rem + env(safe-area-inset-top))"
                 : "calc(0.75rem + env(safe-area-inset-top))",
           }}
-          className={`hdr-bar pointer-events-auto relative z-[60] flex items-center justify-between gap-3 rounded-2xl border px-3 transition-[background-color,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-5 xl:px-4 ${shrunk && !open ? "py-1" : "py-2"} ${open || shrunk ? "border-primary/25 bg-[oklch(12.5%_0.01_45/0.97)] shadow-[0_18px_44px_-18px_rgb(0_0_0/0.9)]" : "border-primary/20 bg-[oklch(13%_0.01_45/0.94)] shadow-[0_14px_36px_-20px_rgb(0_0_0/0.9)]"}`}
+          className={`hdr-bar pointer-events-auto relative z-[60] flex items-center justify-between gap-3 rounded-2xl border px-3 transition-[background-color,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-5 xl:px-4 ${shrunk && !open ? "py-1" : "py-2"} border-primary/35 bg-[#050403] shadow-[0_18px_44px_-18px_rgb(0_0_0/0.9)]`}
         >
           <span aria-hidden className="hdr-glow" />
           <span aria-hidden className="hdr-thread-line" />
@@ -537,7 +551,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
           </nav>
 
           <div className="relative z-[60] flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-2 xl:gap-3">
-            <span className="hdr-lang rounded-full border border-border bg-background/60 px-1.5 backdrop-blur-sm">
+            <span className="hdr-lang rounded-full border border-border bg-[#050403] px-1.5">
               <span aria-hidden className="hdr-lang-pin" />
               <LanguageToggle lang={lang} path={pathname} />
             </span>
@@ -553,7 +567,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               tabIndex={hydrated ? 0 : -1}
               aria-hidden={hydrated ? undefined : true}
               onClick={() => (open ? close() : setOpen(true))}
-              className="hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-primary/40 bg-[linear-gradient(150deg,oklch(22%_0.03_48/0.9),oklch(13%_0.012_45/0.9))] shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_26px_-12px_oklch(72.3%_0.181_48.5/0.8)] backdrop-blur-md transition-[border-color,transform] duration-300 hover:border-primary/75 active:scale-95 lg:hidden"
+              className="hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-primary/50 bg-[#050403] shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_26px_-12px_oklch(72.3%_0.181_48.5/0.8)] transition-[border-color,transform] duration-300 hover:border-primary active:scale-95 lg:hidden"
               aria-expanded={open}
               aria-haspopup="dialog"
               aria-controls="mobile-menu"
@@ -562,30 +576,26 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               }
             >
               <span aria-hidden className="hdr-burger-pin" />
-              <span aria-hidden className="relative block h-4 w-5">
-                <motion.span
-                  className="absolute inset-x-0 top-0 h-[2.5px] rounded-full bg-foreground"
-                  animate={open ? { y: 7, rotate: 45 } : { y: 0, rotate: 0 }}
-                  transition={{ duration: reduced ? 0 : 0.3, ease }}
-                />
-                <motion.span
-                  className="absolute end-0 top-[7px] h-[2.5px] w-[68%] rounded-full bg-primary shadow-[0_0_10px_oklch(72.3%_0.181_48.5/0.9)]"
-                  animate={open ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
-                  transition={{ duration: reduced ? 0 : 0.2, ease }}
-                />
-                <motion.span
-                  className="absolute bottom-0 end-0 h-[2.5px] w-[84%] rounded-full bg-orange-soft"
-                  animate={open ? { y: -7, rotate: -45 } : { y: 0, rotate: 0 }}
-                  transition={{ duration: reduced ? 0 : 0.3, ease }}
-                />
-              </span>
+              {open ? (
+                <X aria-hidden className="size-6 text-primary" strokeWidth={2.5} />
+              ) : (
+                <span aria-hidden className="relative block h-4 w-5">
+                  <span className="absolute inset-x-0 top-0 h-[2.5px] rounded-full bg-foreground" />
+                  <span className="absolute end-0 top-[7px] h-[2.5px] w-[68%] rounded-full bg-primary shadow-[0_0_10px_oklch(72.3%_0.181_48.5/0.9)]" />
+                  <span className="absolute bottom-0 end-0 h-[2.5px] w-[84%] rounded-full bg-primary" />
+                </span>
+              )}
             </button>
             {!hydrated ? (
               <label
                 htmlFor="prehydration-menu-toggle"
                 aria-hidden
                 className="prehydration-menu-label absolute inset-0 z-10 cursor-pointer rounded-full transition-transform duration-150 active:scale-95"
-              />
+              >
+                <span aria-hidden className="prehydration-menu-close">
+                  <X className="size-6" strokeWidth={2.5} />
+                </span>
+              </label>
             ) : null}
             </span>
           </div>
@@ -604,7 +614,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               transition={{ duration: reduced ? 0 : 0.3 }}
               onClick={close}
               tabIndex={-1}
-              className="hdr-backdrop pointer-events-auto fixed inset-0 z-40 cursor-default bg-black/60 backdrop-blur-md lg:hidden"
+              className="hdr-backdrop pointer-events-auto fixed inset-0 z-40 cursor-default bg-black/80 lg:hidden"
             />
             <motion.nav
               ref={drawerRef}
@@ -621,7 +631,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               animate={{ opacity: 1, y: 0 }}
               exit={reduced ? { opacity: 0, pointerEvents: "none" } : { opacity: 0, y: -12, pointerEvents: "none" }}
               transition={{ duration: reduced ? 0 : 0.34, ease }}
-              className="mobile-menu hdr-menu pointer-events-auto fixed inset-0 z-50 flex h-dvh flex-col overflow-y-auto overscroll-contain bg-[#0b0806] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(5.25rem+env(safe-area-inset-top))] sm:px-8 lg:hidden"
+              className="mobile-menu hdr-menu pointer-events-auto fixed inset-0 z-50 flex h-dvh flex-col overflow-y-auto overscroll-contain bg-[#050403] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(6rem+env(safe-area-inset-top))] sm:px-8 lg:hidden"
             >
               <div aria-hidden dir="ltr" className="hdr-tape">
                 <span className="hdr-tape-track">
@@ -630,13 +640,15 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 </span>
               </div>
               <p className="eyebrow mb-1 mt-3 flex items-center gap-3">
-                <span>{labels.menu}</span>
-                <span aria-hidden className="hdr-case-no hdr-case-no-lg inline-flex items-baseline gap-1">
+                <span className="min-w-0">
+                  {labels.current}: <span className="text-foreground">{currentLabel}</span>
+                </span>
+                <span aria-hidden className="hdr-case-no hdr-case-no-lg ms-auto inline-flex items-baseline gap-1">
                   <bdi dir="ltr">{String(links.length).padStart(2, "0")}</bdi>
                   <span>{pageWord(links.length, ar)}</span>
                 </span>
               </p>
-              <div className="hdr-menu-links relative flex flex-col">
+              <div className="hdr-menu-links relative flex flex-col [&>*]:shrink-0">
                 {links.map((link, index) => (
                   <motion.div
                     key={link.href}
@@ -649,14 +661,14 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                       params={link.params}
                       onClick={closeMenu}
                       aria-current={isActive(link.href) ? "page" : undefined}
-                      className={`hdr-menu-link group relative flex min-h-11 items-center gap-3 border-b border-border py-1.5 ps-9 font-display text-[1.25rem] font-bold leading-tight ${isActive(link.href) ? "is-active text-primary" : ""}`}
+                      className={`hdr-menu-link group relative flex min-h-11 items-center gap-3 border-b border-border py-1.5 ps-9 font-display text-[1.25rem] font-bold leading-tight ${isActive(link.href) ? "is-active" : "text-foreground"}`}
                     >
                       <span aria-hidden className="hdr-menu-pin" />
                       <span aria-hidden dir="ltr" className="hdr-case-no hdr-case-no-menu">
                         {caseNo(index)}
                       </span>
                       <span className="min-w-0 flex-1">{link.label}</span>
-                      <ArrowUpRight className="size-6 shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100" />
+                      <ArrowUpRight className={`size-6 shrink-0 text-primary transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100 ${isActive(link.href) ? "opacity-100" : "opacity-0"}`} />
                     </Link>
                   </motion.div>
                 ))}
@@ -677,7 +689,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => { trackEvent("whatsapp_click", { location: "mobile_menu" }); closeMenu(); }}
-                      className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-card/70 px-4 text-sm font-semibold btn-secondary"
+                      className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#14100c] text-foreground px-4 text-sm font-semibold btn-secondary"
                     >
                       <WhatsAppIcon className="size-5 text-primary" />
                       {ar ? "واتساب" : "WhatsApp"}
@@ -687,7 +699,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                     <a
                       href={`mailto:${shell.contact.email}`}
                       onClick={closeMenu}
-                      className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-card/70 px-4 text-sm font-semibold btn-secondary"
+                      className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#14100c] text-foreground px-4 text-sm font-semibold btn-secondary"
                     >
                       <Mail className="size-5 text-primary" />
                       {ar ? "البريد" : "Email"}
@@ -708,12 +720,12 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                         aria-current={
                           pathname === `/${lang}/work/${sector.slug}` ? "page" : undefined
                         }
-                        className="hdr-sector-chip flex min-h-11 items-center gap-1.5 rounded-full bg-card/70 px-3 py-1.5 text-[0.82rem] font-medium btn-secondary"
+                        className="hdr-sector-chip flex min-h-11 items-center gap-1.5 rounded-full bg-[#14100c] text-foreground px-3 py-1.5 text-[0.82rem] font-medium btn-secondary"
                       >
                         <span aria-hidden dir="ltr" className="hdr-case-no">
                           {caseNo(sectorIndex)}
                         </span>
-                        <bdi>{ar ? sector.name_ar : sector.name_en}</bdi>
+                        <bdi>{localized(sector, "name", lang)}</bdi>
                       </Link>
                     ))}
                   </div>

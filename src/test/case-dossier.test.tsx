@@ -5,15 +5,23 @@ import { CaseStudies } from "@/components/sections/work/case-studies";
 
 describe("case-study dossier board", () => {
   it("opens one file at a time and swaps it from the drawer", () => {
-    render(<CaseStudies lang="ar" />);
+    const { rerender } = render(<CaseStudies lang="ar" />);
 
-    expect(screen.getByRole("heading", { name: "INTEXT" })).toBeInTheDocument();
-    expect(document.querySelectorAll("[data-case-tab]")).toHaveLength(20);
-    fireEvent.click(document.querySelector("[data-case-tab=\"mcc-security\"]")!);
+    // Entry starts on the first card.
     expect(screen.getByRole("heading", { name: "MCC" })).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-case-tab]")).toHaveLength(20);
+    fireEvent.click(document.querySelector("[data-case-tab=\"intext-contracting\"]")!);
+    expect(screen.getByRole("heading", { name: "INTEXT" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /افتح الملف كاملًا/ })).toHaveAttribute(
       "href",
-      "/ar/work/case/mcc-security",
+      "/ar/work/case/intext-contracting",
+    );
+    // Switching language returns to the first card.
+    rerender(<CaseStudies lang="en" />);
+    expect(screen.getByRole("heading", { name: "MCC" })).toBeInTheDocument();
+    expect(document.querySelector("[data-case-tab=\"mcc-security\"]")).toHaveAttribute(
+      "aria-current",
+      "true",
     );
   });
 

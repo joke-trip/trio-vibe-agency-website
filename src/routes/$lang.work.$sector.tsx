@@ -128,7 +128,7 @@ function SectorRoute() {
           {brandItems.map((item, index) => (
             <Reveal key={item.id} delay={(index % 6) * 0.04}>
               <button type="button" onClick={() => openLightbox(item)} aria-label={caption(item, index)} className="group block w-full text-start">
-                <MediaImage media={item} lang={lang} altFallback={caption(item, index)} contain className="aspect-[4/5]! rounded-xl border border-border" sizes="(max-width: 640px) 50vw, 33vw" />
+                <MediaImage media={item} lang={lang} altFallback={caption(item, index)} contain className="aspect-[4/3]! rounded-xl border border-border" sizes="(max-width: 640px) 50vw, 33vw" />
                 <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{caption(item, index)}</p>
               </button>
             </Reveal>
@@ -143,7 +143,7 @@ function SectorRoute() {
           {ungrouped.map((item, index) => (
             <Reveal key={item.id} delay={(index % 6) * 0.04}>
               <button type="button" onClick={() => openLightbox(item)} aria-label={caption(item, index)} className="group block w-full text-start">
-                <MediaImage media={item} lang={lang} altFallback={caption(item, index)} contain className="aspect-[4/5]! rounded-xl border border-border" sizes="(max-width: 640px) 50vw, 33vw" />
+                <MediaImage media={item} lang={lang} altFallback={caption(item, index)} contain className="aspect-[4/3]! rounded-xl border border-border" sizes="(max-width: 640px) 50vw, 33vw" />
                 <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{caption(item, index)}</p>
               </button>
             </Reveal>
