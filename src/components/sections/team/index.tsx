@@ -1,1 +1,0 @@
-export { AboutTeaser } from "../about";
