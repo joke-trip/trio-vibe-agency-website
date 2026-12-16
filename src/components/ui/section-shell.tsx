@@ -25,6 +25,7 @@ export function SectionShell({
         <Reveal>
           <div className="mb-5 md:mb-7">
             <div className="mb-3 flex items-center gap-4 md:mb-5">
+              <span aria-hidden className="eyebrow-line h-px w-10 shrink-0 bg-primary" />
               <p className="eyebrow">{eyebrow}</p>
             </div>
             <AnimatedHeading

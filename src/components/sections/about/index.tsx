@@ -199,6 +199,7 @@ function SectionHeading({ eyebrow, title, sub }: { eyebrow: string; title: strin
     <Reveal>
       <div className="mb-7 md:mb-10">
         <div className="mb-3 flex items-center gap-4">
+          <span aria-hidden className="eyebrow-line h-px w-10 shrink-0 bg-primary" />
           <p className="eyebrow">{eyebrow}</p>
         </div>
         <h2 className="max-w-4xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">{title}</h2>

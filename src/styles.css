@@ -365,6 +365,7 @@ article::after{display:none}
 /* --- Published-site cleanup: no lazy section jumps, sane spacing --- */
 section{content-visibility:visible}
 footer .container-site{text-align:start}
+@media (max-width:640px){}
 
 /* --- Restructure + animation pass (Emil/GSAP principles, Velvet ease) --- */
 .card-lift{transition:transform var(--motion-time-3) var(--ease-out),border-color var(--motion-time-3) var(--ease-out)}
@@ -594,208 +595,70 @@ img{max-width:100%}
 }
 html[dir="rtl"] .loading-screen .loading-bar i{transform-origin:left center}
 
-/* --- Case-file home system (owner reference 2026-12-16) ---
-   One folder language for the whole home page: file tab, client/status
-   meta, stage tabs, sheets. Brand black/orange only; Alexandria Arabic
-   headings, IBM Plex Sans Arabic body, Poppins Latin/numbers (existing
-   type tokens). Motion: the unified reveal/hero/caseFileIn system,
-   transform/opacity only, reduced-motion static. Header untouched. */
-.case-file{
-  position:relative;overflow:hidden;border-radius:1.5rem;
-  border:1px solid oklch(72.3% .181 48.5/.38);
-  background:
-    radial-gradient(120% 90% at 85% 100%,oklch(72.3% .181 48.5/.16),transparent 55%),
-    linear-gradient(165deg,oklch(19% .014 45),oklch(13.5% .008 45) 62%);
-  box-shadow:0 34px 80px -38px rgb(0 0 0/.95),inset 0 1px 0 rgb(255 255 255/.06);
-  padding:1.1rem 1.1rem 4.6rem;
+/* --- Animated 3D welcome scene + brand counters 2026-12-13 --- */
+.welcome3d{
+  position:relative;aspect-ratio:16/10;perspective:1200px;touch-action:pan-y;
+  border-radius:1rem;overflow:visible;cursor:grab;
 }
-.case-file-no{
-  display:inline-flex;align-items:center;gap:.5rem;margin:-1.1rem 0 0 -.35rem;
-  padding:.55rem 1rem .5rem;border-radius:0 0 .9rem .9rem;
-  border:1px solid oklch(72.3% .181 48.5/.45);border-top:0;
-  background:oklch(72.3% .181 48.5/.12);color:var(--brand-orange-soft);
-  font-family:var(--type-display);font-size:.72rem;font-weight:600;
-  letter-spacing:.14em;text-transform:uppercase;
+@media(min-width:1024px){.welcome3d{aspect-ratio:4/3}}
+.welcome3d:active{cursor:grabbing}
+.welcome3d-scene,.welcome3d-scroll{position:absolute;inset:0;transform-style:preserve-3d}
+.welcome3d-ring{
+  position:absolute;top:50%;left:50%;border-radius:50%;pointer-events:none;
+  border:1.5px solid oklch(72.3% .181 48.5/.5);
+  transform:translate(-50%,var(--ring-y,-50%)) rotateX(var(--ring-tilt,68deg)) translateZ(var(--ring-z,0px));
 }
-html[dir="rtl"] .case-file-no{letter-spacing:0;font-family:var(--type-ar-heading)}
-.case-file-dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--primary);box-shadow:0 0 10px oklch(72.3% .181 48.5/.9);flex-shrink:0}
-.case-file-meta{
-  display:flex;gap:2.5rem;flex-wrap:wrap;margin-top:1.1rem;padding-bottom:1rem;
-  border-bottom:1px solid oklch(100% 0 0/.09);
-}
-.case-file-meta span{display:block;font-size:.68rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-foreground)}
-html[dir="rtl"] .case-file-meta span{letter-spacing:0}
-.case-file-meta strong{display:block;margin-top:.3rem;font-family:var(--type-display);font-size:1rem;font-weight:600}
-html[dir="rtl"] .case-file-meta strong{font-family:var(--type-ar-heading)}
-.case-file-open{display:flex!important;align-items:center;gap:.45rem;color:var(--primary)}
-.case-file-body{position:relative;z-index:2;margin-top:1.4rem;max-width:42rem}
-.case-file-title{
-  margin-top:.7rem;font-family:var(--type-display);font-weight:800;
-  font-size:clamp(2.6rem,11vw,4.6rem);line-height:1.04;letter-spacing:-.015em;
-}
-html[dir="rtl"] .case-file-title{font-family:var(--type-ar-heading);letter-spacing:0;line-height:1.22;font-size:clamp(2.3rem,10vw,4.2rem)}
-.case-file-sub{margin-top:1rem;font-size:1.05rem;line-height:1.7;color:oklch(92% .008 60)}
-.case-file-sub strong{color:var(--foreground)}
-.case-file-tabs{
-  position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr) auto;
-  gap:.55rem;margin-top:1.6rem;max-width:42rem;
-}
-.case-file-tab{
-  position:relative;overflow:hidden;min-height:4.25rem;text-align:start;
-  padding:.7rem .85rem;border-radius:.9rem;cursor:pointer;
-  border:1px solid oklch(100% 0 0/.12);background:oklch(16% .01 45/.72);
-  color:var(--muted-foreground);
-  transition:border-color var(--motion-time-22) var(--ease-out),background-color var(--motion-time-22) var(--ease-out),color var(--motion-time-22) var(--ease-out);
-}
-.case-file-tab:hover{border-color:oklch(72.3% .181 48.5/.55)}
-.case-file-tab.is-active{border-color:oklch(72.3% .181 48.5/.8);background:oklch(72.3% .181 48.5/.13);color:var(--foreground)}
-.case-file-tab-num{display:block;font-family:var(--type-display);font-size:.72rem;font-weight:700;color:var(--primary)}
-.case-file-tab-label{display:block;margin-top:.25rem;font-family:var(--type-display);font-size:.92rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-html[dir="rtl"] .case-file-tab-label{font-family:var(--type-ar-heading);letter-spacing:0;text-transform:none;font-size:1rem}
-.case-file-pause{
-  display:grid;place-items:center;width:2.75rem;height:2.75rem;align-self:center;
-  border-radius:50%;cursor:pointer;color:var(--primary);
-  border:1px solid oklch(72.3% .181 48.5/.6);background:oklch(10% .006 45/.8);
-  transition:border-color var(--motion-time-22) var(--ease-out),background-color var(--motion-time-22) var(--ease-out);
-}
-.case-file-pause:hover{border-color:var(--primary);background:oklch(72.3% .181 48.5/.14)}
-.case-file-detective{
-  position:absolute;z-index:1;bottom:0;inset-inline-end:-.5rem;width:11rem;height:auto;
-  pointer-events:none;object-fit:contain;object-position:center bottom;
-  filter:drop-shadow(0 24px 34px rgb(0 0 0/.65));
-  animation:tvDetectiveFloat var(--motion-time-55) ease-in-out infinite alternate;
-}
-html[dir="rtl"] .case-file-detective{transform:scaleX(-1)}
-.case-file-stamp{
-  position:absolute;z-index:2;bottom:1.7rem;inset-inline-start:1.1rem;
-  padding:.45rem .8rem;border:1.5px solid oklch(72.3% .181 48.5/.75);border-radius:.55rem;
-  color:var(--brand-orange-soft);font-family:var(--type-display);font-size:.78rem;font-weight:700;
-  letter-spacing:.08em;text-transform:uppercase;transform:rotate(-5deg);
-  background:oklch(13% .008 45/.55);
-}
-html[dir="rtl"] .case-file-stamp{font-family:var(--type-ar-heading);letter-spacing:0;transform:rotate(5deg)}
-.case-file-stamp span{display:block;margin-top:.15rem;font-size:.62rem;letter-spacing:.18em;color:var(--muted-foreground)}
-.case-file-ref{
-  position:absolute;z-index:2;bottom:.65rem;inset-inline-start:1.1rem;
-  font-family:var(--type-display);font-size:.65rem;letter-spacing:.22em;color:var(--muted-foreground);
-}
-.case-open{margin-top:2.2rem}
-.case-open-title{
-  margin-top:.6rem;font-family:var(--type-display);font-weight:800;
-  font-size:clamp(2rem,7vw,3.2rem);line-height:1.08;letter-spacing:-.015em;
-}
-html[dir="rtl"] .case-open-title{font-family:var(--type-ar-heading);letter-spacing:0;line-height:1.3}
-.case-sheet-tabs{display:flex;gap:.4rem;margin-top:1.4rem;flex-wrap:wrap}
-.case-sheet-tab{
-  display:inline-flex;align-items:center;gap:.55rem;min-height:2.75rem;cursor:pointer;
-  padding:.55rem 1.05rem;border-radius:.85rem .85rem 0 0;
-  border:1px solid oklch(100% 0 0/.12);border-bottom:0;
-  background:oklch(16% .01 45/.6);color:var(--muted-foreground);
-  transition:border-color var(--motion-time-22) var(--ease-out),background-color var(--motion-time-22) var(--ease-out),color var(--motion-time-22) var(--ease-out);
-}
-.case-sheet-tab .case-file-tab-label{margin-top:0}
-.case-sheet-tab.is-active{border-color:oklch(72.3% .181 48.5/.7);background:oklch(19% .014 45);color:var(--foreground)}
-.case-sheet{
-  position:relative;border-radius:0 1.25rem 1.25rem 1.25rem;
-  border:1px solid oklch(72.3% .181 48.5/.35);
-  background:linear-gradient(170deg,oklch(18.5% .012 45),oklch(13.5% .008 45));
-  box-shadow:0 28px 64px -34px rgb(0 0 0/.95),inset 0 1px 0 rgb(255 255 255/.05);
-  padding:1.25rem;animation:caseFileIn var(--motion-time-26) var(--ease-out) both;
-}
-html[dir="rtl"] .case-sheet{border-radius:1.25rem 0 1.25rem 1.25rem}
-.case-sheet-head{
-  display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
-  font-family:var(--type-display);font-size:.72rem;font-weight:600;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--brand-orange-soft);
-}
-html[dir="rtl"] .case-sheet-head{font-family:var(--type-ar-heading);letter-spacing:0}
-.case-sheet-title{margin-top:1rem;font-family:var(--type-display);font-size:clamp(1.5rem,4.5vw,2.1rem);font-weight:700;line-height:1.2}
-html[dir="rtl"] .case-sheet-title{font-family:var(--type-ar-heading);line-height:1.4}
-.case-sheet-swatches{display:flex;gap:.6rem;margin-top:1.1rem}
-.case-sheet-swatches span{width:3rem;height:3rem;border-radius:.8rem;border:1px solid oklch(100% 0 0/.14)}
-.case-sheet-type{margin-top:1.1rem}
-.case-sheet-type p{display:flex;align-items:baseline;gap:1.2rem;padding:.45rem 0;border-bottom:1px solid oklch(100% 0 0/.08);font-size:.85rem;color:var(--muted-foreground)}
-.case-sheet-type strong{font-family:var(--type-display);font-size:1.35rem;color:var(--foreground)}
-.case-sheet-type span:last-child{margin-inline-start:auto;font-family:var(--type-display);font-variant-numeric:tabular-nums}
-.case-sheet-calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:.45rem;margin-top:1.1rem;max-width:26rem}
-.case-sheet-calendar span{aspect-ratio:1.5;border-radius:.45rem;background:oklch(100% 0 0/.06);border:1px solid oklch(100% 0 0/.07)}
-.case-sheet-calendar span.is-on{background:oklch(72.3% .181 48.5/.75);border-color:oklch(72.3% .181 48.5/.9);box-shadow:0 0 14px -2px oklch(72.3% .181 48.5/.8)}
-.case-sheet-bars{margin-top:1.1rem;display:grid;gap:.8rem;max-width:30rem}
-.case-sheet-bars p{display:grid;grid-template-columns:5.5rem 1fr 3.5rem;align-items:center;gap:.9rem;font-size:.85rem;color:var(--muted-foreground)}
-.case-sheet-bars i{display:block;height:.55rem;border-radius:99px;background:var(--gradient-orange);transform-origin:left center;animation:caseThread var(--motion-time-17) var(--ease-out) both}
-html[dir="rtl"] .case-sheet-bars i{transform-origin:right center}
-.case-sheet-bars strong{font-family:var(--type-display);color:var(--primary);font-variant-numeric:tabular-nums;text-align:end}
-@media(prefers-reduced-motion:reduce){.case-sheet-bars i{animation:none!important}}
-.case-sheet-rows{margin-top:1.1rem}
-.case-sheet-rows li{
-  display:flex;align-items:center;gap:.8rem;min-height:2.9rem;
-  border-bottom:1px solid oklch(100% 0 0/.08);font-size:1rem;
-}
-.case-sheet-check{
-  display:grid;place-items:center;width:1.35rem;height:1.35rem;flex-shrink:0;
-  border-radius:.45rem;border:1.5px solid oklch(100% 0 0/.25);color:oklch(16% .02 45);
-}
-.case-sheet-check.is-done{background:var(--primary);border-color:var(--primary)}
-.case-sheet-foot{margin-top:1.2rem}
-.case-sheet-count{
-  display:flex;justify-content:space-between;gap:1rem;margin-top:1.1rem;padding-top:.9rem;
-  border-top:1px solid oklch(100% 0 0/.09);
-  font-family:var(--type-display);font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
-}
-html[dir="rtl"] .case-sheet-count{font-family:var(--type-ar-heading);letter-spacing:0}
-.case-open-dots{display:flex;align-items:center;gap:.45rem;margin-top:1.1rem}
-.case-open-dots>span:not(.case-open-swipe){width:.5rem;height:.5rem;border-radius:99px;background:oklch(100% 0 0/.22);transition:width var(--motion-time-22) var(--ease-out),background-color var(--motion-time-22) var(--ease-out)}
-.case-open-dots>span.is-active{width:1.9rem;background:var(--primary)}
-.case-open-swipe{
-  margin-inline-start:auto;font-family:var(--type-display);font-size:.65rem;font-weight:600;
-  letter-spacing:.2em;text-transform:uppercase;color:var(--muted-foreground);
-}
-html[dir="rtl"] .case-open-swipe{font-family:var(--type-ar-heading);letter-spacing:0}
-@media(min-width:768px){
-  .case-file{padding:1.6rem 2.2rem 5rem}
-  .case-file-no{margin:-1.6rem 0 0 -.6rem}
-  .case-file-detective{width:17rem;inset-inline-end:1rem}
-  .case-file-body,.case-file-tabs{max-width:min(42rem,72%)}
-  .case-sheet{padding:2rem 2.2rem}
-  .case-open{margin-top:3rem}
-}
-@media(min-width:1280px){
-  .case-file-detective{width:21rem;inset-inline-end:2.5rem}
-  .case-file{padding:2rem 3rem 5.2rem}
-  .case-file-no{margin:-2rem 0 0 -.8rem}
-}
-@media(max-width:640px){
-  .case-file-tabs{grid-template-columns:repeat(3,1fr);position:static}
-  .case-file-pause{position:absolute;top:1rem;inset-inline-end:1rem;z-index:3}
-  .case-file-detective{width:8.5rem;opacity:.92}
-  .case-file-tab{min-height:3.9rem;padding:.6rem .65rem}
-  .case-file-tab-label{font-size:.8rem}
-}
-@media(prefers-reduced-motion:reduce){
-  .case-file-detective,.case-sheet{animation:none!important}
-  .case-file-tab,.case-sheet-tab,.case-open-dots>span{transition:none}
-}
-/* Home sections as file sheets: one eyebrow tab, one card frame, one
-   icon stroke/size rhythm across every home section. Scoped to the home
-   page only; header and inner pages keep their own patterns. */
-.home-page .eyebrow{
-  display:inline-flex;align-items:center;gap:.5rem;width:fit-content;
-  padding:.42rem .85rem;border-radius:.65rem .65rem .65rem 0;
-  border:1px solid oklch(72.3% .181 48.5/.4);border-bottom:0;
-  background:oklch(72.3% .181 48.5/.1);
-}
-html[dir="rtl"] .home-page .eyebrow{border-radius:.65rem .65rem 0 .65rem}
-.home-page .eyebrow::before{content:"";width:.45rem;height:.45rem;border-radius:50%;background:var(--primary);flex-shrink:0}
-.home-page :where(.lucide){stroke-width:1.8}
-.home-page section :where(article,[class*="rounded-2xl"],[class*="rounded-3xl"]){border-color:oklch(72.3% .181 48.5/.22)}
-
-/* Brand counters (kept from the welcome-scene block) */
+.welcome3d-ring-a{--ring-y:-54%;--ring-z:-30px;width:min(430px,92%);aspect-ratio:1;animation:tvRingSpin var(--motion-time-29) linear infinite}
+.welcome3d-ring-b{--ring-y:-54%;--ring-z:10px;width:min(330px,72%);aspect-ratio:1;border-style:dashed;border-color:oklch(81.2% .135 62/.45);animation:tvRingSpin var(--motion-time-30) linear infinite reverse}
 /* One transform for centring + tilt + spin: a separate `rotate`
    property would spin the box before the centring translate and the
    ring centre would orbit off-screen. Per-ring --ring-* vars above. */
 @keyframes tvRingSpin{
   from{transform:translate(-50%,var(--ring-y,-50%)) rotateX(var(--ring-tilt,68deg)) translateZ(var(--ring-z,0px)) rotate(0deg)}
   to{transform:translate(-50%,var(--ring-y,-50%)) rotateX(var(--ring-tilt,68deg)) translateZ(var(--ring-z,0px)) rotate(360deg)}
+}
+.welcome3d-orbit{
+  --ring-y:-54%;--ring-z:30px;
+  position:absolute;top:50%;left:50%;width:min(460px,98%);aspect-ratio:1;border-radius:50%;
+  transform:translate(-50%,var(--ring-y)) rotateX(var(--ring-tilt,68deg)) translateZ(var(--ring-z));animation:tvRingSpin var(--motion-time-6) linear infinite;pointer-events:none;
+}
+.welcome3d-orbit i{
+  position:absolute;top:-5px;left:50%;width:11px;height:11px;border-radius:50%;
+  background:var(--brand-orange-soft);box-shadow:0 0 18px 5px oklch(72.3% .181 48.5/.8);
+}
+
+.welcome3d-kicker{
+  position:relative;z-index:1;
+  font-family:var(--type-display);font-size:var(--type-size-24);
+  font-weight:var(--type-weight-3);letter-spacing:var(--type-tracking-8);text-indent:.42em;color:var(--brand-orange-soft);
+  animation:none!important;
+}
+.welcome3d-logo{
+  display:block;margin-bottom:-6.5%;
+  width:100%;height:100%;margin:0;object-fit:contain;clip-path:none;
+  filter:brightness(1.07) contrast(1.04) drop-shadow(0 8px 20px oklch(72.3% .181 48.5/.38));
+  animation:none!important;
+}
+.welcome3d-tag{position:relative;z-index:1;margin-top:.7rem;font-size:var(--type-size-25);color:oklch(88% .01 60)}
+.welcome3d-chart{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;gap:7px;height:34px;margin-top:.9rem;animation:tvChartPulse 3.2s ease-in-out infinite alternate;transform-origin:50% 100%}
+.welcome3d-chart i{
+  width:16px;border-radius:4px 4px 0 0;background:var(--gradient-orange);
+  box-shadow:0 0 14px oklch(72.3% .181 48.5/.55);transform-origin:bottom;
+  animation:none!important;
+}
+.welcome3d-chart i:nth-child(1){height:34%;animation-delay:var(--motion-time-33)}
+.welcome3d-chart i:nth-child(2){height:52%;animation-delay:var(--motion-time-20)}
+.welcome3d-chart i:nth-child(3){height:46%;animation-delay:var(--motion-time-34)}
+.welcome3d-chart i:nth-child(4){height:74%;animation-delay:var(--motion-time-35)}
+.welcome3d-chart i:nth-child(5){height:100%;animation-delay:var(--motion-time-36)}
+@keyframes tvChartPulse{from{transform:scaleY(.72)}to{transform:scaleY(1)}}
+
+.welcome3d-dot{position:absolute;border-radius:50%;background:var(--brand-orange-soft);box-shadow:0 0 16px 4px oklch(72.3% .181 48.5/.75);animation:tvChipBob var(--motion-time-40) ease-in-out infinite alternate}
+.welcome3d-dot-a{width:9px;height:9px;top:12%;left:16%;transform:translateZ(60px)}
+.welcome3d-dot-b{width:6px;height:6px;bottom:20%;left:8%;transform:translateZ(90px);animation-delay:var(--motion-time-26)}
+.welcome3d-dot-c{width:7px;height:7px;top:30%;right:10%;transform:translateZ(70px);animation-delay:var(--motion-time-21)}
+@media(max-width:640px){
+    .welcome3d-chart{height:26px}
 }
 /* counters: gradient numerals, glow landing, progress bar */
 .stat-counter{
@@ -812,6 +675,7 @@ html[dir="rtl"] .home-page .eyebrow{border-radius:.65rem .65rem 0 .65rem}
 .stat-bar i{display:block;height:100%;width:100%;border-radius:99px;background:var(--gradient-orange);transform-origin:left center;box-shadow:0 0 12px oklch(72.3% .181 48.5/.7)}
 html[dir="rtl"] .stat-bar i{transform-origin:right center}
 @media(prefers-reduced-motion:reduce){
+  .welcome3d-ring,.welcome3d-orbit,.welcome3d-card,.welcome3d-kicker,.welcome3d-chart i,.welcome3d-sheen,.welcome3d-chip,.welcome3d-dot{animation:none!important}
   .stat-counter.is-landed .stat-live{animation:none!important}
 }
 
@@ -823,6 +687,23 @@ html[dir="rtl"] .stat-bar i{transform-origin:right center}
 /* Kicker/logo/chart bars are animation:none!important in their base rules;
    excluded here so their play-state stays running, as when their late
    animation:none blocks followed this rule. :where() keeps specificity. */
+.welcome3d-paused *:not(:where(.welcome3d-kicker,.welcome3d-logo,.welcome3d-chart i)){animation-play-state:paused!important}
+.welcome3d-card{
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:min(430px,88%);
+  text-align:center;
+  transform:translate(-50%,-54%) translateZ(80px);
+  padding:clamp(1.1rem,4vw,2rem) clamp(1rem,4vw,2.2rem);
+  border-radius:1.25rem;
+  border:1px solid oklch(72.3% .181 48.5/.4);
+  background:linear-gradient(150deg,oklch(22% .03 48/.92),oklch(13% .012 45/.94) 60%);
+  overflow:hidden;
+  animation:tvWelcomeFloat var(--motion-time-31) ease-in-out infinite alternate;
+  box-shadow:0 34px 70px -28px rgba(0,0,0,.85),0 0 0 1px oklch(72.3% .181 48.5/.22),inset 0 1px 0 oklch(100% 0 0/.14);
+}
+@media (max-width:640px){}
 
 /* Partners slider: manual scroll when motion is reduced. */
 @media (prefers-reduced-motion:reduce){.partners-viewport{overflow-x:auto;scrollbar-width:none}.partners-viewport::-webkit-scrollbar{display:none}}
@@ -946,7 +827,7 @@ html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
 /* Offscreen sections keep every animation, just paused until they enter
    the viewport again (transform/opacity work resumes exactly as before).
    Set by the root IntersectionObserver; visible motion is untouched. */
-.anim-offscreen,.anim-offscreen *,.anim-offscreen *::before,.anim-offscreen *::after{animation-play-state:paused!important}
+.anim-offscreen,.anim-offscreen *:not(:where(.welcome3d-kicker,.welcome3d-logo,.welcome3d-chart i)),.anim-offscreen *::before,.anim-offscreen *::after{animation-play-state:paused!important}
 
 /* --- Investigation-board header: glass evidence panel, orange thread + pin,
    case-file numbers, cursor glow, Portfolio dropdown, mobile tape ---
@@ -1130,6 +1011,11 @@ h1,h2,h3{overflow-wrap:normal;word-break:normal}
   .lang-toggle{font-size:var(--type-size-10)}
   .lang-toggle a,.lang-toggle button{min-width:0;padding-inline:.55rem}
   .hdr-lang{padding-inline:.25rem}
+  .welcome3d-chip{
+    backdrop-filter:none;
+    font-size:var(--type-size-33);
+    padding:.32rem .6rem;
+  }
       }
 
 /* --- Type system (2026-12-15): Poppins carries Latin/digits in both
@@ -1172,24 +1058,57 @@ html[dir="rtl"] :where(.font-display){font-family:var(--type-ar-display)}
 }
 
 /* --- Hero detective: scroll-fired pistol scene (replaces 12x ROAS badge) --- */
+.hero-detective{outline:none}
+.hero-detective-target i:nth-child(2){inset:24%;border-color:oklch(88% .12 70/.9)}
+.hero-detective-target b{position:absolute;inset:42%;border-radius:50%;background:oklch(72.3% .181 48.5);box-shadow:0 0 14px 3px oklch(72.3% .181 48.5/.8)}
+@media(max-width:1023px){
+  .hero-detective-thread,.hero-detective-bullet-track{width:46%}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-detective-flash-tap,.hero-detective-bullet-tap{animation:none!important;opacity:0!important}
+}
 
 /* --- Realistic-gun detective + pinch-zoom reflow safety (2026-12-14) ---
    Muzzle sits at 99% x / 29.6% y of the cut-out artwork. On mobile the
    figure lives in a reserved strip below the welcome card and fires up
    at the target pinned on the card's lower edge, so it never covers the
    card or its animation. Desktop keeps the large side figure. */
+@media(max-width:1023px){
+  .hero-detective-thread{width:150%;rotate:-52deg}
+  .hero-detective-bullet-track{width:150%;rotate:-52deg}
+  .hero-detective-target{left:188%;top:-72%;width:44%}
+  .hero-detective-flash{width:42%}
+}
 /* Zoom must never break the page: double-tap zoom is off (pinch zoom
    stays fully enabled for accessibility), and the layout reflows
    cleanly down to the narrow widths pinch/accessibility zoom creates. */
 html,body,a,button{touch-action:manipulation}
+@media(max-width:640px){
+  .welcome3d-chip-0{
+    transform:translateZ(42px);
+    inset-inline-start:3%;
+  }
+  .welcome3d-chip-1{
+    transform:translateZ(38px);
+    inset-inline-end:3%;
+  }
+  .welcome3d-chip-2{
+    bottom:17%;
+    transform:translateZ(46px);
+    inset-inline-end:4%;
+  }
+}
 @media(max-width:420px){
   .stat-value{font-size:var(--type-size-35)}
   .hdr-logo{width:6.5rem!important}
+  .welcome3d-chip{font-size:var(--type-size-36);padding:.28rem .55rem}
 }
 @media(max-width:300px){
   .container-site{width:min(100% - 1.25rem,80rem)}
   .hdr-logo{width:5.25rem!important}
   .hdr-lang{padding-inline:.25rem}
+  .welcome3d-chip{display:none}
+  .hero-detective{width:5rem}
   .stat-value{font-size:var(--type-size-37)}
 }
 h1,h2,h3,.headline-accent{overflow-wrap:normal;word-break:normal}
@@ -1208,6 +1127,12 @@ h1,h2,h3,.headline-accent{overflow-wrap:normal;word-break:normal}
 html[dir="rtl"] .hero-stage-bar{transform-origin:right center}
 .hero-stage-bar.is-full{animation:none;transform:scaleX(1)}
 @keyframes tvStageBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.welcome3d-chip.is-active{opacity:1;color:#fff;border-color:oklch(81.2% .135 62/.95);
+  background:linear-gradient(150deg,oklch(58.6% .171 39/.92),oklch(38% .12 35/.94));
+  box-shadow:0 0 26px 2px oklch(72.3% .181 48.5/.75),0 16px 32px -12px rgb(0 0 0/.85)}
+.welcome3d[data-stage="0"] .welcome3d-logo{filter:drop-shadow(0 0 26px oklch(72.3% .181 48.5/.95))}
+.welcome3d[data-stage="1"] .welcome3d-sheen{animation-duration:var(--motion-time-54)}
+.welcome3d[data-stage="2"] .welcome3d-chart i{box-shadow:0 0 22px oklch(72.3% .181 48.5/.95)}
 .hdr-bar .hdr-thread-line{bottom:-1px;border-radius:99px}
 @media(prefers-reduced-motion:reduce){
   .hero-line,.hero-fade,.hero-stage-bar{animation:none!important}
@@ -1217,6 +1142,10 @@ html[dir="rtl"] .hero-stage-bar{transform-origin:right center}
 
 /* Main-hero Welcome card (2026-12-14): the card leads the page, larger
    and wider than the old side column; the agency section follows below. */
+.hero-main .welcome3d-logo{width:min(400px,84%)}
+.hero-main .welcome3d-ring-a{width:min(560px,94%)}
+.hero-main .welcome3d-ring-b{width:min(430px,76%)}
+.hero-main .welcome3d-orbit{width:min(600px,98%)}
 
 /* Floating chips in front on mobile (2026-12-14): the earlier mobile
    pass pulled them to translateZ(38-46px), behind the card plane
@@ -1249,6 +1178,61 @@ html[dir="rtl"] .hero-stage-bar{transform-origin:right center}
    target on the card's side edge. Muzzle at 99% x / 29.6% y of artwork.
    Buttons: one family site-wide matching the hero CTAs — primary
    gradient + red evidence pin + sheen, secondary glass, chips. */
+.hero-detective-enter{animation:tvDetectiveIn var(--motion-time-4) var(--ease-out) var(--motion-time-49) both}
+@keyframes tvDetectiveIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+.hero-detective-figure{animation:tvDetectiveFloat var(--motion-time-55) ease-in-out infinite alternate}
+
+.hero-detective-flash{
+  aspect-ratio:1;
+  translate:-50% -50%;
+  left:101%;
+  top:29.6%;
+  width:27%;
+}
+.hero-detective-flash-star{
+  display:block;
+  width:100%;
+  height:100%;
+  background:radial-gradient(circle,#fff7e0 0 14%,oklch(88% .12 70) 34%,oklch(72.3% .181 48.5/.8) 55%,transparent 72%);
+  clip-path:polygon(50% 0,58% 38%,100% 50%,58% 62%,50% 100%,42% 62%,0 50%,42% 38%);
+}
+.hero-detective-flash-tap{animation:tvMuzzleTap var(--motion-time-56) var(--ease-smooth) both}
+@keyframes tvMuzzleTap{0%{opacity:0;scale:.4}22%{opacity:1;scale:1.15}100%{opacity:0;scale:.65}}
+.hero-detective-thread{left:101%;top:29.6%;width:84%;height:2px;rotate:-28deg;transform-origin:left center;border-radius:99px;background:linear-gradient(90deg,oklch(72.3% .181 48.5/.9),oklch(72.3% .181 48.5/.25))}
+.hero-detective-thread-tap{animation:tvThreadTap var(--motion-time-57) var(--ease-smooth) both}
+@keyframes tvThreadTap{0%{transform:scaleX(0);opacity:0}35%{transform:scaleX(1);opacity:.65}75%{opacity:.65}100%{transform:scaleX(1);opacity:0}}
+.hero-detective-bullet-track{left:101%;top:calc(29.6% - 2px);width:84%;height:4px;rotate:-28deg;transform-origin:left center}
+.hero-detective-bullet{
+  transform-origin:left center;
+  display:block;
+  width:22%;
+  height:4px;
+  border-radius:99px;
+  background:linear-gradient(90deg,transparent,oklch(88% .12 70));
+  box-shadow:0 0 12px 2px oklch(72.3% .181 48.5/.8);
+}
+.hero-detective-bullet-tap{
+  inset:0;
+  position:absolute;
+  inset-inline-start:0;
+  top:0;
+  animation:tvBulletTap var(--motion-time-58) var(--ease-out) both;
+}
+@keyframes tvBulletTap{0%{transform:translateX(0);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translateX(355%);opacity:0}}
+.hero-detective-target{aspect-ratio:1;translate:-50% 0;left:155%;top:-10%;width:36%}
+.hero-detective-impact{position:absolute;inset:0;border:2px solid oklch(88% .12 70/.95);border-radius:50%;
+  animation:tvImpact var(--motion-time-41) var(--ease-out) both}
+@keyframes tvImpact{0%{transform:scale(.55);opacity:0}30%{opacity:1}100%{transform:scale(1.65);opacity:0}}
+@media(min-width:1024px){
+  .hero-detective-flash{width:16%}
+  .hero-detective-thread{width:23%;rotate:0deg}
+  .hero-detective-bullet-track{width:23%;rotate:0deg}
+  .hero-detective-target{left:123%;top:22%;width:21%}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-detective-enter,.hero-detective-figure{animation:none!important}
+  .hero-detective-flash-tap,.hero-detective-bullet-tap,.hero-detective-thread-tap,.hero-detective-impact{animation:none!important;opacity:0!important}
+}
 
 /* Unified button family (hero CTA language, site-wide) */
 .btn-primary,.btn-secondary,.btn-chip,.btn-chip-active{
@@ -1288,6 +1272,7 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
 
 /* Review fixes 2026-12-14 (domain excluded): shorter hero, chips inside
    the screen and near the card, WhatsApp never covering copy on phones. */
+.hero-main .welcome3d{aspect-ratio:16/9.4}
 @media(max-width:640px){
   .whatsapp-float{
     inset-inline-end:1rem;
@@ -1315,6 +1300,10 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
    inside the first mobile screen. */
 @media(max-width:1023px){
   #top{padding-top:8rem}
+  .hero-main .welcome3d-card{padding:.85rem 1rem}
+  .hero-main .welcome3d-logo{width:min(300px,76%)}
+  .hero-main .welcome3d-tag{margin-top:.45rem}
+  .hero-main .welcome3d-chart{height:20px;margin-top:.55rem}
 }
 
 /* Unified logo plate: same quiet background for every brand mark so
@@ -1328,6 +1317,7 @@ html[dir="rtl"] .btn-primary::after{transform:translateX(110%)}
    from lg, calmer infinite motion on phones. Welcome card stays first
    (owner decision); it is simply shorter on mobile so the headline, the
    diagnostic CTA and one proof line land in the first screen. --- */
+.welcome3d-kicker-ar{font-family:var(--type-ar-display);letter-spacing:var(--type-tracking-3);text-indent:0;font-size:var(--type-size-39)}
 @media(max-width:640px){
   /* Home rhythm on phones: 1.5rem per section edge (~48px between
      sections, was .8rem/~26px and read glued) so blocks read as
@@ -1360,7 +1350,10 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
     animation:none;
     opacity:.85;
   }
-  .evidence-figure{animation-duration:var(--motion-time-6)}
+  .welcome3d-ring-b,.welcome3d-dot-b,.welcome3d-dot-c{display:none}
+  .welcome3d-orbit{animation-duration:var(--motion-time-42)}
+  .welcome3d-sheen{animation-duration:var(--motion-time-13)}
+  .evidence-figure,.hero-detective-figure{animation-duration:var(--motion-time-6)}
   .whatsapp-online{animation:none}
 }
 
@@ -1383,31 +1376,92 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
 }
 .skip-link:focus,.skip-link:focus-visible{top:calc(.75rem + env(safe-area-inset-top));outline:2px solid var(--ring);outline-offset:2px}
 /* Calmer float/bob so animated boxes stay inside their reserved space. */
+
+.hero-main .welcome3d-card{
+  width:min(560px,90%);
+  transform:translate(-50%,-50%) translateZ(24px);
+}
 /* Kicker/tag boxes hug their glyphs so corner chips/detective can be
    measured clear of the actual text, not a full-width block. */
+.welcome3d-kicker,.welcome3d-tag{width:fit-content;max-width:100%;margin-inline:auto}
 /* Welcome pause stops every hero animation, detective included. */
+.welcome3d-paused *:not(:where(.welcome3d-kicker,.welcome3d-logo,.welcome3d-chart i)),.hero-detective-paused,.hero-detective-paused *{animation-play-state:paused!important}
+#top .hero-sub{font-size:var(--type-size-41);line-height:var(--type-leading-7)}
+#top .hero-note{font-size:var(--type-size-22);line-height:var(--type-leading-11)}
+#top .hero-proof{font-size:var(--type-size-21);line-height:var(--type-leading-12)}
 
 @media(max-width:640px){
   /* Header bar bottom is ~83px; scene starts at 98px and the compact
      card sits inside it, keeping header->card >= 20px. */
+  .hero-main .welcome3d-card{width:min(284px,83%);padding:.6rem .8rem}
+  .hero-main .welcome3d-logo{width:min(188px,72%);margin-top:.35rem}
+  .hero-main .welcome3d-kicker{font-size:var(--type-size-26)}
+  .hero-main .welcome3d-kicker-ar{font-size:var(--type-size-22)}
+  .hero-main .welcome3d-tag{margin-top:.3rem;font-size:var(--type-size-9);line-height:var(--type-leading-3)}
+  .hero-main .welcome3d-chart{height:12px;margin-top:.4rem}
+  .hero-main .welcome3d-chip{font-size:var(--type-size-33);padding:.28rem .55rem;z-index:6}
+  .hero-main .welcome3d-chip-0{top:-12px;inset-inline-start:1%;transform:translateZ(36px)}
+  .hero-main .welcome3d-chip-1{top:-12px;inset-inline-end:1%;transform:translateZ(36px)}
+  .hero-main .welcome3d-chip-2{bottom:-24px;inset-inline-end:2%;transform:translateZ(36px)}
+  .hero-main .welcome3d-ring-a{width:min(300px,88%)}
+  .hero-main .welcome3d-orbit{width:min(320px,94%)}
   /* Eyebrow never below 12px on phones, either language. */
   .eyebrow{font-size:var(--type-size-42)}
   html[dir="rtl"] .eyebrow{font-size:var(--type-size-43)}
+  #top .hero-sub{font-size:var(--type-size-22);line-height:var(--type-leading-16);margin-top:.5rem}
+  #top .hero-note{font-size:var(--type-size-5);line-height:var(--type-leading-17);margin-top:.65rem}
+  #top .hero-proof{font-size:var(--type-size-45);line-height:var(--type-leading-10);margin-top:.5rem}
   .hero-cta{padding-inline:.7rem;font-size:var(--type-size-22);line-height:var(--type-leading-18);min-height:52px}
 }
 @media(min-width:641px) and (max-width:1023px){
+  .hero-main{max-width:36rem}
+  .hero-main .welcome3d{aspect-ratio:16/8.6}
+  .hero-main .welcome3d-card{width:min(420px,84%);padding:.9rem 1.1rem}
+  .hero-main .welcome3d-logo{width:min(260px,76%)}
+  .hero-main .welcome3d-tag{margin-top:.4rem}
+  .hero-main .welcome3d-chart{height:16px;margin-top:.5rem}
+  .hero-main .welcome3d-chip-0{top:-12px;inset-inline-start:2%;transform:translateZ(36px)}
+  .hero-main .welcome3d-chip-1{top:-12px;inset-inline-end:2%;transform:translateZ(36px)}
+  .hero-main .welcome3d-chip-2{bottom:-24px;inset-inline-end:3%;transform:translateZ(36px)}
   .eyebrow{font-size:var(--type-size-42)}
   html[dir="rtl"] .eyebrow{font-size:var(--type-size-43)}
+}
+@media(min-width:1024px){
+  .hero-main .welcome3d{aspect-ratio:16/6.6}
+  .hero-main .welcome3d-card{width:min(500px,84%);padding:1rem 1.3rem}
+  .hero-main .welcome3d-logo{width:min(300px,74%);margin-top:.4rem}
+  .hero-main .welcome3d-kicker{font-size:var(--type-size-5)}
+  .hero-main .welcome3d-kicker-ar{font-size:var(--type-size-38)}
+  .hero-main .welcome3d-tag{margin-top:.45rem;font-size:var(--type-size-21)}
+  .hero-main .welcome3d-chart{height:18px;margin-top:.55rem}
+      .hero-main .welcome3d-chip-2{bottom:-20px;inset-inline-end:5%;transform:translateZ(36px)}
+  #top .hero-note{margin-top:.65rem}
+  #top .hero-proof{margin-top:.5rem}
 }
 
 /* --- Review 7.2 fixes: no-glue spacing, safe area --- */
 /* Chips sit inside the scene, never above it toward the header. */
+.hero-main .welcome3d-chip-0{top:2px}
+.hero-main .welcome3d-chip-1{top:2px}
+.hero-main .welcome3d-chip-2{bottom:-16px}
 /* Header bar carries env(safe-area-inset-top); hero padding matches. */
 @media(max-width:640px){
   .home-page #top{padding-bottom:1.25rem;padding-top:calc(8rem + env(safe-area-inset-top))}
 }
 @media(min-width:641px) and (max-width:1023px){
   #top{padding-top:calc(6rem + env(safe-area-inset-top))}
+}
+@media(min-width:1024px){
+  .hero-main .welcome3d-chip-0{
+    inset-inline-start:4%;
+    transform:translateZ(36px);
+    top:12px;
+  }
+  .hero-main .welcome3d-chip-1{
+    inset-inline-end:4%;
+    transform:translateZ(36px);
+    top:12px;
+  }
 }
 
 /* --- Heading hierarchy + shorter home (round 2, 2026-12-14) ---
@@ -1499,12 +1553,33 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
 #top[data-hero-paused="true"]::before,
 #top[data-hero-paused="true"] .hero-glow{animation-play-state:paused}
 /* Stage: card in flow, padding reserves chip straddle + float + tilt. */
+#top .hero-main{max-width:100%;margin-bottom:calc(var(--det-h) + 2.25rem)}
+@media(min-width:641px) and (max-width:1023px){#top .hero-main{max-width:38rem}}
+#top .hero-main .welcome3d{aspect-ratio:auto;padding-block:1.6rem;perspective:1400px}
+#top .hero-main .welcome3d-scene,
+#top .hero-main .welcome3d-scroll{position:relative;inset:auto}
+@media(min-width:641px) and (max-width:1023px){
+  }
+#top .hero-main .welcome3d-logo{width:min(340px,100%);margin-top:.55rem;margin:0}
+@media(min-width:641px) and (max-width:1023px){#top .hero-main .welcome3d-logo{width:min(380px,84%)}}
+@media(min-width:641px){#top .hero-main .welcome3d-chart{height:34px}}
 /* Depth layers restored on phones too, at identity speed. */
+#top .hero-main .welcome3d-dot-b,#top .hero-main .welcome3d-dot-c{display:block}
+#top .hero-main .welcome3d-chart i{animation-duration:var(--motion-time-32);width:20px;border-radius:6px 6px 2px 2px;opacity:.92}
+@keyframes tvWelcomeFloat{from{translate:0 -8px}to{translate:0 8px}}
 @keyframes tvChipBob{from{translate:0 -4px}to{translate:0 4px}}
 @keyframes tvDetectiveFloat{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+#top .hero-detective-figure{animation-duration:var(--motion-time-55)}
 /* Chips straddle the card corners, inside the reserved padding. */
+@media(min-width:641px){#top .hero-main .welcome3d-chip{font-size:var(--type-size-5);padding:.5rem .95rem}}
+#top .hero-main .welcome3d-card>button{bottom:.75rem;inset-inline-start:.75rem}
 /* Detective: one continuous size scale; below the card in its reserved
    strip until lg, then beside the card at the same graduated size. */
+#top .hero-detective{
+  width:var(--det-w);inset-inline-start:0;top:calc(100% + .375rem);bottom:auto;
+}
+@media(min-width:1024px){
+  }
 /* CTAs stack full-width on phones: the English diagnostic label stays
    on one line instead of wrapping to three in a half column. */
 #top .hero-cta{
@@ -1513,12 +1588,24 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
 }
 @media(prefers-reduced-motion:reduce){
   #top::before,#top .hero-glow,#top .hero-glow-b{animation:none}
+  #top .hero-main .welcome3d-card,#top .hero-main .welcome3d-chip,
+  #top .hero-main .welcome3d-ring-a,#top .hero-main .welcome3d-ring-b,
+  #top .hero-main .welcome3d-orbit,#top .hero-main .welcome3d-dot,
+  #top .hero-main .welcome3d-sheen,#top .hero-main .welcome3d-chart i,
+  #top .hero-detective-figure{animation:none}
 }
 
 /* Remaining-errors pass 2026-12-14: hero layout lives only in CSS
    (no inline width/padding/margin fighting it), card keeps the
    owner-approved ~91% phone presence, secondary motion calms on
    phones while card/chips/background identity motion stays. */
+@media(min-width:641px) and (max-width:1023px){#top .hero-main .welcome3d-card{
+    padding:1.4rem 1.6rem 1.25rem;
+    width:min(560px,94%);
+  }}
+@media(max-width:768px){
+    #top .welcome3d-ring-b,#top .welcome3d-orbit,#top .welcome3d-dot{animation-play-state:paused}
+}
 
 /* --- Visual fixes pass (2026-12-14): unified motion, hero fold, touch ---
    Eyebrow rule draws from the inline-start side (right in RTL, left in
@@ -1526,8 +1613,11 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
    scroll-range form of Reveal's delay prop); ambient glows pause while
    the tab is hidden; the mobile hero reclaims ~44px so both CTAs sit
    inside the first 390px screen without gluing card/header/text. */
+.eyebrow-line{transform-origin:left center}
+html[dir="rtl"] .eyebrow-line{transform-origin:right center}
 @supports (animation-timeline: view()){
   @media (prefers-reduced-motion: no-preference){
+    .eyebrow-line{animation:none}
     .reveal-anim{animation:tvRevealUp var(--motion-time-53) var(--ease-out) both;
       animation-timeline:view();
       animation-range:entry var(--reveal-offset,0%) entry calc(var(--reveal-offset,0%) + 35%)}
@@ -1574,6 +1664,10 @@ footer a{
     animation:none;
     opacity:.5;
   }
+  #top .welcome3d-sheen{animation-duration:var(--motion-time-65)}
+  #top .welcome3d-chart i{animation-duration:var(--motion-time-68)}
+  #top .welcome3d-chip{animation-duration:var(--motion-time-63)}
+  #top .welcome3d-kicker{animation:none}
 }
 /* Mobile hero fold (~44px reclaimed, gaps preserved: header->scene
    >=33px, detective strip still fully reserved with a 24px gap to the
@@ -1583,10 +1677,30 @@ footer a{
 }
 
 /* --- Final unification pass: one ease, service-file motion, touch --- */
+.welcome3d-chip{
+  position:absolute;
+  padding:.42rem .85rem;
+  border-radius:99px;
+  white-space:nowrap;
+  font-size:var(--type-size-15);
+  font-weight:var(--type-weight-3);
+  box-shadow:0 14px 30px -12px oklch(58.6% .171 39/.8);
+  animation:tvChipBob var(--motion-time-38) ease-in-out infinite alternate;
+  transition:opacity var(--motion-time-26) var(--ease-out),border-color var(--motion-time-26) var(--ease-out),background-color var(--motion-time-26) var(--ease-out);
+  color:#fff;
+  background:oklch(16% .02 48/.92);
+  border:1px solid oklch(81.2% .135 62/.65);
+  pointer-events:none;
+}
 .service-file{position:relative}
 .service-file::before{content:"";position:absolute;inset-inline:1rem;top:0;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,oklch(58.6% .171 39),var(--primary),transparent);opacity:.85}
 .service-card{animation:serviceCardIn var(--motion-time-59) var(--ease-out) both;animation-delay:var(--service-delay,var(--motion-time-69))}
 @keyframes serviceCardIn{from{opacity:.25;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media (max-width:640px) and (max-height:760px){
+  .welcome3d-chart{display:none}
+  .welcome3d{padding-block:.65rem}
+  .hero-sub{line-height:var(--type-leading-12)}
+}
 @media (hover:none){
   button,[role="button"],summary{min-height:44px}
   nav a,footer a{min-height:44px}
@@ -1617,8 +1731,11 @@ button,a{-webkit-tap-highlight-color:transparent}
 svg.lucide{stroke-width:1.75;flex:none}
 [class*="overflow-x-auto"]::-webkit-scrollbar{display:none}
 @media(max-width:640px){
+  .welcome3d-orbit,.welcome3d-dot{display:none}
+  .welcome3d-ring-b{display:none}
   .proof-cluster section{padding-block:.85rem}
 }
+@media(prefers-reduced-motion:reduce){.welcome3d-orbit,.welcome3d-dot{animation:none!important}}
 
 /* Fix round 2026-12-15: one loader timing, hero CTA earlier on phones. */
 html,body{background-color:#050403}
@@ -1628,10 +1745,40 @@ html,body{background-color:#050403}
    card edges align with the header grid; brandline is real text. */
 /* Card: compensate translateZ(80px)/perspective(1200px) magnification
    (~1.071x) so visible edges match the container/header edges. */
+.welcome3d-chip-0{
+  top:6%;
+  transform:translateZ(120px);
+  inset-inline-start:2.5%;
+}
+.welcome3d-chip-1{
+  top:16%;
+  transform:translateZ(105px);
+  animation-delay:var(--motion-time-17);
+  inset-inline-end:2.5%;
+}
+.welcome3d-chip-2{
+  bottom:13%;
+  transform:translateZ(130px);
+  animation-delay:var(--motion-time-39);
+  inset-inline-end:3.5%;
+}
 /* Logo raster tagline is faint: crop its strip, show crisp real text. */
 /* Pause control sits in the scene corner, never over card text. */
 /* Sheen is driven by tilt (motion x), not an independent loop. */
+.welcome3d-sheen{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background:linear-gradient(115deg,transparent 30%,oklch(81.2% .135 62/.28) 48%,transparent 62%);
+  animation:none;
+  transform:none;
+  opacity:.9;
+}
 /* Floor reflection: soft mirrored glow under the card. */
+@media(max-width:640px){
+  .hero-main .welcome3d{aspect-ratio:16/8.8}
+}
 /* Sections/cards/scrollers: one shell rhythm. */
 .proof-cluster section{padding-block:calc(var(--section-pad)*.55)}
 [class*="overflow-x-auto"]{scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
@@ -1646,19 +1793,78 @@ h1,h2,h3,.font-display{
 }
 html[dir="ltr"] h1,html[dir="ltr"] h2{letter-spacing:-.015em}
 html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{letter-spacing:0;font-weight:700;font-family:var(--type-ar-heading)}
+@media(prefers-reduced-motion:reduce){.welcome3d-sheen{opacity:.5}}
 
 /* Hero logo 2026-12-15: original complete logo, both parts animated.
    Base layer is the untouched full logo; the overlay is the same file
    showing only its tagline strip, brightened so the original
    "you imagine, we creat" reads clearly. Nothing is cropped away. */
+@media(min-width:641px) and (max-width:1023px){.welcome3d-logo-wrap{width:min(380px,84%)}}
+.welcome3d-paused .welcome3d-logo-wrap{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.welcome3d-logo-wrap{animation:none!important}}
+.welcome3d[data-stage] .welcome3d-logo{margin:0}
 
 /* --- Hero card redesign 2026-12-15 (iPhone review) ---
    One untouched logo layer only: no overlay, no clip, no doubling.
    The card is a soft glass panel aligned to the header grid; rings and
    orbit sit behind it, never across the logo. Motion is a slow float
    plus a gentle orange shadow pulse (transform/filter only). */
+#top .hero-main .welcome3d-kicker{letter-spacing:.38em;text-indent:.38em;opacity:.92;font-size:max(12px,.8rem)}
+#top .hero-main .welcome3d-kicker-ar{letter-spacing:0;text-indent:0}
+.welcome3d-logo-wrap{position:relative;z-index:1;display:block;will-change:transform;
+  width:min(320px,86%);aspect-ratio:3328/891;margin:.9rem auto 0;
+  animation:welcomeLogoFloat 6s ease-in-out infinite;
+}
 @keyframes welcomeLogoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+#top .hero-main .welcome3d-tag{
+  line-height:var(--type-leading-3);
+  white-space:nowrap;
+  margin-top:1rem;
+  font-size:.92rem;
+  color:oklch(90% .012 60/.92);
+}
+#top .hero-main .welcome3d-chart{height:30px;margin-top:1rem;gap:8px}
 /* Depth stays behind the panel. */
+#top .hero-main .welcome3d-ring-b{
+  display:block;
+  width:min(500px,84%);
+  animation-duration:var(--motion-time-65);
+  opacity:.22;
+  --ring-y:-50%;--ring-tilt:72deg;--ring-z:-50px;
+}
+#top .hero-main .welcome3d-orbit{
+  width:min(680px,110%);
+  animation-duration:var(--motion-time-13);
+  opacity:.45;
+  --ring-y:-50%;--ring-tilt:72deg;--ring-z:-30px;
+}
+#top .hero-main .welcome3d-floor{
+  bottom:-12%;
+  height:52%;
+  opacity:.55;
+}
+#top .hero-main .welcome3d-sheen{
+  animation-duration:var(--motion-time-7);
+  opacity:.32;
+}
+@media(min-width:641px){
+  #top .hero-main .welcome3d{padding-block:2rem}
+  #top .hero-main .welcome3d-card{padding:2rem 2.25rem 1.75rem;border-radius:2rem}
+  .welcome3d-logo-wrap{width:min(380px,80%)}
+  #top .hero-main .welcome3d-tag{font-size:1rem}
+}
+@media(min-width:1024px){
+  .welcome3d-logo-wrap{width:min(420px,78%)}
+}
+@media(max-width:640px){
+  #top .hero-main .welcome3d-ring-b,#top .hero-main .welcome3d-orbit{display:none}
+}
+.welcome3d-paused .welcome3d-logo-wrap,.welcome3d-paused .welcome3d-logo{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+  .welcome3d-logo-wrap,.welcome3d-logo{animation:none!important}
+}
+@media(max-width:640px){
+  }
 
 /* =====================================================================
    UI/UX round 2026-12-15b (live mobile + 390/360/1440 emulation)
@@ -1902,9 +2108,61 @@ html.tab-hidden .tv-bg *{animation-play-state:paused}
 }
 
 /* Hologram: near-black glass (not grey), soft edge, chips inside frame */
+#top .hero-main .welcome3d-card{
+  position:relative;
+  top:auto;
+  left:auto;
+  margin-inline:auto;
+  width:min(600px,98%);
+  padding:1.65rem 1.35rem 1.45rem;
+  border:1px solid oklch(81.2% .135 62/.32);
+  transform:translateZ(28px);
+  background:radial-gradient(120% 90% at 50% -10%,oklch(72.3% .181 48.5/.13),transparent 55%),
+    linear-gradient(160deg,oklch(17% .012 48/.98),oklch(10% .008 45/.98) 62%);
+  border-color:oklch(81.2% .135 62/.30);
+  border-radius:1.5rem;
+  box-shadow:0 30px 60px -30px rgb(0 0 0/.92),0 14px 36px -22px oklch(58.6% .171 39/.5),
+    inset 0 1px 0 oklch(100% 0 0/.12);
+}
+.welcome3d-floor{
+  position:absolute;
+  left:6%;
+  right:6%;
+  bottom:2%;
+  height:46%;
+  border-radius:50%;
+  background:
+    repeating-linear-gradient(90deg,oklch(72.3% .181 48.5/.22) 0 1px,transparent 1px 34px),
+    repeating-linear-gradient(0deg,oklch(72.3% .181 48.5/.18) 0 1px,transparent 1px 34px);
+  transform:rotateX(64deg) translateZ(-70px);
+  mask-image:radial-gradient(ellipse at center,black 30%,transparent 72%);
+  box-shadow:0 18px 44px -12px oklch(72.3% .181 48.5/.55);
+  opacity:.35;
+}
+#top .hero-main .welcome3d-ring-a{
+  width:min(640px,106%);
+  animation-duration:var(--motion-time-42);
+  --ring-y:-50%;--ring-tilt:72deg;--ring-z:-70px;
+  opacity:.26;
+}
+#top .hero-main .welcome3d-chip{
+  box-shadow:0 18px 34px -12px rgba(0,0,0,.85),0 0 22px -6px oklch(72.3% .181 48.5/.8);
+  font-size:13px;
+  padding:.42rem .85rem;
+  white-space:nowrap;
+  z-index:6;
+}
+#top .hero-main .welcome3d-chip-0{top:1rem;inset-inline-start:calc(3% + .8rem);transform:translateZ(40px)}
+#top .hero-main .welcome3d-chip-1{top:1rem;inset-inline-end:calc(3% + .8rem);transform:translateZ(40px)}
+#top .hero-main .welcome3d-chip-2{bottom:.85rem;inset-inline-end:calc(3% + .8rem);transform:translateZ(40px)}
+.welcome3d-card>button{width:44px;height:44px;min-width:44px;min-height:44px;
+  inset-inline-start:.75rem;inset-inline-end:auto;bottom:.75rem;background:oklch(12% .01 45/.92)}
 @media(max-width:640px){
   #top{padding-top:calc(6.75rem + env(safe-area-inset-top))}
+    #top h1{font-size:clamp(1.9rem,8.2vw,2.35rem);line-height:1.32}
+  html[dir="rtl"] #top h1{line-height:1.45}
 }
+@media(min-width:1024px){#top h1{font-size:clamp(3rem,4vw,3.5rem);line-height:1.12}html[dir="rtl"] #top h1{line-height:1.32}}
 
 /* Touch targets >=44 everywhere, incl. breadcrumb + article links */
 a,button,summary,[role="button"]{min-height:44px}
@@ -1953,7 +2211,7 @@ html[dir="rtl"] .eyebrow{
   letter-spacing:var(--type-tracking-3);
   font-size:max(12px,.9rem);
 }
-.evidence-stamp,.case-stamp,.hdr-case-no{font-size:max(12px,.75rem)}
+.evidence-stamp,.case-stamp,.hdr-case-no,.welcome3d-kicker{font-size:max(12px,.75rem)}
 html[dir="rtl"] .bidi-num:not(.stat-num){vertical-align:-.02em;font-size:max(12px,.94em)}
 small{font-size:max(12px,.8em)}
 
@@ -1995,13 +2253,25 @@ small{font-size:max(12px,.8em)}
 .stat-counter.is-landed .stat-num{filter:none}
 @keyframes tvStatLand{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
 @keyframes tvRevealUp{from{transform:translateY(18px);opacity:.35}to{transform:translateY(0);opacity:1}}
+.hero-detective:focus-visible{
+  border-radius:1rem;
+  filter:none;
+  outline:2px solid var(--primary);
+  outline-offset:3px;
+}
 @media(max-width:768px){
+  .welcome3d-dot,.welcome3d-orbit{animation:none!important}
+  .welcome3d-ring-a{animation-duration:30s}
+  .welcome3d-chart i{animation-duration:3.2s}
+  .hero-detective-figure{animation-duration:6s}
   .marquee-track{animation-duration:64s}
   .hdr-tape-track{animation-duration:34s}
 }
-html.tab-hidden .marquee-track,html.tab-hidden .hdr-tape-track{animation-play-state:paused!important}
+html.tab-hidden .marquee-track,html.tab-hidden .hdr-tape-track,
+html.tab-hidden .welcome3d *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){
-  .marquee-track,.hdr-tape-track,.hero-glow,.loading-screen,.loading-screen *{animation:none!important}
+  .marquee-track,.hdr-tape-track,.welcome3d *,.hero-glow,
+  .loading-screen,.loading-screen *{animation:none!important}
   .loading-screen{display:none!important}
   html{scroll-behavior:auto}
 }
@@ -2060,12 +2330,29 @@ html[dir="rtl"] .partners-viewport .marquee-track{animation-name:marquee-ltr}
 /* Round 15b refinement: fewer simultaneous infinite loops in view.
    Chart pulses as one unit, only the active chip bobs, logo floats
    once (wrap), kicker glow (text-shadow) retired. */
+.welcome3d-chip:not(.is-active){
+  opacity:.94;
+  animation:none!important;
+}
 @media(max-width:640px){
+  #top .hero-main .welcome3d{padding-block:1rem;padding-top:1.15rem;padding-bottom:.85rem}
   /* English chips (Identity/Content) are wider than the Arabic ones
      and overlapped the centred WELCOME TO kicker by 7-24px at
      390/360px: smaller chips parked at the scene edges clear it.
      LTR-scoped so the Arabic hero is byte-identical. */
+  html[dir="ltr"] #top .hero-main .welcome3d-chip{font-size:12px;padding:.3rem .55rem}
+  html[dir="ltr"] #top .hero-main .welcome3d-chip-0{inset-inline-start:.25rem}
+  html[dir="ltr"] #top .hero-main .welcome3d-chip-1{inset-inline-end:.25rem}
+  #top .hero-main .welcome3d-chart{height:18px;margin-top:.45rem}
+  #top .hero-main .welcome3d-tag{
+    font-size:.84rem;
+    white-space:normal;
+    text-align:center;
+    margin-top:.4rem;
+    max-width:calc(100% - 1rem);
+  }
 }
+@media(prefers-reduced-motion:reduce){.welcome3d-chart{animation:none!important}}
 .cta-pin{
   position:absolute;
   top:.45rem;
@@ -2077,11 +2364,34 @@ html[dir="rtl"] .partners-viewport .marquee-track{animation-name:marquee-ltr}
   box-shadow:0 0 0 2px rgb(0 0 0/.35),0 0 10px oklch(55% .21 25/.9);
   display:none!important;
 }
+.hero-detective-target i{
+  position:absolute;
+  inset:0;
+  border:2px solid oklch(72.3% .181 48.5/.85);
+  border-radius:50%;
+  box-shadow:0 0 14px oklch(72.3% .181 48.5/.35);
+}
+@media(max-width:640px) and (max-height:760px){
+  #top .hero-main .welcome3d{padding-top:1.35rem;padding-bottom:.85rem}
+  #top .hero-main .welcome3d-chart{height:14px}
+  #top h1{font-size:1.78rem}
+}
+@media(min-width:769px){.welcome3d-dot,.welcome3d-orbit{animation:none!important}.welcome3d-ring-b{animation-duration:36s}}
 
 /* Hero fold + desktop balance (2026-12-15c): CTA + sub inside the
    first mobile screen, hologram uses the desktop width. */
 @media(max-width:640px){
+  #top .hero-main{margin-bottom:calc(var(--det-h) + .75rem)}
+  #top .hero-main .welcome3d-card{
+    width:min(560px,94%);
+    padding:1.1rem 1rem 4.35rem;
+  }
+  .welcome3d-logo-wrap{width:min(288px,80%)}
   #top .hero-cta{min-height:52px;padding-block:.625rem}
+}
+@media(min-width:1280px){
+  #top .hero-main .welcome3d{padding-block:1.5rem}
+  .welcome3d-logo-wrap{width:min(480px,76%)}
 }
 
 /* Frontend fix round (2026-12-15): mobile compositing budget.
@@ -2157,6 +2467,7 @@ main :where(p,li){text-wrap:pretty}
 @media(max-width:767px){main :where(ul,ol){row-gap:.5rem}}
 
 /* Compact presentation pass: no cropped detective labels, sane type weights. */
+.hero-detective-label{max-width:7.5rem;white-space:normal;text-align:center;line-height:1.35}
 .font-black{font-weight:800}
 html[dir="rtl"] .font-black{font-weight:700}
 html[dir="rtl"] :where(h1,h2,h3).font-black{font-weight:800}
@@ -2171,11 +2482,50 @@ html[dir="rtl"] :where(h2,h3){line-height:1.4}
   /* padding-top is the effective desktop value: the old 6.75rem block
      was beaten by the later 7.5rem #top rule at every width >=641px. */
   #top{--det-w:196px;--det-h:calc(var(--det-w)*1.3887);padding-top:calc(7.5rem + env(safe-area-inset-top))}
+  #top .hero-main{max-width:64rem;margin-bottom:3.5rem}
+  #top .hero-main .welcome3d{padding-block:2.25rem}
+  #top .hero-main .welcome3d-card{
+    width:min(800px,92%);padding:2.35rem 3rem 2.05rem;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+  }
+  #top .hero-main .welcome3d-kicker{
+    margin-inline:auto;padding-inline-start:.42em;text-indent:0;
+    font-size:.9rem;letter-spacing:.42em;line-height:1.5;text-align:center;
+  }
+  #top .hero-main .welcome3d-kicker-ar{
+    padding-inline-start:0;font-size:1.05rem;letter-spacing:0;line-height:1.6;
+  }
+  #top .hero-main .welcome3d-logo-wrap{
+    width:min(540px,78%);margin:.8rem auto 0;
+    align-self:center;margin-inline:auto;animation:none;
+  }
+  #top .hero-main .welcome3d-tag{
+    margin:1.1rem auto 0;font-size:1.08rem;line-height:1.65;text-align:center;
+  }
+  #top .hero-main .welcome3d-chart{
+    height:42px;margin:1.15rem auto 0;gap:10px;justify-content:center;
+  }
+  #top .hero-main .welcome3d-chart i{width:24px}
+  #top .hero-main .welcome3d-chip{font-size:.9rem;padding:.55rem 1rem}
+  #top .hero-main .welcome3d-ring-a{width:min(820px,104%)}
+  #top .hero-main .welcome3d-ring-b{width:min(660px,84%)}
+  #top .hero-main .welcome3d-orbit{width:min(860px,108%)}
+  #top .hero-detective{
+    top:auto;
+    bottom:-2rem;
+    inset-inline-start:max(calc(var(--det-w)*-.18),calc((100% - 100vw)/2 + .5rem));
+  }
+  .hero-detective-label{max-width:9rem;font-size:.85rem}
 }
 @media(min-width:1280px){
   #top{--det-w:248px}
   /* margin-bottom is the effective >=1280px value: the old 3rem was
      beaten by the later 3.5rem rule in the min-width:1024px block. */
+  #top .hero-main{max-width:74rem;margin-bottom:3.5rem}
+  #top .hero-main .welcome3d-card{width:min(920px,92%)}
+  #top .hero-main .welcome3d-logo-wrap{width:min(620px,78%)}
+  #top .hero-detective{inset-inline-start:max(calc(var(--det-w)*-.48),calc((100% - 100vw)/2 + .5rem))}
 }
 
 /* Desktop hero logo centring fix (2026-12-16): an older rule capped the
@@ -2185,6 +2535,11 @@ html[dir="rtl"] :where(h2,h3){line-height:1.4}
    desktop the image now fills its centred wrap and has no independent
    float: logo and copy ride the card's tilt/float as one layer.
    Mobile is untouched. */
+@media(min-width:1024px){
+  #top .hero-main .welcome3d-logo{
+    width:100%;height:100%;margin:0;animation:none;
+  }
+}
 
 /* Pinch-zoom guard (2026-12-16): zooming on a phone re-rasterizes this
    long page at the zoom scale; full-screen fixed glow layers, the
