@@ -43,3 +43,14 @@ surface. Documented as blocked instead.
 3. Update `optimized_paths` to `{"480":{"webp":"...","avif":"..."},...}`.
 4. Verify a sample page's srcset resolves 200 and page weight drops;
    originals stay for lightbox/zoom.
+
+## Done 2026-12-16
+
+Checked live via a temporary token-gated endpoint (hash-only token,
+auto-expiry, closed with 410 afterwards): of 170 `media` rows, 168
+already had `optimized_paths`; the 87 images over 1 MB are originals
+kept for lightbox/zoom, with sector derivatives already served via
+srcset. The 2 rows actually missing derivatives (brand logo, OG
+image) were backfilled to `optimized/library/<id>-<width>.<format>`
+(WebP q80 / AVIF q55, widths below original width) and
+`optimized_paths` updated. Verify: 170/170 rows have derivatives.
