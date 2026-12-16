@@ -21,6 +21,7 @@ import { DetectiveRoleCard } from "@/components/ui/detective-role";
 import { Counter } from "@/components/ui/counter";
 import { Cta } from "@/components/ui/cta";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/reveal";
+import { RouteLink as Link } from "@/components/ui/internal-link";
 
 const copy = {
   ar: {
@@ -381,12 +382,12 @@ export function AboutPage({ lang }: { lang: Lang }) {
         <Stagger className="grid gap-4 md:grid-cols-3">
           {t.markets.map((market) => (
             <StaggerItem key={market.slug}>
-              <a href={`/${lang}/markets/${market.slug}`} className="spotlight group relative block min-h-36 overflow-hidden rounded-3xl border border-border bg-card/60 p-5 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7">
+              <Link to="/$lang/markets/$market" params={{ lang, market: market.slug }} className="spotlight group relative block min-h-36 overflow-hidden rounded-3xl border border-border bg-card/60 p-5 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7">
                 <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-red-500 shadow-[0_0_14px_rgba(239,68,68,0.9)]" />
                 <Globe2 className="size-8 text-primary transition-transform duration-300 group-hover:rotate-12 motion-reduce:transition-none" />
                 <h3 className="mt-8 font-display text-3xl font-bold">{market.name}</h3>
                 <p className="mt-3 max-w-sm leading-[1.85] text-muted-foreground">{market.body}</p>
-              </a>
+              </Link>
             </StaggerItem>
           ))}
         </Stagger>

@@ -1,4 +1,4 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { trackEvent } from "@/lib/analytics";
 import { Check } from "lucide-react";
 import { getShellContent } from "@/lib/shell.functions";
@@ -50,7 +50,7 @@ function MarketRoute() {
   return (
     <main className="container-site pb-20 page-top">
       <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="text-sm text-muted-foreground">
-        <a className="inline-flex min-h-11 items-center hover:text-primary" href={`/${lang}/services`}>{ar ? "الخدمات" : "Services"}</a>
+        <Link className="inline-flex min-h-11 items-center hover:text-primary" to="/$lang/services" params={{ lang }}>{ar ? "الخدمات" : "Services"}</Link>
         <span aria-hidden> / </span>
         <span aria-current="page">{ar ? page.name_ar : page.name_en}</span>
       </nav>
@@ -78,9 +78,9 @@ function MarketRoute() {
         <p className="mt-3 max-w-3xl text-base leading-8 text-muted-foreground">{ar ? page.proof_ar : page.proof_en}</p>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">{ar ? "أسواقنا الأساسية المعلنة هي مصر والسعودية والإمارات. الحالتين القطريتين اللي في معرض الأعمال شغل سابق بره الأسواق دي، ومعروضين كدليل على طريقة الشغل، مش كسوق معلن." : "Our declared core markets are Egypt, Saudi Arabia and the UAE. The two Qatar cases shown in the portfolio are previous work outside those core markets, shown as evidence of method, not as a declared market."}</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <a className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary" href={`/${lang}/work`}>{ar ? "شوف معرض الأعمال والحالات" : "See the portfolio and cases"}</a>
-          <a className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary" href={`/${lang}/pricing`}>{ar ? "الباقات والأسعار" : "Plans and pricing"}</a>
-          <a className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary" href={`/${lang}/services`}>{ar ? "كل الخدمات" : "All services"}</a>
+          <Link className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary" to="/$lang/work" params={{ lang }}>{ar ? "شوف معرض الأعمال والحالات" : "See the portfolio and cases"}</Link>
+          <Link className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary" to="/$lang/pricing" params={{ lang }}>{ar ? "الباقات والأسعار" : "Plans and pricing"}</Link>
+          <Link className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary" to="/$lang/services" params={{ lang }}>{ar ? "كل الخدمات" : "All services"}</Link>
         </div>
       </section>
 
@@ -98,9 +98,9 @@ function MarketRoute() {
 
       <nav aria-label={ar ? "أسواق أخرى" : "Other markets"} className="mt-12 flex flex-wrap gap-3">
         {others.map((m) => (
-          <a key={m.slug} href={`/${lang}/markets/${m.slug}`} className="inline-flex min-h-12 items-center rounded-full px-5 font-semibold btn-secondary">
+          <Link key={m.slug} to="/$lang/markets/$market" params={{ lang, market: m.slug }} className="inline-flex min-h-12 items-center rounded-full px-5 font-semibold btn-secondary">
             {ar ? `وكالة تسويق في ${m.name_ar}` : `Marketing in ${m.name_en}`}
-          </a>
+          </Link>
         ))}
       </nav>
     </main>

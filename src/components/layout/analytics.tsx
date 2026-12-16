@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
+import { RouteLink as Link } from "@/components/ui/internal-link";
 import type { AnalyticsSettings } from "@/lib/content.types";
 import {
   captureLeadSource,
@@ -141,9 +142,9 @@ export function Analytics({ settings }: { settings: AnalyticsSettings }) {
         {ar
           ? "نستخدم قياس الزيارات والإعلانات لفهم ما يفيد العملاء. تقدر توافق أو ترفض، والموقع يشتغل في الحالتين."
           : "We use visit and ads measurement to understand what helps clients. You can accept or decline; the site works either way."}{" "}
-        <a href={`/${ar ? "ar" : "en"}/privacy`} className="font-semibold text-primary underline underline-offset-4">
+        <Link to="/$lang/privacy" params={{ lang: ar ? "ar" : "en" }} className="font-semibold text-primary underline underline-offset-4">
           {ar ? "سياسة الخصوصية" : "Privacy policy"}
-        </a>
+        </Link>
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button

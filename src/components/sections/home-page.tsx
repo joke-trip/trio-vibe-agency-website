@@ -15,6 +15,7 @@ import { Testimonials } from "./testimonials";
 import { BrandCharacter } from "@/components/ui/brand-character";
 import { HomeGuidance, HomeSituations } from "./home-guidance";
 import { ogArticleSeeds } from "@/lib/og-articles";
+import { RouteLink as Link } from "@/components/ui/internal-link";
 
 // Default plans: no prices (price_from stays null -> "Request a quote") and no
 // invented metrics. Growth carries the "Recommended" badge only.
@@ -143,13 +144,13 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
             {ar ? "اقرأ قبل ما تقرر" : "Read before you decide"}
           </h2>
         </div>
-        <a href={`/${lang}/insights`} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-bold text-primary transition-colors hover:border-primary/60">
+        <Link to="/$lang/insights" params={{ lang }} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-bold text-primary transition-colors hover:border-primary/60">
           {ar ? "كل المقالات" : "All articles"}
-        </a>
+        </Link>
       </div>
       <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 pb-2 md:grid md:grid-cols-3 md:overflow-visible md:pb-0">
         {picks.map((seed) => (
-          <a key={seed.slug} href={`/${lang}/insights/${seed.slug}`}
+          <Link key={seed.slug} to="/$lang/insights/$slug" params={{ lang, slug: seed.slug }}
             className="group flex min-w-[82%] snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/50 sm:min-w-[55%] md:min-w-0">
             <img src={seed.brandCover} alt="" width={960} height={540} loading="lazy" decoding="async"
               className="aspect-[16/9] w-full bg-black object-contain" />
@@ -158,7 +159,7 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
               <span className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{ar ? seed.excerpt_ar : seed.excerpt_en}</span>
               <span className="mt-3 text-sm font-bold text-primary">{ar ? "اقرأ المقال" : "Read the article"}</span>
             </span>
-          </a>
+          </Link>
         ))}
       </div>
     </section>

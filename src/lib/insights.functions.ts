@@ -6,7 +6,7 @@ import { resolveMedia, resolvePaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
 import { isRemovedMedia } from "./brand-groups";
-import { articleCoverSector, articleLinks, categoryAlias, fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices } from "./fallback-content";
+import { articleCoverSector, articleLinks, categoryAlias, fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices, UNPUBLISHED_FALLBACK_SLUGS } from "./fallback-content";
 import { ogArticleBodies } from "./og-article-bodies.server";
 import { normalizeArticleBody, readingMinutes } from "./article-body";
 import { COLUMNS, mediaSelect } from "./columns";
@@ -149,6 +149,10 @@ async function loadArticle(data: { lang: "en" | "ar"; slug: string }) {
     // unpublished/hidden rows 404 instead of resurrecting fallback.
     const fastState = fast ? await fallbackDbState("articles", [fast.slug_en]) : null;
     if (fast && fastState?.suppressed.has(fast.slug_en)) return null;
+    // Code-unpublished seeds (UNPUBLISHED_FALLBACK_SLUGS) stay 404
+    // even if their DB row is deleted; publishing means a published
+    // DB row (present below) plus removing the slug from that set.
+    if (fast && UNPUBLISHED_FALLBACK_SLUGS.has(fast.slug_en) && !fastState?.present.has(fast.slug_en)) return null;
     if (fast && !fastState?.present.has(fast.slug_en)) {
       const [documents, downloadSections] = await Promise.all([
         client.from("documents").select(COLUMNS.documents).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
@@ -161,7 +165,7 @@ async function loadArticle(data: { lang: "en" | "ar"; slug: string }) {
         cover: null,
         services: fallbackServices.filter((s) => s.slug === articleLinks[fast.slug_en]?.service).map((s) => ({ ...s, body_en: "", body_ar: "" })),
         sectors: fallbackSectors.filter((s) => s.slug === (articleLinks[fast.slug_en]?.sector ?? articleCoverSector[fast.slug_en])),
-        related: (articleLinks[fast.slug_en]?.related ?? []).map((slug) => fallbackArticles.find((a) => a.slug_en === slug)).filter((a): a is NonNullable<typeof a> => Boolean(a)).map((a) => ({ ...a, body_en: "", body_ar: "" })),
+        related: (articleLinks[fast.slug_en]?.related ?? []).filter((slug) => !UNPUBLISHED_FALLBACK_SLUGS.has(slug)).map((slug) => fallbackArticles.find((a) => a.slug_en === slug)).filter((a): a is NonNullable<typeof a> => Boolean(a)).map((a) => ({ ...a, body_en: "", body_ar: "" })),
         relatedMedia: {} as Record<string, import("./content.types").Media>,
         documents: publicDocuments(documents), downloadSection: downloadSections[0] ?? null,
         documentUrls: downloadUrls(documents),
@@ -209,6 +213,7 @@ async function loadArticle(data: { lang: "en" | "ar"; slug: string }) {
     // catalogue's first two.
     const relatedList = (related.length ? related
       : (articleLinks[article.slug_en]?.related ?? [])
+        .filter((slug) => !UNPUBLISHED_FALLBACK_SLUGS.has(slug))
         .map((slug) => fallbackArticles.find((a) => a.slug_en === slug))
         .filter((a): a is NonNullable<typeof a> => Boolean(a)))
       .filter((a, i, all) => all.findIndex((x) => x.title_en === a.title_en) === i);

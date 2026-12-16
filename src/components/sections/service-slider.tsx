@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
 import { BRAND_IMAGE_DIMS } from "@/components/ui/brand-character";
+import { RouteLink as Link } from "@/components/ui/internal-link";
 
 // "Case files" service slider: four service areas pinned to an evidence board,
 // tied together by the brand's red thread. Auto-advances gently every 4.5s
@@ -231,19 +232,20 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                   <ul className="mt-6 flex flex-wrap gap-2" aria-label={ar ? "تشمل" : "Includes"}>
                     {service.tags.map(([slug, en, arTag]) => (
                       <li key={slug + en}>
-                        <a href={`/${lang}/services/${slug}`} tabIndex={i === index ? 0 : -1} className="inline-flex min-h-11 items-center rounded-full border border-primary/35 bg-background/50 px-3.5 py-1.5 text-sm font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
+                        <Link to="/$lang/services/$slug" params={{ lang, slug }} tabIndex={i === index ? 0 : -1} className="inline-flex min-h-11 items-center rounded-full border border-primary/35 bg-background/50 px-3.5 py-1.5 text-sm font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
                           {ar ? arTag : en}
-                        </a>
+                        </Link>
                       </li>
                     ))}
                   </ul>
-                  <a
-                    href={`/${lang}/services/${service.href}`}
+                  <Link
+                    to="/$lang/services/$slug"
+                    params={{ lang, slug: service.href }}
                     tabIndex={i === index ? 0 : -1}
                     className="mt-8 inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary"
                   >
                     {ar ? "افتح هذا الملف" : "Open this file"}
-                  </a>
+                  </Link>
                 </div>
                 <div
                   aria-hidden

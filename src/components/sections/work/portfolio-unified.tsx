@@ -7,6 +7,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { getSectorContent } from "@/lib/pages.functions";
 import { MediaImage } from "@/components/ui/media-image";
 import { Lightbox } from "@/components/ui/lightbox";
+import { RouteLink as Link } from "@/components/ui/internal-link";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { brandForMedia, brandsForSector, type BrandGroup } from "@/lib/brand-groups";
 
@@ -360,13 +361,14 @@ export function PortfolioUnified({
                 ) : null}
               </p>
             </div>
-            <a
-              href={`/${lang}/work/${sector.slug}`}
+            <Link
+              to="/$lang/work/$sector"
+              params={{ lang, sector: sector.slug }}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold btn-secondary"
             >
               {ar ? "صفحة القطاع كاملة" : "Full sector page"}
               <ArrowUpRight className="size-4 rtl:-scale-x-100" />
-            </a>
+            </Link>
           </div>
 
           {/* Companies of this sector + their images, grouped. */}
@@ -621,12 +623,13 @@ export function PortfolioUnified({
         <p className="max-w-xl text-base leading-7 text-muted-foreground">
           {ar ? "وجدت قطاعك؟ قول لنا عن مشروعك." : "Found your sector? Tell us about your project."}
         </p>
-        <a
-          href={`/${lang}/contact`}
+        <Link
+          to="/$lang/contact"
+          params={{ lang }}
           className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary"
         >
           {ar ? "ابدأ مشروعك" : "Start a project"}
-        </a>
+        </Link>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { localSrcSet, localThumb } from "@/lib/responsive-image";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { SmartLink } from "@/components/ui/internal-link";
 import { getShellContent } from "@/lib/shell.functions";
 import { fitMetaDescription } from "@/lib/seo-text";
 import { pageHead, jsonLd, breadcrumbJsonLd } from "@/components/seo/meta";
@@ -120,7 +121,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
   return (
     <main className="container-site pb-14 page-top">
       <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="text-sm text-muted-foreground">
-        <a className="inline-flex min-h-11 items-center hover:text-primary" href={`/${lang}/work`}>{ar ? "معرض الأعمال" : "Portfolio"}</a>
+        <Link className="inline-flex min-h-11 items-center hover:text-primary" to="/$lang/work" params={{ lang }}>{ar ? "معرض الأعمال" : "Portfolio"}</Link>
         <span aria-hidden> / </span>
         <span aria-current="page" className="[unicode-bidi:plaintext]">{study.client}</span>
       </nav>
@@ -263,28 +264,28 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
         <h2 className="font-display text-2xl font-bold">{ar ? "تواجه مشكلة مشابهة؟" : "Facing a similar problem?"}</h2>
         <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">{ar ? "احجز تشخيص تسويقي: نراجع وضع علامتك الحالي ونقترح أول خطوة وما الذي ستثبته، قبل أي التزام بباقة." : "Book a marketing diagnostic: we review where your brand stands and propose a first move and what it would prove, before any package commitment."}</p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <a href={contactHref(lang, { intent: "diagnostic", summary: ar ? `أريد تشخيص تسويقي لمشكلة مشابهة لحالة ${study.client}.` : `I would like a marketing diagnostic for a problem similar to the ${study.client} case.` })} onClick={() => trackEvent("diagnostic_click", { location: "case_study", case: study.slug })} className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary">{ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}</a>
-          <a href={`/${lang}/contact`} className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary">{ar ? "ابدأ مشروعك" : "Start a project"}</a>
+          <SmartLink href={contactHref(lang, { intent: "diagnostic", summary: ar ? `أريد تشخيص تسويقي لمشكلة مشابهة لحالة ${study.client}.` : `I would like a marketing diagnostic for a problem similar to the ${study.client} case.` })} onClick={() => trackEvent("diagnostic_click", { location: "case_study", case: study.slug })} className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary">{ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}</SmartLink>
+          <Link to="/$lang/contact" params={{ lang }} className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary">{ar ? "ابدأ مشروعك" : "Start a project"}</Link>
         </div>
       </section>
 
       <nav aria-label={ar ? "التنقل بين ملفات القضايا" : "Case file navigation"} className="mt-10 grid gap-3 sm:grid-cols-2">
-        <a href={`/${lang}/work/case/${prev.slug}`} className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary">
+        <Link to="/$lang/work/case/$slug" params={{ lang, slug: prev.slug }} className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary">
           <ArrowLeft aria-hidden className="size-5 shrink-0 text-primary rtl:-scale-x-100" />
           <span className="min-w-0">
             <span className="block text-xs font-bold uppercase text-muted-foreground ltr:tracking-[0.14em]">{ar ? "الملف السابق" : "Previous file"}</span>
             <bdi className="block truncate font-display text-lg font-bold [unicode-bidi:plaintext]">{prev.client}</bdi>
           </span>
           <img src={localThumb(caseCoverImage(prev, ar))} alt={ar ? prev.alt_ar : prev.alt_en} width={96} height={54} loading="lazy" className="ms-auto aspect-[16/9] w-20 shrink-0 rounded-lg object-cover" />
-        </a>
-        <a href={`/${lang}/work/case/${next.slug}`} className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary">
+        </Link>
+        <Link to="/$lang/work/case/$slug" params={{ lang, slug: next.slug }} className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary">
           <img src={localThumb(caseCoverImage(next, ar))} alt={ar ? next.alt_ar : next.alt_en} width={96} height={54} loading="lazy" className="aspect-[16/9] w-20 shrink-0 rounded-lg object-cover" />
           <span className="min-w-0">
             <span className="block text-xs font-bold uppercase text-muted-foreground ltr:tracking-[0.14em]">{ar ? "الملف التالي" : "Next file"}</span>
             <bdi className="block truncate font-display text-lg font-bold [unicode-bidi:plaintext]">{next.client}</bdi>
           </span>
           <ArrowRight aria-hidden className="ms-auto size-5 shrink-0 text-primary rtl:-scale-x-100" />
-        </a>
+        </Link>
       </nav>
 
       {current ? (

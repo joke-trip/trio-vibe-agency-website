@@ -50,7 +50,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
-function applyHeaders(request: Request, response: Response): Response {
+async function applyHeaders(request: Request, response: Response): Promise<Response> {
   const url = new URL(request.url);
   const headers = new Headers(response.headers);
   headers.set("x-content-type-options", "nosniff");
@@ -89,7 +89,17 @@ function applyHeaders(request: Request, response: Response): Response {
     // the only storage allowed to answer, so a new deploy is
     // visible on the next request without any manual purge while
     // repeat views still hit the edge.
-    headers.set("cache-control", "public, max-age=0, must-revalidate");
+    headers.set("cache-control", "public, max-age=0, must-revalidate, stale-if-error=86400");
+  }
+  if (request.method === "HEAD") {
+    // Explicit HEAD handling outside the edge cache too: same status
+    // and headers as GET, content-length of the would-be body, and
+    // no body on the wire.
+    if (response.body && !headers.has("content-length")) {
+      const bytes = await response.clone().arrayBuffer().catch(() => null);
+      if (bytes) headers.set("content-length", String(bytes.byteLength));
+    }
+    return new Response(null, { status: response.status, statusText: response.statusText, headers });
   }
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
@@ -107,6 +117,15 @@ export default {
       target.searchParams.delete("page");
       return applyHeaders(request, new Response(null, { status: 301, headers: { location: target.pathname + target.search } }));
     }
+    // /AR, /EN/Services etc. 404'd: canonical paths are lowercase.
+    // Only language/section prefixes redirect — hashed asset names
+    // and media paths are case-sensitive and never rewritten.
+    if ((request.method === "GET" || request.method === "HEAD") && /[A-Z]/.test(url.pathname)) {
+      const first = (url.pathname.split("/")[1] ?? "").toLowerCase();
+      if (["ar", "en", "about", "contact", "insights", "pricing", "privacy", "services", "terms", "work", "markets"].includes(first)) {
+        return applyHeaders(request, new Response(null, { status: 301, headers: { location: url.pathname.toLowerCase() + url.search } }));
+      }
+    }
     const redirectTarget = SHORT_REDIRECTS[url.pathname.replace(/\/$/, "") || "/"] ?? languageRedirect(url.pathname);
     if (redirectTarget && (request.method === "GET" || request.method === "HEAD")) {
       return applyHeaders(request, new Response(null, { status: 301, headers: { location: redirectTarget + url.search } }));
@@ -116,8 +135,11 @@ export default {
     }
     try {
       const handler = await getServerEntry();
-      const origin = async () => applyHeaders(request, await normalizeCatastrophicSsrResponse(
-        await runWithRequestEnv(env, () => handler.fetch(request, env, ctx))));
+      const origin = async (requestOverride?: Request) => {
+        const effective = requestOverride ?? request;
+        return applyHeaders(effective, await normalizeCatastrophicSsrResponse(
+          await runWithRequestEnv(env, () => handler.fetch(effective, env, ctx))));
+      };
       // Deployment version namespaces the edge cache: each Cloudflare
       // deploy gets a fresh key space automatically, so new HTML is
       // served immediately and no manual purge is ever needed. The

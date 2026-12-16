@@ -7,7 +7,7 @@ import { parseContactPrefill } from "@/lib/contact-prefill";
 export const Route = createFileRoute("/$lang/contact")({
   // Plain parser instead of zod: same caps, no 85KB schemas chunk
   // in the public entry for three search-param shapes.
-  validateSearch: (search: Record<string, unknown>) => {
+  validateSearch: (search: Record<string, unknown>): { service?: string | undefined; market?: string | undefined; scope?: string | undefined; timeline?: string | undefined; budget?: string | undefined; plan?: string | undefined; intent?: string | undefined; summary?: string | undefined } => {
     const cap = (value: unknown, max: number) => typeof value === "string" && value.length <= max ? value : undefined;
     return {
       service: cap(search["service"], 40), market: cap(search["market"], 40),

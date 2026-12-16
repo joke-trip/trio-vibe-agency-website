@@ -1,7 +1,6 @@
 export type FieldKind = "text" | "textarea" | "markdown" | "number" | "boolean" | "select" | "json" | "uuid";
 export type AdminField = { key: string; label: string; kind: FieldKind; required?: boolean; options?: string[] };
 const text = (key: string, label = key, required = false): AdminField => ({ key, label, kind: "text", ...(required ? { required: true } : {}) });
-const area = (key: string, label = key): AdminField => ({ key, label, kind: "textarea" });
 const num = (key = "sort_order"): AdminField => ({ key, label: key, kind: "number" });
 const bool = (key = "visible"): AdminField => ({ key, label: key, kind: "boolean" });
 const uuid = (key: string): AdminField => ({ key, label: key, kind: "uuid" });

@@ -13,6 +13,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { BackgroundGlow } from "@/components/layout/background-glow";
+import { SmartLink } from "@/components/ui/internal-link";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
 
 function ChromeLinks({ lang }: { lang: "en" | "ar" }) {
@@ -29,29 +30,29 @@ function ChromeLinks({ lang }: { lang: "en" | "ar" }) {
     <>
       <header className="border-b border-border">
         <div className="container-site flex min-h-16 flex-wrap items-center justify-between gap-3 py-3">
-          <a href={`/${lang}`} className="font-display text-xl font-bold text-primary">
+          <SmartLink href={`/${lang}`} className="font-display text-xl font-bold text-primary">
             Trio Vibe
-          </a>
+          </SmartLink>
           <nav
             aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}
             className="flex flex-wrap gap-1 text-sm text-muted-foreground"
           >
             {links.map(([href, label]) => (
-              <a
+              <SmartLink
                 key={href}
                 href={href}
                 className="flex min-h-11 items-center rounded-full px-3 transition-colors hover:text-primary"
               >
                 {label}
-              </a>
+              </SmartLink>
             ))}
-            <a
+            <SmartLink
               href={ar ? "/en" : "/ar"}
               hrefLang={ar ? "en" : "ar"}
               className="flex min-h-11 items-center rounded-full px-3 btn-secondary"
             >
               {ar ? "English" : "العربية"}
-            </a>
+            </SmartLink>
           </nav>
         </div>
       </header>
@@ -65,21 +66,21 @@ function ChromeFooter({ lang }: { lang: "en" | "ar" }) {
       <div className="container-site flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
         <span>© {new Date().getFullYear()} Trio Vibe</span>
         <nav aria-label={ar ? "روابط قانونية" : "Legal links"} className="flex flex-wrap gap-1">
-          <a
+          <SmartLink
             href={`/${lang}/privacy`}
             className="flex min-h-11 items-center px-3 hover:text-primary"
           >
             {ar ? "سياسة الخصوصية" : "Privacy policy"}
-          </a>
-          <a href={`/${lang}/terms`} className="flex min-h-11 items-center px-3 hover:text-primary">
+          </SmartLink>
+          <SmartLink href={`/${lang}/terms`} className="flex min-h-11 items-center px-3 hover:text-primary">
             {ar ? "الشروط والأحكام" : "Terms"}
-          </a>
-          <a
+          </SmartLink>
+          <SmartLink
             href={`/${lang}/contact`}
             className="flex min-h-11 items-center px-3 hover:text-primary"
           >
             {ar ? "تواصل" : "Contact"}
-          </a>
+          </SmartLink>
         </nav>
       </div>
     </footer>
@@ -117,12 +118,12 @@ function NotFoundComponent() {
             >
               {ar ? "العودة إلى الرئيسية" : "Back to Trio Vibe"}
             </Link>
-            <a
+            <SmartLink
               href={`/${lang}/insights`}
               className="inline-flex min-h-12 items-center rounded-full px-6 py-3 btn-secondary"
             >
               {ar ? "تصفح المقالات" : "Browse articles"}
-            </a>
+            </SmartLink>
             <a
               href={`https://wa.me/201094262726?text=${encodeURIComponent(ar ? "أهلًا Trio Vibe، وصلت لصفحة غير موجودة وأرغب في الاستفسار عن مشروع." : "Hello Trio Vibe, I landed on a missing page and would like to ask about a project.")}`}
               target="_blank"
@@ -170,12 +171,12 @@ function ErrorComponent({ reset }: ErrorComponentProps) {
             >
               {ar ? "حاول مرة أخرى" : "Try again"}
             </button>
-            <a
+            <SmartLink
               href={`/${lang}`}
               className="inline-flex min-h-12 items-center rounded-full px-6 py-3 btn-secondary"
             >
               {ar ? "الرئيسية" : "Home"}
-            </a>
+            </SmartLink>
           </div>
         </div>
       </main>
@@ -193,7 +194,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     return {
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: ar ? "الصفحة غير موجودة — Trio Vibe" : "Trio Vibe — Marketing Agency in Egypt, Saudi Arabia & the UAE" },
       { name: "description", content: ar ? "تريو فايب تبني الهويات وأنظمة المحتوى وحملات الأداء للعلامات في مصر والسعودية والإمارات، بأسعار منشورة." : "Brand identity, content systems and performance campaigns for brands in Egypt, Saudi Arabia and the UAE, with published pricing." },
       { property: "og:site_name", content: "Trio Vibe" },

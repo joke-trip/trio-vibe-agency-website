@@ -4,6 +4,7 @@ import type { Lang } from "@/lib/content.types";
 import { BRAND_GROUPS } from "@/lib/brand-groups";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { Reveal } from "@/components/ui/reveal";
+import { RouteLink as Link } from "@/components/ui/internal-link";
 
 // Moving partners slider: every company from the work archive with its
 // transparent, colour-unified logo, linking to that company's section on
@@ -54,9 +55,11 @@ export function Partners({ lang }: { lang: Lang }) {
             const duplicate = index >= brands.length;
             const name = ar ? brand.name_ar : brand.name_en;
             return (
-              <a
+              <Link
                 key={`${brand.slug}-${index}`}
-                href={`/${lang}/work/${brand.sectorSlug}#brand-${brand.slug}`}
+                to="/$lang/work/$sector"
+                params={{ lang, sector: brand.sectorSlug }}
+                hash={`brand-${brand.slug}`}
                 aria-hidden={duplicate || undefined}
                 tabIndex={duplicate ? -1 : undefined}
                 aria-label={ar ? `أعمال ${name}` : `${name} work`}
@@ -64,7 +67,7 @@ export function Partners({ lang }: { lang: Lang }) {
               >
                 <BrandLogo brand={brand} lang={lang} />
                 <span className="line-clamp-2 flex h-8 max-w-full items-start justify-center text-center text-xs font-medium leading-4 text-muted-foreground transition-colors group-hover:text-primary">{name}</span>
-              </a>
+              </Link>
             );
           })}
         </div>

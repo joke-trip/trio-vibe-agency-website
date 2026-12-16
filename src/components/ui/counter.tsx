@@ -1,5 +1,9 @@
 import { animate, useInView, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+// Layout effect on the client (pre-paint), plain effect during SSR so
+// React does not warn about useLayoutEffect on the server.
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 // Brand stat counter: counts up every time it scrolls into view (and resets
 // out of view so the motion replays), gradient orange numerals with a glow
@@ -25,8 +29,15 @@ export function Counter({
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { amount: 0.6, once: true });
   const reduced = useReducedMotion();
+  // SSR/no-JS render the final value. On the client, zero the display
+  // before first paint (layout effect) so the count-up never visibly
+  // jumps final -> 0 when the counter scrolls into view; reduced-motion
+  // visitors keep the final value throughout.
   const [display, setDisplay] = useState(value);
   const [landed, setLanded] = useState(false);
+  useIsoLayoutEffect(() => {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setDisplay(0);
+  }, []);
 
   useEffect(() => {
     if (reduced) {
@@ -39,7 +50,12 @@ export function Counter({
       duration: 1.15,
       delay,
       ease: [0.16, 1, 0.3, 1],
-      onUpdate: setDisplay,
+      // Integer counters only re-render when the shown digit changes.
+      onUpdate: (latest) =>
+        setDisplay((prev) => {
+          const next = Number.isInteger(value) ? Math.round(latest) : latest;
+          return prev === next ? prev : next;
+        }),
       onComplete: () => { setDisplay(value); setLanded(true); },
     });
     return () => controls.stop();

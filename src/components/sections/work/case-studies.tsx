@@ -4,6 +4,7 @@ import type { Lang } from "@/lib/content.types";
 import { SectionShell } from "@/components/ui/section-shell";
 import { caseCoverImage, caseStudies, serviceAreas, type CaseStudy, type ServiceAreaId } from "@/lib/case-studies";
 import { localSrcSet, localThumb } from "@/lib/responsive-image";
+import { RouteLink as Link } from "@/components/ui/internal-link";
 
 // Case studies as one open investigation dossier instead of ten identical
 // cards: a pinned evidence photo, red thread and stamp on the board, and a
@@ -288,13 +289,14 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               )}
 
               <div className="mt-5 flex flex-wrap items-center gap-3">
-                <a
-                  href={`/${lang}/work/case/${item.slug}`}
+                <Link
+                  to="/$lang/work/case/$slug"
+                  params={{ lang, slug: item.slug }}
                   className="inline-flex min-h-12 items-center gap-1.5 rounded-full px-6 font-semibold btn-primary"
                 >
                   {ar ? "افتح الملف كاملًا" : "Open the full file"}
                   <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
-                </a>
+                </Link>
                 <button
                   type="button"
                   onClick={() => step(1)}

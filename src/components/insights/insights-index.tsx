@@ -6,6 +6,7 @@ import { ArticleCard } from "./article-card";
 import { BrandCharacter } from "@/components/ui/brand-character";
 import { DetectiveRoleCard } from "@/components/ui/detective-role";
 import { detectiveRoleById } from "@/lib/detective-system";
+import { RouteLink as Link, SmartLink } from "@/components/ui/internal-link";
 
 export function InsightsIndex({ content, categoryPage = false }: { content: InsightsContent; categoryPage?: boolean }) {
   const { lang, categories, articles, media, total, page, query, category } = content;
@@ -31,17 +32,17 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
   return <main className="container-site pb-12 pt-[6.5rem] md:pt-28">
     <div className="grid items-center gap-4 lg:grid-cols-[1.15fr_0.85fr] lg:gap-6"><div><p className="eyebrow">{ar ? "Trio Vibe / المقالات" : "Trio Vibe / Articles"}</p>
     <h1 className="mt-3 max-w-5xl font-display text-[clamp(1.9rem,4.2vw,3rem)] leading-tight">{categoryPage && categoryTitle ? labelFor(categoryTitle) : ar ? "أفكار مفيدة، بلا ضجيج." : "Useful thinking. No marketing noise."}</h1>
-    <p className="mt-3 max-w-2xl leading-8 text-muted-foreground">{ar ? "أفكار عملية لأصحاب الشركات ومديري التسويق في مصر والسعودية والإمارات، عن قرارات لا يحلها مزيد من النشاط. كل مقال له محقق ودور ودليل وخطوة تالية." : "Practical thinking for owners and marketing leaders in Egypt, Saudi Arabia and the UAE, about decisions more activity alone will not solve. Every article has a detective, a role, evidence and a next step."}</p><div className="mt-4 flex flex-wrap gap-2.5"><a href={`/${lang}/contact`} className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-primary">{ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}</a><a href="#insights-search" className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-secondary">{ar ? "تصفح المقالات" : "Browse articles"}</a></div></div>
+    <p className="mt-3 max-w-2xl leading-8 text-muted-foreground">{ar ? "أفكار عملية لأصحاب الشركات ومديري التسويق في مصر والسعودية والإمارات، عن قرارات لا يحلها مزيد من النشاط. كل مقال له محقق ودور ودليل وخطوة تالية." : "Practical thinking for owners and marketing leaders in Egypt, Saudi Arabia and the UAE, about decisions more activity alone will not solve. Every article has a detective, a role, evidence and a next step."}</p><div className="mt-4 flex flex-wrap gap-2.5"><Link to="/$lang/contact" params={{ lang }} className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-primary">{ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}</Link><a href="#insights-search" className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-secondary">{ar ? "تصفح المقالات" : "Browse articles"}</a></div></div>
     <DetectiveRoleCard role={detectiveRoleById("market-strategist")} lang={lang} compact /></div>
     <form action={`/${lang}/insights`} role="search" className="mt-5 flex flex-col gap-3 sm:flex-row">
       <label htmlFor="insights-search" className="sr-only">{ar ? "ابحث في المقالات المنشورة" : "Search published articles"}</label>
       <input id="insights-search" type="search" name="q" defaultValue={query} maxLength={100} placeholder={ar ? "ابحث في المقالات المنشورة" : "Search published articles"} className="min-h-12 w-full rounded-full border border-border bg-card px-5 py-3 text-sm outline-none focus:border-primary" />
       <button type="submit" className="min-h-12 rounded-full px-7 py-3 text-sm font-semibold btn-primary">{ar ? "بحث" : "Search"}</button>
-      {query ? <a href={clearHref} className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm text-muted-foreground btn-secondary">{ar ? "مسح البحث" : "Clear search"}</a> : null}
+      {query ? <SmartLink href={clearHref} className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm text-muted-foreground btn-secondary">{ar ? "مسح البحث" : "Clear search"}</SmartLink> : null}
     </form>
     <nav className="mt-8 flex flex-wrap gap-2" aria-label={ar ? "تصنيفات المقالات" : "Article categories"}>
-      <a href={`/${lang}/insights`} aria-current={!category ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs ${!category ? "btn-chip-active" : "btn-chip"}`}>{ar ? "الكل" : "All"}</a>
-      {categories.map((item) => <a key={item.id} href={`/${lang}/insights/category/${item.slug}`} aria-current={category === item.slug ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs ${category === item.slug ? "btn-chip-active" : "btn-chip"}`}>{labelFor(item)}</a>)}
+      <Link to="/$lang/insights" params={{ lang }} aria-current={!category ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs ${!category ? "btn-chip-active" : "btn-chip"}`}>{ar ? "الكل" : "All"}</Link>
+      {categories.map((item) => <Link key={item.id} to="/$lang/insights/category/$category" params={{ lang, category: item.slug }} aria-current={category === item.slug ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs ${category === item.slug ? "btn-chip-active" : "btn-chip"}`}>{labelFor(item)}</Link>)}
     </nav>
     {hasFilter && articles.length ? <p role="status" className="mt-8 text-sm text-muted-foreground">{ar ? <>{articlesFoundLabel(total, lang)}{query ? <> عن «{query}»</> : null}{categoryTitle ? <> في {labelFor(categoryTitle)}</> : null}.</> : <>{articlesFoundLabel(total, lang)}{query ? <> for “{query}”</> : null}{categoryTitle ? <> in {labelFor(categoryTitle)}</> : null}.</>}</p> : null}
     {content.featured ? <div className="mt-7"><ArticleCard article={content.featured} categories={categories} media={media} lang={lang} featured /></div> : null}
@@ -51,14 +52,14 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
         <h2 className="font-display text-3xl">{hasFilter ? (ar ? "لا نتائج مطابقة." : "No matching articles.") : (ar ? "لا توجد مقالات منشورة هنا بعد." : "No published articles here yet.")}</h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-muted-foreground">{query ? (ar ? <>لم نجد مقالًا عن «{query}». جرّب كلمة أقصر، أو تصفح التصنيفات التالية.</> : <>Nothing matched “{query}”. Try a shorter word, or browse the categories below.</>) : categoryTitle ? (ar ? <>لا مقالات منشورة في {labelFor(categoryTitle)} بعد. جرّب تصنيفًا آخر.</> : <>No published articles in {labelFor(categoryTitle)} yet. Try another category.</>) : (ar ? "ستظهر المقالات الجديدة بعد المراجعة التحريرية والنشر." : "New work will appear after editorial review and publishing.")}</p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
-          {hasFilter ? <a href={`/${lang}/insights`} className="inline-flex min-h-11 items-center rounded-full px-6 py-2.5 text-sm font-semibold btn-primary">{ar ? "مسح البحث والتصنيف" : "Clear search and category"}</a> : null}
-          {categories.map((item) => <a key={item.id} href={`/${lang}/insights/category/${item.slug}`} className="inline-flex min-h-11 items-center rounded-full px-4 py-2 text-xs text-muted-foreground btn-secondary">{labelFor(item)}</a>)}
+          {hasFilter ? <Link to="/$lang/insights" params={{ lang }} className="inline-flex min-h-11 items-center rounded-full px-6 py-2.5 text-sm font-semibold btn-primary">{ar ? "مسح البحث والتصنيف" : "Clear search and category"}</Link> : null}
+          {categories.map((item) => <Link key={item.id} to="/$lang/insights/category/$category" params={{ lang, category: item.slug }} className="inline-flex min-h-11 items-center rounded-full px-4 py-2 text-xs text-muted-foreground btn-secondary">{labelFor(item)}</Link>)}
         </div>
       </div>}
     {pages > 1 ? <nav aria-label={ar ? "صفحات المقالات" : "Article pages"} className="mt-12 flex items-center justify-center gap-4">
-      {page > 1 ? <a className="inline-flex min-h-11 items-center rounded-full px-5 py-2 btn-secondary" href={href(page - 1)}>{ar ? "السابق" : "Previous"}</a> : <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-full px-5 py-2 opacity-40 btn-secondary">{ar ? "السابق" : "Previous"}</span>}
+      {page > 1 ? <SmartLink className="inline-flex min-h-11 items-center rounded-full px-5 py-2 btn-secondary" href={href(page - 1)}>{ar ? "السابق" : "Previous"}</SmartLink> : <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-full px-5 py-2 opacity-40 btn-secondary">{ar ? "السابق" : "Previous"}</span>}
       <span dir="ltr">{page} / {pages}</span>
-      {page < pages ? <a className="inline-flex min-h-11 items-center rounded-full px-5 py-2 btn-secondary" href={href(page + 1)}>{ar ? "التالي" : "Next"}</a> : <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-full px-5 py-2 opacity-40 btn-secondary">{ar ? "التالي" : "Next"}</span>}
+      {page < pages ? <SmartLink className="inline-flex min-h-11 items-center rounded-full px-5 py-2 btn-secondary" href={href(page + 1)}>{ar ? "التالي" : "Next"}</SmartLink> : <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-full px-5 py-2 opacity-40 btn-secondary">{ar ? "التالي" : "Next"}</span>}
     </nav> : null}
   </main>;
 }

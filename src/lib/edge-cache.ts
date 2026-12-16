@@ -115,8 +115,42 @@ export function publicCacheControl(_kind: CacheKind): string {
   // Downstream (browser + any shared cache in front of the Worker)
   // must revalidate every time; the versioned Cache API layer is the
   // only storage allowed to answer, which keeps deploys visible
-  // immediately while repeat views still hit the edge.
-  return "public, max-age=0, must-revalidate";
+  // immediately while repeat views still hit the edge. No s-maxage:
+  // a shared cache in front of the Worker keys by URL only, so it
+  // would keep serving the previous deploy's HTML (the versioned
+  // Cache API namespace cannot help there). stale-if-error lets that
+  // layer answer with its last good copy instead of a 503/1102 when
+  // SSR fails, and the ETag below makes revalidation cheap (304).
+  return "public, max-age=0, must-revalidate, stale-if-error=86400";
+}
+
+/** Weak ETag from body + deployment version (cyrb53; not security). */
+export function etagFor(body: string, version?: string): string {
+  let h1 = 0xdeadbeef ^ body.length;
+  let h2 = 0x41c6ce57 ^ body.length;
+  const seed = version ?? "";
+  for (let i = 0; i < seed.length; i++) {
+    const ch = seed.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  for (let i = 0; i < body.length; i++) {
+    const ch = body.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return `W/"${(h2 >>> 0).toString(16)}${(h1 >>> 0).toString(16)}-${body.length.toString(16)}"`;
+}
+
+function ifNoneMatchHits(request: Request, etag: string): boolean {
+  const header = request.headers.get("if-none-match");
+  if (!header) return false;
+  return header.split(",").some((tag) => {
+    const t = tag.trim();
+    return t === "*" || t === etag || t.replace(/^W\//, "") === etag.replace(/^W\//, "");
+  });
 }
 
 type WaitCtx = { waitUntil?: (p: Promise<unknown>) => void };
@@ -134,14 +168,27 @@ function serveCached(request: Request, kind: CacheKind, cached: Response, body: 
   if (version) headers.set("x-tv-version", version);
   // Never leak the internal storage header (max-age=86400) to browsers.
   headers.set("cache-control", publicCacheControl(kind));
-  return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
+  const etag = headers.get("etag") ?? etagFor(body, version);
+  headers.set("etag", etag);
+  if (ifNoneMatchHits(request, etag)) {
+    headers.delete("content-length");
+    return new Response(null, { status: 304, headers });
+  }
+  if (request.method === "HEAD") {
+    // HEAD answers from the GET cache entry: same headers, no body,
+    // content-length of the body a GET would have returned.
+    headers.set("content-length", String(new TextEncoder().encode(body).length));
+    return new Response(null, { status: 200, headers });
+  }
+  headers.delete("content-length");
+  return new Response(body, { status: 200, headers });
 }
 
 export async function withEdgeCache(
   request: Request,
   url: URL,
   ctx: unknown,
-  origin: () => Promise<Response>,
+  origin: (requestOverride?: Request) => Promise<Response>,
   cacheOverride?: EdgeCache,
   version?: string,
 ): Promise<Response> {
@@ -179,6 +226,7 @@ export async function withEdgeCache(
     headers.delete("set-cookie");
     headers.set("cache-control", "public, max-age=86400");
     headers.set("x-tv-cached-at", String(Date.now()));
+    headers.set("etag", etagFor(body, version));
     if (version) headers.set("x-tv-version", version);
     try {
       await cache.put(key, new Response(body, { status: 200, headers }));
@@ -189,11 +237,19 @@ export async function withEdgeCache(
   };
 
   if (cached && age < EDGE_FRESH_MS) return serveCached(request, kind, cached, cachedBody, "HIT", version);
+  // HEAD is answered from a GET render: SSR returns no body for HEAD,
+  // which body validation (correctly) rejects — that turned every
+  // cold-cache HEAD into a 502 MISS-INVALID. The GET response is
+  // validated and stored under the GET key; the caller strips the
+  // body. A HEAD response itself is never cache.put.
+  const getRequest = request.method === "HEAD"
+    ? new Request(request.url, { method: "GET", headers: request.headers })
+    : undefined;
   if (cached && age < EDGE_SWR_MS) {
     // Revalidate in the background; store() validates, so a broken
     // revalidation can never overwrite the good stale entry.
     (ctx as WaitCtx)?.waitUntil?.(
-      origin()
+      origin(getRequest)
         .then(async (res) => { await store(res, await res.clone().text()); })
         .catch(() => undefined),
     );
@@ -202,7 +258,7 @@ export async function withEdgeCache(
 
   let fresh: Response;
   try {
-    fresh = await origin();
+    fresh = await origin(getRequest);
   } catch (error) {
     if (hasUsableStale) return serveCached(request, kind, cached!, cachedBody, "STALE-ERROR", version);
     throw error;
@@ -227,12 +283,23 @@ export async function withEdgeCache(
         headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-tv-cache": "MISS-INVALID", "retry-after": "60" },
       });
     }
-    if (request.method === "GET") await store(fresh, body);
+    await store(fresh, body);
     const headers = new Headers(fresh.headers);
     headers.set("x-tv-cache", "MISS");
     if (version) headers.set("x-tv-version", version);
     headers.set("cache-control", publicCacheControl(kind));
-    return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
+    const etag = etagFor(body, version);
+    headers.set("etag", etag);
+    if (ifNoneMatchHits(request, etag)) {
+      headers.delete("content-length");
+      return new Response(null, { status: 304, headers });
+    }
+    if (request.method === "HEAD") {
+      headers.set("content-length", String(new TextEncoder().encode(body).length));
+      return new Response(null, { status: 200, headers });
+    }
+    headers.delete("content-length");
+    return new Response(body, { status: 200, headers });
   }
 
   // Redirects/404s pass through uncached by the Cache API; header

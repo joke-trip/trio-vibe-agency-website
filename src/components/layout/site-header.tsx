@@ -86,6 +86,24 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     setOpen(false);
     toggleRef.current?.focus();
   }, []);
+  // Link activation closes the drawer without stealing focus back to the
+  // burger: clicking the current page's link changes no pathname, so the
+  // pathname effect alone left the menu open over the same page.
+  const closeMenu = useCallback(() => setOpen(false), []);
+
+  // Growing past the lg breakpoint while the drawer is open hides the
+  // burger (lg:hidden) but kept body scroll locked forever. Close the
+  // menu as soon as the desktop layout takes over; the open effect's
+  // cleanup restores scroll.
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => {
+      if (query.matches) setOpen(false);
+    };
+    onChange();
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -114,10 +132,20 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
       }
     };
     document.addEventListener("keydown", onKey);
+    // Modal drawer: everything behind it (page, footer, float, and the
+    // header bar's own logo/language/CTA/skip link) leaves the tab order
+    // and hit testing until it closes. The burger stays live as the
+    // close control; the Tab trap above remains as a backstop.
+    const inerted = [
+      ...document.querySelectorAll<HTMLElement>("main, footer, .whatsapp-float"),
+      ...(headerRef.current?.querySelectorAll<HTMLElement>(".skip-link, .hdr-logo, .hdr-lang, .hdr-cta") ?? []),
+    ].filter((el) => !el.hasAttribute("inert"));
+    inerted.forEach((el) => el.setAttribute("inert", ""));
     return () => {
       clearTimeout(timer);
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKey);
+      inerted.forEach((el) => el.removeAttribute("inert"));
     };
   }, [open, close, reduced]);
 
@@ -398,6 +426,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
           <Link
             to="/$lang"
             params={{ lang }}
+            onClick={closeMenu}
             aria-label={localized(
               { name_en: shell.brand.name_en, name_ar: shell.brand.name_ar },
               "name",
@@ -508,11 +537,11 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               aria-label={ar ? "إغلاق القائمة" : "Close menu"}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              exit={{ opacity: 0, pointerEvents: "none" }}
               transition={{ duration: reduced ? 0 : 0.3 }}
               onClick={close}
               tabIndex={-1}
-              className="pointer-events-auto fixed inset-0 z-40 cursor-default bg-black/60 backdrop-blur-md lg:hidden"
+              className="hdr-backdrop pointer-events-auto fixed inset-0 z-40 cursor-default bg-black/60 backdrop-blur-md lg:hidden"
             />
             <motion.nav
               ref={drawerRef}
@@ -527,7 +556,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                   : { opacity: 0, y: -14 }
               }
               animate={{ opacity: 1, y: 0 }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
+              exit={reduced ? { opacity: 0, pointerEvents: "none" } : { opacity: 0, y: -12, pointerEvents: "none" }}
               transition={{ duration: reduced ? 0 : 0.34, ease }}
               className="mobile-menu hdr-menu pointer-events-auto fixed inset-0 z-50 flex h-dvh flex-col overflow-y-auto overscroll-contain bg-[#0b0806] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(5.25rem+env(safe-area-inset-top))] sm:px-8 lg:hidden"
             >
@@ -555,6 +584,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                     <Link
                       to={link.to}
                       params={link.params}
+                      onClick={closeMenu}
                       aria-current={isActive(link.href) ? "page" : undefined}
                       className={`hdr-menu-link group relative flex min-h-11 items-center gap-3 border-b border-border py-1.5 ps-9 font-display text-[1.25rem] font-bold leading-tight ${isActive(link.href) ? "is-active text-primary" : ""}`}
                     >
@@ -574,7 +604,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 transition={{ delay: reduced ? 0 : 0.38, duration: 0.45, ease }}
                 className="mt-4"
               >
-                <Cta href={`/${lang}/contact`} className="w-full">
+                <Cta href={`/${lang}/contact`} onClick={closeMenu} className="w-full">
                   {labels.start}
                 </Cta>
                 <div className="mt-4 grid grid-cols-2 gap-3">
@@ -583,7 +613,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                       href={`https://wa.me/${whatsappDigits}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => trackEvent("whatsapp_click", { location: "mobile_menu" })}
+                      onClick={() => { trackEvent("whatsapp_click", { location: "mobile_menu" }); closeMenu(); }}
                       className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-card/70 px-4 text-sm font-semibold btn-secondary"
                     >
                       <WhatsAppIcon className="size-5 text-primary" />
@@ -593,6 +623,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                   {shell.contact.email ? (
                     <a
                       href={`mailto:${shell.contact.email}`}
+                      onClick={closeMenu}
                       className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-card/70 px-4 text-sm font-semibold btn-secondary"
                     >
                       <Mail className="size-5 text-primary" />
@@ -610,6 +641,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                         key={sector.slug}
                         to="/$lang/work/$sector"
                         params={{ lang, sector: sector.slug }}
+                        onClick={closeMenu}
                         aria-current={
                           pathname === `/${lang}/work/${sector.slug}` ? "page" : undefined
                         }

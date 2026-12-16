@@ -6,7 +6,7 @@ import { parsePageParam } from "@/lib/seo-text";
 
 export const Route = createFileRoute("/$lang/insights/")({
   // page=0 / page=abc must not 500 the route: fall back to page 1.
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): { q?: string | undefined; category?: string | undefined; page?: number | undefined } => ({
     q: typeof search["q"] === "string" && search["q"].length <= 100 ? search["q"] : undefined,
     category: typeof search["category"] === "string" && search["category"].length <= 80 ? search["category"] : undefined,
     page: parsePageParam(search["page"]) > 1 ? parsePageParam(search["page"]) : undefined,

@@ -1,6 +1,12 @@
 import { ArrowUpRight, Loader2 } from "lucide-react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { Link, useRouter } from "@tanstack/react-router";
 import { useRef, type ReactNode } from "react";
+import { parseInternalHref } from "@/components/ui/internal-link";
+
+// Internal CTAs navigate client-side through TanStack Link (with intent
+// preload); external/hash/download hrefs keep native anchor behaviour.
+const MotionLink = motion.create(Link);
 
 // Unified CTA (same family as Button): primary = orange gradient + red
 // evidence pin + arrow disc, secondary = black glass + orange border.
@@ -15,6 +21,8 @@ export function Cta({ href, children, secondary = false, onClick, download, clas
   loading?: boolean; disabled?: boolean;
 }) {
   const external = /^https?:/.test(href);
+  const router = useRouter({ warn: false });
+  const internal = router && !external && !download ? parseInternalHref(href) : null;
   const inert = loading || disabled;
   const reduced = useReducedMotion();
   const ref = useRef<HTMLAnchorElement>(null);
@@ -22,10 +30,14 @@ export function Cta({ href, children, secondary = false, onClick, download, clas
   const my = useMotionValue(0);
   const x = useSpring(mx, { stiffness: 180, damping: 16, mass: 0.35 });
   const y = useSpring(my, { stiffness: 180, damping: 16, mass: 0.35 });
+  const Anchor = (internal ? MotionLink : motion.a) as typeof motion.a;
+  const anchorProps: Record<string, unknown> = internal
+    ? { ...internal, ...(inert ? { disabled: true } : {}) }
+    : { href: inert ? undefined : href };
   return (
-    <motion.a
+    <Anchor
       ref={ref}
-      href={inert ? undefined : href}
+      {...anchorProps}
       onClick={inert ? (e) => e.preventDefault() : onClick}
       download={inert ? undefined : download}
       target={external && !inert ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}
@@ -53,6 +65,6 @@ export function Cta({ href, children, secondary = false, onClick, download, clas
           ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
           : <ArrowUpRight data-arrow className="size-4 rtl:-scale-x-100" />}
       </span>
-    </motion.a>
+    </Anchor>
   );
 }

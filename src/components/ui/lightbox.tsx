@@ -111,10 +111,10 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
           </motion.figure>
           <div className="mx-auto flex w-full max-w-5xl items-center justify-center gap-3" onClick={(e) => e.stopPropagation()}>
             <button type="button" onClick={() => step(-1)} aria-label={ar ? "الصورة السابقة" : "Previous image"} className="size-12 grid place-items-center rounded-full border border-primary/45 bg-black/60 text-white backdrop-blur-md transition-[transform,border-color,color] duration-300 hover:border-primary hover:text-primary hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer">
-              <ChevronLeft className="size-6 rtl:-scale-x-100" />
+              {ar ? <ChevronRight className="size-6" /> : <ChevronLeft className="size-6" />}
             </button>
             <button type="button" onClick={() => step(1)} aria-label={ar ? "الصورة التالية" : "Next image"} className="size-12 grid place-items-center rounded-full border border-primary/45 bg-black/60 text-white backdrop-blur-md transition-[transform,border-color,color] duration-300 hover:border-primary hover:text-primary hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer">
-              <ChevronRight className="size-6 rtl:-scale-x-100" />
+              {ar ? <ChevronLeft className="size-6" /> : <ChevronRight className="size-6" />}
             </button>
           </div>
         </motion.div>

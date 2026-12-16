@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { RouteLink as Link } from "@/components/ui/internal-link";
 import type { Lang, Media } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
@@ -76,7 +76,7 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
           </StaggerItem>
         ))}
       </Stagger>
-      <p className="mt-6 text-base text-muted-foreground">{ar ? "قطاعك غير موجود هنا؟" : "Your sector not listed?"} <a href={`/${lang}/contact`} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">{ar ? "قول لنا عنه ونبدأ من هناك" : "Tell us about it and we start there"}</a></p>
+      <p className="mt-6 text-base text-muted-foreground">{ar ? "قطاعك غير موجود هنا؟" : "Your sector not listed?"} <Link to="/$lang/contact" params={{ lang }} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">{ar ? "قول لنا عنه ونبدأ من هناك" : "Tell us about it and we start there"}</Link></p>
     </SectionShell>
   );
 }

@@ -64,16 +64,6 @@ const rows: Row[] = [
   ["when-discounts-help-or-hurt","e-marketing-tips","market-strategist","Discounts are not always the answer: when they help, and when they hurt","الخصم مش حل: إمتى بيساعد وإمتى بيضر","A discount earns its cost only when margin, urgency and repeat behaviour support it.","الخصم يستاهل تكلفته لما الهامش والإلحاح وسلوك التكرار يدعموه."],
 ];
 
-const roleCover: Record<DetectiveRoleId, string> = {
-  "market-strategist": "https://media.triovibe.agency/site/v1/brand/detective-thinking.svg",
-  "brand-architect": "https://media.triovibe.agency/site/v1/brand/detective-pointing.svg",
-  "content-producer": "https://media.triovibe.agency/site/v1/brand/detective-hero.svg",
-  "digital-engineer": "https://media.triovibe.agency/site/v1/brand/evidence-board.svg",
-  "media-planner": "https://media.triovibe.agency/site/v1/brand/bullet-target.svg",
-  "community-builder": "https://media.triovibe.agency/site/v1/brand/fingerprint-evidence.svg",
-  "experience-designer": "https://media.triovibe.agency/site/v1/brand/evidence-board.svg",
-  "account-lead": "https://media.triovibe.agency/site/v1/brand/briefcase-growth.svg",
-};
 
 const roleMethod: Record<DetectiveRoleId, { en: string[]; ar: string[]; mistakes_en: string[]; mistakes_ar: string[] }> = {
   "market-strategist": {

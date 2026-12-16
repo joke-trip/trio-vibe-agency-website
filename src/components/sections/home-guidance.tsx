@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowUpLeft, ArrowUpRight, Check, ChevronDown, SearchCheck } from "lucide-react";
 import type { Lang } from "@/lib/content.types";
 import { Reveal } from "@/components/ui/reveal";
+import { RouteLink as Link } from "@/components/ui/internal-link";
 
 // Homepage guidance adapted from the owner's previous agency site: start from
 // the business situation, connect only the needed services, then explain how
@@ -98,9 +99,9 @@ export function HomeSituations({ lang }: { lang: Lang }) {
             <p className="ps-8 text-xs font-bold text-primary">{ar ? `الحالة ${String(active + 1).padStart(2, "0")}` : `Case ${String(active + 1).padStart(2, "0")}`}</p>
             <h3 className="mt-3 font-display text-3xl font-bold leading-tight rtl:leading-[1.35]">{ar ? item.title_ar : item.title_en}</h3>
             <p className="mt-3 text-base leading-8 text-muted-foreground">{ar ? item.lead_ar : item.lead_en}</p>
-            <a href={`/${lang}/contact?intent=diagnostic`} className="btn-primary mt-6 inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-semibold">
+            <Link to="/$lang/contact" params={{ lang }} search={{ intent: "diagnostic" }} className="btn-primary mt-6 inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-semibold">
               {ar ? "ابدأ من هذا الوضع" : "Start from this situation"}<Arrow className="size-4" />
-            </a>
+            </Link>
           </div>
           {[
             { title: ar ? "علامات بنشوفها" : "What we may find", rows: ar ? item.signs_ar : item.signs_en },

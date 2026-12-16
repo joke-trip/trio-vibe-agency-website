@@ -17,14 +17,21 @@ export function BackgroundGlow() {
   // (transform only, driven by scroll) but stop breathing, and the
   // pointer light + its listener are dropped entirely.
   const [smallScreen, setSmallScreen] = useState(false);
+  // SSR and the first client render are always calm (static glows, no
+  // pointer light): the server cannot know the viewport or motion
+  // preference, so animating in SSR markup flipped state right after
+  // hydration on phones/reduced-motion (visible flash + mismatch).
+  // Animation arms after mount only where it is actually wanted.
+  const [mounted, setMounted] = useState(false);
   useEffect(() => {
     const query = window.matchMedia("(max-width: 768px)");
     const update = () => setSmallScreen(query.matches);
     update();
+    setMounted(true);
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
-  const calm = reduced || smallScreen;
+  const calm = !mounted || reduced || smallScreen;
   // Pause infinite decorative animations while their element is off
   // screen (evidence figures, marquees, hero scene): identity motion
   // resumes untouched when scrolled back into view.
@@ -88,7 +95,7 @@ export function BackgroundGlow() {
     };
   }, [calm, px, py]);
   return (
-    <motion.div aria-hidden className="tv-bg" style={{ opacity: reduced ? 0.4 : glowOpacity }}>
+    <motion.div aria-hidden className="tv-bg" style={{ opacity: mounted && reduced ? 0.4 : glowOpacity }}>
       <motion.div className="tv-bg-glow" style={{ y, x, ...(calm ? null : { willChange: "transform, opacity" as const }) }}
         animate={calm ? { scale: 1, opacity: 0.85 } : { scale: [1, 1.14, 1], opacity: [0.75, 1, 0.75] }}
         transition={calm ? { duration: 0 } : { duration: 7, repeat: Infinity, ease: "easeInOut" }} />

@@ -7,6 +7,7 @@ import { trackEvent } from "@/lib/analytics";
 import { ContactForm } from "./contact-form";
 import type { ContactPrefill } from "@/lib/contact-prefill";
 import { BrandCharacter } from "@/components/ui/brand-character";
+import { RouteLink as Link } from "@/components/ui/internal-link";
 
 // Contact reads channels and settings; submissions go to the private inbox.
 export function Contact({ section, contact, capabilities, lang, initial }: { section: Tables<"sections">; contact: ContactSettings; capabilities: Tables<"capabilities">[]; lang: Lang; initial?: ContactPrefill | undefined }) {
@@ -19,6 +20,6 @@ export function Contact({ section, contact, capabilities, lang, initial }: { sec
           {(ar ? ["الهوية البصرية", "المحتوى", "إعلانات الأداء"] : ["Brand identity", "Content", "Performance advertising"]).map((item) => <span key={item} className="rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground">{item}</span>)}
         </div>
         <p className="mt-4 text-base leading-7 text-muted-foreground">{ar ? "هوية ومحتوى وأداء، وفريق واحد مسؤول عن النتيجة قدامك." : "Identity, content and performance. One team accountable for the result."}</p>
-        <a href={`/${lang}/about`} className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary hover:underline">{ar ? "تعرّف علينا" : "Meet Trio Vibe"}</a>
+        <Link to="/$lang/about" params={{ lang }} className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary hover:underline">{ar ? "تعرّف علينا" : "Meet Trio Vibe"}</Link>
       </div><BrandCharacter src="https://media.triovibe.agency/site/v1/brand/detective-notes.svg" tag={ar ? "نقرأ السوق أولًا" : "We read the market first"} className="mx-auto w-32 sm:w-44" /></div></div></SectionShell>;
 }

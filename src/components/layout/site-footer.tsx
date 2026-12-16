@@ -1,6 +1,7 @@
 import type { ShellContent } from "@/lib/content.types";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
 import { trackEvent } from "@/lib/analytics";
+import { RouteLink as Link } from "@/components/ui/internal-link";
 
 const linkClass = "flex min-h-11 items-center transition-colors hover:text-primary";
 
@@ -26,27 +27,27 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
         <nav aria-label={ar ? "استكشف" : "Explore"}>
           <p className="eyebrow mb-4">{ar ? "استكشف" : "Explore"}</p>
           <div className="grid gap-1 text-sm text-muted-foreground">
-            <a className={linkClass} href={`/${lang}`}>{ar ? "الرئيسية" : "Home"}</a>
-            <a className={linkClass} href={`/${lang}/work`}>{ar ? "معرض الأعمال" : "Portfolio"}</a>
-            <a className={linkClass} href={`/${lang}/services`}>{ar ? "الخدمات" : "Services"}</a>
-            <a className={linkClass} href={`/${lang}/about`}>{ar ? "من نحن" : "About us"}</a>
-            <a className={linkClass} href={`/${lang}/pricing`}>{ar ? "الأسعار" : "Pricing"}</a>
-            <a className={linkClass} href={`/${lang}/insights`}>{ar ? "المقالات" : "Articles"}</a>
-            <a className={linkClass} href={`/${lang}/contact`}>{ar ? "تواصل" : "Contact"}</a>
+            <Link className={linkClass} to="/$lang" params={{ lang }}>{ar ? "الرئيسية" : "Home"}</Link>
+            <Link className={linkClass} to="/$lang/work" params={{ lang }}>{ar ? "معرض الأعمال" : "Portfolio"}</Link>
+            <Link className={linkClass} to="/$lang/services" params={{ lang }}>{ar ? "الخدمات" : "Services"}</Link>
+            <Link className={linkClass} to="/$lang/about" params={{ lang }}>{ar ? "من نحن" : "About us"}</Link>
+            <Link className={linkClass} to="/$lang/pricing" params={{ lang }}>{ar ? "الأسعار" : "Pricing"}</Link>
+            <Link className={linkClass} to="/$lang/insights" params={{ lang }}>{ar ? "المقالات" : "Articles"}</Link>
+            <Link className={linkClass} to="/$lang/contact" params={{ lang }}>{ar ? "تواصل" : "Contact"}</Link>
           </div>
         </nav>
         <nav aria-label={ar ? "القطاعات" : "Sectors"}>
           <p className="eyebrow mb-4">{ar ? "القطاعات" : "Sectors"}</p>
           <div className="grid gap-1 text-sm text-muted-foreground">
-            {shell.sectors?.map((sector) => <a key={sector.slug} className={linkClass} href={`/${lang}/work/${sector.slug}`}><bdi>{ar ? sector.name_ar : sector.name_en}</bdi></a>)}
+            {shell.sectors?.map((sector) => <Link key={sector.slug} className={linkClass} to="/$lang/work/$sector" params={{ lang, sector: sector.slug }}><bdi>{ar ? sector.name_ar : sector.name_en}</bdi></Link>)}
           </div>
         </nav>
         <nav aria-label={ar ? "الأسواق" : "Markets"}>
           <p className="eyebrow mb-4">{ar ? "الأسواق" : "Markets"}</p>
           <div className="grid gap-1 text-sm text-muted-foreground">
-            <a className={linkClass} href={`/${lang}/markets/egypt`}>{ar ? "وكالة تسويق في مصر" : "Marketing agency in Egypt"}</a>
-            <a className={linkClass} href={`/${lang}/markets/saudi-arabia`}>{ar ? "وكالة تسويق في السعودية" : "Marketing agency in Saudi Arabia"}</a>
-            <a className={linkClass} href={`/${lang}/markets/uae`}>{ar ? "وكالة هوية وتسويق في الإمارات" : "Branding agency for UAE brands"}</a>
+            <Link className={linkClass} to="/$lang/markets/$market" params={{ lang, market: "egypt" }}>{ar ? "وكالة تسويق في مصر" : "Marketing agency in Egypt"}</Link>
+            <Link className={linkClass} to="/$lang/markets/$market" params={{ lang, market: "saudi-arabia" }}>{ar ? "وكالة تسويق في السعودية" : "Marketing agency in Saudi Arabia"}</Link>
+            <Link className={linkClass} to="/$lang/markets/$market" params={{ lang, market: "uae" }}>{ar ? "وكالة هوية وتسويق في الإمارات" : "Branding agency for UAE brands"}</Link>
           </div>
         </nav>
         <div>
@@ -58,8 +59,8 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
           </div>
           <p className="eyebrow mb-4 mt-8">{ar ? "قانوني" : "Legal"}</p>
           <div className="grid gap-1 text-sm text-muted-foreground">
-            <a className={linkClass} href={`/${lang}/privacy`}>{ar ? "سياسة الخصوصية" : "Privacy policy"}</a>
-            <a className={linkClass} href={`/${lang}/terms`}>{ar ? "الشروط والأحكام" : "Terms"}</a>
+            <Link className={linkClass} to="/$lang/privacy" params={{ lang }}>{ar ? "سياسة الخصوصية" : "Privacy policy"}</Link>
+            <Link className={linkClass} to="/$lang/terms" params={{ lang }}>{ar ? "الشروط والأحكام" : "Terms"}</Link>
           </div>
         </div>
       </div>

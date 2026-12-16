@@ -6,6 +6,8 @@ import {
   fallbackArticlesForService,
   fallbackSectors,
   fallbackServices,
+  linkableArticles,
+  UNPUBLISHED_FALLBACK_SLUGS,
 } from "@/lib/fallback-content";
 
 const slugs = fallbackArticles.map((a) => a.slug_en);
@@ -28,10 +30,19 @@ describe("article internal linking", () => {
 
   it("leaves no article orphaned and does not concentrate inbound links", () => {
     const inbound = new Map(slugs.map((s) => [s, 0]));
-    for (const link of Object.values(articleLinks))
-      for (const related of link.related) inbound.set(related, (inbound.get(related) ?? 0) + 1);
+    // Only published articles render related lists; the unpublished
+    // seeds' hand-picked entries never reach a page.
+    for (const slug of slugs) {
+      if (UNPUBLISHED_FALLBACK_SLUGS.has(slug)) continue;
+      for (const related of articleLinks[slug]!.related)
+        inbound.set(related, (inbound.get(related) ?? 0) + 1);
+    }
     // Was 25/59 with no inbound related link (first-two-in-category).
-    expect(slugs.filter((s) => !inbound.get(s))).toEqual([]);
+    // The six unpublished seeds intentionally have no inbound links:
+    // linking to them was the 12 broken article URLs (6 slugs x 2).
+    expect(slugs.filter((s) => !inbound.get(s)).sort()).toEqual(
+      [...UNPUBLISHED_FALLBACK_SLUGS].sort(),
+    );
     expect(Math.max(...inbound.values())).toBeLessThanOrEqual(3);
   });
 
@@ -97,12 +108,29 @@ describe("article internal linking", () => {
     const pricing = fallbackArticlesForService("pricing-strategy").map((a) => a.slug_en);
     expect(pricing).not.toEqual(seo);
     expect(pricing.some((s) => s.includes("pricing") || s.includes("price"))).toBe(true);
+    // social-media-for-clinics / construction-marketing are
+    // unpublished seeds: sector pages must not link to their 404s.
     expect(fallbackArticlesForSector("medical-clinics").map((a) => a.slug_en)).toEqual([
-      "social-media-for-clinics",
       "clinic-lead-cost-method",
     ]);
-    expect(fallbackArticlesForSector("construction").map((a) => a.slug_en)).toEqual([
-      "construction-marketing",
-    ]);
+    expect(fallbackArticlesForSector("construction").map((a) => a.slug_en)).toEqual([]);
+  });
+});
+
+describe("unpublished fallback articles are never linked", () => {
+  it("excludes them from the link graph and every related list", () => {
+    for (const slug of UNPUBLISHED_FALLBACK_SLUGS) {
+      expect(linkableArticles.some((a) => a.slug === slug)).toBe(false);
+      for (const link of Object.values(articleLinks))
+        expect(link.related).not.toContain(slug);
+      for (const service of fallbackServices)
+        expect(
+          fallbackArticlesForService(service.slug).map((a) => a.slug_en),
+        ).not.toContain(slug);
+      for (const sector of fallbackSectors)
+        expect(
+          fallbackArticlesForSector(sector.slug).map((a) => a.slug_en),
+        ).not.toContain(slug);
+    }
   });
 });

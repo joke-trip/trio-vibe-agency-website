@@ -66,8 +66,8 @@ const plans: Plan[] = [
 ];
 
 function pick(label: string, option: string | RegExp) {
-  fireEvent.click(screen.getByRole("button", { name: new RegExp("^" + label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) }));
-  fireEvent.click(screen.getByRole("button", { name: option }));
+  fireEvent.click(screen.getByRole("combobox", { name: new RegExp("^" + label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) }));
+  fireEvent.click(screen.getByRole("option", { name: option }));
 }
 
 describe("PricingSection calculator", () => {
@@ -121,7 +121,7 @@ describe("ContactForm", () => {
     expect((screen.getByLabelText(/3,000/) as HTMLInputElement).checked).toBe(true);
     expect((screen.getByLabelText("شراء الإعلانات") as HTMLInputElement).checked).toBe(true);
     // Egyptian placeholder is a real-format example; SA market prefilled +966.
-    expect(screen.getByRole("button", { name: /كود الدولة/ }).textContent).toContain("+966");
+    expect(screen.getByRole("combobox", { name: /كود الدولة/ }).textContent).toContain("+966");
 
     // No jumping: clicking step 3 with step 1 empty stays on step 1.
     fireEvent.click(screen.getByRole("button", { name: /الميزانية والتفاصيل/ }));

@@ -13,6 +13,7 @@ import type { Lang } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { contactHref } from "@/lib/contact-prefill";
 import { ogServiceBySlug } from "@/lib/og-services";
+import { RouteLink as Link } from "@/components/ui/internal-link";
 import { Cta } from "@/components/ui/cta";
 
 // Full services taxonomy transferred from the owner's previous site
@@ -222,8 +223,9 @@ export function ServiceIndex({ capabilities, services, lang, variant: _variant =
                   const Icon = ICONS[item.slug] ?? Sparkles;
                   return (
                     <li key={item.slug} className={`service-card ${item.nested ? "ps-3 sm:ps-5" : ""}`} style={{ "--service-delay": `${Math.min(itemIndex, 8) * 45}ms` } as CSSProperties}>
-                      <a
-                        href={`/${lang}/services/${item.slug}`}
+                      <Link
+                        to="/$lang/services/$slug"
+                        params={{ lang, slug: item.slug }}
                         className={`group flex h-full min-h-11 items-start gap-3 rounded-2xl border transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-[0_18px_36px_-20px_oklch(72.3%_0.181_48.5/0.8)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                           item.nested
                             ? "relative border-dashed border-primary/35 bg-primary/[0.05] p-3 ps-3.5 before:absolute before:inset-y-3 before:start-0 before:w-1 before:rounded-full before:bg-primary/80"
@@ -245,7 +247,7 @@ export function ServiceIndex({ capabilities, services, lang, variant: _variant =
                           <span className="mt-1 line-clamp-2 block text-sm leading-6 text-muted-foreground">{itemIntro(item, ar)}</span>
                         </span>
                         <ArrowUpRight aria-hidden className="mt-1 size-4 shrink-0 text-primary rtl:-scale-x-100" />
-                      </a>
+                      </Link>
                     </li>
                   );
                 })}

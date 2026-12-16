@@ -162,7 +162,7 @@ function SectorRoute() {
       </div>
       <h2 className="mt-14 font-display text-[clamp(1.5rem,3vw,2.2rem)] font-bold">{ar ? "خدمات مرتبطة" : "Related services"}</h2>
       <div className="mt-6 flex flex-wrap gap-3">{initial.services.filter((service) => !["brand", "content", "performance"].includes(service.slug)).slice(0, 6).map((service) => <Cta key={service.id} href={`/${lang}/services/${service.slug}`} secondary>{localized(service, "title", lang)}</Cta>)}</div>
-      {initial.articles.length ? <div className="mt-10 grid gap-4 md:grid-cols-2">{initial.articles.map((article) => <a key={article.id} href={`/${lang}/insights/${slugFor(article, lang)}`} className="rounded-xl border border-border p-5 hover:border-primary">{localized(article, "title", lang)}</a>)}</div> : null}
+      {initial.articles.length ? <div className="mt-10 grid gap-4 md:grid-cols-2">{initial.articles.map((article) => <Link key={article.id} to="/$lang/insights/$slug" params={{ lang, slug: slugFor(article, lang) }} className="rounded-xl border border-border p-5 hover:border-primary">{localized(article, "title", lang)}</Link>)}</div> : null}
       <div className="relative mt-16 overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-10 text-center sm:px-10">
         <div aria-hidden className="hero-glow" />
         <h2 className="relative font-display text-[clamp(1.6rem,4vw,2.4rem)] font-bold">{ar ? "تعمل في هذا القطاع؟" : "Working in this sector?"}</h2>

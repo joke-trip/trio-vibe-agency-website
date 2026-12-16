@@ -1,4 +1,5 @@
 import { Globe2 } from "lucide-react";
+import { SmartLink } from "@/components/ui/internal-link";
 
 // Segmented language pill in the brand identity: globe in an orange
 // ring, the active language filled orange with dark text, a red
@@ -14,8 +15,8 @@ export function LanguageToggle({ lang, path = "" }: { lang: "en" | "ar"; path?: 
   return (
     <nav className="lang-toggle" aria-label="Language">
       <span aria-hidden className="lang-globe"><Globe2 className="size-3.5" /></span>
-      <a href={`/ar${clean}`} aria-current={lang === "ar" ? "page" : undefined} className={link(lang === "ar")}>عربي</a>
-      <a href={`/en${clean}`} aria-current={lang === "en" ? "page" : undefined} className={link(lang === "en")}>EN</a>
+      <SmartLink href={`/ar${clean}`} aria-current={lang === "ar" ? "page" : undefined} className={link(lang === "ar")}>عربي</SmartLink>
+      <SmartLink href={`/en${clean}`} aria-current={lang === "en" ? "page" : undefined} className={link(lang === "en")}>EN</SmartLink>
     </nav>
   );
 }

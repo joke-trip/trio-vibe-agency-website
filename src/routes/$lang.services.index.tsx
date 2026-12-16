@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { SmartLink } from "@/components/ui/internal-link";
 import { getHomeContent } from "@/lib/home.functions";
 import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
 import { Cta } from "@/components/ui/cta";
@@ -52,7 +53,7 @@ function ServicesRoute() {
           { href: `/${lang}/services/brand`, title: ar ? "شكلي لا يشبه سعري" : "My look does not match my price", text: ar ? "باب العلامة والتصميم: شعار ونظام بصري وقواعد يستطيع فريقك اتباعها." : "Brand & Design door: logo, visual system and rules your team can follow." },
           { href: `/${lang}/services/content`, title: ar ? "أنشر ولا يحدث شيء" : "I post and nothing happens", text: ar ? "باب المحتوى والتسويق الرقمي: خطة وتصميم وفيديو وحملات مدفوعة تُقاس بالمحادثات والطلبات." : "Content & Digital Marketing door: plan, design, video and paid campaigns measured by conversations and orders." },
           { href: `/${lang}/services/websites-apps`, title: ar ? "أحتاج موقعًا أو تطبيقًا يبيع" : "I need a website or app that sells", text: ar ? "باب المواقع والتطبيقات: موقع شركة أو متجر أو تطبيق، بنطاق مكتوب قبل البناء." : "Websites & Apps door: a company site, store or app, with a written scope before build." },
-        ].map((item) => <a key={item.href} href={item.href} className="min-w-[82%] snap-start rounded-2xl border border-border bg-card p-4 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6 md:min-w-0"><h2 className="font-display text-xl font-bold">{item.title}</h2><p className="mt-3 leading-7 text-muted-foreground">{item.text}</p></a>)}
+        ].map((item) => <SmartLink key={item.href} href={item.href} className="min-w-[82%] snap-start rounded-2xl border border-border bg-card p-4 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6 md:min-w-0"><h2 className="font-display text-xl font-bold">{item.title}</h2><p className="mt-3 leading-7 text-muted-foreground">{item.text}</p></SmartLink>)}
       </section>
       <div className="mt-8 md:mt-12"><ServiceIndex capabilities={content.capabilities} services={content.services} lang={lang} /></div>
       <section aria-label={ar ? "من أين نبدأ؟" : "Where do we start?"} className="mt-16">
@@ -69,7 +70,7 @@ function ServicesRoute() {
           ].map((s) => (
             <article key={s.title} className="rounded-2xl border border-border bg-card p-6">
               <h3 className="font-display text-xl font-bold">{s.title}</h3>
-              <ul className="mt-4 space-y-1">{s.links.map(([slug, label]) => <li key={slug}><a href={`/${lang}/services/${slug}`} className="inline-flex min-h-11 items-center text-primary hover:underline">{label}</a></li>)}</ul>
+              <ul className="mt-4 space-y-1">{s.links.map(([slug, label]) => <li key={slug}><Link to="/$lang/services/$slug" params={{ lang, slug: slug as string }} className="inline-flex min-h-11 items-center text-primary hover:underline">{label}</Link></li>)}</ul>
             </article>
           ))}
         </div>

@@ -20,6 +20,10 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
+  // Space/Enter handled in keydown must not also fire the button's native
+  // click (space activates on keyup): that second toggle reopened the
+  // list right after choosing, or closed it right after opening.
+  const suppressClickRef = useRef(false);
   const listId = useId();
   const reduced = useReducedMotion();
   const selected = options.find((o) => o.value === value);
@@ -36,9 +40,11 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
   const openList = () => { setActive(Math.max(0, options.findIndex((o) => o.value === value))); setOpen(true); };
   const choose = (option: BrandOption) => { onChange(option.value); setOpen(false); ref.current?.querySelector("button")?.focus(); };
   const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") suppressClickRef.current = true;
     if (!open && ["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); openList(); return; }
     if (!open) return;
-    if (e.key === "Escape") { e.preventDefault(); setOpen(false); }
+    if (e.key === "Tab") { setOpen(false); }
+    else if (e.key === "Escape") { e.preventDefault(); setOpen(false); }
     else if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(options.length - 1, a + 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
     else if (e.key === "Home") { e.preventDefault(); setActive(0); }
@@ -55,13 +61,27 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
       {name ? <input type="hidden" name={name} value={value} /> : null}
       <button
         type="button"
+        role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
-        aria-label={selected ? `${label}: ${selected.label}` : label}
+        {...(labelId
+          ? { "aria-labelledby": labelId }
+          : { "aria-label": selected ? `${label}: ${selected.label}` : label })}
         aria-activedescendant={open ? `${listId}-${active}` : undefined}
-        onClick={() => (open ? setOpen(false) : openList())}
+        onClick={() => {
+          if (suppressClickRef.current) { suppressClickRef.current = false; return; }
+          if (open) setOpen(false); else openList();
+        }}
         onKeyDown={onKey}
+        onKeyUp={(e) => {
+          // The native click (if any) fires synchronously after keyup;
+          // clear the guard on the next tick so a later mouse click is
+          // never swallowed when keydown already prevented activation.
+          if (e.key === "Enter" || e.key === " ") {
+            window.setTimeout(() => { suppressClickRef.current = false; }, 0);
+          }
+        }}
         className={`flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border bg-black/55 px-4 py-3 text-start text-base shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md transition-[border-color] duration-300 hover:shadow-[0_0_24px_-12px_oklch(72.3%_0.181_48.5/0.75)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${open ? "border-primary" : "border-border hover:border-primary/60"}`}
       >
         <span className={`min-w-0 truncate ${selected ? "font-medium" : "text-muted-foreground"}`}>{selected?.label ?? placeholder}</span>
@@ -80,17 +100,18 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
             className="absolute inset-x-0 top-full z-30 mt-2 max-h-72 min-w-[16rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-primary/25 bg-[#171310] p-1.5 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.85)]"
           >
             {options.map((option, i) => (
-              <li key={option.value} id={`${listId}-${i}`} role="option" aria-selected={option.value === value}>
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  onMouseEnter={() => setActive(i)}
-                  onPointerDown={(e) => { e.preventDefault(); choose(option); }} onClick={(e) => { if (e.detail === 0) choose(option); }}
-                  className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-start text-base transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${i === active ? "bg-primary/15 text-foreground" : "text-muted-foreground"} ${option.value === value ? "font-semibold text-primary" : ""}`}
-                >
-                  <span>{option.label}{option.hint ? <span className="ms-2 text-sm text-muted-foreground">{option.hint}</span> : null}</span>
-                  {option.value === value ? <Check aria-hidden className="size-5 shrink-0 text-primary" /> : null}
-                </button>
+              <li
+                key={option.value}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={option.value === value}
+                onMouseEnter={() => setActive(i)}
+                onPointerDown={(e) => { e.preventDefault(); choose(option); }}
+                onClick={() => choose(option)}
+                className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-start text-base transition-colors ${i === active ? "bg-primary/15 text-foreground" : "text-muted-foreground"} ${option.value === value ? "font-semibold text-primary" : ""}`}
+              >
+                <span>{option.label}{option.hint ? <span className="ms-2 text-sm text-muted-foreground">{option.hint}</span> : null}</span>
+                {option.value === value ? <Check aria-hidden className="size-5 shrink-0 text-primary" /> : null}
               </li>
             ))}
           </motion.ul>

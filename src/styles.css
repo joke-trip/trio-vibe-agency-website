@@ -12,7 +12,6 @@
 @import "@fontsource/poppins/latin-800.css";
 @import "tailwindcss" source(none);
 @source "../src";
-@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -412,6 +411,7 @@ section[id]{scroll-margin-top:5.5rem}
 
 /* --- Distinctive brand type system (2026-12-13 professional pass) --- */
 .headline-accent{font-family:var(--type-display);font-style:normal;font-weight:var(--type-weight-3)}
+html[dir="rtl"] h1 .headline-accent,html[dir="rtl"] h2 .headline-accent,html[dir="rtl"] h3 .headline-accent{font-family:var(--type-ar-heading,"Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif)}
 html[dir="rtl"] .headline-accent{
   font-weight:var(--type-weight-3);
   background: var(--gradient-orange);
@@ -859,6 +859,10 @@ html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
    case-file numbers, cursor glow, Portfolio dropdown, mobile tape ---
    Indicator/glow motion is transform/opacity only; reduced motion kills it. */
 .site-header.is-open .hdr-glow{opacity:0!important}
+/* Exiting drawer/backdrop: AnimatePresence freezes their props, so the
+   header's own is-open class is what stops them swallowing taps during
+   the 0.34s exit animation. */
+.site-header:not(.is-open) .hdr-menu,.site-header:not(.is-open) .hdr-backdrop{pointer-events:none!important}
 /* thin red thread pinned along the header's bottom edge once shrunk / on mobile */
 .hdr-thread-line{
   position:absolute;inset-inline:0;bottom:-1px;pointer-events:none;
@@ -1040,7 +1044,7 @@ html[dir="rtl"] body{
   line-height:var(--type-leading-1);
   font-family:var(--type-ar-body);
 }
-html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] .font-display{font-family:var(--type-ar-display)}
+html[dir="rtl"] :where(.font-display){font-family:var(--type-ar-display)}
 /* Tabular, lining digits everywhere numbers are read as data, so counts
    align in columns and counters never jitter while counting. */
 /* Isolated number tokens: Poppins in both languages, optically level
@@ -1384,12 +1388,13 @@ a.will-change-transform:hover,a.will-change-transform:focus-visible,
    land in the first screen as far as possible. Gaps are verified with
    getBoundingClientRect at 360/390/1024/1440, AR + EN. --- */
 .skip-link{
+  pointer-events:auto;
   position:fixed;top:-100px;inset-inline-start:1rem;z-index:100;
   padding:.65rem 1.1rem;border-radius:999px;font-weight:var(--type-weight-3);
   background:var(--primary);color:var(--primary-foreground,#1a0e04);
   transition:top var(--motion-time-19) ease;
 }
-.skip-link:focus-visible{top:calc(.75rem + env(safe-area-inset-top));outline:2px solid var(--ring);outline-offset:2px}
+.skip-link:focus,.skip-link:focus-visible{top:calc(.75rem + env(safe-area-inset-top));outline:2px solid var(--ring);outline-offset:2px}
 /* Calmer float/bob so animated boxes stay inside their reserved space. */
 
 .hero-main .welcome3d-card{
@@ -2512,7 +2517,8 @@ main :where([class*="overflow-x-auto"])>*{scroll-snap-align:start}
 
 /* Arabic display choice: Alexandria for headings only; IBM Plex Sans Arabic remains body/UI, Poppins remains Latin/numbers. */
 :root{--type-ar-heading:"Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif}
-html[dir="rtl"] :where(h1,h2,h3){font-family:var(--type-ar-heading);letter-spacing:0}
+html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{font-family:var(--type-ar-heading);letter-spacing:0}
+html[dir="rtl"] h1.eyebrow,html[dir="rtl"] h2.eyebrow,html[dir="rtl"] h3.eyebrow{font-family:var(--type-ar-heading)}
 
 /* Presentation balance: detective artwork never crops; lists stay compact. */
 main img[src*="/brand/detective-"]{object-fit:contain;object-position:center bottom}

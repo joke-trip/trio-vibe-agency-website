@@ -117,7 +117,7 @@ describe("edge cache validation", () => {
     const url = new URL("https://triovibe.agency/rss.xml");
     const good = () => new Response("<rss><channel></channel></rss>", { status: 200, headers: { "content-type": "application/rss+xml" } });
     const first = await withEdgeCache(new Request(url), url, {}, async () => good(), cache);
-    expect(first.headers.get("cache-control")).toBe("public, max-age=0, must-revalidate");
+    expect(first.headers.get("cache-control")).toBe("public, max-age=0, must-revalidate, stale-if-error=86400");
     // Age the entry past fresh+SWR, then fail the origin.
     const stored = [...cache.entries.values()][0]!;
     const headers = new Headers(stored.headers);

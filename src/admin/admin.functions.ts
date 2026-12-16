@@ -6,14 +6,24 @@ import type { AdminTable } from "./registry";
 import { resolvePaths } from "@/lib/media.server";
 import { r2Put, r2Remove } from "@/lib/r2.server";
 import { writeAuditLog } from "@/lib/audit.server";
+import { adminMatch } from "./admin-access";
 
 type AuthContext = { supabase: any; userId: string; claims: Record<string, unknown> };
 async function access(context: AuthContext, mfa = true) {
   if (mfa && context.claims["aal"] !== "aal2") throw new Error("A verified second factor is required.");
   const email = String(context.claims["email"] ?? "");
-  const byId = await context.supabase.from("admin_users").select("role,email,active").eq("user_id", context.userId).eq("active", true).limit(1).maybeSingle();
-  const { data, error } = byId.data || !email ? byId : await context.supabase.from("admin_users").select("role,email,active").eq("email", email).eq("active", true).limit(1).maybeSingle();
+  const byId = await context.supabase.from("admin_users").select("id,role,email,active").eq("user_id", context.userId).eq("active", true).limit(1).maybeSingle();
+  // Email fallback only for a verified email (see admin-access.ts):
+  // an unverified registration under the owner's email must never
+  // inherit admin. On a verified match, bind user_id so later
+  // logins match by id alone.
+  const match = adminMatch(context.claims, Boolean(byId.data));
+  if (match.kind === "denied") throw new Error("This account is not on the admin allowlist.");
+  const { data, error } = byId.data ? byId : await context.supabase.from("admin_users").select("id,role,email,active").eq("email", email).eq("active", true).limit(1).maybeSingle();
   if (error || !data) throw new Error("This account is not on the admin allowlist.");
+  if (match.kind === "verified_email") {
+    await context.supabase.from("admin_users").update({ user_id: context.userId }).eq("id", data.id).is("user_id", null);
+  }
   return data.role as "admin" | "editor";
 }
 function fieldSchema(field: any) {

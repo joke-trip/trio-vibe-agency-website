@@ -186,10 +186,26 @@ export const articleCoverSector: Record<string, string> = Object.fromEntries(art
 // by index, no first-two-in-category related list, and related links
 // are balanced across all 59 articles so none is left orphaned.
 const ogRoleBySlug = new Map(ogArticleSeeds.map((a) => [a.slug, a.role]));
-export const linkableArticles: LinkableArticle[] = articleSeeds.map((a) => ({
-  slug: a.slug, cat: a.cat, role: ogRoleBySlug.get(a.slug),
-  title_en: a.title_en, excerpt_en: a.excerpt_en, keyword_en: a.keyword_en, cover: a.cover,
-}));
+// These six seeds exist in code but are NOT published (their DB rows
+// are unpublished/hidden, so the article route 404s). They must never
+// be linked to: related-article lists and service/sector article
+// picks are built from linkableArticles only, and listing surfaces
+// (insights/home/sitemap/RSS) already drop them via the DB
+// suppression check. Remove a slug here only when it is published.
+export const UNPUBLISHED_FALLBACK_SLUGS = new Set([
+  "clicks-no-whatsapp",
+  "construction-marketing",
+  "content-plan-includes",
+  "logo-vs-brand-identity",
+  "read-meta-ads-results",
+  "social-media-for-clinics",
+]);
+export const linkableArticles: LinkableArticle[] = articleSeeds
+  .filter((a) => !UNPUBLISHED_FALLBACK_SLUGS.has(a.slug))
+  .map((a) => ({
+    slug: a.slug, cat: a.cat, role: ogRoleBySlug.get(a.slug),
+    title_en: a.title_en, excerpt_en: a.excerpt_en, keyword_en: a.keyword_en, cover: a.cover,
+  }));
 const linkableServices = fallbackServices.map((s) => ({
   slug: s.slug, discipline: s.discipline, title_en: s.title_en, intro_en: s.intro_en,
   role: ogServiceBySlug.get(s.slug)?.role,
@@ -197,16 +213,16 @@ const linkableServices = fallbackServices.map((s) => ({
 const relatedBySlug = buildRelatedArticles(linkableArticles, 2);
 export const articleLinks: Record<string, { service: string; sector: string; market: string; related: string[] }> = {
   "seo-ai-search-people-first": { service: "marketing-strategy", sector: "agency-b2b", market: "uae", related: ["ai-marketing-keep-your-brand", "choose-marketing-agency-egypt-gulf"] },
-  "ai-marketing-keep-your-brand": { service: "content-creation", sector: "agency-b2b", market: "saudi-arabia", related: ["seo-ai-search-people-first", "content-plan-includes"] },
-  "measure-creative-before-spending": { service: "creative-strategy", sector: "products-ecommerce", market: "saudi-arabia", related: ["read-meta-ads-results", "clicks-no-whatsapp"] },
-  "content-plan-includes": { service: "social-media-management", sector: "beauty-aesthetics", market: "egypt", related: ["ai-marketing-keep-your-brand", "social-media-for-clinics"] },
-  "logo-vs-brand-identity": { service: "brand-identity", sector: "beauty-aesthetics", market: "uae", related: ["choose-marketing-agency-egypt-gulf", "content-plan-includes"] },
-  "read-meta-ads-results": { service: "media-buying", sector: "products-ecommerce", market: "egypt", related: ["measure-creative-before-spending", "clicks-no-whatsapp"] },
-  "social-media-for-clinics": { service: "social-media-management", sector: "medical-clinics", market: "saudi-arabia", related: ["clinic-lead-cost-method", "content-plan-includes"] },
-  "construction-marketing": { service: "branding-strategy", sector: "construction", market: "saudi-arabia", related: ["choose-marketing-agency-egypt-gulf", "logo-vs-brand-identity"] },
-  "clicks-no-whatsapp": { service: "paid-advertising", sector: "products-ecommerce", market: "egypt", related: ["read-meta-ads-results", "measure-creative-before-spending"] },
-  "choose-marketing-agency-egypt-gulf": { service: "marketing-strategy", sector: "agency-b2b", market: "uae", related: ["seo-ai-search-people-first", "logo-vs-brand-identity"] },
-  "clinic-lead-cost-method": { service: "media-buying", sector: "medical-clinics", market: "egypt", related: ["social-media-for-clinics", "read-meta-ads-results"] },
+  "ai-marketing-keep-your-brand": { service: "content-creation", sector: "agency-b2b", market: "saudi-arabia", related: ["seo-ai-search-people-first", "choose-marketing-agency-egypt-gulf"] },
+  "measure-creative-before-spending": { service: "creative-strategy", sector: "products-ecommerce", market: "saudi-arabia", related: ["seo-ai-search-people-first", "choose-marketing-agency-egypt-gulf"] },
+  "content-plan-includes": { service: "social-media-management", sector: "beauty-aesthetics", market: "egypt", related: ["ai-marketing-keep-your-brand", "clinic-lead-cost-method"] },
+  "logo-vs-brand-identity": { service: "brand-identity", sector: "beauty-aesthetics", market: "uae", related: ["choose-marketing-agency-egypt-gulf", "ai-marketing-keep-your-brand"] },
+  "read-meta-ads-results": { service: "media-buying", sector: "products-ecommerce", market: "egypt", related: ["measure-creative-before-spending", "clinic-lead-cost-method"] },
+  "social-media-for-clinics": { service: "social-media-management", sector: "medical-clinics", market: "saudi-arabia", related: ["clinic-lead-cost-method", "ai-marketing-keep-your-brand"] },
+  "construction-marketing": { service: "branding-strategy", sector: "construction", market: "saudi-arabia", related: ["choose-marketing-agency-egypt-gulf", "ai-marketing-keep-your-brand"] },
+  "clicks-no-whatsapp": { service: "paid-advertising", sector: "products-ecommerce", market: "egypt", related: ["measure-creative-before-spending", "clinic-lead-cost-method"] },
+  "choose-marketing-agency-egypt-gulf": { service: "marketing-strategy", sector: "agency-b2b", market: "uae", related: ["seo-ai-search-people-first", "ai-marketing-keep-your-brand"] },
+  "clinic-lead-cost-method": { service: "media-buying", sector: "medical-clinics", market: "egypt", related: ["measure-creative-before-spending", "choose-marketing-agency-egypt-gulf"] },
 };
 for (const article of linkableArticles) {
   if (articleLinks[article.slug]) continue; // hand-picked above
