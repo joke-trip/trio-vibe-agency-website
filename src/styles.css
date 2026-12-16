@@ -606,13 +606,21 @@ html[dir="rtl"] .loading-screen .loading-bar i{transform-origin:left center}
 .welcome3d-ring{
   position:absolute;top:50%;left:50%;border-radius:50%;pointer-events:none;
   border:1.5px solid oklch(72.3% .181 48.5/.5);
+  transform:translate(-50%,var(--ring-y,-50%)) rotateX(var(--ring-tilt,68deg)) translateZ(var(--ring-z,0px));
 }
-.welcome3d-ring-a{width:min(430px,92%);aspect-ratio:1;transform:translate(-50%,-54%) rotateX(68deg) translateZ(-30px);animation:tvRingSpin var(--motion-time-29) linear infinite}
-.welcome3d-ring-b{width:min(330px,72%);aspect-ratio:1;border-style:dashed;border-color:oklch(81.2% .135 62/.45);transform:translate(-50%,-54%) rotateX(68deg) translateZ(10px);animation:tvRingSpin var(--motion-time-30) linear infinite reverse}
-@keyframes tvRingSpin{from{rotate:0deg}to{rotate:360deg}}
+.welcome3d-ring-a{--ring-y:-54%;--ring-z:-30px;width:min(430px,92%);aspect-ratio:1;animation:tvRingSpin var(--motion-time-29) linear infinite}
+.welcome3d-ring-b{--ring-y:-54%;--ring-z:10px;width:min(330px,72%);aspect-ratio:1;border-style:dashed;border-color:oklch(81.2% .135 62/.45);animation:tvRingSpin var(--motion-time-30) linear infinite reverse}
+/* One transform for centring + tilt + spin: a separate `rotate`
+   property would spin the box before the centring translate and the
+   ring centre would orbit off-screen. Per-ring --ring-* vars above. */
+@keyframes tvRingSpin{
+  from{transform:translate(-50%,var(--ring-y,-50%)) rotateX(var(--ring-tilt,68deg)) translateZ(var(--ring-z,0px)) rotate(0deg)}
+  to{transform:translate(-50%,var(--ring-y,-50%)) rotateX(var(--ring-tilt,68deg)) translateZ(var(--ring-z,0px)) rotate(360deg)}
+}
 .welcome3d-orbit{
+  --ring-y:-54%;--ring-z:30px;
   position:absolute;top:50%;left:50%;width:min(460px,98%);aspect-ratio:1;border-radius:50%;
-  transform:translate(-50%,-54%) rotateX(68deg) translateZ(30px);animation:tvRingSpin var(--motion-time-6) linear infinite;pointer-events:none;
+  transform:translate(-50%,var(--ring-y)) rotateX(var(--ring-tilt,68deg)) translateZ(var(--ring-z));animation:tvRingSpin var(--motion-time-6) linear infinite;pointer-events:none;
 }
 .welcome3d-orbit i{
   position:absolute;top:-5px;left:50%;width:11px;height:11px;border-radius:50%;
@@ -1822,13 +1830,13 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{letter-spacing:0;font-w
   width:min(500px,84%);
   animation-duration:var(--motion-time-65);
   opacity:.22;
-  transform:translate(-50%,-50%) rotateX(72deg) translateZ(-50px);
+  --ring-y:-50%;--ring-tilt:72deg;--ring-z:-50px;
 }
 #top .hero-main .welcome3d-orbit{
   width:min(680px,110%);
   animation-duration:var(--motion-time-13);
   opacity:.45;
-  transform:translate(-50%,-50%) rotateX(72deg) translateZ(-30px);
+  --ring-y:-50%;--ring-tilt:72deg;--ring-z:-30px;
 }
 #top .hero-main .welcome3d-floor{
   bottom:-12%;
@@ -2023,9 +2031,10 @@ body{
 .tv-holo-ring{
   position:absolute;top:42%;left:50%;border-radius:50%;pointer-events:none;
   border:1.5px solid oklch(72.3% .181 48.5/.4);
+  transform:translate(-50%,-50%) rotateX(68deg);
 }
-.tv-holo-ring-a{width:min(110vmin,980px);aspect-ratio:1;transform:translate(-50%,-50%) rotateX(68deg);animation:tvRingSpin 46s linear infinite;opacity:.55}
-.tv-holo-ring-b{width:min(84vmin,760px);aspect-ratio:1;border-style:dashed;border-color:oklch(81.2% .135 62/.35);transform:translate(-50%,-50%) rotateX(68deg);animation:tvRingSpin 64s linear infinite reverse;opacity:.45}
+.tv-holo-ring-a{width:min(110vmin,980px);aspect-ratio:1;animation:tvRingSpin 46s linear infinite;opacity:.55}
+.tv-holo-ring-b{width:min(84vmin,760px);aspect-ratio:1;border-style:dashed;border-color:oklch(81.2% .135 62/.35);animation:tvRingSpin 64s linear infinite reverse;opacity:.45}
 .tv-holo-orbit{
   position:absolute;top:42%;left:50%;width:min(118vmin,1060px);aspect-ratio:1;border-radius:50%;
   transform:translate(-50%,-50%) rotateX(68deg);animation:tvRingSpin 26s linear infinite;pointer-events:none;opacity:.8;
@@ -2133,7 +2142,7 @@ html.tab-hidden .tv-bg *{animation-play-state:paused}
 #top .hero-main .welcome3d-ring-a{
   width:min(640px,106%);
   animation-duration:var(--motion-time-42);
-  transform:translate(-50%,-50%) rotateX(72deg) translateZ(-70px);
+  --ring-y:-50%;--ring-tilt:72deg;--ring-z:-70px;
   opacity:.26;
 }
 #top .hero-main .welcome3d-chip{
@@ -2327,6 +2336,13 @@ html[dir="rtl"] .partners-viewport .marquee-track{animation-name:marquee-ltr}
 }
 @media(max-width:640px){
   #top .hero-main .welcome3d{padding-block:1rem;padding-top:1.15rem;padding-bottom:.85rem}
+  /* English chips (Identity/Content) are wider than the Arabic ones
+     and overlapped the centred WELCOME TO kicker by 7-24px at
+     390/360px: smaller chips parked at the scene edges clear it.
+     LTR-scoped so the Arabic hero is byte-identical. */
+  html[dir="ltr"] #top .hero-main .welcome3d-chip{font-size:12px;padding:.3rem .55rem}
+  html[dir="ltr"] #top .hero-main .welcome3d-chip-0{inset-inline-start:.25rem}
+  html[dir="ltr"] #top .hero-main .welcome3d-chip-1{inset-inline-end:.25rem}
   #top .hero-main .welcome3d-chart{height:18px;margin-top:.45rem}
   #top .hero-main .welcome3d-tag{
     font-size:.84rem;

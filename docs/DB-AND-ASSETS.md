@@ -1,4 +1,4 @@
-# DB, types, lint and public assets — state and plan (2026-12-15)
+# DB, types, lint and public assets — state and plan (updated 2026-12-16)
 
 Verified by grep/diff against the repo at main `de88de5` plus the already
 present `202612150001_live_state_alignment.sql`. Nothing here was run against
@@ -14,10 +14,30 @@ never add/edit/rename files there by hand.
 | 3 | `202612130002_home_review_fixes.sql` | Restores "Three founders…" copy — superseded. Never re-run on live. |
 | 4 | `20261214063136_*.sql`, `20261214063629_*.sql` | Pricing/budget tables, contact columns, message-length trigger. |
 | 5 | `202612150001_live_state_alignment.sql` | Idempotent. `media` public, `documents` private, append-only `audit_logs`, guarded drop of `founders`/`articles.author_id`. |
+| 6 | `202612160001_contact_security_admin_grants.sql` | Encodes former manual `db/contact-security-and-lead-source.sql` + `db/admin-grants.sql`; closes public media-bucket listing. |
+| 7 | `202612160002_admin_email_verified.sql` | Verified-email admin match. Read its owner-lockout check before applying to a DB where it has not run. |
+| 8 | `202612160003_admin_bind_user_id.sql` | Binds `admin_users.user_id` from confirmed auth accounts; drops the user-editable `user_metadata` email branch. Must run after #7. |
+| 9 | `202612160004_grants_site_settings.sql` | Public `site_settings` reads limited to brand/contact/seo/analytics; broad grants narrowed. |
+| 10 | `202612160005_media_brand_columns.sql` | Encodes former manual `db/brand-groups-columns.sql` (`media.brand_*`). Note: `supabase/migrations/README.md` stops at #9 — this table and the root README are the complete order; that file is Lovable-managed and was not hand-edited. |
 
 A plain `supabase db push` / filename-ordered runner applies #2–#3 **before**
 the base tables exist and fails (or worse, half-applies). Until the squash
-below happens, rebuilds must use the table order above, manually.
+below happens, rebuilds must use the table order above, manually. No file
+is renamed or renumbered to fix this: live migration history keys on the
+existing versions, so the documented order is the fix, not a rename.
+
+### Archive policy for the 10 `db/` one-offs
+
+The `db/` files stay in place as the audit trail (each carries a STATUS
+header); they are not moved into `supabase/migrations/` and not renamed,
+because nothing runs them automatically and their headers are the record
+of what was applied by hand. Archive = the status table below: a file
+marked superseded/encoded is history only and must not be re-run; a
+manual-only file is the sole record of that schema/data until a future
+migration encodes it (as `202612160001`/`202612160005` did for three of
+them). When the squash baseline below is proven, the superseded files
+can move to `db/archive/` in the same owner-approved change — not
+before, and never the manual-only ones.
 
 ## Squash / baseline plan (owner + Lovable, not a hand edit)
 
@@ -51,14 +71,19 @@ migration history keys on those versions, and rewriting them desyncs live.
 | `about-us-cleanup.sql` | Partly superseded, now guarded | Section copy + founder media cleanup only here; `author_id`/`founders` statements errored after `202612150001`, now wrapped in existence checks. |
 | `admin-grants.sql` | Encoded in `202612160001` (2026-12-16) | Content-table write grants + `private` execute grants in no migration; admin writes 42501 without it. |
 | `contact-security-and-lead-source.sql` | Encoded in `202612160001` (2026-12-16) | Revoke anon insert + attribution columns (`intent`, `utm_*`, `gclid`, `event_id`…) in no migration. |
-| `brand-groups-columns.sql` | **Manual-only** | `media.brand_*` columns in no migration, absent from types. |
+| `brand-groups-columns.sql` | Encoded in `202612160005` (2026-12-16) | `media.brand_*` columns; verified applied live that day. Do not re-run the manual file. |
 | `master-audit-pricing-columns.sql` | **Manual-only** | `pricing_plans.deliverables_*` etc. in no migration, absent from types. |
 | `short-url-redirects.sql` | **Manual-only** (data) | Redirect rows in no migration. |
 | `seed.sql` | Fresh rebuild only | Never re-run on live; overwrites admin edits. |
 
-Open question for the owner/Lovable session: which manual-only files have
-actually been applied to live? Until confirmed, types deliberately do **not**
-claim `brand_*` / `deliverables_*` / attribution columns.
+Open question for the owner/Lovable session: which remaining manual-only
+files (`master-audit-pricing-columns.sql`, `short-url-redirects.sql`, the
+redirect rows in `live-state-drift-2026-12-15.sql`, the copy cleanup in
+`about-us-cleanup.sql`) have actually been applied to live? Until
+confirmed, types deliberately do **not** claim `deliverables_*` columns.
+A rebuild from migrations alone therefore still does not reproduce live
+pricing-detail columns or redirect rows — that gap is documented here,
+not hidden.
 
 ## Types (`src/integrations/supabase/types.ts`)
 
@@ -109,27 +134,17 @@ importers for every one; the 14 remaining `ui/` files are the real components.
 `components.json` still points the shadcn CLI at `@/components/ui`, so any of
 these can be re-added on demand. Recorded in `docs/restructure/DELETED.md`.
 
-## Public assets (`public/`, read-only in this axis — nothing deleted)
+## Public assets (`public/` — deleted locally 2026-12-16, `_headers` kept)
 
-Measured: 1,231 files, 55,853,286 bytes (53.3 MiB). 1,228 are `.svg`
-(51.0 MiB) and 1,207 of those are wrappers around a base64-embedded WebP
-raster (`<image href="data:image/webp;base64,…">`), i.e. photos paying the
-~33% base64 tax plus SVG overhead, with no responsive variants from the file
-itself. Largest single file: `case-studies/proenglish-uae/reel.b64.txt`
-(2.23 MiB).
-
-- `reel.b64.txt` is **used, do not delete**: `src/lib/case-studies-detail.ts`
-  sets it as the ProEnglish case `video`, and the case route fetches it,
-  `atob`-decodes to an MP4 blob on first play (text-only push path). Proper
-  fix (owner/code axis): ship a real `.mp4`/`.webm` (or Supabase `media`
-  bucket URL) and stream it — saves ~0.56 MiB of base64 overhead and enables
-  range requests/seeking instead of full download-then-decode.
-- SVG-wrapper extraction (asset axis, needs visual QA per image): decode each
-  embedded WebP to a plain `.webp`, generate the responsive widths the site
-  already requests, update the `src/lib` galleries that reference the `.svg`
-  paths. Expected saving ≈ 25% of the 51 MiB before any recompression.
-  Do it case-study by case-study (kanera 13 MiB, mon-me 8.1 MiB, kgy 6.1 MiB
-  first), never as a blind bulk rename — references are string paths.
-- Until then: these are static, cacheable files; the cost is repo/deploy
-  size and per-image bytes, not server load. No unused file was proven in
-  this axis, so none was removed.
+`public/` was already removed from GitHub (`a216b28`) after the R2
+migration; the local copy still held 1,231 files / 56 MB. Reference
+audit before deletion (2026-12-16): every asset path in `src/` resolves
+to R2 (`media.triovibe.agency/site/v2/…`, 751 references) except the
+logo, which `src/server.ts` serves from the Worker bundle at
+`/brand/trio-vibe-logo-v2.svg`, and `/favicon.ico`, which redirects to
+it. No test, script or config reads `public/` asset files. The local
+asset tree was therefore deleted; `public/_headers` (1 KB, security
+headers + `/admin`/`/auth` noindex + static cache policy) is the one
+file the deploy still ships from `public/`, so it stays. A stale
+`public-min/_headers` duplicate (missing the `/auth` block, referenced
+by no config) was left untouched for its owner to remove.

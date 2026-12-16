@@ -3,7 +3,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { SmartLink } from "@/components/ui/internal-link";
 import { getShellContent } from "@/lib/shell.functions";
 import { fitMetaDescription } from "@/lib/seo-text";
-import { pageHead, jsonLd, breadcrumbJsonLd } from "@/components/seo/meta";
+import { pageHead, jsonLd, breadcrumbJsonLd, pickOgImage } from "@/components/seo/meta";
 import { contactHref } from "@/lib/contact-prefill";
 import { caseCoverImage, caseStudies, caseStudyBySlug } from "@/lib/case-studies";
 import { caseDetails } from "@/lib/case-studies-detail";
@@ -29,11 +29,13 @@ export const Route = createFileRoute("/$lang/work/case/$slug")({
       siteUrl: loaderData?.content.siteUrl ?? "",
       path: `/${lang}/work/case/${params.slug}`,
       title: loaderData?.study ? `${loaderData.study.client} — ${lang === "ar" ? "دراسة حالة" : "Case study"} — Trio Vibe` : "Trio Vibe",
-      description: loaderData?.study ? fitMetaDescription(lang === "ar" ? loaderData.study.summary_ar : loaderData.study.summary_en, lang) : "",
-      ...(loaderData?.content.ogUrl ? { image: loaderData.content.ogUrl } : {}),
+      description: loaderData?.study ? fitMetaDescription(lang === "ar" ? loaderData.study.summary_ar : loaderData.study.summary_en, lang, lang === "ar" ? `${loaderData.study.challenge_ar} ${loaderData.study.strategy_ar}` : `${loaderData.study.challenge_en} ${loaderData.study.strategy_en}`) : "",
+      // The case's own cover (Arabic variant when it carries text),
+      // not the generic site OG.
+      ...(() => { const image = pickOgImage([loaderData?.study ? caseCoverImage(loaderData.study, lang === "ar") : undefined, loaderData?.content.ogUrl]); return image ? { image } : {}; })(),
     });
     return { ...head, scripts: [
-      jsonLd({ "@context": "https://schema.org", "@type": "Article", headline: loaderData?.study?.client ?? "Trio Vibe", description: loaderData?.study ? (lang === "ar" ? loaderData.study.summary_ar : loaderData.study.summary_en) : "", inLanguage: lang, author: { "@type": "Organization", name: "Trio Vibe" }, publisher: { "@type": "Organization", name: "Trio Vibe" } }),
+      jsonLd({ "@context": "https://schema.org", "@type": "Article", headline: loaderData?.study?.client ?? "Trio Vibe", description: loaderData?.study ? (lang === "ar" ? loaderData.study.summary_ar : loaderData.study.summary_en) : "", inLanguage: lang, author: { "@type": "Organization", name: "Trio Vibe" }, publisher: { "@type": "Organization", name: "Trio Vibe" }, ...(loaderData?.study ? { image: [caseCoverImage(loaderData.study, lang === "ar")] } : {}) }),
       breadcrumbJsonLd(lang, loaderData?.content.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "معرض الأعمال" : "Portfolio", `/${lang}/work`], [loaderData?.study?.client ?? "", ""]]),
     ] };
   },

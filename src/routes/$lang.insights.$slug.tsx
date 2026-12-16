@@ -7,7 +7,7 @@ import { getArticle } from "@/lib/insights.functions";
 import { localized } from "@/lib/content.types";
 import { formatDate, headingId, headings, readingTimeLabel, slugFor } from "@/lib/url";
 import { normalizeArticleBody, readingMinutes } from "@/lib/article-body";
-import { articleOgImage, pageHead, jsonLd } from "@/components/seo/meta";
+import { articleOgImage, pageHead, jsonLd, pickOgImage } from "@/components/seo/meta";
 import { MediaImage } from "@/components/ui/media-image";
 import { Cta } from "@/components/ui/cta";
 import { Downloads } from "@/components/sections/downloads";
@@ -48,18 +48,20 @@ export const Route = createFileRoute("/$lang/insights/$slug")({
     // the UAE" to an already long stored seo_title produced ~190-char
     // titles that truncated mid-word. articleSeoTitle caps at 65 chars.
     const title = article ? articleSeoTitle({ seoTitle: localized(article, "seo_title", lang), title: localized(article, "title", lang) }) : "Articles — Trio Vibe";
-    const description = article ? fitMetaDescription(localized(article, "seo_description", lang) || localized(article, "excerpt", lang), lang, localized(article, "excerpt", lang)) : "Trio Vibe Articles";
+    // Extra = excerpt + opening body text, so a short stored excerpt
+    // still composes a full snippet from the article's own words.
+    const description = article ? fitMetaDescription(localized(article, "seo_description", lang) || localized(article, "excerpt", lang), lang, `${localized(article, "excerpt", lang)} ${localized(article, "body", lang).slice(0, 600)}`) : "Trio Vibe Articles";
     // Canonical/hreflang use each language's own slug (slug_ar may differ
     // from slug_en on DB articles) instead of blindly swapping the prefix
     // on the visited URL. og:image is a real JPEG, never the SVG cover.
     // Raster cover when the article has one; otherwise the stable
-    // branded JPEG. The old per-title query URL served identical bytes
-    // under hundreds of cache keys and some crawlers dropped it.
-    const coverSrc = loaderData?.cover?.src;
+    // branded JPEG.
+    // The article's own cover: DB cover media when raster, else the
+    // generated brand cover the page itself shows. Generic OG only
+    // when the article truly has neither.
+    const coverSrc = pickOgImage([loaderData?.cover?.webpSrcSet?.split(" ")[0], loaderData?.cover?.src, article ? articleBrandCover[article.slug_en] : undefined]);
     const ogImage = article
-      ? (coverSrc && /\.(jpe?g|png|webp)(\?|$)/i.test(coverSrc) && !/\/object\/(public|sign)\//.test(coverSrc)
-          ? articleOgImage({ siteUrl: loaderData?.siteUrl ?? "", title: localized(article, "title", lang), lang, coverSrc })
-          : `${loaderData?.siteUrl ?? ""}/og-default.jpg`)
+      ? articleOgImage({ siteUrl: loaderData?.siteUrl ?? "", title: localized(article, "title", lang), lang, coverSrc })
       : loaderData?.ogUrl;
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: article ? `/${lang}/insights/${slugFor(article, lang)}` : `/${lang}/insights/${params.slug}`, ...(article ? { alternatePath: `/${lang === "ar" ? "en" : "ar"}/insights/${slugFor(article, lang === "ar" ? "en" : "ar")}` } : {}), title, description, ...(ogImage ? { image: ogImage } : {}), type: "article" });
     return { ...head, scripts: [jsonLd({ "@context": "https://schema.org", "@graph": [

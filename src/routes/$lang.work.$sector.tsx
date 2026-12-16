@@ -5,7 +5,7 @@ import type { Media } from "@/lib/content.types";
 import { cleanLegacyArabic, localized } from "@/lib/content.types";
 import { sectorDetail } from "@/lib/fallback-content";
 import { sectorAlias } from "@/lib/route-aliases";
-import { marketTitle, pageHead, jsonLd } from "@/components/seo/meta";
+import { marketTitle, pageHead, jsonLd, pickOgImage } from "@/components/seo/meta";
 import { MediaImage } from "@/components/ui/media-image";
 import { Cta } from "@/components/ui/cta";
 import { Reveal } from "@/components/ui/reveal";
@@ -24,7 +24,13 @@ export const Route = createFileRoute("/$lang/work/$sector")({
     const name = loaderData ? localized(loaderData.sector, "name", lang) : "Work";
     const title = loaderData ? marketTitle(localized(loaderData.sector, "seo_title", lang) || (lang === "ar" ? `تسويق وتصميم ${name} — Trio Vibe` : `${name} Marketing & Design Work — Trio Vibe`), lang) : "Sector work — Trio Vibe";
     const description = loaderData ? fitMetaDescription(localized(loaderData.sector, "seo_description", lang) || localized(loaderData.sector, "intro", lang), lang, localized(loaderData.sector, "intro", lang)) : "Trio Vibe work archive.";
-    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/work/${params.sector}`, title, description });
+    // Sector share image: its first real work image (WebP derivative
+    // when the stored original is an SVG wrapper), generic OG last.
+    const image = pickOgImage([
+      ...(loaderData?.items ?? []).flatMap((item) => [item.webpSrcSet?.split(" ")[0], item.src]),
+      loaderData?.ogUrl,
+    ]);
+    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/work/${params.sector}`, title, description, ...(image ? { image } : {}) });
     return { ...head, scripts: [jsonLd({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Trio Vibe", item: `${loaderData?.siteUrl ?? ""}/${lang}` },
       { "@type": "ListItem", position: 2, name: lang === "en" ? "Portfolio" : "معرض الأعمال", item: `${loaderData?.siteUrl ?? ""}/${lang}/work` },

@@ -189,15 +189,15 @@ export default {
     if (redirectTarget && (request.method === "GET" || request.method === "HEAD")) {
       return applyHeaders(request, new Response(null, { status: 301, headers: { location: redirectTarget + url.search } }), url);
     }
-    if (url.pathname === "/brand/trio-vibe-logo-v2.svg") {
+    if (url.pathname === "/brand/trio-vibe-logo-v3.svg") {
       // Owner-supplied logo, served from the bundle at a versioned path:
       // one cacheable file for header, hero, footer, loader and favicon.
       return applyHeaders(request, new Response(request.method === "HEAD" ? null : logoSvg, {
         headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" },
       }), url);
     }
-    if (url.pathname === "/favicon.ico") {
-      return applyHeaders(request, new Response(null, { status: 301, headers: { location: "/brand/trio-vibe-logo-v2.svg", "cache-control": "public, max-age=2592000, immutable" } }), url);
+    if (url.pathname === "/favicon.ico" || url.pathname === "/brand/trio-vibe-logo-v2.svg") {
+      return applyHeaders(request, new Response(null, { status: 301, headers: { location: "/brand/trio-vibe-logo-v3.svg", "cache-control": "public, max-age=2592000, immutable" } }), url);
     }
     try {
       // The SSR entry is loaded lazily inside origin: an edge-cache

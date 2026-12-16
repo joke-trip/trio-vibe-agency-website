@@ -217,7 +217,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             { rel: "preload", as: "font", type: "font/woff2", href: poppins700, crossOrigin: "anonymous" as const },
           ]),
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/svg+xml", href: "/brand/trio-vibe-logo-v2.svg" },
+      { rel: "icon", type: "image/svg+xml", href: "/brand/trio-vibe-logo-v3.svg" },
       { rel: "shortcut icon", href: "/favicon.ico" },
       { rel: "alternate", type: "application/rss+xml", title: ar ? "مقالات Trio Vibe" : "Trio Vibe Articles", href: ar ? "/rss.xml?lang=ar" : "/rss.xml" },
     ],
@@ -332,6 +332,29 @@ function RootComponent() {
       vv.removeEventListener("scroll", sync);
       document.documentElement.classList.remove("is-zoomed");
     };
+  }, []);
+  // R2 outage fallback: any image served from media.triovibe.agency
+  // that fails to load is swapped for a brand-black/orange placeholder
+  // (same box, alt text kept) instead of a broken-image icon. One
+  // capture-phase listener covers every raw <img>; MediaImage and
+  // BrandLogo keep their own onError behaviour on top of this.
+  useEffect(() => {
+    const placeholder =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='38%25' r='75%25'%3E%3Cstop offset='0%25' stop-color='%232b1a0e'/%3E%3Cstop offset='100%25' stop-color='%23050403'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23g)'/%3E%3Cellipse cx='400' cy='300' rx='190' ry='64' fill='none' stroke='%23f17f21' stroke-opacity='.55' stroke-width='3'/%3E%3Ccircle cx='400' cy='300' r='7' fill='%23f17f21'/%3E%3C/svg%3E";
+    const swap = (img: HTMLImageElement) => {
+      if (!(img.currentSrc || img.src).includes("media.triovibe.agency")) return;
+      img.removeAttribute("srcset");
+      img.src = placeholder;
+    };
+    const onError = (event: Event) => {
+      if (event.target instanceof HTMLImageElement) swap(event.target);
+    };
+    document.addEventListener("error", onError, true);
+    // Images that failed before hydration never fire error again.
+    for (const img of document.images) {
+      if (img.complete && img.naturalWidth === 0) swap(img);
+    }
+    return () => document.removeEventListener("error", onError, true);
   }, []);
   // Pause animations only while their section is offscreen; every visible
   // animation keeps running exactly as designed. The CSS class covers

@@ -15,6 +15,27 @@ npm run lint
 npm test
 ```
 
+## Lockfile, CI and formatting
+
+`package-lock.json` is the lockfile of record: CI installs with
+`npm ci`, the commands above are npm, and its root dependency set
+matches `package.json` exactly. `bun.lock` + `bunfig.toml` are legacy
+Lovable template files (the bun workspace is still named
+`tanstack_start_ts`); nothing in CI or the documented build uses them.
+They are kept, not deleted, until the Cloudflare Workers Builds
+settings are confirmed to run npm — deleting a lockfile can change
+build-tool auto-detection, so that removal is an owner-verified step,
+not a cleanup guess. Do not update dependencies through bun; it would
+fork the resolved tree away from what CI tests.
+
+CI (`.github/workflows/ci.yml`) runs typecheck, lint, tests and
+`npm run build`. Formatting is gated only on the config files that
+are prettier-clean today: the full repo measured 172
+prettier-unformatted files on 2026-12-16, so a repo-wide
+`prettier --check .` would fail every run. Land one dedicated
+formatting commit (alone, so it does not bury real diffs), then widen
+the CI format scope to `.`.
+
 ## Environment (set in Cloudflare, never commit values)
 
 Copy `.env.example` to `.env` for local work. In production set the same names
@@ -57,17 +78,24 @@ changes go through Lovable. Filename order is **not** apply order:
    public-read, `documents` bucket **private** (signed URLs only),
    append-only `audit_logs`, and `founders` + `articles.author_id` removed
    (guarded: only when `founders` is empty).
-5. Manual files in `db/` are **not** migrations and nothing runs them
+5. Then the `202612160001` … `202612160005` alignment migrations in
+   filename order (contact security + admin grants, verified-email
+   admin, user_id binding, site_settings grants, `media.brand_*`
+   columns). These encode the former manual-only `db/admin-grants.sql`,
+   `db/contact-security-and-lead-source.sql` and
+   `db/brand-groups-columns.sql`; do not re-run those files.
+6. Manual files in `db/` are **not** migrations and nothing runs them
    automatically. Some are superseded by the migrations above; others
-   (admin grants, contact security/lead-source, brand-group columns,
-   pricing detail columns, redirects) exist only there. Check the status
+   (pricing detail columns, redirects, about-us copy cleanup) exist
+   only there; the rest are superseded history — see the archive
+   table in `docs/DB-AND-ASSETS.md`. Check the status
    table in `docs/DB-AND-ASSETS.md` before running any of them, and never
    re-run full `db/seed.sql` on the live DB (it overwrites admin edits).
-6. On a fresh rebuild only: run `db/seed.sql` for site content (sections,
+7. On a fresh rebuild only: run `db/seed.sql` for site content (sections,
    sectors, work, services…), then upload the media files and the two
    content-plan PDFs to the `media` and `documents` buckets at the
    `storage_path`s the seed references.
-7. Admin access: create the admin user in Supabase Auth, add their email to
+8. Admin access: create the admin user in Supabase Auth, add their email to
    `public.admin_users` (`role = 'admin'`, `active = true`), then sign in at
    `/auth` and enrol a TOTP second factor. Editing requires MFA (`aal2`);
    RLS write policies enforce the same. "Forgot password?" on `/auth` sends a
@@ -91,5 +119,8 @@ prices or metrics.
 3. Attach the custom domain, set `SITE_URL` to that origin, and point
    Supabase Auth Site/Redirect URLs at it.
 4. `public/_headers` ships security headers and `noindex` for `/admin` and
-   `/auth`.
+   `/auth`. It is the only file left in `public/`: every image the code
+   references lives on R2 (`media.triovibe.agency/site/v2/…`) and the
+   logo is served from the Worker bundle, so the old 53 MB of local
+   `public/` assets were deleted 2026-12-16 after a reference audit.
 5. Submit `/sitemap.xml` to Search Console after the domain is live.

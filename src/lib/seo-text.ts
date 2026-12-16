@@ -1,38 +1,177 @@
 import type { Lang } from "./content.types";
 
-// Meta descriptions under ~110 chars waste the snippet; over ~155 they
-// truncate mid-word. fitMetaDescription pads a short stored description
-// with the page's own extra text first (intro/excerpt/summary already on
-// the page — nothing invented), then with the site's standing market
-// line, and trims long ones on a word boundary.
-const MARKET_LINE: Record<Lang, string> = {
-  en: "Trio Vibe is a marketing and design agency for brands in Egypt, Saudi Arabia and the UAE.",
-  ar: "Trio Vibe وكالة تسويق وتصميم لعلامات في مصر والسعودية والإمارات.",
+// Meta descriptions: aim for a complete 150–160 character snippet.
+// The old logic padded short descriptions with whole extra sentences
+// and then hard-trimmed the overshoot with a trailing "…", so most
+// pages shipped a visibly truncated description. Now text is composed
+// sentence by sentence (then clause by clause) up to the limit, and
+// anything that must be cut is cut on a word boundary and closed with
+// a full stop — never an ellipsis, never mid-word. Sentences carrying
+// numbers (owner metrics, prices, counts) are kept ahead of plain
+// filler so trimming never silently drops them.
+export const META_DESCRIPTION_MAX = 160;
+const META_DESCRIPTION_TARGET = 150;
+// Standing filler, longest first, always added as a whole sentence:
+// the variant that fits the remaining room wins, so a short excerpt
+// still lands near 150 chars without a word-cut market line. Market
+// variants are skipped when the page copy already names the markets,
+// diagnostic variants when it already offers the diagnostic.
+const FILLER_LINES: Record<Lang, { kind: "market" | "diagnostic"; text: string }[]> = {
+  en: [
+    { kind: "diagnostic", text: "Book a marketing diagnostic and we reply within one business day with the starting point and first fix." },
+    { kind: "market", text: "Trio Vibe is a marketing and design agency for brands in Egypt, Saudi Arabia and the UAE." },
+    { kind: "market", text: "For brands in Egypt, Saudi Arabia and the UAE, from Trio Vibe." },
+    { kind: "market", text: "From Trio Vibe, for brands in Egypt, Saudi and the UAE." },
+    { kind: "diagnostic", text: "Book a diagnostic; we reply within one business day." },
+  ],
+  ar: [
+    { kind: "diagnostic", text: "احجز تشخيص تسويقي ونرد خلال يوم عمل واحد بنقطة البداية وأول إصلاح." },
+    { kind: "market", text: "Trio Vibe وكالة تسويق وتصميم لعلامات في مصر والسعودية والإمارات." },
+    { kind: "market", text: "لعلامات في مصر والسعودية والإمارات، من Trio Vibe." },
+    { kind: "diagnostic", text: "احجز تشخيص تسويقي ونرد خلال يوم عمل واحد." },
+  ],
 };
-const DIAGNOSTIC_LINE: Record<Lang, string> = {
-  en: "Book a marketing diagnostic and we reply within one business day with the starting point and first fix.",
-  ar: "احجز تشخيص تسويقي ونرد خلال يوم عمل واحد بنقطة البداية وأول إصلاح.",
-};
+const DANGLING =
+  /\s+(?:&|and|or|in|on|for|with|of|to|the|a|an|في|و|أو|مع|من|إلى|على|عن|أن)$/i;
 
 function clean(value: string | null | undefined): string {
-  return (value ?? "").replace(/\s+/g, " ").trim();
+  // Descriptions may be composed from markdown body text; strip the
+  // markup so no "#", "*" or link syntax reaches the snippet.
+  return (value ?? "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[#>*_`~]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
-function trimTo(value: string, max = 155): string {
-  if (value.length <= max) return value;
-  return value.slice(0, max - 1).replace(/\s+\S*$/, "").replace(/[\s:،,؛;-]+$/, "") + "…";
+function sentences(value: string): string[] {
+  return value
+    .split(/(?<=[.!؟])\s+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+function clauses(sentence: string): string[] {
+  return sentence
+    .split(/(?<=[,،;؛])\s+|\s+—\s+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+function hasNumber(value: string): boolean {
+  return /\d/.test(value);
+}
+function closeSentence(value: string): string {
+  const trimmed = value
+    .replace(/[\s,،;؛:—–-]+$/, "")
+    .replace(DANGLING, "")
+    .replace(/[\s,،;؛:—–-]+$/, "")
+    .trim();
+  if (!trimmed) return trimmed;
+  return /[.!؟]$/.test(trimmed) ? trimmed : `${trimmed}.`;
 }
 
-export function fitMetaDescription(primary: string | null | undefined, lang: Lang, extra?: string | null): string {
-  let description = clean(primary);
-  const extraText = clean(extra);
-  if (description.length < 110 && extraText && !description.includes(extraText)) {
-    description = description ? `${description} ${extraText}` : extraText;
+/** Cut an over-long description to <= max chars without an ellipsis:
+ * prefer a sentence end near the limit, then a clause end, then a
+ * word boundary. The result always reads as a finished sentence. */
+export function trimMetaDescription(value: string, max = META_DESCRIPTION_MAX): string {
+  const text = clean(value);
+  if (text.length <= max) return text;
+  const window = text.slice(0, max);
+  const sentenceEnd = Math.max(
+    window.lastIndexOf(". "),
+    window.lastIndexOf("! "),
+    window.lastIndexOf("؟ "),
+  );
+  if (sentenceEnd >= 135) return text.slice(0, sentenceEnd + 1).trim();
+  const clauseEnd = Math.max(
+    window.lastIndexOf(", "),
+    window.lastIndexOf("، "),
+    window.lastIndexOf("; "),
+    window.lastIndexOf("؛ "),
+  );
+  if (clauseEnd >= 145) return closeSentence(text.slice(0, clauseEnd));
+  const wordEnd = window.lastIndexOf(" ");
+  return closeSentence(wordEnd > 40 ? window.slice(0, wordEnd) : window);
+}
+
+export function fitMetaDescription(
+  primary: string | null | undefined,
+  lang: Lang,
+  extra?: string | null,
+): string {
+  const parts: string[] = [];
+  const length = () => parts.join(" ").length;
+  const alreadyIn = (candidate: string) => {
+    const probe = candidate.replace(/[.!؟,،;؛]+$/, "").slice(0, 48);
+    return probe.length > 12 && parts.join(" ").includes(probe);
+  };
+  const add = (candidate: string, ceiling = META_DESCRIPTION_MAX): boolean => {
+    const next = clean(candidate);
+    if (!next || alreadyIn(next)) return false;
+    if (length() + (parts.length ? 1 : 0) + next.length > ceiling) return false;
+    parts.push(next);
+    return true;
+  };
+  // Fill the remaining room with whole clauses of a sentence that does
+  // not fit whole, so the snippet lands in the 150–160 band instead
+  // of stopping short or overshooting into a hard trim.
+  const addPartial = (sentence: string, ceiling = META_DESCRIPTION_MAX) => {
+    for (const clause of clauses(sentence)) {
+      if (alreadyIn(clause)) continue;
+      if (length() >= Math.min(META_DESCRIPTION_TARGET, ceiling)) return;
+      if (!add(clause, ceiling)) {
+        const room = ceiling - length() - (parts.length ? 1 : 0);
+        if (room >= 24) {
+          const cut = trimMetaDescription(clause, room);
+          if (cut.length >= 24) parts.push(cut);
+        }
+        return;
+      }
+    }
+  };
+  const addText = (value: string | null | undefined, allowPartial = true) => {
+    const list = sentences(clean(value));
+    if (!list.length) return;
+    // Topic sentence first; after that, number-bearing sentences jump
+    // the queue so a long source cannot push owner figures out.
+    const numeric = list.slice(1).filter(hasNumber);
+    const ordered = [
+      list[0]!,
+      ...numeric,
+      ...list.slice(1).filter((sentence) => !hasNumber(sentence)),
+    ];
+    // Reserve room for the number-bearing sentences: a long opening
+    // sentence must not fill the whole snippet before they are seen.
+    const reserve = numeric.length ? numeric.join(" ").length + 1 : 0;
+    ordered.forEach((sentence, index) => {
+      // Primary and extra are often the same stored text (seo
+      // description == excerpt): never repeat a sentence to pad.
+      if (alreadyIn(sentence)) return;
+      if (length() >= META_DESCRIPTION_TARGET && index > 0 && !hasNumber(sentence)) return;
+      const ceiling =
+        index === 0 && reserve > 0 && reserve < META_DESCRIPTION_MAX - 40
+          ? META_DESCRIPTION_MAX - reserve
+          : META_DESCRIPTION_MAX;
+      if (!add(sentence, ceiling) && allowPartial) addPartial(sentence, ceiling);
+    });
+  };
+
+  addText(primary);
+  if (length() < META_DESCRIPTION_TARGET) addText(extra);
+  while (length() < META_DESCRIPTION_TARGET) {
+    const current = parts.join(" ");
+    const filler = FILLER_LINES[lang].find(
+      (line) =>
+        !(line.kind === "market" && /Egypt|مصر/.test(current)) &&
+        !(line.kind === "diagnostic" && /diagnostic|تشخيص/i.test(current)) &&
+        !alreadyIn(line.text) &&
+        length() + (parts.length ? 1 : 0) + line.text.length <= META_DESCRIPTION_MAX,
+    );
+    if (!filler || !add(filler.text)) break;
   }
-  if (description.length < 110 && !description.includes(MARKET_LINE[lang].slice(0, 24))) {
-    description = description ? `${description} ${MARKET_LINE[lang]}` : MARKET_LINE[lang];
-  }
-  if (description.length < 110) description = `${description} ${DIAGNOSTIC_LINE[lang]}`;
-  return trimTo(description);
+  const description = parts.join(" ");
+  return description.length > META_DESCRIPTION_MAX
+    ? trimMetaDescription(description)
+    : closeSentence(description);
 }
 
 /** Pagination search param that never 500s: page=0, page=abc, page=-3

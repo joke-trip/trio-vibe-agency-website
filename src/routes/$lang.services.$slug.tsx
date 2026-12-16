@@ -3,7 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getServiceContent } from "@/lib/pages.functions";
 import { localized } from "@/lib/content.types";
-import { marketTitle, pageHead, jsonLd } from "@/components/seo/meta";
+import { marketTitle, pageHead, jsonLd, pickOgImage } from "@/components/seo/meta";
 import { priceRangeFor, serviceIncludes } from "@/lib/fallback-content";
 import { Cta } from "@/components/ui/cta";
 import { Reveal } from "@/components/ui/reveal";
@@ -23,7 +23,13 @@ export const Route = createFileRoute("/$lang/services/$slug")({
     const service = loaderData?.service;
     const title = service ? marketTitle(localized(service, "seo_title", lang) || (lang === "ar" ? `خدمات ${localized(service, "title", lang)} — Trio Vibe` : `${localized(service, "title", lang)} Services — Trio Vibe`), lang) : "Service — Trio Vibe";
     const description = service ? fitMetaDescription(localized(service, "seo_description", lang) || localized(service, "intro", lang), lang, localized(service, "intro", lang)) : "Trio Vibe service.";
-    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/services/${params.slug}`, title, description });
+    // Service-specific share image: the service's investigation prop,
+    // else its discipline detective — never the generic OG when the
+    // page itself shows a mapped visual.
+    const ogService = service ? ogServiceBySlug.get(service.slug) : undefined;
+    const roleId = (ogService?.role ?? ({ Strategy: "market-strategist", Brand: "brand-architect", Content: "content-producer", Performance: "media-planner", Web: "experience-designer" } as Record<string, string>)[service?.discipline ?? ""]) as DetectiveRoleId | undefined;
+    const image = pickOgImage([ogService?.prop, roleId ? detectiveRoleById(roleId).detective : undefined, loaderData?.ogUrl]);
+    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/services/${params.slug}`, title, description, ...(image ? { image } : {}) });
     const graph: object[] = [
       { "@type": "Service", name: service ? localized(service, "title", lang) : "Service", provider: { "@type": "Organization", name: "Trio Vibe" }, areaServed: ["Egypt", "Saudi Arabia", "UAE"], description },
       { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Trio Vibe", item: `${loaderData?.siteUrl ?? ""}/${lang}` }, { "@type": "ListItem", position: 2, name: lang === "ar" ? "الخدمات" : "Services", item: `${loaderData?.siteUrl ?? ""}/${lang}/services` }, { "@type": "ListItem", position: 3, name: title }] },

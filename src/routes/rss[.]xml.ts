@@ -49,9 +49,13 @@ export const Route = createFileRoute("/rss.xml")({
       const link = `${origin}/${lang}/insights/${encodeURIComponent(slug)}`;
       return [`<item><title>${xml(title)}</title><link>${xml(link)}</link><guid isPermaLink="true">${xml(link)}</guid><description>${xml(localized(article, "excerpt", lang))}</description><pubDate>${new Date(article.published_at!).toUTCString()}</pubDate></item>`];
     }).join("");
+    // lastBuildDate is the newest item's date, not render time: a
+    // per-render timestamp changed the feed body (and its ETag) on
+    // every request, so revalidation could never answer 304.
+    const lastBuild = published[0] ? new Date(published[0].published_at!).toUTCString() : now.toUTCString();
     const self = `${origin}/rss.xml${lang === "ar" ? "?lang=ar" : ""}`;
     const channelTitle = lang === "ar" ? seo.title_ar : seo.title_en;
     const channelDescription = lang === "ar" ? seo.description_ar : seo.description_en;
-    return new Response(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${xml(channelTitle)}</title><link>${xml(`${origin}/${lang}/insights`)}</link><description>${xml(channelDescription)}</description><language>${lang}</language><atom:link href="${xml(self)}" rel="self" type="application/rss+xml"/><lastBuildDate>${now.toUTCString()}</lastBuildDate>${items}</channel></rss>`, { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": CACHE } });
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${xml(channelTitle)}</title><link>${xml(`${origin}/${lang}/insights`)}</link><description>${xml(channelDescription)}</description><language>${lang}</language><atom:link href="${xml(self)}" rel="self" type="application/rss+xml"/><lastBuildDate>${lastBuild}</lastBuildDate>${items}</channel></rss>`, { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": CACHE } });
   } } },
 });

@@ -41,9 +41,9 @@ export function DetectiveRoleCard({
           <p className="text-xs font-black uppercase tracking-[0.16em] text-primary rtl:tracking-normal">
             {ar ? "ملف المحقق" : "Detective file"}
           </p>
-          <h3 className="mt-1 font-display text-xl font-black leading-tight sm:text-2xl">
+          <p className="mt-1 font-display text-xl font-black leading-tight rtl:leading-[1.4] sm:text-2xl">
             {ar ? role.title_ar : role.title_en}
-          </h3>
+          </p>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             {ar ? role.job_ar : role.job_en}
           </p>

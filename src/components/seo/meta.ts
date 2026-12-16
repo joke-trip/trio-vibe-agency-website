@@ -1,19 +1,75 @@
 import type { Lang } from "@/lib/content.types";
 import { isIndexableSiteUrl } from "@/lib/site-url";
+import { trimMetaDescription } from "@/lib/seo-text";
 
-export function fitTitle(title: string): string {
-  let value = title.trim();
-  if (value.length <= 75) return value;
-  value = value.replace(/\s+— Trio Vibe$/, "");
-  if (value.length <= 75) return value;
-  const cut = value.slice(0, 61);
-  const boundary = Math.max(cut.lastIndexOf(" "), cut.lastIndexOf("،"), cut.lastIndexOf(","));
-  // Never end on the separator itself ("...Services in Egypt,") or on a
-  // dangling conjunction/preposition the cut stranded.
-  return (boundary > 24 ? cut.slice(0, boundary) : value.slice(0, 60))
+export const TITLE_MAX = 60;
+const TITLE_DANGLING =
+  /\s+(?:&|and|or|in|on|for|with|of|to|the|a|an|في|و|أو|مع|من|إلى|على|عن)$/i;
+
+function stripTitleTail(value: string): string {
+  return value
     .replace(/[\s,،;؛:—–-]+$/, "")
-    .replace(/\s+(?:&|and|in|on|for|with|في|و|مع|من)$/i, "")
+    .replace(TITLE_DANGLING, "")
+    .replace(/[\s,،;؛:—–-]+$/, "")
     .trim();
+}
+
+/** Fit a search title to <= 60 chars with the least meaning loss:
+ * compact the market names first ("Saudi Arabia" -> "Saudi", "the UAE"
+ * -> "UAE"), then drop the brand suffix before dropping topic words,
+ * then keep a number-bearing segment, and only as a last resort cut
+ * on a word boundary. Never an ellipsis, never mid-word, and a cut
+ * inside a market enumeration ("Egypt, Saudi & UAE" /
+ * "مصر والسعودية والإمارات") backs up instead of implying a shorter
+ * market list than the page actually serves. */
+export function fitTitle(title: string, max = TITLE_MAX): string {
+  const value = title.replace(/\s+/g, " ").trim();
+  if (value.length <= max) return value;
+  const compact = value
+    .replace(/United Arab Emirates/g, "UAE")
+    .replace(/Saudi Arabia/g, "Saudi")
+    .replace(/\bthe UAE\b/g, "UAE");
+  if (compact.length <= max) return compact;
+  const core = compact.replace(/\s+— Trio Vibe$/, "");
+  if (core.length <= max) return core;
+  // A segment carrying owner numbers outranks later plain segments.
+  const segments = core.split(/\s+—\s+|\s+\|\s+|:\s+/).map((s) => s.trim()).filter(Boolean);
+  const numeric = segments.slice(1).find((segment) => /\d/.test(segment));
+  if (numeric && segments[0] && `${segments[0]} — ${numeric}`.length <= max) {
+    return `${segments[0]} — ${numeric}`;
+  }
+  const cut = core.slice(0, max);
+  const boundary = cut.lastIndexOf(" ");
+  let trimmed = stripTitleTail(boundary > 24 ? cut.slice(0, boundary) : cut);
+  const rest = core.slice(trimmed.length).trim();
+  const lastWord = trimmed.split(" ").at(-1) ?? "";
+  // Enumeration guard: "...in Egypt, Saudi" + "& UAE" and
+  // "...مصر والسعودية" + "والإمارات" both claim a market list the
+  // page does not stop at; back up one item instead.
+  if (/^(&|and\b)/i.test(rest) && trimmed.includes(",") && trimmed.length > 30) {
+    trimmed = stripTitleTail(trimmed.slice(0, trimmed.lastIndexOf(",")));
+  } else if (/^و\S+/.test(rest) && /^و\S+$/.test(lastWord) && trimmed.length > 30) {
+    trimmed = stripTitleTail(trimmed.slice(0, trimmed.length - lastWord.length));
+  }
+  return trimmed;
+}
+
+/** First usable share image from page-specific candidates (article
+ * cover, service prop, case cover, sector work). Social crawlers
+ * reject SVG and signed/expiring storage URLs, so those never win
+ * over the branded default; returns undefined when nothing specific
+ * is usable and the caller should keep the generic OG image. */
+export function pickOgImage(
+  candidates: (string | null | undefined)[],
+): string | undefined {
+  return candidates.find(
+    (image): image is string =>
+      Boolean(image) &&
+      /\.(jpe?g|png|webp)(\?|$)/i.test(image!) &&
+      !/\/object\/(public|sign)\//.test(image!) &&
+      !/^http:\/\//i.test(image!) &&
+      !/^data:/i.test(image!),
+  );
 }
 
 export function pageHead({ lang, siteUrl, path, title, description, image, type = "website", alternatePath }: {
@@ -35,12 +91,12 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
   if (segments.filter((s) => s.trim() === "Trio Vibe").length > 1) {
     cleanTitle = segments.filter((s, i) => s.trim() !== "Trio Vibe" || i === segments.length - 1).join(" — ");
   }
-  // Short meta: search snippets cut ~155 chars; trim on a word boundary
-  // instead of shipping a description that truncates mid-word.
+  // Short meta: search snippets cut ~155 chars; trim to a finished
+  // sentence at <=160 chars instead of shipping a trailing "…".
   if (lang === "ar" && cleanTitle === "Trio Vibe — وكالة الإبداع والنمو") cleanTitle = "وكالة تسويق وتصميم في مصر والسعودية والإمارات — Trio Vibe";
-  if (lang === "en" && /^(Trio Vibe — )?((Creative|Marketing) (&|and) (Growth|Design) Agency)( — Trio Vibe)?$/.test(cleanTitle)) cleanTitle = "Marketing & Design Agency in Egypt, Saudi Arabia & the UAE — Trio Vibe";
+  if (lang === "en" && /^(Trio Vibe — )?((Creative|Marketing) (&|and) (Growth|Design) Agency)( — Trio Vibe)?$/.test(cleanTitle)) cleanTitle = "Marketing & Design Agency in Egypt, Saudi & UAE — Trio Vibe";
   cleanTitle = fitTitle(cleanTitle);
-  const shortDescription = description.length > 155 ? description.slice(0, 152).replace(/\s+\S*$/, "") + "…" : description;
+  const shortDescription = trimMetaDescription(description);
   const altPath = alternatePath ?? path.replace(/^\/(en|ar)/, lang === "en" ? "/ar" : "/en");
   const alternate = abs(altPath);
   // x-default is the Arabic version of THIS page. Deriving it by swapping
@@ -95,36 +151,43 @@ export function jsonLd(value: object) {
 }
 
 /** Search title with keyword + market. DB seo titles are often just
- * "أعمال التجميل — Trio Vibe"; append the market when it is missing instead
- * of shipping a title no one searches for. */
+ * "أعمال التجميل — Trio Vibe"; append the market when it is missing and
+ * it fits in 60 chars (compact market names first). When appending
+ * would force truncating the topic itself, the topic wins: a complete
+ * service title beats a market list with the service cut off. */
 export function marketTitle(title: string, lang: Lang): string {
-  const clean = title.trim();
-  if (!clean) return lang === "ar" ? "وكالة تسويق وتصميم في مصر والسعودية والإمارات — Trio Vibe" : "Marketing & Design Agency in Egypt, Saudi Arabia & the UAE — Trio Vibe";
+  const clean = title.replace(/\s+/g, " ").trim();
+  if (!clean) return lang === "ar" ? "وكالة تسويق وتصميم في مصر والسعودية والإمارات — Trio Vibe" : "Marketing & Design Agency in Egypt, Saudi & UAE — Trio Vibe";
   const hasUae = lang === "ar" ? /الإمارات/.test(clean) : /UAE|United Arab Emirates/i.test(clean);
-  if (hasUae) return clean;
+  if (hasUae) return fitTitle(clean);
   // Partial market ("Egypt & Saudi Arabia") gets upgraded, not duplicated.
   const upgraded = lang === "ar"
     ? clean.replace(/مصر والسعودية/g, "مصر والسعودية والإمارات")
-    : clean.replace(/Egypt\s*&\s*Saudi Arabia/gi, "Egypt, Saudi Arabia & the UAE").replace(/Egypt and Saudi Arabia/gi, "Egypt, Saudi Arabia and the UAE");
-  if (upgraded !== clean) return upgraded;
-  const market = lang === "ar" ? "في مصر والسعودية والإمارات" : "in Egypt, Saudi Arabia & the UAE";
-  const withMarket = clean.includes("— Trio Vibe")
-    ? clean.replace("— Trio Vibe", `${market} — Trio Vibe`)
-    : `${clean} ${market} — Trio Vibe`;
-  if (withMarket.length <= 75) return withMarket;
-  const withoutBrand = withMarket.replace(/\s+— Trio Vibe$/, "");
-  return withoutBrand.length <= 75 ? withoutBrand : fitTitle(withoutBrand);
+    : clean.replace(/Egypt\s*&\s*Saudi Arabia/gi, "Egypt, Saudi & UAE").replace(/Egypt and Saudi Arabia/gi, "Egypt, Saudi and UAE");
+  if (upgraded !== clean) return fitTitle(upgraded);
+  const markets = lang === "ar"
+    ? ["في مصر والسعودية والإمارات"]
+    : ["in Egypt, Saudi Arabia & the UAE", "in Egypt, Saudi & UAE"];
+  for (const market of markets) {
+    const withMarket = clean.includes("— Trio Vibe")
+      ? clean.replace("— Trio Vibe", `${market} — Trio Vibe`)
+      : `${clean} ${market} — Trio Vibe`;
+    if (withMarket.length <= TITLE_MAX) return withMarket;
+    const withoutBrand = withMarket.replace(/\s+— Trio Vibe$/, "");
+    if (withoutBrand.length <= TITLE_MAX) return withoutBrand;
+  }
+  return fitTitle(clean);
 }
 
-/** Per-article og:image. Article covers on disk are SVG, which social
- * crawlers refuse, so never ship one: use a real raster cover when the
- * article has one (DB media), otherwise the og-default.jpg route keyed
- * by the article title so each article still gets its own share image
- * URL (the route serves the branded 1200x630 JPEG). */
+/** Per-article og:image: the article's own raster cover first (DB
+ * cover media, else its generated brand cover on R2 — the same image
+ * the article page shows), and only when neither exists the branded
+ * og-default.jpg route. SVG covers never ship: crawlers refuse them. */
 export function articleOgImage({ siteUrl, title, lang, coverSrc }: {
   siteUrl: string; title: string; lang: Lang; coverSrc?: string | null | undefined;
 }): string {
-  if (coverSrc && /\.(jpe?g|png|webp)(\?|$)/i.test(coverSrc) && !/\/object\/(public|sign)\//.test(coverSrc)) return coverSrc.startsWith("/") && /^https?:\/\//.test(siteUrl) ? `${siteUrl.replace(/\/$/, "")}${coverSrc}` : coverSrc;
+  const cover = pickOgImage([coverSrc]);
+  if (cover) return cover.startsWith("/") && /^https?:\/\//.test(siteUrl) ? `${siteUrl.replace(/\/$/, "")}${cover}` : cover;
   const base = /^https?:\/\//.test(siteUrl) ? siteUrl.replace(/\/$/, "") : "";
   // The og route serves one branded image and ignores title/lang;
   // per-article query strings only fragmented its immutable cache.

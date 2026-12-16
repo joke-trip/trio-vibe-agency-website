@@ -7,7 +7,7 @@ import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
 import { isRemovedMedia } from "./brand-groups";
 import { articleCoverSector, articleLinks, categoryAlias, fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices, UNPUBLISHED_FALLBACK_SLUGS } from "./fallback-content";
-import { ogArticleBodies } from "./og-article-bodies.server";
+import { ogArticleMeta } from "./og-article-meta.server";
 import { normalizeArticleBody, readingMinutes } from "./article-body";
 import { COLUMNS, mediaSelect } from "./columns";
 import { cachedContent } from "./server-cache";
@@ -90,11 +90,12 @@ async function loadInsights(data: { lang: "en" | "ar"; query: string; category: 
     const deepen = (row: Tables<"articles">) => fillGaps(row as unknown as Record<string, unknown>, fallbackArticles.find((a) => a.slug_en === row.slug_en) as unknown as Record<string, unknown> | undefined, ["title_ar", "title_en", "excerpt_ar", "excerpt_en", "seo_title_ar", "seo_title_en", "seo_description_ar", "seo_description_en"]) as unknown as Tables<"articles">;
     // Deepest first: the 48 transferred long-form articles carry no
     // verified publish date, so date ordering buried them behind the 11
-    // short dated pieces. Rank by real body length (the transferred
-    // bodies live in ogArticleBodies), newest first only as a tiebreak.
+    // short dated pieces. Rank by real body length (precomputed in
+    // og-article-meta.server.ts so list pages never parse the ~1.9MB
+    // of body text), newest first only as a tiebreak.
     const depth = (row: Tables<"articles">) => {
-      const full = ogArticleBodies[row.slug_en];
-      return full ? full.en.length + full.ar.length : (row.body_en?.length ?? 0) + (row.body_ar?.length ?? 0);
+      const meta = ogArticleMeta[row.slug_en];
+      return meta ? meta.depth : (row.body_en?.length ?? 0) + (row.body_ar?.length ?? 0);
     };
     const merged = ([...dbArticles.map((row) => deepen({ ...row, body_ar: "", body_en: "" } as unknown as Tables<"articles">)), ...local] as Tables<"articles">[])
       .sort((a, b) => depth(b) - depth(a) || Date.parse(b.published_at ?? b.created_at) - Date.parse(a.published_at ?? a.created_at));
@@ -108,11 +109,11 @@ async function loadInsights(data: { lang: "en" | "ar"; query: string; category: 
     // bodies are stripped from the list payload. The card therefore shows
     // exactly what the article page shows — no hardcoded minute table.
     const articles = merged.slice((data.page - 1) * PAGE_SIZE, data.page * PAGE_SIZE).map((a) => {
-      const full = ogArticleBodies[a.slug_en];
+      const meta = ogArticleMeta[a.slug_en];
       return {
         ...a, body_ar: "", body_en: "",
-        reading_minutes_en: readingMinutes(normalizeArticleBody(full?.en ?? a.body_en ?? a.excerpt_en ?? "", "en"), "en"),
-        reading_minutes_ar: readingMinutes(normalizeArticleBody(full?.ar ?? a.body_ar ?? a.excerpt_ar ?? "", "ar"), "ar"),
+        reading_minutes_en: meta?.minutesEn ?? readingMinutes(normalizeArticleBody(a.body_en ?? a.excerpt_en ?? "", "en"), "en"),
+        reading_minutes_ar: meta?.minutesAr ?? readingMinutes(normalizeArticleBody(a.body_ar ?? a.excerpt_ar ?? "", "ar"), "ar"),
       };
     });
     const usedCategorySlugs = new Set([...dbArticles, ...fallbackArticles].map((a) => fallbackCategories.find((c) => c.id === a.category_id)?.slug).filter(Boolean));
@@ -120,7 +121,7 @@ async function loadInsights(data: { lang: "en" | "ar"; query: string; category: 
     // Featured is the deepest article, not the featured flag: that flag
     // sits on a short seed article and would headline the thin piece.
     const featured = data.page === 1 && !data.query && !data.category
-      ? articles.find((item) => item.featured && ogArticleBodies[item.slug_en]) ?? articles[0] ?? null
+      ? articles.find((item) => item.featured && ogArticleMeta[item.slug_en]) ?? articles[0] ?? null
       : null;
     // Covers are local generated WebP files now: no media query, no
     // signing round-trip, no sector-archive lookup per article.
@@ -138,6 +139,10 @@ export const getArticle = createServerFn({ method: "GET" })
   .handler(async ({ data }) => cachedContent(`article|${data.lang}|${data.slug}|${requestSiteUrl(process.env["SITE_URL"])}`, () => loadArticle(data)));
 
 async function loadArticle(data: { lang: "en" | "ar"; slug: string }) {
+    // Dynamic import: the ~1.9MB of transferred body text is its own
+    // chunk, parsed only by article pages — never by the insights
+    // list (which ranks/labels from og-article-meta.server.ts).
+    const { ogArticleBodies } = await import("./og-article-bodies.server");
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls, admin } = await context(client, data.lang);
     // Fast path: the 11 published articles live in fallback-content with
@@ -181,9 +186,20 @@ async function loadArticle(data: { lang: "en" | "ar"; slug: string }) {
     if (!articleResult.data && !articleResult.error) {
       articleResult = await bySlug(data.lang === "ar" ? "slug_en" : "slug_ar");
     }
-    if (articleResult.error) throw new Error("Published content is temporarily unavailable.");
+    // A DB error must not 500 an article the code catalogue can serve:
+    // fall through to the fallback copy below (suppression and
+    // code-unpublished checks still apply). Only when no fallback
+    // exists does the error propagate, so server-cache/edge
+    // stale-if-error can answer instead of a blank or invented page.
+    if (articleResult.error) {
+      const candidate = fallbackArticles.find((a) => a.slug_en === data.slug || a.slug_ar === data.slug);
+      if (!candidate || UNPUBLISHED_FALLBACK_SLUGS.has(candidate.slug_en)) {
+        throw new Error("Published content is temporarily unavailable.");
+      }
+      console.error("[content] article query failed, serving fallback:", articleResult.error.message);
+    }
     const localCandidate = !articleResult.data ? fallbackArticles.find((a) => a.slug_en === data.slug || a.slug_ar === data.slug) : undefined;
-    const localArticle = localCandidate && !(await suppressedFallbackSlugs("articles", [localCandidate.slug_en])).has(localCandidate.slug_en) ? localCandidate : undefined;
+    const localArticle = localCandidate && !UNPUBLISHED_FALLBACK_SLUGS.has(localCandidate.slug_en) && !(await suppressedFallbackSlugs("articles", [localCandidate.slug_en])).has(localCandidate.slug_en) ? localCandidate : undefined;
     if (!articleResult.data && !localArticle) return null;
     const rawArticle: Tables<"articles"> = (articleResult.data ?? localArticle)!;
     const fbMatch = fallbackArticles.find((a) => a.slug_en === rawArticle.slug_en);

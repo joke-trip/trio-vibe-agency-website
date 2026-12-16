@@ -148,12 +148,21 @@ export function publicCacheControl(_kind: CacheKind): string {
 /** Weak ETag from the body alone (cyrb53; not security). Deliberately
  *  version-independent: identical HTML keeps the same validator
  *  across deploys, so revalidation stays a 304 instead of a full
- *  re-download after every release. */
+ *  re-download after every release.
+ *
+ *  One volatile field is excluded from the hash: TanStack Router's
+ *  dehydrated match timestamps (`{i:"#$lang#ar",u:<epoch-ms>,s:"success"}`)
+ *  change on every SSR render, so hashing them verbatim minted a new
+ *  ETag for byte-identical content and If-None-Match never answered
+ *  304 (verified live 2026-12-16: two renders of /ar differed only in
+ *  those three `u:` values). The pattern is anchored to the match
+ *  serialization shape so article text is never normalized away. */
 export function etagFor(body: string): string {
+  const stable = body.replace(/(\{i:"[^"]*",u:)\d{10,}(,s:")/g, "$10$2");
   let h1 = 0xdeadbeef ^ body.length;
   let h2 = 0x41c6ce57 ^ body.length;
-  for (let i = 0; i < body.length; i++) {
-    const ch = body.charCodeAt(i);
+  for (let i = 0; i < stable.length; i++) {
+    const ch = stable.charCodeAt(i);
     h1 = Math.imul(h1 ^ ch, 2654435761);
     h2 = Math.imul(h2 ^ ch, 1597334677);
   }
@@ -187,6 +196,32 @@ export function addVary(headers: Headers, ...values: string[]): void {
 }
 
 type WaitCtx = { waitUntil?: (p: Promise<unknown>) => void };
+
+// Background SWR revalidation throttle, per cache key per isolate.
+// Only resolved timestamps are stored (never the revalidation
+// Promise — sharing one across requests is what Workers forbids).
+// Without this, every request inside the SWR window spawned a full
+// background SSR render, so a popular page in that window turned
+// each hit into origin CPU — the burst pattern behind intermittent
+// Cloudflare 503/1102s. One revalidation per key per minute per
+// isolate is plenty: the entry is already being served stale.
+export const EDGE_REVALIDATE_THROTTLE_MS = 60_000;
+const MAX_REVALIDATION_KEYS = 200;
+const lastRevalidationAt = new Map<string, number>();
+
+function claimRevalidation(key: string): boolean {
+  const now = Date.now();
+  const last = lastRevalidationAt.get(key);
+  if (last !== undefined && now - last < EDGE_REVALIDATE_THROTTLE_MS) return false;
+  lastRevalidationAt.delete(key);
+  lastRevalidationAt.set(key, now);
+  while (lastRevalidationAt.size > MAX_REVALIDATION_KEYS) {
+    const oldest = lastRevalidationAt.keys().next().value;
+    if (oldest === undefined) break;
+    lastRevalidationAt.delete(oldest);
+  }
+  return true;
+}
 type EdgeCache = {
   match: (key: Request) => Promise<Response | undefined>;
   put: (key: Request, res: Response) => Promise<void>;
@@ -347,15 +382,18 @@ export async function withEdgeCache(
     ? new Request(request.url, { method: "GET", headers: request.headers })
     : undefined;
   if (entry && entry.age < EDGE_SWR_MS) {
-    // Revalidate in the background; store() validates, so a broken
+    // Revalidate in the background, throttled per key (see
+    // claimRevalidation); store() validates, so a broken
     // revalidation can never overwrite the good stale entry. The
     // promise is created and consumed inside this request's
     // waitUntil scope — it is never shared with another request.
-    (ctx as WaitCtx)?.waitUntil?.(
-      origin(getRequest)
-        .then(async (res) => { if (res.status === 200) await store(res, await res.text()); })
-        .catch(() => undefined),
-    );
+    if (claimRevalidation(key.url)) {
+      (ctx as WaitCtx)?.waitUntil?.(
+        origin(getRequest)
+          .then(async (res) => { if (res.status === 200) await store(res, await res.text()); })
+          .catch(() => undefined),
+      );
+    }
     return serveCached(request, kind, entry, "STALE", version);
   }
 
@@ -379,7 +417,17 @@ export async function withEdgeCache(
   }
 
   if (fresh.status === 200) {
-    const body = await fresh.text();
+    let body: string;
+    try {
+      body = await fresh.text();
+    } catch (error) {
+      // A body stream that dies mid-read is an origin failure like
+      // any other: serve the last good copy instead of letting the
+      // throw become a 500 with a usable stale entry sitting unused.
+      const stale = await staleOnError();
+      if (stale) return stale;
+      throw error;
+    }
     if (!isValidCachedBody(kind, fresh.status, fresh.headers.get("content-type") ?? "", body)) {
       const stale = await staleOnError();
       if (stale) return stale;
