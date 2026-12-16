@@ -779,21 +779,24 @@ html[dir="rtl"] .case-thread{transform-origin:100% 50%}
 .case-folder-tab{
   position:absolute;top:0;inset-inline-start:1.25rem;z-index:2;pointer-events:none;
   padding:.55rem 1.1rem .45rem;border-radius:0 0 .8rem .8rem;
-  background:linear-gradient(180deg,#f3e3c2,#e4c88f);color:#3d2c1c;
-  font-size:var(--type-size-9);font-weight:var(--type-weight-5);box-shadow:0 10px 22px -12px rgb(0 0 0/.8);
+  background:linear-gradient(180deg,#26170b,#170e07);color:oklch(81.2% .135 62);
+  border:1px solid oklch(72.3% .181 48.5/.35);border-top:0;
+  font-size:var(--type-size-9);font-weight:var(--type-weight-5);letter-spacing:.06em;
+  text-transform:uppercase;box-shadow:0 10px 22px -12px rgb(0 0 0/.8);
 }
 .case-stamp{animation:caseStamp var(--motion-time-47) var(--ease-out) var(--motion-time-48) both}
 @keyframes caseStamp{from{opacity:0;scale:1.7}to{opacity:.92;scale:1}}
 .case-photo{
-  background:linear-gradient(180deg,#f7ecd4,#ead9b4);padding:.65rem .65rem .35rem;
-  border-radius:6px;transform:rotate(-1.1deg);
-  box-shadow:0 34px 60px -28px rgb(0 0 0/.9),0 0 0 1px rgb(0 0 0/.35);
+  background:linear-gradient(180deg,#1a110a,#0d0805);padding:.5rem .5rem .3rem;
+  border-radius:10px;transform:rotate(-.6deg);
+  box-shadow:0 34px 60px -28px rgb(0 0 0/.95),0 0 0 1px oklch(72.3% .181 48.5/.35),
+    inset 0 1px 0 oklch(100% 0 0/.05);
   transition:transform var(--motion-time-49) var(--ease-out);will-change:transform;
 }
 .case-tape{
   position:absolute;top:-.55rem;inset-inline-end:12%;z-index:2;width:5.5rem;height:1.35rem;
-  background:linear-gradient(90deg,rgb(243 227 194/.55),rgb(243 227 194/.8),rgb(243 227 194/.5));
-  transform:rotate(4deg);border-inline:1px dashed rgb(61 44 28/.25);pointer-events:none;
+  background:linear-gradient(90deg,transparent,oklch(72.3% .181 48.5/.45),transparent);
+  transform:rotate(0deg);border:0;pointer-events:none;
 }
 .case-metric{animation:caseMetricIn var(--motion-time-26) var(--ease-out) both}
 @keyframes caseMetricIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}

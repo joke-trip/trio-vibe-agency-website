@@ -142,7 +142,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
         <p className="mb-3 text-sm leading-6 text-muted-foreground" role="status">
           {activeArea
             ? ar ? `تعرض الآن ملفات ${activeArea.title_ar}. بعض المشروعات تظهر في أكثر من قسم لأنها جمعت أكثر من خدمة.` : `Showing ${activeArea.title_en} files. Integrated projects can appear in more than one area.`
-            : ar ? "كل الملفات ظاهرة. اختار خدمة عشان نضيّق الدليل على احتياجك." : "All files are visible. Choose a service to narrow the evidence to your need."}
+            : ar ? "كل الأعمال ظاهرة. اختر خدمة لنضيّق القائمة على احتياجك." : "All jobs are visible. Choose a service to narrow the list to your need."}
         </p>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <button type="button" aria-pressed={filter === "all"} onClick={() => applyFilter("all")} className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors motion-reduce:transition-none ${filter === "all" ? "btn-chip-active" : "btn-chip"}`}>
@@ -179,7 +179,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
           key={item.slug}
           aria-live="polite"
           aria-label={
-            ar ? `ملف قضية ${fileNo}: ${item.client}` : `Case file ${fileNo}: ${item.client}`
+            ar ? `عمل ${fileNo}: ${item.client}` : `Job ${fileNo}: ${item.client}`
           }
           className="evidence-board case-board relative overflow-hidden rounded-3xl border border-border"
           style={{ touchAction: "pan-y" }}
@@ -211,7 +211,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
         >
           <div aria-hidden className="evidence-string case-thread" />
           <span aria-hidden className="case-folder-tab">
-            {ar ? <>ملف قضية <bdi dir="ltr">{fileNo}</bdi></> : <>Case file <bdi dir="ltr">{fileNo}</bdi></>}
+            {ar ? <>عمل <bdi dir="ltr">{fileNo}</bdi></> : <>Job <bdi dir="ltr">{fileNo}</bdi></>}
           </span>
           <span aria-hidden className="evidence-stamp case-stamp end-4 top-5 sm:end-8">
             {item.kind === "performance"
