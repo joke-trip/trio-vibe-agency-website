@@ -339,7 +339,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 <span className="relative block overflow-hidden">
                   <img
                     src={localThumb(caseCoverImage(c, ar))}
-                    alt={ar ? c.alt_ar : c.alt_en}
+                    alt="" aria-hidden
                     width={352}
                     height={198}
                     loading="lazy"
