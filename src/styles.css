@@ -1804,7 +1804,7 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{letter-spacing:0;font-w
 #top .hero-main .welcome3d-kicker{letter-spacing:.38em;text-indent:.38em;opacity:.92;font-size:max(12px,.8rem)}
 #top .hero-main .welcome3d-kicker-ar{letter-spacing:0;text-indent:0}
 .welcome3d-logo-wrap{position:relative;z-index:1;display:block;will-change:transform;
-  width:min(320px,86%);aspect-ratio:987/293;margin:.9rem auto 0;
+  width:min(320px,86%);aspect-ratio:3328/891;margin:.9rem auto 0;
   animation:welcomeLogoFloat 6s ease-in-out infinite;
 }
 @keyframes welcomeLogoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
