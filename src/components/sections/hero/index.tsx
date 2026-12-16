@@ -22,20 +22,24 @@ const STAGE_MS = 4200;
 // group bleeds off the frame edge and fades into the page black at the
 // feet. Never one lone figure — Trio is three.
 const FAMILY = [
-  { src: "/brand/family/man-left.webp", left: "-8%", h: "84%", z: 1, op: 0.9 },
-  { src: "/brand/family/man-centre.webp", left: "30%", h: "96%", z: 2, op: 1 },
-  { src: "/brand/family/man-right.webp", left: "57%", h: "90%", z: 1, op: 0.96 },
+  { src: "/brand/family/man-left.webp", left: "-6%", h: "92%", z: 1, op: 0.86, dim: true },
+  { src: "/brand/family/man-centre.webp", left: "29%", h: "99%", z: 2, op: 1, dim: false },
+  { src: "/brand/family/man-right.webp", left: "56%", h: "95%", z: 1, op: 0.9, dim: true },
 ];
 // The cut-outs are shot low-key; without a lift they disappear into the page.
-const FAMILY_LIFT = "brightness(2.25) contrast(1.05) saturate(1.08)";
+const FAMILY_LIT = "brightness(2.3) contrast(1.05) saturate(1.08)";
+const FAMILY_DIM = "brightness(1.45) contrast(1.08) saturate(1.02)";
 const FAMILY_MASK =
-  "linear-gradient(to bottom, black 64%, rgba(0,0,0,0.6) 84%, transparent 99%)";
+  "linear-gradient(to bottom, black 56%, rgba(0,0,0,0.55) 76%, transparent 91%)";
+// The wall of light dissolves at the bottom too, so the container edge never
+// shows as a line across the page.
+const WALL_MASK = "linear-gradient(to bottom, black 52%, transparent 94%)";
 
 function FamilyPortrait({ className = "" }: { className?: string }) {
   // CSS entrance, not a JS animation: the hero already relies on
   // .hero-fade elsewhere and it degrades to visible without JS.
   return (
-    <div className={`${className} hero-fade`} style={{ animationDelay: "0.1s" }}>
+    <div className={className}>
       {FAMILY.map((f) => (
         <img
           key={f.src}
@@ -51,7 +55,7 @@ function FamilyPortrait({ className = "" }: { className?: string }) {
             height: f.h,
             zIndex: f.z,
             opacity: f.op,
-            filter: FAMILY_LIFT,
+            filter: f.dim ? FAMILY_DIM : FAMILY_LIT,
             maskImage: FAMILY_MASK,
             WebkitMaskImage: FAMILY_MASK,
           }}
@@ -135,11 +139,11 @@ export function Hero({
       <div className="container-site">
         {/* Main hero: the Welcome card is the first thing on the page. */}
         <motion.div
-          style={{ y, opacity: cardOpacity }}
+          style={{ y, opacity: cardOpacity, maxWidth: "58rem" }}
           initial={false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="hero-main group relative mx-auto hidden w-full sm:block"
+          className="hero-main group relative mx-auto hidden w-full sm:block lg:me-auto lg:ms-0"
         >
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
           <div className="hidden sm:block">
@@ -154,9 +158,12 @@ export function Hero({
               the edge of the card, in the same light. */}
           <div
             aria-hidden
-            className="pointer-events-none absolute bottom-[-0.5rem] end-[-2rem] z-0 hidden aspect-[10/9] w-[18rem] select-none sm:block lg:end-[-2.5rem] lg:w-[24rem]"
+            className="pointer-events-none absolute bottom-0 end-3 z-0 hidden aspect-[10/9] w-[15rem] select-none sm:block lg:start-full lg:end-auto lg:-bottom-4 lg:w-[26rem]"
           >
-            <div className="absolute inset-0 bg-[radial-gradient(52%_64%_at_50%_46%,oklch(72.3%_0.181_48.5/0.5),oklch(72.3%_0.181_48.5/0.16)_52%,transparent_76%)]" />
+            <div
+              className="absolute inset-0 bg-[radial-gradient(52%_64%_at_50%_46%,oklch(72.3%_0.181_48.5/0.5),oklch(72.3%_0.181_48.5/0.16)_52%,transparent_76%)]"
+              style={{ maskImage: WALL_MASK, WebkitMaskImage: WALL_MASK }}
+            />
             <FamilyPortrait className="absolute inset-0" />
           </div>
         </motion.div>
@@ -174,8 +181,8 @@ export function Hero({
             {/* The wall behind them: one warm pool of light, the room they
                 belong to. The men read as silhouettes against it. */}
             <div
-              className="hero-fade absolute inset-0 bg-[radial-gradient(56%_70%_at_50%_50%,oklch(72.3%_0.181_48.5/0.52),oklch(72.3%_0.181_48.5/0.18)_48%,transparent_74%)]"
-              style={{ animationDelay: "0.02s" }}
+              className="absolute inset-0 bg-[radial-gradient(56%_70%_at_50%_50%,oklch(72.3%_0.181_48.5/0.52),oklch(72.3%_0.181_48.5/0.18)_48%,transparent_74%)]"
+              style={{ maskImage: WALL_MASK, WebkitMaskImage: WALL_MASK }}
             />
             <FamilyPortrait className="absolute inset-0" />
           </motion.div>
