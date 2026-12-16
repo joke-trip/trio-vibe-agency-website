@@ -743,7 +743,7 @@ html[dir="rtl"] .stat-bar i{transform-origin:right center}
 /* --- Pinch-zoom / reflow safety (zoom stays enabled for accessibility) --- */
 html{scroll-padding-top:7.5rem;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,textarea,select{font-size:var(--type-size-27)}
-h1,h2,h3,p,li,a,span{overflow-wrap:break-word}
+h1,h2,h3,p,li,a{overflow-wrap:break-word}
 @media (max-width:380px){
   .container-site{width:min(100% - 1.5rem,80rem)}
   .stat-counter{white-space:normal;max-width:100%}
@@ -1706,7 +1706,7 @@ footer a{display:inline-flex;align-items:center}
 /* About specialties in two phone columns: stack each card's art over its
    text so the half-width card stays readable. */
 @media(max-width:640px){
-  .about-specialties .evidence-board>div:last-child{grid-template-columns:1fr;padding:.85rem;gap:.5rem}
+  .about-specialties .evidence-board>div:last-child{grid-template-columns:1fr;padding:.65rem;gap:.5rem}
   .about-specialties h3{font-size:var(--type-size-38);line-height:var(--type-leading-3)}
   .about-specialties p{font-size:var(--type-size-5);line-height:var(--type-leading-6)}
 }

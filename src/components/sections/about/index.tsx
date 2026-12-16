@@ -234,7 +234,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
               <span aria-hidden className="absolute end-5 top-5 size-3 rounded-full bg-primary shadow-[0_0_18px_oklch(72.3%_0.181_48.5/0.95)]" />
               <BrandCharacter
                 src="https://media.triovibe.agency/site/v2/brand/detective-mobile.webp"
-                tag={t.detectiveTag}
+                tag={t.detectiveTag} tagPlacement="overlay"
                 eager
                 className="mx-auto w-[min(52vw,200px)] sm:w-[220px] lg:w-[240px]" imgClassName="mx-auto max-h-[430px] w-auto sm:max-h-[520px]"
               />
@@ -339,7 +339,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
 
       <section className="container-site mt-7 sm:mt-10">
         <SectionHeading eyebrow={t.teamEyebrow} title={t.teamTitle} sub={t.teamSub} />
-        <div className="about-specialties grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <div className="about-specialties grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
           {detectiveRoles.map((role) => (
             <DetectiveRoleCard key={role.id} role={role} lang={lang} compact />
           ))}
@@ -418,7 +418,7 @@ export function AboutTeaser({ lang }: { lang: Lang }) {
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-sm">
-            <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-casefile.webp" tag={t.detectiveTag} className="mx-auto w-[min(62vw,260px)]" />
+            <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-casefile.webp" tag={t.detectiveTag} tagPlacement="overlay" className="mx-auto w-[min(62vw,260px)]" />
             <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/evidence-board.webp" className="pointer-events-none absolute -bottom-2 end-0 w-20 opacity-90 sm:w-24" />
           </div>
         </div>

@@ -119,6 +119,13 @@ no gold, no cream/serif template look).
 - Menus: desktop dropdown 240ms, mobile drawer 300ms with 40ms link
   stagger, pre-hydration CSS menu stays functional and its toggle is a
   real 44px target on the burger (no ghost focus).
+- Character tags (`BrandCharacter`): label width is independent of the
+  character width; never `break-words` a tag or cap it to the character box.
+  Default is a caption in reserved flow under the character. Overlay only
+  for a large character/short label with a reserved gutter, anchored inward
+  in RTL/LTR; responsive tags caption on phones and overlay from `sm` up.
+  Acceptance: Arabic/English at 390/360/1440, tag ≤2 lines, no broken word,
+  no intersection with headings/body/CTAs during animation, no overflow.
 
 ## Type update 2026-12-15 (supersedes the 2026-12-13 note)
 Current shipped type is Poppins (Latin display/body/numerals) + IBM Plex

@@ -28,14 +28,14 @@ function Suspects({ lang }: { lang: Lang }) {
   return (
     <div className="relative mb-5 sm:mb-10">
       <div className="flex items-end justify-between gap-4">
-        <div>
+        <div className="min-w-0 flex-1">
           <p className="eyebrow">{ar ? "ملف القضية" : "The case file"}</p>
           <h3 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
             {ar ? "لماذا يحقق إعلانك مشاهدات من غير نتائج؟" : "Why do your ads get views but no results?"}
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">{ar ? "اضغط كل متهم لترى كيف نعالجه." : "Tap each suspect to see how we fix it."}</p>
         </div>
-        <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-inspecting.webp" tag={ar ? "الأدلة مترابطة" : "Evidence, connected"} className="w-20 shrink-0 sm:w-36 lg:w-44" />
+        <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-inspecting.webp" tag={ar ? "الأدلة مترابطة" : "Evidence, connected"} tagPlacement="responsive" tagAlign="end" className="w-[6.5rem] shrink-0 sm:w-36 lg:w-44" />
       </div>
       <svg aria-hidden viewBox="0 0 100 4" preserveAspectRatio="none" className="mt-5 h-3 w-full text-primary/70">
         <motion.path d="M0 2 L100 2" stroke="currentColor" strokeWidth="0.7" strokeDasharray="3 2" fill="none"
@@ -97,10 +97,10 @@ export function Process({ section, lang }: { section: Tables<"sections">; steps:
           </div>
         ))}
       </div>
-      <div className="relative">
+      <div className="relative xl:pt-14">
         <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/prop-key.webp"
           tag={lang === "en" ? "Strategy moves first" : "الاستراتيجية تتحرك أولًا"}
-          className="pointer-events-none absolute -top-4 end-2 hidden w-24 opacity-90 lg:block xl:w-28" />
+          tagPlacement="overlay" tagAlign="end" className="pointer-events-none absolute top-0 end-2 hidden w-36 opacity-90 xl:block" />
         <div ref={ref} className="relative ms-2 border-s border-border ps-6 sm:ms-4 sm:ps-8 md:ms-8 md:ps-14">
           <motion.div className="absolute -start-px top-0 h-full w-0.5 origin-top bg-primary" style={{ scaleY: reduced ? 1 : scrollYProgress }} />
           {PHASES.map((step, index) => (

@@ -21,5 +21,5 @@ export function Contact({ section, contact, capabilities, lang, initial }: { sec
         </div>
         <p className="mt-4 text-base leading-7 text-muted-foreground">{ar ? "هوية ومحتوى وأداء، وفريق واحد مسؤول عن النتيجة قدامك." : "Identity, content and performance. One team accountable for the result."}</p>
         <Link to="/$lang/about" params={{ lang }} className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary hover:underline">{ar ? "تعرّف علينا" : "Meet Trio Vibe"}</Link>
-      </div><BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-notes.webp" tag={ar ? "نقرأ السوق أولًا" : "We read the market first"} className="mx-auto w-32 sm:w-44" /></div></div></SectionShell>;
+      </div><BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-notes.webp" tag={ar ? "نقرأ السوق أولًا" : "We read the market first"} tagPlacement="caption" className="mx-auto w-32 sm:w-44" /></div></div></SectionShell>;
 }
