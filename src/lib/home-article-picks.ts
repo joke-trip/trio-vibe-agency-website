@@ -11,7 +11,7 @@ export type HomeArticlePick = {
 };
 
 const cover = (slug: string) =>
-  `https://media.triovibe.agency/site/v1/articles/generated/${slug}.svg`;
+  `https://media.triovibe.agency/site/v2/articles/generated/${slug}.webp`;
 
 export const homeArticlePicks: HomeArticlePick[] = [
   {

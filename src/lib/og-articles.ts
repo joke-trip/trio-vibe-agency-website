@@ -138,7 +138,7 @@ export const ogArticleSeeds: OgArticleSeed[] = rows.map((row) => {
     keyword_en: title_en.replace(/[?:“”]/g, "").slice(0, 80),
     keyword_ar: title_ar.replace(/[؟:«»]/g, "").slice(0, 80),
     cover: "agency-b2b",
-    brandCover: `https://media.triovibe.agency/site/v1/articles/generated/${slug}.svg`,
+    brandCover: `https://media.triovibe.agency/site/v2/articles/generated/${slug}.webp`,
   };
 });
 

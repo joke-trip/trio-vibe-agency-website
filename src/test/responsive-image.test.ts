@@ -26,10 +26,10 @@ describe("mediumDerivativeSrc (img src fallback, never the >1 MB original)", () 
 
 describe("localThumb/localSrcSet", () => {
   it("maps a cover to its 480 variant and is idempotent", () => {
-    const cover = "https://media.triovibe.agency/site/v1/articles/generated/agency-cost.svg";
-    expect(localThumb(cover)).toBe("https://media.triovibe.agency/site/v1/articles/generated/agency-cost-480.svg");
+    const cover = "https://media.triovibe.agency/site/v2/articles/generated/agency-cost.webp";
+    expect(localThumb(cover)).toBe("https://media.triovibe.agency/site/v2/articles/generated/agency-cost-480.webp");
     expect(localThumb(localThumb(cover))).toBe(localThumb(cover));
-    expect(localSrcSet(cover)).toContain("agency-cost-480.svg 480w");
+    expect(localSrcSet(cover)).toContain("agency-cost-480.webp 480w");
   });
   it("leaves non-local sources untouched", () => {
     expect(localThumb("https://media.triovibe.agency/originals/x.jpg")).toBe("https://media.triovibe.agency/originals/x.jpg");

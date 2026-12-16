@@ -133,7 +133,7 @@ export function HeroDetective({
           {/* Mirrored in RTL so the pistol aims into the welcome card. */}
           <span className="hero-detective-scene relative block rtl:-scale-x-100">
             <img
-              src="https://media.triovibe.agency/site/v1/brand/detective-gun.svg"
+              src="https://media.triovibe.agency/site/v2/brand/detective-gun.webp"
               alt=""
               aria-hidden
               width={512}

@@ -17,7 +17,7 @@ describe("transferred services taxonomy", () => {
     for (const s of ogServices) {
       expect(s.role.length).toBeGreaterThan(3);
       // Props live on R2 since public/ was removed from the repo.
-      expect(s.prop, s.prop).toMatch(/^https:\/\/media\.triovibe\.agency\/site\/v1\/.+\.svg$/);
+      expect(s.prop, s.prop).toMatch(/^https:\/\/media\.triovibe\.agency\/site\/v2\/.+\.webp$/);
     }
   });
   it("five case covers no longer use the 3D supporting image", () => {

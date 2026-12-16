@@ -56,7 +56,7 @@ export function BrandLogo({ brand, lang, size = "md" }: { brand: BrandGroup; ite
   return (
     <span className={`${box} brand-logo-plate relative block shrink-0 overflow-hidden rounded-2xl`}>
       <img
-        src={`https://media.triovibe.agency/site/v1/brand-logos/${brand.slug}.svg`}
+        src={`https://media.triovibe.agency/site/v2/brand-logos/${brand.slug}.webp`}
         alt={lang === "ar" ? `شعار ${name}` : `${name} logo`}
         width={w} height={h}
         loading="lazy"

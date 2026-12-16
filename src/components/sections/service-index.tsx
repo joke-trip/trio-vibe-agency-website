@@ -112,33 +112,33 @@ function itemIntro(item: Item, ar: boolean): string {
 // One icon + detective image per group (same assets the home slider
 // uses), so each of the four groups reads at a glance.
 const GROUP_VISUALS: Record<string, { icon: LucideIcon; image: string }> = {
-  strategy: { icon: Compass, image: "https://media.triovibe.agency/site/v1/brand/detective-magnifier.svg" },
-  brand: { icon: Fingerprint, image: "https://media.triovibe.agency/site/v1/brand/detective-lapel.svg" },
-  content: { icon: Megaphone, image: "https://media.triovibe.agency/site/v1/brand/detective-notes.svg" },
-  web: { icon: MonitorSmartphone, image: "https://media.triovibe.agency/site/v1/brand/detective-mobile.svg" },
+  strategy: { icon: Compass, image: "https://media.triovibe.agency/site/v2/brand/detective-magnifier.webp" },
+  brand: { icon: Fingerprint, image: "https://media.triovibe.agency/site/v2/brand/detective-lapel.webp" },
+  content: { icon: Megaphone, image: "https://media.triovibe.agency/site/v2/brand/detective-notes.webp" },
+  web: { icon: MonitorSmartphone, image: "https://media.triovibe.agency/site/v2/brand/detective-mobile.webp" },
 };
 
 // Prop images for the services that predate the transferred taxonomy;
 // transferred services read theirs from og-services, so every one of
 // the 42 rows carries an image.
-const PROP_BASE = "https://media.triovibe.agency/site/v1/brand/";
+const PROP_BASE = "https://media.triovibe.agency/site/v2/brand/";
 const EXTRA_PROPS: Record<string, string> = {
-  "marketing-strategy": `${PROP_BASE}prop-map.svg`,
-  "branding-strategy": `${PROP_BASE}prop-fedora.svg`,
-  "brand-identity": `${PROP_BASE}fingerprint-evidence.svg`,
-  "logo-design": `${PROP_BASE}prop-stamp.svg`,
-  "content-creation": `${PROP_BASE}prop-typewriter.svg`,
-  "social-media-design": `${PROP_BASE}prop-exhibit-tag.svg`,
-  "creative-strategy": `${PROP_BASE}prop-magnifier.svg`,
-  "video-editing": `${PROP_BASE}prop-camera.svg`,
-  "reels-short-form": `${PROP_BASE}prop-microphone.svg`,
-  "social-media-management": `${PROP_BASE}prop-telephone.svg`,
-  "paid-advertising": `${PROP_BASE}prop-exhibit-tag.svg`,
-  "media-buying": `${PROP_BASE}prop-stopwatch.svg`,
+  "marketing-strategy": `${PROP_BASE}prop-map.webp`,
+  "branding-strategy": `${PROP_BASE}prop-fedora.webp`,
+  "brand-identity": `${PROP_BASE}fingerprint-evidence.webp`,
+  "logo-design": `${PROP_BASE}prop-stamp.webp`,
+  "content-creation": `${PROP_BASE}prop-typewriter.webp`,
+  "social-media-design": `${PROP_BASE}prop-exhibit-tag.webp`,
+  "creative-strategy": `${PROP_BASE}prop-magnifier.webp`,
+  "video-editing": `${PROP_BASE}prop-camera.webp`,
+  "reels-short-form": `${PROP_BASE}prop-microphone.webp`,
+  "social-media-management": `${PROP_BASE}prop-telephone.webp`,
+  "paid-advertising": `${PROP_BASE}prop-exhibit-tag.webp`,
+  "media-buying": `${PROP_BASE}prop-stopwatch.webp`,
 };
 
 function itemProp(item: Item): string {
-  return ogServiceBySlug.get(item.slug)?.prop ?? EXTRA_PROPS[item.slug] ?? `${PROP_BASE}prop-folder.svg`;
+  return ogServiceBySlug.get(item.slug)?.prop ?? EXTRA_PROPS[item.slug] ?? `${PROP_BASE}prop-folder.webp`;
 }
 
 export function ServiceIndex({ lang }: { lang: Lang }) {

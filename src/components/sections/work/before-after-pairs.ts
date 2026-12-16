@@ -15,10 +15,10 @@ const pairLabels: Record<string, { en: string; ar: string }> = {
 export function beforeAfterPairs(gallery: CaseGalleryImage[]): BeforeAfterPair[] {
   const pairs: BeforeAfterPair[] = [];
   for (const img of gallery) {
-    const match = img.src.match(/before-([a-z-]+)\.svg$/);
+    const match = img.src.match(/before-([a-z-]+)\.webp$/);
     if (!match) continue;
     const key = match[1]!;
-    const after = gallery.find((g) => g.src.endsWith(`after-${key}.svg`));
+    const after = gallery.find((g) => g.src.endsWith(`after-${key}.webp`));
     if (!after) continue;
     const label = pairLabels[key] ?? { en: key, ar: key };
     pairs.push({ key, label_en: label.en, label_ar: label.ar, before: img, after });

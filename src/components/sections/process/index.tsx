@@ -35,7 +35,7 @@ function Suspects({ lang }: { lang: Lang }) {
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">{ar ? "اضغط كل متهم لترى كيف نعالجه." : "Tap each suspect to see how we fix it."}</p>
         </div>
-        <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/detective-inspecting.svg" tag={ar ? "الأدلة مترابطة" : "Evidence, connected"} className="w-20 shrink-0 sm:w-36 lg:w-44" />
+        <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-inspecting.webp" tag={ar ? "الأدلة مترابطة" : "Evidence, connected"} className="w-20 shrink-0 sm:w-36 lg:w-44" />
       </div>
       <svg aria-hidden viewBox="0 0 100 4" preserveAspectRatio="none" className="mt-5 h-3 w-full text-red-500/70">
         <motion.path d="M0 2 L100 2" stroke="currentColor" strokeWidth="0.7" strokeDasharray="3 2" fill="none"
@@ -98,7 +98,7 @@ export function Process({ section, lang }: { section: Tables<"sections">; steps:
         ))}
       </div>
       <div className="relative">
-        <BrandCharacter src="https://media.triovibe.agency/site/v1/brand/prop-key.svg"
+        <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/prop-key.webp"
           tag={lang === "en" ? "Strategy moves first" : "الاستراتيجية تتحرك أولًا"}
           className="pointer-events-none absolute -top-4 end-2 hidden w-24 opacity-90 lg:block xl:w-28" />
         <div ref={ref} className="relative ms-2 border-s border-border ps-6 sm:ms-4 sm:ps-8 md:ms-8 md:ps-14">

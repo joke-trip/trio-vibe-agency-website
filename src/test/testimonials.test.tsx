@@ -19,22 +19,22 @@ describe("client testimonials carousel", () => {
 
   it("keeps the old site's exact client thumbnail pairing for every quote", () => {
     expect(TESTIMONIALS.map((item) => [item.name_en, item.image])).toEqual([
-      ["Mahmoud Osama", "https://media.triovibe.agency/site/v1/client-logos/fitness-reps-fitness-gym-logo.svg"],
-      ["Mina Louis", "https://media.triovibe.agency/site/v1/client-logos/innov-hr-solutions-logo.svg"],
-      ["Eng. Ahmed Al-Qudaihi", "https://media.triovibe.agency/site/v1/client-logos/art-creator-decorations-models-saudi-logo.svg"],
-      ["Dr. Amr Saeed", "https://media.triovibe.agency/site/v1/client-logos/dr-amr-saeed-pain-treatment-logo.svg"],
-      ["Abdullah Saafan", "https://media.triovibe.agency/site/v1/case-studies/kanera/kanera-card-480.svg"],
-      ["Eng. Khattab Al Hazza", "https://media.triovibe.agency/site/v1/client-logos/al-hazaa-flour-mills-logo.svg"],
-      ["Hamad Al Rumahi", "https://media.triovibe.agency/site/v1/client-logos/sayyib-cleaning-personal-care-products-logo.svg"],
-      ["Eng. Yasser El Sheikh", "https://media.triovibe.agency/site/v1/case-studies/kgy/kgy-card-480.svg"],
-      ["Eng. Ahmed Awad", "https://media.triovibe.agency/site/v1/client-logos/mother-made-beauty-care-products-logo.svg"],
-      ["Hany Nezar", "https://media.triovibe.agency/site/v1/client-logos/savoury-hospitality-development-logo.svg"],
-      ["Mamdouh Anani", "https://media.triovibe.agency/site/v1/client-logos/jouri-ward-restaurant-cafe-logo.svg"],
-      ["Ahmed Saqr", "https://media.triovibe.agency/site/v1/case-studies/kgy/kgy-card-480.svg"],
+      ["Mahmoud Osama", "https://media.triovibe.agency/site/v2/client-logos/fitness-reps-fitness-gym-logo.webp"],
+      ["Mina Louis", "https://media.triovibe.agency/site/v2/client-logos/innov-hr-solutions-logo.webp"],
+      ["Eng. Ahmed Al-Qudaihi", "https://media.triovibe.agency/site/v2/client-logos/art-creator-decorations-models-saudi-logo.webp"],
+      ["Dr. Amr Saeed", "https://media.triovibe.agency/site/v2/client-logos/dr-amr-saeed-pain-treatment-logo.webp"],
+      ["Abdullah Saafan", "https://media.triovibe.agency/site/v2/case-studies/kanera/kanera-card-480.webp"],
+      ["Eng. Khattab Al Hazza", "https://media.triovibe.agency/site/v2/client-logos/al-hazaa-flour-mills-logo.webp"],
+      ["Hamad Al Rumahi", "https://media.triovibe.agency/site/v2/client-logos/sayyib-cleaning-personal-care-products-logo.webp"],
+      ["Eng. Yasser El Sheikh", "https://media.triovibe.agency/site/v2/case-studies/kgy/kgy-card-480.webp"],
+      ["Eng. Ahmed Awad", "https://media.triovibe.agency/site/v2/client-logos/mother-made-beauty-care-products-logo.webp"],
+      ["Hany Nezar", "https://media.triovibe.agency/site/v2/client-logos/savoury-hospitality-development-logo.webp"],
+      ["Mamdouh Anani", "https://media.triovibe.agency/site/v2/client-logos/jouri-ward-restaurant-cafe-logo.webp"],
+      ["Ahmed Saqr", "https://media.triovibe.agency/site/v2/case-studies/kgy/kgy-card-480.webp"],
     ]);
     for (const item of TESTIMONIALS) {
       // Thumbnails live on R2 since public/ was removed from the repo.
-      expect(item.image).toMatch(/^https:\/\/media\.triovibe\.agency\/site\/v1\/.+\.svg$/);
+      expect(item.image).toMatch(/^https:\/\/media\.triovibe\.agency\/site\/v2\/.+\.webp$/);
     }
   });
 
