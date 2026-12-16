@@ -26,7 +26,7 @@ describe("case-study dossier board", () => {
   });
 });
 
-import { beforeAfterPairs } from "@/components/sections/work/before-after";
+import { beforeAfterPairs } from "@/components/sections/work/before-after-pairs";
 import { caseDetails } from "@/lib/case-studies-detail";
 
 describe("before/after pairs", () => {

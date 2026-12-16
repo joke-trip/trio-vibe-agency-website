@@ -9,7 +9,7 @@ type MediaRow = {
 };
 type DocumentRow = {
   id: string; language: string; title_en: string | null; title_ar: string | null;
-  storage_path: string; file_size?: string | null;
+  storage_path: string; file_size?: string | null; signedUrl?: string;
 };
 
 function publicUrl(bucket: "media" | "documents", path: string) {
@@ -164,7 +164,7 @@ export function MediaLibrary() {
               <p className="truncate text-sm font-medium">{doc.title_en ?? doc.storage_path} <span className="text-xs uppercase text-muted-foreground">({doc.language})</span></p>
               <p className="mt-1 truncate text-xs text-muted-foreground">{doc.storage_path}{doc.file_size ? ` · ${doc.file_size}` : ""}</p>
             </div>
-            <button type="button" onClick={() => void copy((doc as any).signedUrl || publicUrl("documents", doc.storage_path))} className="flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs hover:text-primary"><Copy className="size-3" /> Copy public URL</button>
+            <button type="button" onClick={() => void copy(doc.signedUrl || publicUrl("documents", doc.storage_path))} className="flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs hover:text-primary"><Copy className="size-3" /> Copy public URL</button>
             <label className="cursor-pointer rounded-full bg-primary px-4 py-2 text-xs text-primary-foreground">
               Replace PDF
               <input type="file" accept="application/pdf" className="sr-only" disabled={busy} onChange={(e) => { void onReplace(doc.id, e.target.files?.[0] ?? null); e.target.value = ""; }} />

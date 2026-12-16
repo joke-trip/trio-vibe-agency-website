@@ -4,8 +4,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { captureRequestEnv } from "./lib/request-env.server";
 
 const envMiddleware = createMiddleware().server(async (ctx) => {
-  const c = ctx as unknown as Record<string, any>;
-  captureRequestEnv(c);
+  captureRequestEnv(ctx);
   return ctx.next();
 });
 

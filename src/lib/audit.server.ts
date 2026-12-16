@@ -14,12 +14,11 @@
 // itself is already authorized by RLS + MFA + allowlist. The log
 // line makes a broken audit path visible in Worker logs.
 
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database, Json } from "@/integrations/supabase/types";
+
 type AuditContext = {
-  supabase: {
-    from: (table: string) => {
-      insert: (row: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
-    };
-  };
+  supabase: SupabaseClient<Database>;
   userId: string;
   claims: Record<string, unknown>;
 };
@@ -48,7 +47,7 @@ export async function writeAuditLog(
       action: entry.action.slice(0, 64),
       entity_type: entry.entityType.slice(0, 64),
       entity_id: entry.entityId ? String(entry.entityId).slice(0, 200) : null,
-      metadata: auditMetadata(entry.values, entry.extra),
+      metadata: auditMetadata(entry.values, entry.extra) as Json,
     });
     if (error) {
       console.error(`[audit] insert failed for ${entry.action} ${entry.entityType}:`, error.message);

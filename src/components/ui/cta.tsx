@@ -2,7 +2,7 @@ import { ArrowUpRight, Loader2 } from "lucide-react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useRef, type ReactNode } from "react";
-import { parseInternalHref } from "@/components/ui/internal-link";
+import { parseInternalHref } from "@/components/ui/internal-href";
 
 // Internal CTAs navigate client-side through TanStack Link (with intent
 // preload); external/hash/download hrefs keep native anchor behaviour.

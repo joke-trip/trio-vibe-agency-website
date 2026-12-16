@@ -1,14 +1,41 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database, Json } from "@/integrations/supabase/types";
 import { isAdminTable, registry, tableNames } from "./registry";
-import type { AdminTable } from "./registry";
+import type { AdminField, AdminTable } from "./registry";
 import { resolvePaths } from "@/lib/media.server";
 import { r2Put, r2Remove } from "@/lib/r2.server";
 import { writeAuditLog } from "@/lib/audit.server";
 import { adminMatch } from "./admin-access";
 
-type AuthContext = { supabase: any; userId: string; claims: Record<string, unknown> };
+type AuthContext = { supabase: SupabaseClient<Database>; userId: string; claims: Record<string, unknown> };
+
+// The registry drives tables/columns dynamically, and a few registry
+// tables (channels, process_steps, budget_rules) are absent from the
+// generated Database types, so dynamic queries go through this narrow
+// structural view instead of `any`: rows are JSON records (what
+// PostgREST returns, and serializable across the server-fn boundary)
+// and errors carry a message; nothing else is assumed.
+type AdminRecord = { [key: string]: Json | undefined };
+type QueryError = { message: string } | null;
+interface DynamicQuery extends PromiseLike<{ data: AdminRecord[] | null; error: QueryError }> {
+  select(columns?: string): DynamicQuery;
+  eq(column: string, value: unknown): DynamicQuery;
+  order(column: string, options?: { ascending: boolean }): DynamicQuery;
+  limit(count: number): DynamicQuery;
+  single(): PromiseLike<{ data: AdminRecord | null; error: QueryError }>;
+}
+interface DynamicTable {
+  select(columns: string): DynamicQuery;
+  insert(values: AdminRecord | AdminRecord[]): DynamicQuery;
+  update(values: AdminRecord): DynamicQuery;
+  delete(): DynamicQuery;
+}
+function dynamicTable(context: AuthContext, table: string): DynamicTable {
+  return (context.supabase as unknown as { from: (name: string) => DynamicTable }).from(table);
+}
 async function access(context: AuthContext, mfa = true) {
   if (mfa && context.claims["aal"] !== "aal2") throw new Error("A verified second factor is required.");
   const email = String(context.claims["email"] ?? "");
@@ -26,12 +53,12 @@ async function access(context: AuthContext, mfa = true) {
   }
   return data.role as "admin" | "editor";
 }
-function fieldSchema(field: any) {
+function fieldSchema(field: Pick<AdminField, "key" | "kind" | "required"> & { options?: readonly string[] }) {
   let schema: z.ZodTypeAny;
   if (field.kind === "number") schema = z.coerce.number().finite();
   else if (field.kind === "boolean") schema = z.boolean();
   else if (field.kind === "json") schema = z.unknown().refine((value) => JSON.stringify(value).length < 50000, "JSON is too large");
-  else if (field.kind === "select") schema = z.enum(field.options);
+  else if (field.kind === "select") schema = z.enum(field.options ?? []);
   else if (field.kind === "uuid") schema = z.string().uuid();
   else schema = z.string().trim().max(field.kind === "markdown" || field.kind === "textarea" ? 100000 : 500);
   if (field.key === "email") schema = z.string().trim().email().max(320);
@@ -53,8 +80,8 @@ export const getAdminData = createServerFn({ method: "GET" }).middleware([requir
   .inputValidator(z.object({ table: z.enum(tableNames as [AdminTable, ...AdminTable[]]) }))
   .handler(async ({ data, context }) => {
     const role = await access(context as AuthContext); assertRole(data.table, role);
-    const columns = [...new Set(["id", "created_at", "updated_at", ...registry[data.table].fields.map((f: any) => f.key)])].join(",");
-    const query = (context.supabase as any).from(data.table).select(columns).limit(250);
+    const columns = [...new Set(["id", "created_at", "updated_at", ...registry[data.table].fields.map((f) => f.key)])].join(",");
+    const query = dynamicTable(context as AuthContext, data.table).select(columns).limit(250);
     const { data: rows, error } = await ("sort" in registry[data.table] && registry[data.table].sort ? query.order("sort_order") : query.order("created_at", { ascending: false }));
     if (error) throw new Error("Could not load this collection.");
     if (data.table !== "articles") return { rows: rows ?? [], role, options: null };
@@ -64,7 +91,7 @@ export const getAdminData = createServerFn({ method: "GET" }).middleware([requir
       context.supabase.from("article_categories").select("id,title_en,title_ar").order("sort_order"),
       context.supabase.from("media").select("id,alt_en,alt_ar,storage_path").order("created_at", { ascending: false }).limit(250),
     ]);
-    const articleIds = (rows ?? []).map((row: any) => row.id);
+    const articleIds = (rows ?? []).map((row) => String(row["id"]));
     const [serviceLinks, sectorLinks, relatedLinks] = articleIds.length ? await Promise.all([
       context.supabase.from("article_services").select("article_id,service_id").in("article_id", articleIds),
       context.supabase.from("article_sectors").select("article_id,sector_id").in("article_id", articleIds),
@@ -85,17 +112,17 @@ export const saveAdminRow = createServerFn({ method: "POST" }).middleware([requi
       const existing = data.id ? await context.supabase.from("articles").select("status,published_at").eq("id", data.id).maybeSingle() : null;
       if (!existing?.data || existing.data.status !== "published" || !existing.data.published_at) values["published_at"] = new Date().toISOString();
     }
-    let result = data.id ? await (context.supabase.from(data.table) as any).update(values).eq("id", data.id).select().single() : await (context.supabase.from(data.table) as any).insert(values).select().single();
+    let result = data.id ? await dynamicTable(context as AuthContext, data.table).update(values as AdminRecord).eq("id", data.id).select().single() : await dynamicTable(context as AuthContext, data.table).insert(values as AdminRecord).select().single();
     // Pricing deliverables/excluded/duration columns land via a later
     // migration (db/master-audit-pricing-columns.sql). Until then, retry
     // without them so editing a plan never breaks in admin.
     if (result.error && ((data.table === "pricing_plans" && /deliverables_|excluded_|duration_/.test(result.error.message)) || (data.table === "media" && /brand_/.test(result.error.message)))) {
       const legacy = { ...values };
       for (const key of ["deliverables_en", "deliverables_ar", "excluded_en", "excluded_ar", "duration_en", "duration_ar", "brand_slug", "brand_name_en", "brand_name_ar", "brand_logo_crop"]) delete legacy[key];
-      result = data.id ? await (context.supabase.from(data.table) as any).update(legacy).eq("id", data.id).select().single() : await (context.supabase.from(data.table) as any).insert(legacy).select().single();
+      result = data.id ? await dynamicTable(context as AuthContext, data.table).update(legacy as AdminRecord).eq("id", data.id).select().single() : await dynamicTable(context as AuthContext, data.table).insert(legacy as AdminRecord).select().single();
     }
     if (result.error) throw new Error(result.error.message);
-    await writeAuditLog(context as AuthContext, { action: data.id ? `${data.table}.update` : `${data.table}.create`, entityType: data.table, entityId: result.data?.id ?? data.id, values, extra: { role } });
+    await writeAuditLog(context as AuthContext, { action: data.id ? `${data.table}.update` : `${data.table}.create`, entityType: data.table, entityId: typeof result.data?.["id"] === "string" ? result.data["id"] : data.id, values, extra: { role } });
     return result.data;
   });
 
@@ -104,7 +131,7 @@ export const deleteAdminRow = createServerFn({ method: "POST" }).middleware([req
   .handler(async ({ data, context }) => {
     if (!isAdminTable(data.table) || data.table === "contact_submissions") throw new Error("This row cannot be deleted here.");
     const role = await access(context as AuthContext); assertRole(data.table, role);
-    const { data: deleted, error } = await (context.supabase.from(data.table) as any).delete().eq("id", data.id).select("id");
+    const { data: deleted, error } = await dynamicTable(context as AuthContext, data.table).delete().eq("id", data.id).select("id");
     if (error) throw new Error("The row could not be deleted. Remove dependent links first.");
     if (!deleted?.length) throw new Error("Row not found (already deleted?).");
     await writeAuditLog(context as AuthContext, { action: `${data.table}.delete`, entityType: data.table, entityId: data.id, extra: { role } });
@@ -118,8 +145,8 @@ export const reorderAdminRows = createServerFn({ method: "POST" }).middleware([r
     const role = await access(context as AuthContext); assertRole(data.table, role);
     for (let start = 0; start < data.ids.length; start += 10) {
       const results = await Promise.all(data.ids.slice(start, start + 10).map((id, offset) =>
-        (context.supabase as any).from(data.table).update({ sort_order: start + offset + 1 }).eq("id", id)));
-      if (results.some((r: any) => r.error)) throw new Error("Could not save the new order.");
+        dynamicTable(context as AuthContext, data.table).update({ sort_order: start + offset + 1 }).eq("id", id)));
+      if (results.some((r) => r.error)) throw new Error("Could not save the new order.");
     }
     await writeAuditLog(context as AuthContext, { action: `${data.table}.reorder`, entityType: data.table, extra: { role, count: data.ids.length } });
     return { ok: true };
@@ -135,7 +162,7 @@ export const saveArticleRelations = createServerFn({ method: "POST" }).middlewar
       if (removeError) throw new Error("Could not update article relationships.");
       if (relation.ids.length) {
         const rows = relation.ids.map((id) => ({ article_id: data.articleId, [relation.key]: id }));
-        const { error } = await (context.supabase.from(relation.table) as any).insert(rows);
+        const { error } = await dynamicTable(context as AuthContext, relation.table).insert(rows);
         if (error) throw new Error("Could not update article relationships.");
       }
     }
@@ -149,9 +176,9 @@ export const getMediaLibrary = createServerFn({ method: "GET" }).middleware([req
   if (error) throw new Error("Could not load media.");
   // Bucket visibility is NOT assumed: signed first, public fallback.
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const signed = await resolvePaths(supabaseAdmin, "media", (media ?? []).map((row: any) => row.storage_path));
-  const docSigned = await resolvePaths(supabaseAdmin, "documents", (documents ?? []).map((doc: any) => doc.storage_path));
-  return { media: (media ?? []).map((row: any) => ({ ...row, signedUrl: signed.get(row.storage_path) ?? "" })), documents: (documents ?? []).map((doc: any) => ({ ...doc, signedUrl: docSigned.get(doc.storage_path) ?? "" })) };
+  const signed = await resolvePaths(supabaseAdmin, "media", (media ?? []).map((row) => row.storage_path));
+  const docSigned = await resolvePaths(supabaseAdmin, "documents", (documents ?? []).map((doc) => doc.storage_path));
+  return { media: (media ?? []).map((row) => ({ ...row, signedUrl: signed.get(row.storage_path) ?? "" })), documents: (documents ?? []).map((doc) => ({ ...doc, signedUrl: docSigned.get(doc.storage_path) ?? "" })) };
 });
 
 export const uploadMedia = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])

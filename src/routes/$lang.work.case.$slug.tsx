@@ -9,7 +9,8 @@ import { caseCoverImage, caseStudies, caseStudyBySlug } from "@/lib/case-studies
 import { caseDetails } from "@/lib/case-studies-detail";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { BeforeAfter, beforeAfterPairs } from "@/components/sections/work/before-after";
+import { BeforeAfter } from "@/components/sections/work/before-after";
+import { beforeAfterPairs } from "@/components/sections/work/before-after-pairs";
 import { trackEvent } from "@/lib/analytics";
 
 export const Route = createFileRoute("/$lang/work/case/$slug")({

@@ -1,7 +1,7 @@
 import { ChevronsLeftRight } from "lucide-react";
 import { useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
-import type { CaseGalleryImage } from "@/lib/case-studies-detail";
+import type { BeforeAfterPair } from "./before-after-pairs";
 import { localSrcSet } from "@/lib/responsive-image";
 
 // Before/after evidence slider, taken from the owner's original site and
@@ -9,29 +9,6 @@ import { localSrcSet } from "@/lib/responsive-image";
 // the "before" and a red thread with a fingerprint handle wipes between
 // them. Drag with mouse or touch, or use the accessible range control.
 // Pairs are derived from real gallery files (before-*/after-*), never faked.
-export type BeforeAfterPair = { key: string; label_en: string; label_ar: string; before: CaseGalleryImage; after: CaseGalleryImage };
-
-const pairLabels: Record<string, { en: string; ar: string }> = {
-  home: { en: "Homepage", ar: "الصفحة الرئيسية" },
-  courses: { en: "Course cards", ar: "كروت الكورسات" },
-  "course-page": { en: "Course page", ar: "صفحة الكورس" },
-  mobile: { en: "Mobile", ar: "الموبايل" },
-};
-
-export function beforeAfterPairs(gallery: CaseGalleryImage[]): BeforeAfterPair[] {
-  const pairs: BeforeAfterPair[] = [];
-  for (const img of gallery) {
-    const match = img.src.match(/before-([a-z-]+)\.svg$/);
-    if (!match) continue;
-    const key = match[1]!;
-    const after = gallery.find((g) => g.src.endsWith(`after-${key}.svg`));
-    if (!after) continue;
-    const label = pairLabels[key] ?? { en: key, ar: key };
-    pairs.push({ key, label_en: label.en, label_ar: label.ar, before: img, after });
-  }
-  return pairs;
-}
-
 export function BeforeAfter({ pairs, lang }: { pairs: BeforeAfterPair[]; lang: Lang }) {
   const ar = lang === "ar";
   const [pairIndex, setPairIndex] = useState(0);

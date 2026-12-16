@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
-import { BRAND_IMAGE_DIMS } from "@/components/ui/brand-character";
+import { BRAND_IMAGE_DIMS } from "@/components/ui/brand-image-dims";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 
 // "Case files" service slider: four service areas pinned to an evidence board,
