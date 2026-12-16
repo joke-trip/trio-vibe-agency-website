@@ -1,11 +1,12 @@
 import { useEffect } from "react";
 
 /**
- * Unified evidence-board background, pure CSS: one fingerprint/target
- * ring, one orange evidence thread and three evidence pins on black.
- * Transform/opacity only, no JS animation, no pointer light, no blur.
- * Reduced motion and tab-hidden pause live in styles.css; the zoom
- * guard hides the whole layer while pinch-zooming.
+ * Living hologram background for the whole page, in the language of
+ * the first hero hologram (welcome-3d): tilted orbital rings, an
+ * orbiting light, a perspective floor grid, a slow sheen sweep and
+ * floating dots on brand black/orange. Pure CSS transform/opacity,
+ * no JS animation; reduced-motion and tab-hidden pause live in
+ * styles.css, and the zoom guard hides the layer while pinch-zooming.
  */
 export function BackgroundGlow() {
   // Pause infinite decorative animations while their element is off
@@ -52,11 +53,14 @@ export function BackgroundGlow() {
   }, []);
   return (
     <div aria-hidden className="tv-bg">
-      <span className="tv-evidence-ring" />
-      <span className="tv-evidence-thread" />
-      <span className="tv-evidence-pin tv-evidence-pin-a" />
-      <span className="tv-evidence-pin tv-evidence-pin-b" />
-      <span className="tv-evidence-pin tv-evidence-pin-c" />
+      <span className="tv-holo-floor" />
+      <span className="tv-holo-ring tv-holo-ring-a" />
+      <span className="tv-holo-ring tv-holo-ring-b" />
+      <span className="tv-holo-orbit"><i /></span>
+      <span className="tv-holo-sheen" />
+      <span className="tv-holo-dot tv-holo-dot-a" />
+      <span className="tv-holo-dot tv-holo-dot-b" />
+      <span className="tv-holo-dot tv-holo-dot-c" />
     </div>
   );
 }
