@@ -8,8 +8,8 @@ describe("case-study dossier board", () => {
     render(<CaseStudies lang="ar" />);
 
     expect(screen.getByRole("heading", { name: "INTEXT" })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /افتح ملف القضية/ })).toHaveLength(20);
-    fireEvent.click(screen.getByRole("button", { name: /01 MCC .*افتح ملف القضية/ }));
+    expect(document.querySelectorAll("[data-case-tab]")).toHaveLength(20);
+    fireEvent.click(screen.getByRole("button", { name: /01 MCC/ }));
     expect(screen.getByRole("heading", { name: "MCC" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /افتح الملف كاملًا/ })).toHaveAttribute(
       "href",
@@ -20,9 +20,9 @@ describe("case-study dossier board", () => {
   it("filters the drawer by service area", () => {
     render(<CaseStudies lang="en" />);
     fireEvent.click(screen.getAllByRole("button", { name: /Websites & Apps/ })[0]!);
-    expect(screen.getAllByRole("button", { name: /open the case file/ })).toHaveLength(12);
+    expect(document.querySelectorAll("[data-case-tab]")).toHaveLength(12);
     fireEvent.click(screen.getAllByRole("button", { name: /Marketing & Strategy/ })[0]!);
-    expect(screen.getAllByRole("button", { name: /open the case file/ })).toHaveLength(11);
+    expect(document.querySelectorAll("[data-case-tab]")).toHaveLength(11);
   });
 });
 
