@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-B-hcVAMW.js";import{p as t}from"./index-Ce5NuySa.js";import{t as n}from"./pricing-section-CtW72sbj.js";var r=e();function i(){let{lang:e,plans:i,shell:a}=t.useLoaderData();return(0,r.jsx)(`main`,{className:`page-top`,children:(0,r.jsx)(n,{headingLevel:1,lang:e,plans:i,whatsapp:a.contact.whatsapp||a.contact.phone})})}export{i as component};

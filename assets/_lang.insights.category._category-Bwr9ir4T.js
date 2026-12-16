@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-B-hcVAMW.js";import{n as t}from"./index-Ce5NuySa.js";import{t as n}from"./insights-index-BInGXHWl.js";var r=e();function i(){return(0,r.jsx)(n,{content:t.useLoaderData(),categoryPage:!0})}export{i as component};

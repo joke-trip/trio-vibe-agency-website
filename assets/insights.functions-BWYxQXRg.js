@@ -1,0 +1,1 @@
+import{n as e,t}from"./createServerFn-CmggESP1.js";var n=t({method:`GET`}).handler(e(`20af918033db5a4ed20070ba5d3a278809817f83a8ad90ed0002aa8c0f5fdafe`)),r=t({method:`GET`}).handler(e(`2c2562e7fcbe72ee277568f983ece13487af30347cd226c96b5634869f0e3c96`));export{n,r as t};
