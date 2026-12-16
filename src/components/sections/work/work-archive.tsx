@@ -295,7 +295,7 @@ export function WorkArchive({
           }}
           placeholder={ar ? "ابحث باسم الشركة…" : "Search by company name…"}
           autoComplete="off"
-          className="min-h-12 w-full rounded-full border border-border bg-card ps-12 pe-12 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary motion-reduce:transition-none"
+          className="min-h-12 w-full rounded-full border border-border bg-card ps-12 pe-12 text-base text-foreground outline-none transition-colors focus:border-primary motion-reduce:transition-none"
         />
         {query ? (
           <button
@@ -380,7 +380,15 @@ export function WorkArchive({
               {visibleItems.map((item, index) => (
                 <li
                   key={item.id}
-                  className="work-card-in min-w-0"
+                  className={`work-card-in min-w-0 ${
+                    index === visibleItems.length - 1 && visibleItems.length % 2 === 1
+                      ? "col-span-2 mx-auto w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-1.25rem)/2)] lg:col-span-1 lg:mx-0 lg:w-auto"
+                      : ""
+                  } ${
+                    index === visibleItems.length - 1 && visibleItems.length % 3 === 1
+                      ? "lg:col-start-2"
+                      : ""
+                  }`}
                   style={{ "--work-delay": `${Math.min(index, 11) * 45}ms` } as React.CSSProperties}
                 >
                   <button

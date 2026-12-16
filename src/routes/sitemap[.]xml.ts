@@ -4,10 +4,19 @@ import { categoryAlias, fallbackArticles, fallbackCategories, fallbackSectors, f
 import { marketSlugs } from "@/lib/master-audit-content";
 import { configuredSiteUrl, isIndexableSiteUrl } from "@/lib/site-url";
 import { suppressedFallbackSlugs } from "@/lib/fallback-guard.server";
+import { cachedContent } from "@/lib/server-cache";
+import { CODE_CONTENT_UPDATED_AT } from "@/lib/seo-text";
 
 function escapeXml(value: string) { return value.replace(/[<>&"']/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[char]!); }
 function latest(rows: { updated_at: string | null }[]) {
   return rows.map((row) => row.updated_at).filter((value): value is string => typeof value === "string" && !Number.isNaN(Date.parse(value))).sort().at(-1);
+}
+// Newest real content date among the given sources; code-resident
+// pages floor at CODE_CONTENT_UPDATED_AT instead of borrowing an
+// unrelated table's updated_at (pricing/privacy/terms used to report
+// whenever a home section was last edited, however stale that was).
+function newest(...values: (string | null | undefined)[]) {
+  return values.filter((value): value is string => typeof value === "string" && !Number.isNaN(Date.parse(value))).sort().at(-1);
 }
 function lastmod(value?: string | null) {
   return value && !Number.isNaN(Date.parse(value)) ? `<lastmod>${value.slice(0, 10)}</lastmod>` : "";
@@ -30,27 +39,38 @@ export const Route = createFileRoute("/sitemap.xml")({
     if (!isIndexableSiteUrl(configuredSiteUrl(process.env["SITE_URL"]))) {
       return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } });
     }
+    const origin = configuredSiteUrl(process.env["SITE_URL"]);
+    const body = await cachedContent(
+      `sitemap-body|${origin}`,
+      () => buildSitemapBody(origin),
+      undefined,
+      { cacheIf: (value) => value.includes("<url>") },
+    );
+    return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } });
+  } } },
+});
+
+async function buildSitemapBody(origin: string): Promise<string> {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const now = new Date().toISOString();
     const [sections, services, sectors, articles, categories, portfolio] = await Promise.all([
-      safe(client.from("sections").select("key,updated_at").eq("visible", true)),
-      safe(client.from("services").select("slug,updated_at").eq("status", "published").eq("visible", true)),
-      safe(client.from("sectors").select("slug,updated_at").eq("visible", true)),
-      safe(client.from("articles").select("slug_en,slug_ar,category_id,updated_at,published_at").eq("status", "published").eq("visible", true).or(`published_at.is.null,published_at.lte.${now}`)),
-      safe(client.from("article_categories").select("id,slug,updated_at").eq("visible", true)),
-      safe(client.from("portfolio_items").select("updated_at").eq("visible", true)),
+      safe(client.from("sections").select("key,updated_at").eq("visible", true).limit(64)),
+      safe(client.from("services").select("slug,updated_at").eq("status", "published").eq("visible", true).limit(256)),
+      safe(client.from("sectors").select("slug,updated_at").eq("visible", true).limit(64)),
+      safe(client.from("articles").select("slug_en,slug_ar,category_id,updated_at,published_at").eq("status", "published").eq("visible", true).or(`published_at.is.null,published_at.lte.${now}`).limit(1000)),
+      safe(client.from("article_categories").select("id,slug,updated_at").eq("visible", true).limit(128)),
+      safe(client.from("portfolio_items").select("updated_at").eq("visible", true).limit(1000)),
     ]);
-    const origin = configuredSiteUrl(process.env["SITE_URL"]);
     const published = articles.filter((article) => (!article.published_at || Date.parse(article.published_at) <= Date.now()) && article.slug_en && article.slug_ar);
     const entries: Entry[] = [
-      { en: "/en", ar: "/ar", modified: latest(sections) },
-      { en: "/en/work", ar: "/ar/work", modified: latest(portfolio) },
-      { en: "/en/services", ar: "/ar/services", modified: latest(services) },
-      { en: "/en/about", ar: "/ar/about", modified: latest(sections) },
-      { en: "/en/pricing", ar: "/ar/pricing", modified: latest(sections) },
-      { en: "/en/privacy", ar: "/ar/privacy", modified: latest(sections) },
-      { en: "/en/terms", ar: "/ar/terms", modified: latest(sections) },
-      { en: "/en/contact", ar: "/ar/contact", modified: sections.find((row) => row.key === "contact")?.updated_at },
+      { en: "/en", ar: "/ar", modified: newest(latest(sections), CODE_CONTENT_UPDATED_AT) },
+      { en: "/en/work", ar: "/ar/work", modified: newest(latest(portfolio), CODE_CONTENT_UPDATED_AT) },
+      { en: "/en/services", ar: "/ar/services", modified: newest(latest(services), CODE_CONTENT_UPDATED_AT) },
+      { en: "/en/about", ar: "/ar/about", modified: newest(latest(sections), CODE_CONTENT_UPDATED_AT) },
+      { en: "/en/pricing", ar: "/ar/pricing", modified: CODE_CONTENT_UPDATED_AT },
+      { en: "/en/privacy", ar: "/ar/privacy", modified: CODE_CONTENT_UPDATED_AT },
+      { en: "/en/terms", ar: "/ar/terms", modified: CODE_CONTENT_UPDATED_AT },
+      { en: "/en/contact", ar: "/ar/contact", modified: newest(sections.find((row) => row.key === "contact")?.updated_at, CODE_CONTENT_UPDATED_AT) },
     ];
     const [suppressedArticles, suppressedServices, suppressedSectors] = await Promise.all([
       suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en)),
@@ -88,14 +108,14 @@ export const Route = createFileRoute("/sitemap.xml")({
       for (const [slug, modified] of categoryModified) {
         entries.push({ en: `/en/insights/category/${slug}`, ar: `/ar/insights/category/${slug}`, modified });
       }
-      published.forEach((article) => entries.push({ en: `/en/insights/${encodeURIComponent(article.slug_en)}`, ar: `/ar/insights/${encodeURIComponent(article.slug_ar)}`, modified: article.updated_at }));
+      published.forEach((article) => entries.push({ en: `/en/insights/${encodeURIComponent(article.slug_en)}`, ar: `/ar/insights/${encodeURIComponent(article.slug_ar)}`, modified: newest(article.updated_at, article.published_at) }));
     }
     const serviceSlugs = new Set([...services.map((s) => s.slug), ...fallbackServices.filter((s) => !suppressedServices.has(s.slug)).map((s) => s.slug)]);
     serviceSlugs.forEach((slug) => entries.push({ en: `/en/services/${slug}`, ar: `/ar/services/${slug}`, modified: services.find((s) => s.slug === slug)?.updated_at ?? fallbackServices.find((s) => s.slug === slug)?.updated_at }));
     const sectorSlugs = new Set([...sectors.map((s) => s.slug), ...fallbackSectors.filter((s) => !suppressedSectors.has(s.slug)).map((s) => s.slug)]);
     sectorSlugs.forEach((slug) => entries.push({ en: `/en/work/${slug}`, ar: `/ar/work/${slug}`, modified: sectors.find((s) => s.slug === slug)?.updated_at ?? fallbackSectors.find((s) => s.slug === slug)?.updated_at }));
-    marketSlugs.forEach((slug) => entries.push({ en: `/en/markets/${slug}`, ar: `/ar/markets/${slug}`, modified: latest(sections) }));
-    ["mcc-security", "monme-cafe", "intext-contracting", "mambo-juices", "go-egypt-app", "rokaya-jaheen", "al-dhafrah-rental", "cainira-natural", "savoury-hospitality", "kgy-pastry", "zoser-tech-egypt", "proenglish-uae", "rsa-plus-qatar", "99-general-trading-uae", "dotlynx-integrated-digital-growth", "egypt-national-expo", "ta-vie-fashion", "life-ev", "onestop-training", "new-life-clinics"].forEach((slug) => entries.push({ en: `/en/work/case/${slug}`, ar: `/ar/work/case/${slug}`, modified: latest(portfolio) }));
+    marketSlugs.forEach((slug) => entries.push({ en: `/en/markets/${slug}`, ar: `/ar/markets/${slug}`, modified: CODE_CONTENT_UPDATED_AT }));
+    ["mcc-security", "monme-cafe", "intext-contracting", "mambo-juices", "go-egypt-app", "rokaya-jaheen", "al-dhafrah-rental", "cainira-natural", "savoury-hospitality", "kgy-pastry", "zoser-tech-egypt", "proenglish-uae", "rsa-plus-qatar", "99-general-trading-uae", "dotlynx-integrated-digital-growth", "egypt-national-expo", "ta-vie-fashion", "life-ev", "onestop-training", "new-life-clinics"].forEach((slug) => entries.push({ en: `/en/work/case/${slug}`, ar: `/ar/work/case/${slug}`, modified: newest(latest(portfolio), CODE_CONTENT_UPDATED_AT) }));
 
     const urlXml = (entry: Entry, lang: "en" | "ar") => {
       const alternates = (["en", "ar"] as const)
@@ -106,7 +126,5 @@ export const Route = createFileRoute("/sitemap.xml")({
     // One entry per canonical path: no duplicated root/home or category
     // rows when DB and fallback sources overlap.
     const unique = [...new Map(entries.filter((e) => e.en !== "/" && e.ar !== "/").map((e) => [e.en, e])).values()];
-    const body = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${unique.map((entry) => urlXml(entry, "en") + urlXml(entry, "ar")).join("")}</urlset>`;
-    return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } });
-  } } },
-});
+    return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${unique.map((entry) => urlXml(entry, "en") + urlXml(entry, "ar")).join("")}</urlset>`;
+}

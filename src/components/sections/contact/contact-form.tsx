@@ -86,6 +86,8 @@ function resolveInitial(initial: ContactPrefill | undefined, lang: Lang) {
   };
 }
 
+type FieldErrorCode = "invalid" | "phone-fix-or-clear" | "phone-or-email" | "email-fix-or-clear";
+
 type Brief = { name: string; brand: string; email: string; phone: string; market: string; service_needed: string; budget_range: string; message: string };
 
 // Cloudflare Turnstile explicit-render API (loaded on demand below).
@@ -103,8 +105,17 @@ declare global {
 export function ContactForm({ lang, capabilities, initial: prefill }: { lang: Lang; capabilities: Tables<"capabilities">[]; initial?: ContactPrefill | undefined }) {
   const submit = useServerFn(submitBrief);
   const [state, setState] = useState<"idle" | "sending" | "error">("idle");
-  const [message, setMessage] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<string, string>>>({});
+  // Errors are stored as codes, never as rendered text: the wording is
+  // resolved from the current lang at render time, so switching language
+  // retranslates live errors instead of leaving the old language behind.
+  const [message, setMessage] = useState<
+    | { kind: "missing"; fields: string[] }
+    | { kind: "error" }
+    | { kind: "consent" }
+    | { kind: "turnstile" }
+    | null
+  >(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<string, FieldErrorCode>>>({});
   const [openStep, setOpenStep] = useState(1);
   const [completed, setCompleted] = useState<Record<number, boolean>>({});
   const [consent, setConsent] = useState(false);
@@ -289,12 +300,12 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
     return { data, code, local, values };
   };
   const validateValues = (values: Record<string, string>, code: string, local: string) => {
-    const errors: Partial<Record<string, string>> = {};
+    const errors: Partial<Record<string, FieldErrorCode>> = {};
     const parsed = contactSchema.safeParse({ ...values, intent: initial.diagnostic ? "diagnostic" as const : "project" as const, company_website: "", startedAt: startedAt.current });
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {
         const field = String(issue.path[0] ?? "");
-        if (field && field in fieldLabel && !errors[field]) errors[field] = fieldErrorText[field] ?? t.error;
+        if (field && field in fieldLabel && !errors[field]) errors[field] = "invalid";
       }
     }
     // Real Egyptian mobile shape: 010/011/012/015 + 8 digits (10 digits
@@ -302,18 +313,16 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
     // Phone OR email: validate whichever was given; require at least one.
     if (local) {
       const phoneOk = code === "+20" ? /^1[0125]\d{8}$/.test(local) : /^\d{6,14}$/.test(local);
-      if (!phoneOk) errors["phone"] = values["email"]
-        ? (lang === "en" ? "Fix this phone number, or clear it — your email alone is enough." : "صلّح رقم الهاتف أو امسحه، البريد اللي سيبته كفاية.")
-        : fieldErrorText["phone"];
+      if (!phoneOk) errors["phone"] = values["email"] ? "phone-fix-or-clear" : "invalid";
     } else if (!values["email"]) {
-      errors["phone"] = lang === "en" ? "Leave a phone/WhatsApp number or an email — one is enough for us to reply." : "سيب رقم هاتف/واتساب أو بريد إلكتروني، واحد منهم كفاية عشان نرد عليك.";
+      errors["phone"] = "phone-or-email";
       delete errors["email"];
     } else {
       delete errors["phone"];
     }
     if (!values["email"]) delete errors["email"];
     else if (errors["email"] && local && !errors["phone"]) {
-      errors["email"] = lang === "en" ? "Fix this email, or clear it — your phone/WhatsApp alone is enough." : "صلّح البريد الإلكتروني أو امسحه، رقم الهاتف/واتساب اللي سيبته كفاية.";
+      errors["email"] = "email-fix-or-clear";
     }
     return errors;
   };
@@ -344,7 +353,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
     if (!form) return true;
     const { values, code, local } = collect(form);
     const all = validateValues(values, code, local);
-    const errors: Partial<Record<string, string>> = {};
+    const errors: Partial<Record<string, FieldErrorCode>> = {};
     for (const field of stepFields[step]!) if (all[field]) errors[field] = all[field];
     setFieldErrors((prev) => {
       const next = { ...prev };
@@ -355,14 +364,12 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
     const missing = Object.keys(errors);
     if (missing.length) {
       setState("error");
-      setMessage(lang === "en"
-        ? `Almost there — still needed: ${missing.map((f) => fieldLabel[f]).join(", ")}.`
-        : `قربت تخلص، لسه ناقص: ${missing.map((f) => fieldLabel[f]).join("، ")}.`);
+      setMessage({ kind: "missing", fields: missing });
       setOpenStep(step);
       focusField(missing[0]!);
       return false;
     }
-    setState("idle"); setMessage("");
+    setState("idle"); setMessage(null);
     return true;
   };
   // No step jumping: opening a later step first validates every step
@@ -382,7 +389,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   };
 
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); setMessage("");
+    event.preventDefault(); setMessage(null);
     const form = event.currentTarget;
     const { data, code, local, values } = collect(form);
     const brief: Brief = { name: values["name"]!, brand: values["brand"]!, email: values["email"]!, phone: values["phone"]!, market: values["market"]!, service_needed: values["service_needed"]!, budget_range: values["budget_range"]!, message: values["message"]! };
@@ -392,9 +399,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
       setConsentError(!consent);
       setState("error");
       const missing = Object.keys(errors);
-      setMessage(!consent && !missing.length
-        ? (lang === "en" ? "Please agree to the privacy terms so we can reply to you." : "وافق على شروط الخصوصية عشان نقدر نرد عليك.")
-        : t.error);
+      setMessage(!consent && !missing.length ? { kind: "consent" } : { kind: "error" });
       setOpenStep(missing.length ? stepOf(missing[0]!) : 4);
       focusField(missing[0] ?? "consent");
       refreshCompleted();
@@ -411,7 +416,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
     if (turnstileSiteKey && !turnstileToken) {
       setState("error");
       setTurnstileError(true);
-      setMessage(t.turnstileError);
+      setMessage({ kind: "turnstile" });
       setOpenStep(4);
       requestAnimationFrame(() => turnstileRef.current?.focus({ preventScroll: false }));
       return;
@@ -442,7 +447,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
     if (failureCode === "turnstile_missing" || failureCode === "turnstile_failed") {
       setState("error");
       setTurnstileError(true);
-      setMessage(t.turnstileError);
+      setMessage({ kind: "turnstile" });
       setOpenStep(4);
       requestAnimationFrame(() => turnstileRef.current?.focus({ preventScroll: false }));
       return;
@@ -469,7 +474,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
     requestAnimationFrame(refreshCompleted);
   };
 
-  const input = "min-h-11 w-full scroll-mt-40 rounded-xl border border-border bg-card px-4 py-3 text-base outline-none transition-colors placeholder:font-normal placeholder:text-muted-foreground/50 focus:border-primary";
+  const input = "min-h-11 w-full scroll-mt-40 rounded-xl border border-border bg-card px-4 py-3 text-base outline-none transition-colors placeholder:font-normal focus:border-primary";
   // Clear red error state: red border + ring, not just coloured text.
   const inputCls = (field: string) => fieldErrors[field] ? `${input} border-red-400 ring-1 ring-red-400/70 focus:border-red-400` : input;
   const groupCls = (field: string) => `scroll-mt-40 rounded-2xl border p-4 ${fieldErrors[field] ? "border-red-400 ring-1 ring-red-400/70" : "border-border/60"}`;
@@ -484,9 +489,25 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   const chip = "flex min-h-11 scroll-mt-40 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors has-checked:border-primary has-checked:bg-[linear-gradient(120deg,oklch(84%_.125_64),oklch(76%_.17_52)_55%,oklch(69%_.185_44))] has-checked:font-semibold has-checked:text-primary-foreground has-checked:shadow-[0_12px_28px_-12px_oklch(72.3%_.181_48.5/.85)] hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
   // Reserved error slot: the line is always there (empty = nbsp), so an
   // error appearing/clearing never pushes the form up or down.
+  const errorText = (field: string): string | undefined => {
+    switch (fieldErrors[field]) {
+      case "invalid": return fieldErrorText[field] ?? t.error;
+      case "phone-fix-or-clear": return lang === "en" ? "Fix this phone number, or clear it — your email alone is enough." : "صلّح رقم الهاتف أو امسحه، البريد اللي سيبته كفاية.";
+      case "phone-or-email": return lang === "en" ? "Leave a phone/WhatsApp number or an email — one is enough for us to reply." : "سيب رقم هاتف/واتساب أو بريد إلكتروني، واحد منهم كفاية عشان نرد عليك.";
+      case "email-fix-or-clear": return lang === "en" ? "Fix this email, or clear it — your phone/WhatsApp alone is enough." : "صلّح البريد الإلكتروني أو امسحه، رقم الهاتف/واتساب اللي سيبته كفاية.";
+      default: return undefined;
+    }
+  };
   const errorFor = (field: string) => (
-    <p id={`contact-${field}-error`} role={fieldErrors[field] ? "alert" : undefined} aria-hidden={!fieldErrors[field]} className="mt-1.5 min-h-5 text-sm font-medium leading-5 text-red-300">{fieldErrors[field] ?? "\u00a0"}</p>
+    <p id={`contact-${field}-error`} role={fieldErrors[field] ? "alert" : undefined} aria-hidden={!fieldErrors[field]} className="mt-1.5 min-h-5 text-sm font-medium leading-5 text-red-300">{errorText(field) ?? "\u00a0"}</p>
   );
+  const messageText = !message ? "" : message.kind === "missing"
+    ? (lang === "en"
+      ? `Almost there — still needed: ${message.fields.map((f) => fieldLabel[f]).join(", ")}.`
+      : `قربت تخلص، لسه ناقص: ${message.fields.map((f) => fieldLabel[f]).join("، ")}.`)
+    : message.kind === "consent"
+      ? (lang === "en" ? "Please agree to the privacy terms so we can reply to you." : "وافق على شروط الخصوصية عشان نقدر نرد عليك.")
+      : message.kind === "turnstile" ? t.turnstileError : t.error;
   const describedBy = (field: string) => fieldErrors[field] ? `contact-${field}-error` : undefined;
   const stepHead = (n: number, label: string) => (
     <button type="button" id={`contact-step-${n}-head`} onClick={() => requestStep(n)} aria-expanded={openStep === n} aria-controls={`contact-step-${n}-body`} className="flex min-h-14 w-full scroll-mt-36 items-center gap-3 rounded-2xl border border-primary/30 bg-card px-4 py-3 text-start transition-colors hover:border-primary">
@@ -539,7 +560,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
       </div>
       {/* Reserved slot: the summary error never pushes the steps down. */}
       <div aria-live="polite" className="min-h-12">
-        {state === "error" && message ? <p role="alert" className="flex min-h-12 items-center rounded-2xl border border-red-400/70 bg-red-400/10 px-4 py-2.5 text-base font-medium leading-6 text-red-200">{message}</p> : null}
+        {state === "error" && message ? <p role="alert" className="flex min-h-12 items-center rounded-2xl border border-red-400/70 bg-red-400/10 px-4 py-2.5 text-base font-medium leading-6 text-red-200">{messageText}</p> : null}
       </div>
       {stepHead(1, t.step1)}
       <div id="contact-step-1-body" role="region" aria-labelledby="contact-step-1-head" className={stepWrap(1)} aria-hidden={openStep !== 1} inert={openStep !== 1}><div className={stepBody}>

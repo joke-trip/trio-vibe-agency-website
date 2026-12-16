@@ -33,19 +33,19 @@ function ChromeLinks({ lang }: { lang: "en" | "ar" }) {
   return (
     <>
       <header className="border-b border-border">
-        <div className="container-site flex min-h-16 flex-wrap items-center justify-between gap-3 py-3">
+        <div className="container-site flex min-h-16 flex-col justify-center gap-1 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
           <SmartLink href={`/${lang}`} className="font-display text-xl font-bold text-primary">
             Trio Vibe
           </SmartLink>
           <nav
             aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}
-            className="flex flex-wrap gap-1 text-sm text-muted-foreground"
+            className="no-scrollbar -mx-1 flex max-w-full flex-nowrap gap-1 overflow-x-auto px-1 text-sm text-muted-foreground sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
           >
             {links.map(([href, label]) => (
               <SmartLink
                 key={href}
                 href={href}
-                className="flex min-h-11 items-center rounded-full px-3 transition-colors hover:text-primary"
+                className="flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 transition-colors hover:text-primary"
               >
                 {label}
               </SmartLink>
@@ -53,7 +53,7 @@ function ChromeLinks({ lang }: { lang: "en" | "ar" }) {
             <SmartLink
               href={ar ? "/en" : "/ar"}
               hrefLang={ar ? "en" : "ar"}
-              className="flex min-h-11 items-center rounded-full px-3 btn-secondary"
+              className="flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 btn-secondary"
             >
               {ar ? "English" : "العربية"}
             </SmartLink>
@@ -364,6 +364,11 @@ function RootComponent() {
   // one-shot entrance is never restarted by scrolling back to it. Header
   // and loader animations are excluded and always keep running.
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  useEffect(() => {
+    const arabic = pathname.startsWith("/ar");
+    document.documentElement.lang = arabic ? "ar" : "en";
+    document.documentElement.dir = arabic ? "rtl" : "ltr";
+  }, [pathname]);
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

@@ -229,6 +229,7 @@
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
   img { max-width: 100%; }
   input, textarea, select { color-scheme: dark; }
+  ::placeholder { color: color-mix(in oklab, var(--muted-foreground) 75%, transparent); opacity: 1; }
 }
 
 @utility font-display { font-family: var(--type-display); }
@@ -970,7 +971,7 @@ html[dir="rtl"] .hdr-tape{transform:rotate(1.4deg)}
 .hdr-tape-track{
   display:flex;width:max-content;white-space:nowrap;padding:.42rem 0;
   font-family:var(--type-display);
-  font-size:var(--type-size-9);font-weight:var(--type-weight-5);letter-spacing:var(--type-tracking-9);color:#1c1005;
+  font-size:var(--type-size-9);font-weight:var(--type-weight-5);letter-spacing:var(--type-tracking-9);color:#000;
   animation:hdrTape var(--motion-time-52) linear infinite;will-change:transform;
 }
 html[dir="rtl"] .hdr-tape-track{letter-spacing:var(--type-tracking-3)}

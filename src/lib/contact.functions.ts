@@ -105,11 +105,15 @@ export const submitBrief = createServerFn({ method: "POST" })
         .from("contact_submissions")
         .insert({ ...baseRow, message: storedMessage }));
     }
-    // A retry of an already-saved brief (same event_id) is a
-    // duplicate success, not a failure and not a second lead.
-    if (error && error.code === "23505" && data.event_id) return { ok: true as const };
-    if (error) return { ok: false as const, code: "save_failed" as const, message: "We couldn't save your brief. Please try WhatsApp instead." };
-
+    if (error && !(error.code === "23505" && data.event_id)) {
+      return { ok: false as const, code: "save_failed" as const, message: "We couldn't save your brief. Please try WhatsApp instead." };
+    }
+    // From here the lead is saved: either this insert landed, or a
+    // retry hit the event_id unique index (23505) for a brief saved
+    // earlier. ok:true is truthful in both cases. The notification
+    // still runs on the duplicate path — if the first attempt saved
+    // the lead but its webhook failed, this retry is the chance to
+    // deliver it; the receiver dedupes on x-triovibe-event-id.
     const webhook = process.env["CONTACT_NOTIFICATION_WEBHOOK"];
     if (webhook) {
       // Notification only: no click ids, no message body, short timeout.
@@ -118,9 +122,12 @@ export const submitBrief = createServerFn({ method: "POST" })
       // when no secret is available for the receiver to verify with.
       const { gclid: _g, fbclid: _f, ...leadSource } = data.lead_source ?? {};
       const payload = JSON.stringify({ event: "new_brief", event_id: data.event_id ?? null, name: data.name, email: data.email, phone: data.phone, market: data.market, service_needed: data.service_needed, budget_range: data.budget_range, intent: data.intent ?? "project", lead_source: leadSource });
-      const { contactWebhookHeaders } = await import("./contact-webhook.server");
-      const headers = contactWebhookHeaders(payload, process.env["CONTACT_NOTIFICATION_WEBHOOK_SECRET"], data.event_id);
-      await fetch(webhook, { method: "POST", headers, signal: AbortSignal.timeout(5000), body: payload }).catch(() => undefined);
+      // deliverContactWebhook retries once and logs any failure with
+      // the event id instead of swallowing it (a non-2xx used to pass
+      // unnoticed); it never throws, so it cannot unsave the lead or
+      // turn a saved brief into a reported failure.
+      const { deliverContactWebhook } = await import("./contact-webhook.server");
+      await deliverContactWebhook(webhook, payload, process.env["CONTACT_NOTIFICATION_WEBHOOK_SECRET"], data.event_id);
     }
     return { ok: true as const };
   });

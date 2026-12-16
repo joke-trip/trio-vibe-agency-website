@@ -1,11 +1,15 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useCallback, useEffect, useRef } from "react";
+import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang, Media } from "@/lib/content.types";
 
 // Accessible image lightbox: Esc/backdrop close, arrow + swipe navigation,
 // focus trapped on the dialog, scroll locked, caption from the image's own
 // alt text (client/service where the data carries it, never invented).
+// Zoom is transform-only: double-tap/double-click toggles 1x/2x at the
+// tapped point, pinch scales 1x-3x, one finger drags while zoomed, and
+// +/-/0 keys plus zoom buttons cover keyboard and switch users. Swipe
+// navigation only runs at 1x, so panning never flips the image.
 export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
   items: Media[];
   total?: number;
@@ -19,6 +23,13 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
   const closeRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const touchX = useRef<number | null>(null);
+  const [zoom, setZoom] = useState({ scale: 1, x: 0, y: 0, ox: 50, oy: 50 });
+  const [gesturing, setGesturing] = useState(false);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ dist: number; scale: number; cx: number; cy: number; x: number; y: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; ox: number; oy: number; moved: boolean; at: number } | null>(null);
+  const lastTap = useRef<{ x: number; y: number; at: number } | null>(null);
+  const suppressSwipeUntil = useRef(0);
   const open = index !== null && items[index] !== undefined;
   const step = useCallback((dir: 1 | -1) => {
     if (index === null) return;
@@ -45,6 +56,9 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      if (e.key === "+" || e.key === "=") setZoom((z) => ({ ...z, scale: Math.min(3, z.scale * 1.5) }));
+      if (e.key === "-" || e.key === "_") setZoom((z) => { const scale = Math.max(1, z.scale / 1.5); return scale === 1 ? { scale: 1, x: 0, y: 0, ox: 50, oy: 50 } : { ...z, scale }; });
+      if (e.key === "0") setZoom({ scale: 1, x: 0, y: 0, ox: 50, oy: 50 });
       if (e.key === "ArrowRight") step(ar ? -1 : 1);
       if (e.key === "ArrowLeft") step(ar ? 1 : -1);
       if (e.key === "Tab") {
@@ -59,6 +73,104 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose, step, ar]);
+
+  // Every image starts unzoomed, including after arrow/swipe steps.
+  useEffect(() => {
+    setZoom({ scale: 1, x: 0, y: 0, ox: 50, oy: 50 });
+    pointers.current.clear();
+    pinch.current = null;
+    drag.current = null;
+    lastTap.current = null;
+  }, [index, open]);
+
+  const clampZoom = (scale: number, x: number, y: number) => {
+    const limit = Math.max(0, (scale - 1) * 220);
+    return {
+      scale,
+      x: Math.min(limit, Math.max(-limit, x)),
+      y: Math.min(limit, Math.max(-limit, y)),
+    };
+  };
+  const toggleZoom = (clientX: number, clientY: number, rect: DOMRect) => {
+    setZoom((z) =>
+      z.scale > 1
+        ? { scale: 1, x: 0, y: 0, ox: 50, oy: 50 }
+        : {
+            scale: 2,
+            x: 0,
+            y: 0,
+            ox: rect.width ? Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100)) : 50,
+            oy: rect.height ? Math.min(100, Math.max(0, ((clientY - rect.top) / rect.height) * 100)) : 50,
+          },
+    );
+  };
+  const zoomBy = (factor: number) =>
+    setZoom((z) => {
+      const scale = Math.min(3, Math.max(1, z.scale * factor));
+      return scale === 1 ? { scale: 1, x: 0, y: 0, ox: 50, oy: 50 } : { ...z, ...clampZoom(scale, z.x, z.y) };
+    });
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    setGesturing(true);
+    if (pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()] as [{ x: number; y: number }, { x: number; y: number }];
+      pinch.current = {
+        dist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+        scale: zoom.scale,
+        cx: (a.x + b.x) / 2,
+        cy: (a.y + b.y) / 2,
+        x: zoom.x,
+        y: zoom.y,
+      };
+      drag.current = null;
+    } else if (pointers.current.size === 1) {
+      drag.current = { x: e.clientX, y: e.clientY, ox: zoom.x, oy: zoom.y, moved: false, at: Date.now() };
+    }
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointers.current.has(e.pointerId)) return;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch.current && pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()] as [{ x: number; y: number }, { x: number; y: number }];
+      const start = pinch.current;
+      const scale = Math.min(3, Math.max(1, (start.scale * Math.hypot(a.x - b.x, a.y - b.y)) / start.dist));
+      setZoom((z) => ({
+        ...z,
+        ...clampZoom(scale, start.x + (a.x + b.x) / 2 - start.cx, start.y + (a.y + b.y) / 2 - start.cy),
+      }));
+    } else if (drag.current) {
+      const dx = e.clientX - drag.current.x;
+      const dy = e.clientY - drag.current.y;
+      if (Math.hypot(dx, dy) > 6) drag.current.moved = true;
+      if (zoom.scale <= 1) return;
+      setZoom((z) => ({ ...z, ...clampZoom(z.scale, drag.current!.ox + dx, drag.current!.oy + dy) }));
+    }
+  };
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const wasDrag = drag.current;
+    if (pinch.current) suppressSwipeUntil.current = Date.now() + 400;
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size < 2) pinch.current = null;
+    if (pointers.current.size === 0) {
+      setGesturing(false);
+      drag.current = null;
+      setZoom((z) => (z.scale < 1.05 ? { scale: 1, x: 0, y: 0, ox: 50, oy: 50 } : z));
+      // Double-tap (touch has no reliable dblclick): two short, still
+      // taps close together toggle zoom at the tapped point.
+      if (e.pointerType === "touch" && wasDrag && !wasDrag.moved && Date.now() - wasDrag.at < 300) {
+        const prev = lastTap.current;
+        if (prev && Date.now() - prev.at < 350 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 48) {
+          lastTap.current = null;
+          suppressSwipeUntil.current = Date.now() + 400;
+          toggleZoom(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect());
+        } else {
+          lastTap.current = { x: e.clientX, y: e.clientY, at: Date.now() };
+        }
+      }
+    }
+  };
 
   const item = open ? items[index] : undefined;
   const caption = item ? (ar ? item.alt_ar : item.alt_en)
@@ -84,7 +196,7 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
             const start = touchX.current;
             const end = e.changedTouches[0]?.clientX;
             touchX.current = null;
-            if (start === null || end === undefined || Math.abs(end - start) < 48) return;
+            if (zoom.scale > 1 || Date.now() < suppressSwipeUntil.current || start === null || end === undefined || Math.abs(end - start) < 48) return;
             step(end < start ? (ar ? -1 : 1) : (ar ? 1 : -1));
           }}
         >
@@ -102,16 +214,45 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
             className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center py-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <picture className="contents">
-              {item.avifSrcSet ? <source type="image/avif" srcSet={item.avifSrcSet} sizes="100vw" /> : null}
-              {item.webpSrcSet ? <source type="image/webp" srcSet={item.webpSrcSet} sizes="100vw" /> : null}
-              <img src={item.src} alt={caption} width={item.width} height={item.height} loading="eager" decoding="async" className="max-h-[62dvh] w-auto max-w-full rounded-[24px] border border-white/15 object-contain" />
-            </picture>
+            <div
+              className={`max-w-full touch-none select-none ${zoom.scale > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"}`}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+              onDoubleClick={(e) => toggleZoom(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())}
+            >
+              <picture className="contents">
+                {item.avifSrcSet ? <source type="image/avif" srcSet={item.avifSrcSet} sizes="100vw" /> : null}
+                {item.webpSrcSet ? <source type="image/webp" srcSet={item.webpSrcSet} sizes="100vw" /> : null}
+                <img
+                  src={item.src}
+                  alt={caption}
+                  width={item.width}
+                  height={item.height}
+                  loading="eager"
+                  decoding="async"
+                  draggable={false}
+                  className="max-h-[62dvh] w-auto max-w-full rounded-[24px] border border-white/15 object-contain will-change-transform"
+                  style={{
+                    transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`,
+                    transformOrigin: `${zoom.ox}% ${zoom.oy}%`,
+                    transition: gesturing || reduced ? "none" : "transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
+                  }}
+                />
+              </picture>
+            </div>
             {caption ? <figcaption className="mt-4 max-w-2xl text-center text-base leading-7 text-white/90">{caption}</figcaption> : null}
           </motion.figure>
           <div className="mx-auto flex w-full max-w-5xl items-center justify-center gap-3" onClick={(e) => e.stopPropagation()}>
             <button type="button" onClick={() => step(-1)} aria-label={ar ? "الصورة السابقة" : "Previous image"} className="size-12 grid place-items-center rounded-full border border-primary/45 bg-black/60 text-white backdrop-blur-md transition-[transform,border-color,color] duration-300 hover:border-primary hover:text-primary hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer">
               {ar ? <ChevronRight className="size-6" /> : <ChevronLeft className="size-6" />}
+            </button>
+            <button type="button" onClick={() => zoomBy(1 / 1.5)} disabled={zoom.scale <= 1} aria-label={ar ? "تصغير الصورة" : "Zoom out"} className="size-12 grid place-items-center rounded-full border border-primary/45 bg-black/60 text-white backdrop-blur-md transition-[transform,border-color,color,opacity] duration-300 hover:border-primary hover:text-primary hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer">
+              <ZoomOut className="size-6" />
+            </button>
+            <button type="button" onClick={() => zoomBy(1.5)} disabled={zoom.scale >= 3} aria-label={ar ? "تكبير الصورة" : "Zoom in"} className="size-12 grid place-items-center rounded-full border border-primary/45 bg-black/60 text-white backdrop-blur-md transition-[transform,border-color,color,opacity] duration-300 hover:border-primary hover:text-primary hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer">
+              <ZoomIn className="size-6" />
             </button>
             <button type="button" onClick={() => step(1)} aria-label={ar ? "الصورة التالية" : "Next image"} className="size-12 grid place-items-center rounded-full border border-primary/45 bg-black/60 text-white backdrop-blur-md transition-[transform,border-color,color] duration-300 hover:border-primary hover:text-primary hover:shadow-[0_0_24px_-8px_oklch(72.3%_0.181_48.5/0.8)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer">
               {ar ? <ChevronLeft className="size-6" /> : <ChevronRight className="size-6" />}

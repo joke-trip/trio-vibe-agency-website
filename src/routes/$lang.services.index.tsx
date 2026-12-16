@@ -16,7 +16,7 @@ import { contactHref } from "@/lib/contact-prefill";
 // Design, Content & Digital Marketing, Websites & Apps — each with its
 // real capabilities or, for websites/apps, a clear contact door.
 export const Route = createFileRoute("/$lang/services/")({
-  loader: ({ params }) => getHomeContent({ data: { lang: params.lang as "en" | "ar" } }),
+  loader: ({ params }) => getHomeContent({ data: { lang: params.lang as "en" | "ar", scope: "services" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
     const head = pageHead({

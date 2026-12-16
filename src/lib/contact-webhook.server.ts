@@ -18,6 +18,44 @@ export function signContactWebhook(payload: string, secret: string, timestamp: s
   return `sha256=${createHmac("sha256", secret).update(`${timestamp}.${payload}`).digest("hex")}`;
 }
 
+/**
+ * Deliver a brief notification after the lead is already saved.
+ *
+ * The lead row is the source of truth: a webhook failure must never
+ * turn a saved brief into a reported failure (the visitor would
+ * resend and duplicate it), but it must never be silent either — the
+ * old code swallowed network errors and never checked the HTTP
+ * status, so a dead receiver lost notifications with no trace. One
+ * retry with the same event_id (the receiver can dedupe on
+ * x-triovibe-event-id), then a logged failure naming the event so
+ * the brief can be found in contact_submissions / Admin.
+ */
+export async function deliverContactWebhook(
+  url: string,
+  payload: string,
+  secret: string | undefined,
+  eventId: string | null | undefined,
+  fetchFn: typeof fetch = fetch,
+): Promise<boolean> {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const response = await fetchFn(url, {
+        method: "POST",
+        headers: contactWebhookHeaders(payload, secret, eventId),
+        signal: AbortSignal.timeout(5000),
+        body: payload,
+      });
+      if (response.ok) return true;
+      console.error(`[contact-webhook] delivery attempt ${attempt} for event ${eventId ?? "unknown"} returned HTTP ${response.status}; lead is saved in contact_submissions.`);
+      // A 4xx will not heal on retry; only transient failures retry.
+      if (response.status < 500 && response.status !== 429) return false;
+    } catch (error) {
+      console.error(`[contact-webhook] delivery attempt ${attempt} for event ${eventId ?? "unknown"} failed; lead is saved in contact_submissions:`, error instanceof Error ? error.message : error);
+    }
+  }
+  return false;
+}
+
 export function contactWebhookHeaders(
   payload: string,
   secret: string | undefined,

@@ -98,7 +98,17 @@ function applyHeaders(request: Request, response: Response, knownUrl?: URL): Res
   headers.set("x-frame-options", "DENY");
   headers.set("referrer-policy", "strict-origin-when-cross-origin");
   headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
-  headers.set("content-security-policy", "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://media.triovibe.agency https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; media-src 'self' blob: https://media.triovibe.agency; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+  // CSP: 'unsafe-inline' stays for script-src/style-src, deliberately.
+  // TanStack Start emits inline dehydrated-state scripts (and the
+  // pages emit JSON-LD blocks) with no nonce plumbing through this
+  // entry, and React inline style attributes plus the inlined
+  // critical CSS need style 'unsafe-inline'; removing either breaks
+  // hydration or first paint. Hashing/nonce-ing them would mean
+  // rewriting SSR HTML in the edge-cache path (body validation, ETag)
+  // — not safe without a framework-supported nonce. What CAN be
+  // tightened is: no inline event-handler attributes anywhere
+  // (script-src-attr 'none'; the error page uses an anchor reload).
+  headers.set("content-security-policy", "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://media.triovibe.agency https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; media-src 'self' blob: https://media.triovibe.agency; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
   headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
   const privatePath = isPrivatePath(url.pathname);
   if (privatePath || response.status === 404) headers.set("x-robots-tag", "noindex, nofollow");

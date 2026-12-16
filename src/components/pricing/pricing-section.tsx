@@ -84,10 +84,26 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
   ].filter(Boolean) as string[];
   const chosenCount = 4 - missing.length;
   const firstMissingField = !service ? "calc-field-service" : !market ? "calc-field-market" : !scope ? "calc-field-scope" : !timeline ? "calc-field-timeline" : null;
+  // The missing field is flashed with a brand-orange ring: programmatic
+  // focus after a tap does not reliably trigger :focus-visible, so the
+  // button alone gave no visible feedback about where to go.
+  const [highlightedField, setHighlightedField] = useState<string | null>(null);
+  const highlightTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(highlightTimer.current), []);
   const focusFirstMissing = () => {
     if (!firstMissingField) return;
-    document.querySelector<HTMLElement>(`#${firstMissingField} button`)?.focus({ preventScroll: false });
+    const field = document.getElementById(firstMissingField);
+    if (!field) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    field.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+    // focusVisible is supported in browsers but not yet in TS's DOM lib.
+    field.querySelector<HTMLElement>("button")?.focus({ preventScroll: true, focusVisible: true } as FocusOptions & { focusVisible?: boolean });
+    setHighlightedField(firstMissingField);
+    window.clearTimeout(highlightTimer.current);
+    highlightTimer.current = window.setTimeout(() => setHighlightedField(null), 1800);
   };
+  const fieldCls = (id: string) =>
+    `scroll-mt-28 rounded-2xl transition-shadow duration-300 motion-reduce:transition-none ${highlightedField === id ? "shadow-[0_0_0_2px_oklch(72.3%_0.181_48.5),0_0_28px_-4px_oklch(72.3%_0.181_48.5/0.8)]" : ""}`;
   // Mobile plan carousel: which card is in view, for the progress dots.
   // RTL scrollLeft runs negative in modern browsers, hence Math.abs.
   const plansRef = useRef<HTMLDivElement>(null);
@@ -210,10 +226,10 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
           <span className="shrink-0 text-sm font-bold tabular-nums text-primary">{ar ? `اخترت ${chosenCount} من 4` : `${chosenCount} of 4 chosen`}</span>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <div id="calc-field-service" className="scroll-mt-28"><span id="calc-service-label" className="mb-1.5 block text-sm font-semibold">{ar ? "الخدمة" : "Service"}</span><BrandSelect value={service} onChange={setService} label={ar ? "الخدمة" : "Service"} labelId="calc-service-label" placeholder={ar ? "اختار الخدمة" : "Choose a service"} options={services.map(s => ({ value: s.v, label: ar ? s.ar : s.en }))} /></div>
-          <div id="calc-field-market" className="scroll-mt-28"><span id="calc-market-label" className="mb-1.5 block text-sm font-semibold">{ar ? "السوق" : "Market"}</span><BrandSelect value={market} onChange={setMarket} label={ar ? "السوق" : "Market"} labelId="calc-market-label" placeholder={ar ? "اختار السوق" : "Choose a market"} options={markets.map(m => ({ value: m.v, label: ar ? m.ar : m.en }))} /></div>
-          <div id="calc-field-scope" className="scroll-mt-28"><span id="calc-scope-label" className="mb-1.5 block text-sm font-semibold">{ar ? "حجم العمل" : "Scope"}</span><BrandSelect value={scope} onChange={setScope} label={ar ? "حجم العمل" : "Scope"} labelId="calc-scope-label" placeholder={ar ? "اختار حجم العمل" : "Choose scope"} options={[{value:"starter",label:ar?"بداية":"Starter"},{value:"ongoing",label:ar?"مستمر":"Ongoing"},{value:"scale",label:ar?"توسع":"Scale"}]} /></div>
-          <div id="calc-field-timeline" className="scroll-mt-28"><span id="calc-timeline-label" className="mb-1.5 block text-sm font-semibold">{ar ? "المدة" : "Timeline"}</span><BrandSelect value={timeline} onChange={setTimeline} label={ar ? "المدة" : "Timeline"} labelId="calc-timeline-label" placeholder={ar ? "اختار المدة" : "Choose timeline"} options={[{value:"one-time",label:ar?"مشروع مرة واحدة":"One-time project"},{value:"monthly",label:ar?"شهري":"Monthly"},{value:"unsure",label:ar?"غير متأكد بعد":"Not sure"}]} /></div>
+          <div id="calc-field-service" className={fieldCls("calc-field-service")}><span id="calc-service-label" className="mb-1.5 block text-sm font-semibold">{ar ? "الخدمة" : "Service"}</span><BrandSelect value={service} onChange={setService} label={ar ? "الخدمة" : "Service"} labelId="calc-service-label" placeholder={ar ? "اختار الخدمة" : "Choose a service"} options={services.map(s => ({ value: s.v, label: ar ? s.ar : s.en }))} /></div>
+          <div id="calc-field-market" className={fieldCls("calc-field-market")}><span id="calc-market-label" className="mb-1.5 block text-sm font-semibold">{ar ? "السوق" : "Market"}</span><BrandSelect value={market} onChange={setMarket} label={ar ? "السوق" : "Market"} labelId="calc-market-label" placeholder={ar ? "اختار السوق" : "Choose a market"} options={markets.map(m => ({ value: m.v, label: ar ? m.ar : m.en }))} /></div>
+          <div id="calc-field-scope" className={fieldCls("calc-field-scope")}><span id="calc-scope-label" className="mb-1.5 block text-sm font-semibold">{ar ? "حجم العمل" : "Scope"}</span><BrandSelect value={scope} onChange={setScope} label={ar ? "حجم العمل" : "Scope"} labelId="calc-scope-label" placeholder={ar ? "اختار حجم العمل" : "Choose scope"} options={[{value:"starter",label:ar?"بداية":"Starter"},{value:"ongoing",label:ar?"مستمر":"Ongoing"},{value:"scale",label:ar?"توسع":"Scale"}]} /></div>
+          <div id="calc-field-timeline" className={fieldCls("calc-field-timeline")}><span id="calc-timeline-label" className="mb-1.5 block text-sm font-semibold">{ar ? "المدة" : "Timeline"}</span><BrandSelect value={timeline} onChange={setTimeline} label={ar ? "المدة" : "Timeline"} labelId="calc-timeline-label" placeholder={ar ? "اختار المدة" : "Choose timeline"} options={[{value:"one-time",label:ar?"مشروع مرة واحدة":"One-time project"},{value:"monthly",label:ar?"شهري":"Monthly"},{value:"unsure",label:ar?"غير متأكد بعد":"Not sure"}]} /></div>
           {/* Budget spans both columns so the 5-field grid has no empty cell. */}
           <div className="sm:col-span-2"><span id="calc-budget-label" className="mb-1.5 block text-sm font-semibold">{ar ? "نطاق ميزانيتك (اختياري)" : "Your budget range (optional)"}</span><BrandSelect value={budget} onChange={setBudget} label={ar ? "نطاق ميزانيتك (اختياري)" : "Your budget range (optional)"} labelId="calc-budget-label" placeholder={ar ? "اختار نطاق الميزانية" : "Choose a budget range"} options={[{value:"",label:ar?"غير متأكد بعد":"Not sure yet"},{value:"low",label:iso("$250 – $800")},{value:"mid",label:iso("$400 – $1,200")},{value:"high",label:iso("$1,000 – $3,000")}]} /></div>
         </div>

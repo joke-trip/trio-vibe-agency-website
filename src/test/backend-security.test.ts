@@ -157,13 +157,41 @@ describe("edge cache validation", () => {
 });
 
 describe("server content cache", () => {
-  it("does not cache degraded values when cacheIf refuses", async () => {
+  it("holds degraded values only for the short degraded TTL, not the full TTL", async () => {
+    vi.useFakeTimers();
+    try {
+      let calls = 0;
+      const load = async () => { calls++; return calls === 1 ? [] as string[] : ["ok"]; };
+      await cachedContent("test-degraded", load, 60_000, { cacheIf: (v) => v.length > 0 });
+      // Inside the degraded window the loader is not re-run per
+      // request (that fan-out stampede fed intermittent 503s)…
+      const second = await cachedContent("test-degraded", load, 60_000, { cacheIf: (v) => v.length > 0 });
+      expect(second).toEqual([]);
+      expect(calls).toBe(1);
+      // …but recovery is visible seconds later, not after the TTL.
+      vi.advanceTimersByTime(10_001);
+      const third = await cachedContent("test-degraded", load, 60_000, { cacheIf: (v) => v.length > 0 });
+      expect(third).toEqual(["ok"]);
+      expect(calls).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("serves the previous good value over a degraded reload", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await cachedContent("test-degraded-stale", async () => ["good"], 1, { cacheIf: (v) => v.length > 0 });
+    await new Promise((r) => setTimeout(r, 5));
+    const value = await cachedContent("test-degraded-stale", async () => [] as string[], 60_000, { cacheIf: (v) => v.length > 0 });
+    expect(value).toEqual(["good"]);
+  });
+
+  it("backs off a throwing loader with no stale value instead of re-running it per request", async () => {
     let calls = 0;
-    const load = async () => { calls++; return calls === 1 ? [] as string[] : ["ok"]; };
-    await cachedContent("test-degraded", load, 60_000, { cacheIf: (v) => v.length > 0 });
-    const second = await cachedContent("test-degraded", load, 60_000, { cacheIf: (v) => v.length > 0 });
-    expect(second).toEqual(["ok"]);
-    expect(calls).toBe(2);
+    const load = async (): Promise<string> => { calls++; throw new Error("db down"); };
+    await expect(cachedContent("test-failure-backoff", load, 60_000)).rejects.toThrow("db down");
+    await expect(cachedContent("test-failure-backoff", load, 60_000)).rejects.toThrow("db down");
+    expect(calls).toBe(1);
   });
 
   it("serves stale when a reload throws", async () => {

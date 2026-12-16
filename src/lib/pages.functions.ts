@@ -18,7 +18,7 @@ const stripBodies = <T extends object>(rows: T[]) => rows.map((row) => ({ ...row
 const lang = z.enum(["en", "ar"]);
 // Bucket visibility is NOT assumed: signed first, public fallback.
 async function shell(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
-  const settings = unwrapOr(await client.from("site_settings").select("key,value").in("key", [...SETTINGS_KEYS]), []) as SettingsRow[];
+  const settings = unwrapOr(await client.from("site_settings").select("key,value").in("key", [...SETTINGS_KEYS]).limit(SETTINGS_KEYS.length), []) as SettingsRow[];
   const parsed = parseSettings(settings, language, requestSiteUrl(process.env["SITE_URL"]));
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const urls = await resolvePaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]);
@@ -48,13 +48,13 @@ async function loadSectorContent(data: { lang: "en" | "ar"; slug: string; page: 
     // group and filter by company/logo without pagination gaps.
     const [mediaResult, services, links, allSectors, sectorMedia] = await Promise.all([
       client.from("media").select(mediaSelect, { count: "exact" }).eq("sector_id", sector.id).eq("visible", true).order("sort_order").range(0, 199).then(async (r) => r.error ? client.from("media").select(COLUMNS.media_base, { count: "exact" }).eq("sector_id", sector.id).eq("visible", true).order("sort_order").range(0, 199) : r),
-      client.from("services").select(COLUMNS.services_list).eq("status", "published").eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
-      client.from("article_sectors").select("article_id").eq("sector_id", sector.id).then((r) => (r.error ? [] : r.data ?? [])),
-      client.from("sectors").select(COLUMNS.sectors).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])).then((rows) => {
+      client.from("services").select(COLUMNS.services_list).eq("status", "published").eq("visible", true).order("sort_order").limit(128).then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("article_sectors").select("article_id").eq("sector_id", sector.id).limit(64).then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("sectors").select(COLUMNS.sectors).eq("visible", true).order("sort_order").limit(32).then((r) => (r.error ? [] : r.data ?? [])).then((rows) => {
         const merged = fallbackSectors.map((fb) => fixSectorName(rows.find((r) => r.slug === fb.slug) ?? fb));
         return merged;
       }),
-      client.from("media").select("sector_id, storage_path").eq("visible", true).not("sector_id", "is", null).then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("media").select("sector_id, storage_path").eq("visible", true).not("sector_id", "is", null).limit(1000).then((r) => (r.error ? [] : r.data ?? [])),
     ]);
     const sectorCounts: Record<string, number> = {};
     sectorMedia.filter((row) => !isRemovedMedia(row)).forEach((row) => { if (row.sector_id) sectorCounts[row.sector_id] = (sectorCounts[row.sector_id] ?? 0) + 1; });
@@ -104,11 +104,11 @@ async function loadServiceContent(data: { lang: "en" | "ar"; slug: string }) {
       body_ar: preferDbBody(serviceRow.data.body_ar, serviceBase.body_ar),
     } : serviceBase) as Tables<"services">;
     const [capabilities, steps, sectors, faqs, links] = await Promise.all([
-      client.from("capabilities").select(COLUMNS.capabilities).eq("discipline", service.discipline).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
-      client.from("process_steps").select(COLUMNS.process_steps).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
-      client.from("sectors").select(COLUMNS.sectors).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])).then((rows) => fallbackSectors.map((fb) => fixSectorName(rows.find((r) => r.slug === fb.slug) ?? fb))),
-      client.from("faqs").select(COLUMNS.faqs).eq("service_id", service.id).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
-      client.from("article_services").select("article_id").eq("service_id", service.id).then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("capabilities").select(COLUMNS.capabilities).eq("discipline", service.discipline).eq("visible", true).order("sort_order").limit(64).then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("process_steps").select(COLUMNS.process_steps).eq("visible", true).order("sort_order").limit(16).then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("sectors").select(COLUMNS.sectors).eq("visible", true).order("sort_order").limit(32).then((r) => (r.error ? [] : r.data ?? [])).then((rows) => fallbackSectors.map((fb) => fixSectorName(rows.find((r) => r.slug === fb.slug) ?? fb))),
+      client.from("faqs").select(COLUMNS.faqs).eq("service_id", service.id).eq("visible", true).order("sort_order").limit(32).then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("article_services").select("article_id").eq("service_id", service.id).limit(64).then((r) => (r.error ? [] : r.data ?? [])),
     ]);
     const ids = links.map((link) => link.article_id);
     // Article lookup, hero media query and its signing run in parallel
@@ -118,7 +118,7 @@ async function loadServiceContent(data: { lang: "en" | "ar"; slug: string }) {
       ids.length
         ? client.from("articles").select(COLUMNS.articles_list).eq("status", "published").eq("visible", true).in("id", ids).limit(6).then((r) => unwrapOr(r, []))
         : Promise.resolve([]),
-      client.from("media").select(mediaSelect).in("section", ["hero", "positioning"]).then(async (r) => r.error ? unwrapOr(await client.from("media").select(COLUMNS.media_base).in("section", ["hero", "positioning"]), []) : unwrapOr(r, []))
+      client.from("media").select(mediaSelect).in("section", ["hero", "positioning"]).limit(16).then(async (r) => r.error ? unwrapOr(await client.from("media").select(COLUMNS.media_base).in("section", ["hero", "positioning"]).limit(16), []) : unwrapOr(r, []))
         .then((mediaRows) => resolveMedia(supabaseAdmin, mediaRows as MediaRow[])),
     ]);
     const priceEn = priceRangeFor(service.discipline, "en");
@@ -151,8 +151,8 @@ async function loadContactContent(data: { lang: "en" | "ar" }) {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const { parsed, urls } = await shell(client, data.lang);
     const [sections, capabilities] = await Promise.all([
-      client.from("sections").select(COLUMNS.sections).eq("key", "contact").eq("visible", true).then((r) => (r.error ? [] : r.data ?? [])),
-      client.from("capabilities").select(COLUMNS.capabilities).eq("visible", true).order("sort_order").then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("sections").select(COLUMNS.sections).eq("key", "contact").eq("visible", true).limit(1).then((r) => (r.error ? [] : r.data ?? [])),
+      client.from("capabilities").select(COLUMNS.capabilities).eq("visible", true).order("sort_order").limit(128).then((r) => (r.error ? [] : r.data ?? [])),
     ]);
     const cleaned = sections.map((s) => fillGaps(s as unknown as Record<string, unknown>, { eyebrow_en: "Contact", eyebrow_ar: "تواصل", headline_en: "Tell us about your project.", headline_ar: "قول لنا عن مشروعك.", sub_en: "We reply within one business day.", sub_ar: "نرد خلال يوم عمل واحد." }, ["eyebrow_en", "eyebrow_ar", "headline_en", "headline_ar", "sub_en", "sub_ar"])) as typeof sections;
     return { ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "", sections: cleaned, capabilities };

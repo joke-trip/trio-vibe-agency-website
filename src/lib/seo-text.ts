@@ -1,5 +1,13 @@
 import type { Lang } from "./content.types";
 
+// Last date the code-resident page content changed (home copy, pricing
+// ranges, privacy/terms, market and case pages — content with no DB
+// row to take updated_at from). Sitemap lastmod for those pages is
+// max(this, any DB date), never render time: a per-request date would
+// churn the sitemap body/ETag and teach crawlers to ignore lastmod.
+// Bump this when editing code-resident page content.
+export const CODE_CONTENT_UPDATED_AT = "2026-12-16T00:00:00.000Z";
+
 // Meta descriptions: aim for a complete 150–160 character snippet.
 // The old logic padded short descriptions with whole extra sentences
 // and then hard-trimmed the overshoot with a trailing "…", so most

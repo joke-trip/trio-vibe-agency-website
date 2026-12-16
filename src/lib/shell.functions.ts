@@ -30,8 +30,8 @@ async function loadShellContent(lang: "en" | "ar") {
     const data = { lang };
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const [settings, sectors] = await Promise.all([
-      client.from("site_settings").select("key,value").in("key", [...SETTINGS_KEYS]).then((r) => unwrapOr(r, [])) as Promise<SettingsRow[]>,
-      client.from("sectors").select("slug,name_en,name_ar").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+      client.from("site_settings").select("key,value").in("key", [...SETTINGS_KEYS]).limit(SETTINGS_KEYS.length).then((r) => unwrapOr(r, [])) as Promise<SettingsRow[]>,
+      client.from("sectors").select("slug,name_en,name_ar").eq("visible", true).order("sort_order").limit(32).then((r) => unwrapOr(r, [])),
     ]);
     const parsed = parseSettings(settings, data.lang, requestSiteUrl(process.env["SITE_URL"]));
     // Bucket visibility is NOT assumed: signed first, public fallback.

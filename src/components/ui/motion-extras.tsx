@@ -19,6 +19,12 @@ export function AnimatedHeading({ text, className = "", as: Tag = "h2", delay = 
   if (reduced) return <Tag className={className}>{text}</Tag>;
   return (
     <MotionTag
+      // Keyed by the text itself: a language switch swaps the words in
+      // place, and without a remount the new spans inherit the consumed
+      // once:true whileInView state and stay hidden forever. Remounting
+      // re-arms the reveal, so an in-view heading animates in again and
+      // an off-screen one still waits for its first scroll into view.
+      key={text}
       className={className}
       initial="hidden"
       whileInView="show"

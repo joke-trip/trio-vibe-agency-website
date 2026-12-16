@@ -16,7 +16,7 @@ export const Route = createFileRoute("/$lang/work/")({
       ? (search["service"] as ServiceAreaId)
       : undefined,
   }),
-  loader: ({ params }) => getHomeContent({ data: { lang: params.lang as "en" | "ar" } }),
+  loader: ({ params }) => getHomeContent({ data: { lang: params.lang as "en" | "ar", scope: "work" } }),
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
     const head = pageHead({
