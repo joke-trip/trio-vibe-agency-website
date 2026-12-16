@@ -335,7 +335,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
           ref={railRef}
           className="case-drawer no-scrollbar mt-3 flex gap-2.5 overflow-x-auto pb-1"
           role="group"
-          aria-label={ar ? "حكايات المجلس" : "Stories from the table"}
+          aria-label={ar ? "صفحات من دفتر النفوذ" : "Pages from the ledger of influence"}
         >
           {visible.map((c) => {
             const active = c.slug === item.slug;

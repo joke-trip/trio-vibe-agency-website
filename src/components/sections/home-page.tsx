@@ -1,4 +1,3 @@
-import { useRef, useState } from "react";
 import type { HomeContent } from "@/lib/content.types";
 import { Hero } from "./hero";
 import { Proof } from "./proof";
@@ -13,7 +12,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { PricingSection, type Plan } from "@/components/pricing/pricing-section";
 import { AboutTeaser } from "./about";
 import { Testimonials } from "./testimonials";
-import { BrandCharacter } from "@/components/ui/brand-character";
+import { MafiaIcon, MafiaSeal, type MafiaIconName } from "@/components/ui/mafia-icons";
 import { HomeGuidance, HomeSituations } from "./home-guidance";
 import { homeArticlePicks } from "@/lib/home-article-picks";
 import { localSrcSet, localThumb } from "@/lib/responsive-image";
@@ -56,30 +55,20 @@ const defaultPlans: Plan[] = [
   },
 ];
 
-// Home order (customer journey, reviewed 2026-12-14): Welcome card +
-// value/CTA (hero), early proof as one cluster (01 results, brand logos,
-// 02 case studies, testimonials, 03 sectors), 04 situations (the visitor
-// names their problem), 05 services, 06 pricing (right after the offer,
-// where a deciding visitor looks for it), 07 process, 08 about,
-// content-plan PDF (low-commitment exit for visitors not ready to buy),
-// 09 engagement + questions, three deep articles, 10 final CTA. Services are told once
-// (slider); capabilities/articles live on their own pages, not repeated
-// here. Proof precedes the service list on purpose: the hero already
-// states the offer (identity / content / growth + diagnostic CTA) and
-// the case files are grouped by service area, so evidence carries the
-// detective identity before the catalogue.
-// Numbering: main sections run 01-10 in order (01 results, 02 cases,
-// 03 sectors, 04 situations, 05 services, 06 pricing, 07 process,
-// 08 about, 09 engagement, 10 final CTA). Several numbers are fixed
-// inside their own components (proof, situations, services, about,
-// pricing, guidance), so only the unnumbered insets — brand logos,
-// testimonials, content-plan download — may move without breaking the
-// sequence; they never carry a competing number.
-// Every section renders directly in the DOM from first paint (SSR): no
-// lazy-mount / content-visibility deferral, so find-in-page, anchors and
-// crawlers see sections 01-10 immediately and nothing shifts layout on
-// scroll. Entrance motion is the Reveal view-timeline animation inside
-// each section (transform/opacity only, visible-by-default fallback).
+// Home order — a three-act film, not a catalogue (2026-12-16, Italian
+// mafia luxury: overcoats, cigars, opulence; no folder, no case file,
+// no family table). Prologue: cinematic hero, ember ticker, manifesto
+// with the three codes, brand logos. Act I · The proof: 01 results
+// (owner counters unchanged), testimonials, 02 case studies, 03
+// sectors. Act II · The offer: 04 situations, 05 services, content-plan
+// download as the low-commitment exit, then 06 pricing where a deciding
+// visitor looks for it. Act III · The agreement: 07 process, 08 about,
+// articles, 09 engagement + questions, 10 final CTA. Numbering 01-10
+// stays sequential: several numbers are fixed inside their own
+// components, so only unnumbered insets (logos, testimonials, download,
+// articles) move. Every section renders directly in the DOM from first
+// paint (SSR); entrance motion is transform/opacity only with a
+// visible-by-default fallback.
 export function HomePage({ content }: { content: HomeContent }) {
   const { lang } = content;
   const section = (key: string) => content.sections.find((item) => item.key === key);
@@ -88,48 +77,55 @@ export function HomePage({ content }: { content: HomeContent }) {
   const strip = (v: string) => v.replace(/^[\d٠-٩]+\s*[—–-]\s*/, "");
   const numbered = (key: string, n: string) => { const s = section(key); return s ? { ...s, eyebrow_en: `${n} — ${strip(s.eyebrow_en)}`, eyebrow_ar: `${n} — ${strip(s.eyebrow_ar)}` } : s; };
   const unnumbered = (key: string) => { const s = section(key); return s ? { ...s, eyebrow_en: strip(s.eyebrow_en), eyebrow_ar: strip(s.eyebrow_ar) } : s; };
+  const ar = lang === "ar";
   return <main className="home-page">
     {hero ? <Hero section={hero} media={hero.media_id ? content.media[hero.media_id] : undefined} lang={lang} contact={content.contact} /> : null}
-    <FamilyFile lang={lang} />
-    <MafiaChapter icon="ledger" label={lang === "en" ? "Act I · The proof" : "الفصل الأول · الإثبات"} />
-    {/* One proof cluster, not five separate proof blocks: results, brand
-        logos, cases, testimonials and sectors keep every item and their
-        order, but share one frame and tighter inner spacing so the
-        evidence reads once, in sequence, instead of repeating itself. */}
-    <section aria-label={lang === "en" ? "Proof: results, brands, cases, testimonials and sectors" : "الإثبات: النتائج والعلامات ودراسات الحالة وآراء العملاء والقطاعات"} className="proof-cluster border-y border-border/60 bg-card/20 [&_section]:py-4 sm:[&_section]:py-5">
+    <EmberTicker lang={lang} />
+    <Manifesto lang={lang} />
+    <Partners lang={lang} />
+    <MafiaChapter icon="laurel" label={ar ? "الفصل الأول · الدليل" : "Act I · The proof"} />
+    {/* One proof cluster: results, testimonials, cases and sectors share
+        one frame and tighter inner spacing so the evidence reads once,
+        in sequence, instead of repeating itself. */}
+    <section aria-label={ar ? "الدليل: النتائج وآراء العملاء ودراسات الحالة والقطاعات" : "Proof: results, testimonials, cases and sectors"} className="proof-cluster border-y border-border/60 bg-card/20 [&_section]:py-4 sm:[&_section]:py-5">
       {section("proof") ? <Proof compact section={section("proof")!} cases={content.cases} media={content.media} lang={lang} /> : null}
-      <Partners lang={lang} />
-      <CaseStudies lang={lang} eyebrow={lang === "en" ? "02 — Stories from the Table · Case studies" : "02 — حكايات المجلس · دراسات الحالة"} />
       <Testimonials lang={lang} />
-      <Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={lang === "en" ? "03 — Our Tables · Sectors" : "03 — مجالسنا · القطاعات"} />
+      <CaseStudies lang={lang} eyebrow={ar ? "02 — دراسات الحالة" : "02 — Case studies"} />
+      <Sectors sectors={content.sectors} counts={content.sectorCounts} covers={content.sectorCovers} lang={lang} eyebrow={ar ? "03 — القطاعات" : "03 — Sectors"} />
     </section>
-    <MafiaChapter icon="chess-queen" label={lang === "en" ? "Act II · The offer" : "الفصل الثاني · العرض"} />
+    <MafiaChapter icon="chess-queen" label={ar ? "الفصل الثاني · العرض" : "Act II · The offer"} />
     <HomeSituations lang={lang} />
     <ServiceSlider lang={lang} />
-    <PricingSection teaser lang={lang} plans={defaultPlans.map((p) => p.slug === "growth" ? { ...p, most_chosen: true } : p)} whatsapp={content.contact.whatsapp} />
-    <MafiaChapter icon="agreement" label={lang === "en" ? "Act III · The agreement" : "الفصل الثالث · الاتفاق"} />
+    {section("downloads") ? <section className="container-site py-6 sm:py-8"><Downloads compact section={unnumbered("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}
+    <PricingSection teaser lang={lang} plans={defaultPlans.map((plan) => plan.slug === "growth" ? { ...plan, most_chosen: true } : plan)} whatsapp={content.contact.whatsapp} />
+    <MafiaChapter icon="agreement" label={ar ? "الفصل الثالث · الاتفاق" : "Act III · The agreement"} />
     {section("process") ? <Process section={numbered("process","07")!} steps={content.steps} lang={lang} /> : null}
     <AboutTeaser lang={lang} />
-    {section("downloads") ? <section className="container-site py-6 sm:py-8"><Downloads compact section={unnumbered("downloads")!} documents={content.documents} urls={content.documentUrls} lang={lang} /></section> : null}
-    <HomeGuidance lang={lang} />
     <HomeArticles lang={lang} />
-    <section id="start" className="container-site py-6 sm:py-8 lg:py-10">
-      <Reveal className="mafia-card relative overflow-hidden px-4 py-5 text-center sm:px-24 sm:py-8 lg:px-36">
-        <div aria-hidden className="hero-glow" />
-        <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/prop-exhibit-tag.webp" className="pointer-events-none absolute end-4 top-5 z-0 w-16 opacity-90 sm:end-6 sm:w-24 lg:w-28" />
-        <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-approaching.webp" tag={lang === "en" ? "Your move." : "دورك الآن."} className="pointer-events-none absolute bottom-5 start-5 z-0 hidden w-24 md:block lg:w-28" />
-        <p className="eyebrow relative z-10">{lang === "en" ? "10 — Your Seat at the Table · Let's build" : "10 — مكانك على الطاولة · لنبدأ"}</p>
-        <h2 className="relative z-10 mx-auto mt-3 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
-          {lang === "en" ? "Your seat is ready. Tell us what needs to change — we reply within one business day." : "مكانك جاهز على الطاولة. قول لنا إيه اللي محتاج يتغير، ونرد خلال يوم عمل واحد."}
-        </h2>
-        <p className="relative z-10 mx-auto mt-3 max-w-2xl text-base leading-7 text-muted-foreground sm:mt-4 sm:text-lg sm:leading-8">
-          {lang === "en" ? "No commitment before a written scope." : "من غير أي التزام قبل نطاق مكتوب."}
-        </p>
-        <div className="relative z-10 mt-4 flex flex-wrap justify-center gap-2.5 sm:mt-6 sm:gap-3">
-          <Cta href={`/${lang}/contact`}>{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>
-          <Cta href={`/${lang}/work`} secondary>{lang === "en" ? "View our work" : "شوف أعمالنا"}</Cta>
-        </div>
-      </Reveal>
+    <HomeGuidance lang={lang} />
+    <section id="start" className="cine-finale">
+      <div aria-hidden className="cine-finale-backdrop">
+        <span className="cine-arch cine-arch-finale"><span className="cine-arch-inner" /></span>
+        <span className="cine-monogram cine-monogram-finale" dir="ltr">TV</span>
+      </div>
+      <div className="container-site cine-finale-inner">
+        <Reveal>
+          <p className="cine-eyebrow cine-eyebrow-center">
+            <MafiaSeal name="rose" size={19} />
+            <span>{ar ? "10 — لنبدأ" : "10 — Let's build"}</span>
+          </p>
+          <h2 className="cine-finale-h2">
+            {ar ? <>قول لنا إيه اللي محتاج يتغير، <span className="cine-h1-accent">ونرد خلال يوم عمل واحد.</span></> : <>Tell us what needs to change — <span className="cine-h1-accent">we reply within one business day.</span></>}
+          </h2>
+          <p className="cine-finale-sub">
+            {ar ? "من غير أي التزام قبل نطاق مكتوب." : "No commitment before a written scope."}
+          </p>
+          <div className="cine-finale-ctas">
+            <Cta href={`/${lang}/contact`} className="cine-cta">{ar ? "ابدأ مشروعك" : "Start a project"}</Cta>
+            <Cta href={`/${lang}/work`} secondary className="cine-cta">{ar ? "شوف أعمالنا" : "View our work"}</Cta>
+          </div>
+        </Reveal>
+      </div>
     </section>
   </main>;
 }
@@ -145,7 +141,7 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
     <section className="container-site py-6 sm:py-8" aria-label={ar ? "مقالات" : "Articles"}>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2.5">
         <div>
-          <p className="eyebrow">{ar ? "كلام المجلس · مقالات" : "Talk at the table · Articles"}</p>
+          <p className="eyebrow">{ar ? "مقالات" : "Articles"}</p>
           <h2 className="mt-2 font-display text-[clamp(1.5rem,3vw,2rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
             {ar ? "اقرأ قبل ما تقرر" : "Read before you decide"}
           </h2>
@@ -172,115 +168,97 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
   );
 }
 
-// The family file, opened — reference sheets: stacked folder cards with
-// tab tongues, swipeable on mobile (snap + dots + swipe hint), three
-// across on desktop. Identity sheet carries swatches/checklist/type
-// scale/voice guide; content a calendar; growth a ledger chart with
-// owner counters only (+121/+95/+04, never invented metrics).
-function FamilyFile({ lang }: { lang: "ar" | "en" }) {
+// Ember ticker: a tilted orange band rolling the three codes like a
+// cinema marquee. Decorative (aria-hidden, the codes are named in the
+// hero and manifesto), transform-only, static under reduced motion.
+function EmberTicker({ lang }: { lang: "ar" | "en" }) {
   const ar = lang === "ar";
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
-  const onScroll = () => {
-    const el = trackRef.current;
-    if (!el) return;
-    const card = el.querySelector<HTMLElement>(".ref-sheet");
-    if (!card) return;
-    const step = card.offsetWidth + 16;
-    setActive(Math.max(0, Math.min(2, Math.round(Math.abs(el.scrollLeft) / step))));
-  };
-  const rows = (items: [string, string][], openLast = false) => (
-    <ul className="ref-rows">
-      {items.map(([label, state], i) => (
-        <li key={label}>
-          <span aria-hidden className={`box${openLast && i === items.length - 1 ? " open" : ""}`} />
-          {label}
-          <small>{state}</small>
-        </li>
-      ))}
-    </ul>
-  );
+  const words = ar
+    ? ["هوية", "محتوى", "نمو", "حضور ما يتنسيش"]
+    : ["Identity", "Content", "Growth", "Unforgettable presence"];
+  const row = [...words, ...words, ...words];
   return (
-    <section className="container-site py-6 sm:py-8" aria-label={ar ? "افتح ملف العيلة" : "Open the family file"}>
-      <div className="ref-sheets-head">
-        <p className="eyebrow">{ar ? "الملف · ثلاث تبويبات" : "The file · Three tabs"}</p>
-        <h2 className="mt-2 font-display text-[clamp(2rem,8vw,3rem)] font-extrabold leading-[1.15] rtl:leading-[1.35]">
-          {ar ? <>افتح <span className="headline-accent">ملف العيلة.</span></> : <>Open <span className="headline-accent">the file.</span></>}
-        </h2>
-        <p className="mt-2.5 max-w-2xl text-base leading-7 text-muted-foreground">
-          {ar ? "اسحب تبويب. كل فولدر شايل الشيتات بتاعته." : "Pull a tab. Each folder holds its own sheets."}
-        </p>
+    <div aria-hidden className="cine-ticker">
+      <div className="cine-ticker-track">
+        {[0, 1].map((half) => (
+          <span key={half} className="cine-ticker-half">
+            {row.map((word, i) => (
+              <span key={`${half}-${i}`} className="cine-ticker-item">
+                {word}
+                <i className="cine-ticker-diamond" />
+              </span>
+            ))}
+          </span>
+        ))}
       </div>
-      <div ref={trackRef} onScroll={onScroll} className="ref-sheets">
-        {/* 01 Identity */}
-        <article className="ref-sheet">
-          <p className="ref-sheet-tab"><span dir="ltr">01</span> · {ar ? "هوية" : "Identity"}</p>
-          <div className="ref-sheet-inner">
-            <p className="ref-sheet-kicker">{ar ? "شيت 01 — نظام الهوية" : "Sheet 01 — Brand system"}<small dir="ltr">REF 01</small></p>
-            <h3>{ar ? "الهوية على الورق." : "Identity, on paper."}</h3>
-            <div className="ref-swatches" aria-hidden>
-              <i style={{ background: "var(--primary)" }} /><i style={{ background: "#0a0705" }} />
-              <i style={{ background: "#f5efe6" }} /><i style={{ background: "#3a2413" }} />
-            </div>
-            {rows(ar
-              ? [["لوجو وأنظمة استخدام", "تم"], ["ألوان وتباين", "تم"], ["مقياس خطوط", "تم"], ["صوت العلامة", "التالي"]]
-              : [["Logo & lockups", "Done"], ["Palette & contrast", "Done"], ["Type scale", "Done"], ["Brand voice", "Next"]], true)}
-            <div className="ref-type" aria-hidden>
-              <p><b>Aa</b><span>Display</span><small dir="ltr">40 / 44</small></p>
-              <p><b>Aa</b><span>Heading</span><small dir="ltr">22 / 28</small></p>
-              <p><b>Aa</b><span>Body</span><small dir="ltr">13 / 20</small></p>
-            </div>
-            <div className="ref-voice">
-              <span>{ar ? "صوت العلامة" : "Voice guide"}</span>
-              <p>{ar ? "جمل قصيرة. الفعل الأول. قول الرقم." : "Short sentences. Verbs first. Say the number."}</p>
-            </div>
-          </div>
-          <p className="ref-sheet-foot"><span><span dir="ltr">01</span> · {ar ? "هوية" : "Identity"}</span><small>{ar ? "4 شيتات" : "4 sheets"}</small></p>
-        </article>
-        {/* 02 Content */}
-        <article className="ref-sheet">
-          <p className="ref-sheet-tab"><span dir="ltr">02</span> · {ar ? "محتوى" : "Content"}</p>
-          <div className="ref-sheet-inner">
-            <p className="ref-sheet-kicker">{ar ? "شيت 02 — محرك المحتوى" : "Sheet 02 — Content engine"}<small dir="ltr">REF 02</small></p>
-            <h3>{ar ? "محتوى يتشاف ويتفتكر." : "Content, seen and remembered."}</h3>
-            <div className="ref-cal" aria-hidden>
-              {Array.from({ length: 28 }, (_, i) => <i key={i} className={[1, 4, 8, 11, 15, 18, 22, 25].includes(i) ? "on" : undefined} />)}
-            </div>
-            {rows(ar
-              ? [["تقويم محتوى شهري", "تم"], ["ريلز وفيديو", "تم"], ["كوبي يبيع", "تم"], ["تصميمات سوشيال", "التالي"]]
-              : [["Monthly content calendar", "Done"], ["Reels & video", "Done"], ["Copy that sells", "Done"], ["Social design", "Next"]], true)}
-            <div className="ref-voice">
-              <span>{ar ? "قاعدة المجلس" : "Table rule"}</span>
-              <p>{ar ? "كل قطعة لها مكانها في الملف، وهدفها مكتوب." : "Every piece has its place in the file, and its job written down."}</p>
-            </div>
-          </div>
-          <p className="ref-sheet-foot"><span><span dir="ltr">02</span> · {ar ? "محتوى" : "Content"}</span><small>{ar ? "6 شيتات" : "6 sheets"}</small></p>
-        </article>
-        {/* 03 Growth */}
-        <article className="ref-sheet">
-          <p className="ref-sheet-tab"><span dir="ltr">03</span> · {ar ? "نمو" : "Growth"}</p>
-          <div className="ref-sheet-inner">
-            <p className="ref-sheet-kicker">{ar ? "شيت 03 — دفتر النمو" : "Sheet 03 — Growth ledger"}<small dir="ltr">REF 03</small></p>
-            <h3>{ar ? "أرقام بتتحرك." : "Numbers that move."}</h3>
-            <svg className="ref-chart" viewBox="0 0 320 84" aria-hidden>
-              <polyline points="0,68 45,60 90,64 135,44 180,50 225,30 270,36 320,14" fill="none" stroke="var(--primary)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-              <circle cx="320" cy="14" r="5" fill="var(--primary)" />
-            </svg>
-            <div className="ref-bars" aria-hidden>
-              <p>{ar ? "حملات" : "Campaigns"}<i style={{ width: "92%" }} /></p>
-              <p>{ar ? "عملاء" : "Clients"}<i style={{ width: "74%" }} /></p>
-              <p>{ar ? "خبرة" : "Craft"}<i style={{ width: "56%" }} /></p>
-            </div>
-            {rows(ar
-              ? [["+121 حملة نفّذناها", "تم"], ["+95 عميل عملنا معه", "تم"], ["+04 سنين خبرة", "تم"], ["ميزانية تحت عينك", "التالي"]]
-              : [["+121 campaigns run", "Done"], ["+95 clients served", "Done"], ["+04 years of craft", "Done"], ["Budget under your eye", "Next"]], true)}
-          </div>
-          <p className="ref-sheet-foot"><span><span dir="ltr">03</span> · {ar ? "نمو" : "Growth"}</span><small>{ar ? "5 شيتات" : "5 sheets"}</small></p>
-        </article>
+    </div>
+  );
+}
+
+// Manifesto: the house creed at poster scale, then the three codes as
+// full-width roman-numeral rows — overcoat tailoring for identity, the
+// slow cigar for content, the chess queen for growth. No counters here
+// (they live once, in 01 Results), no sheets, no folder.
+function Manifesto({ lang }: { lang: "ar" | "en" }) {
+  const ar = lang === "ar";
+  const codes: { numeral: string; icon: MafiaIconName; title: string; body: string; note: string }[] = ar
+    ? [
+        { numeral: "I", icon: "overcoat", title: "هوية تتلبس", body: "لوجو وألوان وخطوط وصوت، متفصّلين على مقاس البراند زي البالطو الإيطالي: ما فيش حتة زيادة، وما فيش حتة ناقصة.", note: "الانطباع الأول ما بيتصلّحش" },
+        { numeral: "II", icon: "cigar", title: "محتوى يولّع بهدوء", body: "تقويم وريلز وكوبي وتصميمات، كل قطعة ليها هدف مكتوب. مش دخان كتير وخلاص — أثر يفضل في المكان بعد ما تمشي.", note: "يتشاف ويتفتكر" },
+        { numeral: "III", icon: "chess-queen", title: "نمو يتحرك برقم", body: "إعلانات وشراء ميديا وحملات تتحرك زي قطع الشطرنج: كل حركة محسوبة، وميزانيتك تحت عينك من أول يوم.", note: "كل حركة برقم" },
+      ]
+    : [
+        { numeral: "I", icon: "overcoat", title: "Identity, tailored", body: "Logo, palette, type and voice cut to the brand's exact measure, like an Italian overcoat: nothing extra, nothing missing.", note: "First impressions don't get a second fitting" },
+        { numeral: "II", icon: "cigar", title: "Content, lit slow", body: "Calendar, reels, copy and design — every piece with a written job. Not smoke for its own sake: a presence that lingers after you leave the room.", note: "Seen, and remembered" },
+        { numeral: "III", icon: "chess-queen", title: "Growth, moved by numbers", body: "Ads and media buying moved like chess pieces: every move calculated, your budget under your eye from day one.", note: "Every move carries a number" },
+      ];
+  return (
+    <section className="cine-manifesto" aria-label={ar ? "مانيفستو الدار" : "The house manifesto"}>
+      <div aria-hidden className="cine-manifesto-backdrop">
+        <span className="cine-colonnade" />
+        <span className="cine-glow cine-glow-manifesto" />
       </div>
-      <div className="ref-sheets-nav" aria-hidden>
-        <span className="ref-dots">{[0, 1, 2].map((i) => <i key={i} className={i === active ? "is-active" : undefined} />)}</span>
-        <span className="ref-swipe">{ar ? "اسحب للتبويب اللي بعده" : "Swipe for the next tab"}</span>
+      <div className="container-site cine-manifesto-inner">
+        <Reveal>
+          <p className="cine-eyebrow">
+            <MafiaSeal name="fedora" size={19} />
+            <span>{ar ? "مانيفستو الدار" : "The house manifesto"}</span>
+            <span aria-hidden className="cine-eyebrow-rule" />
+          </p>
+          <h2 className="cine-manifesto-h2">
+            {ar ? (
+              <>البراندات العادية بتتنسي. <span className="cine-h1-accent">إحنا بنبني اللي ما يتنسيش.</span></>
+            ) : (
+              <>Ordinary brands get forgotten. <span className="cine-h1-accent">We build the ones nobody forgets.</span></>
+            )}
+          </h2>
+          <p className="cine-manifesto-lead">
+            {ar
+              ? "مش بنبيع بوستات ولا شعارات. بنبني حضور كامل: هوية ليها هيبة، محتوى ليه أثر، ونمو ليه رقم. ثلاث أكواد، ودار واحدة مسؤولة عنهم."
+              : "We don't sell posts or logos. We build a complete presence: identity with authority, content with an aftertaste, growth with a number. Three codes, one house accountable for all of them."}
+          </p>
+        </Reveal>
+        <div className="cine-don-gallery" aria-hidden>
+          {[1,2,3,4,5,6].map((n) => (
+            <img key={n} src={`/mafia/don-${n}-480.svg`} srcSet={`/mafia/don-${n}-480.svg 480w, /mafia/don-${n}-800.svg 800w`} sizes="(max-width: 640px) 33vw, 16vw" alt="" width={1284} height={856} loading="lazy" decoding="async" fetchPriority="low" />
+          ))}
+        </div>
+        <ol className="cine-code-rows">
+          {codes.map((code, i) => (
+            <li key={code.numeral}>
+              <Reveal className="cine-code-row" >
+                <span className="cine-code-row-numeral" dir="ltr" aria-hidden>{code.numeral}</span>
+                <span className="cine-code-row-icon"><MafiaIcon name={code.icon} size={34} /></span>
+                <span className="cine-code-row-text">
+                  <strong>{code.title}</strong>
+                  <span>{code.body}</span>
+                </span>
+                <span className="cine-code-row-note">{code.note}</span>
+                <span aria-hidden className="cine-code-row-index" dir="ltr">{`0${i + 1} / 03`}</span>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

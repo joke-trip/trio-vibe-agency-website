@@ -4,22 +4,32 @@ import type { ContactSettings, Lang, Media } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { Cta } from "@/components/ui/cta";
+import { MafiaIcon, MafiaSeal, type MafiaIconName } from "@/components/ui/mafia-icons";
 import { contactHref } from "@/lib/contact-prefill";
 import { trackEvent } from "@/lib/analytics";
 
-// Hero = the reference folder, millimetre for millimetre: one case-file
-// folder (tab tongue, client/status meta row, eyebrow, two-line headline,
-// identity/content/growth line, pill CTAs with arrow discs, 01/02/03 tabs
-// along the bottom on mobile, file index on desktop), the family man in
-// the overcoat standing at the folder's lower corner (outside it on
-// desktop), the rotated "Case opened" stamp and the REF line. Identity
-// is the Italian family — overcoat, cigar-ember orange, luxury black —
-// while the H1/eyebrow still come from CMS so SEO copy never changes.
-// Entrance choreography mirrors the reference video: folder settles in
-// with a slight rotation, meta/eyebrow/headline/sub/CTAs/tabs stagger up,
-// the figure slides in last. Transform/opacity only; reduced motion and
-// no-JS render everything visible.
+// Cinematic palazzo hero — Italian mafia luxury, invented from the
+// identity itself: overcoats, cigar ember, opulence. No folder, no case
+// file, no family table, no photograph: the composition is pure
+// typography inside a tall palazzo arch, colonnade hairlines behind it,
+// a giant outlined monogram, rising cigar-ember sparks and the three
+// codes of the house (identity / content / growth) as roman-numeral
+// pillars along the base. H1, eyebrow and sub still come from CMS so
+// SEO copy never changes; CTA links/labels/tracking are unchanged.
+// Motion is one orchestrated entrance (arch draws open, headline lines
+// rise through masks, pillars settle) plus slow ambient ember drift —
+// transform/opacity only, paused off-screen or in a hidden tab, and
+// fully static under reduced motion or without JS.
 const STAGE_MS = 4200;
+const EMBERS = [
+  { start: "8%", size: 5, delay: "0s", dur: "11s", drift: "26px" },
+  { start: "22%", size: 3, delay: "2.4s", dur: "13s", drift: "-18px" },
+  { start: "47%", size: 4, delay: "1.2s", dur: "10s", drift: "20px" },
+  { start: "68%", size: 3, delay: "3.6s", dur: "14s", drift: "-24px" },
+  { start: "84%", size: 5, delay: "0.8s", dur: "12s", drift: "16px" },
+  { start: "93%", size: 3, delay: "5s", dur: "15s", drift: "-14px" },
+] as const;
+
 export function Hero({
   section,
   lang,
@@ -32,22 +42,22 @@ export function Hero({
   const ar = lang === "ar";
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
-  const inView = useInView(ref, { amount: 0.25 });
+  const inView = useInView(ref, { amount: 0.2 });
   const [stage, setStage] = useState(0);
   const [paused, setPaused] = useState(false);
   const lines = localized(section, "headline", lang)
     .split(". ")
     .map((line, index, all) => (index < all.length - 1 ? `${line}.` : line));
-  const stages = ar
+  const codes: { numeral: string; icon: MafiaIconName; label: string; line: string }[] = ar
     ? [
-        { n: "01", label: "هوية", index: "نظام الهوية", sheets: "4 شيتات" },
-        { n: "02", label: "محتوى", index: "محرك المحتوى", sheets: "6 شيتات" },
-        { n: "03", label: "نمو", index: "دفتر النمو", sheets: "5 شيتات" },
+        { numeral: "I", icon: "signet-ring", label: "هوية", line: "حضور يتلبس زي البالطو المفصّل: مقاسه مظبوط، وهيبته قبل كلامه." },
+        { numeral: "II", icon: "cigar", label: "محتوى", line: "كلام يتشاف ويتفتكر، يولّع بهدوء ويسيب أثره في المكان." },
+        { numeral: "III", icon: "chess-queen", label: "نمو", line: "حركات محسوبة على الرقعة، وكل حركة برقم تقدر تقيسه." },
       ]
     : [
-        { n: "01", label: "Identity", index: "Brand system", sheets: "4 sheets" },
-        { n: "02", label: "Content", index: "Content engine", sheets: "6 sheets" },
-        { n: "03", label: "Growth", index: "Growth ledger", sheets: "5 sheets" },
+        { numeral: "I", icon: "signet-ring", label: "Identity", line: "Presence cut like a tailored overcoat — exact fit, authority before words." },
+        { numeral: "II", icon: "cigar", label: "Content", line: "Work that gets seen and remembered, lit slow and lingering in the room." },
+        { numeral: "III", icon: "chess-queen", label: "Growth", line: "Calculated moves on the board, every move carrying a number you can measure." },
       ];
 
   useEffect(() => {
@@ -63,148 +73,142 @@ export function Hero({
 
   useEffect(() => {
     if (reduced || paused || !inView) return;
-    const id = setInterval(() => setStage((s) => (s + 1) % stages.length), STAGE_MS);
+    const id = setInterval(() => setStage((s) => (s + 1) % codes.length), STAGE_MS);
     return () => clearInterval(id);
-  }, [reduced, paused, inView, stage, stages.length]);
+  }, [reduced, paused, inView, stage, codes.length]);
 
   return (
-    <section ref={ref} id="top" className="ref-hero relative overflow-x-clip">
-      <div className="container-site">
-        <div className="ref-folder">
-          {/* Folder tab tongue */}
-          <p className="ref-folder-tab">
-            <span aria-hidden className="ref-dot" />
-            {ar ? "ملف العيلة · رقم 2026-001" : "Case file · No. 2026—001"}
-          </p>
-
-          {/* Meta row: client / subject (desktop) / status */}
-          <div className="ref-meta ref-rise" style={{ animationDelay: "0.08s" }}>
-            <div>
-              <span className="ref-meta-label">{ar ? "العميل" : "Client"}</span>
-              <strong>[ {ar ? "مشروعك" : "your business"} ]</strong>
-            </div>
-            <div className="ref-meta-subject">
-              <span className="ref-meta-label">{ar ? "الموضوع" : "Subject"}</span>
-              <strong>{ar ? "هوية · محتوى · نمو" : "Identity · Content · Growth"}</strong>
-            </div>
-            <div>
-              <span className="ref-meta-label">{ar ? "الحالة" : "Status"}</span>
-              <strong className="ref-status">
-                <span aria-hidden className="ref-dot" />
-                {ar ? "مفتوح" : "Open"}
-              </strong>
-            </div>
-          </div>
-
-          <div className="ref-hero-body">
-            <p className="ref-eyebrow ref-rise" style={{ animationDelay: "0.14s" }}>
-              <span aria-hidden className="ref-eyebrow-rule" />
-              {localized(section, "eyebrow", lang)}
-            </p>
-            <h1 className="ref-h1">
-              {lines.map((line, index) => (
-                <span key={line} className="ref-h1-mask">
-                  <span
-                    className={`ref-h1-line ${index === lines.length - 1 ? "headline-accent" : ""}`}
-                    style={{ animationDelay: `${0.18 + index * 0.08}s` }}
-                  >
-                    {line}
-                  </span>
-                </span>
-              ))}
-            </h1>
-            <p className="ref-sub ref-rise" style={{ animationDelay: "0.34s" }}>
-              {ar ? (
-                <>
-                  هوية · محتوى · نمو <span>تقدر تقيسه</span>
-                </>
-              ) : (
-                <>
-                  Identity · Content · Growth <span>you can measure</span>
-                </>
-              )}
-            </p>
-            <div className="ref-ctas ref-rise" style={{ animationDelay: "0.4s" }}>
-              <Cta
-                href={contactHref(lang, { intent: "diagnostic" })}
-                onClick={() => trackEvent("diagnostic_click", { location: "hero" })}
-                className="ref-cta"
-              >
-                {ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}
-              </Cta>
-              <Cta href={`/${lang}/work`} secondary className="ref-cta">
-                {ar ? "شوف أعمالنا" : "View our work"}
-              </Cta>
-            </div>
-
-            {/* File index — desktop only, right side of the folder */}
-            <div className="ref-index ref-rise" style={{ animationDelay: "0.46s" }} aria-hidden>
-              <p className="ref-index-title">{ar ? "فهرس الملف" : "File index"}</p>
-              {stages.map((item, index) => (
-                <p key={item.n} className={index === stage ? "is-active" : undefined}>
-                  <span>
-                    <b dir="ltr">{item.n}</b> {item.index}
-                  </span>
-                  <small>{item.sheets}</small>
-                </p>
-              ))}
-            </div>
-          </div>
-
-          {/* 01/02/03 tabs along the folder bottom */}
-          <ol
-            className="ref-tabs ref-rise"
-            style={{ animationDelay: "0.46s" }}
-            aria-label={ar ? "كيف نعمل: هوية، محتوى، نمو" : "How we work: identity, content, growth"}
-            onPointerEnter={(e) => {
-              if (e.pointerType !== "touch") setPaused(true);
-            }}
-            onPointerLeave={() => setPaused(false)}
-            onFocus={() => setPaused(true)}
-            onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node)) setPaused(false);
-            }}
-          >
-            {stages.map((item, index) => (
-              <li key={item.n}>
-                <button
-                  type="button"
-                  aria-pressed={index === stage}
-                  onClick={() => setStage(index)}
-                  className={index === stage ? "is-active" : undefined}
-                >
-                  <span dir="ltr">{item.n}</span>
-                  <strong>{item.label}</strong>
-                  {index === stage && !reduced && !paused ? (
-                    <i key={`bar-${stage}`} aria-hidden className="ref-tab-bar" style={{ animationDuration: `${STAGE_MS}ms` }} />
-                  ) : null}
-                </button>
-              </li>
-            ))}
-          </ol>
-
-          {/* The family man: lower corner inside on mobile, outside the
-              folder on desktop, mirrored in RTL. */}
-          <img
-            src="https://media.triovibe.agency/site/v2/brand/detective-gun.webp"
-            alt=""
-            aria-hidden
-            width={512}
-            height={711}
-            draggable={false}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            className="ref-figure"
+    <section
+      ref={ref}
+      id="top"
+      className="cine-hero relative overflow-x-clip"
+      data-hero-paused={paused || !inView ? "true" : undefined}
+    >
+      {/* Palazzo backdrop: colonnade hairlines, ember glow, the arch,
+          outlined monogram and rising cigar sparks. All CSS/SVG. */}
+      <div aria-hidden className="cine-backdrop">
+        <img src="/mafia/don-7-800.svg" srcSet="/mafia/don-7-480.svg 480w, /mafia/don-7-800.svg 800w, /mafia/don-7-1200.svg 1200w" sizes="100vw" alt="" width={1284} height={1284} loading="eager" fetchPriority="high" decoding="async" className="cine-hero-photo" />
+        <span className="cine-colonnade" />
+        <span className="cine-glow" />
+        <span className="cine-arch">
+          <span className="cine-arch-inner" />
+          <span className="cine-arch-keystone">
+            <MafiaIcon name="rose" size={30} />
+          </span>
+        </span>
+        <span className="cine-monogram" dir="ltr">
+          TV
+        </span>
+        {EMBERS.map((ember) => (
+          <span
+            key={ember.start}
+            className="cine-ember"
+            style={
+              {
+                insetInlineStart: ember.start,
+                width: ember.size,
+                height: ember.size,
+                animationDelay: ember.delay,
+                animationDuration: ember.dur,
+                "--ember-drift": ember.drift,
+              } as React.CSSProperties
+            }
           />
-          <span aria-hidden className="ref-stamp">
-            {ar ? "الملف اتفتح" : "Case opened"}
-            <small dir="ltr">TV — 2026</small>
+        ))}
+      </div>
+      <span aria-hidden className="cine-side" dir="ltr">
+        Trio Vibe — Egypt · Saudi Arabia · UAE
+      </span>
+
+      <div className="container-site cine-inner">
+        <p className="cine-eyebrow cine-rise" style={{ animationDelay: "0.05s" }}>
+          <MafiaSeal name="laurel" size={19} />
+          <span>{localized(section, "eyebrow", lang)}</span>
+          <span aria-hidden className="cine-eyebrow-rule" />
+          <span className="cine-eyebrow-note">
+            {ar ? "بالطو مفصّل · سيجار مولّع · حضور ما يتنسيش" : "Tailored overcoat · Lit cigar · Unforgettable presence"}
           </span>
-          <span aria-hidden className="ref-ref" dir="ltr">
-            REF TV—2026—001{ar ? "" : " · FILED"}
-          </span>
+        </p>
+
+        <h1 className="cine-h1">
+          {lines.map((line, index) => (
+            <span key={line} className="cine-h1-mask">
+              <span
+                className={`cine-h1-line ${index === lines.length - 1 ? "cine-h1-accent" : ""}`}
+                style={{ animationDelay: `${0.16 + index * 0.12}s` }}
+              >
+                {line}
+              </span>
+            </span>
+          ))}
+        </h1>
+
+        <div className="cine-lower">
+          <p className="cine-sub cine-rise" style={{ animationDelay: "0.42s" }}>
+            {localized(section, "sub", lang)}
+          </p>
+          <div className="cine-ctas cine-rise" style={{ animationDelay: "0.44s" }}>
+            <Cta
+              href={contactHref(lang, { intent: "diagnostic" })}
+              onClick={() => trackEvent("diagnostic_click", { location: "hero" })}
+              className="cine-cta"
+            >
+              {ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}
+            </Cta>
+            <Cta href={`/${lang}/work`} secondary className="cine-cta">
+              {ar ? "شوف أعمالنا" : "View our work"}
+            </Cta>
+          </div>
         </div>
+
+        {/* The three codes of the house — roman pillars, auto-cycling,
+            pause on hover/focus, static under reduced motion. */}
+        <ol
+          className="cine-codes cine-rise"
+          style={{ animationDelay: "0.48s" }}
+          aria-label={ar ? "أكواد الدار: هوية، محتوى، نمو" : "The codes of the house: identity, content, growth"}
+          onPointerEnter={(e) => {
+            if (e.pointerType !== "touch") setPaused(true);
+          }}
+          onPointerLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node)) setPaused(false);
+          }}
+        >
+          {codes.map((code, index) => (
+            <li key={code.numeral}>
+              <button
+                type="button"
+                aria-pressed={index === stage}
+                onClick={() => setStage(index)}
+                className={index === stage ? "is-active" : undefined}
+              >
+                <span className="cine-code-top">
+                  <span className="cine-code-numeral" dir="ltr">
+                    {code.numeral}
+                  </span>
+                  <MafiaIcon name={code.icon} size={22} className="cine-code-icon" />
+                </span>
+                <strong>{code.label}</strong>
+                <span className="cine-code-line">{code.line}</span>
+                {index === stage && !reduced && !paused && inView ? (
+                  <i
+                    key={`bar-${stage}`}
+                    aria-hidden
+                    className="cine-code-bar"
+                    style={{ animationDuration: `${STAGE_MS}ms` }}
+                  />
+                ) : null}
+              </button>
+            </li>
+          ))}
+        </ol>
+
+        <p aria-hidden className="cine-scroll">
+          <span>{ar ? "انزل" : "Scroll"}</span>
+          <i />
+        </p>
       </div>
     </section>
   );

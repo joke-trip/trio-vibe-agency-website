@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 
 /**
- * Living family background for the whole page: tilted cigar-smoke
- * rings, one orbiting cigar ember, a perspective family-ledger
+ * Living mafia-luxury background for the whole page: tilted cigar-smoke
+ * rings, one orbiting cigar ember, a perspective ledger-of-influence
  * ruling floor, a slow sheen sweep and drifting embers on brand
  * black/orange. Pure CSS transform/opacity, no JS animation;
  * reduced-motion and tab-hidden pause live in styles.css, and the

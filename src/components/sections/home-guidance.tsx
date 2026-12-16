@@ -73,13 +73,13 @@ export function HomeSituations({ lang }: { lang: Lang }) {
   return (
     <section className="container-site py-6 sm:py-9" aria-labelledby="home-situations-title">
       <Reveal>
-        <p className="eyebrow">{ar ? "04 — من أين نبدأ؟" : "04 — Where do we start?"}</p>
+        <p className="eyebrow">{ar ? "04 — أين تقف علامتك؟" : "04 — Where does your brand stand?"}</p>
         <div className="mt-3 grid gap-4 lg:grid-cols-[1fr_0.7fr] lg:items-end">
           <h2 id="home-situations-title" className="max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-tight rtl:leading-[1.35]">
-            {ar ? "العميل لا يطلب خدمة. يطلب تغييرًا في النتيجة." : "Clients do not ask for a service. They ask for a change in results."}
+            {ar ? "العميل لا يشتري خدمة. يشتري مكانًا في السوق لا يُنازَع." : "Clients do not buy a service. They buy a place in the market nobody can contest."}
           </h2>
           <p className="text-base leading-8 text-muted-foreground">
-            {ar ? "اختار أقرب وضع لنشاطك. نربط حوله الخدمات اللازمة فقط، من غير باقة جاهزة أو شغل زائد." : "Choose the situation closest to yours. We connect only the services it needs, without a fixed package or extra work."}
+            {ar ? "اختار وضعك الحالي، ونرسم حوله خطة النفوذ: الخدمات اللازمة فقط، بلا حشو، وبلا استعراض فارغ. كل حركة لها سبب، وكل سبب له رقم." : "Choose where you stand today and we draw the plan of influence around it: only the services it needs, no filler, no empty show. Every move has a reason, and every reason has a number."}
           </p>
         </div>
       </Reveal>
@@ -93,10 +93,10 @@ export function HomeSituations({ lang }: { lang: Lang }) {
       </div>
       <Reveal className="evidence-board relative mt-3 overflow-hidden rounded-3xl border border-border p-5 sm:p-8 lg:p-10">
         <span aria-hidden className="evidence-pin start-6 top-6" />
-        <span aria-hidden className="evidence-stamp end-5 top-5">{ar ? "الطاولة مفتوحة" : "The table is open"}</span>
+        <span aria-hidden className="evidence-stamp end-5 top-5">{ar ? "الختم جاهز" : "The seal is ready"}</span>
         <div key={item.id} className="relative z-10 grid gap-7 lg:grid-cols-[0.9fr_1fr_1fr] lg:gap-10">
           <div>
-            <p className="ps-8 text-xs font-bold text-primary">{ar ? `ملف العيلة ${String(active + 1).padStart(2, "0")}` : `Family file ${String(active + 1).padStart(2, "0")}`}</p>
+            <p className="ps-8 text-xs font-bold text-primary">{ar ? `دفتر النفوذ ${String(active + 1).padStart(2, "0")}` : `Ledger of influence ${String(active + 1).padStart(2, "0")}`}</p>
             <h3 className="mt-3 font-display text-3xl font-bold leading-tight rtl:leading-[1.35]">{ar ? item.title_ar : item.title_en}</h3>
             <p className="mt-3 text-base leading-8 text-muted-foreground">{ar ? item.lead_ar : item.lead_en}</p>
             <Link to="/$lang/contact" params={{ lang }} search={{ intent: "diagnostic" }} className="btn-primary mt-6 inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-semibold">
@@ -169,9 +169,9 @@ export function HomeGuidance({ lang }: { lang: Lang }) {
   return (
     <section className="container-site py-6 sm:py-9" aria-labelledby="home-guidance-title">
       <Reveal>
-        <p className="eyebrow">{ar ? "09 — طريقة التعاون" : "09 — How we engage"}</p>
+        <p className="eyebrow">{ar ? "09 — شروط العهد" : "09 — Terms of the Pact"}</p>
         <h2 id="home-guidance-title" className="mt-3 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-tight rtl:leading-[1.35]">
-          {ar ? "مشروع محدد، أو فريق تسويق مستمر." : "A defined project, or an ongoing marketing team."}
+          {ar ? "صفقة واحدة محددة، أو رجال الدون بجانبك دائمًا." : "One defined deal, or the Don's men beside you, always."}
         </h2>
       </Reveal>
       {/* One merged engagement row instead of two large cards plus a

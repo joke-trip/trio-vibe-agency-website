@@ -359,10 +359,10 @@ export function Testimonials({ lang }: { lang: Lang }) {
         <div className="relative flex items-end justify-between gap-3">
           <div>
             <p className="eyebrow">
-              {ar ? "كلام ناسنا · شهادات العملاء" : "Words from our people · Client testimonials"}
+              {ar ? "شهادات مختومة · كلام عملائنا" : "Sealed testimonials · In our clients' words"}
             </p>
             <h2 className="mt-2 font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
-              {ar ? "بكلمات عملائنا" : "In our clients’ words"}
+              {ar ? "الاحترام يُقال، لا يُدّعى" : "Respect is spoken, never claimed"}
             </h2>
           </div>
         </div>

@@ -20,11 +20,11 @@ export function Partners({ lang }: { lang: Lang }) {
   const [hoverPaused, setHoverPaused] = useState(false);
   const brands = BRAND_GROUPS;
   return (
-    <section id="partners" aria-label={ar ? "علامات من أرشيف أعمالنا" : "Brands from our work archive"} className="relative overflow-hidden py-4 sm:py-6">
+    <section id="partners" aria-label={ar ? "علامات دخلت دفتر النفوذ" : "Brands entered in the ledger of influence"} className="relative overflow-hidden py-4 sm:py-6">
       <div className="container-site">
         <Reveal className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="eyebrow">{ar ? "علامات من أرشيف أعمالنا" : "Brands from our work archive"}</p>
+            <p className="eyebrow">{ar ? "علامات دخلت دفتر النفوذ" : "Brands entered in the ledger of influence"}</p>
             <h2 className="mt-2 font-display text-[clamp(1.5rem,3vw,2rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
               {ar ? "أعمال هذه العلامات موجودة في الأرشيف حسب القطاع." : "Work for these brands is in the archive, grouped by sector."}
             </h2>

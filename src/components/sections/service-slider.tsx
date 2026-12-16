@@ -4,8 +4,8 @@ import type { Lang } from "@/lib/content.types";
 import { BRAND_IMAGE_DIMS } from "@/components/ui/brand-image-dims";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 
-// "Family file" service slider: four service areas as sheets in the family
-// folder, tied together by the brand's orange thread. Auto-advances gently every 4.5s
+// "Ledger of influence" service slider: four service areas as pages in the
+// Don's ledger, bound by the brand's orange thread and wax seal. Auto-advances gently every 4.5s
 // (slower than the old pace so a slide can actually be read in Arabic),
 // pauses on hover/focus/touch, supports mouse + touch drag and keyboard
 // arrows, and never auto-plays under prefers-reduced-motion.
@@ -15,8 +15,8 @@ const SERVICES = [
     id: "marketing-strategy",
     title_en: "Marketing & Strategy",
     title_ar: "التسويق والاستراتيجية",
-    body_en: "Research, audits, positioning, pricing and launch decisions made before serious spend begins.",
-    body_ar: "دراسة وتدقيق وتموضع وتسعير وقرارات إطلاق تتحسم قبل ما يبدأ الإنفاق الكبير.",
+    body_en: "Before a single pound moves, the Don reads the market: research, audits, positioning, pricing and launch decisions settled in advance, so spend obeys a plan.",
+    body_ar: "قبل ما يتحرك جنيه واحد، الدون يقرأ السوق: دراسة وتدقيق وتموضع وتسعير وقرارات إطلاق محسومة من الأول، عشان الصرف يمشي ورا خطة لا ورا مزاج.",
     tags: [["market-research","Market research","أبحاث السوق"],["customer-research","Customer segmentation","تقسيم العملاء"],["marketing-audits","Audits","تدقيق"],["pricing-strategy","Pricing","تسعير"],["launch-market-entry","Market entry","دخول سوق"],["outsourced-marketing-team","Outsourced team","فريق تسويق خارجي"]],
     image: "https://media.triovibe.agency/site/v2/brand/detective-magnifier.webp", href: "strategy",
   },
@@ -24,8 +24,8 @@ const SERVICES = [
     id: "branding-design",
     title_en: "Branding & Design",
     title_ar: "العلامة والتصميم",
-    body_en: "From the idea behind the brand to identity, packaging, profiles and print files ready to use.",
-    body_ar: "من فكرة العلامة إلى الهوية والعبوات وملف الشركة وملفات الطباعة الجاهزة للاستخدام.",
+    body_en: "An overcoat is recognised before a word is spoken. Identity, packaging, profiles and print files cut to measure, so your brand enters every room already commanding respect.",
+    body_ar: "البالطو الأسود يتعرف قبل ما صاحبه يتكلم. هوية وعبوات وبروفايل وملفات طباعة متفصلة على مقاس علامتك، عشان تدخل أي مكان وهي فارضة احترامها.",
     tags: [["branding-strategy","Positioning","تموضع"],["naming-verbal-identity","Naming","اختيار الاسم"],["brand-identity","Visual identity","هوية بصرية"],["packaging-design","Packaging","عبوات"],["company-profiles-presentations","Profiles","بروفايل شركة"],["print-design-production","Print design","تصميم مطبوعات"]],
     image: "https://media.triovibe.agency/site/v2/brand/detective-lapel.webp", href: "brand",
   },
@@ -33,8 +33,8 @@ const SERVICES = [
     id: "content-digital",
     title_en: "Content & Digital Marketing",
     title_ar: "المحتوى والتسويق الرقمي",
-    body_en: "Content, social, paid media, SEO, retention and analytics connected to one measurable goal.",
-    body_ar: "محتوى وسوشيال ميديا وإعلانات وSEO واحتفاظ وقياس، كلها مربوطة بهدف واحد قابل للقياس.",
+    body_en: "Cigar smoke rises slow and stays in the room. Content, social, paid media, SEO, retention and analytics woven into one presence that lingers and one goal that can be measured.",
+    body_ar: "دخان السيجار بيطلع بهدوء ويفضل مالي المكان. محتوى وسوشيال وإعلانات وSEO واحتفاظ وقياس، حضور واحد ما بيتنسيش وهدف واحد بيتقاس.",
     tags: [["content-creation","Creative content","محتوى إبداعي"],["photo-video-production","Photo & video","تصوير وفيديو"],["social-media-management","Social media","سوشيال ميديا"],["media-buying","Media buying","شراء إعلانات"],["seo","SEO","SEO"],["analytics-conversion","CRM & analytics","متابعة العملاء والقياس"]],
     image: "https://media.triovibe.agency/site/v2/brand/detective-notes.webp", href: "content",
   },
@@ -42,8 +42,8 @@ const SERVICES = [
     id: "websites-apps",
     title_en: "Websites & Apps",
     title_ar: "المواقع والتطبيقات",
-    body_en: "Websites, landing pages, online stores and apps built around the visitor's next step, then maintained.",
-    body_ar: "مواقع وصفحات هبوط ومتاجر وتطبيقات مبنية حول خطوة الزائر التالية، مع متابعة وصيانة.",
+    body_en: "Luxury is a door that opens without friction. Websites, landing pages, online stores and apps built around the visitor's next step toward the deal, then maintained.",
+    body_ar: "الفخامة باب بيفتح من غير ما يزيّق. مواقع وصفحات هبوط ومتاجر وتطبيقات مبنية حول خطوة الزائر التالية نحو الصفقة، مع متابعة وصيانة.",
     tags: [["website-design-development","Websites","مواقع"],["landing-pages","Landing pages","صفحات هبوط"],["ecommerce","E-commerce","متاجر إلكترونية"],["mobile-apps","Mobile apps","تطبيقات"],["website-maintenance-hosting","Maintenance & hosting","صيانة واستضافة"]],
     image: "https://media.triovibe.agency/site/v2/brand/detective-mobile.webp", href: "websites-apps",
   },
@@ -135,7 +135,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
       ref={rootRef}
       id="service-files"
       aria-roledescription="carousel"
-      aria-label={ar ? "شغل العيلة — خدماتنا" : "What the family does — our services"}
+      aria-label={ar ? "أسلحة النفوذ — خدماتنا" : "Instruments of influence — our services"}
       className="relative overflow-hidden py-4 sm:py-6"
       onMouseEnter={() => setInteractionPaused(true)}
       onMouseLeave={() => setInteractionPaused(false)}
@@ -151,12 +151,12 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">
-              {ar ? "05 — شغل العيلة · خدماتنا" : "05 — What the Family Does · Services"}
+              {ar ? "05 — أسلحة النفوذ · خدماتنا" : "05 — Instruments of Influence · Services"}
             </p>
             <h2 className="mt-3 max-w-2xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-tight rtl:leading-[1.35]">
               {ar
-                ? "أربعة مجالات، وملف عيلة واحد يجمعها."
-                : "Four areas, one family file that holds them together."}
+                ? "أربعة أسلحة. يد واحدة تسيطر بها على السوق."
+                : "Four instruments. One hand in command of the market."}
             </h2>
           </div>
           <div className="flex items-center gap-2">
@@ -237,8 +237,8 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                 <div className="relative z-10">
                   <p className="text-xs font-bold uppercase ltr:tracking-[0.18em] text-primary">
                     {ar
-                      ? `ملف العيلة ${String(i + 1).padStart(2, "0")}`
-                      : `Family file ${String(i + 1).padStart(2, "0")}`}
+                      ? `دفتر النفوذ ${String(i + 1).padStart(2, "0")}`
+                      : `Ledger of influence ${String(i + 1).padStart(2, "0")}`}
                   </p>
                   <h3 className="mt-4 font-display text-[clamp(1.85rem,6vw,3rem)] font-bold leading-[1.12] rtl:leading-[1.3]">
                     {ar ? service.title_ar : service.title_en}
@@ -261,7 +261,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                     tabIndex={i === index ? 0 : -1}
                     className="mt-8 inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary"
                   >
-                    {ar ? "افتح ملف العيلة" : "Open the family file"}
+                    {ar ? "ادخل من هذا الباب" : "Enter through this door"}
                   </Link>
                 </div>
                 <div
@@ -305,8 +305,8 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
         </div>
         <p className="mt-3 text-center text-xs text-muted-foreground">
           {ar
-            ? "اسحب أو استخدم الأسهم للتنقل بين ملفات العيلة"
-            : "Drag or use the arrows to move between family files"}
+            ? "اسحب أو استخدم الأسهم للتنقل بين صفحات دفتر النفوذ"
+            : "Drag or use the arrows to move between pages of the ledger"}
         </p>
       </div>
     </section>

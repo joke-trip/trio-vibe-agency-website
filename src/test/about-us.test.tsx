@@ -15,15 +15,15 @@ const personalNames = [
 ];
 
 describe("About us", () => {
-  it("tells the family story in Arabic without personal names", async () => {
+  it("tells the Don story in Arabic without personal names", async () => {
     const { container } = render(<AboutPage lang="ar" />);
 
     expect(screen.getByRole("heading", { level: 1, name: "كل براند يستاهل مكان على الطاولة." })).toBeInTheDocument();
-    expect(screen.getByText(/العيلة بتسمع الأول/)).toBeInTheDocument();
+    expect(screen.getByText(/الكلمة عهد، والحضور نفوذ، والرقم حكم/)).toBeInTheDocument();
     expect(screen.getByText(/أنت تتخيل، وإحنا نصنع/)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "التحليل أولًا. ثم التنفيذ." })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "فريق واحد، تخصصات بتكمل بعضها." })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "بنشتغل مع علامات في مصر والسعودية والإمارات." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "نسمع. نحسم. نسيطر." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "رجال الدون: تخصصات تفرض الهيبة." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "نفوذنا يمتد في مصر والسعودية والإمارات." })).toBeInTheDocument();
     for (const name of personalNames) expect(container.textContent).not.toContain(name);
 
     fireEvent.click(screen.getByRole("tab", { name: /إعلان بيصرف، ومحدش بيكمل/ }));

@@ -3,9 +3,10 @@ import type { SVGProps } from "react";
 /**
  * Trio Vibe mafia icon set — custom inline SVG, one drawing language:
  * 24 viewBox, 1.7 stroke, round caps/joins, currentColor only.
- * Motifs: fedora, overcoat, cigar, wax seal, family table, ledger,
+ * Motifs: fedora, overcoat, cigar, wax seal, the Don's table, ledger,
  * skeleton key, chess queen, agreement, signet ring, pocket watch,
- * toast glass. Decorative by default (aria-hidden); label at call site.
+ * toast glass, laurel wreath, palazzo arch, lapel rose. Decorative by
+ * default (aria-hidden); label at call site.
  */
 export type MafiaIconName =
   | "fedora"
@@ -19,7 +20,10 @@ export type MafiaIconName =
   | "agreement"
   | "signet-ring"
   | "pocket-watch"
-  | "toast";
+  | "toast"
+  | "laurel"
+  | "arch"
+  | "rose";
 
 const PATHS: Record<MafiaIconName, React.ReactNode> = {
   fedora: (
@@ -124,6 +128,36 @@ const PATHS: Record<MafiaIconName, React.ReactNode> = {
       <path d="M12 14v5.4M8.6 20.5h6.8" />
       <path d="M7.6 7h8.8" />
       <path d="M9.4 5.2v.01M12.6 4.6v.01M14.8 5.6v.01" />
+    </>
+  ),
+  laurel: (
+    <>
+      <path d="M8.2 20.6C5.6 18.2 4.3 15 4.6 11.4" />
+      <path d="M15.8 20.6c2.6-2.4 3.9-5.6 3.6-9.2" />
+      <path d="M5.2 14.8c-1.3-.1-2.3-.9-2.8-2.2 1.3-.1 2.4.5 3.2 1.6" />
+      <path d="M6.4 11.2C5.2 10.6 4.5 9.5 4.4 8.1c1.2.3 2.1 1.2 2.6 2.5" />
+      <path d="M18.8 14.8c1.3-.1 2.3-.9 2.8-2.2-1.3-.1-2.4.5-3.2 1.6" />
+      <path d="M17.6 11.2c1.2-.6 1.9-1.7 2-3.1-1.2.3-2.1 1.2-2.6 2.5" />
+      <path d="m12 4.2 1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.3z" />
+      <path d="M8.2 20.6c1.2.6 2.5.9 3.8.9s2.6-.3 3.8-.9" />
+    </>
+  ),
+  arch: (
+    <>
+      <path d="M5 21V11a7 7 0 0 1 14 0v10" />
+      <path d="M8.6 21v-9.4a3.4 3.4 0 0 1 6.8 0V21" />
+      <path d="M3.4 21h17.2" />
+      <path d="M12 4v2.6M6.2 6.4l1.7 1.7M17.8 6.4l-1.7 1.7" />
+    </>
+  ),
+  rose: (
+    <>
+      <circle cx="12" cy="9.6" r="4.7" />
+      <path d="M12 6.9a2.7 2.7 0 1 1-2.7 2.7" />
+      <path d="M12 9.6h.01" />
+      <path d="M12 14.3V21" />
+      <path d="M12 17.6c-2 .3-3.6-.7-4.3-2.6 2-.4 3.7.5 4.3 2.6" />
+      <path d="M12 19.6c2 .3 3.6-.7 4.3-2.6-2-.4-3.7.5-4.3 2.6" />
     </>
   ),
 };

@@ -82,6 +82,6 @@ describe("review 7.2 pricing teaser", () => {
     expect(screen.getAllByText(/Duration:/).length).toBe(3);
     expect(screen.getAllByText(/Not included:/).length).toBe(3);
     expect(screen.getByText(/ranges overlap because the scope differs/)).toBeInTheDocument();
-    expect(screen.getByText("06 — Pricing")).toBeInTheDocument();
+    expect(screen.getByText("06 — Terms of the Deal · Pricing")).toBeInTheDocument();
   });
 });

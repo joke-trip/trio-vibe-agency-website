@@ -118,8 +118,8 @@ export function HeroDetective({
       }}
       aria-label={
         ar
-          ? "مجلس العيلة: نموّك — اضغط مرة أخرى"
-          : "The Family Table: your growth — press again"
+          ? "الدون يبني نفوذك — اضغط مرة أخرى"
+          : "The Don builds your influence — press again"
       }
       style={{ x, y }}
       className={`hero-detective group absolute z-10 min-h-11 min-w-11 cursor-pointer select-none rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary${paused ? " hero-detective-paused" : ""}`}
@@ -203,7 +203,7 @@ export function HeroDetective({
         </motion.span>
       </span>
       <span aria-hidden className="hero-detective-label absolute bottom-1 start-1 block -rotate-2 whitespace-nowrap rounded-md border border-primary/50 bg-black/75 px-2 py-0.5 text-xs font-bold text-primary backdrop-blur-sm sm:text-xs lg:bottom-4 lg:start-5 lg:px-2.5 lg:py-1 lg:text-xs">
-        {ar ? "مجلس العيلة: نموّك" : "The Family Table: your growth"}
+        {ar ? "الدون يبني نفوذك" : "The Don builds your influence"}
       </span>
     </motion.button>
   );

@@ -50,7 +50,7 @@ export function SectionShell({
   );
 }
 
-/** Chapter divider: the family council's acts, one rhythm site-wide. */
+/** Chapter divider: the Don's acts, one rhythm site-wide. */
 export function MafiaChapter({
   icon,
   label,

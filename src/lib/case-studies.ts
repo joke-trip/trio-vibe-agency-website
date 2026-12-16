@@ -176,7 +176,7 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
     image: "https://media.triovibe.agency/site/v2/case-studies/egypt-national-expo/00-egypt-national-expo.webp",
     image_ar: "https://media.triovibe.agency/site/v2/case-studies/egypt-national-expo/00-egypt-national-expo-ar.webp",
     alt_en: "Trio Vibe cover artwork for Egypt National Expo: the man in the black overcoat welcoming visitors over a night skyline — identity artwork, not client documentation",
-    alt_ar: "غلاف تعريفي بهوية Trio Vibe لملف Egypt National Expo: رجل العيلة بالبالطو الأسود يرحّب بالزوار فوق أفق مدينة ليلي — تصميم هوية، ليس مستندًا من العميل",
+    alt_ar: "غلاف تعريفي بهوية Trio Vibe لملف Egypt National Expo: الدون بالبالطو الأسود يرحّب بالزوار فوق أفق مدينة ليلي — تصميم هوية، ليس مستندًا من العميل",
   },
   {
     slug: "ta-vie-fashion", client: "TA VIE", kind: "performance",
@@ -204,7 +204,7 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
     image: "https://media.triovibe.agency/site/v2/case-studies/ta-vie-fashion/00-ta-vie-fashion.webp",
     image_ar: "https://media.triovibe.agency/site/v2/case-studies/ta-vie-fashion/00-ta-vie-fashion-ar.webp",
     alt_en: "Trio Vibe cover artwork for TA VIE: the man in the black overcoat adjusting his lapel beside a fedora — identity artwork, not client documentation",
-    alt_ar: "غلاف تعريفي بهوية Trio Vibe لملف TA VIE: رجل العيلة بالبالطو الأسود يعدّل ياقة البالطو بجانب قبعة فيدورا — تصميم هوية، ليس مستندًا من العميل",
+    alt_ar: "غلاف تعريفي بهوية Trio Vibe لملف TA VIE: الدون بالبالطو الأسود يعدّل ياقة البالطو بجانب قبعة فيدورا — تصميم هوية، ليس مستندًا من العميل",
   },
   {
     slug: "life-ev", client: "Life EV", kind: "performance",
@@ -232,7 +232,7 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
     image: "https://media.triovibe.agency/site/v2/case-studies/life-ev/00-life-ev.webp",
     image_ar: "https://media.triovibe.agency/site/v2/case-studies/life-ev/00-life-ev-ar.webp",
     alt_en: "Trio Vibe cover artwork for Life EV: the man in the black overcoat walking toward the viewer past an outlined lightning bolt — identity artwork, not client documentation",
-    alt_ar: "غلاف تعريفي بهوية Trio Vibe لملف Life EV: رجل العيلة بالبالطو الأسود يتقدم نحو المشاهد بجانب صاعقة مرسومة بخط — تصميم هوية، ليس مستندًا من العميل",
+    alt_ar: "غلاف تعريفي بهوية Trio Vibe لملف Life EV: الدون بالبالطو الأسود يتقدم نحو المشاهد بجانب صاعقة مرسومة بخط — تصميم هوية، ليس مستندًا من العميل",
   },
   {
     slug: "onestop-training", client: "OneStop", kind: "performance",
@@ -261,7 +261,7 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
     image: "https://media.triovibe.agency/site/v2/case-studies/onestop-training/00-onestop-training.webp",
     image_ar: "https://media.triovibe.agency/site/v2/case-studies/onestop-training/00-onestop-training-ar.webp",
     alt_en: "Trio Vibe cover artwork for OneStop: the man in the black overcoat pointing along ascending learning steps and a skeleton key — identity artwork, not client documentation",
-    alt_ar: "غلاف تعريفي بهوية Trio Vibe لملف OneStop: رجل العيلة بالبالطو الأسود يشير إلى درجات تعلّم صاعدة ومفتاح قديم — تصميم هوية، ليس مستندًا من العميل",
+    alt_ar: "غلاف تعريفي بهوية Trio Vibe لملف OneStop: الدون بالبالطو الأسود يشير إلى درجات تعلّم صاعدة ومفتاح قديم — تصميم هوية، ليس مستندًا من العميل",
   },
   {
     slug: "new-life-clinics", client: "New Life Clinics", kind: "performance",
@@ -289,7 +289,7 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
     image: "https://media.triovibe.agency/site/v2/case-studies/new-life-clinics/00-new-life-clinics.webp",
     image_ar: "https://media.triovibe.agency/site/v2/case-studies/new-life-clinics/00-new-life-clinics-ar.webp",
     alt_en: "Trio Vibe cover artwork for New Life Clinics: the man in the black overcoat taking notes beside a vintage telephone and a pulse line — identity artwork, not client documentation",
-    alt_ar: "غلاف تعريفي بهوية Trio Vibe لملف New Life Clinics: رجل العيلة بالبالطو الأسود يدوّن ملاحظات بجانب هاتف قديم وخط نبض — تصميم هوية، ليس مستندًا من العميل",
+    alt_ar: "غلاف تعريفي بهوية Trio Vibe لملف New Life Clinics: الدون بالبالطو الأسود يدوّن ملاحظات بجانب هاتف قديم وخط نبض — تصميم هوية، ليس مستندًا من العميل",
   },
 ];
 

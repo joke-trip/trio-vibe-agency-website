@@ -5,12 +5,12 @@ import { HomeGuidance, HomeSituations } from "@/components/sections/home-guidanc
 describe("homepage guidance from the previous agency site", () => {
   it("lets Arabic visitors choose a situation without events", () => {
     const { container } = render(<><HomeSituations lang="ar" /><HomeGuidance lang="ar" /></>);
-    expect(screen.getByRole("heading", { name: "العميل لا يطلب خدمة. يطلب تغييرًا في النتيجة." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "العميل لا يشتري خدمة. يشتري مكانًا في السوق لا يُنازَع." })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "البيع للشركات" }));
     expect(screen.getByRole("heading", { name: "البيع للشركات" })).toBeInTheDocument();
     expect(screen.getByText("بروفايل شركة وعروض تقديمية")).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/فعاليات|معارض|أجنحة/);
-    expect(screen.getByRole("heading", { name: "مشروع محدد، أو فريق تسويق مستمر." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "صفقة واحدة محددة، أو رجال الدون بجانبك دائمًا." })).toBeInTheDocument();
   });
 
   it("folds later FAQ questions on phones without removing any", () => {

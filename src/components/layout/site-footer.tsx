@@ -14,7 +14,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
       <div className="container-site grid grid-cols-2 gap-4 sm:gap-10 lg:grid-cols-[1.4fr_0.7fr_0.9fr_0.8fr_0.9fr]">
         <div className="col-span-2 sm:col-span-1">
           <img src={LOGO_DATA_URI} alt="Trio Vibe" className="h-auto w-44 object-contain" width="3328" height="891" loading="lazy" />
-          <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">{ar ? "هوية ومحتوى وحملات، بفريق واحد." : "Identity, content and campaigns. One team."}</p>
+          <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">{ar ? "هوية تفرض الاحترام، ومحتوى يبقى في الذاكرة، وحملات يحكم عليها الرقم. الكلمة عندنا عهد." : "Identity that commands respect, content that stays in memory, campaigns judged by the number. Our word is a pact."}</p>
           <p className="mt-4 flex flex-wrap items-baseline gap-x-1.5 text-xs text-primary">
             {markets.map((market, index) => (
               <span key={market} className="inline-flex items-baseline gap-x-1.5">
