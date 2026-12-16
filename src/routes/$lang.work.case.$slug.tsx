@@ -32,7 +32,7 @@ export const Route = createFileRoute("/$lang/work/case/$slug")({
       description: loaderData?.study ? fitMetaDescription(lang === "ar" ? loaderData.study.summary_ar : loaderData.study.summary_en, lang, lang === "ar" ? `${loaderData.study.challenge_ar} ${loaderData.study.strategy_ar}` : `${loaderData.study.challenge_en} ${loaderData.study.strategy_en}`) : "",
       // The case's own cover (Arabic variant when it carries text),
       // not the generic site OG.
-      ...(() => { const image = pickOgImage([loaderData?.study ? caseCoverImage(loaderData.study, lang === "ar") : undefined, loaderData?.content.ogUrl]); return image ? { image } : {}; })(),
+      ...(() => { const image = pickOgImage([loaderData?.study ? caseCoverImage(loaderData.study, lang === "ar") : undefined]); return image ? { image } : {}; })(),
     });
     return { ...head, scripts: [
       jsonLd({ "@context": "https://schema.org", "@type": "Article", headline: loaderData?.study?.client ?? "Trio Vibe", description: loaderData?.study ? (lang === "ar" ? loaderData.study.summary_ar : loaderData.study.summary_en) : "", inLanguage: lang, author: { "@type": "Organization", name: "Trio Vibe" }, publisher: { "@type": "Organization", name: "Trio Vibe" }, ...(loaderData?.study ? { image: [caseCoverImage(loaderData.study, lang === "ar")] } : {}) }),

@@ -31,7 +31,6 @@ export const Route = createFileRoute("/$lang/work/")({
         lang === "en"
           ? "Twenty Trio Vibe case studies in one grid, filterable by service, followed by a visual archive of sector images and client logos."
           : "عشرين دراسة حالة من Trio Vibe في شبكة واحدة قابلة للفلترة حسب الخدمة، وبعدها أرشيف صور القطاعات ولوجوهات الشركات.",
-      ...(loaderData?.ogUrl ? { image: loaderData.ogUrl } : {}),
     });
     return {
       ...head,

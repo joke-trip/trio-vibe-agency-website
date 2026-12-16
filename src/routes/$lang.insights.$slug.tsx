@@ -62,7 +62,7 @@ export const Route = createFileRoute("/$lang/insights/$slug")({
     const coverSrc = pickOgImage([loaderData?.cover?.webpSrcSet?.split(" ")[0], loaderData?.cover?.src, article ? articleBrandCover[article.slug_en] : undefined]);
     const ogImage = article
       ? articleOgImage({ siteUrl: loaderData?.siteUrl ?? "", title: localized(article, "title", lang), lang, coverSrc })
-      : loaderData?.ogUrl;
+      : undefined;
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: article ? `/${lang}/insights/${slugFor(article, lang)}` : `/${lang}/insights/${params.slug}`, ...(article ? { alternatePath: `/${lang === "ar" ? "en" : "ar"}/insights/${slugFor(article, lang === "ar" ? "en" : "ar")}` } : {}), title, description, ...(ogImage ? { image: ogImage } : {}), type: "article" });
     return { ...head, scripts: [jsonLd({ "@context": "https://schema.org", "@graph": [
       { "@type": "Article", headline: article ? localized(article, "title", lang) : title, description, image: ogImage ? [ogImage] : undefined, datePublished: article?.published_at, dateModified: article?.updated_at, inLanguage: lang, author: { "@type": "Organization", name: "Trio Vibe" }, publisher: { "@type": "Organization", name: "Trio Vibe" } },

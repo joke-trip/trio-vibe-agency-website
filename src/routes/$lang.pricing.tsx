@@ -60,7 +60,6 @@ export const Route = createFileRoute("/$lang/pricing")({
       description: lang === "en"
         ? "Marketing agency pricing for Egypt, Saudi Arabia and the UAE: Launch $250–800 per project, Growth $400–1,200/month and Partner $1,000–3,000/month. Use the budget calculator to estimate your range before you write."
         : "أسعار وكالة تسويق في مصر والسعودية والإمارات: الانطلاق 250–800 دولار للمشروع، والنمو 400–1,200 دولار شهريًا، والشريك 1,000–3,000 دولار شهريًا. استخدم حاسبة الميزانية لتقدير نطاقك قبل ما تبعت.",
-      ...(loaderData?.shell.ogUrl ? { image: loaderData.shell.ogUrl } : {}),
     });
     return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.shell.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "الأسعار" : "Pricing", ""]])] };
   },

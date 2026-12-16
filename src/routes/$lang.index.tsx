@@ -16,7 +16,7 @@ export const Route = createFileRoute("/$lang/")({
     const description = rawDescription.length >= 110 ? rawDescription : lang === "ar"
       ? "وكالة إبداع ونمو في مصر والسعودية والإمارات: هوية بصرية ومحتوى وإعلانات مدفوعة ومواقع، بأسعار منشورة ورد خلال يوم عمل واحد."
       : "Creative and growth agency in Egypt, Saudi Arabia and the UAE: brand identity, content, paid advertising and websites, with published pricing and a reply within one business day.";
-    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}`, title, description, ...(loaderData?.ogUrl ? { image: loaderData.ogUrl } : {}) });
+    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}`, title, description });
     return { ...head, scripts: [jsonLd({ "@context": "https://schema.org", "@graph": [
       { "@type": "Organization", name: "Trio Vibe", url: `${loaderData?.siteUrl ?? ""}/${lang}`, logo: `${loaderData?.siteUrl ?? ""}/brand/trio-vibe-logo-v3.svg`, email: loaderData?.contact.email, areaServed: ["Egypt", "Saudi Arabia", "UAE"] },
       { "@type": "WebSite", name: "Trio Vibe", url: `${loaderData?.siteUrl ?? ""}/${lang}`, inLanguage: lang },

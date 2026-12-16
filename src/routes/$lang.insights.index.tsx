@@ -19,7 +19,7 @@ export const Route = createFileRoute("/$lang/insights/")({
     const page = loaderData?.page ?? 1;
     const searching = Boolean(loaderData?.query || loaderData?.category);
     const pageSuffix = page > 1 ? (lang === "en" ? ` — Page ${page}` : ` — صفحة ${page}`) : "";
-    const image = pickOgImage([(loaderData?.featured ?? loaderData?.articles[0]) ? articleBrandCover[(loaderData?.featured ?? loaderData?.articles[0])!.slug_en] : undefined, loaderData?.ogUrl]);
+    const image = pickOgImage([(loaderData?.featured ?? loaderData?.articles[0]) ? articleBrandCover[(loaderData?.featured ?? loaderData?.articles[0])!.slug_en] : undefined]);
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", ...(image ? { image } : {}), path: loaderData?.category ? `/${lang}/insights/category/${loaderData.category}${page > 1 ? `?page=${page}` : ""}` : page > 1 ? `/${lang}/insights?page=${page}` : `/${lang}/insights`, title: (lang === "en" ? "Marketing Articles — Trio Vibe" : "مقالات التسويق — Trio Vibe") + pageSuffix, description: (lang === "en" ? "Original articles on SEO, AI in marketing, content planning, brand identity and Meta Ads for brands in Egypt, Saudi Arabia and the UAE, from Trio Vibe." : "مقالات أصلية عن تحسين محركات البحث والذكاء الاصطناعي في التسويق وخطة المحتوى والهوية البصرية وإعلانات Meta للعلامات في مصر والسعودية والإمارات، من Trio Vibe.") + (page > 1 ? (lang === "en" ? ` Page ${page} of the article archive.` : ` صفحة ${page} من أرشيف المقالات.`) : "") });
     // pageHead has no robots option: keep an empty insights index out of search results.
     const empty = !loaderData || loaderData.total === 0 || loaderData.articles.length === 0;

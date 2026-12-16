@@ -27,7 +27,6 @@ export const Route = createFileRoute("/$lang/services/")({
       description: lang === "en"
         ? "Marketing and strategy, brand identity and design, content and digital marketing, and websites and apps in Egypt, Saudi Arabia and the UAE. Published ranges from $250 per project."
         : "التسويق والاستراتيجية، والعلامة والتصميم، والمحتوى والتسويق الرقمي، والمواقع والتطبيقات في مصر والسعودية والإمارات. نطاقات منشورة تبدأ من 250 دولارًا للمشروع.",
-      ...(loaderData?.ogUrl ? { image: loaderData.ogUrl } : {}),
     });
     return { ...head, scripts: [breadcrumbJsonLd(lang, loaderData?.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "الخدمات" : "Services", ""]])] };
   },

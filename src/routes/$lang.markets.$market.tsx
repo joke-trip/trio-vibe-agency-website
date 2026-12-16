@@ -32,7 +32,6 @@ export const Route = createFileRoute("/$lang/markets/$market")({
       path: `/${lang}/markets/${params.market}`,
       title: page ? (ar ? page.title_ar : page.title_en) : "Trio Vibe",
       description: page ? fitMetaDescription(ar ? page.description_ar : page.description_en, lang, ar ? page.intro_ar : page.intro_en) : "",
-      ...(loaderData?.shell.ogUrl ? { image: loaderData.shell.ogUrl } : {}),
     });
     return { ...head, scripts: [
       jsonLd({ "@context": "https://schema.org", "@type": "Service", name: page ? (ar ? page.title_ar : page.title_en) : "Trio Vibe", provider: { "@type": "Organization", name: "Trio Vibe" }, areaServed: page ? page.name_en : "", description: page ? (ar ? page.description_ar : page.description_en) : "", inLanguage: lang }),

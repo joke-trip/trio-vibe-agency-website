@@ -23,7 +23,6 @@ export const Route = createFileRoute("/$lang/about")({
       path: `/${lang}/about`,
       title,
       description,
-      ...(loaderData?.shell.ogUrl ? { image: loaderData.shell.ogUrl } : {}),
     });
     return {
       ...head,

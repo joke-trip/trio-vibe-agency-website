@@ -28,7 +28,6 @@ export const Route = createFileRoute("/$lang/work/$sector")({
     // when the stored original is an SVG wrapper), generic OG last.
     const image = pickOgImage([
       ...(loaderData?.items ?? []).flatMap((item) => [item.webpSrcSet?.split(" ")[0], item.src]),
-      loaderData?.ogUrl,
     ]);
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/work/${params.sector}`, title, description, ...(image ? { image } : {}) });
     return { ...head, scripts: [jsonLd({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [

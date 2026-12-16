@@ -28,7 +28,7 @@ export const Route = createFileRoute("/$lang/services/$slug")({
     // page itself shows a mapped visual.
     const ogService = service ? ogServiceBySlug.get(service.slug) : undefined;
     const roleId = (ogService?.role ?? ({ Strategy: "market-strategist", Brand: "brand-architect", Content: "content-producer", Performance: "media-planner", Web: "experience-designer" } as Record<string, string>)[service?.discipline ?? ""]) as DetectiveRoleId | undefined;
-    const image = pickOgImage([ogService?.prop, roleId ? detectiveRoleById(roleId).detective : undefined, loaderData?.ogUrl]);
+    const image = pickOgImage([ogService?.prop, roleId ? detectiveRoleById(roleId).detective : undefined]);
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}/services/${params.slug}`, title, description, ...(image ? { image } : {}) });
     const graph: object[] = [
       { "@type": "Service", name: service ? localized(service, "title", lang) : "Service", provider: { "@type": "Organization", name: "Trio Vibe" }, areaServed: ["Egypt", "Saudi Arabia", "UAE"], description },
