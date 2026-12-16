@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { SETTINGS_KEYS } from "./settings";
+import { cachedContent } from "./server-cache";
 import { createPublicClient, unwrapOr } from "./public-client.server";
 import { fallbackArticles } from "./fallback-content";
 import { suppressedFallbackSlugs } from "./fallback-guard.server";
@@ -12,15 +14,21 @@ export const getRedirect = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const staticMatch = SHORT_REDIRECTS[data.path.replace(/\/$/, "") || "/"] ?? languageRedirect(data.path);
     if (staticMatch) return { new_path: staticMatch, status_code: 301 };
-    try {
-      const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
-      const result = await client.from("redirects").select("new_path,status_code").eq("old_path", data.path).eq("visible", true).maybeSingle();
-      if (!result.error && result.data) return result.data;
-    } catch { /* static short redirects below must survive a DB outage */ }
-    return null;
+    // Cached (incl. negative) so crawler 404 probes don't each hit
+    // PostgREST; bounded map in server-cache caps key growth.
+    return cachedContent(`redirect|${data.path}`, async () => {
+      try {
+        const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
+        const result = await client.from("redirects").select("new_path,status_code").eq("old_path", data.path).eq("visible", true).maybeSingle();
+        if (!result.error && result.data) return result.data;
+      } catch { /* static short redirects must survive a DB outage */ }
+      return null;
+    });
   });
 
-export const getSitemapContent = createServerFn({ method: "GET" }).handler(async () => {
+export const getSitemapContent = createServerFn({ method: "GET" }).handler(async () => cachedContent("sitemap", loadSitemapContent));
+
+async function loadSitemapContent() {
   const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
   const [sections, services, sectors, articles] = await Promise.all([
     client.from("sections").select("key,updated_at").eq("visible", true).then((r) => unwrapOr(r, [])),
@@ -37,12 +45,14 @@ export const getSitemapContent = createServerFn({ method: "GET" }).handler(async
     .filter((a) => !suppressed.has(a.slug_en) && !articles.some((d) => d.slug_en === a.slug_en))
     .map((a) => ({ slug_en: a.slug_en, slug_ar: a.slug_ar, updated_at: a.updated_at, published_at: a.published_at }))];
   return { sections, services, sectors, articles: merged };
-});
+}
 
-export const getRssContent = createServerFn({ method: "GET" }).handler(async () => {
+export const getRssContent = createServerFn({ method: "GET" }).handler(async () => cachedContent("rss", loadRssContent));
+
+async function loadRssContent() {
   const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
   const [settings, articles] = await Promise.all([
-    client.from("site_settings").select("key,value").then((r) => unwrapOr(r, [])),
+    client.from("site_settings").select("key,value").in("key", [...SETTINGS_KEYS]).then((r) => unwrapOr(r, [])),
     client.from("articles").select("slug_en,slug_ar,title_en,title_ar,excerpt_en,excerpt_ar,published_at,updated_at").eq("status", "published").eq("visible", true).not("published_at", "is", null).lte("published_at", new Date().toISOString()).order("published_at", { ascending: false }).limit(50).then((r) => unwrapOr(r, [])),
   ]);
   // RSS needs a real pubDate, so undated long-form articles stay out
@@ -53,4 +63,4 @@ export const getRssContent = createServerFn({ method: "GET" }).handler(async () 
     .sort((a, b) => Date.parse(b.published_at ?? "") - Date.parse(a.published_at ?? ""))
     .slice(0, 50);
   return { settings, articles: merged };
-});
+}

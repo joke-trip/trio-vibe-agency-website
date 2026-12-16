@@ -28,7 +28,7 @@ type Entry = { at: number; value: unknown; lastErrorAt?: number };
 
 const store = new Map<string, Entry>();
 
-export const CONTENT_TTL_MS = 300_000;
+export const CONTENT_TTL_MS = 900_000; // 15 min: content changes only via admin; longer TTL cuts PostgREST egress
 export const MAX_ENTRIES = 200;
 export const STALE_IF_ERROR_MS = 3_600_000;
 export const STALE_RETRY_BACKOFF_MS = 30_000;

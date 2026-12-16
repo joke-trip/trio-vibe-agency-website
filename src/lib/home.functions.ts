@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createPublicClient, unwrapOr } from "./public-client.server";
-import { parseSettings } from "./settings";
+import { parseSettings, SETTINGS_KEYS } from "./settings";
 import { resolveMedia, resolvePaths } from "./media.server";
 import type { MediaRow, SettingsRow } from "./content.types";
 import { requestSiteUrl } from "./server-context";
@@ -60,7 +60,7 @@ async function loadHomeContent(lang: "en" | "ar", scope: "home" | "full") {
       settings, sections, stats, capabilities, steps,
       documents, services, sectors, articles, categories,
     ] = await Promise.all([
-      client.from("site_settings").select("key,value").then((r) => unwrapOr(r, [])) as Promise<SettingsRow[]>,
+      client.from("site_settings").select("key,value").in("key", [...SETTINGS_KEYS]).then((r) => unwrapOr(r, [])) as Promise<SettingsRow[]>,
       client.from("sections").select(COLUMNS.sections).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
       slim ? Promise.resolve([]) : client.from("stats").select(COLUMNS.stats).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
       slim ? Promise.resolve([]) : client.from("capabilities").select(COLUMNS.capabilities).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createPublicClient, unwrapOr } from "./public-client.server";
-import { parseSettings } from "./settings";
+import { parseSettings, SETTINGS_KEYS } from "./settings";
 import { resolveMedia, resolvePaths } from "./media.server";
 import type { MediaRow, SettingsRow } from "./content.types";
 import { requestSiteUrl } from "./server-context";
@@ -18,7 +18,7 @@ const stripBodies = <T extends object>(rows: T[]) => rows.map((row) => ({ ...row
 const lang = z.enum(["en", "ar"]);
 // Bucket visibility is NOT assumed: signed first, public fallback.
 async function shell(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
-  const settings = unwrapOr(await client.from("site_settings").select("key,value"), []) as SettingsRow[];
+  const settings = unwrapOr(await client.from("site_settings").select("key,value").in("key", [...SETTINGS_KEYS]), []) as SettingsRow[];
   const parsed = parseSettings(settings, language, requestSiteUrl(process.env["SITE_URL"]));
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const urls = await resolvePaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]);

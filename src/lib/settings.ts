@@ -26,6 +26,10 @@ const contactFallback: ContactSettings = {
   markets_ar: [],
 };
 
+// Only keys parseSettings reads; filtering site_settings to these keeps
+// hero/social/etc. rows out of every public query (egress).
+export const SETTINGS_KEYS = ["brand", "contact", "seo", "analytics"] as const;
+
 function setting<T>(rows: SettingsRow[], key: string, fallback: T): T {
   const row = rows.find((item) => item.key === key);
   return row ? ({ ...fallback, ...(row.value as unknown as T) } as T) : fallback;

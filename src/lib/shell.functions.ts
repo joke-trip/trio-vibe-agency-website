@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createPublicClient, unwrapOr } from "./public-client.server";
-import { parseSettings } from "./settings";
+import { parseSettings, SETTINGS_KEYS } from "./settings";
 import { resolvePaths } from "./media.server";
 import type { SettingsRow } from "./content.types";
 import { requestSiteUrl } from "./server-context";
@@ -30,7 +30,7 @@ async function loadShellContent(lang: "en" | "ar") {
     const data = { lang };
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const [settings, sectors] = await Promise.all([
-      client.from("site_settings").select("key,value").then((r) => unwrapOr(r, [])) as Promise<SettingsRow[]>,
+      client.from("site_settings").select("key,value").in("key", [...SETTINGS_KEYS]).then((r) => unwrapOr(r, [])) as Promise<SettingsRow[]>,
       client.from("sectors").select("slug,name_en,name_ar").eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
     ]);
     const parsed = parseSettings(settings, data.lang, requestSiteUrl(process.env["SITE_URL"]));

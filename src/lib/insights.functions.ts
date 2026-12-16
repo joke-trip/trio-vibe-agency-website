@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createPublicClient, unwrapOr } from "./public-client.server";
-import { parseSettings } from "./settings";
+import { parseSettings, SETTINGS_KEYS } from "./settings";
 import { resolveMedia, resolvePaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
@@ -23,7 +23,7 @@ const publicDocuments = <T extends { storage_path: string }>(documents: T[]): T[
 
 const lang = z.enum(["en", "ar"]);
 async function context(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
-  const settings = unwrapOr(await client.from("site_settings").select(COLUMNS.site_settings), []);
+  const settings = unwrapOr(await client.from("site_settings").select("key,value").in("key", [...SETTINGS_KEYS]), []) as unknown as import("./content.types").SettingsRow[];
   const parsed = parseSettings(settings, language, requestSiteUrl(process.env["SITE_URL"]));
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const urls = await resolvePaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]);
