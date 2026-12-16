@@ -125,9 +125,8 @@ export function Hero({
           {/* Phone opens on the film still: the made man at a size that
               carries the screen, lit from the front-left, bleeding off the
               frame edge and fading into the dark where the copy starts. */}
-          <div aria-hidden className="relative -mx-4 -mt-2 h-[320px] overflow-hidden sm:hidden">
-            <div className="absolute inset-0 bg-[radial-gradient(58%_62%_at_72%_42%,oklch(72.3%_0.181_48.5/0.30),transparent_70%)]" />
-            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[#050403]" />
+          <div aria-hidden className="relative -mx-4 -mt-2 h-[340px] sm:hidden">
+            <div className="absolute inset-0 bg-[radial-gradient(58%_58%_at_72%_38%,oklch(72.3%_0.181_48.5/0.26),transparent_72%)]" />
             <img
               src="https://media.triovibe.agency/site/v2/brand/detective-gun.webp"
               alt=""
@@ -135,7 +134,7 @@ export function Hero({
               height={711}
               loading="eager"
               decoding="async"
-              className="absolute bottom-0 end-[-3.5rem] h-[330px] w-auto opacity-95 [mask-image:linear-gradient(to_bottom,black_70%,transparent)] drop-shadow-[0_30px_50px_rgba(0,0,0,0.7)]"
+              className="absolute bottom-6 end-[-3.5rem] h-[300px] w-auto opacity-95 [mask-image:linear-gradient(to_bottom,black_42%,rgba(0,0,0,0.55)_68%,transparent_94%)] drop-shadow-[0_26px_46px_rgba(0,0,0,0.55)]"
             />
           </div>
           <p
