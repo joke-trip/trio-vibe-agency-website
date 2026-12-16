@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import type { HomeContent } from "@/lib/content.types";
 import { Hero } from "./hero";
 import { Proof } from "./proof";
@@ -167,48 +168,115 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
   );
 }
 
-// The family file, opened: three sheets (identity / content / growth) in the
-// folder shape — tab header, checklist rows, owner counters only.
+// The family file, opened — reference sheets: stacked folder cards with
+// tab tongues, swipeable on mobile (snap + dots + swipe hint), three
+// across on desktop. Identity sheet carries swatches/checklist/type
+// scale/voice guide; content a calendar; growth a ledger chart with
+// owner counters only (+121/+95/+04, never invented metrics).
 function FamilyFile({ lang }: { lang: "ar" | "en" }) {
   const ar = lang === "ar";
-  const sheets = ar
-    ? [
-        { n: "01", tab: "هوية", title: "الهوية على الورق.", rows: ["لوجو وأنظمة استخدام", "ألوان وتباين", "مقياس خطوط", "صوت العلامة"] },
-        { n: "02", tab: "محتوى", title: "المحتوى في الدفتر.", rows: ["تقويم محتوى شهري", "ريلز وفيديو", "كوبي يبيع", "تصميمات سوشيال"] },
-        { n: "03", tab: "نمو", title: "النمو بالأرقام.", rows: ["+121 حملة نفّذناها", "+95 عميل عملنا معه", "+04 سنين خبرة", "ميزانية تحت عينك"] },
-      ]
-    : [
-        { n: "01", tab: "Identity", title: "Identity, on paper.", rows: ["Logo & lockups", "Palette & contrast", "Type scale", "Brand voice"] },
-        { n: "02", tab: "Content", title: "Content, in the ledger.", rows: ["Monthly content calendar", "Reels & video", "Copy that sells", "Social design"] },
-        { n: "03", tab: "Growth", title: "Growth, in numbers.", rows: ["+121 campaigns run", "+95 clients served", "+04 years of craft", "Budget under your eye"] },
-      ];
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const onScroll = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>(".ref-sheet");
+    if (!card) return;
+    const step = card.offsetWidth + 16;
+    setActive(Math.max(0, Math.min(2, Math.round(Math.abs(el.scrollLeft) / step))));
+  };
+  const rows = (items: [string, string][], openLast = false) => (
+    <ul className="ref-rows">
+      {items.map(([label, state], i) => (
+        <li key={label}>
+          <span aria-hidden className={`box${openLast && i === items.length - 1 ? " open" : ""}`} />
+          {label}
+          <small>{state}</small>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <section className="container-site py-6 sm:py-8" aria-label={ar ? "افتح ملف العيلة" : "Open the family file"}>
-      <p className="eyebrow">{ar ? "الملف · ثلاث تبويبات" : "The file · Three tabs"}</p>
-      <h2 className="mt-2 font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
-        {ar ? <>افتح <span className="headline-accent">ملف العيلة.</span></> : <>Open <span className="headline-accent">the family file.</span></>}
-      </h2>
-      <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">
-        {ar ? "كل تبويب شيت من دفتر العيلة: هوية ومحتوى ونمو، بنظام واحد وكلمة واحدة." : "Each tab is a sheet from the family ledger: identity, content and growth — one system, one word."}
-      </p>
-      <div className="mt-5 grid gap-4 md:grid-cols-3">
-        {sheets.map((sheet) => (
-          <Reveal key={sheet.n} className="evidence-board relative overflow-hidden rounded-3xl border border-border p-5 pt-12">
-            <p className="absolute start-0 top-0 rounded-ee-2xl border-b border-e border-primary/40 bg-black/70 px-4 py-2 text-xs font-bold uppercase ltr:tracking-[0.18em] text-primary">
-              <span dir="ltr">{sheet.n}</span> · {sheet.tab}
-            </p>
-            <span aria-hidden className="evidence-pin end-5 top-4" />
-            <h3 className="font-display text-xl font-bold">{sheet.title}</h3>
-            <ul className="mt-4 divide-y divide-border/60">
-              {sheet.rows.map((row) => (
-                <li key={row} className="flex items-center gap-2.5 py-2.5 text-sm leading-6">
-                  <span aria-hidden className="size-2 shrink-0 rounded-[2px] bg-primary" />
-                  {row}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-        ))}
+      <div className="ref-sheets-head">
+        <p className="eyebrow">{ar ? "الملف · ثلاث تبويبات" : "The file · Three tabs"}</p>
+        <h2 className="mt-2 font-display text-[clamp(2rem,8vw,3rem)] font-extrabold leading-[1.15] rtl:leading-[1.35]">
+          {ar ? <>افتح <span className="headline-accent">ملف العيلة.</span></> : <>Open <span className="headline-accent">the file.</span></>}
+        </h2>
+        <p className="mt-2.5 max-w-2xl text-base leading-7 text-muted-foreground">
+          {ar ? "اسحب تبويب. كل فولدر شايل الشيتات بتاعته." : "Pull a tab. Each folder holds its own sheets."}
+        </p>
+      </div>
+      <div ref={trackRef} onScroll={onScroll} className="ref-sheets">
+        {/* 01 Identity */}
+        <article className="ref-sheet">
+          <p className="ref-sheet-tab"><span dir="ltr">01</span> · {ar ? "هوية" : "Identity"}</p>
+          <div className="ref-sheet-inner">
+            <p className="ref-sheet-kicker">{ar ? "شيت 01 — نظام الهوية" : "Sheet 01 — Brand system"}<small dir="ltr">REF 01</small></p>
+            <h3>{ar ? "الهوية على الورق." : "Identity, on paper."}</h3>
+            <div className="ref-swatches" aria-hidden>
+              <i style={{ background: "var(--primary)" }} /><i style={{ background: "#0a0705" }} />
+              <i style={{ background: "#f5efe6" }} /><i style={{ background: "#3a2413" }} />
+            </div>
+            {rows(ar
+              ? [["لوجو وأنظمة استخدام", "تم"], ["ألوان وتباين", "تم"], ["مقياس خطوط", "تم"], ["صوت العلامة", "التالي"]]
+              : [["Logo & lockups", "Done"], ["Palette & contrast", "Done"], ["Type scale", "Done"], ["Brand voice", "Next"]], true)}
+            <div className="ref-type" aria-hidden>
+              <p><b>Aa</b><span>Display</span><small dir="ltr">40 / 44</small></p>
+              <p><b>Aa</b><span>Heading</span><small dir="ltr">22 / 28</small></p>
+              <p><b>Aa</b><span>Body</span><small dir="ltr">13 / 20</small></p>
+            </div>
+            <div className="ref-voice">
+              <span>{ar ? "صوت العلامة" : "Voice guide"}</span>
+              <p>{ar ? "جمل قصيرة. الفعل الأول. قول الرقم." : "Short sentences. Verbs first. Say the number."}</p>
+            </div>
+          </div>
+          <p className="ref-sheet-foot"><span><span dir="ltr">01</span> · {ar ? "هوية" : "Identity"}</span><small>{ar ? "4 شيتات" : "4 sheets"}</small></p>
+        </article>
+        {/* 02 Content */}
+        <article className="ref-sheet">
+          <p className="ref-sheet-tab"><span dir="ltr">02</span> · {ar ? "محتوى" : "Content"}</p>
+          <div className="ref-sheet-inner">
+            <p className="ref-sheet-kicker">{ar ? "شيت 02 — محرك المحتوى" : "Sheet 02 — Content engine"}<small dir="ltr">REF 02</small></p>
+            <h3>{ar ? "محتوى يتشاف ويتفتكر." : "Content, seen and remembered."}</h3>
+            <div className="ref-cal" aria-hidden>
+              {Array.from({ length: 28 }, (_, i) => <i key={i} className={[1, 4, 8, 11, 15, 18, 22, 25].includes(i) ? "on" : undefined} />)}
+            </div>
+            {rows(ar
+              ? [["تقويم محتوى شهري", "تم"], ["ريلز وفيديو", "تم"], ["كوبي يبيع", "تم"], ["تصميمات سوشيال", "التالي"]]
+              : [["Monthly content calendar", "Done"], ["Reels & video", "Done"], ["Copy that sells", "Done"], ["Social design", "Next"]], true)}
+            <div className="ref-voice">
+              <span>{ar ? "قاعدة المجلس" : "Table rule"}</span>
+              <p>{ar ? "كل قطعة لها مكانها في الملف، وهدفها مكتوب." : "Every piece has its place in the file, and its job written down."}</p>
+            </div>
+          </div>
+          <p className="ref-sheet-foot"><span><span dir="ltr">02</span> · {ar ? "محتوى" : "Content"}</span><small>{ar ? "6 شيتات" : "6 sheets"}</small></p>
+        </article>
+        {/* 03 Growth */}
+        <article className="ref-sheet">
+          <p className="ref-sheet-tab"><span dir="ltr">03</span> · {ar ? "نمو" : "Growth"}</p>
+          <div className="ref-sheet-inner">
+            <p className="ref-sheet-kicker">{ar ? "شيت 03 — دفتر النمو" : "Sheet 03 — Growth ledger"}<small dir="ltr">REF 03</small></p>
+            <h3>{ar ? "أرقام بتتحرك." : "Numbers that move."}</h3>
+            <svg className="ref-chart" viewBox="0 0 320 84" aria-hidden>
+              <polyline points="0,68 45,60 90,64 135,44 180,50 225,30 270,36 320,14" fill="none" stroke="var(--primary)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+              <circle cx="320" cy="14" r="5" fill="var(--primary)" />
+            </svg>
+            <div className="ref-bars" aria-hidden>
+              <p>{ar ? "حملات" : "Campaigns"}<i style={{ width: "92%" }} /></p>
+              <p>{ar ? "عملاء" : "Clients"}<i style={{ width: "74%" }} /></p>
+              <p>{ar ? "خبرة" : "Craft"}<i style={{ width: "56%" }} /></p>
+            </div>
+            {rows(ar
+              ? [["+121 حملة نفّذناها", "تم"], ["+95 عميل عملنا معه", "تم"], ["+04 سنين خبرة", "تم"], ["ميزانية تحت عينك", "التالي"]]
+              : [["+121 campaigns run", "Done"], ["+95 clients served", "Done"], ["+04 years of craft", "Done"], ["Budget under your eye", "Next"]], true)}
+          </div>
+          <p className="ref-sheet-foot"><span><span dir="ltr">03</span> · {ar ? "نمو" : "Growth"}</span><small>{ar ? "5 شيتات" : "5 sheets"}</small></p>
+        </article>
+      </div>
+      <div className="ref-sheets-nav" aria-hidden>
+        <span className="ref-dots">{[0, 1, 2].map((i) => <i key={i} className={i === active ? "is-active" : undefined} />)}</span>
+        <span className="ref-swipe">{ar ? "اسحب للتبويب اللي بعده" : "Swipe for the next tab"}</span>
       </div>
     </section>
   );

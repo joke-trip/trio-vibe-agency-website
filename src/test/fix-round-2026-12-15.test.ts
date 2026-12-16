@@ -9,10 +9,10 @@ describe("fix round 2026-12-15", () => {
     expect(unwrapOr({ data: null, error: { message: "down" } }, [])).toEqual([]);
     expect(unwrapOr({ data: [1], error: null }, [])).toEqual([1]);
   });
-  it("loader is not hidden after first visit and pct element exists", () => {
+  it("loader is not hidden after first visit and scan-line element exists", () => {
     const root = read("src/routes/__root.tsx");
     expect(root).not.toContain("tv-intro-seen");
-    expect(root).toContain('className="loading-pct"');
+    expect(root).toContain('className="loading-flare"');
     expect(root).toContain('backgroundColor: "#050403"');
   });
   it("R2 bindings come from request context, not globals", () => {

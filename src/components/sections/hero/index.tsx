@@ -1,64 +1,55 @@
-import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { ArrowDown, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useInView, useReducedMotion } from "motion/react";
 import type { ContactSettings, Lang, Media } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { Cta } from "@/components/ui/cta";
-import { Welcome3D } from "@/components/ui/welcome-3d";
-import { HeroDetective } from "@/components/ui/hero-detective";
 import { contactHref } from "@/lib/contact-prefill";
 import { trackEvent } from "@/lib/analytics";
 
-// Hero: the Welcome card is the main hero and the first thing on the page;
-// below it the agency section — headline rises line by line (CSS animation,
-// content visible even without JS), CTAs, then a lit 3-tab family file —
-// identity / content / growth — cycling in sync with the Welcome scene
-// chips. Arabic lines are never split into letters and never letter-spaced.
+// Hero = the reference folder, millimetre for millimetre: one case-file
+// folder (tab tongue, client/status meta row, eyebrow, two-line headline,
+// identity/content/growth line, pill CTAs with arrow discs, 01/02/03 tabs
+// along the bottom on mobile, file index on desktop), the family man in
+// the overcoat standing at the folder's lower corner (outside it on
+// desktop), the rotated "Case opened" stamp and the REF line. Identity
+// is the Italian family — overcoat, cigar-ember orange, luxury black —
+// while the H1/eyebrow still come from CMS so SEO copy never changes.
+// Entrance choreography mirrors the reference video: folder settles in
+// with a slight rotation, meta/eyebrow/headline/sub/CTAs/tabs stagger up,
+// the figure slides in last. Transform/opacity only; reduced motion and
+// no-JS render everything visible.
 const STAGE_MS = 4200;
 export function Hero({
   section,
   lang,
-  contact,
 }: {
   section: Tables<"sections">;
   media?: Media | undefined;
   lang: Lang;
   contact: ContactSettings;
 }) {
+  const ar = lang === "ar";
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const inView = useInView(ref, { amount: 0.25 });
   const [stage, setStage] = useState(0);
-  const [hoverPaused, setHoverPaused] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
-  // The Welcome pause button stops ALL hero motion, not just the card:
-  // stage rotation, scroll parallax, the detective and the scroll cue.
-  const [welcomePaused, setWelcomePaused] = useState(false);
-  const paused = hoverPaused || userPaused || welcomePaused;
-  const still = reduced || welcomePaused;
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 26]);
-  const cardOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 1, still ? 1 : 0.88]);
+  const [paused, setPaused] = useState(false);
   const lines = localized(section, "headline", lang)
     .split(". ")
     .map((line, index, all) => (index < all.length - 1 ? `${line}.` : line));
-  const markets = (lang === "en" ? contact.markets_en : contact.markets_ar).join(" · ");
-  const stages =
-    lang === "en"
-      ? [
-          { label: "Identity", desc: "A name recognised at a glance" },
-          { label: "Content", desc: "Words worthy of your standing — that sell" },
-          { label: "Growth", desc: "Numbers that respect your budget" },
-        ]
-      : [
-          { label: "هوية", desc: "اسم يتعرف من أول نظرة" },
-          { label: "محتوى", desc: "كلام يليق بمقامك ويبيع" },
-          { label: "نمو", desc: "أرقام تحترم ميزانيتك" },
-        ];
+  const stages = ar
+    ? [
+        { n: "01", label: "هوية", index: "نظام الهوية", sheets: "4 شيتات" },
+        { n: "02", label: "محتوى", index: "محرك المحتوى", sheets: "6 شيتات" },
+        { n: "03", label: "نمو", index: "دفتر النمو", sheets: "5 شيتات" },
+      ]
+    : [
+        { n: "01", label: "Identity", index: "Brand system", sheets: "4 sheets" },
+        { n: "02", label: "Content", index: "Content engine", sheets: "6 sheets" },
+        { n: "03", label: "Growth", index: "Growth ledger", sheets: "5 sheets" },
+      ];
 
-  // Pause the ambient glows/background drift while the tab is hidden
-  // (CSS keys off html.tab-hidden in styles.css).
   useEffect(() => {
     const onVisibility = () =>
       document.documentElement.classList.toggle("tab-hidden", document.hidden);
@@ -77,214 +68,142 @@ export function Hero({
   }, [reduced, paused, inView, stage, stages.length]);
 
   return (
-    <section
-      ref={ref}
-      id="top"
-      data-hero-paused={welcomePaused ? "true" : undefined}
-      className="relative overflow-x-clip pb-5 sm:pb-8 lg:pb-10"
-    >
-      <div aria-hidden className="hero-glow" />
-      <div aria-hidden className="hero-glow hero-glow-b" />
+    <section ref={ref} id="top" className="ref-hero relative overflow-x-clip">
       <div className="container-site">
-        {/* Main hero: the Welcome card is the first thing on the page. */}
-        <motion.div
-          style={{ y, opacity: cardOpacity }}
-          initial={false}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="hero-main group relative mx-auto w-full"
-        >
-          <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
-          <Welcome3D
-            lang={lang}
-            stage={stage}
-            paused={welcomePaused}
-            onPausedChange={setWelcomePaused}
-          />
-          <HeroDetective lang={lang} progress={scrollYProgress} paused={welcomePaused} />
-        </motion.div>
-
-        {/* Then the agency section: headline, CTAs and the lit stages. */}
-        <div className="family-folder evidence-board reveal-anim relative mx-auto mt-4 max-w-3xl overflow-hidden rounded-3xl border border-primary/30 px-4 pb-6 pt-10 text-center sm:px-8">
-          <span aria-hidden className="evidence-pin start-6 top-4" />
-          <p className="absolute start-0 top-0 rounded-ee-2xl border-b border-e border-primary/40 bg-black/70 px-4 py-2 text-xs font-bold uppercase ltr:tracking-[0.18em] text-primary">
-            {lang === "en" ? "Family file · No. 2026-001" : "ملف العيلة · رقم 2026-001"}
-          </p>
-          <span aria-hidden className="evidence-stamp end-4 top-9 sm:end-6">{lang === "en" ? "Seat open" : "المكان مفتوح"}</span>
-          <div className="mb-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-1 text-sm text-muted-foreground">
-            <span>{lang === "en" ? "Client" : "العميل"} <strong className="text-foreground">[ {lang === "en" ? "your business" : "مشروعك"} ]</strong></span>
-            <span>{lang === "en" ? "Status" : "الحالة"} <strong className="text-primary">● {lang === "en" ? "Open" : "مفتوح"}</strong></span>
-          </div>
-          <p
-            className="eyebrow hero-fade mx-auto mb-1 w-fit justify-center md:mb-3"
-            style={{ animationDelay: "0.02s" }}
-          >
-            {localized(section, "eyebrow", lang)}
-          </p>
-          <h1 className="font-display text-[clamp(2.1rem,8.5vw,3.4rem)] lg:text-[2.5rem] font-bold leading-[1.26] rtl:leading-[1.45]">
-            {lines.map((line, index) => (
-              <span key={line} className="block overflow-hidden pb-[0.16em] -mb-[0.1em]">
-                <span
-                  className={`hero-line block ${index === lines.length - 1 ? "headline-accent" : ""}`}
-                  style={{ animationDelay: `${0.04 + index * 0.08}s` }}
-                >
-                  {line}
-                </span>
-              </span>
-            ))}
-          </h1>
-          <div
-            className="hero-fade mt-2 grid grid-cols-1 gap-2 sm:mt-4 sm:flex sm:flex-wrap sm:justify-center sm:gap-3"
-            style={{ animationDelay: "0.28s" }}
-          >
-            <Cta
-              href={contactHref(lang, { intent: "diagnostic" })}
-              onClick={() => trackEvent("diagnostic_click", { location: "hero" })}
-              className="hero-cta w-full sm:w-auto"
-            >
-              {lang === "en" ? "Book a marketing diagnostic" : "احجز تشخيص تسويقي"}
-            </Cta>
-            <Cta href={`/${lang}/work`} secondary className="hero-cta w-full sm:w-auto">
-              {lang === "en" ? "View our work" : "شوف أعمالنا"}
-            </Cta>
-          </div>
-          <p
-            className="hero-sub hero-fade mx-auto mt-3 max-w-xl text-[0.95rem] leading-6 text-muted-foreground sm:text-base sm:leading-7 md:mt-3 md:text-lg md:leading-8"
-            style={{ animationDelay: "0.2s" }}
-          >
-            {lang === "en"
-              ? "Take a seat at our table and your brand becomes family: identity, content and ads as one system that brings customers, not just views — clinics, beauty, e-commerce and services in Egypt, Saudi Arabia and the UAE."
-              : "من أول ما تقعد معانا على الطاولة، علامتك بتبقى من العيلة: هوية ومحتوى وإعلانات في نظام واحد بيجيب عملاء، مش مجرد مشاهدات — للعيادات والتجميل والتجارة الإلكترونية والخدمات في مصر والسعودية والإمارات."}
-          </p>
-          {/* What the diagnostic actually returns — no free/duration claim:
-              the starting point and first fix, a reply within one business
-              day, and no package commitment. */}
-          <p
-            className="hero-note hero-fade mx-auto mt-2.5 max-w-xl text-sm leading-6 text-muted-foreground"
-            style={{ animationDelay: "0.36s" }}
-          >
-            {lang === "en"
-              ? "Sit with us once: we review where you stand, and within one business day you get the starting point and the first fix — no package commitment."
-              : "اقعد معانا قعدة واحدة: هنراجع وضعك الحالي، وخلال يوم عمل واحد توصلك نقطة البداية وأول حاجة محتاجة تتصلح — من غير التزام بباقة."}
-          </p>
-          {/* One proof line in the first screen; the full counters follow
-              in section 01. Owner figures, unchanged. */}
-          <p
-            className="hero-proof hero-fade mt-1.5 text-sm font-semibold text-foreground"
-            style={{ animationDelay: "0.4s" }}
-          >
-            <span dir="ltr" className="bidi-num text-primary">
-              +121
-            </span>{" "}
-            {lang === "en" ? "campaigns run" : "حملة نفّذناها"}
-            <span aria-hidden className="mx-2 text-primary">
-              ·
-            </span>
-            <span dir="ltr" className="bidi-num text-primary">
-              +95
-            </span>{" "}
-            {lang === "en" ? "clients served" : "عميل عملنا معه"}
-            <span aria-hidden className="mx-2 hidden text-primary sm:inline">
-              ·
-            </span>
-            <span className="hidden font-normal text-muted-foreground sm:inline">{markets}</span>
+        <div className="ref-folder">
+          {/* Folder tab tongue */}
+          <p className="ref-folder-tab">
+            <span aria-hidden className="ref-dot" />
+            {ar ? "ملف العيلة · رقم 2026-001" : "Case file · No. 2026—001"}
           </p>
 
-          <div
-            className="hero-fade mx-auto mt-3 flex max-w-2xl items-center justify-between gap-3 sm:mt-6"
-            style={{ animationDelay: "0.44s" }}
-          >
-            <p className="text-xs font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
-              {lang === "en" ? "How we work" : "كيف نعمل"}
+          {/* Meta row: client / subject (desktop) / status */}
+          <div className="ref-meta ref-rise" style={{ animationDelay: "0.08s" }}>
+            <div>
+              <span className="ref-meta-label">{ar ? "العميل" : "Client"}</span>
+              <strong>[ {ar ? "مشروعك" : "your business"} ]</strong>
+            </div>
+            <div className="ref-meta-subject">
+              <span className="ref-meta-label">{ar ? "الموضوع" : "Subject"}</span>
+              <strong>{ar ? "هوية · محتوى · نمو" : "Identity · Content · Growth"}</strong>
+            </div>
+            <div>
+              <span className="ref-meta-label">{ar ? "الحالة" : "Status"}</span>
+              <strong className="ref-status">
+                <span aria-hidden className="ref-dot" />
+                {ar ? "مفتوح" : "Open"}
+              </strong>
+            </div>
+          </div>
+
+          <div className="ref-hero-body">
+            <p className="ref-eyebrow ref-rise" style={{ animationDelay: "0.14s" }}>
+              <span aria-hidden className="ref-eyebrow-rule" />
+              {localized(section, "eyebrow", lang)}
             </p>
-            <button
-              type="button"
-              aria-pressed={userPaused}
-              aria-label={
-                userPaused
-                  ? lang === "en"
-                    ? "Play stage rotation"
-                    : "تشغيل تدوير المراحل"
-                  : lang === "en"
-                    ? "Pause stage rotation"
-                    : "إيقاف تدوير المراحل"
-              }
-              onClick={() => setUserPaused((v) => !v)}
-              className="grid size-[44px] shrink-0 place-items-center rounded-full border border-primary/60 bg-black/70 text-primary shadow-[0_0_18px_-6px_oklch(72.3%_0.181_48.5/0.8)] transition-colors hover:border-primary hover:bg-black hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              {userPaused ? (
-                <Play aria-hidden className="size-5" />
-              ) : (
-                <Pause aria-hidden className="size-5" />
-              )}
-            </button>
-          </div>
-          <ol
-            className="hero-fade mx-auto mt-1 grid max-w-2xl grid-cols-3 gap-2 text-start sm:gap-3"
-            style={{ animationDelay: "0.48s" }}
-            aria-label={
-              lang === "en"
-                ? "How we work: identity, content, growth"
-                : "كيف نعمل: هوية، محتوى، نمو"
-            }
-            onPointerEnter={(e) => {
-              if (e.pointerType !== "touch") setHoverPaused(true);
-            }}
-            onPointerLeave={() => setHoverPaused(false)}
-            onFocus={() => setHoverPaused(true)}
-            onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverPaused(false);
-            }}
-          >
-            {stages.map((item, index) => {
-              const active = index === stage;
-              return (
-                <li key={item.label}>
-                  <button
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setStage(index)}
-                    className={`hero-stage relative block min-h-11 w-full overflow-hidden rounded-xl border px-3 py-2.5 text-start transition-[border-color,background-color,opacity] duration-500 ${active ? "is-active border-primary/70 bg-primary/10 shadow-[0_0_24px_-6px_oklch(72.3%_0.181_48.5/0.8)]" : "border-border bg-card/20 hover:bg-card/50"}`}
+            <h1 className="ref-h1">
+              {lines.map((line, index) => (
+                <span key={line} className="ref-h1-mask">
+                  <span
+                    className={`ref-h1-line ${index === lines.length - 1 ? "headline-accent" : ""}`}
+                    style={{ animationDelay: `${0.18 + index * 0.08}s` }}
                   >
-                    <span
-                      aria-hidden
-                      dir="ltr"
-                      className={`block text-xs font-bold tabular-nums ${active ? "text-primary" : "text-muted-foreground"}`}
-                    >
-                      0{index + 1}
-                    </span>
-                    <span
-                      className={`mt-0.5 block font-display text-base font-bold leading-tight sm:text-lg ${active ? "text-foreground" : ""}`}
-                    >
-                      {item.label}
-                    </span>
-                    <span className="mt-1 hidden text-xs leading-5 text-muted-foreground sm:block">
-                      {item.desc}
-                    </span>
-                    {active && !reduced && !paused ? (
-                      <span
-                        key={`bar-${stage}`}
-                        aria-hidden
-                        className="hero-stage-bar"
-                        style={{ animationDuration: `${STAGE_MS}ms` }}
-                      />
-                    ) : active ? (
-                      <span aria-hidden className="hero-stage-bar is-full" />
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-          <motion.a
-            href="#proof"
-            {...(reduced || userPaused || welcomePaused ? {} : { animate: { y: [0, 8, 0] } })}
-            transition={{ repeat: Infinity, duration: 2 }}
-            className="mt-5 hidden min-h-11 items-center justify-center gap-3 px-4 text-xs uppercase ltr:tracking-[0.14em] text-muted-foreground sm:flex"
+                    {line}
+                  </span>
+                </span>
+              ))}
+            </h1>
+            <p className="ref-sub ref-rise" style={{ animationDelay: "0.34s" }}>
+              {ar ? (
+                <>
+                  هوية · محتوى · نمو <span>تقدر تقيسه</span>
+                </>
+              ) : (
+                <>
+                  Identity · Content · Growth <span>you can measure</span>
+                </>
+              )}
+            </p>
+            <div className="ref-ctas ref-rise" style={{ animationDelay: "0.4s" }}>
+              <Cta
+                href={contactHref(lang, { intent: "diagnostic" })}
+                onClick={() => trackEvent("diagnostic_click", { location: "hero" })}
+                className="ref-cta"
+              >
+                {ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}
+              </Cta>
+              <Cta href={`/${lang}/work`} secondary className="ref-cta">
+                {ar ? "شوف أعمالنا" : "View our work"}
+              </Cta>
+            </div>
+
+            {/* File index — desktop only, right side of the folder */}
+            <div className="ref-index ref-rise" style={{ animationDelay: "0.46s" }} aria-hidden>
+              <p className="ref-index-title">{ar ? "فهرس الملف" : "File index"}</p>
+              {stages.map((item, index) => (
+                <p key={item.n} className={index === stage ? "is-active" : undefined}>
+                  <span>
+                    <b dir="ltr">{item.n}</b> {item.index}
+                  </span>
+                  <small>{item.sheets}</small>
+                </p>
+              ))}
+            </div>
+          </div>
+
+          {/* 01/02/03 tabs along the folder bottom */}
+          <ol
+            className="ref-tabs ref-rise"
+            style={{ animationDelay: "0.46s" }}
+            aria-label={ar ? "كيف نعمل: هوية، محتوى، نمو" : "How we work: identity, content, growth"}
+            onPointerEnter={(e) => {
+              if (e.pointerType !== "touch") setPaused(true);
+            }}
+            onPointerLeave={() => setPaused(false)}
+            onFocus={() => setPaused(true)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node)) setPaused(false);
+            }}
           >
-            <ArrowDown className="size-4 text-primary" />
-            {lang === "en" ? "Scroll to the proof" : "مرّر إلى النتائج"}
-          </motion.a>
+            {stages.map((item, index) => (
+              <li key={item.n}>
+                <button
+                  type="button"
+                  aria-pressed={index === stage}
+                  onClick={() => setStage(index)}
+                  className={index === stage ? "is-active" : undefined}
+                >
+                  <span dir="ltr">{item.n}</span>
+                  <strong>{item.label}</strong>
+                  {index === stage && !reduced && !paused ? (
+                    <i key={`bar-${stage}`} aria-hidden className="ref-tab-bar" style={{ animationDuration: `${STAGE_MS}ms` }} />
+                  ) : null}
+                </button>
+              </li>
+            ))}
+          </ol>
+
+          {/* The family man: lower corner inside on mobile, outside the
+              folder on desktop, mirrored in RTL. */}
+          <img
+            src="https://media.triovibe.agency/site/v2/brand/detective-gun.webp"
+            alt=""
+            aria-hidden
+            width={512}
+            height={711}
+            draggable={false}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="ref-figure"
+          />
+          <span aria-hidden className="ref-stamp">
+            {ar ? "الملف اتفتح" : "Case opened"}
+            <small dir="ltr">TV — 2026</small>
+          </span>
+          <span aria-hidden className="ref-ref" dir="ltr">
+            REF TV—2026—001{ar ? "" : " · FILED"}
+          </span>
         </div>
       </div>
     </section>
