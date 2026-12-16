@@ -15,6 +15,56 @@ import { trackEvent } from "@/lib/analytics";
 // identity / content / growth — cycling in sync with the Welcome scene
 // chips. Arabic lines are never split into letters and never letter-spaced.
 const STAGE_MS = 4200;
+
+// The family portrait: three of the owner's own figures from one shoot,
+// cut out on the same canvas, lit from the same side, standing in one pool
+// of light. The centre man is half a step forward and the tallest; the
+// group bleeds off the frame edge and fades into the page black at the
+// feet. Never one lone figure — Trio is three.
+const FAMILY = [
+  { src: "/brand/family/man-left.webp", left: "-4%", h: "94%", z: 1, op: 0.9 },
+  { src: "/brand/family/man-centre.webp", left: "24%", h: "110%", z: 2, op: 1 },
+  { src: "/brand/family/man-right.webp", left: "54%", h: "100%", z: 1, op: 0.96 },
+];
+// The cut-outs are shot low-key; without a lift they disappear into the page.
+const FAMILY_LIFT = "brightness(2.05) contrast(1.08) saturate(1.06)";
+const FAMILY_MASK =
+  "linear-gradient(to bottom, black 64%, rgba(0,0,0,0.6) 84%, transparent 99%)";
+
+function FamilyPortrait({ still, className = "" }: { still: boolean; className?: string }) {
+  return (
+    <motion.div
+      className={className}
+      initial={still ? false : { opacity: 0, y: 30, scale: 1.03 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 1.25, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+    >
+      {FAMILY.map((f) => (
+        <img
+          key={f.src}
+          src={f.src}
+          alt=""
+          width={900}
+          height={1200}
+          loading="eager"
+          decoding="async"
+          className="absolute bottom-0 w-auto max-w-none select-none drop-shadow-[0_26px_46px_rgba(0,0,0,0.6)]"
+          style={{
+            left: f.left,
+            height: f.h,
+            zIndex: f.z,
+            opacity: f.op,
+            filter: FAMILY_LIFT,
+            maskImage: FAMILY_MASK,
+            WebkitMaskImage: FAMILY_MASK,
+          }}
+        />
+      ))}
+    </motion.div>
+  );
+}
+
+
 export function Hero({
   section,
   lang,
@@ -104,52 +154,34 @@ export function Hero({
               onPausedChange={setWelcomePaused}
             />
           </div>
-          {/* The made man: the family figure, cropped at the frame edge,
-              warm rim light, faded into the dark at the feet. */}
+          {/* The family: the same three men as the phone hero, standing at
+              the edge of the card, in the same light. */}
           <div
             aria-hidden
-            className="pointer-events-none absolute bottom-2 end-[-2rem] z-0 hidden w-40 select-none sm:block lg:end-2 lg:bottom-0 lg:w-60"
+            className="pointer-events-none absolute bottom-0 end-[-3rem] z-0 hidden aspect-[10/9] w-[16rem] select-none sm:block lg:end-[-1rem] lg:w-[21rem]"
           >
-            <img
-              src="https://media.triovibe.agency/site/v2/brand/detective-gun.webp"
-              alt=""
-              width={512}
-              height={711}
-              loading="eager"
-              decoding="async"
-              className="h-auto w-full opacity-95 [mask-image:linear-gradient(to_bottom,black_74%,transparent)] drop-shadow-[0_24px_44px_rgba(0,0,0,0.66)]"
-            />
+            <div className="absolute inset-0 bg-[radial-gradient(50%_50%_at_52%_42%,oklch(72.3%_0.181_48.5/0.22),transparent_72%)]" />
+            <FamilyPortrait still={still} className="absolute inset-0" />
           </div>
         </motion.div>
 
         {/* Then the agency section: headline, CTAs and the lit stages. */}
         <div className="reveal-anim mx-auto max-w-3xl text-center">
-          {/* Phone opens on the film still: the made man at a size that
-              carries the screen, lit from the front-left, bleeding off the
-              frame edge and fading into the dark where the copy starts. */}
+          {/* Phone opens on the family: three men in one pool of light,
+              the centre half a step forward, the group running off the right
+              edge of the phone and fading into the page black at the feet. */}
           <motion.div
             aria-hidden
             style={{ y: figureY }}
-            className="relative -mx-4 -mt-2 h-[340px] overflow-visible sm:hidden"
+            className="relative -mx-4 -mt-2 h-[368px] overflow-hidden sm:hidden"
           >
             <motion.div
-              className="absolute inset-0 bg-[radial-gradient(58%_58%_at_72%_38%,oklch(72.3%_0.181_48.5/0.26),transparent_72%)]"
-              initial={still ? false : { opacity: 0, scale: 0.9 }}
+              className="absolute inset-0 bg-[radial-gradient(46%_46%_at_56%_42%,oklch(72.3%_0.181_48.5/0.42),transparent_74%)]"
+              initial={still ? false : { opacity: 0, scale: 0.88 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+              transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1], delay: 0.04 }}
             />
-            <motion.img
-              src="https://media.triovibe.agency/site/v2/brand/detective-gun.webp"
-              alt=""
-              width={512}
-              height={711}
-              loading="eager"
-              decoding="async"
-              initial={still ? false : { opacity: 0, y: 34, scale: 1.04 }}
-              animate={{ opacity: 0.95, y: 0, scale: 1 }}
-              transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1], delay: 0.06 }}
-              className="absolute bottom-6 end-[-3.5rem] h-[300px] w-auto [mask-image:linear-gradient(to_bottom,black_42%,rgba(0,0,0,0.55)_68%,transparent_94%)] drop-shadow-[0_26px_46px_rgba(0,0,0,0.55)]"
-            />
+            <FamilyPortrait still={still} className="absolute inset-0" />
           </motion.div>
           <p
             className="eyebrow hero-fade mx-auto mb-1 w-fit justify-center md:mb-3"
