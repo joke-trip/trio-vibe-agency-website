@@ -125,7 +125,7 @@ export function CaseGrid({
           <button
             type="button"
             onClick={() => onFilterChange("all")}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-primary underline-offset-4 transition-colors hover:underline motion-reduce:transition-none"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-[oklch(81.2%_0.135_62)] underline underline-offset-4 transition-colors motion-reduce:transition-none"
           >
             <RotateCcw aria-hidden className="size-4 rtl:-scale-x-100" />
             {ar ? "إعادة تعيين الفلتر" : "Reset filter"}
@@ -164,7 +164,7 @@ export function CaseGrid({
                   />
                 </span>
                 <span className="flex flex-1 flex-col p-4 sm:p-5">
-                  <span className="text-xs font-bold uppercase ltr:tracking-[0.14em] text-muted-foreground [unicode-bidi:plaintext]">
+                  <span className="text-[13px] font-bold uppercase ltr:tracking-[0.14em] text-muted-foreground [unicode-bidi:plaintext]">
                     {ar ? item.sector_ar : item.sector_en}
                     <span aria-hidden className="mx-1.5 text-primary">
                       ·

@@ -14,6 +14,7 @@ import { Route as SplatRouteImport } from './routes/$'
 import { Route as LangRouteImport } from './routes/$lang'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
 import { Route as OgDefaultDotjpgRouteImport } from './routes/og-default[.]jpg'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
@@ -62,6 +63,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManifestDotwebmanifestRoute = ManifestDotwebmanifestRouteImport.update({
+  id: '/manifest.webmanifest',
+  path: '/manifest.webmanifest',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OgDefaultDotjpgRoute = OgDefaultDotjpgRouteImport.update({
@@ -196,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/$': typeof SplatRoute
   '/$lang': typeof LangRouteWithChildren
   '/auth': typeof AuthRoute
+  '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/og-default.jpg': typeof OgDefaultDotjpgRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
@@ -226,6 +233,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/auth': typeof AuthRoute
+  '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/og-default.jpg': typeof OgDefaultDotjpgRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
@@ -257,6 +265,7 @@ export interface FileRoutesById {
   '/$': typeof SplatRoute
   '/$lang': typeof LangRouteWithChildren
   '/auth': typeof AuthRoute
+  '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/og-default.jpg': typeof OgDefaultDotjpgRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
@@ -290,6 +299,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/$lang'
     | '/auth'
+    | '/manifest.webmanifest'
     | '/og-default.jpg'
     | '/robots.txt'
     | '/rss.xml'
@@ -320,6 +330,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/auth'
+    | '/manifest.webmanifest'
     | '/og-default.jpg'
     | '/robots.txt'
     | '/rss.xml'
@@ -350,6 +361,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/$lang'
     | '/auth'
+    | '/manifest.webmanifest'
     | '/og-default.jpg'
     | '/robots.txt'
     | '/rss.xml'
@@ -383,6 +395,7 @@ export interface RootRouteChildren {
   SplatRoute: typeof SplatRoute
   LangRoute: typeof LangRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
   OgDefaultDotjpgRoute: typeof OgDefaultDotjpgRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
@@ -427,6 +440,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manifest.webmanifest': {
+      id: '/manifest.webmanifest'
+      path: '/manifest.webmanifest'
+      fullPath: '/manifest.webmanifest'
+      preLoaderRoute: typeof ManifestDotwebmanifestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/og-default.jpg': {
@@ -686,6 +706,7 @@ const rootRouteChildren: RootRouteChildren = {
   SplatRoute: SplatRoute,
   LangRoute: LangRouteWithChildren,
   AuthRoute: AuthRoute,
+  ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
   OgDefaultDotjpgRoute: OgDefaultDotjpgRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   RssDotxmlRoute: RssDotxmlRoute,

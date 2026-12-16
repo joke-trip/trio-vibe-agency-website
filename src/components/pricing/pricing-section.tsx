@@ -116,7 +116,15 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
     setPlanIndex(Math.min(plans.length - 1, Math.max(0, Math.round(Math.abs(el.scrollLeft) / step))));
   };
   const goToPlan = (i: number) => {
-    plansRef.current?.querySelectorAll<HTMLElement>("article")[i]?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+    // Scroll the card row horizontally only: scrollIntoView also moved
+    // the page vertically and parked the card title/CTA under the
+    // fixed header. RTL scrollLeft runs negative, hence the sign.
+    const row = plansRef.current;
+    const card = row?.querySelectorAll<HTMLElement>("article")[i];
+    if (!row || !card) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const delta = card.getBoundingClientRect().left - row.getBoundingClientRect().left - 16;
+    row.scrollBy({ left: delta, behavior: reduced ? "auto" : "smooth" });
   };
   // Entering the page or switching language always starts on the first
   // plan card. The row stays mounted across a language switch (and the
@@ -152,12 +160,12 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
       </div>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{ar ? "الأسعار المعروضة بالدولار الأمريكي لأغراض المقارنة. العرض النهائي يُصدر كتابةً بعملة سوقك — الجنيه المصري أو الريال السعودي أو الدرهم الإماراتي — مع توضيح أي ضرائب أو رسوم قبل بدء العمل، وميزانية الإعلانات منفصلة عن أتعاب الوكالة." : "Prices shown are in US dollars for comparison. Your final proposal is issued in writing in your market currency — Egyptian pounds, Saudi riyals or UAE dirhams — with any taxes or fees stated before work starts, and ad spend stays separate from our agency fee."}</p>
       <div id="pricing-plans" ref={plansRef} onScroll={onPlansScroll} className="-mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 pt-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
-        {plans.map(p => { const most = p.most_chosen ?? p.slug === "growth"; return (
-          <article key={p.slug} className={`card-lift relative flex w-[80vw] max-w-sm shrink-0 snap-start flex-col md:w-auto md:max-w-none rounded-2xl border bg-card p-5 sm:p-6 ${most ? "border-primary shadow-[0_24px_50px_-24px_oklch(72.3%_0.181_48.5/0.55)]" : "border-border"}`}>
-            {most ? <span className="absolute -top-3.5 start-5 rounded-full bg-[linear-gradient(120deg,oklch(81.2%_0.135_62),oklch(72.3%_0.181_48.5))] px-3 py-1 text-xs font-bold text-primary-foreground shadow-[0_10px_24px_-10px_oklch(72.3%_0.181_48.5/0.9)]">{ar ? "موصى بها" : "Recommended"}</span> : null}
+        {plans.map(p => { const most = p.most_chosen ?? p.slug === "growth"; const features = p.slug === "launch" ? [...(ar ? LAUNCH_OUTPUTS.ar : LAUNCH_OUTPUTS.en)] : ar ? p.features_ar : p.features_en; const includes = p.slug === "partner" && !features.some(f => /growth|النمو/i.test(f)) ? (ar ? "كل ما في باقة النمو: نظام المحتوى الشهري وإدارة السوشيال ميديا والحملات المدفوعة وشراء الإعلانات والمراجعة الشهرية" : "Everything in Growth: the monthly content system, social media management, paid campaigns & media buying, and the monthly review") : null; return (
+          <article key={p.slug} className={`card-lift relative flex w-[80vw] max-w-sm shrink-0 snap-start scroll-mt-32 flex-col md:w-auto md:max-w-none rounded-2xl border bg-card p-5 sm:p-6 ${most ? "border-primary shadow-[0_24px_50px_-24px_oklch(72.3%_0.181_48.5/0.55)]" : "border-border"}`}>
+            {most ? <span className="absolute -top-3.5 start-5 rounded-full bg-[linear-gradient(120deg,oklch(81.2%_0.135_62),oklch(72.3%_0.181_48.5))] px-3 py-1 text-[13px] font-bold text-primary-foreground shadow-[0_10px_24px_-10px_oklch(72.3%_0.181_48.5/0.9)]">{ar ? "موصى بها" : "Recommended"}</span> : null}
             {headingLevel === 1 ? <h2 className="mt-2 text-2xl font-bold">{ar ? p.name_ar : p.name_en}</h2> : <h3 className="mt-2 text-2xl font-bold">{ar ? p.name_ar : p.name_en}</h3>}
             <p className="mt-2 text-base leading-7 text-muted-foreground">{ar ? p.promise_ar : p.promise_en}</p>
-            <p className="mt-4 text-lg font-semibold text-primary">{PLAN_RANGES[p.slug] ? <span className="bidi-num">${fmt(PLAN_RANGES[p.slug]!.min)}–${fmt(PLAN_RANGES[p.slug]!.max)}</span> : (ar ? "اطلب عرض" : "Request a quote")}{PLAN_RANGES[p.slug] ? <span className="text-sm font-medium text-muted-foreground"> {PLAN_RANGES[p.slug]!.per === "month" ? (ar ? "/ شهري" : "/ month") : (ar ? "/ للمشروع" : "/ project")}</span> : null}</p>
+            <p className="mt-4 text-xl font-bold text-[oklch(81.2%_0.135_62)]">{PLAN_RANGES[p.slug] ? <span className="bidi-num">${fmt(PLAN_RANGES[p.slug]!.min)}–${fmt(PLAN_RANGES[p.slug]!.max)}</span> : (ar ? "اطلب عرض" : "Request a quote")}{PLAN_RANGES[p.slug] ? <span className="text-sm font-medium text-muted-foreground"> {PLAN_RANGES[p.slug]!.per === "month" ? (ar ? "/ شهري" : "/ month") : (ar ? "/ للمشروع" : "/ project")}</span> : null}</p>
             {(() => {
               /* Partner includes everything in Growth and adds to it — said
                  explicitly in both modes so the top plan never reads
@@ -167,10 +175,6 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
               // Launch outputs are single-sourced (LAUNCH_OUTPUTS) so the
               // home teaser and this page can never diverge, whatever
               // feature text was saved for the plan.
-              const features = p.slug === "launch" ? [...(ar ? LAUNCH_OUTPUTS.ar : LAUNCH_OUTPUTS.en)] : ar ? p.features_ar : p.features_en;
-              const includes = p.slug === "partner" && !features.some(f => /growth|النمو/i.test(f))
-                ? (ar ? "كل ما في باقة النمو: نظام المحتوى الشهري وإدارة السوشيال ميديا والحملات المدفوعة وشراء الإعلانات والمراجعة الشهرية" : "Everything in Growth: the monthly content system, social media management, paid campaigns & media buying, and the monthly review")
-                : null;
               return teaser ? (
                 /* One outputs line on the home teaser instead of the full
                    feature list (which lives on the pricing page) — the same
@@ -184,7 +188,7 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
               );
             })()}
             <p className="plan-who mt-4 text-base leading-7 text-muted-foreground">{ar ? p.who_ar : p.who_en}</p>
-            {(() => { const detail = planDetails[p.slug]; const savedDeliverables = (ar ? p.deliverables_ar : p.deliverables_en)?.length ? (ar ? p.deliverables_ar! : p.deliverables_en!) : detail ? (ar ? detail.deliverables_ar : detail.deliverables_en) : []; const deliverables = p.slug === "partner" && !savedDeliverables.some(d => /growth|النمو/i.test(d)) ? [ar ? "كل مخرجات باقة النمو، وفوقها ما يلي" : "All Growth deliverables, plus the following", ...savedDeliverables] : savedDeliverables; const excluded = (ar ? p.excluded_ar : p.excluded_en) || (detail ? (ar ? detail.excluded_ar : detail.excluded_en) : ""); const duration = (ar ? p.duration_ar : p.duration_en) || (detail ? (ar ? detail.duration_ar : detail.duration_en) : ""); return (<div className="mt-4 space-y-3 border-t border-border pt-4 text-sm leading-6 text-muted-foreground">
+            {(() => { const detail = planDetails[p.slug]; const savedDeliverables = (ar ? p.deliverables_ar : p.deliverables_en)?.length ? (ar ? p.deliverables_ar! : p.deliverables_en!) : detail ? (ar ? detail.deliverables_ar : detail.deliverables_en) : []; const uniqueDeliverables = savedDeliverables.filter(d => !features.includes(d)); const deliverables = p.slug === "partner" && !uniqueDeliverables.some(d => /growth|النمو/i.test(d)) ? [ar ? "كل مخرجات باقة النمو، وفوقها ما يلي" : "All Growth deliverables, plus the following", ...uniqueDeliverables] : uniqueDeliverables; const excluded = (ar ? p.excluded_ar : p.excluded_en) || (detail ? (ar ? detail.excluded_ar : detail.excluded_en) : ""); const duration = (ar ? p.duration_ar : p.duration_en) || (detail ? (ar ? detail.duration_ar : detail.duration_en) : ""); return (<div className="mt-4 space-y-3 border-t border-border pt-4 text-sm leading-6 text-muted-foreground">
               {!teaser && deliverables.length ? <div><p className="font-semibold text-foreground">{ar ? "المخرجات" : "Deliverables"}</p><ul className="mt-1.5 space-y-1.5">{deliverables.map((d) => <li key={d} className="flex items-start gap-2"><Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" /><span>{d}</span></li>)}</ul></div> : null}
               {duration ? <p><strong className="text-foreground">{ar ? "المدة: " : "Duration: "}</strong>{duration}</p> : null}
               {excluded ? <p><strong className="text-foreground">{ar ? "غير مشمول: " : "Not included: "}</strong>{excluded}</p> : null}
@@ -233,15 +237,13 @@ export function PricingSection({ lang, plans, whatsapp, teaser = false, headingL
           {/* Budget spans both columns so the 5-field grid has no empty cell. */}
           <div className="sm:col-span-2"><span id="calc-budget-label" className="mb-1.5 block text-sm font-semibold">{ar ? "نطاق ميزانيتك (اختياري)" : "Your budget range (optional)"}</span><BrandSelect value={budget} onChange={setBudget} label={ar ? "نطاق ميزانيتك (اختياري)" : "Your budget range (optional)"} labelId="calc-budget-label" placeholder={ar ? "اختار نطاق الميزانية" : "Choose a budget range"} options={[{value:"",label:ar?"غير متأكد بعد":"Not sure yet"},{value:"low",label:iso("$250 – $800")},{value:"mid",label:iso("$400 – $1,200")},{value:"high",label:iso("$1,000 – $3,000")}]} /></div>
         </div>
-        {/* Result is always on screen: reserved space (no jump when it
-            fills in) and sticky to the bottom of the viewport while the
-            calculator card is in view, so the estimate and its button
-            never scroll away on mobile. */}
+        {/* Result sits in flow after the fields: a sticky bar covered
+            the lower fields and their dropdowns while scrolling. */}
         {complete ? <div className="mt-4 space-y-1.5">
           {budgetFit ? <p className="text-base font-medium text-primary">{budgetFit}</p> : null}
           <p className="text-sm leading-6 text-muted-foreground">{ar ? "النطاق بيتغير حسب الخدمة والسوق وحجم العمل، والسعر النهائي بيتثبت كتابةً قبل ما نبدأ. ميزانية الإعلانات منفصلة عن أتعابنا." : "The range moves with service, market and scope. The final price is fixed in writing before we start, and ad spend is separate from our fee."}</p>
         </div> : null}
-        <div aria-live="polite" className="sticky bottom-3 z-20 mt-4 rounded-2xl border border-primary/45 bg-background/95 p-4 shadow-[0_18px_44px_-16px_rgba(0,0,0,0.85)] backdrop-blur">
+        <div aria-live="polite" className="mt-4 scroll-mt-32 rounded-2xl border border-primary/45 bg-background p-4 shadow-[0_18px_44px_-16px_rgba(0,0,0,0.85)]">
         {!complete ? <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="min-h-12 text-base leading-6 text-muted-foreground">{ar ? `لسه ناقص: ${missing.join(" و")}. كمّل الاختيارات عشان يظهر النطاق التقديري وزر الإرسال هنا.` : `Still needed: ${missing.join(", ")}. Finish the choices and the estimate and send button appear here.`}</p>
           <button type="button" onClick={focusFirstMissing} className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full px-6 py-3 text-base font-bold btn-primary">{ar ? "كمّل الاختيارات" : "Finish the choices"}</button>

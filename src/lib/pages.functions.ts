@@ -68,9 +68,11 @@ async function loadSectorContent(data: { lang: "en" | "ar"; slug: string; page: 
         : Promise.resolve([]),
       resolveMedia(supabaseAdmin, rows),
     ]);
-    const suppressedSvc = await suppressedFallbackSlugs("services", fallbackServices.map((f) => f.slug));
     const sectorFallbackArticles = fallbackArticlesForSector(sector.slug);
-    const suppressedArt = await suppressedFallbackSlugs("articles", sectorFallbackArticles.map((f) => f.slug_en));
+    const [suppressedSvc, suppressedArt] = await Promise.all([
+      suppressedFallbackSlugs("services", fallbackServices.map((f) => f.slug)),
+      suppressedFallbackSlugs("articles", sectorFallbackArticles.map((f) => f.slug_en)),
+    ]);
     const articles = stripBodies(dbArticles.length ? dbArticles : sectorFallbackArticles.filter((a) => !suppressedArt.has(a.slug_en)));
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",

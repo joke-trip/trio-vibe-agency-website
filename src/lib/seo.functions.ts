@@ -30,6 +30,7 @@ export const getSitemapContent = createServerFn({ method: "GET" }).handler(async
 
 async function loadSitemapContent() {
   const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
+  const guardPromise = suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en));
   const [sections, services, sectors, articles] = await Promise.all([
     client.from("sections").select("key,updated_at").eq("visible", true).then((r) => unwrapOr(r, [])),
     client.from("services").select("slug,updated_at").eq("status", "published").eq("visible", true).then((r) => unwrapOr(r, [])),
@@ -40,7 +41,7 @@ async function loadSitemapContent() {
   // publish date; a published_at filter alone drops them from the
   // sitemap. Merge them with both language slugs (no invented dates:
   // published_at stays null, updated_at is the fallback row's own).
-  const suppressed = await suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en));
+  const suppressed = await guardPromise;
   const merged = [...articles, ...fallbackArticles
     .filter((a) => !suppressed.has(a.slug_en) && !articles.some((d) => d.slug_en === a.slug_en))
     .map((a) => ({ slug_en: a.slug_en, slug_ar: a.slug_ar, updated_at: a.updated_at, published_at: a.published_at }))];
@@ -51,6 +52,7 @@ export const getRssContent = createServerFn({ method: "GET" }).handler(async () 
 
 async function loadRssContent() {
   const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
+  const guardPromise = suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en));
   const [settings, articles] = await Promise.all([
     client.from("site_settings").select("key,value").in("key", [...SETTINGS_KEYS]).then((r) => unwrapOr(r, [])),
     client.from("articles").select("slug_en,slug_ar,title_en,title_ar,excerpt_en,excerpt_ar,published_at,updated_at").eq("status", "published").eq("visible", true).not("published_at", "is", null).lte("published_at", new Date().toISOString()).order("published_at", { ascending: false }).limit(50).then((r) => unwrapOr(r, [])),
@@ -58,7 +60,7 @@ async function loadRssContent() {
   // RSS needs a real pubDate, so undated long-form articles stay out
   // rather than getting an invented date; dated fallback articles merge
   // in and the feed is newest-first across both sources.
-  const suppressed = await suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en));
+  const suppressed = await guardPromise;
   const merged = [...articles, ...fallbackArticles.filter((a) => a.published_at && !suppressed.has(a.slug_en) && !articles.some((d) => d.slug_en === a.slug_en))]
     .sort((a, b) => Date.parse(b.published_at ?? "") - Date.parse(a.published_at ?? ""))
     .slice(0, 50);

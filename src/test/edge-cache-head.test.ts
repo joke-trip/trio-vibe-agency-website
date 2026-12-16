@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { etagFor, publicCacheControl, withEdgeCache } from "@/lib/edge-cache";
+import { EDGE_FRESH_MS, etagFor, publicCacheControl, withEdgeCache } from "@/lib/edge-cache";
 
 const HTML = `<!doctype html><html><body>${"x".repeat(2000)}</body></html>`;
 
@@ -111,10 +111,10 @@ describe("edge cache HEAD handling", () => {
     };
     await withEdgeCache(new Request(url), url, {}, origin, cache, "v1");
     expect(originCalls).toBe(1);
-    // Age the entry into the SWR window (fresh 10m, SWR to 70m).
+    // Age the entry into the SWR window (past fresh, inside SWR).
     for (const [key, res] of cache.store) {
       const headers = new Headers(res.headers);
-      headers.set("x-tv-cached-at", String(Date.now() - 20 * 60_000));
+      headers.set("x-tv-cached-at", String(Date.now() - EDGE_FRESH_MS - 60_000));
       cache.store.set(key, new Response(await res.clone().text(), { status: 200, headers }));
     }
     const waits: Promise<unknown>[] = [];

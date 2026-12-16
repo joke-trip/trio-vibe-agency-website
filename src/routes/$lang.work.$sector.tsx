@@ -107,11 +107,11 @@ function SectorRoute() {
       <ul className="grid content-start gap-3">{(ar ? detail.points_ar : detail.points_en).map((point) => <li key={point} className="flex gap-3 leading-7 text-muted-foreground"><span aria-hidden className="mt-3 size-1.5 shrink-0 rounded-full bg-primary" />{point}</li>)}</ul>
     </section> : null}
     {groups.length ? <div className="mt-10">
-      <p className="mb-3 text-xs font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "تصفح حسب الشركة" : "Browse by company"}</p>
+      <p className="mb-3 text-[13px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">{ar ? "تصفح حسب الشركة" : "Browse by company"}</p>
       <div className="filter-scroll no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label={ar ? "فلترة حسب الشركة" : "Filter by company"}>
-        <button type="button" aria-pressed={!brandFilter} onClick={() => setBrandFilter("")} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${!brandFilter ? "btn-chip-active" : "btn-chip"}`}><bdi>{ar ? "كل الشركات" : "All companies"}</bdi> <span aria-hidden>·</span> <bdi dir="ltr" className="bidi-num">{items.length}</bdi> {" "}<span className="sr-only">{imageWord(items.length, ar)}</span></button>
+        <button type="button" aria-pressed={!brandFilter} onClick={() => setBrandFilter("")} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${!brandFilter ? "btn-chip-active" : "btn-chip"}`}><bdi>{ar ? "كل الشركات" : "All companies"}</bdi> <span aria-hidden>·</span> <bdi dir="ltr" className="bidi-num">{items.length}</bdi> {" "}<span className="sr-only">{imageWord(items.length, ar)}</span></button>
         {groups.map(({ brand, items: brandItems }) => (
-          <button key={brand.slug} type="button" aria-pressed={brandFilter === brand.slug} onClick={() => setBrandFilter(brandFilter === brand.slug ? "" : brand.slug)} className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border py-1.5 pe-4 ps-1.5 text-xs font-semibold transition-colors ${brandFilter === brand.slug ? "btn-chip-active" : "btn-chip"}`}>
+          <button key={brand.slug} type="button" aria-pressed={brandFilter === brand.slug} onClick={() => setBrandFilter(brandFilter === brand.slug ? "" : brand.slug)} className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border py-1.5 pe-4 ps-1.5 text-sm font-semibold transition-colors ${brandFilter === brand.slug ? "btn-chip-active" : "btn-chip"}`}>
             <BrandLogo brand={brand} items={brandItems} lang={lang} size="xs" />
             <bdi dir="auto">{ar ? brand.name_ar : brand.name_en}</bdi>
             <bdi dir="ltr" className="bidi-num opacity-80">{brandItems.length}</bdi>

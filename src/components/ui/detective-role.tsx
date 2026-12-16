@@ -28,8 +28,7 @@ export function DetectiveRoleCard({
           />
           <img
             src={role.prop}
-            alt=""
-            aria-hidden
+            alt={ar ? `أداة ${role.title_ar}` : `${role.title_en} tool`}
             width={160}
             height={160}
             loading="lazy"
@@ -38,7 +37,7 @@ export function DetectiveRoleCard({
           />
         </div>
         <div className="min-w-0">
-          <p className="text-xs font-black uppercase tracking-[0.16em] text-primary rtl:tracking-normal">
+          <p className="text-[13px] font-black uppercase tracking-[0.16em] text-[oklch(81.2%_0.135_62)] rtl:tracking-normal">
             {ar ? "ملف المحقق" : "Detective file"}
           </p>
           <p className="mt-1 font-display text-xl font-black leading-tight rtl:leading-[1.4] sm:text-2xl">

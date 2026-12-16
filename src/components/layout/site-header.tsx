@@ -361,7 +361,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
           role="group"
           aria-label={labels.sectors}
           style={{
-            width: "min(18rem,86vw)",
+            width: "min(21rem,92vw)",
             ...(dropClosed
               ? { opacity: 0, visibility: "hidden" as const, pointerEvents: "none" as const }
               : null),
@@ -392,13 +392,13 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                   params={{ lang, sector: sector.slug }}
                   aria-current={pathname === `/${lang}/work/${sector.slug}` ? "page" : undefined}
                   onClick={() => setDropClosed(true)}
-                  className="hdr-drop-row group/row flex min-h-11 items-center gap-2.5 px-4 text-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:text-foreground"
+                  className="hdr-drop-row group/row flex min-h-11 items-center gap-2.5 px-4 py-1 text-sm font-medium leading-snug text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:text-foreground"
                 >
                   <span aria-hidden className="hdr-drop-dot" />
                   <span aria-hidden dir="ltr" className="hdr-case-no">
                     {caseNo(sectorIndex)}
                   </span>
-                  <span className="min-w-0 truncate">
+                  <span className="min-w-0 flex-1">
                     <bdi>{localized(sector, "name", lang)}</bdi>
                   </span>
                   <ArrowUpRight
@@ -463,7 +463,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive(link.href) ? "page" : undefined}
-                className={`flex min-h-11 items-center border-b border-border py-1.5 font-display text-[1.25rem] font-bold leading-tight ${isActive(link.href) ? "text-primary" : "text-foreground"}`}
+                className={`flex min-h-11 items-center border-b border-border px-3 py-1.5 font-display text-[1.25rem] font-bold leading-tight ${isActive(link.href) ? "border-transparent" : "text-foreground"}`}
               >
                 {link.label}
               </a>
@@ -661,14 +661,14 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                       params={link.params}
                       onClick={closeMenu}
                       aria-current={isActive(link.href) ? "page" : undefined}
-                      className={`hdr-menu-link group relative flex min-h-11 items-center gap-3 border-b border-border py-1.5 ps-9 font-display text-[1.25rem] font-bold leading-tight ${isActive(link.href) ? "is-active" : "text-foreground"}`}
+                      className={`hdr-menu-link group relative flex min-h-11 items-center gap-3 border-b border-border py-1.5 pe-3 ps-11 font-display text-[1.25rem] font-bold leading-tight ${isActive(link.href) ? "is-active border-transparent" : "text-foreground"}`}
                     >
                       <span aria-hidden className="hdr-menu-pin" />
                       <span aria-hidden dir="ltr" className="hdr-case-no hdr-case-no-menu">
                         {caseNo(index)}
                       </span>
                       <span className="min-w-0 flex-1">{link.label}</span>
-                      <ArrowUpRight className={`size-6 shrink-0 text-primary transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100 ${isActive(link.href) ? "opacity-100" : "opacity-0"}`} />
+                      <ArrowUpRight aria-hidden className={`size-6 shrink-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100 ${isActive(link.href) ? "text-primary-foreground opacity-100" : "text-primary opacity-0"}`} />
                     </Link>
                   </motion.div>
                 ))}
@@ -720,7 +720,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                         aria-current={
                           pathname === `/${lang}/work/${sector.slug}` ? "page" : undefined
                         }
-                        className="hdr-sector-chip flex min-h-11 items-center gap-1.5 rounded-full bg-[#14100c] text-foreground px-3 py-1.5 text-[0.82rem] font-medium btn-secondary"
+                        className="hdr-sector-chip flex min-h-11 items-center gap-1.5 rounded-full bg-[#14100c] text-foreground px-3 py-1.5 text-sm font-medium btn-secondary"
                       >
                         <span aria-hidden dir="ltr" className="hdr-case-no">
                           {caseNo(sectorIndex)}

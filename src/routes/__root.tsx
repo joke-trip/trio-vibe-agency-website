@@ -219,6 +219,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/svg+xml", href: "/brand/trio-vibe-logo-v3.svg" },
       { rel: "shortcut icon", href: "/favicon.ico" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "alternate", type: "application/rss+xml", title: ar ? "مقالات Trio Vibe" : "Trio Vibe Articles", href: ar ? "/rss.xml?lang=ar" : "/rss.xml" },
     ],
     };
@@ -246,7 +247,7 @@ function RootShell({ children }: { children: ReactNode }) {
         />
       </head>
       <body style={{ backgroundColor: "#050403", color: "#f5efe6" }}>
-        <noscript><style>{".loading-screen{display:none!important}"}</style></noscript>
+        <noscript><style>{".loading-screen{display:none!important}.reveal-anim,.stagger-anim>.stagger-item{animation:none!important;opacity:1!important;transform:none!important}"}</style></noscript>
         <div className="loading-screen" aria-hidden="true" dir="ltr" suppressHydrationWarning>
           <span className="loading-halo" />
           <span className="loading-inner">
@@ -406,18 +407,32 @@ function RootComponent() {
     // behaviour, just a beat later.
     let idle = 0;
     let timer = 0;
-    const start = () =>
+    let armed = false;
+    const scan = () =>
       document
         .querySelectorAll("main section, main article, footer")
         .forEach((el) => observer.observe(el));
+    const start = () => { armed = true; scan(); };
     if (typeof window.requestIdleCallback === "function") {
       idle = window.requestIdleCallback(start, { timeout: 1500 });
     } else {
       timer = window.setTimeout(start, 350);
     }
+    // Lazy sections mount after the first scan; without a rescan their
+    // animations ran offscreen forever. Same armed guard as the
+    // background observer so hydration mutations never toggle classes
+    // on not-yet-hydrated nodes.
+    let queued = false;
+    const mo = new MutationObserver(() => {
+      if (!armed || queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; scan(); });
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
     return () => {
       if (idle) window.cancelIdleCallback?.(idle);
       if (timer) window.clearTimeout(timer);
+      mo.disconnect();
       observer.disconnect();
       // Never leave an animation stuck paused across a route change.
       for (const animation of pausedByUs) if (animation.playState === "paused") animation.play();

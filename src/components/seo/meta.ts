@@ -72,6 +72,22 @@ export function pickOgImage(
   );
 }
 
+// Page-specific share images for the generic pages that used to all
+// ship og-default.jpg (44 duplicated-OG pages, 2026-12-16 review).
+// Existing brand props on R2, one per page type/market; home keeps
+// the branded default, and any caller-passed image still wins.
+const PAGE_OG_IMAGES: Record<string, string> = {
+  about: "prop-folder", contact: "prop-telephone", pricing: "briefcase-growth",
+  privacy: "prop-stamp", terms: "prop-envelope", services: "chess-queen",
+  work: "evidence-board", "markets/egypt": "prop-map",
+  "markets/saudi-arabia": "bullet-target", "markets/uae": "prop-camera",
+};
+function pageOgImage(path: string): string | undefined {
+  const key = path.replace(/^\/(en|ar)\//, "").replace(/\?.*$/, "");
+  const name = PAGE_OG_IMAGES[key];
+  return name ? `https://media.triovibe.agency/site/v2/brand/${name}.webp` : undefined;
+}
+
 export function pageHead({ lang, siteUrl, path, title, description, image, type = "website", alternatePath }: {
   lang: Lang; siteUrl: string; path: string; title: string; description: string; image?: string; type?: string; alternatePath?: string;
 }) {
@@ -117,8 +133,9 @@ export function pageHead({ lang, siteUrl, path, title, description, image, type 
         // Social crawlers reject SVG og:images and signed storage URLs
         // expire; fall back to the real 1200x630 JPEG route. Root-relative
         // images are absolutized: a relative og:image is ignored.
-        const usable = image && !/\/object\/(public|sign)\//.test(image) && !/\.svg(\?|$)/i.test(image) && !/^http:\/\//i.test(image) && !/^data:/i.test(image)
-          ? (image.startsWith("/") ? abs(image) : image)
+        const chosen = image ?? pageOgImage(path);
+        const usable = chosen && !/\/object\/(public|sign)\//.test(chosen) && !/\.svg(\?|$)/i.test(chosen) && !/^http:\/\//i.test(chosen) && !/^data:/i.test(chosen)
+          ? (chosen.startsWith("/") ? abs(chosen) : chosen)
           : abs("/og-default.jpg?v=3");
         const isDefault = usable.includes("/og-default.jpg");
         const type = /\.png(\?|$)/i.test(usable) ? "image/png" : /\.webp(\?|$)/i.test(usable) ? "image/webp" : /\.jpe?g(\?|$)/i.test(usable) ? "image/jpeg" : undefined;

@@ -47,7 +47,7 @@ describe("frontend follow-up: fonts, home presentation", () => {
     const home = read("src/components/sections/home-page.tsx");
     expect(home).not.toContain("home-jump-nav");
     expect(home).not.toContain('aria-label={lang === "en" ? "On this page"');
-    expect(read("src/styles.css")).toContain("scroll-margin-top:6.5rem");
+    expect(read("src/styles.css")).toContain("scroll-margin-top:7.5rem");
   });
 
   it("no duplicate name-chip or jump indexes anywhere", () => {

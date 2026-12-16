@@ -549,7 +549,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
             return (
               <li key={label} aria-current={current ? "step" : undefined} className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1.5 text-center ${current ? "border-primary bg-primary/10 text-foreground" : completed[n] ? "border-primary/40 text-primary" : "border-border text-muted-foreground"}`}>
                 <span dir="ltr" className={`grid size-6 place-items-center rounded-full text-xs font-bold ${completed[n] ? "bg-primary text-primary-foreground" : current ? "bg-primary text-primary-foreground" : "border border-border"}`}>{completed[n] ? <Check aria-hidden className="size-3.5" /> : n}</span>
-                <span className="text-[13px] font-semibold leading-4">{label}</span>
+                <span className="text-sm font-semibold leading-5">{label}</span>
               </li>
             );
           })}
@@ -691,7 +691,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
               <a href={`https://wa.me/201094262726?text=${encodeURIComponent(popMessage)}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click", { location: "contact_success" })} className="flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold btn-primary"><WhatsAppIcon className="size-5" />{t.sendWhats}</a>
               <a href={`mailto:triiovibe@gmail.com?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(popMessage)}`} className="flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold btn-secondary"><Mail className="size-5" />{t.sendMail}</a>
             </div>
-            <p className="mt-4 text-xs leading-6 text-muted-foreground">{lang === "en" ? <>Your details are used only to reply to this request — see the <Link className="font-semibold text-primary underline" to="/$lang/privacy" params={{ lang }}>privacy page</Link>.</> : <>بياناتك بتتستخدم للرد على الطلب ده بس — راجع <Link className="font-semibold text-primary underline" to="/$lang/privacy" params={{ lang }}>صفحة الخصوصية</Link>.</>}</p>
+            <p className="mt-4 text-sm leading-6 text-muted-foreground">{lang === "en" ? <>Your details are used only to reply to this request — see the <Link className="font-semibold text-primary underline" to="/$lang/privacy" params={{ lang }}>privacy page</Link>.</> : <>بياناتك بتتستخدم للرد على الطلب ده بس — راجع <Link className="font-semibold text-primary underline" to="/$lang/privacy" params={{ lang }}>صفحة الخصوصية</Link>.</>}</p>
             <button type="button" onClick={() => setPopout(null)} className="mt-4 min-h-11 w-full rounded-full px-5 py-2.5 text-base text-muted-foreground hover:text-primary">{t.another}</button>
           </motion.div>
         </motion.div>

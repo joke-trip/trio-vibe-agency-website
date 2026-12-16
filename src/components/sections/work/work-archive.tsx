@@ -406,7 +406,7 @@ export function WorkArchive({
                       className="bg-black"
                       sizes="(max-width: 640px) 50vw, 33vw"
                     />
-                    <span className="line-clamp-2 block px-3 py-2.5 text-xs font-medium leading-5 text-foreground sm:px-4 sm:text-sm sm:leading-6">
+                    <span className="line-clamp-2 block px-3 py-2.5 text-sm font-medium leading-6 text-foreground sm:px-4">
                       {caption(item, index)}
                     </span>
                   </button>
@@ -469,11 +469,11 @@ export function WorkArchive({
                       className="max-h-full w-auto max-w-full object-contain"
                     />
                   </span>
-                  <span className="mt-2 block truncate text-sm font-semibold text-foreground">
+                  <span className="mt-2 block text-sm font-semibold leading-snug text-foreground">
                     <bdi>{name}</bdi>
                   </span>
                   {logoSector ? (
-                    <span className="block truncate text-xs leading-5 text-primary">
+                    <span className="block text-[13px] leading-5 text-[oklch(81.2%_0.135_62)]">
                       <bdi>{logoSector}</bdi>
                     </span>
                   ) : null}

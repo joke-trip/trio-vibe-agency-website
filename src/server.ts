@@ -107,8 +107,15 @@ function applyHeaders(request: Request, response: Response, knownUrl?: URL): Res
   // rewriting SSR HTML in the edge-cache path (body validation, ETag)
   // — not safe without a framework-supported nonce. What CAN be
   // tightened is: no inline event-handler attributes anywhere
-  // (script-src-attr 'none'; the error page uses an anchor reload).
-  headers.set("content-security-policy", "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://media.triovibe.agency https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; media-src 'self' blob: https://media.triovibe.agency; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+  // (script-src-attr 'none'; the error page uses an anchor reload),
+  // and manifest-src pinned to 'self' with the new manifest.
+  // Re-checked 2026-12-16: @tanstack/react-start/router expose no
+  // nonce plumbing for the dehydrated inline scripts, and 54 React
+  // inline style attributes + the critical-CSS <style> block need
+  // style 'unsafe-inline' (hashing the critical block would break
+  // on every style edit). Removing either unsafe-inline waits on
+  // framework nonce support; do not strip them by hand.
+  headers.set("content-security-policy", "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://media.triovibe.agency https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; media-src 'self' blob: https://media.triovibe.agency; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'");
   headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
   const privatePath = isPrivatePath(url.pathname);
   if (privatePath || response.status === 404) headers.set("x-robots-tag", "noindex, nofollow");
@@ -205,6 +212,9 @@ export default {
       return applyHeaders(request, new Response(request.method === "HEAD" ? null : logoSvg, {
         headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" },
       }), url);
+    }
+    if (url.pathname === "/manifest.json") {
+      return applyHeaders(request, new Response(null, { status: 301, headers: { location: "/manifest.webmanifest", "cache-control": "public, max-age=2592000, immutable" } }), url);
     }
     if (url.pathname === "/favicon.ico" || url.pathname === "/brand/trio-vibe-logo-v2.svg") {
       return applyHeaders(request, new Response(null, { status: 301, headers: { location: "/brand/trio-vibe-logo-v3.svg", "cache-control": "public, max-age=2592000, immutable" } }), url);

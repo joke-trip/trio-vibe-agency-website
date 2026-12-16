@@ -36,13 +36,14 @@ async function buildRssBody(lang: "en" | "ar", origin: string): Promise<string> 
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const now = new Date();
     const safe = async <T,>(p: PromiseLike<T>): Promise<T | []> => { try { return await p; } catch { return []; } };
+    const guardPromise = suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en));
     const [settingsRows, dbArticles] = await Promise.all([
       safe(client.from("site_settings").select("key,value,created_at,updated_at").in("key", [...SETTINGS_KEYS]).limit(SETTINGS_KEYS.length).then(unwrap)),
       safe(client.from("articles").select("slug_en,slug_ar,title_en,title_ar,excerpt_en,excerpt_ar,published_at,updated_at").eq("status", "published").eq("visible", true)
         .not("published_at", "is", null).lte("published_at", now.toISOString())
         .order("published_at", { ascending: false }).limit(50).then(unwrap)),
     ]);
-    const suppressed = await suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en));
+    const suppressed = await guardPromise;
     const articles = [...dbArticles, ...fallbackArticles.filter((a) => !suppressed.has(a.slug_en) && !dbArticles.some((d) => d.slug_en === a.slug_en))];
     const { seo } = parseSettings(settingsRows, lang, origin);
     // Belt and braces: never emit null, future or unparseable pubDates.

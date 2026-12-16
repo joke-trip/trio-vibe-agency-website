@@ -52,8 +52,13 @@
 //    above is the only layer allowed to answer from storage, so a
 //    deploy is visible on the very next request with no purge.
 
-export const EDGE_FRESH_MS = 600_000;
-export const EDGE_SWR_MS = 4_200_000;
+// Fresh 30 min / SWR 4h (was 10m/70m): first-crawl HIT was 34/292
+// and origin MISSes reached 20s, so repeat views must stay on the
+// edge longer. The deployment-versioned key still makes every
+// deploy visible immediately; only admin-only content edits wait
+// out the fresh window (then SWR revalidates in the background).
+export const EDGE_FRESH_MS = 1_800_000;
+export const EDGE_SWR_MS = 14_400_000;
 export const EDGE_STALE_IF_ERROR_MS = 86_400_000;
 
 const TRACKING_PARAMS = new Set([

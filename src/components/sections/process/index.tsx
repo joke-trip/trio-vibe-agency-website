@@ -93,7 +93,7 @@ export function Process({ section, lang }: { section: Tables<"sections">; steps:
         ].map((item) => (
           <div key={item.t_en} className="min-w-[72%] snap-start rounded-2xl border border-border bg-card/60 p-3 sm:min-w-0 sm:p-5">
             <h3 className="font-display text-sm font-bold text-primary sm:text-lg">{lang === "ar" ? item.t_ar : item.t_en}</h3>
-            <p className="mt-2 text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6">{lang === "ar" ? item.b_ar : item.b_en}</p>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{lang === "ar" ? item.b_ar : item.b_en}</p>
           </div>
         ))}
       </div>

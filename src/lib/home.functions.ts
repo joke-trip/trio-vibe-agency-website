@@ -154,6 +154,13 @@ async function loadHomeContent(lang: "en" | "ar", scope: Scope) {
     const data = { lang };
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const empty = Promise.resolve([]);
+    // Fallback guard is independent of the batch below; starting it
+    // now removes one sequential Supabase phase from every cold load.
+    const guardPromise = Promise.all([
+      needsSectors ? suppressedFallbackSlugs("sectors", fallbackSectors.map((f) => f.slug)) : Promise.resolve(new Set<string>()),
+      full ? suppressedFallbackSlugs("services", fallbackServices.map((f) => f.slug)) : Promise.resolve(new Set<string>()),
+      full ? suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en)) : Promise.resolve(new Set<string>()),
+    ]);
     // One parallel batch (settings included; it used to block the rest).
     // process_steps is deliberately absent: the Process template renders
     // its hardcoded PHASES and ignores the steps prop, so the query was
@@ -183,11 +190,7 @@ async function loadHomeContent(lang: "en" | "ar", scope: Scope) {
     ]);
     // Fallback fills missing rows only; a row the owner unpublished
     // or hid in admin stays unpublished (fallback-guard.server.ts).
-    const [suppressedSectors, suppressedServices, suppressedArticles] = await Promise.all([
-      needsSectors ? suppressedFallbackSlugs("sectors", fallbackSectors.map((f) => f.slug)) : Promise.resolve(new Set<string>()),
-      full ? suppressedFallbackSlugs("services", fallbackServices.map((f) => f.slug)) : Promise.resolve(new Set<string>()),
-      full ? suppressedFallbackSlugs("articles", fallbackArticles.map((f) => f.slug_en)) : Promise.resolve(new Set<string>()),
-    ]);
+    const [suppressedSectors, suppressedServices, suppressedArticles] = await guardPromise;
     const mergedSectorsRaw = needsSectors
       ? fallbackSectors.filter((fb) => !suppressedSectors.has(fb.slug)).map((fb) => fixSectorName(sectors.find((r) => r.slug === fb.slug) ?? fb))
       : [];

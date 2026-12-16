@@ -122,7 +122,7 @@ export function Proof({
     >
       <ResultsGrid lang={lang} roomy />
       <div className="mt-10 flex items-center justify-between gap-3 sm:mt-14">
-        <p className="text-xs font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
+        <p className="text-[13px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
           {ar ? "اسحب لتصفّح الحالات" : "Drag to browse the cases"}
         </p>
         <div className="flex gap-2">

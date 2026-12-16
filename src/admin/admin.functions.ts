@@ -12,6 +12,8 @@ import { adminMatch } from "./admin-access";
 
 type AuthContext = { supabase: SupabaseClient<Database>; userId: string; claims: Record<string, unknown> };
 
+export const ADMIN_ROW_LIMIT = 250;
+
 // The registry drives tables/columns dynamically, and a few registry
 // tables (channels, process_steps, budget_rules) are absent from the
 // generated Database types, so dynamic queries go through this narrow
@@ -81,23 +83,27 @@ export const getAdminData = createServerFn({ method: "GET" }).middleware([requir
   .handler(async ({ data, context }) => {
     const role = await access(context as AuthContext); assertRole(data.table, role);
     const columns = [...new Set(["id", "created_at", "updated_at", ...registry[data.table].fields.map((f) => f.key)])].join(",");
-    const query = dynamicTable(context as AuthContext, data.table).select(columns).limit(250);
-    const { data: rows, error } = await ("sort" in registry[data.table] && registry[data.table].sort ? query.order("sort_order") : query.order("created_at", { ascending: false }));
+    // Fetch one past the cap so truncation is reported, never silent:
+    // at exactly 250 rows the editor used to hide row 251+ with no sign.
+    const query = dynamicTable(context as AuthContext, data.table).select(columns).limit(ADMIN_ROW_LIMIT + 1);
+    const { data: fetched, error } = await ("sort" in registry[data.table] && registry[data.table].sort ? query.order("sort_order") : query.order("created_at", { ascending: false }));
     if (error) throw new Error("Could not load this collection.");
-    if (data.table !== "articles") return { rows: rows ?? [], role, options: null };
+    const truncated = (fetched?.length ?? 0) > ADMIN_ROW_LIMIT;
+    const rows = (fetched ?? []).slice(0, ADMIN_ROW_LIMIT);
+    if (data.table !== "articles") return { rows, role, options: null, truncated, limit: ADMIN_ROW_LIMIT };
     const [services, sectors, categories, media] = await Promise.all([
       context.supabase.from("services").select("id,title_en,title_ar").order("sort_order"),
       context.supabase.from("sectors").select("id,name_en,name_ar").order("sort_order"),
       context.supabase.from("article_categories").select("id,title_en,title_ar").order("sort_order"),
       context.supabase.from("media").select("id,alt_en,alt_ar,storage_path").order("created_at", { ascending: false }).limit(250),
     ]);
-    const articleIds = (rows ?? []).map((row) => String(row["id"]));
+    const articleIds = rows.map((row) => String(row["id"]));
     const [serviceLinks, sectorLinks, relatedLinks] = articleIds.length ? await Promise.all([
       context.supabase.from("article_services").select("article_id,service_id").in("article_id", articleIds),
       context.supabase.from("article_sectors").select("article_id,sector_id").in("article_id", articleIds),
       context.supabase.from("article_related").select("article_id,related_article_id").in("article_id", articleIds),
     ]) : [{ data: [] }, { data: [] }, { data: [] }];
-    return { rows: rows ?? [], role, options: { services: services.data ?? [], sectors: sectors.data ?? [], categories: categories.data ?? [], media: media.data ?? [], serviceLinks: serviceLinks.data ?? [], sectorLinks: sectorLinks.data ?? [], relatedLinks: relatedLinks.data ?? [] } };
+    return { rows, role, truncated, limit: ADMIN_ROW_LIMIT, options: { services: services.data ?? [], sectors: sectors.data ?? [], categories: categories.data ?? [], media: media.data ?? [], serviceLinks: serviceLinks.data ?? [], sectorLinks: sectorLinks.data ?? [], relatedLinks: relatedLinks.data ?? [] } };
   });
 
 export const saveAdminRow = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
@@ -172,13 +178,13 @@ export const saveArticleRelations = createServerFn({ method: "POST" }).middlewar
 
 export const getMediaLibrary = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   await access(context as AuthContext);
-  const [{ data: media, error }, { data: documents }] = await Promise.all([context.supabase.from("media").select("id,created_at,updated_at,sector_id,storage_path,optimized_paths,alt_en,alt_ar,width,height,section,sort_order,visible,focal_x,focal_y").order("created_at", { ascending: false }).limit(250), context.supabase.from("documents").select("id,created_at,updated_at,title_en,title_ar,description_en,description_ar,language,file_size,page_count,storage_path,sort_order,visible").order("sort_order")]);
+  const [{ data: media, error }, { data: documents }] = await Promise.all([context.supabase.from("media").select("id,created_at,updated_at,sector_id,storage_path,optimized_paths,alt_en,alt_ar,width,height,section,sort_order,visible,focal_x,focal_y").order("created_at", { ascending: false }).limit(ADMIN_ROW_LIMIT + 1), context.supabase.from("documents").select("id,created_at,updated_at,title_en,title_ar,description_en,description_ar,language,file_size,page_count,storage_path,sort_order,visible").order("sort_order")]);
   if (error) throw new Error("Could not load media.");
   // Bucket visibility is NOT assumed: signed first, public fallback.
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const signed = await resolvePaths(supabaseAdmin, "media", (media ?? []).map((row) => row.storage_path));
   const docSigned = await resolvePaths(supabaseAdmin, "documents", (documents ?? []).map((doc) => doc.storage_path));
-  return { media: (media ?? []).map((row) => ({ ...row, signedUrl: signed.get(row.storage_path) ?? "" })), documents: (documents ?? []).map((doc) => ({ ...doc, signedUrl: docSigned.get(doc.storage_path) ?? "" })) };
+  return { media: (media ?? []).slice(0, ADMIN_ROW_LIMIT).map((row) => ({ ...row, signedUrl: signed.get(row.storage_path) ?? "" })), documents: (documents ?? []).map((doc) => ({ ...doc, signedUrl: docSigned.get(doc.storage_path) ?? "" })), truncated: (media?.length ?? 0) > ADMIN_ROW_LIMIT, limit: ADMIN_ROW_LIMIT };
 });
 
 export const uploadMedia = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])

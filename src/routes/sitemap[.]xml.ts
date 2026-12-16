@@ -11,6 +11,12 @@ function escapeXml(value: string) { return value.replace(/[<>&"']/g, (char) => (
 function latest(rows: { updated_at: string | null }[]) {
   return rows.map((row) => row.updated_at).filter((value): value is string => typeof value === "string" && !Number.isNaN(Date.parse(value))).sort().at(-1);
 }
+// lastmod floor: article/service/sector/category pages merge
+// code-resident copy (og-* catalogues, fallback bodies) over DB rows,
+// and that copy changed on CODE_CONTENT_UPDATED_AT even where the DB
+// row's updated_at is an old seed date (194 stale lastmods,
+// 2026-12-16 review). Flooring at the code date is the real source;
+// bump CODE_CONTENT_UPDATED_AT when that copy changes.
 // Newest real content date among the given sources; code-resident
 // pages floor at CODE_CONTENT_UPDATED_AT instead of borrowing an
 // unrelated table's updated_at (pricing/privacy/terms used to report
@@ -53,6 +59,11 @@ export const Route = createFileRoute("/sitemap.xml")({
 async function buildSitemapBody(origin: string): Promise<string> {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const now = new Date().toISOString();
+    const guardPromise = Promise.all([
+      suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en)),
+      suppressedFallbackSlugs("services", fallbackServices.map((f) => f.slug)),
+      suppressedFallbackSlugs("sectors", fallbackSectors.map((f) => f.slug)),
+    ]);
     const [sections, services, sectors, articles, categories, portfolio] = await Promise.all([
       safe(client.from("sections").select("key,updated_at").eq("visible", true).limit(64)),
       safe(client.from("services").select("slug,updated_at").eq("status", "published").eq("visible", true).limit(256)),
@@ -72,16 +83,12 @@ async function buildSitemapBody(origin: string): Promise<string> {
       { en: "/en/terms", ar: "/ar/terms", modified: CODE_CONTENT_UPDATED_AT },
       { en: "/en/contact", ar: "/ar/contact", modified: newest(sections.find((row) => row.key === "contact")?.updated_at, CODE_CONTENT_UPDATED_AT) },
     ];
-    const [suppressedArticles, suppressedServices, suppressedSectors] = await Promise.all([
-      suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en)),
-      suppressedFallbackSlugs("services", fallbackServices.map((f) => f.slug)),
-      suppressedFallbackSlugs("sectors", fallbackSectors.map((f) => f.slug)),
-    ]);
+    const [suppressedArticles, suppressedServices, suppressedSectors] = await guardPromise;
     const allArticles = [...published, ...fallbackArticles.filter((a) => !suppressedArticles.has(a.slug_en) && !published.some((p) => p.slug_en === a.slug_en)).map((a) => ({ slug_en: a.slug_en, slug_ar: a.slug_ar, category_id: a.category_id, updated_at: a.updated_at, published_at: a.published_at }))];
     const allCategories = [...categories, ...fallbackCategories.filter((c) => !categories.some((d) => d.slug === c.slug))];
     if (allArticles.length) {
       const published = allArticles; const categories = allCategories;
-      entries.push({ en: "/en/insights", ar: "/ar/insights", modified: latest(published) });
+      entries.push({ en: "/en/insights", ar: "/ar/insights", modified: newest(latest(published), CODE_CONTENT_UPDATED_AT) });
       // Canonical category slugs only. DB rows may still carry legacy
       // slugs (brand12, performance2026, marketing-strategy...) whose
       // category URLs redirect, while the canonical pages they redirect
@@ -106,14 +113,14 @@ async function buildSitemapBody(origin: string): Promise<string> {
         }
       }
       for (const [slug, modified] of categoryModified) {
-        entries.push({ en: `/en/insights/category/${slug}`, ar: `/ar/insights/category/${slug}`, modified });
+        entries.push({ en: `/en/insights/category/${slug}`, ar: `/ar/insights/category/${slug}`, modified: newest(modified, CODE_CONTENT_UPDATED_AT) });
       }
-      published.forEach((article) => entries.push({ en: `/en/insights/${encodeURIComponent(article.slug_en)}`, ar: `/ar/insights/${encodeURIComponent(article.slug_ar)}`, modified: newest(article.updated_at, article.published_at) }));
+      published.forEach((article) => entries.push({ en: `/en/insights/${encodeURIComponent(article.slug_en)}`, ar: `/ar/insights/${encodeURIComponent(article.slug_ar)}`, modified: newest(article.updated_at, article.published_at, CODE_CONTENT_UPDATED_AT) }));
     }
     const serviceSlugs = new Set([...services.map((s) => s.slug), ...fallbackServices.filter((s) => !suppressedServices.has(s.slug)).map((s) => s.slug)]);
-    serviceSlugs.forEach((slug) => entries.push({ en: `/en/services/${slug}`, ar: `/ar/services/${slug}`, modified: services.find((s) => s.slug === slug)?.updated_at ?? fallbackServices.find((s) => s.slug === slug)?.updated_at }));
+    serviceSlugs.forEach((slug) => entries.push({ en: `/en/services/${slug}`, ar: `/ar/services/${slug}`, modified: newest(services.find((s) => s.slug === slug)?.updated_at, fallbackServices.find((s) => s.slug === slug)?.updated_at, CODE_CONTENT_UPDATED_AT) }));
     const sectorSlugs = new Set([...sectors.map((s) => s.slug), ...fallbackSectors.filter((s) => !suppressedSectors.has(s.slug)).map((s) => s.slug)]);
-    sectorSlugs.forEach((slug) => entries.push({ en: `/en/work/${slug}`, ar: `/ar/work/${slug}`, modified: sectors.find((s) => s.slug === slug)?.updated_at ?? fallbackSectors.find((s) => s.slug === slug)?.updated_at }));
+    sectorSlugs.forEach((slug) => entries.push({ en: `/en/work/${slug}`, ar: `/ar/work/${slug}`, modified: newest(sectors.find((s) => s.slug === slug)?.updated_at, fallbackSectors.find((s) => s.slug === slug)?.updated_at, CODE_CONTENT_UPDATED_AT) }));
     marketSlugs.forEach((slug) => entries.push({ en: `/en/markets/${slug}`, ar: `/ar/markets/${slug}`, modified: CODE_CONTENT_UPDATED_AT }));
     ["mcc-security", "monme-cafe", "intext-contracting", "mambo-juices", "go-egypt-app", "rokaya-jaheen", "al-dhafrah-rental", "cainira-natural", "savoury-hospitality", "kgy-pastry", "zoser-tech-egypt", "proenglish-uae", "rsa-plus-qatar", "99-general-trading-uae", "dotlynx-integrated-digital-growth", "egypt-national-expo", "ta-vie-fashion", "life-ev", "onestop-training", "new-life-clinics"].forEach((slug) => entries.push({ en: `/en/work/case/${slug}`, ar: `/ar/work/case/${slug}`, modified: newest(latest(portfolio), CODE_CONTENT_UPDATED_AT) }));
 

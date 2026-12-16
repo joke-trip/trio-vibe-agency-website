@@ -35,7 +35,7 @@ export const Route = createFileRoute("/$lang/work/case/$slug")({
       ...(() => { const image = pickOgImage([loaderData?.study ? caseCoverImage(loaderData.study, lang === "ar") : undefined]); return image ? { image } : {}; })(),
     });
     return { ...head, scripts: [
-      jsonLd({ "@context": "https://schema.org", "@type": "Article", headline: loaderData?.study?.client ?? "Trio Vibe", description: loaderData?.study ? (lang === "ar" ? loaderData.study.summary_ar : loaderData.study.summary_en) : "", inLanguage: lang, author: { "@type": "Organization", name: "Trio Vibe" }, publisher: { "@type": "Organization", name: "Trio Vibe" }, ...(loaderData?.study ? { image: [caseCoverImage(loaderData.study, lang === "ar")] } : {}) }),
+      jsonLd({ "@context": "https://schema.org", "@type": "CreativeWork", name: loaderData?.study ? `${loaderData.study.client}: ${lang === "ar" ? loaderData.study.title_ar : loaderData.study.title_en}` : "Trio Vibe", headline: loaderData?.study?.client ?? "Trio Vibe", about: loaderData?.study ? { "@type": "Organization", name: loaderData.study.client } : undefined, description: loaderData?.study ? (lang === "ar" ? loaderData.study.summary_ar : loaderData.study.summary_en) : "", inLanguage: lang, author: { "@type": "Organization", name: "Trio Vibe" }, publisher: { "@type": "Organization", name: "Trio Vibe" }, ...(loaderData?.study ? { image: [caseCoverImage(loaderData.study, lang === "ar")] } : {}) }),
       breadcrumbJsonLd(lang, loaderData?.content.siteUrl ?? "", [["Trio Vibe", `/${lang}`], [lang === "ar" ? "معرض الأعمال" : "Portfolio", `/${lang}/work`], [loaderData?.study?.client ?? "", ""]]),
     ] };
   },
@@ -151,7 +151,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
             {study.metrics.map((metric) => (
               <div key={metric.value + metric.label_en}>
                 <dd className="font-display text-2xl font-black text-primary" dir="ltr"><bdi>{metric.value}</bdi></dd>
-                <dt className="mt-0.5 text-xs leading-5 text-muted-foreground">{ar ? metric.label_ar : metric.label_en}</dt>
+                <dt className="mt-0.5 text-[13px] leading-5 text-muted-foreground">{ar ? metric.label_ar : metric.label_en}</dt>
               </div>
             ))}
           </dl>
@@ -231,7 +231,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
                     <img src={ar && img.src_ar ? img.src_ar : img.src} srcSet={localSrcSet(ar && img.src_ar ? img.src_ar : img.src)} sizes="(max-width: 640px) 50vw, 25vw" alt={ar ? img.alt_ar : img.alt_en} width={img.w} height={img.h} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "auto" : "low"} decoding="async" className="aspect-[4/3] w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none" />
                     <span aria-hidden className="absolute start-2.5 top-2.5 size-2 rounded-full bg-red-600 shadow-[0_0_0_3px_rgba(220,38,38,0.25)]" />
                   </span>
-                  <span className="block px-3 py-2 text-xs leading-5 text-muted-foreground [unicode-bidi:plaintext]">{ar ? img.caption_ar : img.caption_en}</span>
+                  <span className="block px-3 py-2 text-[13px] leading-5 text-muted-foreground [unicode-bidi:plaintext]">{ar ? img.caption_ar : img.caption_en}</span>
                 </button>
               </li>
             ))}
@@ -244,7 +244,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
           {detail.video ? (
             <figure className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
               <CaseReel src={detail.video} poster={ar && gallery[0]?.src_ar ? gallery[0].src_ar : gallery[0]?.src} ar={ar} />
-              <figcaption className="px-3 py-2 text-xs leading-5 text-muted-foreground">{ar ? "فيديو المشروع: قبل وبعد إعادة التصميم" : "Project reel: before and after the redesign"}</figcaption>
+              <figcaption className="px-3 py-2 text-[13px] leading-5 text-muted-foreground">{ar ? "فيديو المشروع: قبل وبعد إعادة التصميم" : "Project reel: before and after the redesign"}</figcaption>
             </figure>
           ) : null}
           {(ar ? detail.evidence_ar : detail.evidence_en) ? (
@@ -276,7 +276,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
           <ArrowLeft aria-hidden className="size-5 shrink-0 text-primary rtl:-scale-x-100" />
           <span className="min-w-0">
             <span className="block text-xs font-bold uppercase text-muted-foreground ltr:tracking-[0.14em]">{ar ? "الملف السابق" : "Previous file"}</span>
-            <bdi className="block truncate font-display text-lg font-bold [unicode-bidi:plaintext]">{prev.client}</bdi>
+            <bdi className="block font-display text-lg font-bold leading-snug [unicode-bidi:plaintext]">{prev.client}</bdi>
           </span>
           <img src={localThumb(caseCoverImage(prev, ar))} alt={ar ? prev.alt_ar : prev.alt_en} width={96} height={54} loading="lazy" className="ms-auto aspect-[16/9] w-20 shrink-0 rounded-lg object-cover" />
         </Link>
@@ -284,7 +284,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
           <img src={localThumb(caseCoverImage(next, ar))} alt={ar ? next.alt_ar : next.alt_en} width={96} height={54} loading="lazy" className="aspect-[16/9] w-20 shrink-0 rounded-lg object-cover" />
           <span className="min-w-0">
             <span className="block text-xs font-bold uppercase text-muted-foreground ltr:tracking-[0.14em]">{ar ? "الملف التالي" : "Next file"}</span>
-            <bdi className="block truncate font-display text-lg font-bold [unicode-bidi:plaintext]">{next.client}</bdi>
+            <bdi className="block font-display text-lg font-bold leading-snug [unicode-bidi:plaintext]">{next.client}</bdi>
           </span>
           <ArrowRight aria-hidden className="ms-auto size-5 shrink-0 text-primary rtl:-scale-x-100" />
         </Link>

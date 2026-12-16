@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import {
+  EDGE_SWR_MS,
   isCacheableRequest,
   isPrivatePath,
   isValidCachedBody,
@@ -122,7 +123,7 @@ describe("edge cache validation", () => {
     // Age the entry past fresh+SWR, then fail the origin.
     const stored = [...cache.entries.values()][0]!;
     const headers = new Headers(stored.headers);
-    headers.set("x-tv-cached-at", String(Date.now() - 5_000_000));
+    headers.set("x-tv-cached-at", String(Date.now() - EDGE_SWR_MS - 60_000));
     cache.entries.set(url.toString(), new Response(await stored.text(), { status: 200, headers }));
     const second = await withEdgeCache(new Request(url), url, {}, async () => new Response("err", { status: 503 }), cache);
     expect(second.status).toBe(200);

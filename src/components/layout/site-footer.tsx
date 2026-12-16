@@ -15,7 +15,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
         <div className="col-span-2 sm:col-span-1">
           <img src={LOGO_DATA_URI} alt="Trio Vibe" className="h-auto w-44 object-contain" width="3328" height="891" loading="lazy" />
           <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">{ar ? "هوية ومحتوى وحملات، بفريق واحد." : "Identity, content and campaigns. One team."}</p>
-          <p className="mt-4 flex flex-wrap items-baseline gap-x-1.5 text-xs text-primary">
+          <p className="mt-4 flex flex-wrap items-baseline gap-x-1.5 text-sm text-[oklch(81.2%_0.135_62)]">
             {markets.map((market, index) => (
               <span key={market} className="inline-flex items-baseline gap-x-1.5">
                 {index > 0 ? <span aria-hidden>·</span> : null}
@@ -64,7 +64,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
           </div>
         </div>
       </div>
-      <div className="container-site mt-8 flex sm:mt-12 flex-wrap justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground">
+      <div className="container-site mt-8 flex sm:mt-12 flex-wrap justify-between gap-3 border-t border-border pt-6 text-sm text-muted-foreground">
         <span dir="ltr" className="inline-flex items-baseline gap-1.5">
           <span aria-hidden>©</span>
           <bdi>{new Date().getFullYear()}</bdi>

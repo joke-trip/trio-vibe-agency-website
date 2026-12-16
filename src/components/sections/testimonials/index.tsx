@@ -441,7 +441,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
                         <span className="block break-words font-display text-base font-bold leading-6 sm:text-lg">
                           {ar ? item.name_ar : item.name_en}
                         </span>
-                        <span className="mt-0.5 block break-words text-[13px] leading-5 text-muted-foreground">
+                        <span className="mt-0.5 block break-words text-sm leading-5 text-muted-foreground">
                           {ar ? item.role_ar : item.role_en}
                         </span>
                       </span>
@@ -573,7 +573,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
             </button>
           </div>
         </div>
-        <p className="mt-3 text-xs leading-5 text-muted-foreground">
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">
           {ar
             ? "الشهادات بكلمات العملاء نفسها، ونطاق الشغل المذكور فيها يعكس وقت تنفيذها."
             : "Quotes are the clients’ own words; the scope they mention reflects the work at the time."}

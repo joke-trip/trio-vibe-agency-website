@@ -228,14 +228,15 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                     : `${i + 1} of ${SERVICES.length}: ${service.title_en}`
                 }
                 aria-hidden={i !== index}
-                className="relative grid min-h-[21rem] w-full shrink-0 items-center gap-2 px-5 pb-14 pt-8 sm:min-h-[20rem] sm:px-10 lg:min-h-[23rem] lg:grid-cols-[1.1fr_0.9fr] lg:px-14"
+                {...(i !== index ? ({ inert: true } as Record<string, unknown>) : {})}
+                className={`service-slide ${i === index ? "is-active-slide " : ""}relative grid min-h-[21rem] w-full shrink-0 items-center gap-2 px-5 pb-14 pt-8 sm:min-h-[20rem] sm:px-10 lg:min-h-[23rem] lg:grid-cols-[1.1fr_0.9fr] lg:px-14`}
               >
                 <span aria-hidden className="evidence-pin start-8 top-6" />
                 <span aria-hidden className="evidence-stamp end-5 top-6 sm:end-10">
                   {ar ? "دليل" : "Evidence"}
                 </span>
                 <div className="relative z-10">
-                  <p className="text-xs font-bold uppercase ltr:tracking-[0.18em] text-primary">
+                  <p className="text-[13px] font-bold uppercase ltr:tracking-[0.18em] text-[oklch(81.2%_0.135_62)]">
                     {ar
                       ? `ملف قضية ${String(i + 1).padStart(2, "0")}`
                       : `Case file ${String(i + 1).padStart(2, "0")}`}
@@ -303,7 +304,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
             ))}
           </div>
         </div>
-        <p className="mt-3 text-center text-xs text-muted-foreground">
+        <p className="mt-3 text-center text-sm text-muted-foreground">
           {ar
             ? "اسحب أو استخدم الأسهم للتنقل بين الملفات"
             : "Drag or use the arrows to move between files"}

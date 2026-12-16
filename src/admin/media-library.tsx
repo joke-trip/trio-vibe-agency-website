@@ -48,8 +48,8 @@ export function MediaLibrary() {
 
   const refresh = useCallback(async () => {
     try {
-      const result = await load() as unknown as { media: MediaRow[]; documents: DocumentRow[] };
-      setMedia(result.media ?? []); setDocuments(result.documents ?? []);
+      const result = await load() as unknown as { media: MediaRow[]; documents: DocumentRow[]; truncated?: boolean; limit?: number };
+      setMedia(result.media ?? []); setDocuments(result.documents ?? []); if (result.truncated) setNotice(`Showing the newest ${result.limit ?? result.media.length} media rows only — older media exists beyond the limit and is not loaded here.`);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not load the media library."); }
   }, [load]);
   useEffect(() => { void refresh(); }, [refresh]);

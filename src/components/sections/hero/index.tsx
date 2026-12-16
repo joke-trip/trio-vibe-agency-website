@@ -35,6 +35,16 @@ export function Hero({
   // The Welcome pause button stops ALL hero motion, not just the card:
   // stage rotation, scroll parallax, the detective and the scroll cue.
   const [welcomePaused, setWelcomePaused] = useState(false);
+  // The scroll cue is display:none below sm; gate its infinite loop on
+  // the same breakpoint so phones do not run a hidden animation.
+  const [cueVisible, setCueVisible] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 640px)");
+    const sync = () => setCueVisible(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
   const paused = hoverPaused || userPaused || welcomePaused;
   const still = reduced || welcomePaused;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -185,7 +195,7 @@ export function Hero({
             className="hero-fade mx-auto mt-3 flex max-w-2xl items-center justify-between gap-3 sm:mt-6"
             style={{ animationDelay: "0.44s" }}
           >
-            <p className="text-xs font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
+            <p className="text-[13px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
               {lang === "en" ? "How we work" : "كيف نعمل"}
             </p>
             <button
@@ -249,7 +259,7 @@ export function Hero({
                     >
                       {item.label}
                     </span>
-                    <span className="mt-1 hidden text-xs leading-5 text-muted-foreground sm:block">
+                    <span className="mt-1 hidden text-[13px] leading-5 text-muted-foreground sm:block">
                       {item.desc}
                     </span>
                     {active && !reduced && !paused ? (
@@ -269,9 +279,9 @@ export function Hero({
           </ol>
           <motion.a
             href="#proof"
-            {...(reduced || userPaused || welcomePaused ? {} : { animate: { y: [0, 8, 0] } })}
+            {...(reduced || userPaused || welcomePaused || !cueVisible || !inView ? {} : { animate: { y: [0, 8, 0] } })}
             transition={{ repeat: Infinity, duration: 2 }}
-            className="mt-5 hidden min-h-11 items-center justify-center gap-3 px-4 text-xs uppercase ltr:tracking-[0.14em] text-muted-foreground sm:flex"
+            className="mt-5 hidden min-h-11 items-center justify-center gap-3 px-4 text-[13px] uppercase ltr:tracking-[0.14em] text-muted-foreground sm:flex"
           >
             <ArrowDown className="size-4 text-primary" />
             {lang === "en" ? "Scroll to the proof" : "مرّر إلى النتائج"}

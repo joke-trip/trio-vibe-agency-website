@@ -203,7 +203,7 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
                     <span className={`col-start-2 leading-6 group-hover:text-primary ${item.nested ? "text-sm font-semibold" : "font-bold"}`}>
                       {ar ? item.ar : item.en}
                     </span>
-                    <span className={`col-start-2 line-clamp-2 text-foreground/80 sm:col-start-3 sm:line-clamp-1 ${item.nested ? "text-[0.8125rem] leading-5" : "text-sm leading-6"}`}>
+                    <span className={`col-start-2 line-clamp-2 text-foreground/80 sm:col-start-3 sm:line-clamp-1 ${item.nested ? "text-sm leading-6" : "text-sm leading-6"}`}>
                       {itemIntro(item, ar)}
                     </span>
                     <ArrowUpRight aria-hidden className="col-start-3 row-span-2 size-5 shrink-0 text-primary opacity-70 transition-opacity group-hover:opacity-100 rtl:-scale-x-100 sm:col-start-4 sm:row-span-1" />

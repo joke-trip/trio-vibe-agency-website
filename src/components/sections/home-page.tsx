@@ -152,7 +152,7 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
         {picks.map((seed) => (
           <Link key={seed.slug} to="/$lang/insights/$slug" params={{ lang, slug: seed.slug }}
             className="group flex min-w-[82%] snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/50 sm:min-w-[55%] md:min-w-0">
-            <img src={localThumb(seed.brandCover)} srcSet={localSrcSet(seed.brandCover)} sizes="(max-width: 768px) 82vw, 33vw" alt="" aria-hidden width={960} height={540} loading="lazy" decoding="async" fetchPriority="low"
+            <img src={localThumb(seed.brandCover)} srcSet={localSrcSet(seed.brandCover)} sizes="(max-width: 768px) 82vw, 33vw" alt={ar ? `غلاف مقال: ${seed.title_ar}` : `Article cover: ${seed.title_en}`} width={960} height={540} loading="lazy" decoding="async" fetchPriority="low"
               className="aspect-[16/9] w-full bg-black object-contain" />
             <span className="flex flex-1 flex-col p-3.5 sm:p-4">
               <span className="font-display text-base font-bold leading-snug">{ar ? seed.title_ar : seed.title_en}</span>

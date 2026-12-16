@@ -112,7 +112,7 @@ export function BeforeAfter({ pairs, lang }: { pairs: BeforeAfterPair[]; lang: L
         />
         <span className="text-primary">{ar ? "بعد" : "After"}</span>
       </label>
-      <p className="mt-1 text-center text-xs text-muted-foreground">
+      <p className="mt-1 text-center text-sm text-muted-foreground">
         {ar ? "اسحب الخيط الأحمر لترى الفرق بنفسك" : "Drag the red thread to see the difference yourself"}
       </p>
     </div>

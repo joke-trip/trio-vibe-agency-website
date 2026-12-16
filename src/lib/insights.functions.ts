@@ -51,6 +51,7 @@ export const getInsights = createServerFn({ method: "GET" })
 
 async function loadInsights(data: { lang: "en" | "ar"; query: string; category: string; page: number }) {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
+    const guardPromise = suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en));
     const { parsed, urls, admin } = await context(client, data.lang);
     const dbCategories = unwrapOr(await client.from("article_categories").select(COLUMNS.article_categories).eq("visible", true).order("sort_order"), []);
     // Rename legacy slugs (brand12/performance2026) to canonical names and
@@ -82,7 +83,7 @@ async function loadInsights(data: { lang: "en" | "ar"; query: string; category: 
     // A fallback-only category has no DB rows of its own; unfiltered DB
     // articles must not leak into it.
     const dbArticles = data.category && !dbCategoryId ? [] : unwrapOr(result, []);
-    const suppressedArticles = await suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en));
+    const suppressedArticles = await guardPromise;
     const local = fallbackArticles.filter((a) => !suppressedArticles.has(a.slug_en) &&
       !dbArticles.some((d) => d.slug_en === a.slug_en) &&
       (!categoryId || a.category_id === categoryId || categories.find((c) => c.id === categoryId)?.slug === fallbackCategories.find((c) => c.id === a.category_id)?.slug) &&

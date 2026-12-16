@@ -134,7 +134,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               <button key={area.id} type="button" aria-pressed={filter === area.id} onClick={() => applyFilter(filter === area.id ? "all" : area.id)} className={`min-h-11 rounded-2xl border p-3 text-start transition-colors sm:p-4 ${filter === area.id ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/60"}`}>
                 <span className="flex items-center justify-between gap-2"><Icon aria-hidden className="size-5 text-primary" /><span className="inline-flex items-baseline gap-1 text-xs font-bold text-muted-foreground"><bdi dir="ltr">{count}</bdi>{" "}<span>{fileWord(count, ar)}</span></span></span>
                 <span className="mt-2 block font-display font-bold">{ar ? area.title_ar : area.title_en}</span>
-                <span className="mt-1 hidden text-xs leading-5 text-muted-foreground sm:block">{ar ? area.body_ar : area.body_en}</span>
+                <span className="mt-1 hidden text-[13px] leading-5 text-muted-foreground sm:block">{ar ? area.body_ar : area.body_en}</span>
               </button>
             );
           })}
@@ -248,7 +248,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 draggable={false}
                 className="aspect-[16/10] w-full select-none rounded-[4px] bg-[radial-gradient(120%_120%_at_50%_0%,oklch(26%_0.02_45),oklch(16%_0.01_45))] object-contain object-center"
               />
-              <figcaption className="flex items-center justify-between gap-3 px-1 pt-2.5 text-xs font-semibold text-[#3d2c1c]">
+              <figcaption className="flex items-center justify-between gap-3 px-1 pt-2.5 text-[13px] font-semibold text-[#3d2c1c]">
                 <bdi className="[unicode-bidi:plaintext]">{item.client}</bdi>
                 <span className="[unicode-bidi:plaintext]">{ar ? item.market_ar : item.market_en}</span>
               </figcaption>
@@ -290,7 +290,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                       >
                         <bdi>{metric!.value}</bdi>
                       </dd>
-                      <dt className="mt-1.5 text-xs leading-4 text-muted-foreground sm:text-xs sm:leading-5">
+                      <dt className="mt-1.5 text-[13px] leading-5 text-muted-foreground">
                         {ar ? metric!.label_ar : metric!.label_en}
                       </dt>
                     </div>
@@ -377,14 +377,14 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                   </span>
                 </span>
                 <span className="block bg-card px-2.5 py-2">
-                  <bdi className="block truncate text-[13px] font-bold [unicode-bidi:plaintext]">{c.client}</bdi>
-                  <span className="mt-0.5 block truncate text-xs font-medium text-muted-foreground">{ar ? serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_ar : serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_en}</span>
+                  <bdi className="block text-sm font-bold leading-snug [unicode-bidi:plaintext]">{c.client}</bdi>
+                  <span className="mt-0.5 block text-[13px] font-medium leading-snug text-muted-foreground">{ar ? serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_ar : serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_en}</span>
                 </span>
               </button>
             );
           })}
         </div>
-        <p className="mt-3 text-center text-xs text-muted-foreground">
+        <p className="mt-3 text-center text-sm text-muted-foreground">
           {ar
             ? "اضغط أي ملف أو اسحب اللوحة — كل قضية تُفتح في مكانها"
             : "Select a file or swipe the board — each case opens in place"}

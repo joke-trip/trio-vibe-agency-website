@@ -258,8 +258,9 @@ describe("recommended plan follows the estimate", () => {
     expect(document.body.textContent).not.toContain("الباقة الأنسب مبدئيًا: الانطلاق");
     const send = screen.getByRole("link", { name: "أرسل طلبي" });
     expect(send.getAttribute("href")).not.toContain("plan=");
-    // Sticky result bar keeps the estimate + send button on screen.
-    expect(send.closest(".sticky")).toBeTruthy();
+    // Result bar sits in flow after the fields (a sticky bar covered
+    // the lower calculator fields and their dropdowns).
+    expect(send.closest(".sticky")).toBeNull();
   });
 });
 

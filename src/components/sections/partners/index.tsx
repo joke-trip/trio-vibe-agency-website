@@ -62,11 +62,12 @@ export function Partners({ lang }: { lang: Lang }) {
                 hash={`brand-${brand.slug}`}
                 aria-hidden={duplicate || undefined}
                 tabIndex={duplicate ? -1 : undefined}
+                {...(duplicate ? ({ inert: true } as Record<string, unknown>) : {})}
                 aria-label={ar ? `أعمال ${name}` : `${name} work`}
-                className="group flex h-32 w-40 shrink-0 flex-col items-center justify-start gap-2.5 rounded-2xl px-2 py-2.5 transition-colors hover:bg-card/60 focus-visible:bg-card/60 sm:h-36 sm:w-48"
+                className="group flex h-[8.75rem] w-40 shrink-0 flex-col items-center justify-start gap-2.5 rounded-2xl px-2 py-2.5 transition-colors hover:bg-card/60 focus-visible:bg-card/60 sm:h-40 sm:w-48"
               >
                 <BrandLogo brand={brand} lang={lang} />
-                <span className="line-clamp-2 flex h-8 max-w-full items-start justify-center text-center text-xs font-medium leading-4 text-muted-foreground transition-colors group-hover:text-primary">{name}</span>
+                <span className="line-clamp-2 flex h-10 max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors group-hover:text-primary">{name}</span>
               </Link>
             );
           })}
