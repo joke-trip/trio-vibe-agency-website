@@ -30,7 +30,7 @@ export const getSectorContent = createServerFn({ method: "GET" })
   .handler(async ({ data }) => cachedContent(`sector|${data.lang}|${data.slug}|${data.page}|${requestSiteUrl(process.env["SITE_URL"])}`, () => loadSectorContent(data)));
 
 async function loadSectorContent(data: { lang: "en" | "ar"; slug: string; page: number }) {
-    const { fallbackArticlesForSector, fallbackSectors, fallbackServices, sectorAlias, fixSectorName } = await import("./fallback-content");
+    const { fallbackArticlesForSector, fallbackSectors, fallbackServices, sectorAlias, fixSectorName } = await import("./fallback-content.server");
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const slug = sectorAlias[data.slug] ?? data.slug;
     const [{ parsed, urls }, sectorRow] = await Promise.all([
@@ -86,7 +86,7 @@ export const getServiceContent = createServerFn({ method: "GET" })
   .handler(async ({ data }) => cachedContent(`service|${data.lang}|${data.slug}|${requestSiteUrl(process.env["SITE_URL"])}`, () => loadServiceContent(data)));
 
 async function loadServiceContent(data: { lang: "en" | "ar"; slug: string }) {
-    const { fallbackArticlesForService, fallbackSectors, fallbackServices, priceRangeFor, fixSectorName } = await import("./fallback-content");
+    const { fallbackArticlesForService, fallbackSectors, fallbackServices, priceRangeFor, fixSectorName } = await import("./fallback-content.server");
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const [{ parsed, urls }, serviceRow] = await Promise.all([
       shell(client, data.lang),

@@ -19,14 +19,14 @@ export const getShellContent = createServerFn({ method: "GET" })
     } catch {
       // Degraded fallback is served but never cached, so recovery is
       // visible on the next request instead of after the TTL.
-      const { fallbackSectors } = await import("./fallback-content");
+      const { fallbackSectors } = await import("./fallback-content.server");
       const parsed = parseSettings([], data.lang, requestSiteUrl(process.env["SITE_URL"]));
       return { ...parsed, sectors: fallbackSectors.map((sector) => ({ slug: sector.slug, name_en: sector.name_en, name_ar: sector.name_ar })), logoUrl: "", ogUrl: "" };
     }
   });
 
 async function loadShellContent(lang: "en" | "ar") {
-    const { fallbackSectors, fixSectorName } = await import("./fallback-content");
+    const { fallbackSectors, fixSectorName } = await import("./fallback-content.server");
     const data = { lang };
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const [settings, sectors] = await Promise.all([

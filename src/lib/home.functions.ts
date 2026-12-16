@@ -46,7 +46,7 @@ export const getHomeContent = createServerFn({ method: "GET" })
 async function loadHomeContent(lang: "en" | "ar") {
     // Dynamic import: the 78KB fallback catalogue is server-only and
     // must not ride in the client bundle / modulepreload list.
-    const { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices, fixSectorName } = await import("./fallback-content");
+    const { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices, fixSectorName } = await import("./fallback-content.server");
     const data = { lang };
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     // One parallel batch (settings included; it used to block the rest).
