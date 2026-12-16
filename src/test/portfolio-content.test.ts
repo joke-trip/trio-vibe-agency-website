@@ -1,17 +1,16 @@
 import { createElement } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { PortfolioUnified } from "@/components/sections/work/portfolio-unified";
+import { WorkArchive } from "@/components/sections/work/work-archive";
 import { brandsForSector } from "@/lib/brand-groups";
 import { fallbackSectors, sectorDetail } from "@/lib/fallback-content";
-import type { Media } from "@/lib/content.types";
-import type { Tables } from "@/integrations/supabase/types";
 
-// The four former documented cases are gone from the Portfolio display:
-// no cards, no "documented case" badge, no case counter — even when the
-// caller still passes them in `cases`. What remains is sectors →
-// companies → images, with company search/filter, a results counter
-// and progressive "show more" image reveal.
+// Simplified archive (2026-12-16): one calm section after the case grid
+// holding the sector images and the client logos together. One filter
+// only (sector) plus one normalised-Arabic search that narrows company
+// images and logos at the same time. No company chips, no per-company
+// cards, no show-more pagination, and the four former documented cases
+// never appear here.
 const { fetchSector } = vi.hoisted(() => {
   const item = (id: string, brandSlug: string, label: string) => ({
     id,
@@ -43,82 +42,81 @@ vi.mock("@tanstack/react-start", () => ({
 }));
 vi.mock("@/lib/pages.functions", () => ({ getSectorContent: vi.fn() }));
 
-const removedCases = [
-  {
-    id: "c1",
-    slug: "reflection-point",
-    title_en: "Reflection Point",
-    title_ar: "Reflection Point",
-  },
-  { id: "c2", slug: "beauty-select", title_en: "Beauty Select", title_ar: "Beauty Select" },
-  { id: "c3", slug: "luxury", title_en: "Luxury", title_ar: "Luxury" },
-  { id: "c4", slug: "khadija", title_en: "Khadija", title_ar: "خديجة" },
-] as unknown as Tables<"cases">[];
-
-function renderPortfolio() {
+function renderArchive() {
   const sectors = fallbackSectors.filter((s) =>
     ["beauty-aesthetics", "construction"].includes(s.slug),
   );
   return render(
-    createElement(PortfolioUnified, {
+    createElement(WorkArchive, {
       sectors,
       counts: { [sectors[0]!.id]: 10, [sectors[1]!.id]: 4 },
-      cases: removedCases,
-      caseCovers: {},
-      media: {} as Record<string, Media>,
       lang: "ar",
     }),
   );
 }
 
-describe("portfolio sectors and companies", () => {
-  it("never renders the four removed cases, their badge or a case counter", async () => {
-    const { container } = renderPortfolio();
-    await screen.findByRole("heading", { name: "عيادة مارفي" });
-    for (const name of [
-      "Reflection Point",
-      "Beauty Select",
-      "Luxury",
-      "Khadija",
-      "خديجة",
-      "حالة موثقة",
-    ]) {
+describe("work archive", () => {
+  it("shows every sector image at once with its company caption, plus the logo wall", async () => {
+    const { container } = renderArchive();
+    await screen.findByRole("button", { name: /عمل مارفي 1/ });
+    // All 10 images visible, no progressive reveal.
+    expect(container.querySelectorAll('button[aria-label*="عمل مارفي"]')).toHaveLength(8);
+    expect(container.querySelectorAll('button[aria-label*="عمل روزيل"]')).toHaveLength(2);
+    expect(container.textContent).toContain("عيادة مارفي — عمل مارفي 1");
+    expect(container.textContent).toContain("عرض 10 من 10 صور · 2 شركة · 68 شعارًا");
+    expect(screen.queryByRole("button", { name: /عرض المزيد|عرض أقل|هذه الشركة فقط/ })).toBeNull();
+    // Logos in the same section, contain-fit with explicit dimensions.
+    expect(screen.getByRole("heading", { name: "شركات أخرى عملنا معها" })).toBeInTheDocument();
+    const logo = container.querySelector('img[alt*="Pistachio"]')!;
+    expect(logo).toHaveAttribute("loading", "lazy");
+    expect(logo.className).toContain("object-contain");
+    // The removed documented cases never appear in the archive.
+    for (const name of ["Reflection Point", "Beauty Select", "Luxury", "خديجة", "حالة موثقة"]) {
       expect(container.textContent).not.toContain(name);
     }
     expect(container.querySelector('a[href*="/work/case/"]')).toBeNull();
   });
 
-  it("shows company cards with a results counter and reveals images progressively", async () => {
-    const { container } = renderPortfolio();
-    await screen.findByRole("heading", { name: "عيادة مارفي" });
-    expect(screen.getByRole("heading", { name: "روزيل" })).toBeInTheDocument();
-    // First page per company: 6 of Marvy's 8 + both of Rosel's.
-    expect(container.textContent).toContain("عرض 8 من 10 من الصور · 2 من 2 شركة");
-    expect(container.querySelectorAll('button[aria-label*="عمل مارفي"]')).toHaveLength(6);
-
-    fireEvent.click(screen.getByRole("button", { name: /عرض المزيد من صور عيادة مارفي/ }));
-    expect(container.querySelectorAll('button[aria-label*="عمل مارفي"]')).toHaveLength(8);
-    expect(container.textContent).toContain("عرض 10 من 10 من الصور · 2 من 2 شركة");
-
-    fireEvent.click(screen.getByRole("button", { name: "عرض أقل" }));
-    expect(container.querySelectorAll('button[aria-label*="عمل مارفي"]')).toHaveLength(6);
+  it("has one sector filter with an active state", async () => {
+    renderArchive();
+    await screen.findByRole("button", { name: /عمل مارفي 1/ });
+    const group = screen.getByRole("group", { name: "فلترة الأرشيف حسب القطاع" });
+    const chips = group.querySelectorAll("button[aria-pressed]");
+    expect(chips).toHaveLength(2);
+    expect(chips[0]).toHaveAttribute("aria-pressed", "true");
+    expect(chips[1]).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("searches companies by name and reports an empty result clearly", async () => {
-    const { container } = renderPortfolio();
-    await screen.findByRole("heading", { name: "عيادة مارفي" });
+  it("searches companies and logos together with normalised Arabic", async () => {
+    const { container } = renderArchive();
+    await screen.findByRole("button", { name: /عمل مارفي 1/ });
 
-    fireEvent.change(screen.getByLabelText("ابحث باسم الشركة"), { target: { value: "روزيل" } });
-    expect(screen.queryByRole("heading", { name: "عيادة مارفي" })).toBeNull();
-    expect(screen.getByRole("heading", { name: "روزيل" })).toBeInTheDocument();
-    expect(container.textContent).toContain("عرض 2 من 2 من الصور · 1 من 2 شركة");
+    // ة written as ه must still find عيادة مارفي.
+    fireEvent.change(screen.getByLabelText("ابحث باسم الشركة"), {
+      target: { value: "عياده مارفي" },
+    });
+    expect(container.querySelectorAll('button[aria-label*="عمل مارفي"]')).toHaveLength(8);
+    expect(container.querySelectorAll('button[aria-label*="عمل روزيل"]')).toHaveLength(0);
+
+    // The same box finds a logo by name.
+    fireEvent.change(screen.getByLabelText("ابحث باسم الشركة"), {
+      target: { value: "pistachio" },
+    });
+    expect(container.querySelectorAll('button[aria-label*="عمل مارفي"]')).toHaveLength(0);
+    expect(container.querySelector('img[alt*="Pistachio"]')).not.toBeNull();
+
+    // Diacritics in the stored name (صيّب) must not hide the logo.
+    fireEvent.change(screen.getByLabelText("ابحث باسم الشركة"), {
+      target: { value: "صيب" },
+    });
+    expect(container.querySelector('img[alt*="صيّب"]')).not.toBeNull();
 
     fireEvent.change(screen.getByLabelText("ابحث باسم الشركة"), {
       target: { value: "شركة غير موجودة" },
     });
-    expect(screen.getByText("لا شركة بهذا الاسم في هذا القطاع.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "إظهار كل الشركات" }));
-    expect(await screen.findByRole("heading", { name: "عيادة مارفي" })).toBeInTheDocument();
+    expect(screen.getByText("لا شركة أو شعار بهذا الاسم في هذا القطاع.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "إظهار الكل" }));
+    expect(await screen.findByRole("button", { name: /عمل مارفي 1/ })).toBeInTheDocument();
   });
 
   it("every sector carries grouped companies, so no sector box is empty", () => {

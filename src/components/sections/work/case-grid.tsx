@@ -1,0 +1,201 @@
+import { ArrowUpRight, RotateCcw } from "lucide-react";
+import type { Lang } from "@/lib/content.types";
+import { caseCoverImage, caseStudies, serviceAreas, type ServiceAreaId } from "@/lib/case-studies";
+import { localSrcSet, localThumb } from "@/lib/responsive-image";
+import { RouteLink as Link } from "@/components/ui/internal-link";
+import { StaggerItem } from "@/components/ui/reveal";
+
+// Portfolio case grid (simplification 2026-12-16): every case visible at
+// once as one unified card — image, sector, market, name, one result
+// line, case link. One filter only (service area) with an active state,
+// a results count and a reset; the route owns the filter value so it
+// lives in the URL (?service=…). The dossier carousel, file drawer,
+// drag/swipe stepping and the four big service-nav cards that used to
+// sit on this page are gone. Performance figures stay labelled
+// source-reported exactly as in the source material; scope cases show
+// their delivered services instead of an invented number.
+export type CaseFilter = "all" | ServiceAreaId;
+
+// Arabic counted nouns via CLDR plural categories (same pattern as
+// src/lib/url.ts): 1 حالة، 2 حالة، 3-10 حالات، 11-99 حالةً، 100+ حالة.
+const arPlural = new Intl.PluralRules("ar");
+function caseWord(count: number, ar: boolean): string {
+  if (!ar) return count === 1 ? "case" : "cases";
+  const forms = { one: "حالة", two: "حالة", few: "حالات", many: "حالةً", other: "حالة" };
+  return forms[arPlural.select(count) as keyof typeof forms] ?? forms.other;
+}
+
+export function CaseGrid({
+  lang,
+  filter,
+  onFilterChange,
+}: {
+  lang: Lang;
+  filter: CaseFilter;
+  onFilterChange: (filter: CaseFilter) => void;
+}) {
+  const ar = lang === "ar";
+  const visible =
+    filter === "all" ? caseStudies : caseStudies.filter((c) => c.serviceAreas.includes(filter));
+  const filtering = filter !== "all";
+
+  const chipClass = (active: boolean) =>
+    `inline-flex min-h-11 shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-sm leading-[1.65] transition-colors motion-reduce:transition-none ${
+      active ? "border-primary bg-primary font-semibold text-primary-foreground" : "btn-chip"
+    }`;
+
+  return (
+    <div>
+      {/* The one filter: service area, active state + count per chip. */}
+      <div
+        className="filter-scroll no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        role="group"
+        aria-label={ar ? "فلترة دراسات الحالة حسب الخدمة" : "Filter case studies by service"}
+      >
+        <button
+          type="button"
+          aria-pressed={!filtering}
+          onClick={() => onFilterChange("all")}
+          className={chipClass(!filtering)}
+        >
+          <bdi>{ar ? "كل الحالات" : "All cases"}</bdi>
+          <bdi dir="ltr" className="bidi-num text-xs opacity-80">
+            {caseStudies.length}
+          </bdi>{" "}
+          <span className="sr-only">{caseWord(caseStudies.length, ar)}</span>
+        </button>
+        {serviceAreas.map((area) => {
+          const count = caseStudies.filter((c) => c.serviceAreas.includes(area.id)).length;
+          const active = filter === area.id;
+          return (
+            <button
+              key={area.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onFilterChange(active ? "all" : area.id)}
+              className={chipClass(active)}
+            >
+              <bdi>{ar ? area.title_ar : area.title_en}</bdi>
+              <bdi dir="ltr" className="bidi-num text-xs opacity-80">
+                {count}
+              </bdi>{" "}
+              <span className="sr-only">{caseWord(count, ar)}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
+          {ar ? (
+            <>
+              عرض <span className="bidi-num font-semibold text-foreground">{visible.length}</span>{" "}
+              من{" "}
+              <span className="bidi-num font-semibold text-foreground">{caseStudies.length}</span>{" "}
+              {caseWord(caseStudies.length, ar)}
+            </>
+          ) : (
+            <>
+              Showing{" "}
+              <span className="bidi-num font-semibold text-foreground">{visible.length}</span> of{" "}
+              <span className="bidi-num font-semibold text-foreground">{caseStudies.length}</span>{" "}
+              cases
+            </>
+          )}
+        </p>
+        {filtering ? (
+          <button
+            type="button"
+            onClick={() => onFilterChange("all")}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-primary underline-offset-4 transition-colors hover:underline motion-reduce:transition-none"
+          >
+            <RotateCcw aria-hidden className="size-4 rtl:-scale-x-100" />
+            {ar ? "إعادة تعيين الفلتر" : "Reset filter"}
+          </button>
+        ) : null}
+      </div>
+
+      {/* One grid, every matching case visible — no carousel, no drawer. */}
+      <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+        {visible.map((item, index) => {
+          const metric = item.metrics[0];
+          return (
+            <li key={item.slug} className="min-w-0">
+              <StaggerItem delay={Math.min(index, 8) * 0.04} className="h-full">
+                <Link
+                  to="/$lang/work/case/$slug"
+                  params={{ lang, slug: item.slug }}
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/70 motion-reduce:transition-none"
+                >
+                  <span className="block overflow-hidden bg-black">
+                    <img
+                      src={localThumb(caseCoverImage(item, ar))}
+                      srcSet={localSrcSet(caseCoverImage(item, ar))}
+                      sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 400px"
+                      alt={ar ? item.alt_ar : item.alt_en}
+                      width={1440}
+                      height={900}
+                      loading="lazy"
+                      decoding="async"
+                      fetchPriority="low"
+                      draggable={false}
+                      className="aspect-[16/10] w-full select-none object-contain object-center"
+                    />
+                  </span>
+                  <span className="flex flex-1 flex-col p-4 sm:p-5">
+                    <span className="text-xs font-bold uppercase ltr:tracking-[0.14em] text-muted-foreground [unicode-bidi:plaintext]">
+                      {ar ? item.sector_ar : item.sector_en}
+                      <span aria-hidden className="mx-1.5 text-primary">
+                        ·
+                      </span>
+                      {ar ? item.market_ar : item.market_en}
+                    </span>
+                    <h3 className="mt-2 font-display text-xl font-bold leading-snug [unicode-bidi:plaintext]">
+                      <bdi>{item.client}</bdi>
+                    </h3>
+                    <span className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground [unicode-bidi:plaintext]">
+                      {metric ? (
+                        <>
+                          <bdi dir="ltr" className="font-display text-base font-black text-primary">
+                            {metric.value}
+                          </bdi>{" "}
+                          {ar ? metric.label_ar : metric.label_en}
+                        </>
+                      ) : ar ? (
+                        item.services_ar
+                      ) : (
+                        item.services_en
+                      )}
+                    </span>
+                    <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-primary">
+                      {ar ? "افتح الحالة" : "Open the case"}
+                      <ArrowUpRight
+                        aria-hidden
+                        className="size-4 transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none rtl:-scale-x-100"
+                      />
+                    </span>
+                  </span>
+                </Link>
+              </StaggerItem>
+            </li>
+          );
+        })}
+      </ul>
+
+      {visible.length === 0 ? (
+        <div className="mt-5 rounded-2xl border border-border p-8 text-center">
+          <p className="text-muted-foreground">
+            {ar ? "لا حالات في هذه الخدمة بعد." : "No cases in this service yet."}
+          </p>
+          <button
+            type="button"
+            onClick={() => onFilterChange("all")}
+            className="mt-4 inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold btn-secondary"
+          >
+            {ar ? "إظهار كل الحالات" : "Show all cases"}
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
