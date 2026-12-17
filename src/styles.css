@@ -5838,7 +5838,7 @@ html.is-zoomed .hdr-bar {
   }
 }
 .sector-wall-group {
-  animation: sector-wall-forward 58s linear infinite;
+  animation: sector-wall-forward 88s linear infinite;
   backface-visibility: hidden;
 }
 .sector-wall-row-reverse .sector-wall-group {
@@ -5846,7 +5846,7 @@ html.is-zoomed .hdr-bar {
 }
 @media (min-width: 1024px) {
   .sector-wall-group {
-    animation-duration: 68s;
+    animation-duration: 132s;
   }
 }
 .sector-wall-row.is-paused .sector-wall-group,
@@ -5859,6 +5859,7 @@ html.tab-hidden .sector-wall-group {
 }
 @media (prefers-reduced-motion: reduce) {
   .sector-wall-row {
+    width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
     padding-inline: 1rem;

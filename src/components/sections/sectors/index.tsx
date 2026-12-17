@@ -103,20 +103,26 @@ export function Sectors({
   // Cards stay grouped by sector (and, from the server selection, by
   // company inside the sector). Sectors are snake-assigned by image
   // count so both rows carry a balanced archive weight, four each.
-  const imagesFor = (sector: Tables<"sectors">) => {
+  const imagesFor = (sector: Tables<"sectors">): (Media | null)[] => {
     const rows = wall.filter((row) => row.sector_id === sector.id);
-    return rows.length ? rows : covers[sector.id] ? [covers[sector.id]!] : [];
+    // A sector never disappears: cover, then a branded placeholder card.
+    return rows.length ? rows : [covers[sector.id] ?? null];
   };
-  const ranked = [...sectors].sort((a, b) => (counts[b.id] ?? 0) - (counts[a.id] ?? 0));
-  const rowSectors: Tables<"sectors">[][] = [[], []];
-  ranked.forEach((sector, index) => {
-    const row = [0, 1, 1, 0][index % 4]!;
-    if (rowSectors[row]!.length < 4) rowSectors[row]!.push(sector);
-    else rowSectors[1 - row]!.push(sector);
-  });
-  // Second row reads in reverse sector order so the same sector never
-  // sits above itself and the two directions feel interleaved.
-  rowSectors[1]!.reverse();
+  // Balanced by company count (11 vs 11): construction/medical/
+  // automotive/agency against beauty/products/business/nonprofit.
+  const rowSlugs = [
+    ["construction", "medical-clinics", "automotive", "agency-b2b"],
+    ["beauty-aesthetics", "products-ecommerce", "business-management", "nonprofit-charity"],
+  ];
+  const rowSectors: Tables<"sectors">[][] = rowSlugs.map((slugs) =>
+    slugs
+      .map((slug) => sectors.find((sector) => sector.slug === slug))
+      .filter((sector): sector is Tables<"sectors"> => Boolean(sector)),
+  );
+  for (const sector of sectors) {
+    if (!rowSectors.flat().includes(sector))
+      rowSectors[rowSectors[0]!.length <= rowSectors[1]!.length ? 0 : 1]!.push(sector);
+  }
 
   const renderRow = (rowIndex: number) => {
     const cards = rowSectors[rowIndex]!.flatMap((sector) =>
@@ -128,7 +134,7 @@ export function Sectors({
         dir="ltr"
         className={`sector-wall-row sector-wall-row-${rowIndex === 0 ? "forward" : "reverse"} flex w-max ${paused ? "is-paused" : ""}`}
       >
-        {[0, 1].map((copy) => (
+        {Array.from({ length: cards.length >= 16 ? 2 : 4 }, (_, copy) => (
           <div
             key={copy}
             aria-hidden={copy > 0 || undefined}
@@ -137,24 +143,28 @@ export function Sectors({
             {cards.map(({ sector, media }, cardIndex) => {
               const duplicate = copy > 0;
               const sectorName = localized(sector, "name", lang);
-              const brand = brandForMedia(media, sector.slug);
+              const brand = media ? brandForMedia(media, sector.slug) : null;
               const company = brand ? (ar ? brand.name_ar : brand.name_en) : "";
               const count = counts[sector.id] ?? 0;
               return (
                 <Link
-                  key={`${sector.id}-${media.id}-${copy}-${cardIndex}`}
+                  key={`${sector.id}-${media?.id ?? "placeholder"}-${copy}-${cardIndex}`}
                   to="/$lang/work/$sector"
                   params={{ lang, sector: sector.slug }}
                   {...(brand ? { hash: `brand-${brand.slug}` } : {})}
                   aria-hidden={duplicate || undefined}
-                  tabIndex={duplicate ? -1 : undefined}
+                  tabIndex={
+                    duplicate || cardIndex !== cards.findIndex((c) => c.sector.id === sector.id)
+                      ? -1
+                      : undefined
+                  }
                   {...(duplicate ? ({ inert: true } as Record<string, unknown>) : {})}
                   aria-label={
                     ar
                       ? `أعمال ${sectorName}${company ? ` — ${company}` : ""}`
                       : `${sectorName} work${company ? ` — ${company}` : ""}`
                   }
-                  className="sector-wall-card group relative me-3 block h-[12.3125rem] w-[9.25rem] shrink-0 overflow-hidden rounded-[1.25rem] border border-white/10 shadow-[0_18px_36px_-20px_rgb(0_0_0/0.9)] max-[380px]:h-[11.3125rem] max-[380px]:w-[8.5rem] sm:me-4 sm:h-[14.6875rem] sm:w-44 lg:h-[17.3125rem] lg:w-52"
+                  className="sector-wall-card group relative me-3 block h-[12.3125rem] w-[9.25rem] shrink-0 overflow-hidden rounded-[1.25rem] border border-white/10 shadow-[0_18px_36px_-20px_rgb(0_0_0/0.9)] max-[380px]:h-[11.3125rem] max-[380px]:w-[8.5rem] sm:me-4 sm:h-[14.6875rem] sm:w-44 lg:h-80 lg:w-60"
                 >
                   <MediaImage
                     media={media}
@@ -162,7 +172,7 @@ export function Sectors({
                     eager
                     ratio="portrait"
                     aspectRatio="3 / 4"
-                    sizes="(max-width: 640px) 148px, (max-width: 1024px) 176px, 208px"
+                    sizes="(max-width: 640px) 148px, (max-width: 1024px) 176px, 240px"
                     altOverride=""
                     className="absolute inset-0 h-full"
                     imageClassName="transition-transform duration-500 ease-out group-hover:scale-105"
@@ -186,7 +196,7 @@ export function Sectors({
                     <span className="type-card-title block text-white [overflow-wrap:normal] [word-break:normal]">
                       <bdi>{sectorName}</bdi>
                     </span>
-                    <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[13px] font-semibold text-white">
+                    <span className="mt-1 flex items-center gap-1 text-[13px] font-semibold text-primary">
                       <bdi dir="ltr" className="bidi-num">
                         {count}
                       </bdi>{" "}

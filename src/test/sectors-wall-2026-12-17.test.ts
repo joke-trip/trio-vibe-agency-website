@@ -10,9 +10,10 @@ const css = read("src/styles.css");
 describe("sectors portrait wall 2026-12-17", () => {
   it("loads a bounded company-grouped wall instead of one cover", () => {
     expect(home).toContain("loadSectorWall");
-    expect(home).toContain(".limit(32)");
+    expect(home).toContain("loadSectorIndex");
+    expect(home).toContain("pickedIds.slice(0, 48)");
     expect(home).toContain("MEDIA_BRAND[row.storage_path]");
-    expect(home).toContain("while (picked.length < 4");
+    expect(home).toContain("BRAND_GROUPS.map((group) => group.slug)");
     expect(home).not.toContain("const sectorWall: never[] = []");
   });
 

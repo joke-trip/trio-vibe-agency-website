@@ -5,7 +5,7 @@ import { parseSettings } from "./settings";
 import { resolveMedia, resolvePaths } from "./media.server";
 import type { Media, MediaRow } from "./content.types";
 import { requestSiteUrl } from "./server-context";
-import { isRemovedMedia, MEDIA_BRAND } from "./brand-groups";
+import { BRAND_GROUPS, isRemovedMedia, MEDIA_BRAND } from "./brand-groups";
 import { COLUMNS, mediaSelect } from "./columns";
 import { cachedContent } from "./server-cache";
 import { suppressedFallbackSlugs } from "./fallback-guard.server";
@@ -91,10 +91,24 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 type PublicClient = ReturnType<typeof createPublicClient>;
 
-/** Sector image counts from narrow rows only. The old query pulled
- *  every sector media row with optimized_paths JSON just to count them
- *  and pick one cover per sector (~170 full rows per cold load). */
-async function loadSectorCounts(client: PublicClient): Promise<Record<string, number>> {
+type SectorIndexRow = {
+  id: string;
+  sector_id: string | null;
+  storage_path: string;
+  brand_slug?: string | null;
+  sort_order?: number | null;
+  width?: number | null;
+  height?: number | null;
+};
+
+/** Sector counts + wall index from narrow rows only. The old query
+ *  pulled every sector media row with optimized_paths JSON just to
+ *  count them; this index is also how the wall picks its images, so
+ *  the full-column fetch afterwards is bounded to the picked ids. */
+async function loadSectorIndex(client: PublicClient): Promise<{
+  counts: Record<string, number>;
+  rows: SectorIndexRow[];
+}> {
   const query = (columns: string) =>
     client
       .from("media")
@@ -102,70 +116,63 @@ async function loadSectorCounts(client: PublicClient): Promise<Record<string, nu
       .eq("visible", true)
       .not("sector_id", "is", null)
       .limit(1000);
-  let result = await query("sector_id,storage_path,brand_slug");
-  if (result.error) result = await query("sector_id,storage_path");
+  let result = await query("id,sector_id,storage_path,brand_slug,sort_order,width,height");
+  if (result.error) result = await query("id,sector_id,storage_path,sort_order,width,height");
+  const rows = (unwrapOr(result, []) as unknown as SectorIndexRow[]).filter(
+    (row) => row.sector_id && !isRemovedMedia(row),
+  );
   const counts: Record<string, number> = {};
-  for (const row of unwrapOr(result, []) as {
-    sector_id: string | null;
-    storage_path: string;
-    brand_slug?: string | null;
-  }[]) {
-    if (row.sector_id && !isRemovedMedia(row))
-      counts[row.sector_id] = (counts[row.sector_id] ?? 0) + 1;
-  }
-  return counts;
+  for (const row of rows) counts[row.sector_id!] = (counts[row.sector_id!] ?? 0) + 1;
+  return { counts, rows };
 }
 
-/** Sector wall: up to four portrait-friendly images per sector for the
- *  two counter-moving home rows, grouped round-robin by company so a
- *  sector block never shows one company four times while others wait.
- *  One bounded probe per sector (limit 32) replaces the old cover-only
- *  probe; the first wall image doubles as the sector cover. */
-async function loadSectorWall(client: PublicClient, sectorIds: string[]): Promise<MediaRow[]> {
-  const probes = sectorIds
-    .filter((id) => UUID_RE.test(id))
-    .map(async (sectorId) => {
-      const query = (columns: typeof MEDIA_COLUMNS) =>
-        client
-          .from("media")
-          .select(columns)
-          .eq("visible", true)
-          .eq("sector_id", sectorId)
-          .order("sort_order")
-          .limit(32);
-      let result = await query(MEDIA_COLUMNS);
-      if (result.error) result = (await query(COLUMNS.media_base)) as typeof result;
-      const rows = (unwrapOr(result, []) as unknown as MediaRow[]).filter(
-        (row) => !isRemovedMedia(row),
-      );
-      const byBrand = new Map<string, MediaRow[]>();
-      for (const row of rows) {
-        const brand =
-          (row as MediaRow & { brand_slug?: string | null }).brand_slug ||
-          MEDIA_BRAND[row.storage_path] ||
-          row.id;
-        byBrand.set(brand, [...(byBrand.get(brand) ?? []), row]);
-      }
-      // Portrait cards crop least when the source is already near 3/4.
-      for (const list of byBrand.values()) {
-        list.sort((a, b) => {
-          const score = (row: MediaRow) =>
-            row.width > 0 && row.height > 0 ? Math.abs(Math.log(row.width / row.height / 0.75)) : 9;
-          return score(a) - score(b) || (a.sort_order ?? 0) - (b.sort_order ?? 0);
-        });
-      }
-      const picked: MediaRow[] = [];
-      const queues = [...byBrand.values()];
-      while (picked.length < 4 && queues.some((queue) => queue.length)) {
-        for (const queue of queues) {
-          const next = queue.shift();
-          if (next) picked.push(next);
-          if (picked.length >= 4) break;
-        }
-      }
-      return picked;
-    });
-  return (await Promise.all(probes)).flat();
+/** Sector wall: two images per company, grouped contiguously
+ *  company-by-company inside each sector (all 22 companies, cap 43),
+ *  picked from the narrow index; only the picked ids are fetched with
+ *  full columns. The first wall image doubles as the sector cover. */
+async function loadSectorWall(
+  client: PublicClient,
+  indexRows: SectorIndexRow[],
+  sectorSlugById: Map<string, string>,
+): Promise<MediaRow[]> {
+  const byBrand = new Map<string, SectorIndexRow[]>();
+  for (const row of indexRows) {
+    const brand = row.brand_slug || MEDIA_BRAND[row.storage_path];
+    if (!brand) continue;
+    byBrand.set(brand, [...(byBrand.get(brand) ?? []), row]);
+  }
+  const score = (row: SectorIndexRow) =>
+    row.width && row.height ? Math.abs(Math.log(row.width / row.height / 0.75)) : 9;
+  const pickedIds: string[] = [];
+  const orderedBrands = [
+    ...BRAND_GROUPS.map((group) => group.slug),
+    ...[...byBrand.keys()].filter((slug) => !BRAND_GROUPS.some((g) => g.slug === slug)),
+  ];
+  for (const slug of orderedBrands) {
+    const list = [...(byBrand.get(slug) ?? [])].sort(
+      (a, b) => score(a) - score(b) || (a.sort_order ?? 0) - (b.sort_order ?? 0),
+    );
+    if (!list.length) continue;
+    // Best portrait fit plus a mid-archive second image for variety.
+    const picks = [list[0]!, list[Math.floor(list.length / 2)]!].filter(
+      (row, index, all) => all.findIndex((r) => r.id === row.id) === index,
+    );
+    for (const row of picks) {
+      if (sectorSlugById.has(row.sector_id!)) pickedIds.push(row.id);
+    }
+    if (pickedIds.length >= 48) break;
+  }
+  const ids = pickedIds.slice(0, 48).filter((id) => UUID_RE.test(id));
+  if (!ids.length) return [];
+  const query = (columns: typeof MEDIA_COLUMNS) =>
+    client.from("media").select(columns).eq("visible", true).in("id", ids).limit(ids.length);
+  let result = await query(MEDIA_COLUMNS);
+  if (result.error) result = (await query(COLUMNS.media_base)) as typeof result;
+  const fetched = unwrapOr(result, []) as unknown as MediaRow[];
+  const order = new Map(ids.map((id, index) => [id, index]));
+  return fetched
+    .filter((row) => !isRemovedMedia(row))
+    .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
 }
 
 /** Media rows referenced by id (section/article covers): bounded by
@@ -494,19 +501,24 @@ async function loadHomeContent(lang: "en" | "ar", scope: Scope) {
   // Media in three bounded pieces (counts / covers / referenced),
   // all parallel; "work" needs counts only, "services" none.
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const [sectorCounts, coverRows, mediaRows, brandUrls] = await Promise.all([
-    needsSectors ? loadSectorCounts(client) : Promise.resolve({} as Record<string, number>),
-    home || full
-      ? loadSectorWall(
-          client,
-          mergedSectorsRaw.map((s) => s.id),
-        )
-      : Promise.resolve([] as MediaRow[]),
+  const [sectorIndex, mediaRows, brandUrls] = await Promise.all([
+    needsSectors
+      ? loadSectorIndex(client)
+      : Promise.resolve({ counts: {} as Record<string, number>, rows: [] as SectorIndexRow[] }),
     home || full ? loadReferencedMedia(client, [...ids]) : Promise.resolve([] as MediaRow[]),
     // Documents link to the stable /downloads route below; signing
     // them here only minted expiring URLs nobody rendered.
     resolvePaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]),
   ]);
+  const sectorCounts = sectorIndex.counts;
+  const coverRows =
+    home || full
+      ? await loadSectorWall(
+          client,
+          sectorIndex.rows,
+          new Map(mergedSectorsRaw.map((s) => [s.id, s.slug])),
+        )
+      : [];
   const [media, sectorSigned] = await Promise.all([
     resolveMedia(supabaseAdmin, mediaRows),
     resolveMedia(supabaseAdmin, coverRows),

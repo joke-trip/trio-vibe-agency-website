@@ -29,6 +29,7 @@ export function MediaImage({
   className = "",
   imageClassName = "",
   eager = false,
+  priority = false,
   contain = false,
   textSafe = false,
   aspectRatio,
@@ -43,6 +44,7 @@ export function MediaImage({
   className?: string | undefined;
   imageClassName?: string | undefined;
   eager?: boolean | undefined;
+  priority?: boolean | undefined;
   contain?: boolean | undefined;
   textSafe?: boolean | undefined;
   aspectRatio?: string | null | undefined;
@@ -84,9 +86,11 @@ export function MediaImage({
     : cleanedRaw;
   const alt = altOverride ?? cleaned ?? altFallback;
   const finalAlt =
-    alt ||
-    altFallback ||
-    (lang === "ar" ? "عمل تصميم من أرشيف Trio Vibe" : "Design work from the Trio Vibe archive");
+    altOverride === ""
+      ? ""
+      : alt ||
+        altFallback ||
+        (lang === "ar" ? "عمل تصميم من أرشيف Trio Vibe" : "Design work from the Trio Vibe archive");
   // Missing/invalid dimensions must not produce "undefined / undefined"
   // (silently dropped, collapsing the slot); fall back to classic 4/3.
   const naturalRatio =
@@ -124,7 +128,7 @@ export function MediaImage({
           width={media.width}
           height={media.height}
           loading={eager ? "eager" : "lazy"}
-          fetchPriority={eager ? "high" : "low"}
+          fetchPriority={priority ? "high" : "low"}
           decoding="async"
           className={`h-full w-full ${fitContain ? `object-contain object-center ${textSafe ? "p-1 sm:p-2" : ""}` : "object-cover"} ${imageClassName}`}
           style={{ objectPosition }}

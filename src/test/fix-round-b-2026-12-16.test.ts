@@ -60,11 +60,11 @@ describe("home-path egress bounds", () => {
   const home = read("src/lib/home.functions.ts");
 
   it("media counts use narrow columns with an explicit limit", () => {
-    expect(home).toContain('"sector_id,storage_path,brand_slug"');
+    expect(home).toContain('"id,sector_id,storage_path,brand_slug,sort_order,width,height"');
     expect(home).toContain(".limit(1000)");
   });
 
-  it("sector wall is a limit(32) probe per sector, not the whole archive", () => {
+  it("sector wall picks from the narrow index, full fetch bounded to picked ids", () => {
     expect(home).toContain('.order("sort_order")');
     expect(home).toContain(".limit(32)");
     expect(home).not.toContain("sector_id.not.is.null,id.in.");
