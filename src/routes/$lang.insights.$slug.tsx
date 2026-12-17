@@ -20,6 +20,7 @@ import { trackEvent } from "@/lib/analytics";
 import { ogArticleSeeds } from "@/lib/og-articles";
 import { detectiveRoleById, detectiveRoleForCategory } from "@/lib/detective-system";
 import { DetectiveRoleCard } from "@/components/ui/detective-role";
+import { scrollToElement } from "@/lib/smooth-scroll";
 
 export const Route = createFileRoute("/$lang/insights/$slug")({
   loader: async ({ params }) => {
@@ -114,18 +115,20 @@ function ArticleRoute() {
     return (line ? headingIdByLine.get(line) : undefined) ?? headingId(text.trim());
   };
   useEffect(() => { trackEvent("article_read", { language: lang }); }, [lang, article.id]);
-  // TOC anchors: a plain hash jump was unreliable on the live article
-  // (the PageSpeed heading changed the hash without moving — smooth
-  // scrolling and the fixed header fight the native jump). Scroll to
-  // the heading explicitly, honouring reduced motion, and keep the
-  // href so the link still works without JavaScript.
+  // TOC anchors: scroll through Lenis when it is active — a native
+  // smooth jump started during a Lenis wheel animation is overridden
+  // by it, so the first click changed the hash without moving. Keep
+  // the href so the link still works without JavaScript.
   const jumpToHeading = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
     event.preventDefault();
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-    window.history.replaceState(null, "", `#${id}`);
+    // Write the hash through the native History prototype, bypassing
+    // the router's patched replaceState: the router reacts to hash
+    // changes with its own scrollIntoView (landing 240px short from
+    // stacked scroll-padding + scroll-margin), cancelling this jump.
+    History.prototype.replaceState.call(window.history, window.history.state, "", `#${id}`);
+    scrollToElement(target);
   };
   return <main className="container-site pb-16 page-top">
     <nav aria-label={lang === "ar" ? "مسار التنقل" : "Breadcrumb"} className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><SmartLink className="inline-flex min-h-11 min-w-11 items-center justify-center" href={`/${lang}`}>Trio Vibe</SmartLink><span aria-hidden>/</span><SmartLink className="inline-flex min-h-11 min-w-11 items-center justify-center" href={`/${lang}/insights`}>{lang === "ar" ? "المقالات" : "Articles"}</SmartLink>{category ? <><span aria-hidden>/</span><SmartLink className="inline-flex min-h-11 min-w-11 items-center justify-center" href={`/${lang}/insights/category/${category.slug}`}>{localized(category, "title", lang)}</SmartLink></> : null}</nav>

@@ -141,4 +141,20 @@ describe("wiring that needs a real browser (source assertions)", () => {
     const sectors = read("components/sections/sectors/index.tsx");
     expect(sectors).toContain("textSafe className=\"aspect-[16/10]!");
   });
+
+  it("article TOC jumps go through Lenis, not native smooth scroll", () => {
+    // A native smooth jump during a Lenis wheel animation is overridden
+    // by Lenis: first click changed the hash without moving.
+    const article = read("routes/$lang.insights.$slug.tsx");
+    expect(article).toContain("scrollToElement(target)");
+    expect(article).not.toContain("target.scrollIntoView");
+    // Router-patched replaceState would react with its own
+    // scrollIntoView and cancel the jump; write the hash natively.
+    expect(article).toContain("History.prototype.replaceState.call");
+    const root = read("routes/__root.tsx");
+    expect(root).toContain("registerLenis(lenis)");
+    expect(root).toContain("registerLenis(null)");
+    const helper = read("lib/smooth-scroll.ts");
+    expect(helper).toContain("lenis.scrollTo(top)");
+  });
 });

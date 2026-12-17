@@ -19,6 +19,7 @@ import poppins700 from "@fontsource/poppins/files/poppins-latin-700-normal.woff2
 import { BackgroundGlow } from "@/components/layout/background-glow";
 import { SmartLink } from "@/components/ui/internal-link";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
+import { registerLenis } from "@/lib/smooth-scroll";
 
 function ChromeLinks({ lang }: { lang: "en" | "ar" }) {
   const ar = lang === "ar";
@@ -296,6 +297,7 @@ function RootComponent() {
       import("lenis")
         .then(({ default: Lenis }) => {
           const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
+          registerLenis(lenis);
           let frame = 0;
           const raf = (time: number) => {
             lenis.raf(time);
@@ -304,6 +306,7 @@ function RootComponent() {
           frame = requestAnimationFrame(raf);
           cleanup = () => {
             cancelAnimationFrame(frame);
+            registerLenis(null);
             lenis.destroy();
           };
         })
