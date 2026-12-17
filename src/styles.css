@@ -557,9 +557,9 @@ html[dir="rtl"] h4 {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
-html[dir="rtl"] .filter-scroll {
-  mask-image: linear-gradient(to left, black 92%, transparent);
-}
+/* No mask on filter strips: iOS Safari can drop paint of a masked
+   horizontal scroller entirely (blank black band, controls present
+   but invisible — Construction sector/company strips, 2026-12-17). */
 /* No global img height/object-fit here: an unlayered rule beats Tailwind's
    layered height/object-fit utilities (it stretched the services detective to
    its natural 760px height and cropped contain images). Sizing/fit is set
@@ -3716,11 +3716,17 @@ a.will-change-transform:focus-visible,
     /* 42vw leaves a clear peek of the third card at 360-428px so the
        row reads as swipeable; the title size below keeps the longest
        one-word title ("Construction") on one line inside it. */
-    width: min(11.5rem, 42vw);
+    /* Container is 100vw-2rem with 0.5rem row padding and 0.75rem
+       gaps: (100vw-5.5rem)/2 leaves a 24px peek of the third card
+       inside the container at 360/390/428 (42vw peeked only past
+       the container edge, so phones showed two full cards). */
+    width: min(11.5rem, calc((100vw - 5.5rem) / 2));
   }
   #sectors h3 {
     min-height: 0;
-    font-size: 1.125rem;
+    /* 15px keeps "Construction" (~115px) on one line in the
+       136px card at 360px after footer padding. */
+    font-size: 0.9375rem;
   }
   #sectors .container-site > p {
     margin-top: 0.75rem;
@@ -4348,6 +4354,19 @@ html[dir="rtl"] h4 {
    ===================================================================== */
 .site-header {
   isolation: isolate;
+}
+/* Scrolled: mask the floating bar's surround so content fragments do
+   not peek through the gap above/beside/below it. Bar shape itself
+   is untouched; the scrim fades out 14px below the bar. */
+.site-header.is-shrunk::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  bottom: -14px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, #050403 calc(100% - 14px), transparent);
 }
 .container-site {
   width: min(100% - 2rem, 80rem);
@@ -5181,7 +5200,6 @@ html.tab-hidden .welcome3d * {
   scroll-snap-type: x proximity;
   padding-block: 0.3rem;
   scrollbar-width: none;
-  mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
 }
 .filter-scroll > * {
   scroll-snap-align: start;

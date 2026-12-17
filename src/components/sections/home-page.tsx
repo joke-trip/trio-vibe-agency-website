@@ -201,6 +201,11 @@ export function HomePage({ content }: { content: HomeContent }) {
             tag={lang === "en" ? "Your move." : "دورك الآن."}
             className="pointer-events-none absolute bottom-5 start-5 z-0 hidden w-24 lg:block lg:w-28"
           />
+          {/* The character carrying this tag is desktop-only, so the
+              tag itself shows in flow on phones instead of vanishing. */}
+          <p className="relative z-10 mb-3 lg:hidden">
+            <span className="tag-outline">{lang === "en" ? "Your move." : "دورك الآن."}</span>
+          </p>
           <p className="eyebrow relative z-10">
             {lang === "en" ? "10 — Let's build" : "10 — لنبدأ"}
           </p>

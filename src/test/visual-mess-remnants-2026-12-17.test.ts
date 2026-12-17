@@ -33,7 +33,7 @@ describe("visual mess remnants 2026-12-17", () => {
   });
 
   it("sector row peeks, eyebrow ranges isolate, contact bidi is explicit", () => {
-    expect(read("src/styles.css")).toContain("width: min(11.5rem, 42vw)");
+    expect(read("src/styles.css")).toContain("width: min(11.5rem, calc((100vw - 5.5rem) / 2))");
     expect(read("src/components/ui/section-shell.tsx")).toContain("EyebrowText");
     expect(read("src/routes/$lang.services.index.tsx")).toContain(
       '<bdi dir="ltr" className="tabular-nums">',

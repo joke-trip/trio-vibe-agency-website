@@ -84,7 +84,7 @@ export function Sectors({
           : `${total} ${imageWord(total, ar)} of our actual work across ${sectors.length} ${sectorWord(sectors.length, ar)}. Pick yours and see the work directly.`
       }
     >
-      <Stagger className="flex snap-x snap-mandatory overflow-x-auto scroll-px-4 px-1 pb-3 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 gap-4">
+      <Stagger className="flex snap-x snap-mandatory overflow-x-auto scroll-px-4 px-1 pb-3 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 gap-3 sm:gap-4">
         {sectors.map((sector) => (
           <StaggerItem key={sector.id} className="w-56 shrink-0 snap-start sm:w-auto">
             <Link
@@ -129,7 +129,7 @@ export function Sectors({
                   </span>
                 </div>
               )}
-              <div className="flex flex-1 items-start p-3 sm:p-4">
+              <div className="flex flex-1 items-start p-2.5 sm:p-4">
                 <h3 className="type-card-title min-h-[3.5rem] min-w-0 flex-1 [overflow-wrap:normal] [word-break:normal] sm:min-h-0">
                   <bdi>{localized(sector, "name", lang)}</bdi>
                 </h3>

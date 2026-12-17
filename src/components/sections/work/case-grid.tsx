@@ -88,7 +88,7 @@ export function CaseGrid({
               type="button"
               aria-pressed={active}
               onClick={() => onFilterChange(active ? "all" : area.id)}
-              className={`${chipClass(active)} ${(serviceAreas.length + 1) % 2 === 1 && areaIndex === serviceAreas.length - 1 ? "col-span-2 sm:col-span-1" : ""}`}
+              className={`${chipClass(active)} ${(serviceAreas.length + 1) % 2 === 1 && areaIndex === serviceAreas.length - 1 ? "col-span-2 w-[calc((100%-0.5rem)/2)] justify-self-center sm:col-span-1 sm:w-auto" : ""}`}
             >
               <bdi>{ar ? area.title_ar : area.title_en}</bdi>
               <bdi dir="ltr" className="bidi-num text-xs opacity-80">

@@ -224,15 +224,15 @@ function SectorRoute() {
                 <>
                   النطاقات المنشورة: الانطلاق{" "}
                   <bdi dir="ltr" className="bidi-num">
-                    $250–800
+                    $250–$800
                   </bdi>{" "}
                   دولار للمشروع، النمو{" "}
                   <bdi dir="ltr" className="bidi-num">
-                    $400–1,200
+                    $400–$1,200
                   </bdi>{" "}
                   دولار شهريًا، الشريك{" "}
                   <bdi dir="ltr" className="bidi-num">
-                    $1,000–3,000
+                    $1,000–$3,000
                   </bdi>{" "}
                   دولار شهريًا. السعر والمدة النهائيان يُثبتان في العرض المكتوب.
                 </>
@@ -240,15 +240,15 @@ function SectorRoute() {
                 <>
                   Published ranges: Launch{" "}
                   <bdi dir="ltr" className="bidi-num">
-                    $250–800
+                    $250–$800
                   </bdi>{" "}
                   per project, Growth{" "}
                   <bdi dir="ltr" className="bidi-num">
-                    $400–1,200
+                    $400–$1,200
                   </bdi>{" "}
                   per month, Partner{" "}
                   <bdi dir="ltr" className="bidi-num">
-                    $1,000–3,000
+                    $1,000–$3,000
                   </bdi>{" "}
                   per month. Final price and timeline are fixed in the written proposal.
                 </>

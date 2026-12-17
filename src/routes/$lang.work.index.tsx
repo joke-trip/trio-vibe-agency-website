@@ -71,8 +71,8 @@ function WorkRoute() {
         </h1>
         <p className="type-lead mt-2 max-w-2xl text-muted-foreground">
           {ar
-            ? "عشرين دراسة حالة ظاهرة كلها — فلتر بالخدمة وافتح الحالة اللي تهمك. وبعدها أرشيف الصور واللوجوهات."
-            : "All twenty case studies, visible at once — filter by service and open the case you care about. The image and logo archive follows."}
+            ? "عشرين دراسة حالة — فلتر بالخدمة وافتح الحالة اللي تهمك. وبعدها أرشيف الصور واللوجوهات."
+            : "Twenty case studies — filter by service and open the case you care about. The image and logo archive follows."}
         </p>
       </section>
 
