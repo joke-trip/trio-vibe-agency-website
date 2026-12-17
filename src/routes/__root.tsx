@@ -216,9 +216,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: "theme-color", content: "#050403" },
         { name: "color-scheme", content: "dark" },
         {
-          title: ar
-            ? "الصفحة غير موجودة — Trio Vibe"
-            : "Trio Vibe — Marketing Agency in Egypt, Saudi Arabia & the UAE",
+          // Brand-only title: every real page overrides it in its own
+          // head and the catch-all owns the 404 title. A language-
+          // specific title here surfaced during pending language
+          // switches, when the child head had not committed yet and
+          // the retained root match still carried the old language
+          // (Arabic 404 title flashing on an English switch, iPhone
+          // 2026-12-17).
+          title: "Trio Vibe",
         },
         {
           name: "description",

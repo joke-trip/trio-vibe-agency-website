@@ -33,7 +33,10 @@ export const getRouter = () => {
     defaultPreloadStaleTime: 0,
     defaultPreload: "intent",
     defaultPendingComponent: PendingSkeleton,
-    defaultPendingMs: 450,
+    // Keep the previous (coherent) page painted through ordinary
+    // loader latency; the skeleton is for genuinely slow loads only,
+    // so a language switch never flashes a mixed pending state.
+    defaultPendingMs: 800,
     defaultPendingMinMs: 0,
   });
 
