@@ -21,6 +21,7 @@ import { armAfterHydration } from "@/lib/arm-after-hydration";
 import { SmartLink } from "@/components/ui/internal-link";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
 import { registerLenis, stopLenisInertia } from "@/lib/smooth-scroll";
+import { presentedArabic } from "@/lib/presented-lang";
 
 function ChromeLinks({ lang }: { lang: "en" | "ar" }) {
   const ar = lang === "ar";
@@ -291,8 +292,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const arabic = pathname.startsWith("/ar");
+  const arabic = useRouterState({ select: presentedArabic });
   // Self-hosted type: Poppins for Latin/digits and IBM Plex Sans
   // Arabic for Arabic glyphs. STV awaits a written webfont licence.
   return (
@@ -454,6 +454,7 @@ function RootComponent() {
       "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='38%25' r='75%25'%3E%3Cstop offset='0%25' stop-color='%232b1a0e'/%3E%3Cstop offset='100%25' stop-color='%23050403'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23g)'/%3E%3Cellipse cx='400' cy='300' rx='190' ry='64' fill='none' stroke='%23f17f21' stroke-opacity='.55' stroke-width='3'/%3E%3Ccircle cx='400' cy='300' r='7' fill='%23f17f21'/%3E%3C/svg%3E";
     const swap = (img: HTMLImageElement) => {
       if (!(img.currentSrc || img.src).includes("media.triovibe.agency")) return;
+      if ((img.currentSrc || img.src).includes("/brand-logos/")) return;
       img.removeAttribute("srcset");
       img.src = placeholder;
     };
@@ -495,11 +496,11 @@ function RootComponent() {
   // one-shot entrance is never restarted by scrolling back to it. Header
   // and loader animations are excluded and always keep running.
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const arabic = useRouterState({ select: presentedArabic });
   useEffect(() => {
-    const arabic = pathname.startsWith("/ar");
     document.documentElement.lang = arabic ? "ar" : "en";
     document.documentElement.dir = arabic ? "rtl" : "ltr";
-  }, [pathname]);
+  }, [arabic]);
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

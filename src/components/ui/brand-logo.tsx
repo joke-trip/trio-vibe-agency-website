@@ -37,12 +37,14 @@ export function BrandLogo({
   lang,
   size = "md",
   eager = false,
+  priority = false,
 }: {
   brand: BrandGroup;
   items?: Media[];
   lang: "ar" | "en";
   size?: "xs" | "sm" | "md";
   eager?: boolean;
+  priority?: boolean;
 }) {
   const name = lang === "ar" ? brand.name_ar : brand.name_en;
   const box =
@@ -85,7 +87,7 @@ export function BrandLogo({
         height={h}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
-        fetchPriority={eager ? "auto" : "low"}
+        fetchPriority={priority ? "high" : "low"}
         className={`absolute inset-0 h-full w-full object-contain ${pad}`}
         onError={(event) => {
           event.currentTarget.style.display = "none";

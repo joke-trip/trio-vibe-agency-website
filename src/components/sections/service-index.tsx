@@ -342,27 +342,27 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
               aria-labelledby={`services-${group.key}-title`}
               className="scroll-mt-28"
             >
-              <div className="flex items-center gap-4 sm:gap-5">
+              <div className="flex items-center gap-3 sm:gap-5">
                 <span
                   dir="ltr"
-                  className="grid size-14 shrink-0 place-items-center rounded-2xl border border-primary/60 bg-black type-card-title tabular-nums text-primary sm:size-16 sm:text-xl"
+                  className="grid size-12 shrink-0 place-items-center rounded-2xl border border-primary/60 bg-black type-card-title tabular-nums text-primary sm:size-16 sm:text-xl"
                 >
                   {String(groupIndex + 1).padStart(2, "0")}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <GroupIcon aria-hidden className="size-6 shrink-0 text-primary" />
+                    <GroupIcon aria-hidden className="size-5 shrink-0 text-primary sm:size-6" />
                     <AnimatedHeading
                       id={`services-${group.key}-title`}
                       text={ar ? group.name_ar : group.name_en}
-                      className="type-title"
+                      className="type-title min-w-0 flex-1 basis-48 [text-wrap:pretty]"
                     />
-                    <span className="text-sm font-medium text-foreground/70">
-                      {group.items.length} {serviceWord(group.items.length, ar)}
-                    </span>
                   </div>
                   <p className="type-body mt-1.5 max-w-2xl text-foreground/80">
-                    {ar ? group.intro_ar : group.intro_en}
+                    {ar ? group.intro_ar : group.intro_en}{" "}
+                    <span className="whitespace-nowrap font-semibold text-primary">
+                      · {group.items.length} {serviceWord(group.items.length, ar)}
+                    </span>
                   </p>
                 </div>
                 <img
@@ -384,11 +384,11 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
                     <Link
                       to="/$lang/services/$slug"
                       params={{ lang, slug: item.slug }}
-                      className="group grid min-h-11 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-0.5 rounded-xl px-2 py-3 transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:grid-cols-[auto_minmax(0,4fr)_minmax(0,6fr)_auto] sm:gap-x-5"
+                      className="group grid min-h-11 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-xl px-2 py-3 transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:grid-cols-[auto_minmax(0,4fr)_minmax(0,6fr)_auto] sm:gap-x-5"
                     >
                       <span
                         aria-hidden
-                        className={`row-span-2 grid shrink-0 place-items-center overflow-hidden rounded-xl border border-primary/30 bg-black transition-colors group-hover:border-primary sm:row-span-1 ${item.nested ? "size-10" : "size-12"}`}
+                        className={`row-span-2 grid shrink-0 place-items-center overflow-hidden rounded-xl border border-primary/30 bg-black transition-colors group-hover:border-primary sm:row-span-1 ${item.nested ? "size-9 sm:size-10" : "size-10 sm:size-12"}`}
                       >
                         <img
                           src={itemProp(item)}
@@ -403,7 +403,7 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
                         />
                       </span>
                       <span
-                        className={`type-card-title col-start-2 group-hover:text-primary ${item.nested ? "ps-3" : ""}`}
+                        className={`type-list-title col-start-2 group-hover:text-primary ${item.nested ? "ps-2" : ""}`}
                       >
                         {ar ? item.ar : item.en}
                       </span>

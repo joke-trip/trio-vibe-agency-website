@@ -25,8 +25,8 @@ describe("unified typography system 2026-12-17", () => {
     ]) {
       expect(css).toContain(`@utility ${role}`);
     }
-    expect(css).toMatch(/html\[dir="rtl"\] \.type-title \{\s*line-height: 1\.42;/);
-    expect(css).toMatch(/html\[dir="rtl"\] \.type-card-title \{\s*line-height: 1\.45;/);
+    expect(css).toMatch(/html\[dir="rtl"\] \.type-title \{[^}]*line-height: 1\.42;/);
+    expect(css).toMatch(/html\[dir="rtl"\] \.type-card-title \{[^}]*line-height: 1\.45;/);
     expect(css).not.toContain("--type-leading-5: max(");
   });
 

@@ -151,11 +151,12 @@ decisive motion — no word dancing, no bouncing, no orange wash over text.
 - Stacks: `--font-heading` = Poppins, Alexandria, IBM Plex Sans Arabic
   (Arabic headings Alexandria); `--font-body` = Poppins, IBM Plex Sans
   Arabic (Arabic body/UI). No STV without a written web licence.
-- Roles: `type-display`, `type-title`, `type-card-title`, `type-lead`,
+- Roles: `type-display`, `type-title`, `type-card-title`, `type-list-title`
+  (dense list rows, 1.125rem), `type-lead`,
   `type-body`, `type-body-sm`, `type-caption`, `eyebrow`,
   `type-button-label`. Same role = same rendering on every template;
   title length never shrinks a title.
-- Arabic leading: display 1.32, title 1.42, card-title 1.45, lead 1.8,
+- Arabic leading: display 1.32, title 1.42, card/list-title 1.45, lead 1.8,
   body 1.85. Letter-spacing 0 in Arabic.
 - Readable floor 13px (`--text-xs` 0.8125rem, `--text-sm` 0.9375rem).
 - Owner-directed, never "fix": logo tagline `you imagine, we creat`,
@@ -177,3 +178,11 @@ decisive motion — no word dancing, no bouncing, no orange wash over text.
 - Jump/fast scroll/Back/reload/language switch: zero hidden in-viewport
   headings, zero re-hide on scroll-up, zero double motion. SSR/no-JS/
   reduced-motion show complete content.
+
+- iPhone acceptance guards: stats/eyebrow rest on near-black panels
+  (`.proof-results`/`.proof-eyebrow`), never orange-on-orange; the logo
+  marquee viewport is never masked (iOS Safari blanks masked ancestors
+  of wide animated tracks) — edge fades are gradient overlays, the track
+  is two explicit groups looping `translate3d(-50%)`; `<html lang/dir>`
+  follows presented matches (`src/lib/presented-lang.ts`), not the
+  pending URL, so Back never paints the old language in the new dir.

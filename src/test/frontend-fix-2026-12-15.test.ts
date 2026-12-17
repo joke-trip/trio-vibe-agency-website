@@ -25,7 +25,9 @@ describe("frontend fix round 2026-12-15", () => {
   it("partner logos lazy except first strip items, with name fallback", () => {
     const logo = read("src/components/ui/brand-logo.tsx");
     expect(logo).toContain('loading={eager ? "eager":"lazy"}');
-    expect(read("src/components/sections/partners/index.tsx")).toContain("eager={index < 6}");
+    expect(read("src/components/sections/partners/index.tsx")).toContain(
+      "eager priority={index < 8}",
+    );
   });
   it("offscreen observers defer past hydration", () => {
     // Both observers arm via armAfterHydration (load + DOM-mutation

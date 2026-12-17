@@ -53,7 +53,7 @@ const RESULTS = [
 function ResultsGrid({ lang, roomy = false }: { lang: Lang; roomy?: boolean }) {
   const ar = lang === "ar";
   return (
-    <Stagger className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
+    <Stagger className="proof-results grid grid-cols-2 border-y border-border lg:grid-cols-4">
       {RESULTS.map((stat, index) => (
         <StaggerItem
           key={stat.id}
@@ -109,7 +109,7 @@ export function Proof({
     return (
       <section id="proof" className="relative py-3 sm:py-6">
         <div className="container-site">
-          <h2 className="eyebrow mb-5">{ar ? "01 — النتائج" : "01 — Results"}</h2>
+          <h2 className="eyebrow proof-eyebrow mb-5">{ar ? "01 — النتائج" : "01 — Results"}</h2>
           <ResultsGrid lang={lang} />
         </div>
       </section>

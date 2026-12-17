@@ -76,28 +76,37 @@ export function Partners({ lang }: { lang: Lang }) {
           className={`marquee-track flex w-max items-center ${userPaused || touchPaused || hoverPaused ? "is-paused" : ""}`}
           style={{ animationDuration: "70s" }}
         >
-          {[...brands, ...brands].map((brand, index) => {
-            const duplicate = index >= brands.length;
-            const name = ar ? brand.name_ar : brand.name_en;
-            return (
-              <Link
-                key={`${brand.slug}-${index}`}
-                to="/$lang/work/$sector"
-                params={{ lang, sector: brand.sectorSlug }}
-                hash={`brand-${brand.slug}`}
-                aria-hidden={duplicate || undefined}
-                tabIndex={duplicate ? -1 : undefined}
-                {...(duplicate ? ({ inert: true } as Record<string, unknown>) : {})}
-                aria-label={ar ? `أعمال ${name}` : `${name} work`}
-                className="group me-4 flex h-[8.75rem] w-40 shrink-0 flex-col items-center justify-start gap-2.5 rounded-2xl px-2 py-2.5 transition-colors hover:bg-card/60 focus-visible:bg-card/60 sm:me-6 sm:h-40 sm:w-48"
-              >
-                <BrandLogo brand={brand} lang={lang} eager={index < 6} />
-                <span className="line-clamp-3 flex min-h-[3.75rem] max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
-                  {name}
-                </span>
-              </Link>
-            );
-          })}
+          {[0, 1].map((copy) => (
+            <div
+              key={copy}
+              aria-hidden={copy === 1 || undefined}
+              className="flex shrink-0 items-center"
+            >
+              {brands.map((brand, brandIndex) => {
+                const index = copy * brands.length + brandIndex;
+                const duplicate = copy === 1;
+                const name = ar ? brand.name_ar : brand.name_en;
+                return (
+                  <Link
+                    key={`${brand.slug}-${index}`}
+                    to="/$lang/work/$sector"
+                    params={{ lang, sector: brand.sectorSlug }}
+                    hash={`brand-${brand.slug}`}
+                    aria-hidden={duplicate || undefined}
+                    tabIndex={duplicate ? -1 : undefined}
+                    {...(duplicate ? ({ inert: true } as Record<string, unknown>) : {})}
+                    aria-label={ar ? `أعمال ${name}` : `${name} work`}
+                    className="group me-4 flex h-44 w-40 shrink-0 flex-col items-center justify-start gap-2.5 rounded-2xl px-2 py-2.5 transition-colors hover:bg-card/60 focus-visible:bg-card/60 sm:me-6 sm:h-48 sm:w-48"
+                  >
+                    <BrandLogo brand={brand} lang={lang} eager priority={index < 8} />
+                    <span className="line-clamp-3 flex min-h-[3.75rem] max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
+                      {name}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
     </section>
