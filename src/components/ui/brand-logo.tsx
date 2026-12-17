@@ -13,10 +13,14 @@ import type { Media } from "@/lib/content.types";
 // acceptance 2026-12-17). Where the mark separates cleanly from the baked
 // name, LOGO_MARK_CROP shows only the mark region of the same asset via
 // an SVG viewBox (no redrawn or invented logo) and the localised caption
-// beside it is the single visible name. Wordmark-only assets (Rosel,
-// Coterie, WEBOOST) and the Arabic calligraphy mark (Majaz) keep the
-// full asset; partners/index.tsx suppresses the caption there instead
-// of repeating the name. The name fallback renders only if the image
+// beside it is the single visible name. Every crop was rechecked against
+// the asset alpha channel on 2026-12-17 so no letter fragment survives
+// at a crop edge (YOUTH previously showed the left arm of its baked Y).
+// Wordmark/calligraphy assets and marks that cannot be separated from
+// the baked name by any rectangle (Dr Marwa, MARVY, Baqiyat, the liver
+// & kidney association) keep the full asset; partners/index.tsx
+// suppresses the caption there instead of repeating the name. The name
+// fallback renders only if the image
 // actually fails to load, never behind a transparent logo. Admin media
 // overrides keep working for grouping/naming; unknown custom slugs fall
 // back to the name.
@@ -53,20 +57,18 @@ const LOGO_DIMS: Record<string, [number, number]> = {
  * mark: their asset is a wordmark or calligraphy that is the name.
  */
 const LOGO_MARK_CROP: Record<string, [number, number, number, number]> = {
-  "alkhalid-clinic": [0, 0, 320, 166],
+  "alkhalid-clinic": [0, 0, 320, 164],
   "anchor-construction": [0, 0, 320, 199],
   "angy-clinics": [86, 0, 134, 266],
   "comfort-serve": [105, 0, 110, 121],
   "dr-ahmed-gamal": [62, 0, 186, 176],
-  "dr-marwa-el-sayed": [0, 0, 320, 242],
   "dr-mohamed-hegazy": [106, 0, 106, 118],
-  "ever-young": [0, 0, 66, 123],
+  "ever-young": [0, 0, 64, 123],
   geely: [0, 0, 320, 114],
-  "marvy-clinic": [0, 0, 234, 258],
-  "monsef-eye-clinic": [0, 0, 106, 85],
+  "monsef-eye-clinic": [0, 8, 106, 64],
   osg: [0, 0, 232, 290],
-  "pure-cosmetics": [77, 0, 148, 162],
-  youth: [0, 0, 158, 148],
+  "pure-cosmetics": [77, 0, 148, 146],
+  youth: [0, 0, 139, 148],
 };
 
 export function BrandLogo({

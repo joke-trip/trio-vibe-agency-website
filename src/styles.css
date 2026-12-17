@@ -5032,44 +5032,50 @@ html.tab-hidden .welcome3d * {
   }
 }
 
-/* Partners strip: LTR track (never empties in RTL), visible plates */
-/* No mask on the viewport: iOS Safari can blank a masked ancestor of a
-   very wide animated track. Edge fades are plain gradient overlays. */
+/* Partners strip: LTR track (never empties in RTL), contiguous tiles.
+   No mask and no edge fade: iOS Safari can blank a masked ancestor of
+   a wide animated track, and a fade only disguised the black gap the
+   old external tile margin left at the viewport edge. Tiles now touch
+   each other and their background reaches both edges at every phase;
+   separation is the inner plate, a 1px divider and alternating shade. */
 .partners-viewport {
   direction: ltr;
   overflow: hidden;
   isolation: isolate;
+  /* Seam insurance: any sub-pixel hairline between tiles during the
+     fractional transform shows tile colour, never page black. */
+  background: color-mix(in oklch, var(--card) 55%, var(--background));
 }
-.partners-viewport::before,
-.partners-viewport::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  width: 2rem;
-  z-index: 2;
-  pointer-events: none;
+.partner-tile {
+  background: color-mix(in oklch, var(--card) 55%, var(--background));
+  box-shadow:
+    inset -1px 0 0 oklch(100% 0 0 / 0.08),
+    inset 0 1px 0 oklch(100% 0 0 / 0.04);
 }
-.partners-viewport::before {
-  left: 0;
-  background: linear-gradient(to right, #050403, transparent);
+/* 22 brands (even), so the alternation survives the group boundary. */
+.partner-tile:nth-child(even) {
+  background: color-mix(in oklch, var(--card) 38%, var(--background));
 }
-.partners-viewport::after {
-  right: 0;
-  background: linear-gradient(to left, #050403, transparent);
-}
-@media (max-width: 640px) {
-  .partners-viewport::before,
-  .partners-viewport::after {
-    width: 0.75rem;
+@media (hover: hover) and (pointer: fine) {
+  .partner-tile:hover {
+    background: var(--card);
   }
+}
+.partner-tile:focus-visible {
+  background: var(--card);
+  outline-offset: -2px;
 }
 @media (prefers-reduced-motion: reduce) {
   .partners-viewport {
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .partners-viewport::before,
-  .partners-viewport::after {
+  .partners-viewport::-webkit-scrollbar {
+    display: none;
+  }
+  /* Duplicates are aria-hidden/inert; hiding them keeps manual
+     scrolling to one set of brands. */
+  .partners-viewport .marquee-group[aria-hidden="true"] {
     display: none;
   }
 }

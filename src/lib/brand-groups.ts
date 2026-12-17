@@ -464,9 +464,20 @@ export function brandsForSector(sectorSlug: string) {
  * is already legible inside the rendered asset. Mark-cropped and
  * mark-only assets need the caption; wordmark assets do not, and the
  * Majaz calligraphy already reads مجاز in Arabic (the English caption
- * is a transliteration, not a repeat).
+ * is a transliteration, not a repeat). Dr Marwa, MARVY, Baqiyat and
+ * the liver & kidney association render their full asset because no
+ * crop rectangle separates mark from baked name without cutting the
+ * mark, so their caption is suppressed in both languages.
  */
 export function brandCaptionRepeatsLogo(slug: string, lang: "ar" | "en"): boolean {
   if (slug === "majaz") return lang === "ar";
-  return slug === "rosel" || slug === "coterie" || slug === "weboost";
+  return (
+    slug === "rosel" ||
+    slug === "coterie" ||
+    slug === "weboost" ||
+    slug === "dr-marwa-el-sayed" ||
+    slug === "marvy-clinic" ||
+    slug === "baqiyat" ||
+    slug === "liver-kidney-association"
+  );
 }

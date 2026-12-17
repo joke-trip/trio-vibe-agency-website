@@ -14,17 +14,24 @@ describe("partners logo strip ghost names + fill 2026-12-17", () => {
     // Dr Marwa, YOUTH (desktop EN) and إيفر يونج/الخالد/مارفي/الهرم/مجاز
     // (iPhone AR). The name is baked into the R2 asset; the caption was
     // the second copy, not the error fallback.
-    for (const slug of [
-      "ever-young",
-      "alkhalid-clinic",
-      "angy-clinics",
-      "dr-marwa-el-sayed",
-      "youth",
-      "marvy-clinic",
-    ]) {
+    for (const slug of ["ever-young", "alkhalid-clinic", "angy-clinics", "youth"]) {
       expect(brandLogo).toMatch(new RegExp(`"?${slug}"?: \\[`));
     }
     expect(brandLogo).toContain("LOGO_MARK_CROP");
+    // Exact crop edges rechecked against asset alpha 2026-12-17: no
+    // letter fragment may survive (YOUTH showed its baked Y arm at
+    // width 158; the mark ends and the Y begins at x=139).
+    expect(brandLogo).toContain('"ever-young": [0, 0, 64, 123]');
+    expect(brandLogo).toContain('"alkhalid-clinic": [0, 0, 320, 164]');
+    expect(brandLogo).toContain("youth: [0, 0, 139, 148]");
+    expect(brandLogo).toContain("geely: [0, 0, 320, 114]");
+    expect(brandLogo).toContain('"monsef-eye-clinic": [0, 8, 106, 64]');
+    expect(brandLogo).toContain('"pure-cosmetics": [77, 0, 148, 146]');
+    // No rectangle separates these marks from the baked name without
+    // cutting the mark, so they render full with caption suppressed.
+    const cropTable = brandLogo.split("const LOGO_MARK_CROP")[1]!.split("};")[0]!;
+    expect(cropTable).not.toContain('"dr-marwa-el-sayed"');
+    expect(cropTable).not.toContain('"marvy-clinic"');
     expect(brandLogo).toContain("viewBox={`${cx} ${cy} ${cw} ${ch}`}");
     // Fallback name only after an actual image error.
     expect(brandLogo).toContain("{failed ? (");
@@ -38,6 +45,15 @@ describe("partners logo strip ghost names + fill 2026-12-17", () => {
     expect(brandCaptionRepeatsLogo("majaz", "en")).toBe(false);
     expect(brandCaptionRepeatsLogo("ever-young", "ar")).toBe(false);
     expect(brandCaptionRepeatsLogo("elharam", "en")).toBe(false);
+    for (const slug of [
+      "dr-marwa-el-sayed",
+      "marvy-clinic",
+      "baqiyat",
+      "liver-kidney-association",
+    ]) {
+      expect(brandCaptionRepeatsLogo(slug, "ar")).toBe(true);
+      expect(brandCaptionRepeatsLogo(slug, "en")).toBe(true);
+    }
     expect(partners).toContain('brandCaptionRepeatsLogo(brand.slug, lang) ? "" : name');
   });
 
@@ -51,7 +67,15 @@ describe("partners logo strip ghost names + fill 2026-12-17", () => {
     expect(css).toContain("transform: translate3d(-100%, 0, 0)");
     expect(css).toContain(".marquee-group {\n  animation: marquee-ltr 70s linear infinite;");
     expect(css).toContain(".marquee-track.is-paused .marquee-group");
-    // Narrower mobile edge fades cannot read as side gaps.
-    expect(css).toContain("width: 0.75rem");
+    // Contiguous tiles: no external margin and no edge fade, so no
+    // black band can appear at either viewport edge at any phase.
+    // Pitch is unchanged (176px mobile / 216px sm).
+    expect(partners).toContain("partner-tile group flex min-h-44 w-44");
+    expect(partners).toContain("sm:w-[13.5rem]");
+    expect(partners).not.toContain("me-4");
+    expect(partners).not.toContain("sm:me-6");
+    expect(css).toContain(".partner-tile {");
+    expect(css).not.toContain(".partners-viewport::before");
+    expect(css).not.toContain(".partners-viewport::after");
   });
 });

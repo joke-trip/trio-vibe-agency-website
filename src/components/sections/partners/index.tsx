@@ -10,7 +10,12 @@ import { RouteLink as Link } from "@/components/ui/internal-link";
 // transparent, colour-unified logo, linking to that company's section on
 // its sector page. Pauses on hover, touch and keyboard focus, and from a
 // visible pause/play button (hover alone is undiscoverable, and touch has
-// no hover at all); the marquee animation is disabled under
+// no hover at all). Tiles are contiguous (no external margin): the old
+// external-margin gap plus card padding left a 32/40px black band that
+// showed at the viewport edge whenever it crossed it on a real iPhone.
+// The tile background now reaches the edge at every phase and the
+// visual separation (plate, 1px divider, alternating shade) lives
+// inside the tile. The marquee animation is disabled under
 // prefers-reduced-motion (see styles.css), where the row stays manually
 // scrollable.
 export function Partners({ lang }: { lang: Lang }) {
@@ -73,13 +78,13 @@ export function Partners({ lang }: { lang: Lang }) {
         onTouchCancel={() => setTouchPaused(false)}
       >
         <div
-          className={`marquee-track flex w-max items-center ${userPaused || touchPaused || hoverPaused ? "is-paused" : ""}`}
+          className={`marquee-track flex w-max items-stretch ${userPaused || touchPaused || hoverPaused ? "is-paused" : ""}`}
         >
           {[0, 1, 2].map((copy) => (
             <div
               key={copy}
               aria-hidden={copy > 0 || undefined}
-              className="marquee-group flex shrink-0 items-center"
+              className="marquee-group flex shrink-0 items-stretch"
             >
               {brands.map((brand, brandIndex) => {
                 const index = copy * brands.length + brandIndex;
@@ -95,7 +100,7 @@ export function Partners({ lang }: { lang: Lang }) {
                     tabIndex={duplicate ? -1 : undefined}
                     {...(duplicate ? ({ inert: true } as Record<string, unknown>) : {})}
                     aria-label={ar ? `أعمال ${name}` : `${name} work`}
-                    className="group me-4 flex min-h-44 w-40 shrink-0 flex-col items-center justify-start gap-2.5 rounded-2xl px-2 py-2.5 transition-colors hover:bg-card/60 focus-visible:bg-card/60 sm:me-6 sm:min-h-48 sm:w-48"
+                    className="partner-tile group flex min-h-44 w-44 shrink-0 flex-col items-center justify-start gap-2.5 px-4 py-2.5 transition-colors sm:min-h-48 sm:w-[13.5rem] sm:px-5"
                   >
                     <BrandLogo brand={brand} lang={lang} eager priority={index < 8} />
                     {/* Caption is the single visible name next to a
