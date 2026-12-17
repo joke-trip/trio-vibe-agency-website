@@ -20,8 +20,16 @@ describe("translucent glass header 2026-12-17", () => {
     expect(css).not.toMatch(/\.site-header \{[^}]*isolation: isolate/);
     const veil = css.match(/\.site-header::before \{([^}]*)\}/)?.[1] ?? "";
     expect(veil).toContain("rgb(5 4 3 / 0.78)");
-    const logo = css.match(/\.hdr-logo \{\s*padding-inline: 0\.5rem;([^}]*)\}/)?.[1] ?? "";
-    expect(logo).toContain("rgb(5 4 3 / 0.62)");
+    // Owner pick 2026-12-17 (option 1, clean balanced): no dark glass
+    // plate behind the logo — no capsule inside the capsule. Contrast
+    // comes from the bar glass blur plus a soft artwork drop shadow.
+    const logo = css.match(/\.hdr-logo \{\s*background: transparent;[^}]*\}/)?.[0] ?? "";
+    expect(logo).toContain("background: transparent");
+    expect(logo).not.toContain("rgb(5 4 3 / 0.62)");
+    expect(css).toMatch(/\.hdr-logo img \{[^}]*drop-shadow/);
+    const header = read("src/components/layout/site-header.tsx");
+    expect(header).toContain("w-[118px]");
+    expect(header).toContain("xl:w-[148px]");
   });
 
   it("renders the pill, language toggle and burger as real glass", () => {

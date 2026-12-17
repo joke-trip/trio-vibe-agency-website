@@ -581,7 +581,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               "name",
               lang,
             )}
-            className={`hdr-logo relative z-[60] flex min-h-11 min-w-0 shrink items-center md:shrink-0 ${shrunk && !open ? "w-24 min-[400px]:w-28 sm:w-36 md:w-40 lg:w-28 xl:w-36" : "w-28 min-[400px]:w-32 sm:w-40 md:w-44 lg:w-32 xl:w-36"}`}
+            className={`hdr-logo relative z-[60] flex min-h-11 min-w-0 shrink items-center md:shrink-0 ${shrunk && !open ? "w-[108px] sm:w-[120px] lg:w-[108px] xl:w-[136px]" : "w-[118px] sm:w-[132px] lg:w-[118px] xl:w-[148px]"}`}
           >
             <img
               src={LOGO_DATA_URI}
