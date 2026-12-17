@@ -115,7 +115,7 @@ export function BrandLogo({
   brand: BrandGroup;
   items?: Media[];
   lang: "ar" | "en";
-  size?: "xs" | "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg" | "strip";
   plate?: boolean;
   eager?: boolean;
   priority?: boolean;
@@ -129,7 +129,11 @@ export function BrandLogo({
         ? "h-14 w-28 sm:h-16 sm:w-32"
         : size === "lg"
           ? "h-[6.75rem] w-40 max-[380px]:h-[6.25rem] max-[380px]:w-[9.25rem] sm:h-32 sm:w-48"
-          : "h-24 w-36 sm:h-28 sm:w-44";
+          : size === "strip"
+            ? // Compact trust-strip box: readable marks without the old
+              // oversized 176/216px cards eating a full screen band.
+              "h-20 w-[7.5rem] max-[380px]:h-[4.75rem] max-[380px]:w-28 sm:h-24 sm:w-36"
+            : "h-24 w-36 sm:h-28 sm:w-44";
   // Optical sizing: a 5.5:1 wordmark and a square emblem in the same box
   // read at wildly different sizes. The mark fills the plate and
   // preserveAspectRatio="meet" fits it; plate padding per aspect bucket
@@ -156,6 +160,13 @@ export function BrandLogo({
       "px-2 py-2 sm:py-2.5",
       "px-4 py-1 sm:px-5",
       "px-6 py-0.5 sm:px-7",
+    ],
+    strip: [
+      "px-1 py-2.5 sm:py-3",
+      "px-1 py-2.5 sm:py-3",
+      "px-1.5 py-1.5 sm:py-2",
+      "px-3 py-1 sm:px-4",
+      "px-5 py-0.5 sm:px-6",
     ],
   }[size][bucket];
   return (

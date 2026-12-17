@@ -66,7 +66,7 @@ describe("partners logo strip ghost names + floating glass cards 2026-12-17", ()
 
   it("keeps the strip moving with floating transparent glass cards", () => {
     // Three identical groups, each travelling exactly one group width:
-    // group width (4224px mobile / 5280px desktop incl. card gaps)
+    // group width (compact cards: ~3344px mobile / ~4224px desktop incl. gaps)
     // exceeds every viewport up to 1920, so coverage never lapses, and
     // no animated layer is wider than one group (iOS tile blanking).
     expect(partners).toContain("{[0, 1, 2].map((copy)");
@@ -77,10 +77,10 @@ describe("partners logo strip ghost names + floating glass cards 2026-12-17", ()
     // Owner-rejected contiguous dark tiles stay gone: cards float with
     // breathing room, transparent glass, lit rim and depth shadow, and
     // the logo itself sits on no solid plate.
-    expect(partners).toContain("partner-card group me-4 flex");
-    expect(partners).toContain("sm:me-6");
-    expect(partners).toContain("sm:w-[13.5rem]");
-    expect(partners).toContain('size="lg"');
+    expect(partners).toContain("partner-card group me-3 flex");
+    expect(partners).toContain("sm:me-4");
+    expect(partners).toContain("sm:w-44");
+    expect(partners).toContain('size="strip"');
     expect(partners).toContain("plate={false}");
     expect(partners).not.toContain("partner-tile");
     expect(css).toContain(".partner-card {");
@@ -102,5 +102,25 @@ describe("partners logo strip ghost names + floating glass cards 2026-12-17", ()
     expect(partnersCss).toContain('[data-logo-slug="marvy-clinic"]');
     expect(brandLogo).toContain("LOGO_OPTICAL_SCALE");
     expect(brandLogo).toContain('"anchor-construction": [68, 0, 214, 196]');
+  });
+});
+
+describe("partners compact trust strip 2026-12-17", () => {
+  it("keeps cards compact and the pause control icon-only", () => {
+    // Owner: the section was oversized and the text pause button ate a
+    // layout row. Cards shrink, heading drops a role, and pause/play is
+    // a 44px icon button in the head row with the label in aria-label.
+    expect(partners).toContain("min-h-[8.5rem] w-[8.75rem]");
+    expect(partners).toContain("sm:min-h-40 sm:w-44");
+    expect(partners).toContain('className="type-card-title mt-1"');
+    expect(partners).toContain("grid size-11 shrink-0 place-items-center rounded-full");
+    expect(partners).toContain("aria-label={");
+    expect(partners).not.toContain("min-h-11 shrink-0 items-center gap-2");
+    expect(brandLogo).toContain('"strip"');
+    expect(brandLogo).toContain("h-20 w-[7.5rem]");
+    // Pause behaviour itself is unchanged: hover/focus/touch + button.
+    expect(partners).toContain("onMouseEnter={() => setHoverPaused(true)}");
+    expect(partners).toContain("onTouchStart={() => setTouchPaused(true)}");
+    expect(partners).toContain("aria-pressed={controlPaused}");
   });
 });

@@ -9,8 +9,9 @@ import { RouteLink as Link } from "@/components/ui/internal-link";
 // Moving partners slider: every company from the work archive with its
 // transparent, colour-unified logo, linking to that company's section on
 // its sector page. Pauses on hover, touch and keyboard focus, and from a
-// visible pause/play button (hover alone is undiscoverable, and touch has
-// no hover at all). Each brand floats on its own transparent glass card
+// small icon-only pause/play button integrated into the section head
+// (hover alone is undiscoverable, and touch has no hover at all; the
+// owner rejected a large text button eating a layout row). Each brand floats on its own transparent glass card
 // with breathing room between cards; the owner explicitly prefers that
 // professional look over a literal zero-gap strip of dark contiguous
 // tiles. No mask, backdrop-filter or solid logo plate is used, so iOS
@@ -56,17 +57,15 @@ export function Partners({ lang }: { lang: Lang }) {
       className="relative overflow-hidden section-rhythm-compact"
     >
       <div className="container-site">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex items-center justify-between gap-3">
           <div>
             <p className="eyebrow">
               {ar ? "علامات من أرشيف أعمالنا" : "Brands from our work archive"}
             </p>
             <AnimatedHeading
-              className="type-title mt-2"
+              className="type-card-title mt-1"
               text={
-                ar
-                  ? "أعمال هذه العلامات موجودة في الأرشيف حسب القطاع."
-                  : "Work for these brands is in the archive, grouped by sector."
+                ar ? "أعمالها في الأرشيف حسب القطاع." : "Their work is in the archive, by sector."
               }
             />
           </div>
@@ -80,27 +79,29 @@ export function Partners({ lang }: { lang: Lang }) {
               } else setUserPaused(true);
             }}
             aria-pressed={controlPaused}
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold btn-secondary"
+            aria-label={
+              controlPaused
+                ? ar
+                  ? "تشغيل الشريط"
+                  : "Play logo strip"
+                : ar
+                  ? "إيقاف الشريط"
+                  : "Pause logo strip"
+            }
+            className="grid size-11 shrink-0 place-items-center rounded-full btn-secondary"
           >
             {controlPaused ? (
               <Play aria-hidden className="size-4" />
             ) : (
               <Pause aria-hidden className="size-4" />
             )}
-            {controlPaused
-              ? ar
-                ? "تشغيل الشريط"
-                : "Play logo strip"
-              : ar
-                ? "إيقاف الشريط"
-                : "Pause logo strip"}
           </button>
         </div>
       </div>
       <div
         ref={viewportRef}
         dir="ltr"
-        className="marquee-viewport partners-viewport relative mt-2 overflow-hidden py-8 sm:py-9"
+        className="marquee-viewport partners-viewport relative overflow-hidden py-5 sm:py-6"
         onMouseEnter={() => setHoverPaused(true)}
         onMouseLeave={() => setHoverPaused(false)}
         onFocus={() => setHoverPaused(true)}
@@ -133,12 +134,12 @@ export function Partners({ lang }: { lang: Lang }) {
                     tabIndex={duplicate ? -1 : undefined}
                     {...(duplicate ? ({ inert: true } as Record<string, unknown>) : {})}
                     aria-label={ar ? `أعمال ${name}` : `${name} work`}
-                    className="partner-card group me-4 flex min-h-44 w-44 shrink-0 flex-col items-center justify-center gap-2 rounded-[1.25rem] px-2 py-3 max-[380px]:me-3.5 max-[380px]:w-[10.5rem] sm:me-6 sm:min-h-48 sm:w-[13.5rem] sm:px-3"
+                    className="partner-card group me-3 flex min-h-[8.5rem] w-[8.75rem] shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-2.5 max-[380px]:me-2.5 max-[380px]:w-[8.25rem] sm:me-4 sm:min-h-40 sm:w-44 sm:px-3"
                   >
                     <BrandLogo
                       brand={brand}
                       lang={lang}
-                      size="lg"
+                      size="strip"
                       plate={false}
                       eager
                       priority={index < 8}
