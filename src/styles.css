@@ -5943,7 +5943,7 @@ a.border-primary\/45:hover,
 
 /* 8. BACKGROUND — the fixed starfield paints dots across body copy, and on a
    phone one lands under a word often enough to read as a stray underline.
-   Keep the atmosphere; drop the dots where the text is. */
+   Keep the atmosphere on desktop; on a phone the dots are noise. */
 @media (max-width: 639px) {
-  .tv-bg::before { opacity: 0.28 !important; }
+  .tv-bg::before { display: none !important; }
 }

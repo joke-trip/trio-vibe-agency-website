@@ -125,16 +125,31 @@ export function Sectors({
   }
 
   const renderRow = (rowIndex: number) => {
-    // Round-robin across the row's sectors. Grouped by sector, the wall
+    // Interleave by company, not by sector. Grouped by sector the wall
     // opened with eight construction cards in a row (construction has the
     // most companies), so the section promising "8 sectors" showed one.
-    const perSector = rowSectors[rowIndex]!.map((sector) =>
-      imagesFor(sector).map((media) => ({ sector, media })),
-    );
-    const cards: { sector: Tables<"sectors">; media: Media | null }[] = [];
-    const longest = Math.max(0, ...perSector.map((list) => list.length));
-    for (let i = 0; i < longest; i += 1)
-      for (const list of perSector) if (list[i]) cards.push(list[i]!);
+    type WallCard = { sector: Tables<"sectors">; media: Media | null };
+    const sectorBrands: WallCard[][][] = rowSectors[rowIndex]!.map((sector) => {
+      const brands = new Map<string, WallCard[]>();
+      for (const media of imagesFor(sector)) {
+        const key = media
+          ? (brandForMedia(media, sector.slug)?.slug ?? media.id)
+          : "placeholder";
+        const group = brands.get(key) ?? [];
+        group.push({ sector, media });
+        brands.set(key, group);
+      }
+      return [...brands.values()];
+    });
+    const cards: WallCard[] = [];
+    const maxBrands = Math.max(0, ...sectorBrands.map((brands) => brands.length));
+    // One card per company per pass, sector by sector: the first screenful
+    // shows several sectors and never the same company twice.
+    for (let i = 0; i < maxBrands; i += 1)
+      for (const brands of sectorBrands) if (brands[i]?.[0]) cards.push(brands[i]![0]!);
+    // A company's second image follows, so the marquee keeps its variety.
+    for (const brands of sectorBrands)
+      for (const group of brands) for (const card of group.slice(1)) cards.push(card);
     if (!cards.length) return null;
     return (
       <div
