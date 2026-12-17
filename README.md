@@ -17,16 +17,16 @@ npm test
 
 ## Lockfile, CI and formatting
 
-`package-lock.json` is the lockfile of record: CI installs with
-`npm ci`, the commands above are npm, and its root dependency set
-matches `package.json` exactly. `bun.lock` + `bunfig.toml` are legacy
-Lovable template files (the bun workspace is still named
-`tanstack_start_ts`); nothing in CI or the documented build uses them.
-They are kept, not deleted, until the Cloudflare Workers Builds
-settings are confirmed to run npm — deleting a lockfile can change
-build-tool auto-detection, so that removal is an owner-verified step,
-not a cleanup guess. Do not update dependencies through bun; it would
-fork the resolved tree away from what CI tests.
+Two lockfiles are intentional because two builders are in use.
+`package-lock.json` is the CI lockfile: CI installs with `npm ci`,
+the local commands above are npm, and its root dependency set matches
+`package.json` exactly. Cloudflare Workers Builds is configured with
+build command `bun run build` (owner-verified in the dashboard on
+2026-12-17), so `bun.lock` is the production build's lockfile and
+`bunfig.toml` stays with it. Do not delete `bun.lock` or `bunfig.toml`
+as "legacy" cleanup, and keep both lockfiles in sync whenever
+dependencies change so CI tests the same resolved tree Cloudflare
+ships.
 
 CI (`.github/workflows/ci.yml`) runs typecheck, lint, tests and
 `npm run build`. Formatting is gated only on the config files that
@@ -114,8 +114,11 @@ prices or metrics.
 
 1. Connect the GitHub repo to Cloudflare Workers (Workers Builds) or deploy
    with Wrangler using `wrangler.toml` (`name = "trio-vibe"`).
-2. Build command: `npm run build`. Set every environment variable above in
-   the Workers dashboard before the first deploy.
+2. Build command: `bun run build` (the configured Cloudflare Workers
+   Builds command; `bun.lock` + `bunfig.toml` are therefore intentional
+   production files, while CI separately uses `npm ci`). Set every
+   environment variable above in the Workers dashboard before the first
+   deploy.
 3. Attach the custom domain, set `SITE_URL` to that origin, and point
    Supabase Auth Site/Redirect URLs at it.
 4. `public/_headers` ships security headers and `noindex` for `/admin` and

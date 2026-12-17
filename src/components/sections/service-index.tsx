@@ -11,6 +11,7 @@ import type { Lang } from "@/lib/content.types";
 import { contactHref } from "@/lib/contact-prefill";
 import { ogServiceBySlug } from "@/lib/og-services";
 import { RouteLink as Link } from "@/components/ui/internal-link";
+import { brandSrcSet } from "@/components/ui/brand-image-dims";
 
 // Services index in the old ogagencye spirit: simple, clear rows —
 // every group numbered 01-04 with its icon and detective image, every
@@ -365,6 +366,8 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
                 </div>
                 <img
                   src={visual.image}
+                  srcSet={brandSrcSet(visual.image)}
+                  sizes="80px"
                   alt=""
                   aria-hidden
                   width={160}
@@ -388,6 +391,8 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
                       >
                         <img
                           src={itemProp(item)}
+                          srcSet={brandSrcSet(itemProp(item))}
+                          sizes={item.nested ? "40px" : "48px"}
                           alt=""
                           width={96}
                           height={96}

@@ -1,6 +1,7 @@
 import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
+import { brandSrcSet } from "./brand-image-dims";
 
 /**
  * Interactive mafia/detective hero scene.
@@ -134,6 +135,8 @@ export function HeroDetective({
           <span className="hero-detective-scene relative block rtl:-scale-x-100">
             <img
               src="https://media.triovibe.agency/site/v2/brand/detective-gun.webp"
+              srcSet={brandSrcSet("https://media.triovibe.agency/site/v2/brand/detective-gun.webp")}
+              sizes="(max-width: 640px) 80px, (max-width: 1023px) 176px, (max-width: 1279px) 196px, 248px"
               alt=""
               aria-hidden
               width={512}

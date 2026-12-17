@@ -175,6 +175,25 @@ describe("backend fix 2026-12-17: admin hardening", () => {
     }
     expect(sql).toContain("on conflict (old_path) do nothing");
     expect(sql).toContain("create or replace function public.admin_save_article_relations");
+    // Four-parameter signature: article + services + sectors + related.
+    // A three-parameter reading (p_related_ids/p_tag_ids) does not match
+    // this migration or the Admin caller; there are no article tags.
+    for (const param of [
+      "p_article_id uuid",
+      "p_service_ids uuid[]",
+      "p_sector_ids uuid[]",
+      "p_related_ids uuid[]",
+    ]) {
+      expect(sql).toContain(param);
+    }
+    expect(sql).toContain(
+      "grant execute on function public.admin_save_article_relations(uuid, uuid[], uuid[], uuid[]) to authenticated",
+    );
+    const admin = readFileSync("src/admin/admin.functions.ts", "utf8");
+    for (const arg of ["p_article_id:", "p_service_ids:", "p_sector_ids:", "p_related_ids:"]) {
+      expect(admin).toContain(arg);
+    }
+    expect(admin).not.toContain("p_tag_ids");
     expect(sql).toContain("create or replace function public.admin_reorder_rows");
     expect(sql).not.toContain("security definer");
     expect(sql).toContain(

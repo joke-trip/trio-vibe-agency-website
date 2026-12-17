@@ -15,6 +15,7 @@ import { trackEvent } from "@/lib/analytics";
 import { ogServiceBySlug } from "@/lib/og-services";
 import { detectiveRoleById, type DetectiveRoleId } from "@/lib/detective-system";
 import { DetectiveRoleCard } from "@/components/ui/detective-role";
+import { brandSrcSet } from "@/components/ui/brand-image-dims";
 
 export const Route = createFileRoute("/$lang/services/$slug")({
   loader: async ({ params }) => {
@@ -198,6 +199,8 @@ function ServiceRoute() {
                 <span aria-hidden className="evidence-pin start-6 top-4" />
                 <img
                   src={og.prop}
+                  srcSet={brandSrcSet(og.prop)}
+                  sizes="(max-width: 640px) 70vw, 320px"
                   alt={
                     lang === "ar"
                       ? `أداة التحقيق لملف ${localized(service, "title", lang)}`

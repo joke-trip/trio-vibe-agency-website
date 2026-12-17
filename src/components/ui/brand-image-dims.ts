@@ -84,12 +84,11 @@ export const BRAND_IMAGE_DIMS: Record<string, { width: number; height: number }>
  * trio-vibe-media); widths >= the original, or not smaller in bytes,
  * were skipped, so each asset lists exactly the widths that exist.
  *
- * NOT YET UPLOADED: this workspace has no R2 write credentials (see
- * docs/image-derivatives-backfill.md), so the flag stays false and no
- * srcSet points at a 404. After uploading the manifest files to R2 and
- * verifying a sample URL returns 200, flip this one boolean.
+ * Uploaded to R2 and verified 2026-12-17: all 55 manifest URLs
+ * returned HTTP 200 with image/webp, the exact manifest byte size and
+ * RIFF/WEBP magic bytes, so srcSet is enabled.
  */
-export const BRAND_DERIVATIVES_PUBLISHED = false;
+export const BRAND_DERIVATIVES_PUBLISHED = true;
 
 export const BRAND_DERIVATIVE_WIDTHS: Record<string, number[]> = {
   "https://media.triovibe.agency/site/v2/brand/briefcase-growth.webp": [240, 480],

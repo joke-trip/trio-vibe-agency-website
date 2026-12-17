@@ -39,12 +39,19 @@ describe("brand derivatives", () => {
     }
   });
 
-  it("emits no srcSet while derivatives are not uploaded to R2", () => {
-    // Flip together with BRAND_DERIVATIVES_PUBLISHED after the upload
-    // in ~/workspace/trio-vibe-brand-derivatives/README.md.
-    expect(BRAND_DERIVATIVES_PUBLISHED).toBe(false);
+  it("emits srcSet for the derivatives verified live on R2", () => {
+    // All 55 files in ~/workspace/trio-vibe-brand-derivatives/
+    // manifest.json were verified 2026-12-17: HTTP 200, image/webp,
+    // exact byte size and RIFF/WEBP magic bytes.
+    expect(BRAND_DERIVATIVES_PUBLISHED).toBe(true);
+    expect(brandSrcSet("https://media.triovibe.agency/site/v2/brand/detective-hero.webp")).toBe(
+      "https://media.triovibe.agency/site/v2/brand/detective-hero-240.webp 240w, " +
+        "https://media.triovibe.agency/site/v2/brand/detective-hero-480.webp 480w, " +
+        "https://media.triovibe.agency/site/v2/brand/detective-hero.webp 533w",
+    );
+    // Assets with no smaller derivative keep serving src only.
     expect(
-      brandSrcSet("https://media.triovibe.agency/site/v2/brand/detective-hero.webp"),
+      brandSrcSet("https://media.triovibe.agency/site/v2/brand/detective-presenting.webp"),
     ).toBeUndefined();
   });
 });
