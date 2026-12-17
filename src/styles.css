@@ -4366,9 +4366,10 @@ html[dir="rtl"] h4 {
    (.anim-offscreen), reduced-motion static, calmer ambient layers so
    text never sits on a giant orange wash.
    ===================================================================== */
-.site-header {
-  isolation: isolate;
-}
+/* No isolation on .site-header: isolation makes the header a backdrop
+   root, so descendant backdrop-filter (bar + veil) can only sample
+   inside the header and the page behind stays sharp on iOS Safari.
+   The fixed z-50 header still stacks above content without it. */
 /* Floating glass header: only the narrow gap above the pill gets a
    fading blur veil, so sliced text fragments soften as they pass the
    top edge. There is no solid black block behind or around the bar —
@@ -4382,7 +4383,7 @@ html[dir="rtl"] h4 {
   height: calc(env(safe-area-inset-top) + 1.5rem);
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgb(5 4 3 / 0.55), rgb(5 4 3 / 0.22) 55%, transparent);
+  background: linear-gradient(to bottom, rgb(5 4 3 / 0.78), rgb(5 4 3 / 0.42) 55%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
   -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent);
@@ -4441,12 +4442,22 @@ body {
     linear-gradient(150deg, rgb(255 255 255 / 0.08), transparent 42%),
     linear-gradient(160deg, oklch(72.3% 0.181 48.5 / 0.08), rgb(5 4 3 / 0.72) 58%);
 }
-/* Language pill and burger share the same glass, not solid black. */
+/* Language pill and burger share the same glass, not solid black.
+   No backdrop-filter of their own: nested inside the bar's blur they
+   would only sample the bar surface (another backdrop root). */
 .hdr-lang,
 .hdr-burger {
-  background: rgb(5 4 3 / 0.38);
-  -webkit-backdrop-filter: blur(12px) saturate(1.4);
-  backdrop-filter: blur(12px) saturate(1.4);
+  background: rgb(5 4 3 / 0.52);
+}
+/* Local dark glass behind the logo so the orange wordmark keeps
+   contrast over bright/orange content scrolling through the bar.
+   Negative inline margin offsets the padding: layout is unchanged. */
+.hdr-logo {
+  padding-inline: 0.5rem;
+  margin-inline: -0.5rem;
+  border-radius: 999px;
+  background: linear-gradient(150deg, rgb(5 4 3 / 0.62), rgb(5 4 3 / 0.45));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
 }
 @media (prefers-reduced-transparency: reduce) {
   .hdr-bar,
@@ -5157,11 +5168,8 @@ html.tab-hidden .welcome3d * {
 .whatsapp-float.is-hidden .whatsapp-online {
   animation-play-state: paused;
 }
-@media (max-width: 640px) {
-  footer {
-    padding-bottom: 6rem;
-  }
-}
+/* No mobile footer clearance: the WhatsApp float hides itself while
+   the footer is in view, so the old 6rem bottom pad only added void. */
 
 /* Partners strip: LTR track (never empties in RTL) of floating
    transparent glass cards. The owner rejected the contiguous dark-tile

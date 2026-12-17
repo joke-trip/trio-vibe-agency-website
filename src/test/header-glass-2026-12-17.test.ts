@@ -15,13 +15,22 @@ describe("translucent glass header 2026-12-17", () => {
     expect(scrim).not.toContain("bottom: -14px");
   });
 
+  it("keeps the header out of backdrop-root isolation so iOS blur samples the page", () => {
+    const css = read("src/styles.css");
+    expect(css).not.toMatch(/\.site-header \{[^}]*isolation: isolate/);
+    const veil = css.match(/\.site-header::before \{([^}]*)\}/)?.[1] ?? "";
+    expect(veil).toContain("rgb(5 4 3 / 0.78)");
+    const logo = css.match(/\.hdr-logo \{\s*padding-inline: 0\.5rem;([^}]*)\}/)?.[1] ?? "";
+    expect(logo).toContain("rgb(5 4 3 / 0.62)");
+  });
+
   it("renders the pill, language toggle and burger as real glass", () => {
     const css = read("src/styles.css");
     const bar = css.match(/\.hdr-bar \{([^}]*)\}/)?.[1] ?? "";
     expect(bar).toContain("rgb(5 4 3 / 0.42)");
     expect(bar).toContain("backdrop-filter: blur(18px) saturate(1.5)");
     expect(bar).not.toContain("#050403 !important");
-    expect(css).toMatch(/\.hdr-lang,\s*\.hdr-burger \{[^}]*rgb\(5 4 3 \/ 0\.38\)/);
+    expect(css).toMatch(/\.hdr-lang,\s*\.hdr-burger \{[^}]*rgb\(5 4 3 \/ 0\.52\)/);
 
     const header = read("src/components/layout/site-header.tsx");
     expect(header).not.toContain("border-primary/35 bg-[#050403]");
