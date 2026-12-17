@@ -31,7 +31,20 @@ describe("compact professional footer 2026-12-17", () => {
 
   it("links the smaller logo home and drops the old 6rem mobile void", () => {
     expect(footer).toContain('aria-label={ar ? "Trio Vibe — الرئيسية"');
-    expect(footer).toContain("w-28");
+    expect(footer).toContain("w-24");
+    expect(footer).toContain("sm:w-28");
+    expect(footer).not.toContain("sm:w-36");
     expect(styles).not.toContain("padding-bottom: 6rem");
+  });
+
+  it("keeps the CTA clear of the logo tagline and balances the brand column", () => {
+    // Brand column is an explicit grid: logo and CTA share a gapped row on
+    // mobile, then stack logo -> description -> CTA from md up, so the CTA
+    // can never sit inline against (or over) the logo's baked-in tagline.
+    expect(footer).toContain("grid-cols-[auto_minmax(0,auto)]");
+    expect(footer).toContain("md:grid-cols-1");
+    expect(footer).toContain("md:order-2");
+    expect(footer).toContain("md:order-3");
+    expect(footer).not.toContain("md:mt-4");
   });
 });
