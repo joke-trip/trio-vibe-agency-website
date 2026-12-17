@@ -55,8 +55,8 @@ describe("P2 Launch outputs single source", () => {
   ];
 
   it("planDetails reads the same list, with no invented quantities", () => {
-    expect(planDetails['launch']!.deliverables_en).toEqual([...LAUNCH_OUTPUTS.en]);
-    expect(planDetails['launch']!.deliverables_ar).toEqual([...LAUNCH_OUTPUTS.ar]);
+    expect(planDetails["launch"]!.deliverables_en).toEqual([...LAUNCH_OUTPUTS.en]);
+    expect(planDetails["launch"]!.deliverables_ar).toEqual([...LAUNCH_OUTPUTS.ar]);
     expect([...LAUNCH_OUTPUTS.en, ...LAUNCH_OUTPUTS.ar].join(" ")).not.toMatch(/\d/);
   });
 
@@ -74,11 +74,20 @@ describe("P2 Launch outputs single source", () => {
 
 describe("P2 font stacks", () => {
   it("puts Poppins first in every Arabic stack so Latin keeps Poppins", () => {
-    const css = readFileSync(join(process.cwd(), "src/styles.css"), "utf8");
-    expect(css).toContain('--type-ar-display: "Poppins", "IBM Plex Sans Arabic"');
-    expect(css).toContain('--type-ar-body: "Poppins", "IBM Plex Sans Arabic"');
+    // Source assertions compare against whitespace-compacted source so
+    // Prettier formatting (line wraps, spacing around punctuation) does
+    // not break them; expectations below are written in the same compact
+    // form. Content is unchanged — only whitespace is normalized.
+    const compactSource = (source: string) =>
+      source
+        .replace(/\s+/g, " ")
+        .replace(/ ?([{}();:,]) ?/g, "$1")
+        .replace(/ \./g, ".");
+    const css = compactSource(readFileSync(join(process.cwd(), "src/styles.css"), "utf8"));
+    expect(css).toContain('--type-ar-display:"Poppins","IBM Plex Sans Arabic"');
+    expect(css).toContain('--type-ar-body:"Poppins","IBM Plex Sans Arabic"');
     expect(css).toContain('--type-ar-heading:"Poppins","Alexandria","IBM Plex Sans Arabic"');
     // Pre-hydration menu is CSS-only and desktop-hidden.
-    expect(css).toContain(".prehydration-menu-toggle:checked ~ .prehydration-menu{display:flex}");
+    expect(css).toContain(".prehydration-menu-toggle:checked ~.prehydration-menu{display:flex;}");
   });
 });

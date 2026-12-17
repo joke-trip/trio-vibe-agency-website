@@ -85,7 +85,10 @@ describe("mobile menu", () => {
 
     render(<SiteHeader shell={shell} />);
     expect(document.getElementById("prehydration-menu-toggle")).toBeNull();
-    expect(screen.getByRole("button", { name: "فتح القائمة" })).not.toHaveAttribute("tabindex", "-1");
+    expect(screen.getByRole("button", { name: "فتح القائمة" })).not.toHaveAttribute(
+      "tabindex",
+      "-1",
+    );
   });
 
   it("closes when the current page's drawer link is tapped", () => {

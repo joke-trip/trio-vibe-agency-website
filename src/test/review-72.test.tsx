@@ -11,15 +11,38 @@ const read = (path: string) => readFileSync(join(process.cwd(), path), "utf-8");
 
 describe("review 7.2 article contradictions", () => {
   it("no transferred article contradicts the approved record", () => {
-    const all = Object.values(ogArticleBodies).map((b) => b.en + "\n" + b.ar).join("\n");
+    const all = Object.values(ogArticleBodies)
+      .map((b) => b.en + "\n" + b.ar)
+      .join("\n");
     for (const banned of [
-      "since 2013", "من 2013", "230", "72 brands", "72 علامة", "72 براند",
-      "nine markets", "9 markets", "تسع أسواق", "9 أسواق",
-      "Cairo and Dubai", "القاهرة ودبي", "offices in Cairo", "مكتبينا",
-      "first call is free", "free first call", "المكالمة الأولى مجانية",
-      "احجز مكالمة أولى مجانية", "Booth design", "أجنحة المعارض",
-      "Trio Vibe%2F", "Mohamed Samy", "Mohamed Habib", "Kamal Moussa",
-      "محمد سامي", "محمد حبيب", "كمال موسى", "علي فتحي",
+      "since 2013",
+      "من 2013",
+      "230",
+      "72 brands",
+      "72 علامة",
+      "72 براند",
+      "nine markets",
+      "9 markets",
+      "تسع أسواق",
+      "9 أسواق",
+      "Cairo and Dubai",
+      "القاهرة ودبي",
+      "offices in Cairo",
+      "مكتبينا",
+      "first call is free",
+      "free first call",
+      "المكالمة الأولى مجانية",
+      "احجز مكالمة أولى مجانية",
+      "Booth design",
+      "أجنحة المعارض",
+      "Trio Vibe%2F",
+      "Mohamed Samy",
+      "Mohamed Habib",
+      "Kamal Moussa",
+      "محمد سامي",
+      "محمد حبيب",
+      "كمال موسى",
+      "علي فتحي",
     ]) {
       expect(all, banned).not.toContain(banned);
     }
@@ -53,7 +76,9 @@ describe("review 7.2 pre-domain SEO guard", () => {
     expect(isIndexableSiteUrl("https://trio-vibe-growth-studio.lovable.app")).toBe(false);
     expect(isIndexableSiteUrl("http://triovibe.example.com")).toBe(false);
     expect(isIndexableSiteUrl("")).toBe(false);
-    expect(configuredSiteUrl(" https://triovibe.example.com/ ")).toBe("https://triovibe.example.com");
+    expect(configuredSiteUrl(" https://triovibe.example.com/ ")).toBe(
+      "https://triovibe.example.com",
+    );
     expect(configuredSiteUrl("not a url")).toBe("");
   });
 });
@@ -67,15 +92,34 @@ describe("review 7.2 analytics consent stays dormant", () => {
     writeAnalyticsConsent("granted");
     expect(readAnalyticsConsent()).toBe("granted");
     const component = read("src/components/layout/analytics.tsx");
-    expect(component).toContain("consent !== \"granted\"");
+    expect(component).toContain('consent !== "granted"');
   });
 });
 
 describe("review 7.2 pricing teaser", () => {
   const plans: Plan[] = [
-    { slug: "launch", name_en: "Launch", name_ar: "الانطلاق", features_en: ["Logo"], features_ar: ["شعار"] },
-    { slug: "growth", name_en: "Growth", name_ar: "النمو", features_en: ["Content"], features_ar: ["محتوى"], most_chosen: true },
-    { slug: "partner", name_en: "Partner", name_ar: "الشريك", features_en: ["Strategy"], features_ar: ["استراتيجية"] },
+    {
+      slug: "launch",
+      name_en: "Launch",
+      name_ar: "الانطلاق",
+      features_en: ["Logo"],
+      features_ar: ["شعار"],
+    },
+    {
+      slug: "growth",
+      name_en: "Growth",
+      name_ar: "النمو",
+      features_en: ["Content"],
+      features_ar: ["محتوى"],
+      most_chosen: true,
+    },
+    {
+      slug: "partner",
+      name_en: "Partner",
+      name_ar: "الشريك",
+      features_en: ["Strategy"],
+      features_ar: ["استراتيجية"],
+    },
   ];
   it("shows duration, exclusions and why ranges overlap on the home teaser", () => {
     render(<PricingSection teaser lang="en" plans={plans} />);

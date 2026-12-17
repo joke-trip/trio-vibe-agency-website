@@ -10,7 +10,16 @@ import { AboutPage } from "@/components/sections/about";
 // review. Behavioural where jsdom allows it; source assertions only for
 // wiring that needs a real browser (scroll/focus interplay), which is
 // verified separately in local Chromium emulation.
-const read = (path: string) => readFileSync(`src/${path}`, "utf8");
+// Source assertions compare against whitespace-compacted source so
+// Prettier formatting (line wraps, spacing around punctuation) does
+// not break them; expectations below are written in the same compact
+// form. Content is unchanged — only whitespace is normalized.
+const compactSource = (source: string) =>
+  source
+    .replace(/\s+/g, " ")
+    .replace(/ ?([{}();:,]) ?/g, "$1")
+    .replace(/ \./g, ".");
+const read = (path: string) => compactSource(readFileSync(`src/${path}`, "utf8"));
 
 describe("BrandCharacter tag reaches assistive tech", () => {
   it("exposes a visible tag when there is no label, image stays decorative", () => {
@@ -54,7 +63,13 @@ describe("Lightbox zoom controls and RTL arrows", () => {
     fireEvent.click(screen.getByRole("button", { name: "تكبير الصورة" }));
     const figure = container.querySelector("figure");
     expect(figure?.className).toContain("overflow-hidden");
-    for (const name of ["إغلاق", "الصورة السابقة", "الصورة التالية", "تصغير الصورة", "تكبير الصورة"]) {
+    for (const name of [
+      "إغلاق",
+      "الصورة السابقة",
+      "الصورة التالية",
+      "تصغير الصورة",
+      "تكبير الصورة",
+    ]) {
       const button = screen.getByRole("button", { name });
       expect(button.closest(".z-10")).not.toBeNull();
     }
@@ -69,8 +84,18 @@ describe("Lightbox zoom controls and RTL arrows", () => {
     fireEvent.keyDown(document, { key: "ArrowRight" });
     expect(onIndex).toHaveBeenLastCalledWith(0);
     // Visible chevrons point the same way: previous = right, next = left.
-    expect(screen.getByRole("button", { name: "الصورة السابقة" }).querySelector("svg")?.getAttribute("class")).toContain("lucide-chevron-right");
-    expect(screen.getByRole("button", { name: "الصورة التالية" }).querySelector("svg")?.getAttribute("class")).toContain("lucide-chevron-left");
+    expect(
+      screen
+        .getByRole("button", { name: "الصورة السابقة" })
+        .querySelector("svg")
+        ?.getAttribute("class"),
+    ).toContain("lucide-chevron-right");
+    expect(
+      screen
+        .getByRole("button", { name: "الصورة التالية" })
+        .querySelector("svg")
+        ?.getAttribute("class"),
+    ).toContain("lucide-chevron-left");
   });
 });
 
@@ -106,9 +131,9 @@ describe("wiring that needs a real browser (source assertions)", () => {
   it("dropdown scroll-close exempts keyboard focus inside the panel", () => {
     const header = read("components/layout/site-header.tsx");
     expect(header).toContain("event.target === document && !dropFocusRef.current");
-    expect(header).toContain("aria-expanded={hasDrop ? dropActive && !dropClosed : undefined}");
-    expect(header).toContain('aria-controls={hasDrop ? "hdr-sector-panel" : undefined}');
-    expect(header).toContain('"ArrowDown", "ArrowUp", "Home", "End"');
+    expect(header).toContain("aria-expanded={hasDrop ? dropActive && !dropClosed:undefined}");
+    expect(header).toContain('aria-controls={hasDrop ? "hdr-sector-panel":undefined}');
+    expect(header).toContain('"ArrowDown","ArrowUp","Home","End"');
   });
 
   it("ambient hero glows are observed element-by-element and paused offscreen", () => {
@@ -121,7 +146,7 @@ describe("wiring that needs a real browser (source assertions)", () => {
   it("contact: bidi-isolated parentheses, banner scroll margin, blur validation", () => {
     const form = read("components/sections/contact/contact-form.tsx");
     expect(form).toContain("[unicode-bidi:plaintext]");
-    expect(form).toContain("const oneOfTag = <bdi");
+    expect(form).toContain("const oneOfTag =(<bdi");
     expect(form).toContain('className="min-h-11 scroll-mt-32"');
     expect(form).toContain("bannerRef.current?.scrollIntoView");
     expect(form).toContain("onBlur={validateFieldOnBlur}");
@@ -132,14 +157,14 @@ describe("wiring that needs a real browser (source assertions)", () => {
     expect(auth.match(/className="skip-link"/g)).toHaveLength(2);
     expect(auth).toContain('id="main-content"');
     const notFound = read("routes/$.tsx");
-    expect(notFound).toContain("notFoundComponent: NotFoundComponent");
+    expect(notFound).toContain("notFoundComponent:NotFoundComponent");
     expect(notFound).toContain('className="skip-link"');
     expect(notFound).toContain('id="main-content"');
   });
 
   it("sector covers are text-safe (contain) so artwork words are not cropped", () => {
     const sectors = read("components/sections/sectors/index.tsx");
-    expect(sectors).toContain("textSafe className=\"aspect-[16/10]!");
+    expect(sectors).toContain('textSafe className="aspect-[16/10]!');
   });
 
   it("article TOC jumps go through Lenis, not native smooth scroll", () => {

@@ -71,9 +71,9 @@ describe("title fitting", () => {
   });
 
   it("keeps the full market list when compaction makes it fit", () => {
-    expect(
-      fitTitle("Marketing & Design Agency in Egypt, Saudi Arabia & the UAE — Trio Vibe"),
-    ).toBe("Marketing & Design Agency in Egypt, Saudi & UAE — Trio Vibe");
+    expect(fitTitle("Marketing & Design Agency in Egypt, Saudi Arabia & the UAE — Trio Vibe")).toBe(
+      "Marketing & Design Agency in Egypt, Saudi & UAE — Trio Vibe",
+    );
   });
 
   it("does not imply a shorter market list than the page serves", () => {
@@ -84,15 +84,15 @@ describe("title fitting", () => {
   });
 
   it("preserves an owner-number segment", () => {
-    const fitted = fitTitle(
-      "Case studies with measured results — 121 campaigns — Trio Vibe",
-    );
+    const fitted = fitTitle("Case studies with measured results — 121 campaigns — Trio Vibe");
     expect(fitted).toContain("121 campaigns");
     expect(fitted.length).toBeLessThanOrEqual(60);
   });
 
   it("marketTitle appends the market only when the topic survives", () => {
-    expect(marketTitle("Market Research Services — Trio Vibe", "en").length).toBeLessThanOrEqual(60);
+    expect(marketTitle("Market Research Services — Trio Vibe", "en").length).toBeLessThanOrEqual(
+      60,
+    );
     expect(marketTitle("Market Research Services — Trio Vibe", "en")).toContain("Egypt");
     const long = marketTitle(
       "Customer Communications, Automation & Retention Services — Trio Vibe",
@@ -124,9 +124,9 @@ describe("page-specific OG images", () => {
         coverSrc: "https://media.triovibe.agency/site/v2/articles/generated/x.webp",
       }),
     ).toBe("https://media.triovibe.agency/site/v2/articles/generated/x.webp");
-    expect(
-      articleOgImage({ siteUrl: "https://triovibe.agency", title: "T", lang: "ar" }),
-    ).toBe("https://triovibe.agency/og-default.jpg?v=3");
+    expect(articleOgImage({ siteUrl: "https://triovibe.agency", title: "T", lang: "ar" })).toBe(
+      "https://triovibe.agency/og-default.jpg?v=3",
+    );
   });
 
   it("pageHead ships the specific image and a clean description", () => {

@@ -1,6 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { budgetFitKind, estimateRange, planRecommendation, PLAN_RANGES_ESTIMATE, recommendedPlanSlug } from "@/lib/pricing-estimate";
+import {
+  budgetFitKind,
+  estimateRange,
+  planRecommendation,
+  PLAN_RANGES_ESTIMATE,
+  recommendedPlanSlug,
+} from "@/lib/pricing-estimate";
 import { packServiceNeeded } from "@/lib/contact";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -51,22 +57,54 @@ describe("budget calculator logic", () => {
 
 describe("calculator -> contact hand-off", () => {
   it("keeps structured params and drops unknown codes", () => {
-    expect(parseContactPrefill({ service: "brand", market: "EG", budget: "low", scope: "starter", timeline: "one-time", plan: "launch", summary: "x" }))
-      .toEqual({ service: "brand", market: "EG", budget: "low", scope: "starter", timeline: "one-time", plan: "launch", summary: "x" });
-    expect(parseContactPrefill({ service: "hax", market: "XX", budget: "brand · EG · starter · low" }).summary).toBeUndefined();
-    expect(contactHref("ar", { service: "brand", market: "EG", budget: "low" }))
-      .toBe("/ar/contact?service=brand&market=EG&budget=low");
+    expect(
+      parseContactPrefill({
+        service: "brand",
+        market: "EG",
+        budget: "low",
+        scope: "starter",
+        timeline: "one-time",
+        plan: "launch",
+        summary: "x",
+      }),
+    ).toEqual({
+      service: "brand",
+      market: "EG",
+      budget: "low",
+      scope: "starter",
+      timeline: "one-time",
+      plan: "launch",
+      summary: "x",
+    });
+    expect(
+      parseContactPrefill({ service: "hax", market: "XX", budget: "brand · EG · starter · low" })
+        .summary,
+    ).toBeUndefined();
+    expect(contactHref("ar", { service: "brand", market: "EG", budget: "low" })).toBe(
+      "/ar/contact?service=brand&market=EG&budget=low",
+    );
   });
 });
 
 const plans: Plan[] = [
   { slug: "launch", name_en: "Launch", name_ar: "الانطلاق", features_en: [], features_ar: [] },
-  { slug: "growth", name_en: "Growth", name_ar: "النمو", features_en: [], features_ar: [], most_chosen: true },
+  {
+    slug: "growth",
+    name_en: "Growth",
+    name_ar: "النمو",
+    features_en: [],
+    features_ar: [],
+    most_chosen: true,
+  },
   { slug: "partner", name_en: "Partner", name_ar: "الشريك", features_en: [], features_ar: [] },
 ];
 
 function pick(label: string, option: string | RegExp) {
-  fireEvent.click(screen.getByRole("combobox", { name: new RegExp("^" + label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) }));
+  fireEvent.click(
+    screen.getByRole("combobox", {
+      name: new RegExp("^" + label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+    }),
+  );
   fireEvent.click(screen.getByRole("option", { name: option }));
 }
 
@@ -118,17 +156,29 @@ const capabilities = [
 describe("ContactForm", () => {
   it("pre-fills service/market/budget controls, folds steps, blocks jumping", () => {
     const { container } = render(
-      <ContactForm lang="ar" capabilities={capabilities}
-        initial={{ service: "performance", market: "SA", budget: "high", summary: "ملخص الحاسبة" }} />,
+      <ContactForm
+        lang="ar"
+        capabilities={capabilities}
+        initial={{ service: "performance", market: "SA", budget: "high", summary: "ملخص الحاسبة" }}
+      />,
     );
     // Steps 2-4 actually folded; consent/submit inside final review step 4.
     expect(container.querySelector("#contact-step-2-body")!.className).toContain("hidden");
     expect(container.querySelector("#contact-step-3-body")!.className).toContain("hidden");
     expect(container.querySelector("#contact-step-4-body")!.className).toContain("hidden");
-    expect(container.querySelector("#contact-step-4-body")!.contains(screen.getByRole("button", { name: "إرسال الطلب", hidden: true }))).toBe(true);
+    expect(
+      container
+        .querySelector("#contact-step-4-body")!
+        .contains(screen.getByRole("button", { name: "إرسال الطلب", hidden: true })),
+    ).toBe(true);
     // Calculator summary is separate/editable, not dumped into message.
-    expect((screen.getByLabelText(/علامتك واقفة فين/, { selector: "textarea" }) as HTMLTextAreaElement).value).toBe("");
-    expect((screen.getByLabelText(/ملخص الحاسبة/) as HTMLTextAreaElement).value).toBe("ملخص الحاسبة");
+    expect(
+      (screen.getByLabelText(/علامتك واقفة فين/, { selector: "textarea" }) as HTMLTextAreaElement)
+        .value,
+    ).toBe("");
+    expect((screen.getByLabelText(/ملخص الحاسبة/) as HTMLTextAreaElement).value).toBe(
+      "ملخص الحاسبة",
+    );
     // Structured prefill landed on the real controls.
     expect((screen.getByLabelText("السعودية") as HTMLInputElement).checked).toBe(true);
     expect((screen.getByLabelText(/3,000/) as HTMLInputElement).checked).toBe(true);
@@ -144,21 +194,30 @@ describe("ContactForm", () => {
 
     // Complete step 1 with a valid Egyptian mobile, then walk forward.
     fireEvent.change(screen.getByLabelText(/^اسمك/), { target: { value: "أحمد" } });
-    fireEvent.change(screen.getByLabelText(/^العلامة \/ اسم نشاطك/), { target: { value: "علامتي" } });
+    fireEvent.change(screen.getByLabelText(/^العلامة \/ اسم نشاطك/), {
+      target: { value: "علامتي" },
+    });
     fireEvent.change(screen.getByLabelText(/^رقم الهاتف/), { target: { value: "1012345678" } });
-    fireEvent.change(screen.getByLabelText(/^البريد الإلكتروني/), { target: { value: "a@example.com" } });
+    fireEvent.change(screen.getByLabelText(/^البريد الإلكتروني/), {
+      target: { value: "a@example.com" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "تابع إلى مشروعك" }));
     expect(container.querySelector("#contact-step-2-body")!.className).not.toContain("hidden");
     expect(screen.getByRole("button", { name: /عنك/ }).textContent).toContain("مكتمل");
     fireEvent.click(screen.getByRole("button", { name: "تابع إلى الميزانية والتفاصيل" }));
     expect(container.querySelector("#contact-step-3-body")!.className).not.toContain("hidden");
-    fireEvent.change(screen.getByLabelText(/علامتك واقفة فين/, { selector: "textarea" }), { target: { value: "علامة قائمة تحتاج محتوى وإعلانات" } });
+    fireEvent.change(screen.getByLabelText(/علامتك واقفة فين/, { selector: "textarea" }), {
+      target: { value: "علامة قائمة تحتاج محتوى وإعلانات" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "راجع قبل الإرسال" }));
     expect(container.querySelector("#contact-step-4-body")!.className).not.toContain("hidden");
     expect(document.body.textContent).toContain("يوم عمل واحد");
 
     // Submit is enabled without consent and validates on submit.
-    const submit = screen.getByRole("button", { name: "إرسال الطلب", hidden: true }) as HTMLButtonElement;
+    const submit = screen.getByRole("button", {
+      name: "إرسال الطلب",
+      hidden: true,
+    }) as HTMLButtonElement;
     expect(submit.disabled).toBe(false);
     fireEvent.click(submit);
     expect(screen.getByText("علّم على خانة الموافقة عشان تبعت طلبك.")).toBeTruthy();
@@ -167,8 +226,12 @@ describe("ContactForm", () => {
   it("accepts email alone without phone, and offers not-sure service", () => {
     render(<ContactForm lang="ar" capabilities={capabilities} />);
     fireEvent.change(screen.getByLabelText(/^اسمك/), { target: { value: "أحمد" } });
-    fireEvent.change(screen.getByLabelText(/^العلامة \/ اسم نشاطك/), { target: { value: "علامتي" } });
-    fireEvent.change(screen.getByLabelText(/^البريد الإلكتروني/), { target: { value: "a@example.com" } });
+    fireEvent.change(screen.getByLabelText(/^العلامة \/ اسم نشاطك/), {
+      target: { value: "علامتي" },
+    });
+    fireEvent.change(screen.getByLabelText(/^البريد الإلكتروني/), {
+      target: { value: "a@example.com" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "تابع إلى مشروعك" }));
     expect(screen.getByLabelText(/لست متأكدًا بعد/)).toBeTruthy();
     expect(screen.queryByText("اكتب رقم هاتف صحيح.")).toBeNull();
@@ -176,11 +239,17 @@ describe("ContactForm", () => {
 
   it("rejects a malformed Egyptian mobile", () => {
     render(<ContactForm lang="ar" capabilities={capabilities} />);
-    expect((screen.getByLabelText(/^رقم الهاتف/) as HTMLInputElement).placeholder).toBe("10xx xxx xxxx");
+    expect((screen.getByLabelText(/^رقم الهاتف/) as HTMLInputElement).placeholder).toBe(
+      "10xx xxx xxxx",
+    );
     fireEvent.change(screen.getByLabelText(/^اسمك/), { target: { value: "أحمد" } });
-    fireEvent.change(screen.getByLabelText(/^العلامة \/ اسم نشاطك/), { target: { value: "علامتي" } });
+    fireEvent.change(screen.getByLabelText(/^العلامة \/ اسم نشاطك/), {
+      target: { value: "علامتي" },
+    });
     fireEvent.change(screen.getByLabelText(/^رقم الهاتف/), { target: { value: "12345" } });
-    fireEvent.change(screen.getByLabelText(/^البريد الإلكتروني/), { target: { value: "a@example.com" } });
+    fireEvent.change(screen.getByLabelText(/^البريد الإلكتروني/), {
+      target: { value: "a@example.com" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "تابع إلى مشروعك" }));
     expect(screen.getByText("صلّح رقم الهاتف أو امسحه، البريد اللي سيبته كفاية.")).toBeTruthy();
   });
@@ -188,8 +257,12 @@ describe("ContactForm", () => {
   it("lets an empty optional message through step 3 to review", () => {
     const { container } = render(<ContactForm lang="ar" capabilities={capabilities} />);
     fireEvent.change(screen.getByLabelText(/^اسمك/), { target: { value: "أحمد" } });
-    fireEvent.change(screen.getByLabelText(/^العلامة \/ اسم نشاطك/), { target: { value: "علامتي" } });
-    fireEvent.change(screen.getByLabelText(/^البريد الإلكتروني/), { target: { value: "a@example.com" } });
+    fireEvent.change(screen.getByLabelText(/^العلامة \/ اسم نشاطك/), {
+      target: { value: "علامتي" },
+    });
+    fireEvent.change(screen.getByLabelText(/^البريد الإلكتروني/), {
+      target: { value: "a@example.com" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "تابع إلى مشروعك" }));
     fireEvent.click(screen.getByLabelText("شراء الإعلانات"));
     fireEvent.click(screen.getByLabelText("مصر"));
@@ -197,7 +270,10 @@ describe("ContactForm", () => {
     expect(container.querySelector("#contact-step-3-body")!.className).not.toContain("hidden");
     fireEvent.click(screen.getByLabelText(/غير متأكد بعد/));
     // Message left blank: no 10-char minimum blocks the review step.
-    expect((screen.getByLabelText(/علامتك واقفة فين/, { selector: "textarea" }) as HTMLTextAreaElement).value).toBe("");
+    expect(
+      (screen.getByLabelText(/علامتك واقفة فين/, { selector: "textarea" }) as HTMLTextAreaElement)
+        .value,
+    ).toBe("");
     fireEvent.click(screen.getByRole("button", { name: "راجع قبل الإرسال" }));
     expect(container.querySelector("#contact-step-4-body")!.className).not.toContain("hidden");
     expect(screen.queryByText(/2000 حرف أو أقل/)).toBeNull();
@@ -222,7 +298,12 @@ describe("recommended plan follows the estimate", () => {
             expect(est.abovePlanCeiling).toBe(est.max > est.planCeiling);
             if (est.abovePlanCeiling) {
               aboveCeiling += 1;
-              expect(rec).toEqual({ slug: null, status: "above-plan-ceiling", planCeiling: est.planCeiling, per: est.per });
+              expect(rec).toEqual({
+                slug: null,
+                status: "above-plan-ceiling",
+                planCeiling: est.planCeiling,
+                per: est.per,
+              });
             } else {
               expect(rec.status).toBe("recommended");
               expect(rec.slug).not.toBeNull();
@@ -235,7 +316,13 @@ describe("recommended plan follows the estimate", () => {
 
   it("reports a $2,100–3,000 one-time estimate as above the Launch ceiling, not as Partner", () => {
     const est = estimateRange("full", "SA", "scale", "one-time")!;
-    expect(est).toEqual({ min: 2100, max: 3000, per: "project", planCeiling: 800, abovePlanCeiling: true });
+    expect(est).toEqual({
+      min: 2100,
+      max: 3000,
+      per: "project",
+      planCeiling: 800,
+      abovePlanCeiling: true,
+    });
     expect(recommendedPlanSlug(est)).toBeNull();
     expect(planRecommendation(est).status).toBe("above-plan-ceiling");
     expect(recommendedPlanSlug({ min: 250, max: 800, per: "project" })).toBe("launch");
@@ -267,7 +354,9 @@ describe("recommended plan follows the estimate", () => {
 describe("all 42 services in the form", () => {
   it("lists 42 services in four groups, prefill still checks one", () => {
     expect(CONTACT_SERVICES).toHaveLength(42);
-    expect(new Set(CONTACT_SERVICES.map((x) => x.group))).toEqual(new Set(["Strategy", "Brand", "Content", "Web"]));
+    expect(new Set(CONTACT_SERVICES.map((x) => x.group))).toEqual(
+      new Set(["Strategy", "Brand", "Content", "Web"]),
+    );
     const { container } = render(
       <ContactForm lang="ar" capabilities={capabilities} initial={{ service: "performance" }} />,
     );
@@ -275,7 +364,12 @@ describe("all 42 services in the form", () => {
     // 42 services + the not-sure/diagnostic option.
     expect(boxes).toHaveLength(43);
     expect((screen.getByLabelText("شراء الإعلانات") as HTMLInputElement).checked).toBe(true);
-    for (const heading of ["التسويق والاستراتيجية", "العلامة والتصميم", "المحتوى والتسويق الرقمي والأداء", "المواقع والتطبيقات"])
+    for (const heading of [
+      "التسويق والاستراتيجية",
+      "العلامة والتصميم",
+      "المحتوى والتسويق الرقمي والأداء",
+      "المواقع والتطبيقات",
+    ])
       expect(screen.getByText(heading)).toBeTruthy();
   });
 
@@ -289,7 +383,9 @@ describe("all 42 services in the form", () => {
 
   it("phone/email say one of the two is enough, consent is not invalid before submit", () => {
     const { container } = render(<ContactForm lang="en" capabilities={capabilities} />);
-    expect(screen.getByLabelText(/Phone \/ WhatsApp \(phone or email — one is enough\)/)).toBeTruthy();
+    expect(
+      screen.getByLabelText(/Phone \/ WhatsApp \(phone or email — one is enough\)/),
+    ).toBeTruthy();
     expect(screen.getByLabelText(/Email \(phone or email — one is enough\)/)).toBeTruthy();
     expect(screen.getByText(/Egyptian mobile without the leading zero/)).toBeTruthy();
     const consent = container.querySelector("#contact-consent") as HTMLInputElement;
@@ -304,16 +400,33 @@ describe("all 42 services in the form", () => {
 
 describe("contact page order + market diagnostic intent", () => {
   it("form comes before the contact cards in DOM (mobile first screen)", () => {
-    const section = { eyebrow_en: "Contact", eyebrow_ar: "تواصل", headline_en: "Tell us", headline_ar: "قول لنا", sub_en: "We reply", sub_ar: "نرد" } as unknown as Tables<"sections">;
-    const contact = { whatsapp: "201000000000", phone: "+201000000000", phone_display: "+20 100 000 0000", email: "a@example.com" } as never;
-    const { container } = render(<Contact section={section} contact={contact} capabilities={capabilities} lang="ar" />);
+    const section = {
+      eyebrow_en: "Contact",
+      eyebrow_ar: "تواصل",
+      headline_en: "Tell us",
+      headline_ar: "قول لنا",
+      sub_en: "We reply",
+      sub_ar: "نرد",
+    } as unknown as Tables<"sections">;
+    const contact = {
+      whatsapp: "201000000000",
+      phone: "+201000000000",
+      phone_display: "+20 100 000 0000",
+      email: "a@example.com",
+    } as never;
+    const { container } = render(
+      <Contact section={section} contact={contact} capabilities={capabilities} lang="ar" />,
+    );
     const form = container.querySelector("form")!;
     const whatsapp = screen.getByRole("link", { name: /كلمنا واتساب/ });
     expect(form.compareDocumentPosition(whatsapp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("market diagnostic CTA carries intent=diagnostic", () => {
-    const route = readFileSync(join(process.cwd(), "src/routes/$lang.markets.$market.tsx"), "utf-8");
+    const route = readFileSync(
+      join(process.cwd(), "src/routes/$lang.markets.$market.tsx"),
+      "utf-8",
+    );
     expect(route).toContain('intent: "diagnostic"');
   });
 });

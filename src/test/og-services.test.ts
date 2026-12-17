@@ -7,7 +7,14 @@ describe("transferred services taxonomy", () => {
   it("has 30 new pages; with existing equivalents the taxonomy is 37", () => {
     expect(ogServices).toHaveLength(30);
     const slugs = new Set(fallbackServices.map((s) => s.slug));
-    for (const slug of ["market-research", "seo", "website-design-development", "mobile-apps", "strategy", "websites-apps"]) {
+    for (const slug of [
+      "market-research",
+      "seo",
+      "website-design-development",
+      "mobile-apps",
+      "strategy",
+      "websites-apps",
+    ]) {
       expect(slugs.has(slug), slug).toBe(true);
     }
     // No events/parties service transferred.
@@ -24,7 +31,13 @@ describe("transferred services taxonomy", () => {
     const detail = readFileSync("src/lib/case-studies-detail.ts", "utf8");
     expect(detail).not.toContain("ليست دليلًا");
     expect(detail).not.toContain("3D");
-    for (const slug of ["new-life-clinics", "onestop-training", "life-ev", "ta-vie-fashion", "egypt-national-expo"]) {
+    for (const slug of [
+      "new-life-clinics",
+      "onestop-training",
+      "life-ev",
+      "ta-vie-fashion",
+      "egypt-national-expo",
+    ]) {
       expect(detail).toContain(slug);
     }
   });

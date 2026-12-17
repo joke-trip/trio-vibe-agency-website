@@ -16,7 +16,9 @@ const section = {
 
 describe("home results counters", () => {
   it("shows the approved Arabic counters without the old case cards", () => {
-    const { container } = render(<Proof compact section={section} cases={[]} media={{}} lang="ar" />);
+    const { container } = render(
+      <Proof compact section={section} cases={[]} media={{}} lang="ar" />,
+    );
 
     expect(screen.getByRole("heading", { name: "01 — النتائج" })).toBeInTheDocument();
     for (const label of ["سنة خبرة", "حملة نفّذناها", "عميل عملنا معه", "إنفاق إعلاني"]) {
@@ -38,7 +40,12 @@ describe("home results counters", () => {
     render(<Proof compact section={section} cases={[]} media={{}} lang="en" />);
 
     expect(screen.getByRole("heading", { name: "01 — Results" })).toBeInTheDocument();
-    for (const label of ["Years of experience", "Campaigns we've run", "Clients served", "Ad spend"]) {
+    for (const label of [
+      "Years of experience",
+      "Campaigns we've run",
+      "Clients served",
+      "Ad spend",
+    ]) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
   });
