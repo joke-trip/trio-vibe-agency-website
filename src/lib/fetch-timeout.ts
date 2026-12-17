@@ -9,10 +9,15 @@
 // than holding the request.
 export const SUPABASE_FETCH_TIMEOUT_MS = 2_500;
 
-export function withFetchTimeout(init: RequestInit | undefined, timeoutMs = SUPABASE_FETCH_TIMEOUT_MS): RequestInit {
+export function withFetchTimeout(
+  init: RequestInit | undefined,
+  timeoutMs = SUPABASE_FETCH_TIMEOUT_MS,
+): RequestInit {
   const timeout = AbortSignal.timeout(timeoutMs);
   const signal = init?.signal
-    ? (typeof AbortSignal.any === "function" ? AbortSignal.any([init.signal, timeout]) : timeout)
+    ? typeof AbortSignal.any === "function"
+      ? AbortSignal.any([init.signal, timeout])
+      : timeout
     : timeout;
   return { ...init, signal };
 }

@@ -46,11 +46,16 @@ export async function deliverContactWebhook(
         body: payload,
       });
       if (response.ok) return true;
-      console.error(`[contact-webhook] delivery attempt ${attempt} for event ${eventId ?? "unknown"} returned HTTP ${response.status}; lead is saved in contact_submissions.`);
+      console.error(
+        `[contact-webhook] delivery attempt ${attempt} for event ${eventId ?? "unknown"} returned HTTP ${response.status}; lead is saved in contact_submissions.`,
+      );
       // A 4xx will not heal on retry; only transient failures retry.
       if (response.status < 500 && response.status !== 429) return false;
     } catch (error) {
-      console.error(`[contact-webhook] delivery attempt ${attempt} for event ${eventId ?? "unknown"} failed; lead is saved in contact_submissions:`, error instanceof Error ? error.message : error);
+      console.error(
+        `[contact-webhook] delivery attempt ${attempt} for event ${eventId ?? "unknown"} failed; lead is saved in contact_submissions:`,
+        error instanceof Error ? error.message : error,
+      );
     }
   }
   return false;

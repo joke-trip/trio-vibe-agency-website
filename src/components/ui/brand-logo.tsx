@@ -11,28 +11,37 @@ const LOGO_DIMS: Record<string, [number, number]> = {
   "alkhalid-clinic": [512, 399],
   "anchor-construction": [512, 469],
   "angy-clinics": [474, 501],
-  "baqiyat": [512, 470],
+  baqiyat: [512, 470],
   "comfort-serve": [512, 259],
-  "coterie": [512, 156],
+  coterie: [512, 156],
   "dr-ahmed-gamal": [498, 330],
   "dr-marwa-el-sayed": [507, 512],
   "dr-mohamed-hegazy": [512, 273],
   "dr-nader-dawoud": [500, 512],
-  "elharam": [512, 463],
+  elharam: [512, 463],
   "ever-young": [512, 197],
-  "geely": [512, 291],
+  geely: [512, 291],
   "liver-kidney-association": [462, 456],
-  "majaz": [378, 309],
+  majaz: [378, 309],
   "marvy-clinic": [341, 512],
   "monsef-eye-clinic": [512, 136],
-  "osg": [338, 512],
+  osg: [338, 512],
   "pure-cosmetics": [512, 414],
-  "rosel": [512, 258],
-  "weboost": [512, 93],
-  "youth": [512, 237],
+  rosel: [512, 258],
+  weboost: [512, 93],
+  youth: [512, 237],
 };
 
-export function BrandLogo({ brand, lang, size = "md" }: { brand: BrandGroup; items?: Media[]; lang: "ar" | "en"; size?: "xs" | "sm" | "md" }) {
+export function BrandLogo({
+  brand,
+  lang,
+  size = "md",
+}: {
+  brand: BrandGroup;
+  items?: Media[];
+  lang: "ar" | "en";
+  size?: "xs" | "sm" | "md";
+}) {
   const name = lang === "ar" ? brand.name_ar : brand.name_en;
   const box =
     size === "xs"
@@ -51,19 +60,28 @@ export function BrandLogo({ brand, lang, size = "md" }: { brand: BrandGroup; ite
   const pad = {
     xs: ["px-1.5 py-2.5", "px-1.5 py-2", "px-2 py-1.5", "px-4 py-1", "px-5 py-1"],
     sm: ["px-2.5 py-5", "px-2.5 py-4", "px-3 py-3", "px-6 py-2", "px-8 py-1.5"],
-    md: ["px-3 py-6 sm:py-7", "px-3 py-5 sm:py-6", "px-4 py-3.5 sm:py-4", "px-8 py-2.5 sm:px-10", "px-11 py-2 sm:px-14"],
+    md: [
+      "px-3 py-6 sm:py-7",
+      "px-3 py-5 sm:py-6",
+      "px-4 py-3.5 sm:py-4",
+      "px-8 py-2.5 sm:px-10",
+      "px-11 py-2 sm:px-14",
+    ],
   }[size][bucket];
   return (
     <span className={`${box} brand-logo-plate relative block shrink-0 overflow-hidden rounded-2xl`}>
       <img
         src={`https://media.triovibe.agency/site/v2/brand-logos/${brand.slug}.webp`}
         alt={lang === "ar" ? `شعار ${name}` : `${name} logo`}
-        width={w} height={h}
+        width={w}
+        height={h}
         loading="lazy"
         decoding="async"
         fetchPriority="low"
         className={`absolute inset-0 h-full w-full object-contain ${pad}`}
-        onError={(event) => { event.currentTarget.style.display = "none"; }}
+        onError={(event) => {
+          event.currentTarget.style.display = "none";
+        }}
       />
     </span>
   );

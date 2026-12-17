@@ -13,10 +13,21 @@ export const submitBrief = createServerFn({ method: "POST" })
     if (data.company_website) return { ok: true as const };
     // Timing trap: too fast, from the future (clock-forged), or a
     // stale replayed form all drop silently like the honeypot.
-    if (data.startedAt && (data.startedAt > Date.now() + 60_000 || Date.now() - data.startedAt < 1500 || Date.now() - data.startedAt > 24 * 60 * 60 * 1000)) return { ok: true as const };
+    if (
+      data.startedAt &&
+      (data.startedAt > Date.now() + 60_000 ||
+        Date.now() - data.startedAt < 1500 ||
+        Date.now() - data.startedAt > 24 * 60 * 60 * 1000)
+    )
+      return { ok: true as const };
     // Consent is enforced server-side, not just by the checkbox:
     // a direct POST without it must not store a lead.
-    if (data.consent !== true) return { ok: false as const, code: "consent_required" as const, message: "Please confirm we may reply to your brief." };
+    if (data.consent !== true)
+      return {
+        ok: false as const,
+        code: "consent_required" as const,
+        message: "Please confirm we may reply to your brief.",
+      };
 
     // Turnstile keys are a pair. If only one side is configured the
     // widget can never produce a token the server accepts (or the
@@ -35,20 +46,50 @@ export const submitBrief = createServerFn({ method: "POST" })
       };
     }
     if (secret) {
-      if (!data.turnstileToken) return { ok: false as const, code: "turnstile_missing" as const, message: "Please complete the security check." };
+      if (!data.turnstileToken)
+        return {
+          ok: false as const,
+          code: "turnstile_missing" as const,
+          message: "Please complete the security check.",
+        };
       try {
         const body = new URLSearchParams({ secret, response: data.turnstileToken });
         const clientIp = getRequestHeader("cf-connecting-ip") ?? getRequestIP();
         if (clientIp) body.set("remoteip", clientIp);
-        if (data.event_id && /^[0-9a-f-]{36}$/i.test(data.event_id)) body.set("idempotency_key", data.event_id);
-        const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-          method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body,
-          signal: AbortSignal.timeout(5000),
-        });
-        const result = await verification.json() as { success?: boolean; action?: string; hostname?: string };
-        if (!verification.ok || !result.success || result.action !== "contact_brief" || !result.hostname || !["triovibe.agency","www.triovibe.agency"].includes(result.hostname)) return { ok: false as const, code: "turnstile_failed" as const, message: "Please try the security check again." };
+        if (data.event_id && /^[0-9a-f-]{36}$/i.test(data.event_id))
+          body.set("idempotency_key", data.event_id);
+        const verification = await fetch(
+          "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          {
+            method: "POST",
+            headers: { "content-type": "application/x-www-form-urlencoded" },
+            body,
+            signal: AbortSignal.timeout(5000),
+          },
+        );
+        const result = (await verification.json()) as {
+          success?: boolean;
+          action?: string;
+          hostname?: string;
+        };
+        if (
+          !verification.ok ||
+          !result.success ||
+          result.action !== "contact_brief" ||
+          !result.hostname ||
+          !["triovibe.agency", "www.triovibe.agency"].includes(result.hostname)
+        )
+          return {
+            ok: false as const,
+            code: "turnstile_failed" as const,
+            message: "Please try the security check again.",
+          };
       } catch {
-        return { ok: false as const, code: "turnstile_failed" as const, message: "Please try the security check again." };
+        return {
+          ok: false as const,
+          code: "turnstile_failed" as const,
+          message: "Please try the security check again.",
+        };
       }
     }
 
@@ -57,8 +98,16 @@ export const submitBrief = createServerFn({ method: "POST" })
     const identity = `${getRequestHeader("cf-connecting-ip") ?? getRequestIP() ?? "unknown"}|${new Date().toISOString().slice(0, 13)}`;
     const key = createHash("sha256").update(identity).digest("hex");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: allowed, error: throttleError } = await supabaseAdmin.rpc("consume_contact_rate_limit", { p_key: key, p_limit: 5 });
-    if (throttleError || !allowed) return { ok: false as const, code: "rate_limited" as const, message: "Please wait before sending another brief." };
+    const { data: allowed, error: throttleError } = await supabaseAdmin.rpc(
+      "consume_contact_rate_limit",
+      { p_key: key, p_limit: 5 },
+    );
+    if (throttleError || !allowed)
+      return {
+        ok: false as const,
+        code: "rate_limited" as const,
+        message: "Please wait before sending another brief.",
+      };
 
     // Insert through the service-role client only. The public anon
     // role must not be able to insert into contact_submissions
@@ -66,7 +115,12 @@ export const submitBrief = createServerFn({ method: "POST" })
     // and this rate limit); db/contact-security-and-lead-source.sql
     // revokes that grant and drops the public insert policy.
     const baseRow = {
-      name: data.name, email: data.email, phone: data.phone, brand: data.brand, market: data.market, service_needed: data.service_needed,
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      brand: data.brand,
+      market: data.market,
+      service_needed: data.service_needed,
       budget_range: data.budget_range,
       utm_source: data.lead_source?.utm_source || null,
     };
@@ -96,17 +150,28 @@ export const submitBrief = createServerFn({ method: "POST" })
       consent_version: "reply-2026-12",
       marketing_consent: false,
     };
-    let { error } = await supabaseAdmin
-      .from("contact_submissions")
-      .insert(structuredRow as never);
-    if (error && (error.code === "PGRST204" || error.code === "42703" || error.code === "23514" || /column/i.test(error.message))) {
-      const storedMessage = appendLeadSource(data.message, formatLeadSourceBlock(data.intent, data.lead_source));
+    let { error } = await supabaseAdmin.from("contact_submissions").insert(structuredRow as never);
+    if (
+      error &&
+      (error.code === "PGRST204" ||
+        error.code === "42703" ||
+        error.code === "23514" ||
+        /column/i.test(error.message))
+    ) {
+      const storedMessage = appendLeadSource(
+        data.message,
+        formatLeadSourceBlock(data.intent, data.lead_source),
+      );
       ({ error } = await supabaseAdmin
         .from("contact_submissions")
         .insert({ ...baseRow, message: storedMessage }));
     }
     if (error && !(error.code === "23505" && data.event_id)) {
-      return { ok: false as const, code: "save_failed" as const, message: "We couldn't save your brief. Please try WhatsApp instead." };
+      return {
+        ok: false as const,
+        code: "save_failed" as const,
+        message: "We couldn't save your brief. Please try WhatsApp instead.",
+      };
     }
     // From here the lead is saved: either this insert landed, or a
     // retry hit the event_id unique index (23505) for a brief saved
@@ -121,13 +186,29 @@ export const submitBrief = createServerFn({ method: "POST" })
       // is configured (see contact-webhook.server.ts); unsigned only
       // when no secret is available for the receiver to verify with.
       const { gclid: _g, fbclid: _f, ...leadSource } = data.lead_source ?? {};
-      const payload = JSON.stringify({ event: "new_brief", event_id: data.event_id ?? null, name: data.name, email: data.email, phone: data.phone, market: data.market, service_needed: data.service_needed, budget_range: data.budget_range, intent: data.intent ?? "project", lead_source: leadSource });
+      const payload = JSON.stringify({
+        event: "new_brief",
+        event_id: data.event_id ?? null,
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        market: data.market,
+        service_needed: data.service_needed,
+        budget_range: data.budget_range,
+        intent: data.intent ?? "project",
+        lead_source: leadSource,
+      });
       // deliverContactWebhook retries once and logs any failure with
       // the event id instead of swallowing it (a non-2xx used to pass
       // unnoticed); it never throws, so it cannot unsave the lead or
       // turn a saved brief into a reported failure.
       const { deliverContactWebhook } = await import("./contact-webhook.server");
-      await deliverContactWebhook(webhook, payload, process.env["CONTACT_NOTIFICATION_WEBHOOK_SECRET"], data.event_id);
+      await deliverContactWebhook(
+        webhook,
+        payload,
+        process.env["CONTACT_NOTIFICATION_WEBHOOK_SECRET"],
+        data.event_id,
+      );
     }
     return { ok: true as const };
   });

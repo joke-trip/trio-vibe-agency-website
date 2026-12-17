@@ -56,7 +56,10 @@ export function Counter({
           const next = Number.isInteger(value) ? Math.round(latest) : latest;
           return prev === next ? prev : next;
         }),
-      onComplete: () => { setDisplay(value); setLanded(true); },
+      onComplete: () => {
+        setDisplay(value);
+        setLanded(true);
+      },
     });
     return () => controls.stop();
   }, [delay, inView, reduced, value]);
@@ -76,7 +79,11 @@ export function Counter({
   const reserve = `${head}${fmtNum(value)}${tail ? (tail === "K" ? tail : ` ${tail}`) : ""}`;
 
   return (
-    <span ref={ref} className={`stat-counter${landed ? " is-landed" : ""}`} dir={ar ? "rtl" : "ltr"}>
+    <span
+      ref={ref}
+      className={`stat-counter${landed ? " is-landed" : ""}`}
+      dir={ar ? "rtl" : "ltr"}
+    >
       <span className="sr-only">{reserve}</span>
       <span aria-hidden className="stat-reserve" dir="ltr">
         {reserve}

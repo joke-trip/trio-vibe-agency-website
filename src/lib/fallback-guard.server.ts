@@ -33,7 +33,10 @@ const CONFIG: Record<GuardTable, { slugColumn: string; select: string }> = {
 
 type GuardState = { suppressed: Set<string>; present: Set<string>; ok: boolean };
 
-export async function fallbackDbState(table: GuardTable, slugs: string[]): Promise<{ suppressed: Set<string>; present: Set<string> }> {
+export async function fallbackDbState(
+  table: GuardTable,
+  slugs: string[],
+): Promise<{ suppressed: Set<string>; present: Set<string> }> {
   const unique = [...new Set(slugs.filter(Boolean))].sort();
   if (!unique.length) return { suppressed: new Set(), present: new Set() };
   // Cached per isolate (same TTL as the content it guards): home,
@@ -54,16 +57,24 @@ async function loadFallbackDbState(table: GuardTable, unique: string[]): Promise
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { slugColumn, select } = CONFIG[table];
-    const { data, error } = await (supabaseAdmin.from(table) as never as {
-      select: (columns: string) => {
-        in: (column: string, values: string[]) => Promise<{
-          data: Record<string, unknown>[] | null;
-          error: { message: string } | null;
-        }>;
-      };
-    }).select(select).in(slugColumn, unique);
+    const { data, error } = await (
+      supabaseAdmin.from(table) as never as {
+        select: (columns: string) => {
+          in: (
+            column: string,
+            values: string[],
+          ) => Promise<{
+            data: Record<string, unknown>[] | null;
+            error: { message: string } | null;
+          }>;
+        };
+      }
+    )
+      .select(select)
+      .in(slugColumn, unique);
     if (error || !data) {
-      if (error) console.error(`[fallback-guard] ${table} check failed, keeping fallback:`, error.message);
+      if (error)
+        console.error(`[fallback-guard] ${table} check failed, keeping fallback:`, error.message);
       return { suppressed: new Set(), present: new Set(), ok: false };
     }
     const suppressed = new Set<string>();
@@ -72,7 +83,8 @@ async function loadFallbackDbState(table: GuardTable, unique: string[]): Promise
       const slug = String(row[slugColumn] ?? "");
       if (!slug) continue;
       present.add(slug);
-      const isPublic = row["visible"] === true && (row["status"] === undefined || row["status"] === "published");
+      const isPublic =
+        row["visible"] === true && (row["status"] === undefined || row["status"] === "published");
       if (!isPublic) suppressed.add(slug);
     }
     return { suppressed, present, ok: true };
@@ -82,6 +94,9 @@ async function loadFallbackDbState(table: GuardTable, unique: string[]): Promise
   }
 }
 
-export async function suppressedFallbackSlugs(table: GuardTable, slugs: string[]): Promise<Set<string>> {
+export async function suppressedFallbackSlugs(
+  table: GuardTable,
+  slugs: string[],
+): Promise<Set<string>> {
   return (await fallbackDbState(table, slugs)).suppressed;
 }

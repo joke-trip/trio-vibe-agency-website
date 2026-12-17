@@ -25,7 +25,10 @@ type AuditContext = {
 
 const SAFE_KEYS = ["slug", "slug_en", "status", "visible", "role", "active", "key", "language"];
 
-export function auditMetadata(values: Record<string, unknown> | undefined, extra?: Record<string, unknown>): Record<string, unknown> {
+export function auditMetadata(
+  values: Record<string, unknown> | undefined,
+  extra?: Record<string, unknown>,
+): Record<string, unknown> {
   const metadata: Record<string, unknown> = { ...extra };
   if (values) {
     metadata["changed_keys"] = Object.keys(values).sort();
@@ -38,7 +41,13 @@ export function auditMetadata(values: Record<string, unknown> | undefined, extra
 
 export async function writeAuditLog(
   context: AuditContext,
-  entry: { action: string; entityType: string; entityId?: string | null; values?: Record<string, unknown>; extra?: Record<string, unknown> },
+  entry: {
+    action: string;
+    entityType: string;
+    entityId?: string | null;
+    values?: Record<string, unknown>;
+    extra?: Record<string, unknown>;
+  },
 ): Promise<boolean> {
   try {
     const { error } = await context.supabase.from("audit_logs").insert({
@@ -50,7 +59,10 @@ export async function writeAuditLog(
       metadata: auditMetadata(entry.values, entry.extra) as Json,
     });
     if (error) {
-      console.error(`[audit] insert failed for ${entry.action} ${entry.entityType}:`, error.message);
+      console.error(
+        `[audit] insert failed for ${entry.action} ${entry.entityType}:`,
+        error.message,
+      );
       return false;
     }
     return true;

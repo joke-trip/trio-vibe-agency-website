@@ -29,7 +29,14 @@ export type LightboxItem = {
   avifSrcSet?: string | undefined;
 };
 
-export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
+export function Lightbox({
+  items,
+  index,
+  lang,
+  onClose,
+  onIndex,
+  total,
+}: {
   items: LightboxItem[];
   total?: number;
   index: number | null;
@@ -45,15 +52,32 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
   const [zoom, setZoom] = useState({ scale: 1, x: 0, y: 0, ox: 50, oy: 50 });
   const [gesturing, setGesturing] = useState(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const pinch = useRef<{ dist: number; scale: number; cx: number; cy: number; x: number; y: number } | null>(null);
-  const drag = useRef<{ x: number; y: number; ox: number; oy: number; moved: boolean; at: number } | null>(null);
+  const pinch = useRef<{
+    dist: number;
+    scale: number;
+    cx: number;
+    cy: number;
+    x: number;
+    y: number;
+  } | null>(null);
+  const drag = useRef<{
+    x: number;
+    y: number;
+    ox: number;
+    oy: number;
+    moved: boolean;
+    at: number;
+  } | null>(null);
   const lastTap = useRef<{ x: number; y: number; at: number } | null>(null);
   const suppressSwipeUntil = useRef(0);
   const open = index !== null && items[index] !== undefined;
-  const step = useCallback((dir: 1 | -1) => {
-    if (index === null) return;
-    onIndex((index + dir + items.length) % items.length);
-  }, [index, items.length, onIndex]);
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      if (index === null) return;
+      onIndex((index + dir + items.length) % items.length);
+    },
+    [index, items.length, onIndex],
+  );
 
   // Open/close lifecycle only: scroll lock + focus in, focus back out.
   // Kept separate from the key handler so stepping between images never
@@ -62,7 +86,8 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
     if (!open) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    returnFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeRef.current?.focus();
     return () => {
       document.body.style.overflow = prevOverflow;
@@ -75,8 +100,13 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "+" || e.key === "=") setZoom((z) => ({ ...z, scale: Math.min(3, z.scale * 1.5) }));
-      if (e.key === "-" || e.key === "_") setZoom((z) => { const scale = Math.max(1, z.scale / 1.5); return scale === 1 ? { scale: 1, x: 0, y: 0, ox: 50, oy: 50 } : { ...z, scale }; });
+      if (e.key === "+" || e.key === "=")
+        setZoom((z) => ({ ...z, scale: Math.min(3, z.scale * 1.5) }));
+      if (e.key === "-" || e.key === "_")
+        setZoom((z) => {
+          const scale = Math.max(1, z.scale / 1.5);
+          return scale === 1 ? { scale: 1, x: 0, y: 0, ox: 50, oy: 50 } : { ...z, scale };
+        });
       if (e.key === "0") setZoom({ scale: 1, x: 0, y: 0, ox: 50, oy: 50 });
       // Keyboard arrows match the visible buttons' positions: in RTL
       // "previous" sits at the right with a right-pointing chevron and
@@ -85,12 +115,19 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
       if (e.key === "ArrowRight") step(ar ? -1 : 1);
       if (e.key === "ArrowLeft") step(ar ? 1 : -1);
       if (e.key === "Tab") {
-        const focusables = document.querySelectorAll<HTMLElement>("[data-lightbox] button, [data-lightbox] a[href]");
+        const focusables = document.querySelectorAll<HTMLElement>(
+          "[data-lightbox] button, [data-lightbox] a[href]",
+        );
         if (!focusables.length) return;
         const first = focusables[0]!;
         const last = focusables[focusables.length - 1]!;
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     document.addEventListener("keydown", onKey);
@@ -122,15 +159,21 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
             scale: 2,
             x: 0,
             y: 0,
-            ox: rect.width ? Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100)) : 50,
-            oy: rect.height ? Math.min(100, Math.max(0, ((clientY - rect.top) / rect.height) * 100)) : 50,
+            ox: rect.width
+              ? Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100))
+              : 50,
+            oy: rect.height
+              ? Math.min(100, Math.max(0, ((clientY - rect.top) / rect.height) * 100))
+              : 50,
           },
     );
   };
   const zoomBy = (factor: number) =>
     setZoom((z) => {
       const scale = Math.min(3, Math.max(1, z.scale * factor));
-      return scale === 1 ? { scale: 1, x: 0, y: 0, ox: 50, oy: 50 } : { ...z, ...clampZoom(scale, z.x, z.y) };
+      return scale === 1
+        ? { scale: 1, x: 0, y: 0, ox: 50, oy: 50 }
+        : { ...z, ...clampZoom(scale, z.x, z.y) };
     });
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -138,7 +181,10 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     setGesturing(true);
     if (pointers.current.size === 2) {
-      const [a, b] = [...pointers.current.values()] as [{ x: number; y: number }, { x: number; y: number }];
+      const [a, b] = [...pointers.current.values()] as [
+        { x: number; y: number },
+        { x: number; y: number },
+      ];
       pinch.current = {
         dist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
         scale: zoom.scale,
@@ -149,26 +195,46 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
       };
       drag.current = null;
     } else if (pointers.current.size === 1) {
-      drag.current = { x: e.clientX, y: e.clientY, ox: zoom.x, oy: zoom.y, moved: false, at: Date.now() };
+      drag.current = {
+        x: e.clientX,
+        y: e.clientY,
+        ox: zoom.x,
+        oy: zoom.y,
+        moved: false,
+        at: Date.now(),
+      };
     }
   };
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!pointers.current.has(e.pointerId)) return;
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pinch.current && pointers.current.size === 2) {
-      const [a, b] = [...pointers.current.values()] as [{ x: number; y: number }, { x: number; y: number }];
+      const [a, b] = [...pointers.current.values()] as [
+        { x: number; y: number },
+        { x: number; y: number },
+      ];
       const start = pinch.current;
-      const scale = Math.min(3, Math.max(1, (start.scale * Math.hypot(a.x - b.x, a.y - b.y)) / start.dist));
+      const scale = Math.min(
+        3,
+        Math.max(1, (start.scale * Math.hypot(a.x - b.x, a.y - b.y)) / start.dist),
+      );
       setZoom((z) => ({
         ...z,
-        ...clampZoom(scale, start.x + (a.x + b.x) / 2 - start.cx, start.y + (a.y + b.y) / 2 - start.cy),
+        ...clampZoom(
+          scale,
+          start.x + (a.x + b.x) / 2 - start.cx,
+          start.y + (a.y + b.y) / 2 - start.cy,
+        ),
       }));
     } else if (drag.current) {
       const dx = e.clientX - drag.current.x;
       const dy = e.clientY - drag.current.y;
       if (Math.hypot(dx, dy) > 6) drag.current.moved = true;
       if (zoom.scale <= 1) return;
-      setZoom((z) => ({ ...z, ...clampZoom(z.scale, drag.current!.ox + dx, drag.current!.oy + dy) }));
+      setZoom((z) => ({
+        ...z,
+        ...clampZoom(z.scale, drag.current!.ox + dx, drag.current!.oy + dy),
+      }));
     }
   };
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -184,7 +250,11 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
       // taps close together toggle zoom at the tapped point.
       if (e.pointerType === "touch" && wasDrag && !wasDrag.moved && Date.now() - wasDrag.at < 300) {
         const prev = lastTap.current;
-        if (prev && Date.now() - prev.at < 350 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 48) {
+        if (
+          prev &&
+          Date.now() - prev.at < 350 &&
+          Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 48
+        ) {
           lastTap.current = null;
           suppressSwipeUntil.current = Date.now() + 400;
           toggleZoom(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect());
@@ -196,11 +266,14 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
   };
 
   const item = open ? items[index] : undefined;
-  const stripArchive = (text: string) => text
-    .replace(/\s*من أرشيف أعمال Trio Vibe$/, "")
-    .replace(/\s*from the Trio Vibe work archive$/, "");
+  const stripArchive = (text: string) =>
+    text
+      .replace(/\s*من أرشيف أعمال Trio Vibe$/, "")
+      .replace(/\s*from the Trio Vibe work archive$/, "");
   const alt = item ? stripArchive(ar ? item.alt_ar : item.alt_en) : "";
-  const caption = item ? stripArchive((ar ? item.caption_ar : item.caption_en) ?? (ar ? item.alt_ar : item.alt_en)) : "";
+  const caption = item
+    ? stripArchive((ar ? item.caption_ar : item.caption_en) ?? (ar ? item.alt_ar : item.alt_en))
+    : "";
   const itemSrc = item ? (ar && item.src_ar ? item.src_ar : item.src) : "";
   const useSrcSets = !(ar && item?.src_ar);
 
@@ -218,18 +291,37 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
           transition={{ duration: reduced ? 0 : 0.25 }}
           className="fixed inset-0 z-[95] flex flex-col bg-black/92 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] backdrop-blur-md sm:p-8"
           onClick={onClose}
-          onTouchStart={(e) => { touchX.current = e.touches[0]?.clientX ?? null; }}
+          onTouchStart={(e) => {
+            touchX.current = e.touches[0]?.clientX ?? null;
+          }}
           onTouchEnd={(e) => {
             const start = touchX.current;
             const end = e.changedTouches[0]?.clientX;
             touchX.current = null;
-            if (zoom.scale > 1 || Date.now() < suppressSwipeUntil.current || start === null || end === undefined || Math.abs(end - start) < 48) return;
-            step(end < start ? (ar ? -1 : 1) : (ar ? 1 : -1));
+            if (
+              zoom.scale > 1 ||
+              Date.now() < suppressSwipeUntil.current ||
+              start === null ||
+              end === undefined ||
+              Math.abs(end - start) < 48
+            )
+              return;
+            step(end < start ? (ar ? -1 : 1) : ar ? 1 : -1);
           }}
         >
           <div className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-3">
-            <p className="rounded-full bg-black/60 px-3 py-1 text-sm text-white/90"><span className="bidi-num" dir="ltr">{index + 1} / {total ?? items.length}</span></p>
-            <button ref={closeRef} type="button" onClick={onClose} aria-label={ar ? "إغلاق" : "Close"} className="btn-icon shrink-0">
+            <p className="rounded-full bg-black/60 px-3 py-1 text-sm text-white/90">
+              <span className="bidi-num" dir="ltr">
+                {index + 1} / {total ?? items.length}
+              </span>
+            </p>
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={onClose}
+              aria-label={ar ? "إغلاق" : "Close"}
+              className="btn-icon shrink-0"
+            >
               <X className="size-5" />
             </button>
           </div>
@@ -247,11 +339,17 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
               onPointerCancel={onPointerUp}
-              onDoubleClick={(e) => toggleZoom(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())}
+              onDoubleClick={(e) =>
+                toggleZoom(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
+              }
             >
               <picture className="contents">
-                {useSrcSets && item.avifSrcSet ? <source type="image/avif" srcSet={item.avifSrcSet} sizes="100vw" /> : null}
-                {useSrcSets && item.webpSrcSet ? <source type="image/webp" srcSet={item.webpSrcSet} sizes="100vw" /> : null}
+                {useSrcSets && item.avifSrcSet ? (
+                  <source type="image/avif" srcSet={item.avifSrcSet} sizes="100vw" />
+                ) : null}
+                {useSrcSets && item.webpSrcSet ? (
+                  <source type="image/webp" srcSet={item.webpSrcSet} sizes="100vw" />
+                ) : null}
                 <img
                   src={itemSrc}
                   alt={alt}
@@ -264,24 +362,56 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
                   style={{
                     transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`,
                     transformOrigin: `${zoom.ox}% ${zoom.oy}%`,
-                    transition: gesturing || reduced ? "none" : "transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
+                    transition:
+                      gesturing || reduced
+                        ? "none"
+                        : "transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
                   }}
                 />
               </picture>
             </div>
-            {caption ? <figcaption className="relative z-10 mt-4 max-w-2xl rounded-2xl bg-black/60 px-4 py-2 text-center text-base leading-7 text-white/90">{caption}</figcaption> : null}
+            {caption ? (
+              <figcaption className="relative z-10 mt-4 max-w-2xl rounded-2xl bg-black/60 px-4 py-2 text-center text-base leading-7 text-white/90">
+                {caption}
+              </figcaption>
+            ) : null}
           </motion.figure>
-          <div className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-center gap-3" onClick={(e) => e.stopPropagation()}>
-            <button type="button" onClick={() => step(-1)} aria-label={ar ? "الصورة السابقة" : "Previous image"} className="btn-icon btn-icon-lg">
+          <div
+            className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-center gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => step(-1)}
+              aria-label={ar ? "الصورة السابقة" : "Previous image"}
+              className="btn-icon btn-icon-lg"
+            >
               {ar ? <ChevronRight className="size-6" /> : <ChevronLeft className="size-6" />}
             </button>
-            <button type="button" onClick={() => zoomBy(1 / 1.5)} disabled={zoom.scale <= 1} aria-label={ar ? "تصغير الصورة" : "Zoom out"} className="btn-icon btn-icon-lg">
+            <button
+              type="button"
+              onClick={() => zoomBy(1 / 1.5)}
+              disabled={zoom.scale <= 1}
+              aria-label={ar ? "تصغير الصورة" : "Zoom out"}
+              className="btn-icon btn-icon-lg"
+            >
               <ZoomOut className="size-6" />
             </button>
-            <button type="button" onClick={() => zoomBy(1.5)} disabled={zoom.scale >= 3} aria-label={ar ? "تكبير الصورة" : "Zoom in"} className="btn-icon btn-icon-lg">
+            <button
+              type="button"
+              onClick={() => zoomBy(1.5)}
+              disabled={zoom.scale >= 3}
+              aria-label={ar ? "تكبير الصورة" : "Zoom in"}
+              className="btn-icon btn-icon-lg"
+            >
               <ZoomIn className="size-6" />
             </button>
-            <button type="button" onClick={() => step(1)} aria-label={ar ? "الصورة التالية" : "Next image"} className="btn-icon btn-icon-lg">
+            <button
+              type="button"
+              onClick={() => step(1)}
+              aria-label={ar ? "الصورة التالية" : "Next image"}
+              className="btn-icon btn-icon-lg"
+            >
               {ar ? <ChevronLeft className="size-6" /> : <ChevronRight className="size-6" />}
             </button>
           </div>

@@ -7,7 +7,16 @@ export type BrandOption = { value: string; label: string; hint?: string };
 // Fully custom brand dropdown — never the native <select> popup, which
 // breaks the identity. Keyboard: arrows/enter/esc/home/end, type-ahead by
 // first letter, focus returns to the trigger, 44px targets, RTL aware.
-export function BrandSelect({ value, onChange, options, placeholder, label, labelId, name, className = "" }: {
+export function BrandSelect({
+  value,
+  onChange,
+  options,
+  placeholder,
+  label,
+  labelId,
+  name,
+  className = "",
+}: {
   value: string;
   onChange: (value: string) => void;
   options: BrandOption[];
@@ -30,34 +39,70 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
 
   useEffect(() => {
     if (!open) return;
-    const onDoc = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const onDoc = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
     document.addEventListener("pointerdown", onDoc, true);
     return () => document.removeEventListener("pointerdown", onDoc, true);
   }, [open]);
 
   // No scrollIntoView on open: at 360px it shifted the page under the
   // finger and the tap landed on the wrong row (selection appeared lost).
-  const openList = () => { setActive(Math.max(0, options.findIndex((o) => o.value === value))); setOpen(true); };
-  const choose = (option: BrandOption) => { onChange(option.value); setOpen(false); ref.current?.querySelector("button")?.focus(); };
+  const openList = () => {
+    setActive(
+      Math.max(
+        0,
+        options.findIndex((o) => o.value === value),
+      ),
+    );
+    setOpen(true);
+  };
+  const choose = (option: BrandOption) => {
+    onChange(option.value);
+    setOpen(false);
+    ref.current?.querySelector("button")?.focus();
+  };
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" || e.key === " ") suppressClickRef.current = true;
-    if (!open && ["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); openList(); return; }
+    if (!open && ["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {
+      e.preventDefault();
+      openList();
+      return;
+    }
     if (!open) return;
-    if (e.key === "Tab") { setOpen(false); }
-    else if (e.key === "Escape") { e.preventDefault(); setOpen(false); }
-    else if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(options.length - 1, a + 1)); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
-    else if (e.key === "Home") { e.preventDefault(); setActive(0); }
-    else if (e.key === "End") { e.preventDefault(); setActive(options.length - 1); }
-    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (options[active]) choose(options[active]); }
-    else if (e.key.length === 1) {
+    if (e.key === "Tab") {
+      setOpen(false);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      setOpen(false);
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActive((a) => Math.min(options.length - 1, a + 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((a) => Math.max(0, a - 1));
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setActive(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setActive(options.length - 1);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (options[active]) choose(options[active]);
+    } else if (e.key.length === 1) {
       const hit = options.findIndex((o) => o.label.toLowerCase().startsWith(e.key.toLowerCase()));
       if (hit >= 0) setActive(hit);
     }
   };
 
   return (
-    <div ref={ref} data-brand-select data-open={open || undefined} className={`relative ${className}`}>
+    <div
+      ref={ref}
+      data-brand-select
+      data-open={open || undefined}
+      className={`relative ${className}`}
+    >
       {name ? <input type="hidden" name={name} value={value} /> : null}
       <button
         type="button"
@@ -70,8 +115,12 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
           : { "aria-label": selected ? `${label}: ${selected.label}` : label })}
         aria-activedescendant={open ? `${listId}-${active}` : undefined}
         onClick={() => {
-          if (suppressClickRef.current) { suppressClickRef.current = false; return; }
-          if (open) setOpen(false); else openList();
+          if (suppressClickRef.current) {
+            suppressClickRef.current = false;
+            return;
+          }
+          if (open) setOpen(false);
+          else openList();
         }}
         onKeyDown={onKey}
         onKeyUp={(e) => {
@@ -79,13 +128,23 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
           // clear the guard on the next tick so a later mouse click is
           // never swallowed when keydown already prevented activation.
           if (e.key === "Enter" || e.key === " ") {
-            window.setTimeout(() => { suppressClickRef.current = false; }, 0);
+            window.setTimeout(() => {
+              suppressClickRef.current = false;
+            }, 0);
           }
         }}
         className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border bg-black/55 px-4 py-3 text-start text-base shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md transition-[border-color,box-shadow] duration-200 hover:shadow-[0_0_24px_-12px_oklch(72.3%_0.181_48.5/0.75)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${open ? "border-primary" : "border-border hover:border-primary/60"}`}
       >
-        <span id={`${listId}-value`} className={`min-w-0 truncate ${selected ? "font-medium" : "text-muted-foreground"}`}>{selected?.label ?? placeholder}</span>
-        <ChevronDown aria-hidden className={`size-5 shrink-0 text-primary transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        <span
+          id={`${listId}-value`}
+          className={`min-w-0 truncate ${selected ? "font-medium" : "text-muted-foreground"}`}
+        >
+          {selected?.label ?? placeholder}
+        </span>
+        <ChevronDown
+          aria-hidden
+          className={`size-5 shrink-0 text-primary transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        />
       </button>
       <AnimatePresence>
         {open ? (
@@ -106,12 +165,22 @@ export function BrandSelect({ value, onChange, options, placeholder, label, labe
                 role="option"
                 aria-selected={option.value === value}
                 onMouseEnter={() => setActive(i)}
-                onPointerDown={(e) => { e.preventDefault(); choose(option); }}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  choose(option);
+                }}
                 onClick={() => choose(option)}
                 className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3.5 py-2.5 text-start text-base transition-colors duration-200 ${i === active ? "bg-primary/15 text-foreground" : "text-muted-foreground"} ${option.value === value ? "font-semibold text-primary" : ""}`}
               >
-                <span>{option.label}{option.hint ? <span className="ms-2 text-sm text-muted-foreground">{option.hint}</span> : null}</span>
-                {option.value === value ? <Check aria-hidden className="size-5 shrink-0 text-primary" /> : null}
+                <span>
+                  {option.label}
+                  {option.hint ? (
+                    <span className="ms-2 text-sm text-muted-foreground">{option.hint}</span>
+                  ) : null}
+                </span>
+                {option.value === value ? (
+                  <Check aria-hidden className="size-5 shrink-0 text-primary" />
+                ) : null}
               </li>
             ))}
           </motion.ul>

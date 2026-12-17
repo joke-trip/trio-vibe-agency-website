@@ -85,8 +85,7 @@ function sendToMeta(event: AnalyticsEvent, values: AnalyticsValues): boolean {
     // activates measurement and provides its secrets.
     const eventId = typeof values["event_id"] === "string" ? values["event_id"] : undefined;
     window.fbq("track", "Lead", values, eventId ? { eventID: eventId } : undefined);
-  }
-  else window.fbq("trackCustom", event, values);
+  } else window.fbq("trackCustom", event, values);
   return true;
 }
 
@@ -112,7 +111,9 @@ export function writeAnalyticsConsent(consent: "granted" | "denied") {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(CONSENT_STORAGE_KEY, consent);
-  } catch { /* storage unavailable: consent applies to this page only */ }
+  } catch {
+    /* storage unavailable: consent applies to this page only */
+  }
   if (consent === "denied") window.__tvAnalyticsQueue = [];
 }
 
@@ -176,8 +177,15 @@ const LEAD_SOURCE_PARAM_KEYS = [
 ] as const;
 
 const emptyLeadSource = (): LeadSourceValues => ({
-  utm_source: "", utm_medium: "", utm_campaign: "", utm_term: "",
-  utm_content: "", gclid: "", fbclid: "", referrer: "", landing_page: "",
+  utm_source: "",
+  utm_medium: "",
+  utm_campaign: "",
+  utm_term: "",
+  utm_content: "",
+  gclid: "",
+  fbclid: "",
+  referrer: "",
+  landing_page: "",
 });
 
 function leadSourceFromCurrentUrl(): LeadSourceValues {
@@ -188,7 +196,9 @@ function leadSourceFromCurrentUrl(): LeadSourceValues {
   try {
     const ref = document.referrer ? new URL(document.referrer) : null;
     values.referrer = ref ? `${ref.origin}${ref.pathname}` : "";
-  } catch { values.referrer = ""; }
+  } catch {
+    values.referrer = "";
+  }
   // Landing page: path + allowlisted campaign params only, so no
   // stray token or personal parameter is stored with the lead.
   const kept = new URLSearchParams();
@@ -207,12 +217,18 @@ export function readLeadSource(): LeadSourceValues {
   try {
     const raw = window.sessionStorage.getItem(LEAD_SOURCE_STORAGE_KEY);
     if (raw) stored = { ...emptyLeadSource(), ...(JSON.parse(raw) as Partial<LeadSourceValues>) };
-  } catch { /* storage unavailable: fall through to the current URL */ }
+  } catch {
+    /* storage unavailable: fall through to the current URL */
+  }
   // Parameters on the current URL (e.g. the visitor landed straight on
   // the contact page from an ad) win over the stored first touch.
   const current = leadSourceFromCurrentUrl();
   if (!hasCampaignParams(current)) {
-    return { ...stored, landing_page: stored.landing_page || current.landing_page, referrer: stored.referrer || current.referrer };
+    return {
+      ...stored,
+      landing_page: stored.landing_page || current.landing_page,
+      referrer: stored.referrer || current.referrer,
+    };
   }
   const merged = { ...stored };
   for (const key of LEAD_SOURCE_PARAM_KEYS) if (current[key]) merged[key] = current[key];
@@ -231,5 +247,7 @@ export function captureLeadSource() {
     const existing = window.sessionStorage.getItem(LEAD_SOURCE_STORAGE_KEY);
     if (existing && !hasCampaignParams(current)) return;
     window.sessionStorage.setItem(LEAD_SOURCE_STORAGE_KEY, JSON.stringify(readLeadSource()));
-  } catch { /* storage unavailable (private mode etc.): form still reads the URL */ }
+  } catch {
+    /* storage unavailable (private mode etc.): form still reads the URL */
+  }
 }

@@ -60,13 +60,29 @@
 //    above is the only layer allowed to answer from storage, so a
 //    deploy is visible on the very next request with no purge.
 
-// Fresh 30 min / SWR 4h (was 10m/70m): first-crawl HIT was 34/292
-// and origin MISSes reached 20s, so repeat views must stay on the
-// edge longer. The deployment-versioned key still makes every
-// deploy visible immediately; only admin-only content edits wait
-// out the fresh window (then SWR revalidates in the background).
+// Fresh 30 min / SWR 24h: first-crawl HIT was 34/292 and origin
+// MISSes reached 20s, so repeat views must stay on the edge longer.
+// The deployment-versioned key still makes every deploy visible
+// immediately; only admin-only content edits wait out the fresh
+// window (then SWR revalidates in the background, so the next
+// request is fresh again).
+//
+// SWR was 4h, with stale-if-error covering 4–24h — but that window
+// still ran SSR synchronously in the request path, and stale-if-
+// error only helps when SSR returns/throws. A Cloudflare 1102
+// (Worker resource limit, intermittent on cold isolates/PoPs)
+// kills the invocation before any stale copy can be served, which
+// is exactly what low-traffic pages (markets: 2/42 sequential 503
+// with body "error code: 1102" on 2026-12-17, while high-traffic
+// pages stayed HIT) kept hitting once their PoP entry aged past
+// 4h. Serving stale + background revalidation for the whole 24h
+// storage lifetime removes SSR from the request path whenever an
+// entry exists; a background revalidation that fails or is killed
+// costs nothing user-visible. Synchronous SSR now happens only
+// with no entry under 24h in that PoP (first visit / evicted /
+// new deploy namespace).
 export const EDGE_FRESH_MS = 1_800_000;
-export const EDGE_SWR_MS = 14_400_000;
+export const EDGE_SWR_MS = 86_400_000;
 export const EDGE_STALE_IF_ERROR_MS = 86_400_000;
 
 // The complete set of query params any public route reads during SSR
@@ -76,13 +92,24 @@ export const EDGE_STALE_IF_ERROR_MS = 86_400_000;
 const CACHE_KEY_PARAMS = new Set(["page", "category", "q", "service", "lang"]);
 // Contact prefill params render visitor-supplied values (calculator
 // summary, chosen plan...) into SSR HTML: personalized, never cached.
-const CONTACT_PREFILL_PARAMS = ["service", "market", "scope", "timeline", "budget", "plan", "intent", "summary"];
+const CONTACT_PREFILL_PARAMS = [
+  "service",
+  "market",
+  "scope",
+  "timeline",
+  "budget",
+  "plan",
+  "intent",
+  "summary",
+];
 
 export function isPrivatePath(pathname: string): boolean {
   return (
     pathname === "/" ||
-    pathname === "/admin" || pathname.startsWith("/admin/") ||
-    pathname === "/auth" || pathname.startsWith("/auth/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname === "/auth" ||
+    pathname.startsWith("/auth/") ||
     pathname.startsWith("/api/") ||
     pathname.startsWith("/downloads/") ||
     pathname.startsWith("/_serverFn")
@@ -102,8 +129,11 @@ export function cacheKind(pathname: string): CacheKind | null {
 export function isCacheableRequest(request: Request, url: URL): boolean {
   if (request.method !== "GET" && request.method !== "HEAD") return false;
   if (isPrivatePath(url.pathname)) return false;
-  if (/^\/(ar|en)\/contact$/.test(url.pathname) &&
-      CONTACT_PREFILL_PARAMS.some((param) => url.searchParams.has(param))) return false;
+  if (
+    /^\/(ar|en)\/contact$/.test(url.pathname) &&
+    CONTACT_PREFILL_PARAMS.some((param) => url.searchParams.has(param))
+  )
+    return false;
   return cacheKind(url.pathname) !== null;
 }
 
@@ -131,7 +161,12 @@ export function normalizedCacheUrl(url: URL, version?: string): string {
  * store was measurable Worker CPU for zero extra safety, since the
  * opening marker lives at the start and the closing marker at the end.
  */
-export function isValidCachedBody(kind: CacheKind, status: number, contentType: string, body: string): boolean {
+export function isValidCachedBody(
+  kind: CacheKind,
+  status: number,
+  contentType: string,
+  body: string,
+): boolean {
   if (status !== 200 || !body) return false;
   const type = contentType.toLowerCase();
   const head = body.slice(0, 4096);
@@ -139,7 +174,9 @@ export function isValidCachedBody(kind: CacheKind, status: number, contentType: 
   if (kind === "html") {
     if (!type.includes("text/html")) return false;
     if (body.length < 1000) return false;
-    return /<html(?:\s|>)/i.test(head) && /<\/html>/i.test(tail) && !head.includes('"unhandled":true');
+    return (
+      /<html(?:\s|>)/i.test(head) && /<\/html>/i.test(tail) && !head.includes('"unhandled":true')
+    );
   }
   if (kind === "rss") {
     return type.includes("xml") && head.includes("<rss") && tail.includes("</rss>");
@@ -208,7 +245,9 @@ function ifNoneMatchHits(request: Request, etag: string): boolean {
  *  cacheable public GET/HEAD. */
 export function publicVary(headers: Headers): void {
   const kept = (headers.get("vary") ?? "")
-    .split(",").map((v) => v.trim()).filter(Boolean)
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean)
     .filter((v) => !["cookie", "authorization"].includes(v.toLowerCase()));
   if (!kept.some((v) => v.toLowerCase() === "accept-encoding")) kept.push("Accept-Encoding");
   headers.set("vary", kept.join(", "));
@@ -218,7 +257,12 @@ export function publicVary(headers: Headers): void {
 export function addVary(headers: Headers, ...values: string[]): void {
   const existing = headers.get("vary");
   if (existing?.trim() === "*") return;
-  const seen = new Set((existing ?? "").split(",").map((v) => v.trim().toLowerCase()).filter(Boolean));
+  const seen = new Set(
+    (existing ?? "")
+      .split(",")
+      .map((v) => v.trim().toLowerCase())
+      .filter(Boolean),
+  );
   const merged = existing ? [existing] : [];
   for (const value of values) {
     if (!seen.has(value.toLowerCase())) {
@@ -285,7 +329,11 @@ function contentTypeMatches(kind: CacheKind, contentType: string): boolean {
  * is body-validated; invalid entries are deleted and reported as a
  * miss so a poisoned/empty entry is never served.
  */
-async function readEntry(cache: EdgeCache, key: Request, kind: CacheKind): Promise<CachedEntry | undefined> {
+async function readEntry(
+  cache: EdgeCache,
+  key: Request,
+  kind: CacheKind,
+): Promise<CachedEntry | undefined> {
   let cached: Response | undefined;
   try {
     cached = await cache.match(key);
@@ -296,15 +344,22 @@ async function readEntry(cache: EdgeCache, key: Request, kind: CacheKind): Promi
   const cachedAt = Number(cached.headers.get("x-tv-cached-at") ?? 0);
   const age = cachedAt ? Date.now() - cachedAt : Infinity;
   const etag = cached.headers.get("etag") ?? "";
-  const byteLength = Number(cached.headers.get("x-tv-byte-length") ?? cached.headers.get("content-length") ?? 0);
+  const byteLength = Number(
+    cached.headers.get("x-tv-byte-length") ?? cached.headers.get("content-length") ?? 0,
+  );
   const minBytes = kind === "html" ? 1000 : 1;
   if (
-    cachedAt > 0 && etag && byteLength >= minBytes &&
+    cachedAt > 0 &&
+    etag &&
+    byteLength >= minBytes &&
     contentTypeMatches(kind, cached.headers.get("content-type") ?? "")
   ) {
     return { response: cached, age, etag, byteLength };
   }
-  const body = await cached.clone().text().catch(() => "");
+  const body = await cached
+    .clone()
+    .text()
+    .catch(() => "");
   if (!isValidCachedBody(kind, cached.status, cached.headers.get("content-type") ?? "", body)) {
     await cache.delete?.(key).catch(() => undefined);
     return undefined;
@@ -318,7 +373,13 @@ async function readEntry(cache: EdgeCache, key: Request, kind: CacheKind): Promi
   };
 }
 
-function serveCached(request: Request, kind: CacheKind, entry: CachedEntry, state: string, version?: string): Response {
+function serveCached(
+  request: Request,
+  kind: CacheKind,
+  entry: CachedEntry,
+  state: string,
+  version?: string,
+): Response {
   const headers = new Headers(entry.response.headers);
   headers.delete("x-tv-cached-at");
   headers.delete("x-tv-byte-length");
@@ -360,10 +421,13 @@ export async function withEdgeCache(
   // URL is permanent, so answer 301 here, before any SSR/cache work.
   // Root "/" is excluded (language negotiation, never a 301) and
   // private paths keep their own handling.
-  if ((request.method === "GET" || request.method === "HEAD") &&
-      url.pathname.length > 1 && url.pathname.endsWith("/") &&
-      !isPrivatePath(url.pathname) &&
-      cacheKind(url.pathname.replace(/\/+$/, "")) !== null) {
+  if (
+    (request.method === "GET" || request.method === "HEAD") &&
+    url.pathname.length > 1 &&
+    url.pathname.endsWith("/") &&
+    !isPrivatePath(url.pathname) &&
+    cacheKind(url.pathname.replace(/\/+$/, "")) !== null
+  ) {
     const location = url.pathname.replace(/\/+$/, "") + url.search;
     return new Response(null, {
       status: 301,
@@ -377,14 +441,13 @@ export async function withEdgeCache(
       },
     });
   }
-  const cache = cacheOverride ?? (globalThis as { caches?: { default?: EdgeCache } }).caches?.default;
+  const cache =
+    cacheOverride ?? (globalThis as { caches?: { default?: EdgeCache } }).caches?.default;
   const kind = cacheKind(url.pathname);
   if (!cache || !kind || !isCacheableRequest(request, url)) return origin();
 
   const key = new Request(normalizedCacheUrl(url, version), { method: "GET" });
-  const stableKey = version
-    ? new Request(normalizedCacheUrl(url), { method: "GET" })
-    : key;
+  const stableKey = version ? new Request(normalizedCacheUrl(url), { method: "GET" }) : key;
   const entry = await readEntry(cache, key, kind);
   const hasUsableStale = Boolean(entry) && entry!.age < EDGE_STALE_IF_ERROR_MS;
 
@@ -406,7 +469,8 @@ export async function withEdgeCache(
     // A Set-Cookie on a public document means it just became
     // personalized: never store it in the shared cache.
     if (res.headers.has("set-cookie")) return undefined;
-    if (!isValidCachedBody(kind, res.status, res.headers.get("content-type") ?? "", body)) return undefined;
+    if (!isValidCachedBody(kind, res.status, res.headers.get("content-type") ?? "", body))
+      return undefined;
     const etag = etagFor(body);
     const headers = new Headers(res.headers);
     headers.delete("set-cookie");
@@ -436,9 +500,10 @@ export async function withEdgeCache(
   // cold-cache HEAD into a 502 MISS-INVALID. The GET response is
   // validated and stored under the GET key; the caller strips the
   // body. A HEAD response itself is never cache.put.
-  const getRequest = request.method === "HEAD"
-    ? new Request(request.url, { method: "GET", headers: request.headers })
-    : undefined;
+  const getRequest =
+    request.method === "HEAD"
+      ? new Request(request.url, { method: "GET", headers: request.headers })
+      : undefined;
   if (entry && entry.age < EDGE_SWR_MS) {
     // Revalidate in the background, throttled per key (see
     // claimRevalidation); store() validates, so a broken
@@ -448,7 +513,9 @@ export async function withEdgeCache(
     if (claimRevalidation(key.url)) {
       (ctx as WaitCtx)?.waitUntil?.(
         origin(getRequest)
-          .then(async (res) => { if (res.status === 200) await store(res, await res.text()); })
+          .then(async (res) => {
+            if (res.status === 200) await store(res, await res.text());
+          })
           .catch(() => undefined),
       );
     }
@@ -471,7 +538,11 @@ export async function withEdgeCache(
     headers.set("cache-control", "no-store");
     headers.set("x-tv-cache", "MISS");
     if (version) headers.set("x-tv-version", version);
-    return new Response(request.method === "HEAD" ? null : fresh.body, { status: fresh.status, statusText: fresh.statusText, headers });
+    return new Response(request.method === "HEAD" ? null : fresh.body, {
+      status: fresh.status,
+      statusText: fresh.statusText,
+      headers,
+    });
   }
 
   if (fresh.status === 200) {
@@ -489,14 +560,21 @@ export async function withEdgeCache(
     if (!isValidCachedBody(kind, fresh.status, fresh.headers.get("content-type") ?? "", body)) {
       const stale = await staleOnError();
       if (stale) return stale;
-      console.error(`[edge-cache] invalid 200 body for ${url.pathname} (${body.length} bytes, ${fresh.headers.get("content-type") ?? "no content-type"})`);
+      console.error(
+        `[edge-cache] invalid 200 body for ${url.pathname} (${body.length} bytes, ${fresh.headers.get("content-type") ?? "no content-type"})`,
+      );
       return new Response("Temporarily unavailable", {
         status: 502,
-        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-tv-cache": "MISS-INVALID", "retry-after": "60" },
+        headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "cache-control": "no-store",
+          "x-tv-cache": "MISS-INVALID",
+          "retry-after": "60",
+        },
       });
     }
     const personalized = fresh.headers.has("set-cookie");
-    const etag = await store(fresh, body) ?? etagFor(body);
+    const etag = (await store(fresh, body)) ?? etagFor(body);
     const headers = new Headers(fresh.headers);
     headers.set("x-tv-cache", "MISS");
     if (version) headers.set("x-tv-version", version);
@@ -520,5 +598,9 @@ export async function withEdgeCache(
   const headers = new Headers(fresh.headers);
   headers.set("x-tv-cache", "MISS");
   if (version) headers.set("x-tv-version", version);
-  return new Response(request.method === "HEAD" ? null : fresh.body, { status: fresh.status, statusText: fresh.statusText, headers });
+  return new Response(request.method === "HEAD" ? null : fresh.body, {
+    status: fresh.status,
+    statusText: fresh.statusText,
+    headers,
+  });
 }

@@ -14,5 +14,10 @@ export const MOTION = {
     count: [0.65, 0, 0.35, 1] as const,
   },
 } as const;
-export const entrance = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-80px" }, transition: { duration: MOTION.duration.entrance, ease: MOTION.ease.out } } as const;
+export const entrance = {
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-80px" },
+  transition: { duration: MOTION.duration.entrance, ease: MOTION.ease.out },
+} as const;
 export const reducedMotionQuery = "(prefers-reduced-motion: reduce)";

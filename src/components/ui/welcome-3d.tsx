@@ -40,7 +40,9 @@ export function Welcome3D({
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([entry]) => setInView(entry?.isIntersecting ?? true), { threshold: 0.15 });
+    const io = new IntersectionObserver(([entry]) => setInView(entry?.isIntersecting ?? true), {
+      threshold: 0.15,
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -127,7 +129,10 @@ export function Welcome3D({
       data-stage={stage}
       className={`welcome3d${paused ? " welcome3d-paused" : ""}`}
       onPointerMove={onPointer}
-      onPointerDown={(e) => { pointerDown.current = true; onPointer(e); }}
+      onPointerDown={(e) => {
+        pointerDown.current = true;
+        onPointer(e);
+      }}
       onPointerUp={release}
       onPointerCancel={release}
       onPointerLeave={(e) => {
@@ -152,17 +157,18 @@ export function Welcome3D({
           <span aria-hidden className="welcome3d-orbit">
             <i />
           </span>
-          <div
-            className="welcome3d-card"
-            dir="ltr"
-          >
+          <div className="welcome3d-card" dir="ltr">
             <p
               className={`welcome3d-kicker${ar ? " welcome3d-kicker-ar" : ""}`}
               dir={ar ? "rtl" : "ltr"}
             >
               {ar ? "أهلًا بيك في" : "WELCOME TO"}
             </p>
-            <span className="welcome3d-logo-wrap" role="img" aria-label="Trio Vibe — you imagine, we creat">
+            <span
+              className="welcome3d-logo-wrap"
+              role="img"
+              aria-label="Trio Vibe — you imagine, we creat"
+            >
               <img
                 src={LOGO_DATA_URI}
                 alt=""

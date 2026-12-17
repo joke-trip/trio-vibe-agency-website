@@ -16,7 +16,12 @@ import { z } from "zod";
 // Truncate rather than reject: click ids (fbclid especially) can run
 // long, and an over-long tracking value must never lose the lead.
 const attributionField = (max: number) =>
-  z.string().trim().optional().default("").transform((v) => v.slice(0, max));
+  z
+    .string()
+    .trim()
+    .optional()
+    .default("")
+    .transform((v) => v.slice(0, max));
 export const leadSourceSchema = z.object({
   utm_source: attributionField(200),
   utm_medium: attributionField(200),
@@ -33,8 +38,18 @@ export type LeadSource = z.infer<typeof leadSourceSchema>;
 export const contactSchema = z
   .object({
     name: z.string().trim().min(2).max(100),
-    email: z.string().trim().max(160).refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "invalid email").default(""),
-    phone: z.string().trim().max(24).refine((v) => v === "" || /^[+()\d\s-]{7,24}$/.test(v), "invalid phone").default(""),
+    email: z
+      .string()
+      .trim()
+      .max(160)
+      .refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "invalid email")
+      .default(""),
+    phone: z
+      .string()
+      .trim()
+      .max(24)
+      .refine((v) => v === "" || /^[+()\d\s-]{7,24}$/.test(v), "invalid phone")
+      .default(""),
     brand: z.string().trim().max(120).default(""),
     market: z.string().trim().min(2).max(80),
     service_needed: z.string().trim().min(2).max(400),
@@ -91,7 +106,16 @@ export const contactSchema = z
   );
 export type ContactInput = z.infer<typeof contactSchema>;
 
-export const publicContactFields = ["name", "email", "phone", "brand", "market", "service_needed", "budget_range", "message"] as const;
+export const publicContactFields = [
+  "name",
+  "email",
+  "phone",
+  "brand",
+  "market",
+  "service_needed",
+  "budget_range",
+  "message",
+] as const;
 
 // contact_submissions only has a dedicated utm_source column today —
 // there are no intent / utm_medium / utm_campaign / utm_term /
@@ -146,7 +170,10 @@ export function appendLeadSource(message: string, block: string, maxLength = 200
  * the rest as overflow for the message, so nothing the visitor chose is
  * lost and validation still passes.
  */
-export function packServiceNeeded(titles: string[], maxLength = 400): { service_needed: string; overflow: string[] } {
+export function packServiceNeeded(
+  titles: string[],
+  maxLength = 400,
+): { service_needed: string; overflow: string[] } {
   const separator = "، ";
   const kept: string[] = [];
   const overflow: string[] = [];

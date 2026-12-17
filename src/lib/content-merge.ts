@@ -10,7 +10,11 @@ const isEmpty = (value: unknown): boolean =>
   value === null || value === undefined || (typeof value === "string" && value.trim() === "");
 
 /** Return db with each listed field filled from fb only when db's is empty. */
-export function fillGaps<T extends Record<string, unknown>>(db: T, fb: Partial<T> | undefined, fields: readonly string[]): T {
+export function fillGaps<T extends Record<string, unknown>>(
+  db: T,
+  fb: Partial<T> | undefined,
+  fields: readonly string[],
+): T {
   if (!fb) return db;
   const out: Record<string, unknown> = { ...db };
   for (const field of fields) {
@@ -25,7 +29,11 @@ export function fillGaps<T extends Record<string, unknown>>(db: T, fb: Partial<T
  * so a DB body under the threshold is treated as a stand-in and the
  * full code body fills it; anything at/over it is the owner's text.
  */
-export function preferDbBody(dbBody: string | null | undefined, fallbackBody: string | null | undefined, minDbLength = 500): string {
+export function preferDbBody(
+  dbBody: string | null | undefined,
+  fallbackBody: string | null | undefined,
+  minDbLength = 500,
+): string {
   const db = dbBody ?? "";
   if (db.trim().length >= minDbLength) return db;
   return fallbackBody && fallbackBody.trim().length > db.trim().length ? fallbackBody : db;

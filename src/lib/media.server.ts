@@ -12,7 +12,10 @@ function derivatives(value: Json): Record<string, Derivative> {
 
 /** Public media lives in Cloudflare R2 behind media.triovibe.agency. */
 export function publicPaths(bucket: string, paths: string[]) {
-  const base = (process.env["MEDIA_BASE_URL"] ?? "https://media.triovibe.agency").replace(/\/$/, "");
+  const base = (process.env["MEDIA_BASE_URL"] ?? "https://media.triovibe.agency").replace(
+    /\/$/,
+    "",
+  );
   const urls = new Map<string, string>();
   if (bucket !== "media") return urls;
   for (const path of new Set(paths.filter(Boolean))) {
@@ -23,28 +26,48 @@ export function publicPaths(bucket: string, paths: string[]) {
 
 let warnedMissingServiceKey = false;
 export function warnIfServiceKeyMissing(): boolean {
-  if ((process.env["DOCUMENT_SIGNING_SECRET"] || process.env["SUPABASE_SERVICE_ROLE_KEY"])) return false;
+  if (process.env["DOCUMENT_SIGNING_SECRET"] || process.env["SUPABASE_SERVICE_ROLE_KEY"])
+    return false;
   if (!warnedMissingServiceKey) {
     warnedMissingServiceKey = true;
-    console.warn("[media] DOCUMENT_SIGNING_SECRET is not set: signed document URLs are unavailable.");
+    console.warn(
+      "[media] DOCUMENT_SIGNING_SECRET is not set: signed document URLs are unavailable.",
+    );
   }
   return true;
 }
 
 async function hmacHex(secret: string, data: string) {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
   const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data));
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export function isSafeDocumentPath(path: string): boolean {
-  return Boolean(path) && !path.startsWith("/") && !path.includes("\\") && !/[\u0000-\u001f]/.test(path)
-    && path.split("/").every((segment) => segment !== "" && segment !== "." && segment !== "..");
+  return (
+    Boolean(path) &&
+    !path.startsWith("/") &&
+    !path.includes("\\") &&
+    !/[\u0000-\u001f]/.test(path) &&
+    path.split("/").every((segment) => segment !== "" && segment !== "." && segment !== "..")
+  );
 }
 
 export async function verifyDocumentSignature(path: string, exp: string, sig: string) {
-  const secret = (process.env["DOCUMENT_SIGNING_SECRET"] || process.env["SUPABASE_SERVICE_ROLE_KEY"]);
-  if (!secret || !isSafeDocumentPath(path) || !/^\d{1,12}$/.test(exp) || !/^[0-9a-f]{64}$/.test(sig)) return false;
+  const secret = process.env["DOCUMENT_SIGNING_SECRET"] || process.env["SUPABASE_SERVICE_ROLE_KEY"];
+  if (
+    !secret ||
+    !isSafeDocumentPath(path) ||
+    !/^\d{1,12}$/.test(exp) ||
+    !/^[0-9a-f]{64}$/.test(sig)
+  )
+    return false;
   const expiry = Number(exp);
   const now = Math.floor(Date.now() / 1000);
   // Reject expired and absurdly far-future expiries (minted URLs live
@@ -62,14 +85,20 @@ export async function signPaths(_admin: Admin, bucket: string, paths: string[], 
   const unique = [...new Set(paths.filter(Boolean))];
   if (!unique.length) return new Map<string, string>();
   if (bucket === "media") return publicPaths(bucket, unique);
-  const secret = (process.env["DOCUMENT_SIGNING_SECRET"] || process.env["SUPABASE_SERVICE_ROLE_KEY"]);
+  const secret = process.env["DOCUMENT_SIGNING_SECRET"] || process.env["SUPABASE_SERVICE_ROLE_KEY"];
   const site = (process.env["SITE_URL"] ?? "https://triovibe.agency").replace(/\/$/, "");
   const urls = new Map<string, string>();
-  if (!secret) { warnIfServiceKeyMissing(); return urls; }
+  if (!secret) {
+    warnIfServiceKeyMissing();
+    return urls;
+  }
   const exp = String(Math.floor(Date.now() / 1000) + seconds);
   for (const path of unique) {
     const sig = await hmacHex(secret, `${path}.${exp}`);
-    urls.set(path, `${site}/api/documents/${path.split("/").map(encodeURIComponent).join("/")}?exp=${exp}&sig=${sig}`);
+    urls.set(
+      path,
+      `${site}/api/documents/${path.split("/").map(encodeURIComponent).join("/")}?exp=${exp}&sig=${sig}`,
+    );
   }
   return urls;
 }
@@ -100,10 +129,19 @@ export function toMedia(row: MediaRow, urls: Map<string, string>): Media {
   }
   // optimized_paths is already expanded into the srcSets; shipping the
   // raw JSON too duplicated every derivative URL in SSR HTML.
-  return { ...row, optimized_paths: {}, src: urls.get(row.storage_path) ?? "", webpSrcSet: webp.join(", "), avifSrcSet: avif.join(", ") };
+  return {
+    ...row,
+    optimized_paths: {},
+    src: urls.get(row.storage_path) ?? "",
+    webpSrcSet: webp.join(", "),
+    avifSrcSet: avif.join(", "),
+  };
 }
 
-export async function resolveMedia(_admin: Admin, rows: MediaRow[]): Promise<Record<string, Media>> {
+export async function resolveMedia(
+  _admin: Admin,
+  rows: MediaRow[],
+): Promise<Record<string, Media>> {
   const urls = publicPaths("media", mediaPaths(rows));
   return Object.fromEntries(rows.map((row) => [row.id, toMedia(row, urls)]));
 }

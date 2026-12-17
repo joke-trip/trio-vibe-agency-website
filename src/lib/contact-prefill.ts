@@ -45,15 +45,45 @@ export const MARKET_LABELS: Record<string, { en: string; ar: string }> = {
 // capability per discipline). If a title is missing from the DB rows the
 // form falls back to the first capability of that discipline.
 export const SERVICE_CAPABILITIES: Record<string, { discipline: string; titles: string[] }[]> = {
-  strategy: [{ discipline: "Strategy", titles: ["Marketing Strategy", "استراتيجية التسويق", "أبحاث السوق والمنافسين"] }],
+  strategy: [
+    {
+      discipline: "Strategy",
+      titles: ["Marketing Strategy", "استراتيجية التسويق", "أبحاث السوق والمنافسين"],
+    },
+  ],
   web: [{ discipline: "Web", titles: ["Website Design & Development", "تصميم وتطوير المواقع"] }],
   brand: [{ discipline: "Brand", titles: ["Brand Identity", "الهوية البصرية"] }],
-  content: [{ discipline: "Content", titles: ["Content Creation", "صناعة المحتوى", "Social Media Management", "إدارة السوشيال ميديا"] }],
-  performance: [{ discipline: "Performance", titles: ["Media Buying", "الميديا باينج", "ميديا باينج", "شراء الإعلانات", "Paid Advertising", "الإعلانات المدفوعة"] }],
+  content: [
+    {
+      discipline: "Content",
+      titles: [
+        "Content Creation",
+        "صناعة المحتوى",
+        "Social Media Management",
+        "إدارة السوشيال ميديا",
+      ],
+    },
+  ],
+  performance: [
+    {
+      discipline: "Performance",
+      titles: [
+        "Media Buying",
+        "الميديا باينج",
+        "ميديا باينج",
+        "شراء الإعلانات",
+        "Paid Advertising",
+        "الإعلانات المدفوعة",
+      ],
+    },
+  ],
   full: [
     { discipline: "Brand", titles: ["Brand Identity", "الهوية البصرية"] },
     { discipline: "Content", titles: ["Content Creation", "صناعة المحتوى"] },
-    { discipline: "Performance", titles: ["Media Buying", "الميديا باينج", "ميديا باينج", "شراء الإعلانات"] },
+    {
+      discipline: "Performance",
+      titles: ["Media Buying", "الميديا باينج", "ميديا باينج", "شراء الإعلانات"],
+    },
   ],
 };
 
@@ -64,8 +94,10 @@ const pick = (value: string | undefined, allowed: string[]) =>
 export function parseContactPrefill(raw: ContactPrefill): ContactPrefill {
   const summary = (raw.summary ?? "").trim().slice(0, 500);
   // Legacy links stuffed the whole summary (or a bare code) into ?budget=.
-  const legacyBudget = raw.budget && BUDGET_TO_FORM[raw.budget.toLowerCase()] ? raw.budget.toLowerCase() : undefined;
-  const legacySummary = !summary && raw.budget && !legacyBudget ? raw.budget.trim().slice(0, 500) : "";
+  const legacyBudget =
+    raw.budget && BUDGET_TO_FORM[raw.budget.toLowerCase()] ? raw.budget.toLowerCase() : undefined;
+  const legacySummary =
+    !summary && raw.budget && !legacyBudget ? raw.budget.trim().slice(0, 500) : "";
   // Legacy internal-code summaries (brand · EG · starter · low) never
   // reach the client as message text.
   const looksLikeCodes = /^[a-z0-9\-·\s]+$/i.test(legacySummary) && legacySummary.includes("·");
@@ -84,7 +116,15 @@ export function parseContactPrefill(raw: ContactPrefill): ContactPrefill {
 /** Build the /contact href the calculator and plan cards link to. */
 export function contactHref(lang: string, prefill: ContactPrefill): string {
   const params = new URLSearchParams();
-  for (const key of ["service", "market", "scope", "timeline", "budget", "plan", "intent"] as const) {
+  for (const key of [
+    "service",
+    "market",
+    "scope",
+    "timeline",
+    "budget",
+    "plan",
+    "intent",
+  ] as const) {
     const value = prefill[key];
     if (value) params.set(key, value);
   }
