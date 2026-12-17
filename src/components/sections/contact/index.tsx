@@ -8,6 +8,7 @@ import { ContactForm } from "./contact-form";
 import type { ContactPrefill } from "@/lib/contact-prefill";
 import { BrandCharacter } from "@/components/ui/brand-character";
 import { RouteLink as Link } from "@/components/ui/internal-link";
+import { SocialLinks } from "@/components/ui/social-links";
 
 // Contact reads channels and settings; submissions go to the private inbox.
 export function Contact({
@@ -81,6 +82,17 @@ export function Contact({
               </p>
             </div>
           </a>
+          <div className="flex items-center justify-between gap-4 rounded-xl border border-border p-4">
+            <div>
+              <p className="text-sm font-semibold">
+                {ar ? "تابعنا على السوشيال ميديا" : "Follow us on social media"}
+              </p>
+              <p className="mt-1 text-base text-muted-foreground">
+                <bdi dir="ltr">{contact.instagram_handle}</bdi>
+              </p>
+            </div>
+            <SocialLinks contact={contact} lang={lang} location="contact_page" />
+          </div>
           <div className="row-surface-soft p-4">
             <p className="tag-outline min-h-9 px-4">{ar ? "من نحن" : "About us"}</p>
             <p className="type-card-title mt-4">

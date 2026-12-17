@@ -4,6 +4,7 @@ import { LOGO_DATA_URI } from "@/lib/logo-data";
 import { trackEvent } from "@/lib/analytics";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 import { WhatsAppIcon } from "@/components/ui/brand-select";
+import { SocialLinks } from "@/components/ui/social-links";
 
 // Compact professional sign-off: brand + one clear CTA, balanced
 // navigation/services/contact columns, sectors and markets compressed
@@ -61,11 +62,14 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
               {ar ? "ابدأ مشروعك" : "Start a project"}
               <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
             </Link>
-            <p className="col-span-2 max-w-xs text-sm leading-5 text-muted-foreground md:order-2 md:col-span-1">
-              {ar
-                ? "هوية ومحتوى وحملات، بفريق واحد."
-                : "Identity, content and campaigns. One team."}
-            </p>
+            <div className="col-span-2 flex items-center justify-between gap-3 md:order-2 md:col-span-1 md:justify-start md:gap-4">
+              <p className="max-w-xs text-sm leading-5 text-muted-foreground">
+                {ar
+                  ? "هوية ومحتوى وحملات، بفريق واحد."
+                  : "Identity, content and campaigns. One team."}
+              </p>
+              <SocialLinks contact={contact} lang={lang} location="footer" />
+            </div>
           </div>
 
           <nav aria-label={ar ? "استكشف" : "Explore"} className="md:col-span-2">

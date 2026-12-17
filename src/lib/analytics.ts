@@ -7,6 +7,7 @@ type AnalyticsEvent =
   // form; Meta's equivalent standard event is Lead (see sendToMeta).
   | "generate_lead"
   | "whatsapp_click"
+  | "social_click"
   | "pricing_plan_click"
   | "case_study_open"
   | "diagnostic_click"

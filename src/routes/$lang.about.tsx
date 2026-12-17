@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AboutPage } from "@/components/sections/about";
 import { breadcrumbJsonLd, jsonLd, pageHead } from "@/components/seo/meta";
 import { getShellContent } from "@/lib/shell.functions";
+import { FACEBOOK_PAGE_URL } from "@/lib/social";
 
 export const Route = createFileRoute("/$lang/about")({
   loader: async ({ params }) => {
@@ -45,9 +46,12 @@ export const Route = createFileRoute("/$lang/about")({
             "@id": `${siteUrl}/#organization`,
             name: "Trio Vibe",
             url: `${siteUrl}/${lang}`,
-            ...(loaderData?.shell.contact.instagram_url
-              ? { sameAs: [loaderData.shell.contact.instagram_url] }
-              : {}),
+            sameAs: [
+              ...(loaderData?.shell.contact.instagram_url
+                ? [loaderData.shell.contact.instagram_url]
+                : []),
+              FACEBOOK_PAGE_URL,
+            ],
             slogan: lang === "ar" ? "أنت تتخيل، وإحنا نصنع" : "You imagine. We create.",
             areaServed: ["Egypt", "Saudi Arabia", "United Arab Emirates"],
           },

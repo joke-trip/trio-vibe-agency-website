@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getHomeContent } from "@/lib/home.functions";
 import { HomePage } from "@/components/sections/home-page";
 import { marketTitle, pageHead, jsonLd } from "@/components/seo/meta";
+import { FACEBOOK_PAGE_URL } from "@/lib/social";
 
 export const Route = createFileRoute("/$lang/")({
   // Loader data stays fresh for a minute on client navigation (the
@@ -43,9 +44,10 @@ export const Route = createFileRoute("/$lang/")({
               logo: `${loaderData?.siteUrl ?? ""}/brand/trio-vibe-logo-v3.svg`,
               email: loaderData?.contact.email,
               areaServed: ["Egypt", "Saudi Arabia", "UAE"],
-              ...(loaderData?.contact.instagram_url
-                ? { sameAs: [loaderData.contact.instagram_url] }
-                : {}),
+              sameAs: [
+                ...(loaderData?.contact.instagram_url ? [loaderData.contact.instagram_url] : []),
+                FACEBOOK_PAGE_URL,
+              ],
             },
             {
               "@type": "WebSite",
