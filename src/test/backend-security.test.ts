@@ -181,7 +181,7 @@ describe("edge cache validation", () => {
       });
     const first = await withEdgeCache(new Request(url), url, {}, async () => good(), cache);
     expect(first.headers.get("cache-control")).toBe(
-      "public, max-age=0, must-revalidate, stale-if-error=86400",
+      "public, no-cache, max-age=0, must-revalidate, stale-if-error=86400",
     );
     // Age the entry to 5h: past fresh and past the pre-2026-12-17
     // 4h SWR window, where this request used to run SSR

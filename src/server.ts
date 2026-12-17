@@ -45,8 +45,14 @@ let versionImportAttempted = false;
 
 async function deploymentVersion(env: unknown): Promise<string | undefined> {
   if (resolvedVersion) return resolvedVersion;
-  let version = (env as { CF_VERSION_METADATA?: { id?: string } } | undefined)?.CF_VERSION_METADATA
-    ?.id;
+  // Prefer the build commit SHA: the client bundle embeds the same
+  // __TV_BUILD_ID__, so a stale iPhone session can compare its own
+  // build against x-tv-version and reload itself after a deploy.
+  // CF_VERSION_METADATA (a per-deployment UUID) is only a fallback.
+  let version =
+    typeof __TV_BUILD_ID__ !== "undefined" && __TV_BUILD_ID__ !== "dev"
+      ? __TV_BUILD_ID__
+      : (env as { CF_VERSION_METADATA?: { id?: string } } | undefined)?.CF_VERSION_METADATA?.id;
   if (!version && !versionImportAttempted) {
     try {
       const cf = (await import(/* @vite-ignore */ "cloudflare:workers")) as {
@@ -60,9 +66,6 @@ async function deploymentVersion(env: unknown): Promise<string | undefined> {
     // first requests each try in their own context rather than
     // sharing a promise or falling back to a different version.
     versionImportAttempted = true;
-  }
-  if (!version && typeof __TV_BUILD_ID__ !== "undefined" && __TV_BUILD_ID__ !== "dev") {
-    version = __TV_BUILD_ID__;
   }
   if (version) resolvedVersion = version;
   return version;
@@ -186,7 +189,10 @@ function applyHeaders(request: Request, response: Response, knownUrl?: URL): Res
     // the only storage allowed to answer, so a new deploy is
     // visible on the next request without any manual purge while
     // repeat views still hit the edge.
-    headers.set("cache-control", "public, max-age=0, must-revalidate, stale-if-error=86400");
+    headers.set(
+      "cache-control",
+      "public, no-cache, max-age=0, must-revalidate, stale-if-error=86400",
+    );
     // Identity body, compressed per Accept-Encoding at the edge;
     // Public HTML is not personalized by cookie/authorization, so
     // shared caches key only on encoding. Merged with

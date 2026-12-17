@@ -197,7 +197,7 @@ export function publicCacheControl(_kind: CacheKind): string {
   // Cache API namespace cannot help there). stale-if-error lets that
   // layer answer with its last good copy instead of a 503/1102 when
   // SSR fails, and the ETag below makes revalidation cheap (304).
-  return "public, max-age=0, must-revalidate, stale-if-error=86400";
+  return "public, no-cache, max-age=0, must-revalidate, stale-if-error=86400";
 }
 
 /** Weak ETag from the body alone (cyrb53; not security). Deliberately

@@ -444,6 +444,69 @@ function RootComponent() {
       offRendered();
     };
   }, [router]);
+  // Deploy freshness for long-lived sessions: HTML revalidates on every
+  // full navigation, but an iPhone tab / in-app browser kept open (or
+  // restored from BFCache) keeps running the JS/CSS bundle it loaded
+  // hours ago, so same-day deploys never reached it while a fresh
+  // desktop showed them. The bundle knows its own build id
+  // (__TV_BUILD_ID__, the commit SHA) and the server answers the same
+  // id in x-tv-version, so even the FIRST check after a BFCache
+  // restore detects a stale session — seeding "known" from that first
+  // HEAD response (the previous behaviour) adopted the new deploy as
+  // its own version and never reloaded. Poll on visibility return,
+  // window focus, BFCache restore and every minute; reload once per
+  // version — never while the visitor is typing in a field.
+  useEffect(() => {
+    let known: string | null =
+      typeof __TV_BUILD_ID__ !== "undefined" && __TV_BUILD_ID__ !== "dev" ? __TV_BUILD_ID__ : null;
+    let stopped = false;
+    const check = async () => {
+      try {
+        const res = await fetch(window.location.href, {
+          method: "HEAD",
+          cache: "no-store",
+          credentials: "same-origin",
+        });
+        const version = res.headers.get("x-tv-version");
+        if (!version || stopped) return;
+        if (!known) {
+          known = version;
+          return;
+        }
+        if (version === known) return;
+        const active = document.activeElement;
+        const typing =
+          active instanceof HTMLInputElement ||
+          active instanceof HTMLTextAreaElement ||
+          active instanceof HTMLSelectElement ||
+          (active instanceof HTMLElement && active.isContentEditable);
+        if (typing || document.visibilityState !== "visible") return;
+        if (window.sessionStorage.getItem("tv-version-reloaded") === version) return;
+        window.sessionStorage.setItem("tv-version-reloaded", version);
+        window.location.reload();
+      } catch {
+        /* offline / transient: next check retries */
+      }
+    };
+    void check();
+    const timer = window.setInterval(() => void check(), 60_000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void check();
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) void check();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pageshow", onPageShow);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, []);
   // Pinch-zoom guard: while the visitor is zoomed in on a phone, the
   // browser re-rasterizes the whole (very long) page at the zoom scale.
   // Full-screen fixed glow layers, the masked dot grid, header backdrop

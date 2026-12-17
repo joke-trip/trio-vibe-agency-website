@@ -32,10 +32,10 @@ describe("translucent glass header 2026-12-17", () => {
   it("renders the pill, language toggle and burger as real glass", () => {
     const css = read("src/styles.css");
     const bar = css.match(/\.hdr-bar \{([^}]*)\}/)?.[1] ?? "";
-    expect(bar).toContain("rgb(5 4 3 / 0.58)");
-    expect(bar).toContain("backdrop-filter: blur(20px) saturate(1.3)");
+    expect(bar).toContain("rgb(5 4 3 / 0.62)");
+    expect(bar).toContain("backdrop-filter: blur(24px) saturate(1.45)");
     expect(bar).not.toContain("#050403 !important");
-    expect(css).toMatch(/\.hdr-burger \{[^}]*rgb\(5 4 3 \/ 0\.6\)/);
+    expect(css).toMatch(/\.hdr-burger \{[^}]*rgb\(5 4 3 \/ 0\.42\)/);
     // The compact language switch carries its own glass; the old
     // segmented shell (.hdr-lang) is gone from CSS and markup.
     expect(css).not.toContain(".hdr-lang");

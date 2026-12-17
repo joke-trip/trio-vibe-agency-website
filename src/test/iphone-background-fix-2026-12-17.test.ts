@@ -8,8 +8,8 @@ const home = readFileSync("src/lib/home.functions.ts", "utf8");
 describe("iPhone background/header/partners fix 2026-12-17", () => {
   it("fixed atmosphere is a light distributed glow, never a solid disc", () => {
     const bg = css.match(/\.tv-bg \{([^}]*)\}/)?.[1] ?? "";
-    expect(bg).toContain("rgb(249 115 22 / 0.1) 0%, transparent 100%");
-    expect(bg).toContain("rgb(194 65 12 / 0.08) 0%, transparent 100%");
+    expect(bg).toContain("rgb(249 115 22 / 0.14) 0%, transparent 100%");
+    expect(bg).toContain("rgb(194 65 12 / 0.11) 0%, transparent 100%");
     expect(bg).not.toContain("contain: strict");
     expect(bg).not.toContain("100lvh");
     expect(bg).not.toContain("100vw");
@@ -24,16 +24,17 @@ describe("iPhone background/header/partners fix 2026-12-17", () => {
   it("stars are present across the viewport; scrim darkens reading only", () => {
     const stars = css.match(/\.tv-bg::before \{([^}]*)\}/)?.[1] ?? "";
     expect(stars).not.toContain("mask-image");
-    expect(stars).toContain("opacity: 0.55");
+    expect(stars).toContain("opacity: 0.8");
     const scrim = css.match(/\.tv-bg::after \{([^}]*)\}/)?.[1] ?? "";
-    expect(scrim).toContain("rgb(5 4 3 / 0.42) 0%");
+    expect(scrim).toContain("rgb(5 4 3 / 0.3) 0%");
     expect(scrim).toContain("transparent 100%");
   });
 
   it("header blur samples the page and no slab sits behind the logo", () => {
     const bar = css.match(/\.hdr-bar \{([^}]*)\}/)?.[1] ?? "";
     expect(bar).not.toContain("isolation");
-    expect(bar).toContain("-webkit-backdrop-filter: blur(20px) saturate(1.3)");
+    expect(bar).toContain("-webkit-backdrop-filter: blur(24px) saturate(1.45)");
+    expect(bar).toContain("rgb(5 4 3 / 0.62) 62%");
     expect(css).not.toMatch(/\.site-header::before \{/);
     const logo = css.match(/\.hdr-logo \{\s*background: transparent;[^}]*\}/)?.[0] ?? "";
     expect(logo).toContain("background: transparent");
@@ -47,9 +48,24 @@ describe("iPhone background/header/partners fix 2026-12-17", () => {
     expect(viewport.split(".partner-card {")[0]).not.toContain("perspective");
     expect(viewport.split(".partner-card {")[0]).not.toContain("isolation: isolate");
     const card = css.match(/\.partner-card \{([^}]*)\}/)?.[1] ?? "";
-    expect(card).toContain("rgb(5 4 3 / 0.68)");
+    expect(card).toContain("rgb(5 4 3 / 0.82)");
+    const sheen = css.match(/\.partner-card::after \{([^}]*)\}/)?.[1] ?? "";
+    expect(sheen).toContain("background: none");
     expect(card).not.toContain("rotateX");
     expect(css).toContain("#start .hero-glow");
+  });
+
+  it("long-lived iPhone sessions pick up new deploys without manual cache clear", () => {
+    expect(root).toContain('res.headers.get("x-tv-version")');
+    expect(root).toContain("tv-version-reloaded");
+    expect(root).toContain("event.persisted");
+    expect(root).toContain("visibilitychange");
+  });
+
+  it("results panel stays near-black so numerals keep contrast on iPhone", () => {
+    const strip = css.match(/\.results-strip \{([^}]*)\}/)?.[1] ?? "";
+    expect(strip).toContain("rgb(5 4 3 / 0.92)");
+    expect(strip).not.toContain("0.96");
   });
 
   it("home loader has a deadline with code fallback, never a long splash", () => {
