@@ -568,7 +568,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 ? "calc(0.5rem + env(safe-area-inset-top))"
                 : "calc(0.75rem + env(safe-area-inset-top))",
           }}
-          className={`hdr-bar pointer-events-auto relative z-[60] flex items-center justify-between gap-3 rounded-2xl border px-3 transition-[background-color,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-4 xl:px-4 ${shrunk && !open ? "py-1" : "py-2"} border-primary/35 bg-[#050403] shadow-[0_18px_44px_-18px_rgb(0_0_0/0.9)]`}
+          className={`hdr-bar pointer-events-auto relative z-[60] flex items-center justify-between gap-3 rounded-2xl border px-3 transition-[background-color,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-4 xl:px-4 ${shrunk && !open ? "py-1" : "py-2"} border-primary/45`}
         >
           <span aria-hidden className="hdr-glow" />
           <span aria-hidden className="hdr-thread-line" />
@@ -659,7 +659,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
           </nav>
 
           <div className="relative z-[60] flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-2 xl:gap-3">
-            <span className="hdr-lang rounded-full border border-border bg-[#050403] px-1.5">
+            <span className="hdr-lang rounded-full border border-border px-1.5">
               <span aria-hidden className="hdr-lang-pin" />
               <LanguageToggle lang={lang} path={pathname} />
             </span>
@@ -675,7 +675,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 tabIndex={hydrated ? 0 : -1}
                 aria-hidden={hydrated ? undefined : true}
                 onClick={() => (open ? close() : setOpen(true))}
-                className={`hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-primary/50 bg-[#050403] shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_26px_-12px_oklch(72.3%_0.181_48.5/0.8)] transition-[border-color,transform] duration-200 hover:border-primary active:scale-[0.97] lg:hidden ${hydrated ? "" : "pointer-events-none"}`}
+                className={`hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-primary/50 shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_26px_-12px_oklch(72.3%_0.181_48.5/0.8)] transition-[border-color,transform] duration-200 hover:border-primary active:scale-[0.97] lg:hidden ${hydrated ? "" : "pointer-events-none"}`}
                 aria-expanded={open}
                 aria-haspopup="dialog"
                 aria-controls="mobile-menu"
