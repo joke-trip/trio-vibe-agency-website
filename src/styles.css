@@ -3308,8 +3308,9 @@ html[dir="rtl"] .btn-primary::after {
     padding-block: 1rem;
   }
 }
-/* Header start CTA from lg (1024): case numbers and the language globe
-   return at xl, the CTA drops its arrow disc at lg — labels never clip. */
+/* Header at lg (1024-1279): the language globe hides so logo + nav +
+   language fit without the CTA (hidden below xl) or case numbers
+   (hidden below 2xl) — labels never clip. */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .lang-globe {
     display: none;
@@ -4431,6 +4432,18 @@ html[dir="rtl"] h4 {
 @media (min-width: 640px) {
   .container-site {
     width: min(100% - 3rem, 80rem);
+  }
+}
+/* Header bar only, from 2xl: the case-file numbers return there, and
+   logo + 7 numbered links + language pill + CTA need ~88rem (English),
+   so the 80rem page container shrank the nav pill and item 07 slid
+   under the language pill at 1536-1920. The floating bar widens past
+   the page container instead; page content keeps 80rem and mobile /
+   lg / xl widths are untouched. Scoped specificity also beats the
+   critical inline .container-site rule in __root.tsx. */
+@media (min-width: 1536px) {
+  .site-header .container-site {
+    width: min(100% - 4rem, 92rem);
   }
 }
 body {

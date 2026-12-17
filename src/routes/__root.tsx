@@ -20,7 +20,7 @@ import { BackgroundGlow } from "@/components/layout/background-glow";
 import { armAfterHydration } from "@/lib/arm-after-hydration";
 import { SmartLink } from "@/components/ui/internal-link";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
-import { registerLenis } from "@/lib/smooth-scroll";
+import { registerLenis, stopLenisInertia } from "@/lib/smooth-scroll";
 
 function ChromeLinks({ lang }: { lang: "en" | "ar" }) {
   const ar = lang === "ar";
@@ -384,6 +384,27 @@ function RootComponent() {
       cleanup?.();
     };
   }, []);
+  // No Lenis glide may carry across a navigation. TanStack scroll
+  // restoration scrolls natively (top on push, saved position on
+  // back/forward, hash target otherwise), but a Lenis wheel animation
+  // still running at click time ignores that native scroll and keeps
+  // gliding toward the previous page's target — clicking a footer link
+  // mid-glide landed at the new page's footer instead of the top, but
+  // only when the glide had not settled yet. Stopping the inertia at
+  // onBeforeLoad freezes the old page where the visitor clicked (the
+  // position back/forward later restores); stopping it again at
+  // onRendered covers a glide started while the new page was loading,
+  // after the router's own scroll has run. Preload-on-intent emits
+  // neither event, so hovering a link never interrupts scrolling, and
+  // article TOC jumps bypass the router, so they keep their Lenis jump.
+  useEffect(() => {
+    const offBeforeLoad = router.subscribe("onBeforeLoad", stopLenisInertia);
+    const offRendered = router.subscribe("onRendered", stopLenisInertia);
+    return () => {
+      offBeforeLoad();
+      offRendered();
+    };
+  }, [router]);
   // Pinch-zoom guard: while the visitor is zoomed in on a phone, the
   // browser re-rasterizes the whole (very long) page at the zoom scale.
   // Full-screen fixed glow layers, the masked dot grid, header backdrop

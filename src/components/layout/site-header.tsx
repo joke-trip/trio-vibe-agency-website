@@ -343,10 +343,13 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         onMouseEnter={() => setHoverIndex(index)}
         onFocus={() => setHoverIndex(index)}
         onClick={hasDrop ? () => setDropClosed(true) : undefined}
-        className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[0.85rem] font-medium transition-colors duration-200 hover:text-foreground focus-visible:text-foreground xl:px-4 xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
+        className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[0.85rem] font-medium transition-colors duration-200 hover:text-foreground focus-visible:text-foreground xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
       >
-        {/* Case-file numbers return at xl; hiding them at lg is what buys
-            the width for the start CTA without clipping any label. */}
+        {/* Case-file numbers return at 2xl, where the header container
+            widens past the page container (styles.css) to fit them; the
+            link padding stays at px-3.5 at xl too, because px-4 made the
+            English nav overflow its pill at 1280 and under the language
+            pill at 2xl, clipping item 07. */}
         <span aria-hidden dir="ltr" className="hdr-case-no hidden 2xl:block">
           {caseNo(index)}
         </span>
@@ -525,7 +528,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 ? "calc(0.5rem + env(safe-area-inset-top))"
                 : "calc(0.75rem + env(safe-area-inset-top))",
           }}
-          className={`hdr-bar pointer-events-auto relative z-[60] flex items-center justify-between gap-3 rounded-2xl border px-3 transition-[background-color,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-5 xl:px-4 ${shrunk && !open ? "py-1" : "py-2"} border-primary/35 bg-[#050403] shadow-[0_18px_44px_-18px_rgb(0_0_0/0.9)]`}
+          className={`hdr-bar pointer-events-auto relative z-[60] flex items-center justify-between gap-3 rounded-2xl border px-3 transition-[background-color,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-4 xl:px-4 ${shrunk && !open ? "py-1" : "py-2"} border-primary/35 bg-[#050403] shadow-[0_18px_44px_-18px_rgb(0_0_0/0.9)]`}
         >
           <span aria-hidden className="hdr-glow" />
           <span aria-hidden className="hdr-thread-line" />
@@ -554,7 +557,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
 
           <nav
             ref={navRef}
-            className="hdr-nav relative hidden min-w-0 items-center gap-0 lg:flex xl:gap-1"
+            className="hdr-nav relative hidden min-w-0 items-center gap-0 lg:flex xl:gap-0.5"
             aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}
             onMouseLeave={() => setHoverIndex(null)}
             onBlur={(e) => {

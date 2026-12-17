@@ -593,6 +593,9 @@ export function PricingSection({
               {ar ? `اخترت ${chosenCount} من 4` : `${chosenCount} of 4 chosen`}
             </span>
           </div>
+          {/* inFlow on every calculator select: the open list pushes the
+            next row down instead of overlaying its label/field (on
+            desktop an absolute list covered Scope under Service). */}
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div id="calc-field-service" className={fieldCls("calc-field-service")}>
               <span id="calc-service-label" className="mb-1.5 block text-sm font-semibold">
@@ -603,6 +606,7 @@ export function PricingSection({
                 onChange={setService}
                 label={ar ? "الخدمة" : "Service"}
                 labelId="calc-service-label"
+                inFlow
                 placeholder={ar ? "اختار الخدمة" : "Choose a service"}
                 options={services.map((s) => ({ value: s.v, label: ar ? s.ar : s.en }))}
               />
@@ -616,6 +620,7 @@ export function PricingSection({
                 onChange={setMarket}
                 label={ar ? "السوق" : "Market"}
                 labelId="calc-market-label"
+                inFlow
                 placeholder={ar ? "اختار السوق" : "Choose a market"}
                 options={markets.map((m) => ({ value: m.v, label: ar ? m.ar : m.en }))}
               />
@@ -629,6 +634,7 @@ export function PricingSection({
                 onChange={setScope}
                 label={ar ? "حجم العمل" : "Scope"}
                 labelId="calc-scope-label"
+                inFlow
                 placeholder={ar ? "اختار حجم العمل" : "Choose scope"}
                 options={[
                   { value: "starter", label: ar ? "بداية" : "Starter" },
@@ -646,6 +652,7 @@ export function PricingSection({
                 onChange={setTimeline}
                 label={ar ? "المدة" : "Timeline"}
                 labelId="calc-timeline-label"
+                inFlow
                 placeholder={ar ? "اختار المدة" : "Choose timeline"}
                 options={[
                   { value: "one-time", label: ar ? "مشروع مرة واحدة" : "One-time project" },
@@ -664,6 +671,7 @@ export function PricingSection({
                 onChange={setBudget}
                 label={ar ? "نطاق ميزانيتك (اختياري)" : "Your budget range (optional)"}
                 labelId="calc-budget-label"
+                inFlow
                 placeholder={ar ? "اختار نطاق الميزانية" : "Choose a budget range"}
                 options={[
                   { value: "", label: ar ? "غير متأكد بعد" : "Not sure yet" },
