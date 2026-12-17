@@ -4547,28 +4547,44 @@ body {
 
 /* Living hologram background: first hero hologram language, whole page.
    Brand black/orange only, transform/opacity only, no blur, no JS.
-   Reading guard (iPhone review): the fixed diagonal ring/sheen crossed
-   white text in the menu, Services, Portfolio filters and Contact
-   errors and cut glyph readability. The hologram stays, but its lines
-   are masked out of the central reading column and a brand-black
-   scrim sits over the whole layer, so text always rests on near-black
-   while the orange motion lives at the edges. */
+   Reading guard: the fixed layer stays present for the whole scroll,
+   but its brightest lines are softened in the central reading column
+   and a translucent brand-black scrim keeps text on near-black while
+   the orange/brown atmosphere remains visible at the edges. */
+.tv-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, oklch(81.2% 0.135 62/0.5) 1px, transparent 1.6px),
+    radial-gradient(circle, oklch(72.3% 0.181 48.5/0.34) 1px, transparent 1.5px);
+  background-position:
+    12px 18px,
+    54px 72px;
+  background-size:
+    116px 116px,
+    164px 164px;
+  -webkit-mask-image: radial-gradient(ellipse 88% 76% at 50% 44%, transparent 0 48%, #000 88%);
+  mask-image: radial-gradient(ellipse 88% 76% at 50% 44%, transparent 0 48%, #000 88%);
+  opacity: 0.5;
+}
 .tv-bg::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 96% 80% at 50% 44%,
-    rgb(5 4 3/0.94) 0%,
-    rgb(5 4 3/0.78) 58%,
-    transparent 86%
+    ellipse 92% 78% at 50% 44%,
+    rgb(5 4 3/0.72) 0%,
+    rgb(5 4 3/0.46) 58%,
+    transparent 88%
   );
 }
 .tv-holo-ring,
 .tv-holo-orbit,
 .tv-holo-sheen {
-  -webkit-mask-image: radial-gradient(ellipse 84% 68% at 50% 44%, transparent 0 66%, #000 88%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 66% at 50% 44%, transparent 0 54%, #000 86%);
   mask-image: radial-gradient(ellipse 84% 68% at 50% 44%, transparent 0 66%, #000 88%);
 }
 .tv-bg {
@@ -4582,9 +4598,10 @@ body {
   overflow: hidden;
   perspective: 1200px;
   background:
-    radial-gradient(70% 45% at 82% 0%, oklch(22% 0.04 48/0.36) 0%, transparent 60%),
-    radial-gradient(60% 40% at 8% 100%, oklch(19% 0.032 42/0.32) 0%, transparent 60%),
-    linear-gradient(180deg, #0d0906 0%, #070504 45%, #0a0705 100%);
+    radial-gradient(72% 48% at 84% 4%, oklch(27% 0.055 48/0.52) 0%, transparent 64%),
+    radial-gradient(64% 44% at 6% 96%, oklch(23% 0.045 42/0.46) 0%, transparent 64%),
+    radial-gradient(46% 34% at 50% 52%, oklch(20% 0.035 46/0.28) 0%, transparent 72%),
+    linear-gradient(180deg, #140d08 0%, #0a0705 45%, #100a06 100%);
 }
 .tv-holo-floor {
   position: absolute;
@@ -4600,7 +4617,7 @@ body {
   transform-origin: 50% 100%;
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 55%);
   mask-image: linear-gradient(180deg, transparent, #000 55%);
-  opacity: 0.5;
+  opacity: 0.68;
   will-change: transform;
 }
 .tv-holo-ring {
@@ -4615,7 +4632,7 @@ body {
 .tv-holo-ring-a {
   width: min(110vmin, 980px);
   aspect-ratio: 1;
-  opacity: 0.55;
+  opacity: 0.68;
 }
 .tv-holo-ring-b {
   width: min(84vmin, 760px);
@@ -4623,7 +4640,7 @@ body {
   border-style: dashed;
   border-color: oklch(81.2% 0.135 62/0.35);
   animation: none;
-  opacity: 0.45;
+  opacity: 0.56;
 }
 .tv-holo-orbit {
   position: absolute;
@@ -4697,29 +4714,29 @@ body {
     display: none;
   }
   .tv-holo-floor {
-    opacity: 0.22;
+    opacity: 0.38;
   }
   /* Phones: text spans the full width, so widen the quiet zone and
      soften what remains of the ring/sheen behind it. */
   .tv-bg::after {
     background: radial-gradient(
-      ellipse 130% 90% at 50% 44%,
-      rgb(5 4 3/0.96) 0%,
-      rgb(5 4 3/0.84) 64%,
-      transparent 92%
+      ellipse 124% 88% at 50% 44%,
+      rgb(5 4 3/0.78) 0%,
+      rgb(5 4 3/0.54) 64%,
+      transparent 94%
     );
   }
   .tv-holo-ring,
   .tv-holo-orbit,
   .tv-holo-sheen {
-    -webkit-mask-image: radial-gradient(ellipse 110% 84% at 50% 44%, transparent 0 74%, #000 94%);
+    -webkit-mask-image: radial-gradient(ellipse 104% 82% at 50% 44%, transparent 0 62%, #000 92%);
     mask-image: radial-gradient(ellipse 110% 84% at 50% 44%, transparent 0 74%, #000 94%);
   }
   .tv-holo-ring-a {
-    opacity: 0.22;
+    opacity: 0.4;
   }
   .tv-holo-orbit {
-    opacity: 0.3;
+    opacity: 0.46;
   }
 }
 @media (prefers-reduced-motion: reduce) {
