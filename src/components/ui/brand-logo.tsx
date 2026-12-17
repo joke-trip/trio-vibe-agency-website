@@ -88,7 +88,7 @@ const LOGO_OPTICAL_SCALE: Record<string, number> = {
   "ever-young": 0.97,
   "alkhalid-clinic": 0.93,
   "angy-clinics": 0.97,
-  rosel: 1.05,
+  rosel: 1,
   "dr-marwa-el-sayed": 0.92,
   "dr-ahmed-gamal": 0.82,
   "monsef-eye-clinic": 0.82,

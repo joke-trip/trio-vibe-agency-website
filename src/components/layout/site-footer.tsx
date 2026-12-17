@@ -1,12 +1,11 @@
-import { Instagram, Mail } from "lucide-react";
+import { ArrowUpRight, Instagram, Mail } from "lucide-react";
 import { localized, type ShellContent } from "@/lib/content.types";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
 import { trackEvent } from "@/lib/analytics";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 import { WhatsAppIcon } from "@/components/ui/brand-select";
-import { SocialLinks } from "@/components/ui/social-links";
 
-// Compact professional sign-off: brand, balanced
+// Compact professional sign-off: brand + one clear CTA, balanced
 // navigation/services/contact columns, sectors and markets compressed
 // into one inline SEO strip, legal in the bottom bar. Footer is static
 // by design (no reveal/ambient motion); black/orange only.
@@ -35,10 +34,10 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
   const { lang, contact } = shell;
   const ar = lang === "ar";
   return (
-    <footer className="relative overflow-hidden border-t border-primary/25 bg-[radial-gradient(60rem_18rem_at_85%_-6rem,oklch(72.3%_0.181_48.5/0.14),transparent_65%)]">
+    <footer className="relative overflow-hidden border-t border-primary/25 bg-[linear-gradient(180deg,rgb(5_4_3/0.72),rgb(5_4_3/0.88))]">
       <div className="container-site pt-8 sm:pt-9 lg:pt-9">
         <div className="grid grid-cols-2 gap-x-5 gap-y-5 md:grid-cols-12 md:gap-x-8 lg:gap-y-0">
-          <div className="col-span-2 grid grid-cols-[auto_auto] items-center justify-between gap-x-4 gap-y-3 md:col-span-4 md:h-full md:grid-cols-1 md:grid-rows-[auto_auto_1fr] md:justify-items-start">
+          <div className="col-span-2 grid grid-cols-[auto_minmax(0,auto)] items-center justify-between gap-x-4 gap-y-3 md:col-span-4 md:grid-cols-1 md:justify-items-start">
             <Link
               to="/$lang"
               params={{ lang }}
@@ -54,9 +53,14 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
                 loading="lazy"
               />
             </Link>
-            <div className="md:order-3 md:self-end">
-              <SocialLinks contact={contact} lang={lang} location="footer" />
-            </div>
+            <Link
+              to="/$lang/contact"
+              params={{ lang }}
+              className="btn-primary inline-flex min-h-11 shrink-0 items-center justify-center gap-2 px-3.5 sm:px-4 md:order-3"
+            >
+              {ar ? "ابدأ مشروعك" : "Start a project"}
+              <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
+            </Link>
             <p className="col-span-2 max-w-xs text-sm leading-5 text-muted-foreground md:order-2 md:col-span-1">
               {ar
                 ? "هوية ومحتوى وحملات، بفريق واحد."

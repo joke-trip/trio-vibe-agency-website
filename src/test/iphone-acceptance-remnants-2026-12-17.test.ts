@@ -26,8 +26,12 @@ describe("iPhone acceptance remnants 2026-12-17", () => {
     }
   });
 
-  it("scrolled header masks its surround without changing the bar", () => {
-    expect(read("src/styles.css")).toContain(".site-header::before");
+  it("header has no edge-to-edge veil slab; bar blur samples the page", () => {
+    const css = read("src/styles.css");
+    expect(css).not.toMatch(/\.site-header::before \{/);
+    const bar = css.match(/\.hdr-bar \{([^}]*)\}/)?.[1] ?? "";
+    expect(bar).not.toContain("isolation");
+    expect(bar).toContain("backdrop-filter: blur(20px)");
   });
 
   it("work orphan pill is one column wide and centred; intro is filter-neutral", () => {

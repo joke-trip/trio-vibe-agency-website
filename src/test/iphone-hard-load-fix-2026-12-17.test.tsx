@@ -20,7 +20,7 @@ const read = (path: string) => compactSource(readFileSync(`src/${path}`, "utf8")
 describe("preloader can never block a hard load", () => {
   it("ships a hydration-independent fail-safe with a hard deadline", () => {
     const root = read("routes/__root.tsx");
-    expect(root).toContain("setTimeout(hide,950)");
+    expect(root).toContain("setTimeout(hide,700)");
     expect(root).toContain("e.persisted");
     expect(root).toContain("l.remove()");
     expect(root).toContain("pointer-events:none!important");

@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, useEffect, useState } from "react";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
 
 // Instant, calm pending state: skeleton blocks in brand colors instead of a
@@ -11,6 +11,19 @@ import { LOGO_DATA_URI } from "@/lib/logo-data";
 // entirely and never touches scroll — restoration at commit stays
 // the only scroller (push to top, Back to the saved position).
 export function PendingSkeleton() {
+  // Recovery lane: a slow loader must never hold a silent splash
+  // forever (iPhone EN sat >8s then errored). Status text at 2.5s,
+  // hard-reload/back actions at 4s while loading continues behind.
+  const [phase, setPhase] = useState(0);
+  useEffect(() => {
+    const a = setTimeout(() => setPhase(1), 2500);
+    const b = setTimeout(() => setPhase(2), 4000);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, []);
+  const ar = typeof window !== "undefined" && window.location.pathname.startsWith("/ar");
   return createElement(
     "main",
     {
@@ -42,6 +55,37 @@ export function PendingSkeleton() {
           createElement("div", { key: i, className: "skeleton aspect-[4/3] rounded-2xl" }),
         ),
       ),
+      phase >= 1
+        ? createElement(
+            "p",
+            { role: "status", className: "mt-8 text-center text-sm text-muted-foreground" },
+            ar ? "لسه بنحمّل المحتوى…" : "Still loading the content…",
+          )
+        : null,
+      phase >= 2
+        ? createElement(
+            "div",
+            { className: "mt-4 flex flex-wrap justify-center gap-3" },
+            createElement(
+              "button",
+              {
+                type: "button",
+                className: "btn-primary min-h-11 rounded-full px-5 py-2.5 font-semibold",
+                onClick: () => window.location.reload(),
+              },
+              ar ? "إعادة التحميل" : "Reload",
+            ),
+            createElement(
+              "button",
+              {
+                type: "button",
+                className: "btn-secondary min-h-11 rounded-full px-5 py-2.5 font-semibold",
+                onClick: () => window.history.back(),
+              },
+              ar ? "رجوع" : "Go back",
+            ),
+          )
+        : null,
     ),
   );
 }

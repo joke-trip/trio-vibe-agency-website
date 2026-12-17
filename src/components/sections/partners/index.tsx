@@ -101,7 +101,7 @@ export function Partners({ lang }: { lang: Lang }) {
       <div
         ref={viewportRef}
         dir="ltr"
-        className="marquee-viewport partners-viewport relative overflow-hidden py-5 sm:py-6"
+        className="marquee-viewport partners-viewport relative overflow-hidden py-6 sm:py-6"
         onMouseEnter={() => setHoverPaused(true)}
         onMouseLeave={() => setHoverPaused(false)}
         onFocus={() => setHoverPaused(true)}

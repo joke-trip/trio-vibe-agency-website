@@ -91,6 +91,14 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 type PublicClient = ReturnType<typeof createPublicClient>;
 
+// The base-column retry exists for a pending migration (missing
+// column). Retrying after a timeout/abort only doubles the wait and
+// was part of the >8s splash on iPhone, so retry schema errors only.
+function isColumnError(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return error.code === "42703" || /column/i.test(error.message ?? "");
+}
+
 type SectorIndexRow = {
   id: string;
   sector_id: string | null;
@@ -117,7 +125,8 @@ async function loadSectorIndex(client: PublicClient): Promise<{
       .not("sector_id", "is", null)
       .limit(1000);
   let result = await query("id,sector_id,storage_path,brand_slug,sort_order,width,height");
-  if (result.error) result = await query("id,sector_id,storage_path,sort_order,width,height");
+  if (isColumnError(result.error))
+    result = await query("id,sector_id,storage_path,sort_order,width,height");
   const rows = (unwrapOr(result, []) as unknown as SectorIndexRow[]).filter(
     (row) => row.sector_id && !isRemovedMedia(row),
   );
@@ -167,7 +176,7 @@ async function loadSectorWall(
   const query = (columns: typeof MEDIA_COLUMNS) =>
     client.from("media").select(columns).eq("visible", true).in("id", ids).limit(ids.length);
   let result = await query(MEDIA_COLUMNS);
-  if (result.error) result = (await query(COLUMNS.media_base)) as typeof result;
+  if (isColumnError(result.error)) result = (await query(COLUMNS.media_base)) as typeof result;
   const fetched = unwrapOr(result, []) as unknown as MediaRow[];
   const order = new Map(ids.map((id, index) => [id, index]));
   return fetched
@@ -188,7 +197,7 @@ async function loadReferencedMedia(client: PublicClient, ids: string[]): Promise
       .in("id", uuidIds)
       .limit(uuidIds.length);
   let result = await query(MEDIA_COLUMNS);
-  if (result.error) result = (await query(COLUMNS.media_base)) as typeof result;
+  if (isColumnError(result.error)) result = (await query(COLUMNS.media_base)) as typeof result;
   return unwrapOr(result, []) as unknown as MediaRow[];
 }
 
@@ -223,13 +232,80 @@ function slimMedia(media: Record<string, Media>, keepBrand = false): Record<stri
 // fan-out per view for one batch per window. cacheIf refuses to pin a
 // degraded (DB-down fallback) payload for the full TTL; what counts as
 // degraded depends on the scope's own load-bearing rows.
+// Overall deadline for the home loader. Each Supabase fetch is capped
+// at 2.5s, but the loader chains several sequential phases, so a slow
+// origin could hold the request past 8s and surface the root error
+// screen (iPhone EN, 2026-12-17). Past the deadline we serve the
+// code fallback catalogue instead of hanging; the degraded payload is
+// never cached (cacheIf below), so recovery shows on the next request.
+const HOME_LOAD_DEADLINE_MS = 3_500;
+
+async function fallbackHomeContent(lang: "en" | "ar", scope: Scope) {
+  const { fallbackArticles, fallbackCategories, fallbackSectors, fallbackServices, fixSectorName } =
+    await import("./fallback-content.server");
+  const parsed = parseSettings([], lang, requestSiteUrl(process.env["SITE_URL"]));
+  const sections = HOME_SECTION_KEYS.map((key, index) => ({
+    id: `fallback-section-${key}`,
+    key,
+    eyebrow_en: sectionCopy[key]?.["eyebrow_en"] ?? "",
+    eyebrow_ar: sectionCopy[key]?.["eyebrow_ar"] ?? "",
+    headline_en: sectionCopy[key]?.["headline_en"] ?? "",
+    headline_ar: sectionCopy[key]?.["headline_ar"] ?? "",
+    sub_en: sectionCopy[key]?.["sub_en"] ?? "",
+    sub_ar: sectionCopy[key]?.["sub_ar"] ?? "",
+    body_en: "",
+    body_ar: "",
+    media_id: null,
+    sort_order: index,
+    visible: true,
+    created_at: "",
+    updated_at: "",
+  }));
+  return {
+    ...parsed,
+    logoUrl: "",
+    ogUrl: "",
+    sections: scope === "home" || scope === "full" ? sections : [],
+    stats: [],
+    cases: [],
+    portfolio: [],
+    capabilities: [],
+    channels: [],
+    pillars: [],
+    steps: [],
+    toolGroups: [],
+    tools: [],
+    documents: [],
+    documentUrls: {
+      ar: "/downloads/trio-vibe-content-plan-ar.pdf",
+      en: "/downloads/trio-vibe-content-plan-en.pdf",
+    },
+    services: scope === "full" ? fallbackServices : [],
+    sectors: scope === "services" ? [] : fallbackSectors.map(fixSectorName),
+    sectorCounts: {},
+    sectorCovers: {},
+    sectorWall: [],
+    caseCovers: {},
+    articles: scope === "full" ? fallbackArticles.slice(0, 3) : [],
+    categories: scope === "full" ? fallbackCategories : [],
+    media: {},
+  };
+}
+
 export const getHomeContent = createServerFn({ method: "GET" })
   .inputValidator(validateHomeInput)
   .handler(async ({ data }) => {
     const scope: Scope = data.scope ?? "full";
+    const load = () =>
+      Promise.race([
+        loadHomeContent(data.lang, scope),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("home-load-deadline")), HOME_LOAD_DEADLINE_MS),
+        ),
+      ]).catch(() => fallbackHomeContent(data.lang, scope));
     return cachedContent(
       `home|${scope}|${data.lang}|${requestSiteUrl(process.env["SITE_URL"])}`,
-      () => loadHomeContent(data.lang, scope),
+      load,
       undefined,
       {
         cacheIf: (v) =>
@@ -237,7 +313,7 @@ export const getHomeContent = createServerFn({ method: "GET" })
             ? Boolean(v.contact.email || v.contact.whatsapp || v.logoUrl)
             : scope === "work"
               ? v.sectors.length > 0 && Object.keys(v.sectorCounts).length > 0
-              : v.sections.length > 0 || v.stats.length > 0,
+              : Boolean(v.logoUrl) && (v.sections.length > 0 || v.stats.length > 0),
       },
     );
   });

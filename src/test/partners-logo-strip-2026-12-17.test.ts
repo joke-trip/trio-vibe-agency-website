@@ -87,9 +87,10 @@ describe("partners logo strip ghost names + floating glass cards 2026-12-17", ()
     expect(css).toContain(".partner-card::before");
     expect(css).toContain(".brand-logo-bare");
     expect(css).not.toContain(".partner-tile");
-    expect(css).not.toContain(".partners-viewport::before");
-    expect(css).not.toContain(".partners-viewport::after");
-    const partnersCss = css.split("/* Partners strip:")[1]!.split("/* Results strip")[0]!;
+    // Edge softening is gradient veils, never mask-image (iOS paint).
+    expect(css).toContain(".partners-viewport::before");
+    expect(css).toContain("linear-gradient(90deg, rgb(5 4 3 / 0.85), transparent)");
+    const partnersCss = css.split("/* Partners strip:")[1]!.split("/* Results strip:")[0]!;
     expect(partnersCss).not.toContain("backdrop-filter:");
     expect(partnersCss).not.toContain("mask-image:");
     expect(partnersCss).not.toContain("nth-child(even)");
@@ -97,7 +98,9 @@ describe("partners logo strip ghost names + floating glass cards 2026-12-17", ()
     // the strip, stronger alpha/highlight/sheen, per-logo optical
     // scale, and MARVY framed as its arch (real desktop acceptance:
     // flat near-opaque black tiles).
-    expect(partnersCss).toContain("radial-gradient(42rem 12rem");
+    expect(partnersCss).toContain(
+      "radial-gradient(60% 120% at 50% 0%, rgb(249 115 22 / 0.06), transparent 100%)",
+    );
     expect(partnersCss).toContain(".partner-card::after");
     expect(partnersCss).toContain('[data-logo-slug="marvy-clinic"]');
     expect(brandLogo).toContain("LOGO_OPTICAL_SCALE");
