@@ -467,7 +467,10 @@ export function brandsForSector(sectorSlug: string) {
  * is a transliteration, not a repeat). Dr Marwa, MARVY, Baqiyat and
  * the liver & kidney association render their full asset because no
  * crop rectangle separates mark from baked name without cutting the
- * mark, so their caption is suppressed in both languages.
+ * mark, so their caption is suppressed in both languages. Ever Young,
+ * YOUTH and Geely also render full (crop-edge fragments confirmed on
+ * real devices 2026-12-17), so their caption is suppressed too and
+ * the baked name is the single visible name.
  */
 export function brandCaptionRepeatsLogo(slug: string, lang: "ar" | "en"): boolean {
   if (slug === "majaz") return lang === "ar";
@@ -478,6 +481,9 @@ export function brandCaptionRepeatsLogo(slug: string, lang: "ar" | "en"): boolea
     slug === "dr-marwa-el-sayed" ||
     slug === "marvy-clinic" ||
     slug === "baqiyat" ||
-    slug === "liver-kidney-association"
+    slug === "liver-kidney-association" ||
+    slug === "ever-young" ||
+    slug === "youth" ||
+    slug === "geely"
   );
 }

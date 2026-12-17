@@ -14,17 +14,13 @@ describe("partners logo strip ghost names + fill 2026-12-17", () => {
     // Dr Marwa, YOUTH (desktop EN) and إيفر يونج/الخالد/مارفي/الهرم/مجاز
     // (iPhone AR). The name is baked into the R2 asset; the caption was
     // the second copy, not the error fallback.
-    for (const slug of ["ever-young", "alkhalid-clinic", "angy-clinics", "youth"]) {
+    for (const slug of ["alkhalid-clinic", "angy-clinics"]) {
       expect(brandLogo).toMatch(new RegExp(`"?${slug}"?: \\[`));
     }
     expect(brandLogo).toContain("LOGO_MARK_CROP");
-    // Exact crop edges rechecked against asset alpha 2026-12-17: no
-    // letter fragment may survive (YOUTH showed its baked Y arm at
-    // width 158; the mark ends and the Y begins at x=139).
-    expect(brandLogo).toContain('"ever-young": [0, 0, 64, 123]');
+    // Exact crop edges rechecked enlarged pixel by pixel 2026-12-17:
+    // no letter fragment may survive and no mark may be cut.
     expect(brandLogo).toContain('"alkhalid-clinic": [0, 0, 320, 164]');
-    expect(brandLogo).toContain("youth: [0, 0, 139, 148]");
-    expect(brandLogo).toContain("geely: [0, 0, 320, 114]");
     expect(brandLogo).toContain('"monsef-eye-clinic": [0, 8, 106, 64]');
     expect(brandLogo).toContain('"pure-cosmetics": [77, 0, 148, 146]');
     // No rectangle separates these marks from the baked name without
@@ -32,6 +28,12 @@ describe("partners logo strip ghost names + fill 2026-12-17", () => {
     const cropTable = brandLogo.split("const LOGO_MARK_CROP")[1]!.split("};")[0]!;
     expect(cropTable).not.toContain('"dr-marwa-el-sayed"');
     expect(cropTable).not.toContain('"marvy-clinic"');
+    // Ever Young/YOUTH/Geely render full: crop-edge fragments were
+    // confirmed on real devices after 9b5200e, and YOUTH's mark and
+    // baked Y share the x=139 column, so no rectangle separates them.
+    expect(cropTable).not.toContain('"ever-young"');
+    expect(cropTable).not.toContain("youth:");
+    expect(cropTable).not.toContain("geely:");
     expect(brandLogo).toContain("viewBox={`${cx} ${cy} ${cw} ${ch}`}");
     // Fallback name only after an actual image error.
     expect(brandLogo).toContain("{failed ? (");
@@ -43,7 +45,12 @@ describe("partners logo strip ghost names + fill 2026-12-17", () => {
     expect(brandCaptionRepeatsLogo("rosel", "ar")).toBe(true);
     expect(brandCaptionRepeatsLogo("majaz", "ar")).toBe(true);
     expect(brandCaptionRepeatsLogo("majaz", "en")).toBe(false);
-    expect(brandCaptionRepeatsLogo("ever-young", "ar")).toBe(false);
+    expect(brandCaptionRepeatsLogo("ever-young", "ar")).toBe(true);
+    expect(brandCaptionRepeatsLogo("ever-young", "en")).toBe(true);
+    expect(brandCaptionRepeatsLogo("youth", "ar")).toBe(true);
+    expect(brandCaptionRepeatsLogo("youth", "en")).toBe(true);
+    expect(brandCaptionRepeatsLogo("geely", "ar")).toBe(true);
+    expect(brandCaptionRepeatsLogo("geely", "en")).toBe(true);
     expect(brandCaptionRepeatsLogo("elharam", "en")).toBe(false);
     for (const slug of [
       "dr-marwa-el-sayed",

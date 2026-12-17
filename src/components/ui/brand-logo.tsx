@@ -13,12 +13,17 @@ import type { Media } from "@/lib/content.types";
 // acceptance 2026-12-17). Where the mark separates cleanly from the baked
 // name, LOGO_MARK_CROP shows only the mark region of the same asset via
 // an SVG viewBox (no redrawn or invented logo) and the localised caption
-// beside it is the single visible name. Every crop was rechecked against
-// the asset alpha channel on 2026-12-17 so no letter fragment survives
-// at a crop edge (YOUTH previously showed the left arm of its baked Y).
+// beside it is the single visible name. Every remaining crop was
+// rechecked enlarged, pixel by pixel, on 2026-12-17 so no letter
+// fragment survives at a crop edge and no mark is cut.
 // Wordmark/calligraphy assets and marks that cannot be separated from
 // the baked name by any rectangle (Dr Marwa, MARVY, Baqiyat, the liver
-// & kidney association) keep the full asset; partners/index.tsx
+// & kidney association) keep the full asset. Ever Young, YOUTH and
+// Geely also render full: enlarged pixel inspection plus real-device
+// acceptance (2026-12-17) showed crop-edge fragments on device even
+// where alpha gaps looked clean (YOUTH's mark and baked Y share the
+// x=139 column, so any rectangle either cuts the mark or keeps a
+// letter fragment), so no crop is trusted for them; partners/index.tsx
 // suppresses the caption there instead of repeating the name. The name
 // fallback renders only if the image
 // actually fails to load, never behind a transparent logo. Admin media
@@ -63,12 +68,9 @@ const LOGO_MARK_CROP: Record<string, [number, number, number, number]> = {
   "comfort-serve": [105, 0, 110, 121],
   "dr-ahmed-gamal": [62, 0, 186, 176],
   "dr-mohamed-hegazy": [106, 0, 106, 118],
-  "ever-young": [0, 0, 64, 123],
-  geely: [0, 0, 320, 114],
   "monsef-eye-clinic": [0, 8, 106, 64],
   osg: [0, 0, 232, 290],
   "pure-cosmetics": [77, 0, 148, 146],
-  youth: [0, 0, 139, 148],
 };
 
 export function BrandLogo({
