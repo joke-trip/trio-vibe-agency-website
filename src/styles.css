@@ -3716,10 +3716,11 @@ a.will-change-transform:focus-visible,
     /* 42vw leaves a clear peek of the third card at 360-428px so the
        row reads as swipeable; the title size below keeps the longest
        one-word title ("Construction") on one line inside it. */
-    /* Container is 100vw-2rem with 0.5rem row padding and 0.75rem
-       gaps: (100vw-5.5rem)/2 leaves a 24px peek of the third card
-       inside the container at 360/390/428 (42vw peeked only past
-       the container edge, so phones showed two full cards). */
+    /* Container is 100vw-2.5rem (critical inline rule) with 0.5rem
+       row padding and 0.75rem gaps: (100vw-5.5rem)/2 leaves a 20px
+       peek of the third card inside the container at 360/390/428
+       (42vw peeked only past the container edge, so phones showed
+       two full cards). */
     width: min(11.5rem, calc((100vw - 5.5rem) / 2));
   }
   #sectors h3 {
@@ -4358,7 +4359,7 @@ html[dir="rtl"] h4 {
 /* Scrolled: mask the floating bar's surround so content fragments do
    not peek through the gap above/beside/below it. Bar shape itself
    is untouched; the scrim fades out 14px below the bar. */
-.site-header.is-shrunk::before {
+.site-header::before {
   content: "";
   position: absolute;
   inset-inline: 0;
@@ -5325,7 +5326,8 @@ html.tab-hidden .welcome3d * {
   .backdrop-blur,
   .backdrop-blur-sm,
   .backdrop-blur-md,
-  .backdrop-blur-xl {
+  .backdrop-blur-xl,
+  .btn-chip {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }

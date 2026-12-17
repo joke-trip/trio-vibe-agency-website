@@ -25,7 +25,7 @@ describe("iPhone acceptance remnants 2026-12-17", () => {
   });
 
   it("scrolled header masks its surround without changing the bar", () => {
-    expect(read("src/styles.css")).toContain(".site-header.is-shrunk::before");
+    expect(read("src/styles.css")).toContain(".site-header::before");
   });
 
   it("work orphan pill is one column wide and centred; intro is filter-neutral", () => {
