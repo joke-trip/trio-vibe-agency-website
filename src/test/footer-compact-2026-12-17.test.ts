@@ -17,9 +17,12 @@ describe("compact professional footer 2026-12-17", () => {
     expect(footer).toContain("stripLinkClass");
   });
 
-  it("has one CTA, labelled contact channels and legal in the bottom bar", () => {
-    expect(footer).toContain("ابدأ مشروعك");
-    expect(footer).toContain("Start a project");
+  it("has no duplicate start CTA, labelled contact channels and legal in the bottom bar", () => {
+    // The page Final CTA sits directly above the footer; repeating the
+    // same button here was the duplication Abdo flagged on mobile.
+    expect(footer).not.toContain("ابدأ مشروعك");
+    expect(footer).not.toContain("Start a project");
+    expect(footer).toContain("SocialLinks");
     expect(footer).toContain("WhatsAppIcon");
     expect(footer).toContain("Instagram");
     expect(footer).toContain('to="/$lang/privacy"');
@@ -37,14 +40,13 @@ describe("compact professional footer 2026-12-17", () => {
     expect(styles).not.toContain("padding-bottom: 6rem");
   });
 
-  it("keeps the CTA clear of the logo tagline and balances the brand column", () => {
-    // Brand column is an explicit grid: logo and CTA share a gapped row on
-    // mobile, then stack logo -> description -> CTA from md up, so the CTA
-    // can never sit inline against (or over) the logo's baked-in tagline.
-    expect(footer).toContain("grid-cols-[auto_minmax(0,auto)]");
-    expect(footer).toContain("md:grid-cols-1");
-    expect(footer).toContain("md:order-2");
-    expect(footer).toContain("md:order-3");
-    expect(footer).not.toContain("md:mt-4");
+  it("balances the brand column with logo, description and socials only", () => {
+    // Mobile: logo and social icons share the top row, description below.
+    // Desktop: logo -> description -> socials pinned to the column base,
+    // so removing the CTA leaves no void against the taller nav columns.
+    expect(footer).toContain("grid-cols-[auto_auto]");
+    expect(footer).toContain("md:grid-rows-[auto_auto_1fr]");
+    expect(footer).toContain("md:self-end");
+    expect(footer).not.toContain("btn-primary");
   });
 });
