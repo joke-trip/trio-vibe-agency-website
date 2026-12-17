@@ -5849,3 +5849,94 @@ html.tab-hidden .sector-wall-group {
     transform: none !important;
   }
 }
+
+
+/* ==========================================================
+   Review pass 2026-12-17 — hierarchy, chrome, mobile type,
+   sector wall, action weight, hero glow. Appended layer; no
+   component markup was changed.
+   ========================================================== */
+/* ============================================================
+   Trio Vibe — review fixes (2026-12-17). Appended layer.
+   Scope: hierarchy, chrome, mobile type, sector wall, actions.
+   ============================================================ */
+
+/* 1. HERO — the proposition leads; the gimmicks follow or go. */
+section#top .hero-glow,
+section#top .hero-main > .absolute { display: none !important; }
+section#top .container-site { display: flex; flex-direction: column; }
+section#top .container-site > .mx-auto.max-w-3xl { order: 1; }
+section#top .container-site > .hero-main { order: 2; width: min(100%, 240px); margin: 1.25rem auto 0; }
+section#top .hero-detective { display: none !important; }
+section#top ol.hero-fade { display: none !important; }        /* duplicate of the chips */
+section#top .hero-fade.mt-3.flex { display: none !important; } /* its pause control */
+section#top .welcome3d-chip,
+section#top .welcome3d-dot,
+section#top .welcome3d-ring,
+section#top .welcome3d-floor { display: none !important; }
+section#top { padding-top: 5rem !important; }
+
+/* 2. HEADER — a bar, not a glowing capsule floating over the content. */
+header.site-header .container-site { width: 100% !important; max-width: none !important; padding: 0 !important; }
+header.site-header .hdr-bar {
+  border: 0 !important; border-radius: 0 !important;
+  border-bottom: 1px solid rgb(255 255 255 / 0.10) !important;
+  box-shadow: none !important;
+  background: rgb(10 9 8 / 0.95) !important;
+  padding-inline: 1rem !important;
+  min-height: 3.5rem;
+}
+
+/* 3. TYPE — mobile body text out of the small print. */
+@media (max-width: 639px) {
+  .text-xs { font-size: 0.9375rem !important; line-height: 1.6 !important; }
+  .text-sm { font-size: 1.0625rem !important; line-height: 1.65 !important; }
+  .hero-sub, .hero-note { font-size: 1.0625rem !important; line-height: 1.7 !important; }
+  .eyebrow { font-size: 0.8125rem !important; letter-spacing: 0.08em !important; }
+  .section-sub { font-size: 1.0625rem !important; line-height: 1.7 !important; }
+}
+
+/* 4. SECTORS — a readable grid of complete cards instead of a clipped moving wall. */
+@media (max-width: 639px) {
+  .sector-wall-bleed { overflow: visible !important; }
+  .sector-wall-row {
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem; width: auto !important; animation: none !important;
+    transform: none !important;
+  }
+  .sector-wall-row + .sector-wall-row { display: none !important; }
+  .sector-wall-group { display: contents !important; }
+  .sector-wall-group + .sector-wall-group { display: none !important; }
+  .sector-wall-card {
+    width: auto !important; height: auto !important; margin: 0 !important;
+    aspect-ratio: 3 / 4;
+  }
+  /* the wall repeats every card twice for the loop; show 8 unique cards */
+  .sector-wall-row .sector-wall-card:nth-child(2n) { display: none !important; }
+  .sector-wall-row .sector-wall-card:nth-child(n + 17) { display: none !important; }
+}
+
+/* 5. ACTIONS — one filled button per block; the second action stays quiet. */
+a.border-primary\/45,
+.btn-secondary {
+  background: transparent !important;
+  border-color: rgb(255 255 255 / 0.16) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  min-height: 44px !important;
+}
+a.border-primary\/45:hover,
+.btn-secondary:hover { border-color: rgb(255 255 255 / 0.34) !important; }
+
+/* 6. The sector pause control has nothing to pause once the wall is static. */
+@media (max-width: 639px) {
+  #sectors .section-head button.btn-secondary { display: none !important; }
+}
+
+/* 7. SURFACES — drop the orange haze so type and images carry the page. */
+#top::before,
+#top .hero-glow,
+#top .hero-glow-b { display: none !important; }
+@media (min-width: 640px) {
+  section#top .container-site > .hero-main { width: min(100%, 360px); }
+}
