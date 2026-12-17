@@ -101,6 +101,6 @@ describe("partners logo strip ghost names + floating glass cards 2026-12-17", ()
     expect(partnersCss).toContain(".partner-card::after");
     expect(partnersCss).toContain('[data-logo-slug="marvy-clinic"]');
     expect(brandLogo).toContain("LOGO_OPTICAL_SCALE");
-    expect(brandLogo).toContain('"anchor-construction": [6, 6, 308, 182]');
+    expect(brandLogo).toContain('"anchor-construction": [68, 0, 214, 196]');
   });
 });

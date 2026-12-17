@@ -63,13 +63,13 @@ const LOGO_DIMS: Record<string, [number, number]> = {
  */
 const LOGO_MARK_CROP: Record<string, [number, number, number, number]> = {
   "alkhalid-clinic": [0, 0, 320, 164],
-  "anchor-construction": [6, 6, 308, 182],
+  "anchor-construction": [68, 0, 214, 196],
   "angy-clinics": [86, 0, 134, 266],
   "comfort-serve": [105, 0, 110, 121],
   "dr-ahmed-gamal": [62, 0, 186, 176],
   "dr-mohamed-hegazy": [106, 0, 106, 118],
   "monsef-eye-clinic": [0, 8, 106, 64],
-  osg: [6, 6, 220, 283],
+  osg: [0, 0, 232, 290],
   "pure-cosmetics": [77, 0, 148, 146],
 };
 
@@ -81,11 +81,27 @@ const LOGO_MARK_CROP: Record<string, [number, number, number, number]> = {
  * re-cropping) keeps every baked name/fragment state unchanged.
  */
 const LOGO_OPTICAL_SCALE: Record<string, number> = {
-  "marvy-clinic": 0.84,
-  majaz: 0.9,
-  osg: 0.92,
-  "alkhalid-clinic": 1.07,
-  "anchor-construction": 0.98,
+  majaz: 0.88,
+  osg: 0.86,
+  elharam: 0.88,
+  "marvy-clinic": 0.68,
+  "ever-young": 0.97,
+  "alkhalid-clinic": 0.93,
+  "angy-clinics": 0.97,
+  rosel: 1.05,
+  "dr-marwa-el-sayed": 0.92,
+  "dr-ahmed-gamal": 0.82,
+  "monsef-eye-clinic": 0.82,
+  "dr-nader-dawoud": 0.93,
+  "dr-mohamed-hegazy": 0.92,
+  youth: 0.94,
+  "pure-cosmetics": 0.8,
+  coterie: 0.99,
+  geely: 0.68,
+  weboost: 0.99,
+  "comfort-serve": 0.94,
+  "liver-kidney-association": 0.91,
+  baqiyat: 0.91,
 };
 
 export function BrandLogo({
