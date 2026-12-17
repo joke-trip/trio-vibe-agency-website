@@ -495,12 +495,9 @@ export function AboutPage({ lang }: { lang: Lang }) {
 
       <section className="container-site section-rhythm-compact">
         <SectionHeading eyebrow={t.numbersEyebrow} title={t.numbersTitle} />
-        <Stagger className="grid-cards grid grid-cols-2 border-y border-border lg:grid-cols-4">
+        <Stagger className="results-strip grid grid-cols-2 gap-x-2 gap-y-7 px-3 py-7 sm:gap-x-6 sm:px-8 sm:py-9 lg:grid-cols-4 lg:py-10">
           {t.stats.map((stat, index) => (
-            <StaggerItem
-              key={stat.label}
-              className={`spotlight border-border p-5 sm:p-7 lg:p-8 ${index % 2 === 0 ? "border-e" : ""} ${index < 2 ? "border-b lg:border-b-0" : ""} ${index < 3 ? "lg:border-e" : "lg:border-e-0"}`}
-            >
+            <StaggerItem key={stat.label} className="text-center">
               <p className="stat-value font-display font-bold text-primary">
                 <Counter
                   value={stat.value}
@@ -511,7 +508,9 @@ export function AboutPage({ lang }: { lang: Lang }) {
                   lang={lang}
                 />
               </p>
-              <p className="mt-3 text-sm font-semibold leading-6">{stat.label}</p>
+              <p className="mt-2 text-[13px] font-medium leading-6 text-muted-foreground sm:text-sm">
+                {stat.label}
+              </p>
             </StaggerItem>
           ))}
         </Stagger>

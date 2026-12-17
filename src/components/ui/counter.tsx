@@ -5,12 +5,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 // React does not warn about useLayoutEffect on the server.
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-// Brand stat counter: counts up every time it scrolls into view (and resets
-// out of view so the motion replays), gradient orange numerals with a glow
-// pulse on landing, and a progress bar under the number tracking the count.
-// The numeric token itself is always an isolated LTR unit (+04, +121,
-// +$120K) so symbols keep their conventional order inside Arabic RTL text;
-// the surrounding label and progress bar still follow the page direction.
+// Brand stat counter: counts up when it scrolls into view, gradient orange
+// numerals with a soft landing pulse, and no underline or progress bar —
+// the number stands on its own in the results strip. The numeric token is
+// always an isolated LTR unit (+04, +121, +$120K) so symbols keep their
+// conventional order inside Arabic RTL text.
 export function Counter({
   value,
   prefix = "",
@@ -84,7 +83,6 @@ export function Counter({
       ? Math.round(n).toLocaleString("en-US", { minimumIntegerDigits: minIntegerDigits })
       : n.toFixed(1);
   const formatted = fmtNum(display);
-  const progress = value === 0 ? 1 : Math.min(1, display / value);
   const ar = lang === "ar";
   let tail = suffix.trim();
   if (ar) {
@@ -113,9 +111,6 @@ export function Counter({
             {tail}
           </span>
         ) : null}
-      </span>
-      <span aria-hidden className="stat-bar">
-        <i style={{ transform: `scaleX(${progress})` }} />
       </span>
     </span>
   );

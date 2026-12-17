@@ -89,7 +89,7 @@ describe("partners logo strip ghost names + floating glass cards 2026-12-17", ()
     expect(css).not.toContain(".partner-tile");
     expect(css).not.toContain(".partners-viewport::before");
     expect(css).not.toContain(".partners-viewport::after");
-    const partnersCss = css.split("/* Partners strip:")[1]!.split("/* Stats rest")[0]!;
+    const partnersCss = css.split("/* Partners strip:")[1]!.split("/* Results strip")[0]!;
     expect(partnersCss).not.toContain("backdrop-filter:");
     expect(partnersCss).not.toContain("mask-image:");
     expect(partnersCss).not.toContain("nth-child(even)");

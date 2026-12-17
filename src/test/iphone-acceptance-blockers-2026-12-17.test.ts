@@ -19,11 +19,25 @@ describe("iPhone acceptance blockers 2026-12-17", () => {
   });
 
   it("stats rest on near-black, not the orange circle", () => {
-    expect(css).toContain(".proof-results");
-    expect(css).toContain("background: rgb(5 4 3/0.94)");
+    expect(css).toContain(".results-strip");
+    expect(css).toContain("rgb(5 4 3/0.94)");
     const proof = read("src/components/sections/proof/index.tsx");
-    expect(proof).toContain("proof-results grid");
+    expect(proof).toContain("results-strip grid");
     expect(proof).toContain("eyebrow proof-eyebrow");
+  });
+
+  it("results strip: no grid dividers, no underline under any number", () => {
+    const proof = read("src/components/sections/proof/index.tsx");
+    const about = read("src/components/sections/about/index.tsx");
+    const counter = read("src/components/ui/counter.tsx");
+    for (const source of [proof, about]) {
+      expect(source).toContain("results-strip grid grid-cols-2");
+      expect(source).not.toContain("border-y border-border lg:grid-cols-4");
+      expect(source).not.toContain("border-e");
+      expect(source).not.toContain("border-b lg:border-b-0");
+    }
+    expect(counter).not.toContain("stat-bar");
+    expect(css).not.toContain(".stat-bar");
   });
 
   it("service hierarchy: display > title > list-title, one list role", () => {

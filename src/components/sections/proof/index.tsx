@@ -50,18 +50,13 @@ const RESULTS = [
   },
 ] as const;
 
-function ResultsGrid({ lang, roomy = false }: { lang: Lang; roomy?: boolean }) {
+function ResultsGrid({ lang }: { lang: Lang }) {
   const ar = lang === "ar";
   return (
-    <Stagger className="grid-cards proof-results grid grid-cols-2 border-y border-border lg:grid-cols-4">
+    <Stagger className="results-strip grid grid-cols-2 gap-x-2 gap-y-7 px-3 py-7 sm:gap-x-6 sm:px-8 sm:py-9 lg:grid-cols-4 lg:py-10">
       {RESULTS.map((stat, index) => (
-        <StaggerItem
-          key={stat.id}
-          className={`spotlight border-border ${roomy ? "p-5 lg:p-8" : "p-4 sm:p-6 lg:p-8"} ${
-            index % 2 === 0 ? "border-e" : ""
-          } ${index < 2 ? "border-b lg:border-b-0" : ""} ${index < 3 ? "lg:border-e" : "lg:border-e-0"}`}
-        >
-          <p className="stat-value font-display text-[clamp(1.7rem,7vw,2.9rem)] font-bold leading-none text-primary">
+        <StaggerItem key={stat.id} className="text-center">
+          <p className="stat-value font-display font-bold leading-none text-primary">
             <Counter
               value={stat.value}
               prefix={stat.prefix}
@@ -71,7 +66,7 @@ function ResultsGrid({ lang, roomy = false }: { lang: Lang; roomy?: boolean }) {
               lang={lang}
             />
           </p>
-          <p className="mt-3 text-sm font-semibold leading-6 ltr:uppercase ltr:tracking-[0.13em]">
+          <p className="mt-2 text-[13px] font-medium leading-6 text-muted-foreground sm:text-sm ltr:uppercase ltr:tracking-[0.13em]">
             {ar ? stat.label_ar : stat.label_en}
           </p>
         </StaggerItem>
@@ -123,7 +118,7 @@ export function Proof({
       title={localized(section, "headline", lang)}
       sub={localized(section, "sub", lang)}
     >
-      <ResultsGrid lang={lang} roomy />
+      <ResultsGrid lang={lang} />
       <div className="mt-10 flex items-center justify-between gap-3 sm:mt-14">
         <p className="text-[13px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
           {ar ? "اسحب لتصفّح الحالات" : "Drag to browse the cases"}
