@@ -390,7 +390,7 @@ export const ogServices: OgService[] = [
     "Mobile App Development",
     "تطوير تطبيقات الهاتف",
     "iOS and Android: design, build, publish and support, scoped in writing.",
-    "iOS وAndroid: تصميم وبناء ونشر ودعم، وكل ده بنطاق مكتوب.",
+    "تصميم وبناء ونشر ودعم لتطبيقات iOS و Android، وكل ده بنطاق مكتوب.",
     "experience-designer",
     "https://media.triovibe.agency/site/v2/brand/detective-mobile.webp",
   ),
@@ -453,7 +453,7 @@ const SEO_INCLUDES: Record<string, { en: string[]; ar: string[] }> = {
     ],
     ar: [
       "مراجعة الزحف والفهرسة: إيه اللي محركات البحث تقدر توصله وإيه اللي لأ",
-      "إصلاحات سرعة وCore Web Vitals على الصفحات اللي بتجيب استفسارات",
+      "إصلاحات سرعة و Core Web Vitals على الصفحات اللي بتجيب استفسارات",
       "فحص خريطة الموقع والروابط الأساسية والبيانات المنظمة عشان الصفحات تتفهم صح",
       "تقرير قبل وبعد بنفس طريقة القياس، عشان الإصلاح يبقى قابل للإثبات",
     ],

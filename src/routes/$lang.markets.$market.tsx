@@ -110,9 +110,7 @@ function MarketRoute() {
         <span aria-current="page">{ar ? page.name_ar : page.name_en}</span>
       </nav>
       <p className="eyebrow mt-4">{ar ? `سوق ${page.name_ar}` : `${page.name_en} market`}</p>
-      <h1 className="page-title mt-3 max-w-4xl font-display font-bold leading-tight">
-        {ar ? page.headline_ar : page.headline_en}
-      </h1>
+      <h1 className="type-display mt-3 max-w-4xl">{ar ? page.headline_ar : page.headline_en}</h1>
       <p className="mt-6 max-w-3xl text-lg leading-9 text-muted-foreground">
         {ar ? page.intro_ar : page.intro_en}
       </p>
@@ -154,7 +152,7 @@ function MarketRoute() {
       </div>
 
       <section className="mt-12 rounded-2xl border border-primary/30 bg-card p-6 sm:p-8">
-        <h2 className="font-display text-2xl font-bold sm:text-3xl">{ar ? "الدليل" : "Proof"}</h2>
+        <h2 className="type-title">{ar ? "الدليل" : "Proof"}</h2>
         <p className="mt-3 max-w-3xl text-base leading-8 text-muted-foreground">
           {ar ? page.proof_ar : page.proof_en}
         </p>
@@ -189,13 +187,11 @@ function MarketRoute() {
       </section>
 
       <section className="mt-12">
-        <h2 className="font-display text-2xl font-bold sm:text-3xl">
-          {ar ? "أسئلة شائعة" : "Common questions"}
-        </h2>
+        <h2 className="type-title">{ar ? "أسئلة شائعة" : "Common questions"}</h2>
         <div className="mt-5 grid gap-4 lg:grid-cols-2">
           {(ar ? page.faq_ar : page.faq_en).map(([q, a]) => (
             <article key={q} className="rounded-2xl border border-border bg-card p-6">
-              <h3 className="font-display text-lg font-bold">{q}</h3>
+              <h3 className="type-card-title">{q}</h3>
               <p className="mt-2 text-base leading-8 text-muted-foreground">{a}</p>
             </article>
           ))}

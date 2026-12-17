@@ -84,9 +84,10 @@ describe("P2 font stacks", () => {
         .replace(/ ?([{}();:,]) ?/g, "$1")
         .replace(/ \./g, ".");
     const css = compactSource(readFileSync(join(process.cwd(), "src/styles.css"), "utf8"));
-    expect(css).toContain('--type-ar-display:"Poppins","IBM Plex Sans Arabic"');
-    expect(css).toContain('--type-ar-body:"Poppins","IBM Plex Sans Arabic"');
-    expect(css).toContain('--type-ar-heading:"Poppins","Alexandria","IBM Plex Sans Arabic"');
+    expect(css).toContain('--font-heading:"Poppins","Alexandria","IBM Plex Sans Arabic"');
+    expect(css).toContain('--font-body:"Poppins","IBM Plex Sans Arabic"');
+    expect(css).toContain("--type-ar-display:var(--font-heading)");
+    expect(css).toContain("--type-ar-body:var(--font-body)");
     // Pre-hydration menu is CSS-only and desktop-hidden.
     expect(css).toContain(".prehydration-menu-toggle:checked ~.prehydration-menu{display:flex;}");
   });

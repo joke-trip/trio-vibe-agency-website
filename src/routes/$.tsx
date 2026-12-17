@@ -19,7 +19,7 @@ function NotFoundComponent() {
           <Link
             to="/$lang"
             params={{ lang }}
-            className="flex min-h-11 items-center font-display text-xl font-bold text-primary"
+            className="flex min-h-11 items-center type-card-title text-primary"
           >
             Trio Vibe
           </Link>
@@ -58,7 +58,7 @@ function NotFoundComponent() {
           <p aria-hidden className="font-display text-9xl text-primary">
             404
           </p>
-          <h1 className="mt-5 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">
+          <h1 className="mt-5 type-title">
             {ar ? "هذه الصفحة غير موجودة." : "This page moved on."}
           </h1>
           <p className="mt-4 text-muted-foreground">

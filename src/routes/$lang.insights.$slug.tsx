@@ -276,9 +276,7 @@ function ArticleRoute() {
       <article>
         <header className="mt-12 max-w-5xl">
           <p className="eyebrow">{categoryLabel}</p>
-          <h1 className="article-title mt-5 font-display leading-[1.02]">
-            {localized(article, "title", lang)}
-          </h1>
+          <h1 className="type-display mt-5">{localized(article, "title", lang)}</h1>
           <p className="mt-7 max-w-3xl text-lg leading-8 text-muted-foreground">
             {localized(article, "excerpt", lang)}
           </p>
@@ -441,12 +439,18 @@ function ArticleRoute() {
               remarkPlugins={[remarkGfm]}
               components={{
                 h2: ({ node, children }) => (
-                  <h2 id={idForHeading(node, nodeText(children))} className="scroll-mt-28">
+                  <h2
+                    id={idForHeading(node, nodeText(children))}
+                    className="type-title scroll-mt-28"
+                  >
                     {children}
                   </h2>
                 ),
                 h3: ({ node, children }) => (
-                  <h3 id={idForHeading(node, nodeText(children))} className="scroll-mt-28">
+                  <h3
+                    id={idForHeading(node, nodeText(children))}
+                    className="type-card-title scroll-mt-28"
+                  >
                     {children}
                   </h3>
                 ),
@@ -493,9 +497,7 @@ function ArticleRoute() {
       </article>
       {services.length || sectors.length || related.length ? (
         <aside className="mt-14 border-t border-border pt-10">
-          <h2 className="font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">
-            {lang === "en" ? "Keep exploring" : "تابع الاستكشاف"}
-          </h2>
+          <h2 className="type-title">{lang === "en" ? "Keep exploring" : "تابع الاستكشاف"}</h2>
           <div className="mt-7 grid gap-4 md:grid-cols-2">
             {services.map((service) => (
               <SmartLink
@@ -572,7 +574,7 @@ function ArticleRoute() {
       ) : null}
       <div className="mt-14 flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-primary/30 p-8">
         <div>
-          <h2 className="max-w-2xl font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">
+          <h2 className="max-w-2xl type-title">
             {lang === "en" ? "Want this checked on your own brand?" : "عايز نفحص ده على علامتك؟"}
           </h2>
           <p className="mt-2 max-w-xl leading-7 text-muted-foreground">

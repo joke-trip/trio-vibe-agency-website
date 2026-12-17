@@ -338,9 +338,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               <p className="text-start text-xs font-bold uppercase ltr:tracking-[0.16em] text-primary [unicode-bidi:plaintext]">
                 {ar ? item.sector_ar : item.sector_en} · {ar ? item.duration_ar : item.duration_en}
               </p>
-              <h3 className="mt-2 font-display text-[clamp(1.5rem,3.5vw,2.25rem)] font-black leading-[1.15] rtl:leading-[1.35] [unicode-bidi:plaintext]">
-                {item.client}
-              </h3>
+              <h3 className="mt-2 type-card-title [unicode-bidi:plaintext]">{item.client}</h3>
               <p className="mt-1.5 font-display text-lg font-semibold leading-7 text-foreground/92 [unicode-bidi:plaintext]">
                 {ar ? item.title_ar : item.title_en}
               </p>

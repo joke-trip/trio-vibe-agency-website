@@ -154,16 +154,14 @@ function AuthPage() {
             className="w-full max-w-md rounded-2xl border border-border bg-card p-8"
           >
             <a href="/en" aria-label="Trio Vibe — home" className="block">
-              <span className="font-display text-3xl font-bold tracking-tight text-primary">
+              <span className="type-card-title tracking-tight text-primary">
                 TRIO<span className="text-foreground">VIBE</span>
               </span>
               <span className="mt-1 block text-xs text-muted-foreground">
                 Trio Vibe · you imagine, we creat
               </span>
             </a>
-            <h1 className="mt-8 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">
-              Set a new password
-            </h1>
+            <h1 className="mt-8 type-title">Set a new password</h1>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
               You opened a password-reset link. Choose a new password, then sign in again — the
               allowlist and second factor still apply.
@@ -225,16 +223,14 @@ function AuthPage() {
           className="w-full max-w-md rounded-2xl border border-border bg-card p-8"
         >
           <a href="/en" aria-label="Trio Vibe — home" className="block">
-            <span className="font-display text-3xl font-bold tracking-tight text-primary">
+            <span className="type-card-title tracking-tight text-primary">
               TRIO<span className="text-foreground">VIBE</span>
             </span>
             <span className="mt-1 block text-xs text-muted-foreground">
               Trio Vibe · you imagine, we creat
             </span>
           </a>
-          <h1 className="mt-8 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">
-            Admin sign in
-          </h1>
+          <h1 className="mt-8 type-title">Admin sign in</h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             Allowlisted accounts only. A second factor is required before editing.
           </p>

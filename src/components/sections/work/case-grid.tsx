@@ -3,6 +3,7 @@ import type { Lang } from "@/lib/content.types";
 import { caseCoverImage, caseStudies, serviceAreas, type ServiceAreaId } from "@/lib/case-studies";
 import { localSrcSet, localThumb } from "@/lib/responsive-image";
 import { RouteLink as Link } from "@/components/ui/internal-link";
+import { Reveal } from "@/components/ui/reveal";
 
 // Portfolio case grid (simplification 2026-12-16): every case visible at
 // once as one unified card — image, sector, market, name, one result
@@ -134,15 +135,16 @@ export function CaseGrid({
         {visible.map((item, index) => {
           const metric = cardMetric(item, ar);
           return (
-            <li
+            <Reveal
+              as="li"
               key={item.slug}
-              className="work-card-in min-w-0"
-              style={{ "--work-delay": `${Math.min(index, 11) * 45}ms` } as React.CSSProperties}
+              delay={Math.min(index % 4, 3) * 0.06}
+              className="min-w-0"
             >
               <Link
                 to="/$lang/work/case/$slug"
                 params={{ lang, slug: item.slug }}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-primary/25 bg-black transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-primary/25 bg-black transition-[border-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 <span className="block overflow-hidden bg-black">
                   <img
@@ -167,7 +169,7 @@ export function CaseGrid({
                     </span>
                     {ar ? item.market_ar : item.market_en}
                   </span>
-                  <h3 className="mt-2 font-display text-xl font-bold leading-snug text-foreground [unicode-bidi:plaintext]">
+                  <h3 className="type-card-title mt-2 text-foreground [unicode-bidi:plaintext]">
                     <bdi>{item.client}</bdi>
                   </h3>
                   <span className="mt-2 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-muted-foreground [unicode-bidi:plaintext]">
@@ -193,7 +195,7 @@ export function CaseGrid({
                   </span>
                 </span>
               </Link>
-            </li>
+            </Reveal>
           );
         })}
       </ul>

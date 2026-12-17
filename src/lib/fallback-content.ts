@@ -212,7 +212,7 @@ const serviceRows: [string, string, string, string, string, string][] = [
     "Media Buying",
     "شراء الإعلانات",
     "Budgets managed by return across Meta, TikTok, Snapchat and Google.",
-    "ميزانيات تُدار بالعائد عبر Meta وTikTok وSnapchat وGoogle.",
+    "ميزانيات تُدار بالعائد عبر Meta و TikTok و Snapchat و Google.",
   ],
   [
     "creative-strategy",
@@ -270,7 +270,7 @@ export const serviceIncludes: Record<string, { en: string[]; ar: string[] }> = {
       "شعار أساسي ونسخة مختصرة للصور الشخصية والأختام",
       "نسخ بالأبيض والأسود والألوان للطباعة والشاشات",
       "قواعد المساحة الآمنة وأصغر مقاس في صفحة واحدة",
-      "ملفات المصدر والتصدير (SVG وPNG وPDF)",
+      "ملفات المصدر والتصدير (SVG و PNG و PDF)",
     ],
   },
   "brand-identity": {
@@ -354,7 +354,7 @@ export const serviceIncludes: Record<string, { en: string[]; ar: string[] }> = {
       "قص وإيقاع وتصميم صوت لكل فيديو",
       "ترجمة عربية أو إنجليزية مدمجة أو كملف",
       "تلوين يناسب شكل علامتك",
-      "تصدير بمقاسات الريلز وTikTok وYouTube",
+      "تصدير بمقاسات الريلز و TikTok و YouTube",
     ],
   },
   "reels-short-form": {
@@ -393,7 +393,7 @@ export const serviceIncludes: Record<string, { en: string[]; ar: string[] }> = {
       "A spend report you can reconcile with your orders",
     ],
     ar: [
-      "توزيع الميزانية عبر Meta وTikTok وSnapchat وGoogle",
+      "توزيع الميزانية عبر Meta و TikTok و Snapchat و Google",
       "قرارات مزايدة وتوسع مرتبطة بعائد متتبع",
       "جماهير إعادة استهداف من زوارك الحقيقيين",
       "تقرير إنفاق يمكنك مطابقته مع طلباتك",
@@ -506,46 +506,54 @@ export function priceRangeFor(discipline: string, lang: "en" | "ar") {
       ? {
           plan: "نطاق مكتوب",
           range: "يُسعّر قبل البدء",
+          unit: "",
           note: "النطاق والمدة والسعر تُثبّت كتابةً قبل أي التزام.",
         }
       : {
           plan: "Written scope",
           range: "quoted before start",
+          unit: "",
           note: "Scope, timeline and price are fixed in writing before any commitment.",
         };
   if (discipline === "Brand")
     return lang === "ar"
       ? {
           plan: "الانطلاق (Launch)",
-          range: "250–800 دولار للمشروع",
+          range: "$250–800",
+          unit: "للمشروع",
           note: "المدة تُثبّت كتابةً قبل البدء.",
         }
       : {
           plan: "Launch",
-          range: "$250–800 per project",
+          range: "$250–800",
+          unit: "per project",
           note: "Timeline is fixed in writing before work starts.",
         };
   if (discipline === "Content")
     return lang === "ar"
       ? {
           plan: "النمو (Growth)",
-          range: "400–1,200 دولار شهري",
+          range: "$400–1,200",
+          unit: "شهريًا",
           note: "الكمية والمواعيد تُثبّت كتابةً قبل البدء.",
         }
       : {
           plan: "Growth",
-          range: "$400–1,200 per month",
+          range: "$400–1,200",
+          unit: "per month",
           note: "Volume and dates are fixed in writing before we start.",
         };
   return lang === "ar"
     ? {
         plan: "النمو أو الشريك (Growth / Partner)",
-        range: "400–3,000 دولار شهري",
+        range: "$400–3,000",
+        unit: "شهريًا",
         note: "ميزانية الإعلانات منفصلة عن أتعابنا.",
       }
     : {
         plan: "Growth or Partner",
-        range: "$400–3,000 per month",
+        range: "$400–3,000",
+        unit: "per month",
         note: "Ad spend is separate from our fee.",
       };
 }
@@ -777,7 +785,7 @@ const articleSeeds: ArticleSeed[] = [
     body_en:
       "## The gap\n\nResearch by Google, Kantar and Marketing Week found most marketers see creative quality as a key driver of effectiveness, while fewer than half measure its impact. Production got faster with AI; measurement did not keep up.\n\n## What to measure\n\n- Hook strength: how many stop in the first seconds.\n- Message clarity: can a viewer repeat the offer after one view?\n- Business result: cost per conversation or order, against your margin.\n\n## A simple loop\n\n1. Pre-test two or three hooks before launch.\n2. Launch small, keep the winner, retire the rest.\n3. Record what worked in one shared note so the next campaign starts smarter.\n\n## Next step\n\nBefore raising any budget, name the winning creative and the number that proves it.",
     body_ar:
-      "## الفجوة\n\nوجد بحث من Google وKantar وMarketing Week أن معظم المسوقين يرون جودة المحتوى الإعلاني عاملًا أساسيًا في الفعالية، بينما أقل من النصف يقيسون أثره. الإنتاج أصبح أسرع بالذكاء الاصطناعي، والقياس لم يواكب.\n\n## ما الذي تقيسه؟\n\n- قوة البداية: كم شخصًا يتوقف في أول ثوانٍ؟\n- وضوح الرسالة: هل يستطيع المشاهد تكرار العرض بعد مشاهدة واحدة؟\n- نتيجة العمل: تكلفة المحادثة أو الطلب مقارنة بهامش ربحك.\n\n## حلقة بسيطة\n\n1. اختبر بدايتين أو ثلاثًا قبل الإطلاق.\n2. ابدأ صغيرًا، احتفظ بالفائز، وأوقف الباقي.\n3. سجل ما نجح في ملاحظة مشتركة لتبدأ الحملة التالية أذكى.\n\n## الخطوة التالية\n\nقبل رفع أي ميزانية، سمِّ المحتوى الإعلاني الفائز والرقم الذي يثبته.",
+      "## الفجوة\n\nوجد بحث من Google و Kantar و Marketing Week أن معظم المسوقين يرون جودة المحتوى الإعلاني عاملًا أساسيًا في الفعالية، بينما أقل من النصف يقيسون أثره. الإنتاج أصبح أسرع بالذكاء الاصطناعي، والقياس لم يواكب.\n\n## ما الذي تقيسه؟\n\n- قوة البداية: كم شخصًا يتوقف في أول ثوانٍ؟\n- وضوح الرسالة: هل يستطيع المشاهد تكرار العرض بعد مشاهدة واحدة؟\n- نتيجة العمل: تكلفة المحادثة أو الطلب مقارنة بهامش ربحك.\n\n## حلقة بسيطة\n\n1. اختبر بدايتين أو ثلاثًا قبل الإطلاق.\n2. ابدأ صغيرًا، احتفظ بالفائز، وأوقف الباقي.\n3. سجل ما نجح في ملاحظة مشتركة لتبدأ الحملة التالية أذكى.\n\n## الخطوة التالية\n\nقبل رفع أي ميزانية، سمِّ المحتوى الإعلاني الفائز والرقم الذي يثبته.",
   },
   {
     slug: "content-plan-includes",

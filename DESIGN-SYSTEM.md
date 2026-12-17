@@ -140,3 +140,40 @@ Sans Arabic (Arabic display/body). STV remains pending a written
 commercial webfont/self-host licence and must not be redistributed before
 then. Custom brand dropdowns only (no native
 select), real WhatsApp glyph, cinematic loader with progress.
+
+## Unified typography & text motion (2026-12-17, binding)
+
+Identity: Italian mafia / gang luxury, black + orange only. Confident, calm,
+decisive motion — no word dancing, no bouncing, no orange wash over text.
+
+### Type roles (one face/size/weight/leading per role, any tag)
+
+- Stacks: `--font-heading` = Poppins, Alexandria, IBM Plex Sans Arabic
+  (Arabic headings Alexandria); `--font-body` = Poppins, IBM Plex Sans
+  Arabic (Arabic body/UI). No STV without a written web licence.
+- Roles: `type-display`, `type-title`, `type-card-title`, `type-lead`,
+  `type-body`, `type-body-sm`, `type-caption`, `eyebrow`,
+  `type-button-label`. Same role = same rendering on every template;
+  title length never shrinks a title.
+- Arabic leading: display 1.32, title 1.42, card-title 1.45, lead 1.8,
+  body 1.85. Letter-spacing 0 in Arabic.
+- Readable floor 13px (`--text-xs` 0.8125rem, `--text-sm` 0.9375rem).
+- Owner-directed, never "fix": logo tagline `you imagine, we creat`,
+  counters +04 / +121 / +95 / +$120K.
+
+### Five motion categories only
+
+1. Page intro 0.7s. 2. Section heading 0.65s, words once, 45ms stagger,
+   no Reveal wrapper around it. 3. Content reveal once (never scrub),
+   16px, 0.55s, 60ms stagger, applied by role on every template
+   including Work/Pricing/Insights. 4. Interactive 0.18-0.24s, one
+   response per button (press scale + shadow/border). 5. Ambient
+   limited: logo marquee + background glow only; reading text never
+   moves continuously.
+
+- One easing `cubic-bezier(0.16,1,0.3,1)` (`src/lib/motion.ts`).
+- Static by declared rule: article body, prices, forms/errors, footer,
+  tables.
+- Jump/fast scroll/Back/reload/language switch: zero hidden in-viewport
+  headings, zero re-hide on scroll-up, zero double motion. SSR/no-JS/
+  reduced-motion show complete content.

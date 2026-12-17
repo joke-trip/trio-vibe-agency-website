@@ -166,14 +166,12 @@ export function Proof({
             />
             <div className="p-5 sm:p-6">
               <p className="eyebrow">{localized(item, "category", lang)}</p>
-              <h3 className="mt-3 font-display text-2xl font-bold sm:text-3xl">
-                {localized(item, "title", lang)}
-              </h3>
+              <h3 className="type-card-title mt-3">{localized(item, "title", lang)}</h3>
               <p className="mt-3 text-base leading-8 text-muted-foreground [unicode-bidi:plaintext] sm:mt-4">
                 {localized(item, "description", lang)}
               </p>
               <p
-                className="mt-5 border-t border-border pt-4 font-display text-xl font-bold text-primary [unicode-bidi:plaintext] sm:mt-6 sm:pt-5 sm:text-2xl"
+                className="mt-5 border-t border-border pt-4 type-card-title text-primary [unicode-bidi:plaintext] sm:mt-6 sm:pt-5"
                 dir="auto"
               >
                 <bdi>{localized(item, "metric", lang)}</bdi>

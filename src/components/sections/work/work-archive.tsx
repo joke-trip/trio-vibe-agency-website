@@ -438,7 +438,7 @@ export function WorkArchive({
           only so dark marks stay legible, framed by the black card. */}
       {visibleLogos.length ? (
         <div className="mt-10 border-t border-primary/25 pt-6">
-          <h3 className="font-display text-lg font-bold text-foreground">
+          <h3 className="type-card-title text-foreground">
             {ar ? "شركات أخرى عملنا معها" : "More businesses we have worked with"}{" "}
             <span className="text-sm font-semibold text-primary">
               <span className="bidi-num">{visibleLogos.length}</span>{" "}

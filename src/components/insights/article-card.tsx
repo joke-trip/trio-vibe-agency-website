@@ -83,7 +83,7 @@ export function ArticleCard({
             height={675}
             loading="lazy"
             decoding="async"
-            className="h-full w-full bg-[radial-gradient(circle_at_50%_35%,oklch(72.3%_0.181_48.5/0.22),transparent_62%)] object-contain object-center p-4 transition-transform duration-500 group-hover:scale-[1.01] motion-reduce:transition-none sm:p-6"
+            className="h-full w-full bg-[radial-gradient(circle_at_50%_35%,oklch(72.3%_0.181_48.5/0.22),transparent_62%)] object-contain object-center p-4 sm:p-6"
           />
         </div>
       ) : cover ? (
@@ -98,9 +98,7 @@ export function ArticleCard({
         <div
           className={`grid place-items-center bg-[radial-gradient(circle_at_30%_30%,oklch(72.3%_0.181_48.5/0.25),transparent_65%)] p-8 ${featured ? "min-h-72" : "aspect-video"}`}
         >
-          <span className="font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold text-primary">
-            Trio Vibe
-          </span>
+          <span className="type-title text-primary">Trio Vibe</span>
         </div>
       )}
       <span className="absolute start-3 top-3 z-10 max-w-[calc(100%-1.5rem)]">
@@ -113,9 +111,7 @@ export function ArticleCard({
             <bdi>{readingTimeLabel(minutes, lang)}</bdi>
           </span>
         </div>
-        <h2
-          className={`mt-4 font-display leading-[1.3] rtl:leading-[1.5] ${featured ? "text-[clamp(1.75rem,3vw,2.5rem)]" : "text-[clamp(1.35rem,2.2vw,1.75rem)]"}`}
-        >
+        <h2 className={`mt-4 ${featured ? "type-title" : "type-card-title"}`}>
           {localized(article, "title", lang)}
         </h2>
         <p className="mt-4 line-clamp-3 text-sm leading-7 text-muted-foreground">

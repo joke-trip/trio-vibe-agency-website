@@ -6,6 +6,7 @@ import { ArticleCard } from "./article-card";
 import { DetectiveRoleCard } from "@/components/ui/detective-role";
 import { detectiveRoleById } from "@/lib/detective-system";
 import { RouteLink as Link, SmartLink } from "@/components/ui/internal-link";
+import { Reveal } from "@/components/ui/reveal";
 
 export function InsightsIndex({
   content,
@@ -46,7 +47,7 @@ export function InsightsIndex({
       <div className="grid items-center gap-4 lg:grid-cols-[1.15fr_0.85fr] lg:gap-6">
         <div>
           <p className="eyebrow">{ar ? "Trio Vibe / المقالات" : "Trio Vibe / Articles"}</p>
-          <h1 className="article-title mt-3 max-w-5xl font-display leading-tight">
+          <h1 className="type-display mt-3 max-w-5xl">
             {categoryPage && categoryTitle
               ? ar
                 ? `مقالات ${labelFor(categoryTitle)}`
@@ -55,7 +56,7 @@ export function InsightsIndex({
                 ? "أفكار مفيدة، بلا ضجيج."
                 : "Useful thinking. No marketing noise."}
           </h1>
-          <p className="mt-3 max-w-2xl leading-8 text-muted-foreground">
+          <p className="type-lead mt-3 max-w-2xl text-muted-foreground">
             {ar
               ? "أفكار عملية لأصحاب الشركات ومديري التسويق في مصر والسعودية والإمارات، عن قرارات لا يحلها مزيد من النشاط. كل مقال له محقق ودور ودليل وخطوة تالية."
               : "Practical thinking for owners and marketing leaders in Egypt, Saudi Arabia and the UAE, about decisions more activity alone will not solve. Every article has a detective, a role, evidence and a next step."}
@@ -152,7 +153,7 @@ export function InsightsIndex({
         </p>
       ) : null}
       {content.featured ? (
-        <div className="mt-7">
+        <Reveal className="mt-7">
           <ArticleCard
             article={content.featured}
             categories={categories}
@@ -160,23 +161,23 @@ export function InsightsIndex({
             lang={lang}
             featured
           />
-        </div>
+        </Reveal>
       ) : null}
       {grid.length ? (
         <div className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {grid.map((article) => (
-            <ArticleCard
+          {grid.map((article, index) => (
+            <Reveal
               key={article.id}
-              article={article}
-              categories={categories}
-              media={media}
-              lang={lang}
-            />
+              delay={Math.min(index % 3, 2) * 0.06}
+              className="h-full [&>a]:h-full"
+            >
+              <ArticleCard article={article} categories={categories} media={media} lang={lang} />
+            </Reveal>
           ))}
         </div>
       ) : articles.length ? null : (
         <div className="mt-16 rounded-2xl border border-border p-10 text-center">
-          <h2 className="font-display text-3xl">
+          <h2 className="type-title">
             {hasFilter
               ? ar
                 ? "لا نتائج مطابقة."

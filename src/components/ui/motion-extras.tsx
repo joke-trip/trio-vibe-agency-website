@@ -1,55 +1,101 @@
-import {
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from "motion/react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { MOTION } from "@/lib/motion";
 
-// Velvet ease, single-sourced from the motion tokens.
+// One easing for the whole site, single-sourced from the motion tokens.
 export const EASE = MOTION.ease.out;
 
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 /**
- * Word-by-word heading reveal. Splits on WORDS only — Arabic letters are
- * never separated, so connected glyphs, hamzas and final punctuation stay
- * intact. Each word rises out of a clipped mask with a soft stagger.
+ * Section-heading reveal (motion category 2). Words only — Arabic letters
+ * are never separated. SSR/no-JS/reduced-motion render the heading fully
+ * visible; after hydration a heading still below the viewport is armed
+ * and rises once when 20% enters (0.65s, 45ms stagger). A heading that
+ * is already in view, jumped past, restored by Back, or swapped in by a
+ * language switch is shown complete immediately — it can never sit
+ * hidden inside the viewport. No Reveal wrapper may surround it.
  */
 export function AnimatedHeading({
   text,
   className = "",
   as: Tag = "h2",
   delay = 0,
+  id,
 }: {
   text: string;
   className?: string;
   as?: "h1" | "h2";
   delay?: number;
+  id?: string;
 }) {
   const reduced = useReducedMotion();
   const words = text.split(/\s+/).filter(Boolean);
+  const ref = useRef<HTMLElement>(null);
+  const [state, setState] = useState<"visible" | "armed" | "shown">("visible");
+  useIsoLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || reduced || Tag === "h1") {
+      setState("shown");
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.92) {
+      setState("shown");
+      return;
+    }
+    setState("armed");
+    let done = false;
+    const show = () => {
+      if (done) return;
+      done = true;
+      setState("shown");
+      io?.disconnect();
+      window.removeEventListener("scroll", onScroll, true);
+    };
+    const onScroll = () => {
+      if (el.getBoundingClientRect().bottom < 0) show();
+    };
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting || entry.boundingClientRect.bottom < 0) show();
+              }
+            },
+            { threshold: 0.2 },
+          )
+        : null;
+    if (io) io.observe(el);
+    else show();
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => {
+      io?.disconnect();
+      window.removeEventListener("scroll", onScroll, true);
+    };
+  }, [reduced, Tag, text]);
+  if (reduced)
+    return (
+      <Tag id={id} className={className}>
+        {text}
+      </Tag>
+    );
   const MotionTag = Tag === "h1" ? motion.h1 : motion.h2;
-  if (reduced) return <Tag className={className}>{text}</Tag>;
   return (
     <MotionTag
-      // Keyed by the text itself: a language switch swaps the words in
-      // place, and without a remount the new spans inherit the consumed
-      // once:true whileInView state and stay hidden forever. Remounting
-      // re-arms the reveal, so an in-view heading animates in again and
-      // an off-screen one still waits for its first scroll into view.
       key={text}
+      id={id}
+      ref={ref as never}
+      data-tv-motion-category={Tag === "h1" ? "page-intro" : "section-heading"}
+      data-tv-motion={state}
       className={className}
-      // Page titles (h1) are visible from the first paint: SSR used to
-      // ship their words at opacity 0.001 / translateY(110%), so a hard
-      // load whose hydration or whileInView trigger lagged on iPhone
-      // showed an empty title area (Arabic Contact, 2026-12-17).
-      // Section headings (h2) keep the scroll reveal.
-      initial={Tag === "h1" ? "show" : "hidden"}
-      {...(Tag === "h1" ? { animate: "show" } : { whileInView: "show" })}
-      viewport={{ once: true, amount: 0.1, margin: "0px 0px 0px 0px" }}
-      transition={{ staggerChildren: 0.055, delayChildren: delay }}
+      initial={false}
+      animate={state === "armed" ? "hidden" : "show"}
+      transition={{
+        staggerChildren: MOTION.delay.headingStagger,
+        delayChildren: state === "shown" ? delay : 0,
+      }}
       aria-label={text}
     >
       {words.map((word, i) => (
@@ -59,10 +105,14 @@ export function AnimatedHeading({
           className="inline-block overflow-hidden pb-[0.14em] -mb-[0.14em] align-bottom"
         >
           <motion.span
-            className="inline-block will-change-transform"
+            className="inline-block"
             variants={{
               hidden: { y: "110%", opacity: 0 },
-              show: { y: "0%", opacity: 1, transition: { duration: 0.7, ease: EASE } },
+              show: {
+                y: "0%",
+                opacity: 1,
+                transition: { duration: MOTION.duration.sectionHeading, ease: EASE },
+              },
             }}
           >
             {word}
@@ -109,44 +159,6 @@ export function Tilt({
     ([x, y]) =>
       `radial-gradient(420px circle at ${x} ${y}, oklch(72.3% 0.181 48.5 / 0.16), transparent 65%)`,
   );
-  // Touch devices get a gentle autonomous 3D drift (self-running, light):
-  // the hero card breathes in 3D without any pointer, 60fps transform only.
-  useEffect(() => {
-    if (reduced || typeof window === "undefined") return;
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const controls = [
-      animate(px, [0.5, 0.68, 0.5, 0.32, 0.5], {
-        duration: 9,
-        repeat: Infinity,
-        ease: "easeInOut",
-      }),
-      animate(py, [0.5, 0.38, 0.55, 0.62, 0.5], {
-        duration: 11,
-        repeat: Infinity,
-        ease: "easeInOut",
-      }),
-    ];
-    let onScreen = true;
-    const sync = () =>
-      controls.forEach((c) => (document.hidden || !onScreen ? c.pause() : c.play()));
-    const io =
-      typeof IntersectionObserver !== "undefined" && ref.current
-        ? new IntersectionObserver(
-            ([entry]) => {
-              onScreen = entry?.isIntersecting ?? true;
-              sync();
-            },
-            { threshold: 0.05 },
-          )
-        : null;
-    if (io && ref.current) io.observe(ref.current);
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      io?.disconnect();
-      document.removeEventListener("visibilitychange", sync);
-      controls.forEach((c) => c.stop());
-    };
-  }, [reduced, px, py]);
   if (reduced) return <div className={className}>{children}</div>;
   return (
     <div

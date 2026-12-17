@@ -8,7 +8,7 @@ import { Sectors } from "./sectors";
 import { Partners } from "./partners";
 import { ServiceSlider } from "./service-slider";
 import { Cta } from "@/components/ui/cta";
-import { Reveal } from "@/components/ui/reveal";
+import { AnimatedHeading } from "@/components/ui/motion-extras";
 import { PricingSection, type Plan } from "@/components/pricing/pricing-section";
 import { AboutTeaser } from "./about/teaser";
 import { Testimonials } from "./testimonials";
@@ -95,7 +95,7 @@ const defaultPlans: Plan[] = [
 // Every section renders directly in the DOM from first paint (SSR): no
 // lazy-mount / content-visibility deferral, so find-in-page, anchors and
 // crawlers see sections 01-10 immediately and nothing shifts layout on
-// scroll. Entrance motion is the Reveal view-timeline animation inside
+// scroll. Entrance motion is the unified content-reveal inside
 // each section (transform/opacity only, visible-by-default fallback).
 export function HomePage({ content }: { content: HomeContent }) {
   const { lang } = content;
@@ -188,7 +188,7 @@ export function HomePage({ content }: { content: HomeContent }) {
       <HomeGuidance lang={lang} />
       <HomeArticles lang={lang} />
       <section id="start" className="container-site py-6 sm:py-8 lg:py-10">
-        <Reveal className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-4 py-5 text-center sm:px-24 sm:py-8 lg:px-36">
+        <div className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-4 py-5 text-center sm:px-24 sm:py-8 lg:px-36">
           <div aria-hidden className="hero-glow" />
           <BrandCharacter
             src="https://media.triovibe.agency/site/v2/brand/prop-exhibit-tag.webp"
@@ -205,12 +205,15 @@ export function HomePage({ content }: { content: HomeContent }) {
           <p className="eyebrow relative z-10">
             {lang === "en" ? "10 — Let's build" : "10 — لنبدأ"}
           </p>
-          <h2 className="relative z-10 mx-auto mt-3 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
-            {lang === "en"
-              ? "Tell us what needs to change. We reply within one business day."
-              : "قول لنا إيه اللي محتاج يتغير، ونرد خلال يوم عمل واحد."}
-          </h2>
-          <p className="relative z-10 mx-auto mt-3 max-w-2xl text-base leading-7 text-muted-foreground sm:mt-4 sm:text-lg sm:leading-8">
+          <AnimatedHeading
+            className="type-title relative z-10 mx-auto mt-3 max-w-3xl"
+            text={
+              lang === "en"
+                ? "Tell us what needs to change. We reply within one business day."
+                : "قول لنا إيه اللي محتاج يتغير، ونرد خلال يوم عمل واحد."
+            }
+          />
+          <p className="type-lead relative z-10 mx-auto mt-3 max-w-2xl text-muted-foreground sm:mt-4">
             {lang === "en"
               ? "No commitment before a written scope."
               : "من غير أي التزام قبل نطاق مكتوب."}
@@ -221,7 +224,7 @@ export function HomePage({ content }: { content: HomeContent }) {
               {lang === "en" ? "View our work" : "شوف أعمالنا"}
             </Cta>
           </div>
-        </Reveal>
+        </div>
       </section>
     </main>
   );
@@ -242,9 +245,10 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2.5">
         <div>
           <p className="eyebrow">{ar ? "من ملف القضية" : "From the case file"}</p>
-          <h2 className="mt-2 font-display text-[clamp(1.5rem,3vw,2rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
-            {ar ? "اقرأ قبل ما تقرر" : "Read before you decide"}
-          </h2>
+          <AnimatedHeading
+            className="type-title mt-2"
+            text={ar ? "اقرأ قبل ما تقرر" : "Read before you decide"}
+          />
         </div>
         <Link
           to="/$lang/insights"

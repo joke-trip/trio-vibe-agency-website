@@ -523,7 +523,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
           >
             <label
               htmlFor="prehydration-menu-toggle"
-              className="mb-2 flex min-h-11 cursor-pointer items-center justify-between border-b border-border font-display text-lg font-bold"
+              className="type-body mb-2 flex min-h-11 cursor-pointer items-center justify-between border-b border-border font-bold"
             >
               <span className="min-w-0">
                 {labels.current}: <span className="text-primary">{currentLabel}</span>
@@ -535,7 +535,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive(link.href) ? "page" : undefined}
-                className={`flex min-h-11 items-center border-b border-border px-3 py-1.5 font-display text-[1.25rem] font-bold leading-tight ${isActive(link.href) ? "border-transparent" : "text-foreground"}`}
+                className={`type-card-title flex min-h-11 items-center border-b border-border px-3 py-1.5 ${isActive(link.href) ? "border-transparent" : "text-foreground"}`}
               >
                 {link.label}
               </a>

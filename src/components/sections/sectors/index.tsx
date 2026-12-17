@@ -109,7 +109,7 @@ export function Sectors({
                 </div>
               ) : (
                 <div className="relative grid aspect-[16/10] place-items-center border-b border-border bg-[radial-gradient(circle_at_50%_40%,oklch(72.3%_0.181_48.5/0.28),transparent_65%)]">
-                  <span className="font-display text-3xl font-bold text-primary">
+                  <span className="type-card-title text-primary">
                     <bdi dir="ltr" className="bidi-num">
                       {counts[sector.id] ?? 0}
                     </bdi>
@@ -123,7 +123,7 @@ export function Sectors({
                 </div>
               )}
               <div className="flex flex-1 items-start justify-between gap-2 p-3 sm:p-4">
-                <h3 className="min-h-[3.5rem] font-display text-base font-bold leading-snug sm:min-h-0 sm:text-lg">
+                <h3 className="type-card-title min-h-[3.5rem] sm:min-h-0">
                   <bdi>{localized(sector, "name", lang)}</bdi>
                 </h3>
                 <ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />

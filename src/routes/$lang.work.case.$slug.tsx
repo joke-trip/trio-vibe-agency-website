@@ -231,7 +231,7 @@ function TransferredCase({
   ];
   const num = (id: string) => String(sections.findIndex((s) => s.id === id) + 1).padStart(2, "0");
   const heading = (id: string, title: string) => (
-    <h2 className="flex items-baseline gap-3 font-display text-xl font-bold sm:text-2xl">
+    <h2 className="flex items-baseline gap-3 type-card-title">
       <span aria-hidden className="text-sm font-black text-primary" dir="ltr">
         {num(id)}
       </span>
@@ -260,7 +260,7 @@ function TransferredCase({
           {ar ? study.sector_ar : study.sector_en} · {ar ? study.market_ar : study.market_en} ·{" "}
           {ar ? study.duration_ar : study.duration_en}
         </p>
-        <h1 className="article-title mt-2 font-display font-bold leading-tight [unicode-bidi:plaintext]">
+        <h1 className="type-display mt-2 [unicode-bidi:plaintext]">
           {study.client}: {ar ? study.title_ar : study.title_en}
         </h1>
         <p className="mt-3 max-w-3xl text-base leading-7 text-muted-foreground [unicode-bidi:plaintext]">
@@ -298,7 +298,7 @@ function TransferredCase({
           <dl className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-primary/30 bg-card p-4 sm:grid-cols-3 lg:grid-cols-6">
             {study.metrics.map((metric) => (
               <div key={metric.value + metric.label_en}>
-                <dd className="font-display text-2xl font-black text-primary" dir="ltr">
+                <dd className="type-card-title font-black text-primary" dir="ltr">
                   <bdi>{metric.value}</bdi>
                 </dd>
                 <dt className="mt-0.5 text-[13px] leading-5 text-muted-foreground">
@@ -324,7 +324,7 @@ function TransferredCase({
         </p>
         {detail ? (
           <>
-            <h3 className="mt-5 font-display text-base font-bold text-primary">
+            <h3 className="type-body-sm mt-5 font-bold text-primary">
               {ar ? "الأهداف" : "Objectives"}
             </h3>
             <ul className="mt-2 grid gap-2 sm:grid-cols-3">
@@ -360,11 +360,7 @@ function TransferredCase({
           <ol className="mt-4 grid gap-4 md:grid-cols-3">
             {(ar ? detail.steps_ar : detail.steps_en).map(([t, b], i) => (
               <li key={t} className="relative rounded-xl bg-muted/60 p-4">
-                <span
-                  aria-hidden
-                  className="font-display text-2xl font-black text-primary"
-                  dir="ltr"
-                >
+                <span aria-hidden className="type-card-title font-black text-primary" dir="ltr">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <strong className="mt-1 block text-[15px] [unicode-bidi:plaintext]">{t}</strong>
@@ -398,7 +394,7 @@ function TransferredCase({
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {story.map((s) => (
               <article key={s.title} className="rounded-2xl border border-border bg-card p-5">
-                <h3 className="font-display text-base font-bold text-primary [unicode-bidi:plaintext]">
+                <h3 className="type-body-sm font-bold text-primary [unicode-bidi:plaintext]">
                   {s.title}
                 </h3>
                 {s.paras.map((p) => (
@@ -527,9 +523,7 @@ function TransferredCase({
         aria-label={ar ? "الخطوة التالية" : "Next step"}
         className="mt-8 rounded-2xl border border-primary/40 bg-primary/5 p-5 sm:p-6"
       >
-        <h2 className="font-display text-2xl font-bold">
-          {ar ? "تواجه مشكلة مشابهة؟" : "Facing a similar problem?"}
-        </h2>
+        <h2 className="type-title">{ar ? "تواجه مشكلة مشابهة؟" : "Facing a similar problem?"}</h2>
         <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">
           {ar
             ? "احجز تشخيص تسويقي: نراجع وضع علامتك الحالي ونقترح أول خطوة وما الذي ستثبته، قبل أي التزام بباقة."
@@ -574,7 +568,7 @@ function TransferredCase({
             <span className="block text-xs font-bold uppercase text-muted-foreground ltr:tracking-[0.14em]">
               {ar ? "الملف السابق" : "Previous file"}
             </span>
-            <bdi className="block font-display text-lg font-bold leading-snug [unicode-bidi:plaintext]">
+            <bdi className="block type-card-title leading-snug [unicode-bidi:plaintext]">
               {prev.client}
             </bdi>
           </span>
@@ -604,7 +598,7 @@ function TransferredCase({
             <span className="block text-xs font-bold uppercase text-muted-foreground ltr:tracking-[0.14em]">
               {ar ? "الملف التالي" : "Next file"}
             </span>
-            <bdi className="block font-display text-lg font-bold leading-snug [unicode-bidi:plaintext]">
+            <bdi className="block type-card-title leading-snug [unicode-bidi:plaintext]">
               {next.client}
             </bdi>
           </span>

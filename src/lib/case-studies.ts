@@ -36,7 +36,7 @@ export const serviceAreas: {
     title_en: "Content & Digital Marketing",
     title_ar: "المحتوى والتسويق الرقمي",
     body_en: "Content, social, paid media, SEO and measurement connected to demand.",
-    body_ar: "محتوى وسوشيال وإعلانات وSEO وقياس مربوط بالطلب.",
+    body_ar: "محتوى وسوشيال وإعلانات و SEO وقياس مربوط بالطلب.",
   },
   {
     id: "websites-apps",
@@ -110,7 +110,7 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
     summary_en:
       "Zoser Tech sells Kyocera and Triumph-Adler copiers and printers to companies, institutions and government bodies, with scheduled maintenance in Cairo and Giza. We designed and built its Arabic website and produced its social and advertising designs.",
     summary_ar:
-      "Zoser Tech تبيع ماكينات تصوير وطابعات Kyocera وTriumph-Adler للشركات والمؤسسات والجهات الحكومية، مع صيانة دورية في القاهرة والجيزة. صممنا وبنينا موقعها العربي وأنتجنا تصميمات السوشيال ميديا والإعلانات.",
+      "Zoser Tech تبيع ماكينات تصوير وطابعات Kyocera و Triumph-Adler للشركات والمؤسسات والجهات الحكومية، مع صيانة دورية في القاهرة والجيزة. صممنا وبنينا موقعها العربي وأنتجنا تصميمات السوشيال ميديا والإعلانات.",
     challenge_en:
       "Buying a copier is a considered decision: monthly volume, colour, paper size and maintenance all change the right model. The site had to help companies narrow the choice, show the full range, sell maintenance as its own service and get a clear request to sales quickly.",
     challenge_ar:
@@ -250,7 +250,7 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
     summary_en:
       "DotLynx operates across services with different buying cycles, from recruitment and RPO to HR outsourcing and business support.",
     summary_ar:
-      "DotLynx تعمل عبر خدمات بدورات شراء مختلفة، من التوظيف وRPO إلى إسناد الموارد البشرية ودعم الأعمال.",
+      "DotLynx تعمل عبر خدمات بدورات شراء مختلفة، من التوظيف و RPO إلى إسناد الموارد البشرية ودعم الأعمال.",
     challenge_en:
       "Qatar business buyers had to understand outsourcing, workforce secondment and recruitment, then reach the right team with a relevant enquiry.",
     challenge_ar:
@@ -258,7 +258,7 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
     strategy_en:
       "Six clear service paths — BPO, workforce outsourcing and secondment, RPO, executive search, HR outsourcing and call center outsourcing — connected to sector pages, employer guidance, SEO foundations and campaign creative, with a structured commercial enquiry form.",
     strategy_ar:
-      "ستة مسارات خدمة واضحة — BPO وإسناد وإعارة القوى العاملة وRPO والبحث التنفيذي وإسناد الموارد البشرية وإسناد مراكز الاتصال — مربوطة بصفحات قطاعات وإرشادات لأصحاب العمل وأساسيات SEO ومحتوى إعلاني للحملات، مع نموذج استفسار تجاري منظّم.",
+      "ستة مسارات خدمة واضحة — BPO وإسناد وإعارة القوى العاملة و RPO والبحث التنفيذي وإسناد الموارد البشرية وإسناد مراكز الاتصال — مربوطة بصفحات قطاعات وإرشادات لأصحاب العمل وأساسيات SEO ومحتوى إعلاني للحملات، مع نموذج استفسار تجاري منظّم.",
     result_en:
       "Verified scope: the upgraded website, service structure, SEO foundations and creative support. Quantitative lead, sales and advertising results are not published for this project.",
     result_ar:
@@ -458,7 +458,7 @@ const transferredCaseStudies: Omit<CaseStudy, "primaryServiceArea" | "serviceAre
     strategy_en:
       "Start with fresh graduates' and junior professionals' recognised learning and career problems, connect content to a website destination, then expand targeting and add LinkedIn and Google as signals appeared.",
     strategy_ar:
-      "البدء بمشاكل التعلّم والمهنة المعروفة لدى الخريجين الجدد والمهنيين المبتدئين، وربط المحتوى بوجهة موقع، ثم توسيع الاستهداف وإضافة LinkedIn وGoogle مع ظهور الإشارات.",
+      "البدء بمشاكل التعلّم والمهنة المعروفة لدى الخريجين الجدد والمهنيين المبتدئين، وربط المحتوى بوجهة موقع، ثم توسيع الاستهداف وإضافة LinkedIn و Google مع ظهور الإشارات.",
     result_en:
       "Source-reported over 11 months: EGP 150K investment, 3M social reach, 8K messages, 4.5K leads, EGP 450K revenue, 90K engagement and 20K page likes. Figures are reproduced from the original project deck, not independently audited.",
     result_ar:

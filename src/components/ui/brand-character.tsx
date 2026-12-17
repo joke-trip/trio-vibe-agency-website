@@ -1,12 +1,4 @@
-import {
-  motion,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "motion/react";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { useRef } from "react";
 import { BRAND_IMAGE_DIMS, brandSrcSet } from "./brand-image-dims";
 
@@ -52,7 +44,6 @@ export function BrandCharacter({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const inView = useInView(ref, { amount: 0.05 });
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-9, 9]), {
@@ -63,8 +54,6 @@ export function BrandCharacter({
     stiffness: 140,
     damping: 16,
   });
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [reduced ? 0 : 10, reduced ? 0 : -10]);
   const onPointer = (e: React.PointerEvent) => {
     if (reduced || !ref.current) return;
     const r = ref.current.getBoundingClientRect();
@@ -79,12 +68,12 @@ export function BrandCharacter({
     tagAlign === "start" ? "self-start" : tagAlign === "end" ? "self-end" : "self-center";
   const overlayAlign = tagAlign === "end" ? "end-4" : "start-4";
   const tagClassName = [
-    "z-10 w-max -rotate-3 whitespace-normal rounded-md border border-primary/60 bg-black/85 px-3 py-1.5 text-center text-[13px] font-bold leading-[1.45] text-primary backdrop-blur-sm [hyphens:none] [overflow-wrap:normal] [word-break:normal]",
+    "z-10 w-max whitespace-normal rounded-md border border-primary/60 bg-black/85 px-3 py-1.5 text-center text-[13px] font-bold leading-[1.45] text-primary backdrop-blur-sm [hyphens:none] [overflow-wrap:normal] [word-break:normal]",
     tagPlacement === "overlay"
       ? `absolute bottom-4 max-w-[min(12rem,calc(100vw-2rem))] ${overlayAlign}`
       : tagPlacement === "responsive"
-        ? `relative mt-2 max-w-[7rem] ${captionAlign} sm:absolute sm:bottom-4 sm:start-4 sm:mt-0 sm:max-w-[min(12rem,calc(100vw-2rem))]`
-        : `relative mt-2 max-w-[7rem] ${captionAlign} sm:max-w-[min(12rem,calc(100vw-2rem))]`,
+        ? `relative mt-2 max-w-[min(12rem,calc(100vw-2rem))] ${captionAlign} sm:absolute sm:bottom-4 sm:start-4 sm:mt-0 sm:max-w-[min(12rem,calc(100vw-2rem))]`
+        : `relative mt-2 max-w-[min(12rem,calc(100vw-2rem))] ${captionAlign} sm:max-w-[min(12rem,calc(100vw-2rem))]`,
   ].join(" ");
   return (
     <motion.div
@@ -92,7 +81,7 @@ export function BrandCharacter({
       onPointerMove={onPointer}
       onPointerLeave={reset}
       onPointerUp={reset}
-      style={{ y, perspective: 900 }}
+      style={{ perspective: 900 }}
       className={`${/\b(absolute|fixed)\b/.test(className) ? "" : "relative"} select-none ${className}`}
       {...(label ? { role: "img", "aria-label": label } : tag ? {} : { "aria-hidden": true })}
     >
@@ -100,15 +89,7 @@ export function BrandCharacter({
         className="relative flex flex-col items-center"
         {...(reduced
           ? {}
-          : {
-              style: { rotateX, rotateY, transformStyle: "preserve-3d" as const },
-              animate: inView ? { y: [0, -4, 0] } : { y: 0 },
-            })}
-        transition={
-          inView && !reduced
-            ? { repeat: Infinity, duration: 5.5, ease: "easeInOut" }
-            : { duration: 0.3, ease: "easeOut" }
-        }
+          : { style: { rotateX, rotateY, transformStyle: "preserve-3d" as const } })}
       >
         <img
           src={src}

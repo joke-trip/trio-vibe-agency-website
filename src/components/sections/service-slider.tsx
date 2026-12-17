@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
 import { BRAND_IMAGE_DIMS, brandSrcSet } from "@/components/ui/brand-image-dims";
 import { RouteLink as Link } from "@/components/ui/internal-link";
+import { AnimatedHeading } from "@/components/ui/motion-extras";
 
 // "Case files" service slider: four service areas pinned to an evidence board,
 // tied together by the brand's orange thread. Auto-advances gently every 4.5s
@@ -53,7 +54,7 @@ const SERVICES = [
     title_ar: "المحتوى والتسويق الرقمي",
     body_en:
       "Content, social, paid media, SEO, retention and analytics connected to one measurable goal.",
-    body_ar: "محتوى وسوشيال ميديا وإعلانات وSEO واحتفاظ وقياس، كلها مربوطة بهدف واحد قابل للقياس.",
+    body_ar: "محتوى وسوشيال ميديا وإعلانات و SEO واحتفاظ وقياس، كلها مربوطة بهدف واحد قابل للقياس.",
     tags: [
       ["content-creation", "Creative content", "محتوى إبداعي"],
       ["photo-video-production", "Photo & video", "تصوير وفيديو"],
@@ -190,11 +191,14 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
             <p className="eyebrow">
               {ar ? "05 — خدماتنا · ملفات القضية" : "05 — Services · Case files"}
             </p>
-            <h2 className="mt-3 max-w-2xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-tight rtl:leading-[1.35]">
-              {ar
-                ? "أربعة مجالات، وفريق واحد يربط الخيوط."
-                : "Four areas, one team connecting the threads."}
-            </h2>
+            <AnimatedHeading
+              className="type-title mt-3 max-w-2xl"
+              text={
+                ar
+                  ? "أربعة مجالات، وفريق واحد يربط الخيوط."
+                  : "Four areas, one team connecting the threads."
+              }
+            />
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -282,9 +286,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                       ? `ملف قضية ${String(i + 1).padStart(2, "0")}`
                       : `Case file ${String(i + 1).padStart(2, "0")}`}
                   </p>
-                  <h3 className="mt-4 font-display text-[clamp(1.85rem,6vw,3rem)] font-bold leading-[1.12] rtl:leading-[1.3]">
-                    {ar ? service.title_ar : service.title_en}
-                  </h3>
+                  <h3 className="mt-4 type-title">{ar ? service.title_ar : service.title_en}</h3>
                   <p className="mt-3 max-w-xl text-base leading-7 text-muted-foreground">
                     {ar ? service.body_ar : service.body_en}
                   </p>

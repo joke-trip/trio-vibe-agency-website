@@ -375,8 +375,8 @@ async function loadServiceContent(data: { lang: "en" | "ar"; slug: string }) {
           updated_at: "",
           question_en: `What does ${service.title_en} cost?`,
           question_ar: `كم تكلفة ${service.title_ar}؟`,
-          answer_en: `It usually sits inside the ${priceEn.plan} range (${priceEn.range}). ${priceEn.note}`,
-          answer_ar: `غالبًا داخل نطاق ${priceAr.plan} (${priceAr.range}). ${priceAr.note}`,
+          answer_en: `It usually sits inside the ${priceEn.plan} range (${priceEn.range} ${priceEn.unit}). ${priceEn.note}`,
+          answer_ar: `غالبًا داخل نطاق ${priceAr.plan} (${priceAr.range} ${priceAr.unit}). ${priceAr.note}`,
         },
         {
           id: `faq-start-${service.slug}`,

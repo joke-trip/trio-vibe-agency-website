@@ -3,7 +3,7 @@ import { Pause, Play } from "lucide-react";
 import type { Lang } from "@/lib/content.types";
 import { BRAND_GROUPS } from "@/lib/brand-groups";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { Reveal } from "@/components/ui/reveal";
+import { AnimatedHeading } from "@/components/ui/motion-extras";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 
 // Moving partners slider: every company from the work archive with its
@@ -26,16 +26,19 @@ export function Partners({ lang }: { lang: Lang }) {
       className="relative overflow-hidden py-4 sm:py-6"
     >
       <div className="container-site">
-        <Reveal className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">
               {ar ? "علامات من أرشيف أعمالنا" : "Brands from our work archive"}
             </p>
-            <h2 className="mt-2 font-display text-[clamp(1.5rem,3vw,2rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
-              {ar
-                ? "أعمال هذه العلامات موجودة في الأرشيف حسب القطاع."
-                : "Work for these brands is in the archive, grouped by sector."}
-            </h2>
+            <AnimatedHeading
+              className="type-title mt-2"
+              text={
+                ar
+                  ? "أعمال هذه العلامات موجودة في الأرشيف حسب القطاع."
+                  : "Work for these brands is in the archive, grouped by sector."
+              }
+            />
           </div>
           <button
             type="button"
@@ -56,11 +59,11 @@ export function Partners({ lang }: { lang: Lang }) {
                 ? "إيقاف الشريط"
                 : "Pause logo strip"}
           </button>
-        </Reveal>
+        </div>
       </div>
       <div
         dir="ltr"
-        className={`marquee-viewport partners-viewport relative mt-4 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] ${userPaused ? "overflow-x-auto" : ""}`}
+        className="marquee-viewport partners-viewport relative mt-4 overflow-hidden"
         onMouseEnter={() => setHoverPaused(true)}
         onMouseLeave={() => setHoverPaused(false)}
         onFocus={() => setHoverPaused(true)}
@@ -70,7 +73,7 @@ export function Partners({ lang }: { lang: Lang }) {
         onTouchCancel={() => setTouchPaused(false)}
       >
         <div
-          className={`marquee-track flex items-center gap-4 px-4 sm:gap-6 ${userPaused || touchPaused || hoverPaused ? "is-paused" : ""}`}
+          className={`marquee-track flex w-max items-center ${userPaused || touchPaused || hoverPaused ? "is-paused" : ""}`}
           style={{ animationDuration: "70s" }}
         >
           {[...brands, ...brands].map((brand, index) => {
@@ -86,9 +89,9 @@ export function Partners({ lang }: { lang: Lang }) {
                 tabIndex={duplicate ? -1 : undefined}
                 {...(duplicate ? ({ inert: true } as Record<string, unknown>) : {})}
                 aria-label={ar ? `أعمال ${name}` : `${name} work`}
-                className="group flex h-[8.75rem] w-40 shrink-0 flex-col items-center justify-start gap-2.5 rounded-2xl px-2 py-2.5 transition-colors hover:bg-card/60 focus-visible:bg-card/60 sm:h-40 sm:w-48"
+                className="group me-4 flex h-[8.75rem] w-40 shrink-0 flex-col items-center justify-start gap-2.5 rounded-2xl px-2 py-2.5 transition-colors hover:bg-card/60 focus-visible:bg-card/60 sm:me-6 sm:h-40 sm:w-48"
               >
-                <BrandLogo brand={brand} lang={lang} />
+                <BrandLogo brand={brand} lang={lang} eager={index < 6} />
                 <span className="line-clamp-3 flex min-h-[3.75rem] max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
                   {name}
                 </span>

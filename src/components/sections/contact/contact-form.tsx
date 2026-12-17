@@ -783,7 +783,7 @@ export function ContactForm({
       : input;
   const groupCls = (field: string) =>
     `scroll-mt-40 rounded-2xl border p-4 ${fieldErrors[field] ? "border-red-400 ring-1 ring-red-400/70" : "border-border/60"}`;
-  const labelClass = "mb-2 block text-base font-medium [unicode-bidi:plaintext]";
+  const labelClass = "type-body mb-2 block font-semibold [unicode-bidi:plaintext]";
   const req = (
     <span aria-hidden className="text-primary">
       {" "}
@@ -800,7 +800,7 @@ export function ContactForm({
   const oneOfTag = (
     <bdi className="text-sm font-normal text-primary">
       {" "}
-      ({lang === "en" ? "phone or email — one is enough" : "الهاتف أو البريد، واحد كفاية"})
+      ({lang === "en" ? "one is enough" : "واحد كفاية"})
     </bdi>
   );
   const chip =
@@ -867,7 +867,7 @@ export function ContactForm({
       >
         {completed[n] ? <Check aria-hidden className="size-5" /> : n}
       </span>
-      <span className="font-display text-lg font-bold sm:text-xl">{label}</span>
+      <span className="type-card-title sm:text-xl">{label}</span>
       {completed[n] ? (
         <span className="text-sm font-semibold text-primary">
           {lang === "en" ? "Complete" : "مكتمل"}
@@ -958,7 +958,7 @@ export function ContactForm({
             aria-label={lang === "en" ? "Form steps" : "خطوات النموذج"}
           >
             {(lang === "en"
-              ? ["About you", "Project", "Budget", "Review"]
+              ? ["About", "Project", "Budget", "Review"]
               : ["عنك", "مشروعك", "الميزانية", "المراجعة"]
             ).map((label, i) => {
               const n = i + 1;
@@ -975,7 +975,9 @@ export function ContactForm({
                   >
                     {completed[n] ? <Check aria-hidden className="size-3.5" /> : n}
                   </span>
-                  <span className="text-sm font-semibold leading-5">{label}</span>
+                  <span className="whitespace-nowrap text-[13px] font-semibold leading-5">
+                    {label}
+                  </span>
                 </li>
               );
             })}
@@ -1076,7 +1078,7 @@ export function ContactForm({
                     className="w-40 shrink-0 sm:w-44"
                     options={COUNTRIES.map((c) => ({
                       value: c.code,
-                      label: `${c.code} ${lang === "en" ? c.en : c.ar}`,
+                      label: lang === "en" ? `${c.code} ${c.en}` : `${c.ar} ${c.code}`,
                     }))}
                   />
                   <input
@@ -1102,12 +1104,17 @@ export function ContactForm({
                   {countryCode === "+20" ? (
                     lang === "en" ? (
                       <>
-                        Egyptian mobile without the leading zero, e.g.{" "}
-                        <span dir="ltr">10xx xxx xxxx</span>.
+                        Egyptian mobile without the leading zero,{" "}
+                        <span dir="ltr" className="whitespace-nowrap">
+                          e.g. 10xx xxx xxxx.
+                        </span>
                       </>
                     ) : (
                       <>
-                        رقم موبايل مصري بدون صفر البداية، مثال <span dir="ltr">10xx xxx xxxx</span>.
+                        رقم موبايل مصري بدون صفر البداية، مثال:{" "}
+                        <bdi dir="ltr" className="whitespace-nowrap">
+                          10xx xxx xxxx.
+                        </bdi>
                       </>
                     )
                   ) : lang === "en" ? (
@@ -1615,7 +1622,7 @@ export function ContactForm({
                   <X className="size-5" />
                 </button>
               </div>
-              <h3 id="contact-popout-title" className="mt-4 font-display text-2xl sm:text-3xl">
+              <h3 id="contact-popout-title" className="mt-4 type-card-title">
                 {popout.saved ? t.successTitle : t.failTitle}
               </h3>
               <p className="mt-3 text-base leading-8 text-muted-foreground">

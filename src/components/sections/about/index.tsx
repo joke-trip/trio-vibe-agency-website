@@ -8,6 +8,7 @@ import { DetectiveRoleCard } from "@/components/ui/detective-role";
 import { Counter } from "@/components/ui/counter";
 import { Cta } from "@/components/ui/cta";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/reveal";
+import { AnimatedHeading } from "@/components/ui/motion-extras";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 
 export { AboutTeaser } from "./teaser";
@@ -252,22 +253,14 @@ function RedThread() {
 
 function SectionHeading({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
   return (
-    <Reveal>
-      <div className="mb-7 md:mb-10">
-        <div className="mb-3 flex items-center gap-4">
-          <span aria-hidden className="eyebrow-line h-px w-10 shrink-0 bg-primary" />
-          <p className="eyebrow">{eyebrow}</p>
-        </div>
-        <h2 className="max-w-4xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
-          {title}
-        </h2>
-        {sub ? (
-          <p className="mt-3 max-w-2xl text-base leading-[1.85] text-muted-foreground sm:text-lg">
-            {sub}
-          </p>
-        ) : null}
+    <div className="mb-7 md:mb-10">
+      <div className="mb-3 flex items-center gap-4">
+        <span aria-hidden className="eyebrow-line h-px w-10 shrink-0 bg-primary" />
+        <p className="eyebrow">{eyebrow}</p>
       </div>
-    </Reveal>
+      <AnimatedHeading text={title} className="type-title max-w-4xl" />
+      {sub ? <p className="type-lead mt-3 max-w-2xl text-muted-foreground">{sub}</p> : null}
+    </div>
   );
 }
 
@@ -303,12 +296,8 @@ export function AboutPage({ lang }: { lang: Lang }) {
         <div className="relative grid items-center gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
           <Reveal>
             <p className="eyebrow">{t.eyebrow}</p>
-            <h1 className="page-title mt-4 max-w-3xl font-display font-bold leading-[1.18] rtl:leading-[1.4]">
-              {t.title}
-            </h1>
-            <p className="mt-4 max-w-2xl text-base leading-[1.8] text-muted-foreground sm:text-lg sm:leading-[1.8]">
-              {t.intro}
-            </p>
+            <h1 className="type-display mt-4 max-w-3xl">{t.title}</h1>
+            <p className="type-lead mt-4 max-w-2xl text-muted-foreground">{t.intro}</p>
             <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
               <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">
                 {t.start}
@@ -373,7 +362,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                   0{index + 1}
                 </span>
                 <p
-                  className={`mt-4 leading-[1.85] text-muted-foreground ${index === 2 ? "font-display text-2xl font-bold leading-[1.85] text-foreground" : "text-base sm:text-lg"}`}
+                  className={`mt-4 ${index === 2 ? "type-card-title text-foreground" : "type-body text-muted-foreground"}`}
                 >
                   {paragraph}
                 </p>
@@ -422,7 +411,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                     <span dir="ltr" className="font-display text-[13px] font-bold text-primary">
                       CASE 0{index + 1}
                     </span>
-                    <span className="mt-2 block pe-8 font-display text-xl font-bold leading-8 sm:text-2xl">
+                    <span className="mt-2 block pe-8 type-card-title leading-8 sm:text-2xl">
                       {item.title}
                     </span>
                   </button>
@@ -447,17 +436,11 @@ export function AboutPage({ lang }: { lang: Lang }) {
                   className="relative z-10 pb-16 sm:pb-20"
                 >
                   <Sparkles className="size-8 text-primary" />
-                  <h3 className="mt-6 font-display text-3xl font-bold leading-[1.85]">
-                    {current.title}
-                  </h3>
-                  <p className="mt-5 text-base leading-[1.85] text-muted-foreground sm:text-lg">
-                    {current.clue}
-                  </p>
+                  <h3 className="type-title mt-6">{current.title}</h3>
+                  <p className="mt-5 text-base text-muted-foreground sm:text-lg">{current.clue}</p>
                   <div className="mt-7 border-t border-dashed border-primary/40 pt-6">
                     <p className="eyebrow">{lang === "ar" ? "خطوتنا" : "Our move"}</p>
-                    <p className="mt-3 text-lg font-semibold leading-[1.85] text-foreground">
-                      {current.action}
-                    </p>
+                    <p className="mt-3 text-lg font-semibold text-foreground">{current.action}</p>
                   </div>
                 </motion.div>
               </AnimatePresence>
@@ -489,12 +472,12 @@ export function AboutPage({ lang }: { lang: Lang }) {
                   <span className="grid size-12 place-items-center rounded-2xl border border-primary/35 bg-primary/10 text-primary transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none">
                     <Icon className="size-6" />
                   </span>
-                  <span dir="ltr" className="font-display text-3xl font-bold text-primary/80">
+                  <span dir="ltr" className="type-card-title text-primary/80">
                     0{index + 1}
                   </span>
                 </div>
-                <h3 className="mt-7 font-display text-2xl font-bold">{step.title}</h3>
-                <p className="mt-3 leading-[1.85] text-muted-foreground">{step.body}</p>
+                <h3 className="mt-7 type-title">{step.title}</h3>
+                <p className="mt-3 text-muted-foreground">{step.body}</p>
               </StaggerItem>
             );
           })}
@@ -549,8 +532,8 @@ export function AboutPage({ lang }: { lang: Lang }) {
                   className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.9)]"
                 />
                 <Globe2 className="size-8 text-primary transition-transform duration-300 group-hover:rotate-12 motion-reduce:transition-none" />
-                <h3 className="mt-5 font-display text-3xl font-bold sm:mt-8">{market.name}</h3>
-                <p className="mt-3 max-w-sm leading-[1.85] text-muted-foreground">{market.body}</p>
+                <h3 className="mt-5 type-card-title sm:mt-8">{market.name}</h3>
+                <p className="mt-3 max-w-sm text-muted-foreground">{market.body}</p>
               </Link>
             </StaggerItem>
           ))}
@@ -571,12 +554,8 @@ export function AboutPage({ lang }: { lang: Lang }) {
             className="pointer-events-none absolute end-4 top-4 z-0 hidden w-20 opacity-90 md:block lg:w-24"
           />
           <p className="eyebrow relative z-10">{t.ctaEyebrow}</p>
-          <h2 className="relative z-10 mx-auto mt-4 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.35] rtl:leading-[1.55]">
-            {t.ctaTitle}
-          </h2>
-          <p className="relative z-10 mx-auto mt-5 max-w-2xl leading-[1.85] text-muted-foreground">
-            {t.ctaBody}
-          </p>
+          <h2 className="type-title relative z-10 mx-auto mt-4 max-w-3xl">{t.ctaTitle}</h2>
+          <p className="relative z-10 mx-auto mt-5 max-w-2xl text-muted-foreground">{t.ctaBody}</p>
           <div className="relative z-10 mt-8 grid gap-3 sm:flex sm:flex-wrap sm:justify-center">
             <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">
               {t.start}

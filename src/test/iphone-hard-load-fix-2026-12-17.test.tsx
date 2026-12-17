@@ -43,7 +43,8 @@ describe("page titles are visible from first paint", () => {
       expect((word as HTMLElement).style.opacity).not.toBe("0");
     }
     const source = read("components/ui/motion-extras.tsx");
-    expect(source).toContain('initial={Tag === "h1" ? "show":"hidden"}');
+    expect(source).toContain("initial={false}");
+    expect(source).toContain("rect.top < window.innerHeight * 0.92");
   });
 });
 

@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, Pause, Play, Quote } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
-import { Reveal } from "@/components/ui/reveal";
+import { AnimatedHeading } from "@/components/ui/motion-extras";
 
 // Twelve client testimonials transferred from the owner's previous agency
 // site (ogagencye.com) with permission, Arabic and English as published
@@ -118,7 +118,7 @@ export const TESTIMONIALS = [
     name_en: "Eng. Yasser El Sheikh",
     name_ar: "م. ياسر الشيخ",
     role_en: "KGY & Shulqi",
-    role_ar: "KGY وShulqi",
+    role_ar: "KGY و Shulqi",
     image: "https://media.triovibe.agency/site/v2/case-studies/kgy/kgy-card-480.webp",
     image_fit: "cover",
     image_alt_en: "KGY case card",
@@ -132,7 +132,7 @@ export const TESTIMONIALS = [
     name_en: "Eng. Ahmed Awad",
     name_ar: "م. أحمد عوض",
     role_en: "Owner, Mother Made & LivingWell",
-    role_ar: "مالك Mother Made وLivingWell",
+    role_ar: "مالك Mother Made و LivingWell",
     image:
       "https://media.triovibe.agency/site/v2/client-logos/mother-made-beauty-care-products-logo.webp",
     image_fit: "contain",
@@ -147,7 +147,7 @@ export const TESTIMONIALS = [
     name_en: "Hany Nezar",
     name_ar: "هاني نزار",
     role_en: "Founder, Savoury & Pistachio",
-    role_ar: "مؤسس Savoury وPistachio",
+    role_ar: "مؤسس Savoury و Pistachio",
     image:
       "https://media.triovibe.agency/site/v2/client-logos/savoury-hospitality-development-logo.webp",
     image_fit: "contain-dark",
@@ -162,7 +162,7 @@ export const TESTIMONIALS = [
     name_en: "Mamdouh Anani",
     name_ar: "ممدوح عناني",
     role_en: "Owner, Jouri, Fitness Reps, Five Senses & View Clinics",
-    role_ar: "مالك جوري وFitness Reps وFive Senses وعيادات View",
+    role_ar: "مالك جوري و Fitness Reps و Five Senses وعيادات View",
     image:
       "https://media.triovibe.agency/site/v2/client-logos/jouri-ward-restaurant-cafe-logo.webp",
     image_fit: "contain",
@@ -177,7 +177,7 @@ export const TESTIMONIALS = [
     name_en: "Ahmed Saqr",
     name_ar: "أحمد صقر",
     role_en: "CEO, KGY & Shulqi",
-    role_ar: "الرئيس التنفيذي، KGY وShulqi",
+    role_ar: "الرئيس التنفيذي، KGY و Shulqi",
     image: "https://media.triovibe.agency/site/v2/case-studies/kgy/kgy-card-480.webp",
     image_fit: "cover",
     image_alt_en: "KGY case card",
@@ -360,15 +360,16 @@ export function Testimonials({ lang }: { lang: Lang }) {
         if (event.key === "ArrowLeft") go(ar ? index + 1 : index - 1);
       }}
     >
-      <Reveal className="relative">
+      <div className="relative">
         <div className="relative flex items-end justify-between gap-3">
           <div>
             <p className="eyebrow">
               {ar ? "شهادات من ملف القضية" : "Testimonies from the case file"}
             </p>
-            <h2 className="mt-2 font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
-              {ar ? "بكلمات عملائنا" : "In our clients’ words"}
-            </h2>
+            <AnimatedHeading
+              className="type-title mt-2"
+              text={ar ? "بكلمات عملائنا" : "In our clients’ words"}
+            />
           </div>
         </div>
 
@@ -586,7 +587,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
         <span className="sr-only" aria-live="polite">
           {announcement}
         </span>
-      </Reveal>
+      </div>
     </section>
   );
 }

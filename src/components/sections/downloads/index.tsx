@@ -28,9 +28,7 @@ export function Downloads({
       <Reveal className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/30 bg-gradient-to-br from-card to-background px-5 py-5 sm:px-7">
         <div className="min-w-0">
           <p className="eyebrow">{localized(section, "eyebrow", lang)}</p>
-          <h3 className="mt-1.5 font-display text-xl font-bold sm:text-2xl">
-            {localized(section, "headline", lang)}
-          </h3>
+          <h3 className="mt-1.5 type-card-title">{localized(section, "headline", lang)}</h3>
         </div>
         <div className="flex flex-wrap gap-2">
           {ordered.map((doc) => (
@@ -53,9 +51,7 @@ export function Downloads({
   return (
     <Reveal className="mt-8 rounded-2xl border border-primary/30 bg-gradient-to-br from-card to-background p-5 sm:p-7">
       <p className="eyebrow">{localized(section, "eyebrow", lang)}</p>
-      <h3 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl">
-        {localized(section, "headline", lang)}
-      </h3>
+      <h3 className="mt-3 type-title">{localized(section, "headline", lang)}</h3>
       <p className="mt-4 max-w-2xl text-base leading-8 text-muted-foreground">
         {localized(section, "sub", lang)}
       </p>

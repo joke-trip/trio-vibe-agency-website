@@ -199,9 +199,7 @@ function SectorRoute() {
         activeSlug={sector.slug}
       />
       <p className="eyebrow mt-10">{ar ? "أرشيف أعمال حقيقي" : "Real work archive"}</p>
-      <h1 className="page-title mt-4 max-w-5xl font-display font-bold leading-tight">
-        {localized(sector, "name", lang)}
-      </h1>
+      <h1 className="type-display mt-4 max-w-5xl">{localized(sector, "name", lang)}</h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
         {localized(sector, "intro", lang)}
       </p>
@@ -215,7 +213,7 @@ function SectorRoute() {
       {detail ? (
         <section className="mt-10 grid gap-6 rounded-2xl border border-border bg-card p-7 md:grid-cols-[1.1fr_0.9fr] md:p-9">
           <div>
-            <h2 className="font-display text-[clamp(1.4rem,2.8vw,2rem)] font-bold">
+            <h2 className="type-title">
               {ar ? `كيف نعمل مع ${sectorName}؟` : `How we work with ${sectorName}`}
             </h2>
             <p className="mt-4 leading-8 text-muted-foreground">
@@ -225,34 +223,34 @@ function SectorRoute() {
               {ar ? (
                 <>
                   النطاقات المنشورة: الانطلاق{" "}
-                  <span dir="ltr" className="bidi-num">
-                    250–800 دولار للمشروع
-                  </span>
-                  ، النمو{" "}
-                  <span dir="ltr" className="bidi-num">
-                    400–1,200 دولار شهري
-                  </span>
-                  ، الشريك{" "}
-                  <span dir="ltr" className="bidi-num">
-                    1,000–3,000 دولار شهري
-                  </span>
-                  . السعر والمدة النهائيان يُثبتان في العرض المكتوب.
+                  <bdi dir="ltr" className="bidi-num">
+                    $250–800
+                  </bdi>
+                  دولار للمشروع ، النمو{" "}
+                  <bdi dir="ltr" className="bidi-num">
+                    $400–1,200
+                  </bdi>
+                  دولار شهريًا ، الشريك{" "}
+                  <bdi dir="ltr" className="bidi-num">
+                    $1,000–3,000
+                  </bdi>
+                  دولار شهريًا . السعر والمدة النهائيان يُثبتان في العرض المكتوب.
                 </>
               ) : (
                 <>
                   Published ranges: Launch{" "}
-                  <span dir="ltr" className="bidi-num">
-                    $250–800/project
-                  </span>
-                  , Growth{" "}
-                  <span dir="ltr" className="bidi-num">
-                    $400–1,200/mo
-                  </span>
-                  , Partner{" "}
-                  <span dir="ltr" className="bidi-num">
-                    $1,000–3,000/mo
-                  </span>
-                  . Final price and timeline are fixed in the written proposal.
+                  <bdi dir="ltr" className="bidi-num">
+                    $250–800
+                  </bdi>
+                  per project , Growth{" "}
+                  <bdi dir="ltr" className="bidi-num">
+                    $400–1,200
+                  </bdi>
+                  per month , Partner{" "}
+                  <bdi dir="ltr" className="bidi-num">
+                    $1,000–3,000
+                  </bdi>
+                  per month . Final price and timeline are fixed in the written proposal.
                 </>
               )}
             </p>
@@ -313,7 +311,7 @@ function SectorRoute() {
           <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-b border-border pb-4 sm:flex sm:flex-wrap sm:gap-4">
             <BrandLogo brand={brand} items={brandItems} lang={lang} size="sm" />
             <div className="min-w-0">
-              <h2 className="font-display text-xl font-bold leading-snug sm:text-2xl" dir="auto">
+              <h2 className="type-title" dir="auto">
                 <bdi>{ar ? brand.name_ar : brand.name_en}</bdi>
               </h2>
               <p className="mt-1 text-sm leading-6 text-muted-foreground">
@@ -353,7 +351,7 @@ function SectorRoute() {
       ))}
       {!brandFilter && ungrouped.length ? (
         <section className="mt-12 scroll-mt-28">
-          <h2 className="border-b border-border pb-4 font-display text-2xl font-bold">
+          <h2 className="border-b border-border pb-4 type-title">
             {ar ? "أعمال أخرى في القطاع" : "More work in this sector"}
           </h2>
           <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
@@ -391,9 +389,7 @@ function SectorRoute() {
         onIndex={setLightbox}
       />
       <aside className="mt-14 border-t border-border pt-10">
-        <h2 className="font-display text-[clamp(1.5rem,3vw,2.2rem)] font-bold">
-          {ar ? "قطاعات أخرى" : "Other sectors"}
-        </h2>
+        <h2 className="type-title">{ar ? "قطاعات أخرى" : "Other sectors"}</h2>
         <div className="mt-6 flex flex-wrap gap-2.5">
           {others.map((item) => (
             <Link
@@ -410,9 +406,7 @@ function SectorRoute() {
             </Link>
           ))}
         </div>
-        <h2 className="mt-14 font-display text-[clamp(1.5rem,3vw,2.2rem)] font-bold">
-          {ar ? "خدمات مرتبطة" : "Related services"}
-        </h2>
+        <h2 className="mt-14 type-title">{ar ? "خدمات مرتبطة" : "Related services"}</h2>
         <div className="mt-6 flex flex-wrap gap-3">
           {initial.services
             .filter((service) => !["brand", "content", "performance"].includes(service.slug))
@@ -439,7 +433,7 @@ function SectorRoute() {
         ) : null}
         <div className="relative mt-16 overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-10 text-center sm:px-10">
           <div aria-hidden className="hero-glow" />
-          <h2 className="relative font-display text-[clamp(1.6rem,4vw,2.4rem)] font-bold">
+          <h2 className="relative type-title">
             {ar ? "تعمل في هذا القطاع؟" : "Working in this sector?"}
           </h2>
           <p className="relative mx-auto mt-4 max-w-xl text-base leading-8 text-muted-foreground">

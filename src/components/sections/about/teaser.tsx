@@ -1,7 +1,7 @@
 import type { Lang } from "@/lib/content.types";
 import { BrandCharacter } from "@/components/ui/brand-character";
 import { Cta } from "@/components/ui/cta";
-import { Reveal } from "@/components/ui/reveal";
+import { AnimatedHeading } from "@/components/ui/motion-extras";
 
 // Home-page teaser, split out of about/index.tsx: importing it from
 // there pulled the full bilingual About copy (and the page's icon /
@@ -29,17 +29,13 @@ export function AboutTeaser({ lang }: { lang: Lang }) {
   const t = copy[lang];
   return (
     <section id="about" className="container-site py-4 sm:py-12 lg:py-16">
-      <Reveal className="spotlight relative overflow-hidden rounded-[2rem] border border-primary/25 bg-card/70 p-5 sm:p-10 lg:p-12">
+      <div className="spotlight relative overflow-hidden rounded-[2rem] border border-primary/25 bg-card/70 p-5 sm:p-10 lg:p-12">
         <div aria-hidden className="hero-glow" />
         <div className="relative grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
             <p className="eyebrow">{t.teaserEyebrow}</p>
-            <h2 className="mt-4 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
-              {t.teaserTitle}
-            </h2>
-            <p className="mt-5 max-w-2xl text-base leading-[1.85] text-muted-foreground sm:text-lg">
-              {t.teaserBody}
-            </p>
+            <AnimatedHeading className="type-title mt-4 max-w-3xl" text={t.teaserTitle} />
+            <p className="type-lead mt-5 max-w-2xl text-muted-foreground">{t.teaserBody}</p>
             <div className="mt-7 flex flex-wrap gap-2">
               {(lang === "ar"
                 ? ["هوية", "محتوى", "إعلان", "قياس"]
@@ -72,7 +68,7 @@ export function AboutTeaser({ lang }: { lang: Lang }) {
             />
           </div>
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }

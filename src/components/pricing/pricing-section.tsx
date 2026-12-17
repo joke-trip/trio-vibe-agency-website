@@ -12,6 +12,8 @@ import { LAUNCH_OUTPUTS, planDetails } from "@/lib/plan-details";
 import { trackEvent } from "@/lib/analytics";
 import { PLAN_RANGES } from "@/lib/pricing-ranges";
 import { RouteLink as Link, SmartLink } from "@/components/ui/internal-link";
+import { AnimatedHeading } from "@/components/ui/motion-extras";
+import { Reveal } from "@/components/ui/reveal";
 export { PLAN_RANGES };
 export type Plan = {
   slug: string;
@@ -291,16 +293,12 @@ export function PricingSection({
       <p className="eyebrow">
         {teaser ? (ar ? "06 — الأسعار" : "06 — Pricing") : ar ? "الأسعار" : "Pricing"}
       </p>
-      {headingLevel === 1 ? (
-        <h1 className="page-title mt-3 font-display font-bold">
-          {ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}
-        </h1>
-      ) : (
-        <h2 className="section-title mt-3 font-display font-bold">
-          {ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}
-        </h2>
-      )}
-      <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
+      <AnimatedHeading
+        as={headingLevel === 1 ? "h1" : "h2"}
+        text={ar ? "باقات بأسعار واضحة" : "Plans with clear price ranges"}
+        className={`mt-3 ${headingLevel === 1 ? "type-display" : "type-title"}`}
+      />
+      <p className="type-lead mt-3 max-w-2xl text-muted-foreground">
         {ar
           ? "حسابات الإعلانات والصفحات والموقع تبقى باسمك، ونعمل من خلال الصلاحيات التي تمنحها. ميزانية الإعلانات منفصلة عن أتعابنا."
           : "Ad accounts, pages and your website stay in your name; we work through the access you grant. Ad spend is separate from our fee."}
@@ -331,7 +329,7 @@ export function PricingSection({
         onScroll={onPlansScroll}
         className="-mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 pt-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0"
       >
-        {plans.map((p) => {
+        {plans.map((p, planCardIndex) => {
           const most = p.most_chosen ?? p.slug === "growth";
           const features =
             p.slug === "launch"
@@ -346,8 +344,10 @@ export function PricingSection({
                 : "Everything in Growth: the monthly content system, social media management, paid campaigns & media buying, and the monthly review"
               : null;
           return (
-            <article
+            <Reveal
+              as="article"
               key={p.slug}
+              delay={planCardIndex * 0.06}
               className={`card-lift relative flex w-[80vw] max-w-sm shrink-0 snap-start scroll-mt-32 flex-col md:w-auto md:max-w-none rounded-2xl border bg-card p-5 sm:p-6 ${most ? "border-primary shadow-[0_24px_50px_-24px_oklch(72.3%_0.181_48.5/0.55)]" : "border-border"}`}
             >
               {most ? (
@@ -356,13 +356,9 @@ export function PricingSection({
                 </span>
               ) : null}
               {headingLevel === 1 ? (
-                <h2 className="mt-2 text-[clamp(1.5rem,2.5vw,1.875rem)] font-bold">
-                  {ar ? p.name_ar : p.name_en}
-                </h2>
+                <h2 className="type-card-title mt-2">{ar ? p.name_ar : p.name_en}</h2>
               ) : (
-                <h3 className="mt-2 text-[clamp(1.5rem,2.5vw,1.875rem)] font-bold">
-                  {ar ? p.name_ar : p.name_en}
-                </h3>
+                <h3 className="type-card-title mt-2">{ar ? p.name_ar : p.name_en}</h3>
               )}
               <p className="mt-2 text-base leading-7 text-muted-foreground">
                 {ar ? p.promise_ar : p.promise_en}
@@ -382,10 +378,10 @@ export function PricingSection({
                     {" "}
                     {PLAN_RANGES[p.slug]!.per === "month"
                       ? ar
-                        ? "/ شهري"
+                        ? "شهريًا"
                         : "/ month"
                       : ar
-                        ? "/ للمشروع"
+                        ? "للمشروع"
                         : "/ project"}
                   </span>
                 ) : null}
@@ -506,7 +502,7 @@ export function PricingSection({
                   {ar ? `اطلب عرض لباقة ${p.name_ar}` : `Request a ${p.name_en} proposal`}
                 </SmartLink>
               </div>
-            </article>
+            </Reveal>
           );
         })}
       </div>
@@ -567,9 +563,7 @@ export function PricingSection({
         </div>
       ) : (
         <div className="mt-4 rounded-2xl border border-border bg-card p-4 sm:p-6">
-          <h2 className="text-[clamp(1.5rem,2.5vw,1.875rem)] font-bold">
-            {ar ? "احسب ميزانيتك" : "Set your budget"}
-          </h2>
+          <h2 className="type-title">{ar ? "احسب ميزانيتك" : "Set your budget"}</h2>
           <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
             {ar
               ? "اختار الخدمة والسوق وحجم العمل والمدة، والنطاق التقديري هيظهر تحت على طول."
@@ -737,10 +731,10 @@ export function PricingSection({
                         </span>{" "}
                         {recommendedRange.per === "month"
                           ? ar
-                            ? "/ شهري"
+                            ? "شهريًا"
                             : "/ month"
                           : ar
-                            ? "/ للمشروع"
+                            ? "للمشروع"
                             : "/ project"}
                         )
                       </span>
@@ -765,9 +759,7 @@ export function PricingSection({
                     )}
                   </p>
                 ) : null}
-                <p className="mt-1 min-h-8 font-display text-xl font-bold leading-8 text-primary sm:text-2xl">
-                  {estimateText}
-                </p>
+                <p className="type-card-title mt-1 min-h-8 text-primary">{estimateText}</p>
                 <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
                   <SmartLink
                     className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full px-6 py-3 text-base font-bold btn-primary sm:flex-none sm:px-8"

@@ -201,7 +201,7 @@ export const caseDetails: Record<string, CaseDetail> = {
     steps_ar: [
       [
         "بناء كتالوج موديلات بفلاتر",
-        "54 موديل Kyocera وTriumph-Adler بفلاتر العلامة والنوع واللون والاسم، وكل كارت يقود لطلب سعر.",
+        "54 موديل Kyocera و Triumph-Adler بفلاتر العلامة والنوع واللون والاسم، وكل كارت يقود لطلب سعر.",
       ],
       [
         "تحويل أسئلة المبيعات لدليل",
@@ -676,7 +676,7 @@ The result? A website that sells for you: modern design with a clear identity, a
     steps_ar: [
       [
         "تطوير موقع WordPress وهيكل الخدمات",
-        "مسارات مخصصة لـBPO وإسناد وإعارة القوى العاملة وRPO والبحث التنفيذي وإسناد الموارد البشرية ومراكز الاتصال.",
+        "مسارات مخصصة لـBPO وإسناد وإعارة القوى العاملة و RPO والبحث التنفيذي وإسناد الموارد البشرية ومراكز الاتصال.",
       ],
       [
         "ربط الخدمات والقطاعات والإرشاد",
@@ -969,7 +969,7 @@ The result? A website that sells for you: modern design with a clear identity, a
         "ربط المحتوى بوجهة",
         "موقع ينظّم البرامج ويسهّل الانتقال من الاهتمام للاستفسار أو الاشتراك.",
       ],
-      ["التوسع بعد التعلّم", "توسيع الجمهور وإضافة LinkedIn وGoogle بعد أول الإشارات."],
+      ["التوسع بعد التعلّم", "توسيع الجمهور وإضافة LinkedIn و Google بعد أول الإشارات."],
     ],
     lesson_en:
       "Education demand grows when content starts with a learner's recognised problem and the website makes the next choice easier.",

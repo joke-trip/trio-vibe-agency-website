@@ -22,8 +22,10 @@ describe("frontend fix round 2026-12-15", () => {
     const slug = read("src/routes/$lang.work.case.$slug.tsx");
     expect(slug).toContain("setPlaying(true)");
   });
-  it("partner logos are lazy, not eager below the fold", () => {
-    expect(read("src/components/ui/brand-logo.tsx")).toContain('loading="lazy"');
+  it("partner logos lazy except first strip items, with name fallback", () => {
+    const logo = read("src/components/ui/brand-logo.tsx");
+    expect(logo).toContain('loading={eager ? "eager":"lazy"}');
+    expect(read("src/components/sections/partners/index.tsx")).toContain("eager={index < 6}");
   });
   it("offscreen observers defer past hydration", () => {
     // Both observers arm via armAfterHydration (load + DOM-mutation

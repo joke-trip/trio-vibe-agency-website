@@ -51,7 +51,7 @@ function Suspects({ lang }: { lang: Lang }) {
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0 flex-1">
           <p className="eyebrow">{ar ? "ملف القضية" : "The case file"}</p>
-          <h3 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
+          <h3 className="mt-2 type-title">
             {ar
               ? "لماذا يحقق إعلانك مشاهدات من غير نتائج؟"
               : "Why do your ads get views but no results?"}
@@ -107,7 +107,7 @@ function Suspects({ lang }: { lang: Lang }) {
                 className="absolute end-3 top-3 size-2.5 rounded-full bg-primary shadow-[0_0_10px_oklch(72.3%_0.181_48.5/0.9)]"
               />
               <Icon className="size-6 text-primary" />
-              <span className="mt-3 block font-display text-lg font-bold">{s.name}</span>
+              <span className="mt-3 block type-card-title">{s.name}</span>
               <span
                 className={`mt-1 text-sm leading-6 text-muted-foreground ${active ? "block" : "hidden sm:block"}`}
               >
@@ -222,7 +222,7 @@ export function Process({
             key={item.t_en}
             className="min-w-[72%] snap-start rounded-2xl border border-border bg-card/60 p-3 sm:min-w-0 sm:p-5"
           >
-            <h3 className="font-display text-sm font-bold text-primary sm:text-lg">
+            <h3 className="type-body-sm font-bold text-primary">
               {lang === "ar" ? item.t_ar : item.t_en}
             </h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
@@ -255,12 +255,8 @@ export function Process({
             >
               <span className="absolute -start-[1.875rem] top-8 size-3 rounded-full border-2 border-background bg-primary sm:-start-[2.375rem] sm:top-11 md:-start-[3.875rem]" />
               <div className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 sm:gap-4 md:grid-cols-[0.15fr_0.3fr_0.55fr]">
-                <span className="bidi-num font-display text-2xl text-primary sm:text-4xl">
-                  0{index + 1}
-                </span>
-                <h3 className="font-display text-xl sm:text-4xl">
-                  {lang === "ar" ? step.title_ar : step.title_en}
-                </h3>
+                <span className="bidi-num type-title text-primary">0{index + 1}</span>
+                <h3 className="type-title">{lang === "ar" ? step.title_ar : step.title_en}</h3>
                 <div className="col-span-2 md:col-span-1">
                   <p className="max-w-xl text-base leading-7 text-muted-foreground sm:leading-8">
                     {lang === "ar" ? step.body_ar : step.body_en}

@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { getHomeContent } from "@/lib/home.functions";
 import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
 import { Cta } from "@/components/ui/cta";
-import { Reveal } from "@/components/ui/reveal";
+import { AnimatedHeading } from "@/components/ui/motion-extras";
 import { ServiceIndex } from "@/components/sections/service-index";
 import { contactHref } from "@/lib/contact-prefill";
 
@@ -52,7 +52,7 @@ function ServicesRoute() {
   const ar = lang === "ar";
   return (
     <main className="container-site pb-20 page-top">
-      <Reveal>
+      <div>
         <p className="eyebrow">
           <span dir="ltr" className="tabular-nums">
             01 — 04
@@ -60,10 +60,8 @@ function ServicesRoute() {
           {" · "}
           {ar ? "أربع مجموعات · 42 خدمة" : "Four groups · 42 services"}
         </p>
-        <h1 className="page-title mt-3 max-w-4xl text-balance font-display font-bold leading-tight">
-          {ar ? "خدماتنا" : "Our services"}
-        </h1>
-        <p className="mt-4 max-w-2xl text-lg leading-8 text-foreground/80">
+        <h1 className="type-display mt-3 max-w-4xl">{ar ? "خدماتنا" : "Our services"}</h1>
+        <p className="type-lead mt-4 max-w-2xl text-foreground/80">
           {ar
             ? "تسويق واستراتيجية، علامة وتصميم، محتوى وتسويق رقمي، ومواقع وتطبيقات — فريق واحد مسؤول عن النتيجة في مصر والسعودية والإمارات."
             : "Marketing & strategy, branding & design, content & digital marketing, and websites & apps — one team accountable for the result in Egypt, Saudi Arabia and the UAE."}
@@ -81,12 +79,13 @@ function ServicesRoute() {
             <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
           </Link>
         </div>
-      </Reveal>
+      </div>
       <ServiceIndex lang={lang} />
       <section aria-label={ar ? "أسئلة شائعة" : "FAQ"} className="mt-16">
-        <h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">
-          {ar ? "أسئلة قبل ما تبدأ" : "Questions before you start"}
-        </h2>
+        <AnimatedHeading
+          text={ar ? "أسئلة قبل ما تبدأ" : "Questions before you start"}
+          className="type-title"
+        />
         <div className="mt-4">
           {[
             [
@@ -128,9 +127,10 @@ function ServicesRoute() {
         className="mt-16 border-t border-primary/25 pt-10 md:flex md:items-center md:justify-between md:gap-8"
       >
         <div>
-          <h2 className="font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">
-            {ar ? "غير متأكد من أين تبدأ؟" : "Not sure where to start?"}
-          </h2>
+          <AnimatedHeading
+            text={ar ? "غير متأكد من أين تبدأ؟" : "Not sure where to start?"}
+            className="type-title"
+          />
           <p className="mt-2 max-w-xl leading-7 text-foreground/80">
             {ar
               ? "احجز تشخيص تسويقي: نراجع الهوية والمحتوى والإعلانات ونسمي أول إصلاح قبل أي باقة."

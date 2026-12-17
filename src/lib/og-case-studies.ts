@@ -251,7 +251,7 @@ export const ogCaseStudies: CaseStudy[] = [
     duration_ar: "بحث وإعادة علامة وبروفايل وموقع",
     services_en:
       "Research, positioning, rebranding, identity, applications, company profile, website and SEO",
-    services_ar: "بحث وتموضع وإعادة علامة وهوية وتطبيقات وبروفايل شركة وموقع وSEO",
+    services_ar: "بحث وتموضع وإعادة علامة وهوية وتطبيقات وبروفايل شركة وموقع و SEO",
     title_en: "A Dubai car-rental brand rebuilt from the market up",
     title_ar: "علامة تأجير سيارات في دبي أُعيد بناؤها من السوق",
     summary_en:
@@ -265,7 +265,7 @@ export const ogCaseStudies: CaseStudy[] = [
     strategy_en:
       "Research the market and competitors, set the positioning, redraw the logo around a red motion curve, then carry the identity into profile, stationery, booking website, SEO, signage, uniforms and fleet applications.",
     strategy_ar:
-      "بحث السوق والمنافسين وتحديد التموضع وإعادة رسم الشعار حول منحنى حركة أحمر، ثم نقل الهوية إلى البروفايل والمطبوعات وموقع الحجز وSEO واللافتات والزي وتطبيقات الأسطول.",
+      "بحث السوق والمنافسين وتحديد التموضع وإعادة رسم الشعار حول منحنى حركة أحمر، ثم نقل الهوية إلى البروفايل والمطبوعات وموقع الحجز و SEO واللافتات والزي وتطبيقات الأسطول.",
     ...scopeResult,
     metrics: [],
     image: "https://media.triovibe.agency/site/v2/case-studies/al-dhafrah/al-dhafrah-card.webp",

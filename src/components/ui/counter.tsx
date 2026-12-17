@@ -36,8 +36,16 @@ export function Counter({
   const [display, setDisplay] = useState(value);
   const [landed, setLanded] = useState(false);
   useIsoLayoutEffect(() => {
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setDisplay(0);
-  }, []);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Jumped past / restored below: final value, never a stuck zero.
+    const rect = ref.current?.getBoundingClientRect();
+    if (rect && rect.bottom < 0) {
+      setDisplay(value);
+      setLanded(true);
+      return;
+    }
+    setDisplay(0);
+  }, [value]);
 
   useEffect(() => {
     if (reduced) {
@@ -45,9 +53,16 @@ export function Counter({
       setLanded(true);
       return;
     }
-    if (!inView) return;
+    if (!inView) {
+      const rect = ref.current?.getBoundingClientRect();
+      if (rect && rect.bottom < 0) {
+        setDisplay(value);
+        setLanded(true);
+      }
+      return;
+    }
     const controls = animate(0, value, {
-      duration: 1.15,
+      duration: 0.8,
       delay,
       ease: [0.16, 1, 0.3, 1],
       // Integer counters only re-render when the shown digit changes.

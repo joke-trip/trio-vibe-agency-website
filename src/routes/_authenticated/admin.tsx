@@ -53,7 +53,7 @@ function AdminPage() {
       <header className="border-b border-border">
         <div className="container-site flex flex-wrap items-center justify-between gap-4 py-5">
           <div>
-            <a href="/en" className="font-display text-2xl text-primary">
+            <a href="/en" className="type-card-title text-primary">
               Trio Vibe
             </a>
             <p className="mt-1 text-xs text-muted-foreground">Content editor · {session.email}</p>
@@ -93,9 +93,7 @@ function AdminPage() {
           </nav>
         </aside>
         <section>
-          <h1 className="mb-6 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">
-            {registry[table].label}
-          </h1>
+          <h1 className="mb-6 type-title">{registry[table].label}</h1>
           {table === "media" ? (
             <>
               <MediaLibrary />

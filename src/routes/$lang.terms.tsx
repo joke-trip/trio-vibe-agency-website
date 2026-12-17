@@ -104,7 +104,7 @@ function TermsRoute() {
   return (
     <main className="container-site max-w-3xl pb-24 page-top">
       <p className="eyebrow">{ar ? "الشروط" : "Terms"}</p>
-      <h1 className="page-title mt-4 font-display font-bold leading-tight">
+      <h1 className="type-display mt-4">
         {ar ? "شروط واضحة بلا تعقيد" : "Clear terms, no fine-print games"}
       </h1>
       <p className="mt-5 text-sm text-muted-foreground">
@@ -113,7 +113,7 @@ function TermsRoute() {
       <div className="mt-10 grid gap-8">
         {blocks.map(([title, body]) => (
           <section key={title}>
-            <h2 className="font-display text-2xl font-bold">{title}</h2>
+            <h2 className="type-title">{title}</h2>
             <p className="mt-3 text-base leading-8 text-muted-foreground">{body}</p>
           </section>
         ))}

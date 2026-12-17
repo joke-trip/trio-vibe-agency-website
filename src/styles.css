@@ -16,6 +16,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.6;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -124,10 +128,30 @@
   --motion-time-65: 12s;
   --motion-time-68: 4s;
   --motion-time-69: 0ms;
-  --type-display: "Poppins", "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --type-body: "Poppins", "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --type-ar-display: "Poppins", "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --type-ar-body: "Poppins", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  /* Semantic type system (2026-12-17): two stacks only. Poppins first
+     carries Latin/digits in both languages; Alexandria carries Arabic
+     headings/eyebrows, IBM Plex Sans Arabic Arabic body/UI. Roles below
+     are the single source for size/weight/leading per role. */
+  --font-heading: "Poppins", "Alexandria", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-body: "Poppins", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --type-display: var(--font-heading);
+  --type-body: var(--font-body);
+  --type-ar-display: var(--font-heading);
+  --type-ar-body: var(--font-body);
+  --type-display-size: clamp(2.1rem, 4.6vw, 3.4rem);
+  --type-title-size: clamp(1.75rem, 4vw, 2.5rem);
+  --type-card-title-size: 1.25rem;
+  --type-lead-size: 1.125rem;
+  --type-body-size: 1rem;
+  --type-body-sm-size: 0.9375rem;
+  --type-caption-size: 0.8125rem;
+  --type-eyebrow-size: 0.8125rem;
+  --type-button-size: 0.9375rem;
+  --motion-page-intro: 0.7s;
+  --motion-section-heading: 0.65s;
+  --motion-content-reveal: 0.55s;
+  --motion-interactive: 0.18s;
+  --motion-stagger: 0.06s;
   --type-tracking-1: 0.16em;
   --type-tracking-2: 0 !important;
   --type-tracking-3: 0;
@@ -143,7 +167,7 @@
   --type-leading-2: 1.4;
   --type-leading-3: 1.45;
   --type-leading-4: 1.95;
-  --type-leading-5: max(1.35, 1em);
+  --type-leading-5: 1.42;
   --type-leading-6: 1.7;
   --type-leading-7: 1.65;
   --type-leading-8: 1.8;
@@ -169,7 +193,7 @@
   --type-size-4: 1.0625rem;
   --type-size-5: 0.85rem;
   --type-size-8: 17px;
-  --type-size-9: 0.78rem;
+  --type-size-9: 0.8125rem;
   --type-size-10: 0.82rem;
   --type-size-11: 0.5em;
   --type-size-12: 0.72em;
@@ -185,7 +209,7 @@
   --type-size-23: 0.92em;
   --type-size-25: clamp(0.8rem, 3vw, 0.95rem);
   --type-size-27: max(16px, 1em);
-  --type-size-28: 0.75rem;
+  --type-size-28: 0.8125rem;
   --type-size-29: 1.45rem;
   --type-size-30: 1.25rem;
   --type-size-35: clamp(1.45rem, 9.5vw, 2.3rem);
@@ -193,8 +217,8 @@
   --type-size-38: 1.05rem;
   --type-size-39: clamp(0.95rem, 3vw, 1.15rem);
   --type-size-41: 1.02rem;
-  --type-size-42: max(12px, 0.8rem);
-  --type-size-43: max(12px, 0.88rem);
+  --type-size-42: max(13px, 0.8125rem);
+  --type-size-43: max(13px, 0.88rem);
   --type-size-45: 0.88rem;
   --type-size-47: clamp(2.1rem, 4.6vw, 3.4rem);
   --type-size-48: clamp(1.45rem, 2.8vw, 2.3rem);
@@ -219,18 +243,18 @@
   --muted-foreground: oklch(89% 0.01 60);
   --ease-premium: var(--ease-out);
   --brand-radius: 1.25rem;
-  --type-size-1: 0.75rem;
-  --type-size-24: clamp(0.75rem, 2.6vw, 0.95rem);
-  --type-size-26: 0.75rem;
-  --type-size-32: 0.75rem;
-  --type-size-33: 0.75rem;
-  --type-size-36: 0.75rem;
+  --type-size-1: 0.8125rem;
+  --type-size-24: clamp(0.8125rem, 2.6vw, 0.95rem);
+  --type-size-26: 0.8125rem;
+  --type-size-32: 0.8125rem;
+  --type-size-33: 0.8125rem;
+  --type-size-36: 0.8125rem;
   --section-pad: clamp(1.5rem, 4vw, 2.75rem);
   --card-radius: 1rem;
   --card-shadow: 0 18px 42px -30px rgb(0 0 0/0.9);
   --header-offset: calc(7rem + env(safe-area-inset-top));
   --icon-btn: 2.75rem;
-  --type-ar-heading: "Poppins", "Alexandria", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --type-ar-heading: var(--font-heading);
   /* Semantic control layer (2026-12-16 coordination): one gradient,
      one focus offset, one duration ladder, one radius per role.
      Component rules below consume these instead of restating values. */
@@ -323,7 +347,7 @@
 }
 
 @utility font-display {
-  font-family: var(--type-display);
+  font-family: var(--font-heading);
 }
 @utility font-sans {
   font-family: var(--type-body);
@@ -334,25 +358,97 @@
 }
 @utility eyebrow {
   color: var(--brand-orange-soft);
-  font-size: var(--type-size-1);
-  font-weight: var(--type-weight-1);
-  letter-spacing: var(--type-tracking-1);
+  font-family: var(--font-heading);
+  font-size: var(--type-eyebrow-size);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+}
+@utility type-display {
+  font-family: var(--font-heading);
+  font-size: var(--type-display-size);
+  font-weight: 700;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+@utility type-title {
+  font-family: var(--font-heading);
+  font-size: var(--type-title-size);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+@utility type-card-title {
+  font-family: var(--font-heading);
+  font-size: var(--type-card-title-size);
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+@utility type-lead {
+  font-family: var(--font-body);
+  font-size: var(--type-lead-size);
+  font-weight: 400;
+  line-height: 1.65;
+}
+@utility type-body {
+  font-family: var(--font-body);
+  font-size: var(--type-body-size);
+  font-weight: 400;
+  line-height: 1.65;
+}
+@utility type-body-sm {
+  font-family: var(--font-body);
+  font-size: var(--type-body-sm-size);
+  font-weight: 400;
+  line-height: 1.6;
+}
+@utility type-caption {
+  font-family: var(--font-body);
+  font-size: var(--type-caption-size);
+  font-weight: 500;
+  line-height: 1.5;
+}
+@utility type-button-label {
+  font-family: var(--font-body);
+  font-size: var(--type-button-size);
+  font-weight: 700;
+  line-height: 1.35;
+}
+@layer utilities {
+  html[dir="rtl"] .type-display {
+    line-height: 1.32;
+  }
+  html[dir="rtl"] .type-title {
+    line-height: 1.42;
+  }
+  html[dir="rtl"] .type-card-title {
+    line-height: 1.45;
+  }
+  html[dir="rtl"] .type-lead {
+    line-height: 1.8;
+  }
+  html[dir="rtl"] .type-body {
+    line-height: 1.85;
+  }
+  html[dir="rtl"] .type-body-sm {
+    line-height: 1.75;
+  }
+  html[dir="rtl"] .type-caption {
+    line-height: 1.6;
+  }
+  html[dir="rtl"] .eyebrow {
+    font-size: 0.9375rem;
+    letter-spacing: 0;
+    line-height: 1.6;
+  }
 }
 @utility headline-accent {
   color: var(--primary);
-  font-family: var(--type-display);
-  font-style: italic;
-  font-weight: var(--type-weight-2);
-}
-@utility page-title {
-  font-size: clamp(2rem, 5vw, 3.4rem);
-}
-@utility section-title {
-  font-size: clamp(1.75rem, 4.5vw, 2.75rem);
-}
-@utility article-title {
-  font-size: clamp(1.9rem, 4.2vw, 3rem);
+  font-family: var(--font-heading);
+  font-style: normal;
+  font-weight: 700;
 }
 @utility glass {
   background: oklch(18.5% 0.011 45 / 0.76);
@@ -412,14 +508,6 @@ html[dir="rtl"] .ltr {
     transform: translateX(-50%);
   }
 }
-@keyframes marquee-rtl {
-  to {
-    transform: translateX(50%);
-  }
-}
-html[dir="rtl"] .marquee-track {
-  animation-name: marquee-rtl;
-}
 @media (hover: hover) and (pointer: fine) {
   .marquee-track:hover {
     animation-play-state: paused;
@@ -430,10 +518,15 @@ html[dir="rtl"] .marquee-track {
 html[dir="rtl"] *:not([dir="ltr"]):not([dir="ltr"] *) {
   letter-spacing: var(--type-tracking-2);
 }
-html[dir="rtl"] h1,
-html[dir="rtl"] h2,
-html[dir="rtl"] h3 {
-  line-height: var(--type-leading-5);
+html[dir="rtl"] h1 {
+  line-height: 1.32;
+}
+html[dir="rtl"] h2 {
+  line-height: 1.42;
+}
+html[dir="rtl"] h3,
+html[dir="rtl"] h4 {
+  line-height: 1.45;
 }
 .no-scrollbar {
   scrollbar-width: none;
@@ -662,9 +755,6 @@ article::after {
   }
   html[dir="rtl"] body {
     line-height: var(--type-leading-8);
-  }
-  .eyebrow {
-    font-size: var(--type-size-9);
   }
 }
 /* touch targets */
@@ -1624,9 +1714,6 @@ a {
   .container-site {
     width: min(100% - 1rem, 80rem);
   }
-  .eyebrow {
-    font-size: var(--type-size-28);
-  }
 }
 
 /* Zoom/reflow safety: grid children may shrink below content size */
@@ -1976,6 +2063,12 @@ html[dir="rtl"] .case-progress span {
 [data-anim-offscreen="true"] *::before,
 [data-anim-offscreen="true"] *::after {
   animation-play-state: paused !important;
+}
+/* Page-intro text is never frozen mid-entrance by the offscreen pause:
+   a paused hero line would sit hidden inside the viewport. */
+[data-anim-offscreen="true"] .hero-line,
+[data-anim-offscreen="true"] .hero-fade {
+  animation-play-state: running !important;
 }
 
 /* --- Investigation-board header: glass evidence panel, orange thread + pin,
@@ -2381,21 +2474,14 @@ html[dir="rtl"] .hdr-tape {
   width: max-content;
   white-space: nowrap;
   padding: 0.42rem 0;
-  font-family: var(--type-display);
-  font-size: 0.82rem;
-  font-weight: 800;
-  letter-spacing: var(--type-tracking-9);
+  font-family: var(--font-heading);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   color: #000;
-  animation: hdrTape var(--motion-time-52) linear infinite;
-  will-change: transform;
 }
 html[dir="rtl"] .hdr-tape-track {
-  letter-spacing: var(--type-tracking-3);
-}
-@keyframes hdrTape {
-  to {
-    transform: translateX(-50%);
-  }
+  letter-spacing: 0;
 }
 .hdr-menu-link:focus-visible .hdr-menu-pin {
   transform: translateY(-50%) scale(1.35);
@@ -2682,13 +2768,13 @@ h4,
    content / growth) lit in sync with the Welcome scene. Content is
    visible by default; animations only enhance. */
 .hero-line {
-  animation: tvHeroLine var(--motion-time-53) var(--ease-out) both;
+  animation: tvHeroLine var(--motion-page-intro) var(--ease-out) both;
   will-change: transform, opacity;
 }
 @keyframes tvHeroLine {
   from {
-    transform: translateY(112%);
-    opacity: 0;
+    transform: translateY(16px);
+    opacity: 0.35;
   }
   to {
     transform: translateY(0);
@@ -2696,12 +2782,12 @@ h4,
   }
 }
 .hero-fade {
-  animation: tvHeroFade var(--motion-time-17) var(--ease-out) both;
+  animation: tvHeroFade var(--motion-content-reveal) var(--ease-out) both;
 }
 @keyframes tvHeroFade {
   from {
-    transform: translateY(18px);
-    opacity: 0;
+    transform: translateY(16px);
+    opacity: 0.35;
   }
   to {
     transform: translateY(0);
@@ -2762,6 +2848,15 @@ html[dir="rtl"] .hero-stage-bar {
   .hero-fade,
   .hero-stage-bar {
     animation: none !important;
+  }
+}
+@media (scripting: none) {
+  .hero-line,
+  .hero-fade,
+  .case-stamp {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 /* Organized section entrance with a hard visibility fallback: browsers
@@ -3078,20 +3173,16 @@ html[dir="rtl"] .hero-stage-bar {
   overflow: hidden;
   border-radius: 999px;
   cursor: pointer;
-  font-family: var(--type-display, inherit);
-  font-weight: var(--type-weight-3);
+  font-family: var(--font-body);
+  font-size: var(--type-button-size);
+  font-weight: 700;
+  line-height: 1.35;
   transition:
     transform var(--dur-fast) var(--ease-out),
     border-color var(--dur-base) var(--ease-out),
     background-color var(--dur-base) var(--ease-out),
     color var(--dur-fast) ease,
     box-shadow var(--dur-base) var(--ease-out);
-}
-html[dir="rtl"] .btn-primary,
-html[dir="rtl"] .btn-secondary,
-html[dir="rtl"] .btn-chip,
-html[dir="rtl"] .btn-chip-active {
-  font-family: var(--type-ar-display, inherit);
 }
 .btn-primary,
 .btn-chip-active {
@@ -3101,18 +3192,6 @@ html[dir="rtl"] .btn-chip-active {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255/0.35),
     0 16px 36px -14px oklch(72.3% 0.181 48.5/0.8);
-}
-.btn-primary::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(115deg, transparent 32%, rgb(255 255 255/0.32) 50%, transparent 68%);
-  transform: translateX(-110%);
-  transition: transform var(--motion-time-59) var(--ease-out);
-}
-html[dir="rtl"] .btn-primary::after {
-  transform: translateX(110%);
 }
 .btn-secondary,
 .btn-chip {
@@ -3130,21 +3209,12 @@ html[dir="rtl"] .btn-primary::after {
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:hover,
   .btn-chip-active:hover {
-    transform: translateY(-2px);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255/0.4),
       0 20px 44px -14px oklch(72.3% 0.181 48.5/0.95);
   }
-  .btn-primary:hover::after,
-  html[dir="rtl"] .btn-primary:hover::after {
-    transform: translateX(110%);
-  }
-  html[dir="rtl"] .btn-primary:hover::after {
-    transform: translateX(-110%);
-  }
   .btn-secondary:hover,
   .btn-chip:hover {
-    transform: translateY(-2px);
     border-color: oklch(72.3% 0.181 48.5/0.85);
     color: var(--foreground);
     box-shadow:
@@ -3218,9 +3288,6 @@ html[dir="rtl"] .btn-primary::after {
   .btn-chip-active,
   .btn-icon {
     transition: none;
-  }
-  .btn-primary::after {
-    display: none;
   }
   .btn-primary:hover,
   .btn-secondary:hover,
@@ -3360,9 +3427,8 @@ a.will-change-transform:focus-visible,
    float, chips, orbit, marquee) stays. */
 @media (max-width: 768px) {
   .hero-glow {
-    animation-duration: var(--motion-time-13);
     animation: none;
-    opacity: 0.85;
+    opacity: 0.35;
   }
   .welcome3d-ring-b,
   .welcome3d-dot-b,
@@ -3499,12 +3565,6 @@ a.will-change-transform:focus-visible,
     width: min(320px, 94%);
   }
   /* Eyebrow never below 12px on phones, either language. */
-  .eyebrow {
-    font-size: var(--type-size-42);
-  }
-  html[dir="rtl"] .eyebrow {
-    font-size: var(--type-size-43);
-  }
   #top .hero-sub {
     font-size: var(--type-size-22);
     line-height: var(--type-leading-16);
@@ -3562,12 +3622,6 @@ a.will-change-transform:focus-visible,
     bottom: -24px;
     inset-inline-end: 3%;
     transform: translateZ(36px);
-  }
-  .eyebrow {
-    font-size: var(--type-size-42);
-  }
-  html[dir="rtl"] .eyebrow {
-    font-size: var(--type-size-43);
   }
 }
 @media (min-width: 1024px) {
@@ -3672,59 +3726,64 @@ a.will-change-transform:focus-visible,
      no size class get the scale. Arabic gets taller line-height and a
      touch of block padding so diacritics never clip. */
   h1 {
-    font-size: var(--type-size-47);
-    line-height: var(--type-leading-21);
-    font-weight: var(--type-weight-3);
-    letter-spacing: var(--type-tracking-11);
+    font-family: var(--font-heading);
+    font-size: var(--type-display-size);
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
   h2 {
-    font-size: var(--type-size-48);
-    line-height: var(--type-leading-22);
-    font-weight: var(--type-weight-3);
-    letter-spacing: var(--type-tracking-11);
+    font-family: var(--font-heading);
+    font-size: var(--type-title-size);
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
   h3 {
-    font-size: var(--type-size-49);
-    line-height: var(--type-leading-13);
-    font-weight: var(--type-weight-3);
+    font-family: var(--font-heading);
+    font-size: var(--type-card-title-size);
+    line-height: 1.3;
+    font-weight: 700;
     text-wrap: balance;
   }
   h4 {
-    font-size: var(--type-size-50);
-    line-height: var(--type-leading-2);
-    font-weight: var(--type-weight-3);
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    line-height: 1.35;
+    font-weight: 700;
   }
   h5 {
-    font-size: var(--type-size-20);
-    line-height: var(--type-leading-3);
-    font-weight: var(--type-weight-4);
+    font-size: var(--type-body-size);
+    line-height: 1.45;
+    font-weight: 600;
   }
   h6 {
-    font-size: var(--type-size-51);
-    line-height: var(--type-leading-10);
-    font-weight: var(--type-weight-4);
+    font-size: var(--type-body-sm-size);
+    line-height: 1.5;
+    font-weight: 600;
   }
   html[dir="rtl"] h1 {
-    line-height: var(--type-leading-20);
+    line-height: 1.32;
     letter-spacing: var(--type-tracking-3);
     padding-block: 0.04em;
   }
   html[dir="rtl"] h2 {
-    line-height: var(--type-leading-14);
+    line-height: 1.42;
     letter-spacing: var(--type-tracking-3);
     padding-block: 0.04em;
   }
   html[dir="rtl"] h3,
   html[dir="rtl"] h4 {
-    line-height: var(--type-leading-10);
+    line-height: 1.45;
     letter-spacing: var(--type-tracking-3);
     padding-block: 0.03em;
   }
   p,
   li {
-    font-size: var(--type-size-4);
+    font-size: var(--type-body-size);
+    line-height: 1.65;
   }
   html[dir="rtl"] p,
   html[dir="rtl"] li {
@@ -3979,28 +4038,39 @@ a.will-change-transform:focus-visible,
 html[dir="rtl"] .eyebrow-line {
   transform-origin: right center;
 }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    .eyebrow-line {
-      animation: none;
-    }
-    .reveal-anim {
-      animation: tvRevealUp var(--motion-time-53) var(--ease-out) both;
-      animation-timeline: view();
-      animation-range: entry var(--reveal-offset, 0%) entry calc(var(--reveal-offset, 0%) + 35%);
-    }
-    .stagger-anim > .stagger-item:nth-child(2) {
-      animation-range: entry 3% entry 38%;
-    }
-    .stagger-anim > .stagger-item:nth-child(3) {
-      animation-range: entry 6% entry 41%;
-    }
-    .stagger-anim > .stagger-item:nth-child(4) {
-      animation-range: entry 9% entry 44%;
-    }
-    .stagger-anim > .stagger-item:nth-child(n + 5) {
-      animation-range: entry 12% entry 47%;
-    }
+/* Content reveal (category 3): once, 16px, 0.55s, 60ms stagger.
+   Armed only after hydration and only below the viewport (reveal.tsx);
+   no-JS and reduced-motion stay fully visible, scroll-up never re-hides. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-anim[data-tv-motion="armed"] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  .reveal-anim[data-tv-motion="shown"] {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity var(--motion-content-reveal) var(--ease-out) var(--tv-reveal-delay, 0s),
+      transform var(--motion-content-reveal) var(--ease-out) var(--tv-reveal-delay, 0s);
+  }
+  .stagger-anim > .stagger-item[data-tv-motion="shown"]:nth-child(2) {
+    --tv-reveal-delay: 0.06s;
+  }
+  .stagger-anim > .stagger-item[data-tv-motion="shown"]:nth-child(3) {
+    --tv-reveal-delay: 0.12s;
+  }
+  .stagger-anim > .stagger-item[data-tv-motion="shown"]:nth-child(4) {
+    --tv-reveal-delay: 0.18s;
+  }
+  .stagger-anim > .stagger-item[data-tv-motion="shown"]:nth-child(n + 5) {
+    --tv-reveal-delay: 0.24s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-anim {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
 
@@ -4089,7 +4159,6 @@ footer a {
   font-size: var(--type-size-15);
   font-weight: var(--type-weight-3);
   box-shadow: 0 14px 30px -12px oklch(58.6% 0.171 39/0.8);
-  animation: tvChipBob var(--motion-time-38) ease-in-out infinite alternate;
   transition:
     opacity var(--motion-time-26) var(--ease-out),
     border-color var(--motion-time-26) var(--ease-out),
@@ -4658,17 +4727,17 @@ body {
   inset: 0;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 88% 72% at 50% 44%,
-    rgb(5 4 3/0.82) 0%,
-    rgb(5 4 3/0.55) 55%,
-    transparent 82%
+    ellipse 96% 80% at 50% 44%,
+    rgb(5 4 3/0.94) 0%,
+    rgb(5 4 3/0.78) 58%,
+    transparent 86%
   );
 }
 .tv-holo-ring,
 .tv-holo-orbit,
 .tv-holo-sheen {
-  -webkit-mask-image: radial-gradient(ellipse 72% 58% at 50% 44%, transparent 0 52%, #000 78%);
-  mask-image: radial-gradient(ellipse 72% 58% at 50% 44%, transparent 0 52%, #000 78%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 68% at 50% 44%, transparent 0 66%, #000 88%);
+  mask-image: radial-gradient(ellipse 84% 68% at 50% 44%, transparent 0 66%, #000 88%);
 }
 .tv-bg {
   position: fixed;
@@ -4824,23 +4893,23 @@ body {
      soften what remains of the ring/sheen behind it. */
   .tv-bg::after {
     background: radial-gradient(
-      ellipse 120% 82% at 50% 44%,
-      rgb(5 4 3/0.9) 0%,
-      rgb(5 4 3/0.68) 60%,
-      transparent 88%
+      ellipse 130% 90% at 50% 44%,
+      rgb(5 4 3/0.96) 0%,
+      rgb(5 4 3/0.84) 64%,
+      transparent 92%
     );
   }
   .tv-holo-ring,
   .tv-holo-orbit,
   .tv-holo-sheen {
-    -webkit-mask-image: radial-gradient(ellipse 96% 72% at 50% 44%, transparent 0 58%, #000 86%);
-    mask-image: radial-gradient(ellipse 96% 72% at 50% 44%, transparent 0 58%, #000 86%);
+    -webkit-mask-image: radial-gradient(ellipse 110% 84% at 50% 44%, transparent 0 74%, #000 94%);
+    mask-image: radial-gradient(ellipse 110% 84% at 50% 44%, transparent 0 74%, #000 94%);
   }
   .tv-holo-ring-a {
-    opacity: 0.32;
+    opacity: 0.22;
   }
   .tv-holo-orbit {
-    opacity: 0.45;
+    opacity: 0.3;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -5018,17 +5087,19 @@ nav ul a,
   align-items: center;
 }
 
-/* No text below 12px */
+/* Eyebrow role floor: no readable text below 13px. */
 .eyebrow {
-  font-family: var(--type-display);
-  letter-spacing: var(--type-tracking-4);
+  font-family: var(--font-heading);
+  letter-spacing: 0.16em;
   font-weight: 700;
-  font-size: max(13px, 0.82rem);
+  font-size: max(13px, var(--type-eyebrow-size));
+  line-height: 1.4;
 }
 html[dir="rtl"] .eyebrow {
-  font-family: var(--type-ar-display);
-  letter-spacing: var(--type-tracking-3);
-  font-size: max(12px, 0.9rem);
+  font-family: var(--font-heading);
+  letter-spacing: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
 }
 .evidence-stamp,
 .case-stamp,
@@ -5109,16 +5180,6 @@ html.tv-loader-done .loading-screen {
   }
   100% {
     transform: scale(1);
-  }
-}
-@keyframes tvRevealUp {
-  from {
-    transform: translateY(18px);
-    opacity: 0.35;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
   }
 }
 .hero-detective:focus-visible {
@@ -5205,10 +5266,8 @@ html.tab-hidden .welcome3d * {
 /* Partners strip: LTR track (never empties in RTL), visible plates */
 .partners-viewport {
   direction: ltr;
-  mask-image: linear-gradient(to_right, transparent, black 2%, black 98%, transparent);
-}
-html[dir="rtl"] .partners-viewport .marquee-track {
-  animation-name: marquee-ltr;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent);
 }
 .brand-logo-plate {
   border: 1px solid oklch(100% 0 0/0.07);
@@ -5274,8 +5333,8 @@ html[dir="rtl"] .partners-viewport .marquee-track {
      390/360px: smaller chips parked at the scene edges clear it.
      LTR-scoped so the Arabic hero is byte-identical. */
   html[dir="ltr"] #top .hero-main .welcome3d-chip {
-    font-size: 12px;
-    padding: 0.3rem 0.55rem;
+    font-size: 13px;
+    padding: 0.28rem 0.45rem;
   }
   html[dir="ltr"] #top .hero-main .welcome3d-chip-0 {
     inset-inline-start: 0.25rem;
@@ -5533,10 +5592,11 @@ main :where(p, li) {
 
 /* Compact presentation pass: no cropped detective labels, sane type weights. */
 .hero-detective-label {
-  max-width: 7.5rem;
-  white-space: normal;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  white-space: nowrap;
   text-align: center;
-  line-height: 1.35;
+  line-height: 1.45;
 }
 .font-black {
   font-weight: 800;
@@ -5546,12 +5606,6 @@ html[dir="rtl"] .font-black {
 }
 html[dir="rtl"] :where(h1, h2, h3, h4).font-black {
   font-weight: 800;
-}
-html[dir="rtl"] h1 {
-  line-height: 1.28;
-}
-html[dir="rtl"] :where(h2, h3) {
-  line-height: 1.4;
 }
 
 /* Desktop hero presence (2026-12-16): mobile card unchanged; on PC the
@@ -5638,8 +5692,7 @@ html[dir="rtl"] :where(h2, h3) {
     inset-inline-start: max(calc(var(--det-w) * -0.18), calc((100% - 100vw) / 2 + 0.5rem));
   }
   .hero-detective-label {
-    max-width: 9rem;
-    font-size: 0.85rem;
+    font-size: 0.8125rem;
   }
 }
 @media (min-width: 1280px) {

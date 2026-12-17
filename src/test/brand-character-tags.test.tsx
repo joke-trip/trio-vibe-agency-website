@@ -15,7 +15,7 @@ describe("brand character tags", () => {
     expect(tag).toHaveAttribute("data-tag-placement", "caption");
     expect(tag.className).toContain("relative");
     expect(tag.className).toContain("w-max");
-    expect(tag.className).toContain("max-w-[7rem]");
+    expect(tag.className).toContain("max-w-[min(12rem,calc(100vw-2rem))]");
     expect(tag.className).toContain("sm:max-w-[min(12rem,calc(100vw-2rem))]");
     expect(tag.className).toContain("[overflow-wrap:normal]");
     expect(tag.className).toContain("[word-break:normal]");

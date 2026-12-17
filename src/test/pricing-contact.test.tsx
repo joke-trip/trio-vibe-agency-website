@@ -383,10 +383,8 @@ describe("all 42 services in the form", () => {
 
   it("phone/email say one of the two is enough, consent is not invalid before submit", () => {
     const { container } = render(<ContactForm lang="en" capabilities={capabilities} />);
-    expect(
-      screen.getByLabelText(/Phone \/ WhatsApp \(phone or email — one is enough\)/),
-    ).toBeTruthy();
-    expect(screen.getByLabelText(/Email \(phone or email — one is enough\)/)).toBeTruthy();
+    expect(screen.getByLabelText(/Phone \/ WhatsApp \(one is enough\)/)).toBeTruthy();
+    expect(screen.getByLabelText(/Email \(one is enough\)/)).toBeTruthy();
     expect(screen.getByText(/Egyptian mobile without the leading zero/)).toBeTruthy();
     const consent = container.querySelector("#contact-consent") as HTMLInputElement;
     expect(consent.required).toBe(false);

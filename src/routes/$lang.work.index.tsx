@@ -4,6 +4,7 @@ import { CaseGrid, type CaseFilter } from "@/components/sections/work/case-grid"
 import { WorkArchive } from "@/components/sections/work/work-archive";
 import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
 import { serviceAreas, type ServiceAreaId } from "@/lib/case-studies";
+import { AnimatedHeading } from "@/components/ui/motion-extras";
 
 // Simplified portfolio (2026-12-16): short hero, the work starts right
 // away — one grid with every case visible and a single service filter
@@ -65,10 +66,10 @@ function WorkRoute() {
       {/* Short hero: the cases start immediately below. */}
       <section className="container-site pb-5 pt-8 sm:pt-10">
         <p className="eyebrow">{ar ? "معرض الأعمال" : "Portfolio"}</p>
-        <h1 className="page-title mt-2 font-display font-bold leading-tight">
+        <h1 className="type-display mt-2">
           {ar ? "الشغل نفسه، من غير لف." : "The work itself, no detours."}
         </h1>
-        <p className="mt-2 max-w-2xl leading-7 text-muted-foreground">
+        <p className="type-lead mt-2 max-w-2xl text-muted-foreground">
           {ar
             ? "عشرين دراسة حالة ظاهرة كلها — فلتر بالخدمة وافتح الحالة اللي تهمك. وبعدها أرشيف الصور واللوجوهات."
             : "All twenty case studies, visible at once — filter by service and open the case you care about. The image and logo archive follows."}
@@ -81,12 +82,11 @@ function WorkRoute() {
         className="container-site scroll-mt-36 pb-12"
       >
         <p className="eyebrow">{ar ? "دراسات الحالة" : "Case studies"}</p>
-        <h2
+        <AnimatedHeading
           id="case-studies-title"
-          className="mb-5 mt-2 font-display text-[clamp(1.5rem,3.5vw,2.25rem)] font-bold leading-tight text-foreground"
-        >
-          {ar ? "حالات حقيقية، بنتائجها" : "Real cases, with their results"}
-        </h2>
+          text={ar ? "حالات حقيقية، بنتائجها" : "Real cases, with their results"}
+          className="type-title mb-5 mt-2 text-foreground"
+        />
         <CaseGrid lang={content.lang} filter={service ?? "all"} onFilterChange={onFilterChange} />
       </section>
 
@@ -96,13 +96,12 @@ function WorkRoute() {
         className="container-site scroll-mt-36 pb-12"
       >
         <p className="eyebrow">{ar ? "الأرشيف" : "Archive"}</p>
-        <h2
+        <AnimatedHeading
           id="work-archive-title"
-          className="mt-2 font-display text-[clamp(1.5rem,3.5vw,2.25rem)] font-bold leading-tight"
-        >
-          {ar ? "صور ولوجوهات من شغلنا" : "Images and logos from our work"}
-        </h2>
-        <p className="mb-5 mt-2 max-w-2xl leading-7 text-muted-foreground">
+          text={ar ? "صور ولوجوهات من شغلنا" : "Images and logos from our work"}
+          className="type-title mt-2"
+        />
+        <p className="type-lead mb-5 mt-2 max-w-2xl text-muted-foreground">
           {ar
             ? "عينات تنفيذ بصرية حسب القطاع، وابحث باسم الشركة. دي مش دراسات حالة — القصة الكاملة فوق."
             : "Visual execution samples by sector — search by company name. These are not case studies; the full stories are above."}

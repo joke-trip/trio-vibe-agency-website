@@ -33,10 +33,22 @@ describe("design tokens", () => {
     expect(css).toContain("--radius-input:1rem");
   });
 
-  it("title scale utilities exist", () => {
-    expect(css).toContain("@utility page-title");
-    expect(css).toContain("@utility section-title");
-    expect(css).toContain("@utility article-title");
+  it("semantic type role utilities exist, old title utilities are gone", () => {
+    for (const role of [
+      "type-display",
+      "type-title",
+      "type-card-title",
+      "type-lead",
+      "type-body",
+      "type-body-sm",
+      "type-caption",
+      "type-button-label",
+    ]) {
+      expect(css).toContain(`@utility ${role}`);
+    }
+    expect(css).not.toContain("@utility page-title");
+    expect(css).not.toContain("@utility section-title");
+    expect(css).not.toContain("@utility article-title");
   });
 });
 
@@ -91,10 +103,12 @@ describe("component coordination", () => {
     expect(header).toContain("aria-expanded={hasDrop");
   });
 
-  it("CTA uses the shared gradient and mirrors arrow rotation in RTL", () => {
+  it("CTA uses the shared gradient with one interactive response", () => {
     const cta = read("src/components/ui/cta.tsx");
     expect(cta).toContain("bg-[image:var(--gradient-cta)]");
-    expect(cta).toContain("rtl:group-hover:-rotate-45");
+    expect(cta).toContain("type-button-label");
+    expect(cta).toContain("whileTap");
+    expect(cta).not.toContain("group-hover:-rotate-45");
     expect(cta).not.toContain("cta-pin");
   });
 

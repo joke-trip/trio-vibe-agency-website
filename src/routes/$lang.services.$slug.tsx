@@ -172,9 +172,7 @@ function ServiceRoute() {
             )[service.discipline] ?? service.discipline)}{" "}
         / Trio Vibe
       </p>
-      <h1 className="article-title mt-5 max-w-5xl font-display leading-none">
-        {localized(service, "title", lang)}
-      </h1>
+      <h1 className="type-display mt-5 max-w-5xl">{localized(service, "title", lang)}</h1>
       <p className="mt-8 max-w-2xl text-lg leading-8 text-muted-foreground">
         {localized(service, "intro", lang)}
       </p>
@@ -285,7 +283,7 @@ function ServiceRoute() {
         </div>
       ) : null}
       <section className="mt-14">
-        <h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">
+        <h2 className="type-title">
           {lang === "en"
             ? `What ${localized(service, "title", lang)} includes`
             : `ماذا تشمل خدمة ${localized(service, "title", lang)}؟`}
@@ -312,7 +310,7 @@ function ServiceRoute() {
                 className="rounded-2xl border border-border bg-card p-7"
               >
                 <span className="bidi-num text-xs text-primary">0{index + 1}</span>
-                <h3 className="mt-5 font-display text-3xl">{localized(item, "title", lang)}</h3>
+                <h3 className="mt-5 type-card-title">{localized(item, "title", lang)}</h3>
                 <p className="mt-4 text-sm leading-7 text-muted-foreground">
                   {localized(item, "description", lang)}
                 </p>
@@ -323,11 +321,12 @@ function ServiceRoute() {
         <div className="mt-8 rounded-2xl border border-primary/30 bg-card p-7 md:flex md:items-center md:justify-between md:gap-8">
           <div>
             <p className="eyebrow">{lang === "en" ? "Price & timeline" : "السعر والمدة"}</p>
-            <p className="mt-3 font-display text-2xl font-bold">
+            <p className="mt-3 type-title">
               {price.plan}:{" "}
-              <span dir="ltr" className="bidi-num">
+              <bdi dir="ltr" className="bidi-num">
                 {price.range}
-              </span>
+              </bdi>{" "}
+              {price.unit}
             </p>
             <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">{price.note}</p>
           </div>
@@ -455,7 +454,7 @@ function ServiceRoute() {
         const depthForService = seoDepth ?? depth;
         return depthForService ? (
           <section className="mt-14">
-            <h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">
+            <h2 className="type-title">
               {lang === "en" ? "Who it is for, and how we judge it" : "لمن تناسب، وكيف نحكم عليها؟"}
             </h2>
             <div className="mt-7 grid gap-4 md:grid-cols-3">
@@ -471,7 +470,7 @@ function ServiceRoute() {
                 ],
               ].map(([title, text]) => (
                 <div key={title} className="rounded-2xl border border-border bg-card p-6">
-                  <h3 className="font-display text-xl font-bold">{title}</h3>
+                  <h3 className="type-card-title">{title}</h3>
                   <p className="mt-3 leading-7 text-muted-foreground">{text}</p>
                 </div>
               ))}
@@ -485,7 +484,7 @@ function ServiceRoute() {
         ) : null;
       })()}
       <section className="mt-16">
-        <h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">
+        <h2 className="type-title">
           {lang === "en" ? "Analysis first. Execution second." : "التحليل أولًا. التنفيذ ثانيًا."}
         </h2>
         <div className="mt-8 border-t border-border">
@@ -495,7 +494,7 @@ function ServiceRoute() {
               className="grid gap-3 border-b border-border py-6 md:grid-cols-[0.1fr_0.3fr_0.6fr]"
             >
               <span className="text-primary">0{index + 1}</span>
-              <h3 className="font-display text-2xl">{localized(step, "title", lang)}</h3>
+              <h3 className="type-card-title">{localized(step, "title", lang)}</h3>
               <p className="text-sm leading-7 text-muted-foreground">
                 {localized(step, "description", lang)}
               </p>
@@ -504,7 +503,7 @@ function ServiceRoute() {
         </div>
       </section>
       <section className="mt-16">
-        <h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">
+        <h2 className="type-title">
           {lang === "en" ? "Related sector work" : "أعمال قطاعات مرتبطة"}
         </h2>
         <div className="mt-7 flex flex-wrap gap-3">
@@ -517,9 +516,7 @@ function ServiceRoute() {
       </section>
       {articles.length ? (
         <section className="mt-16">
-          <h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">
-            {lang === "en" ? "Related articles" : "مقالات مرتبطة"}
-          </h2>
+          <h2 className="type-title">{lang === "en" ? "Related articles" : "مقالات مرتبطة"}</h2>
           <div className="mt-7 grid gap-4 md:grid-cols-2">
             {articles.map((article) => (
               <Link
@@ -536,9 +533,7 @@ function ServiceRoute() {
       ) : null}
       {faqs.length ? (
         <section className="mt-16">
-          <h2 className="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">
-            {lang === "ar" ? "الأسئلة الشائعة" : "FAQ"}
-          </h2>
+          <h2 className="type-title">{lang === "ar" ? "الأسئلة الشائعة" : "FAQ"}</h2>
           <div className="mt-8">
             {faqs.map((faq) => (
               <details key={faq.id} className="border-b border-border py-5">
@@ -555,7 +550,7 @@ function ServiceRoute() {
       ) : null}
       <div className="mt-16 rounded-2xl border border-primary/30 p-8 md:flex md:items-center md:justify-between">
         <div>
-          <h2 className="font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">
+          <h2 className="type-title">
             {lang === "en" ? "Not sure this is the first fix?" : "مش متأكد إن ده هو الإصلاح الأول؟"}
           </h2>
           <p className="mt-2 max-w-xl leading-7 text-muted-foreground">

@@ -52,8 +52,8 @@ export function Contact({
               <p className="text-sm font-semibold">
                 {ar ? "كلمنا واتساب" : "Message us on WhatsApp"}
               </p>
-              <p dir="ltr" className="mt-1 text-base text-muted-foreground">
-                {contact.phone_display}
+              <p className="mt-1 text-base text-muted-foreground">
+                <bdi dir="ltr">{contact.phone_display}</bdi>
               </p>
             </div>
           </a>
@@ -64,8 +64,8 @@ export function Contact({
             <Phone className="text-primary" />
             <div>
               <p className="text-sm font-semibold">{ar ? "اتصل بنا" : "Call us"}</p>
-              <p dir="ltr" className="mt-1 text-base text-muted-foreground">
-                {contact.phone_display}
+              <p className="mt-1 text-base text-muted-foreground">
+                <bdi dir="ltr">{contact.phone_display}</bdi>
               </p>
             </div>
           </a>
@@ -76,14 +76,14 @@ export function Contact({
             <Mail className="text-primary" />
             <div className="min-w-0">
               <p className="text-sm font-semibold">{ar ? "ابعت إيميل" : "Email us"}</p>
-              <p dir="ltr" className="mt-1 break-all text-base text-muted-foreground">
-                {contact.email}
+              <p className="mt-1 break-all text-base text-muted-foreground">
+                <bdi dir="ltr">{contact.email}</bdi>
               </p>
             </div>
           </a>
           <div className="rounded-xl border border-primary/25 bg-card/60 p-4">
             <p className="eyebrow">{ar ? "من نحن" : "About us"}</p>
-            <p className="mt-4 font-display text-xl font-bold leading-8">
+            <p className="type-card-title mt-4">
               {ar
                 ? "كل براند عنده قضية، وإحنا بنحقق فيها."
                 : "Every brand has a case. We investigate it."}

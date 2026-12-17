@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowUpLeft, ArrowUpRight, Check, ChevronDown, SearchCheck } from "lucide-react";
 import type { Lang } from "@/lib/content.types";
 import { Reveal } from "@/components/ui/reveal";
+import { AnimatedHeading } from "@/components/ui/motion-extras";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 
 // Homepage guidance adapted from the owner's previous agency site: start from
@@ -136,24 +137,23 @@ export function HomeSituations({ lang }: { lang: Lang }) {
   const Arrow = ar ? ArrowUpLeft : ArrowUpRight;
   return (
     <section className="container-site py-6 sm:py-9" aria-labelledby="home-situations-title">
-      <Reveal>
-        <p className="eyebrow">{ar ? "04 — من أين نبدأ؟" : "04 — Where do we start?"}</p>
-        <div className="mt-3 grid gap-4 lg:grid-cols-[1fr_0.7fr] lg:items-end">
-          <h2
-            id="home-situations-title"
-            className="max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-tight rtl:leading-[1.35]"
-          >
-            {ar
+      <p className="eyebrow">{ar ? "04 — من أين نبدأ؟" : "04 — Where do we start?"}</p>
+      <div className="mt-3 grid gap-4 lg:grid-cols-[1fr_0.7fr] lg:items-end">
+        <AnimatedHeading
+          id="home-situations-title"
+          className="type-title max-w-3xl"
+          text={
+            ar
               ? "العميل لا يطلب خدمة. يطلب تغييرًا في النتيجة."
-              : "Clients do not ask for a service. They ask for a change in results."}
-          </h2>
-          <p className="text-base leading-8 text-muted-foreground">
-            {ar
-              ? "اختار أقرب وضع لنشاطك. نربط حوله الخدمات اللازمة فقط، من غير باقة جاهزة أو شغل زائد."
-              : "Choose the situation closest to yours. We connect only the services it needs, without a fixed package or extra work."}
-          </p>
-        </div>
-      </Reveal>
+              : "Clients do not ask for a service. They ask for a change in results."
+          }
+        />
+        <p className="type-lead text-muted-foreground">
+          {ar
+            ? "اختار أقرب وضع لنشاطك. نربط حوله الخدمات اللازمة فقط، من غير باقة جاهزة أو شغل زائد."
+            : "Choose the situation closest to yours. We connect only the services it needs, without a fixed package or extra work."}
+        </p>
+      </div>
       <div
         className="mt-6 flex gap-2 overflow-x-auto pb-2 lg:grid lg:grid-cols-5 lg:overflow-visible"
         role="group"
@@ -186,7 +186,7 @@ export function HomeSituations({ lang }: { lang: Lang }) {
                 ? `الحالة ${String(active + 1).padStart(2, "0")}`
                 : `Case ${String(active + 1).padStart(2, "0")}`}
             </p>
-            <h3 className="mt-3 font-display text-3xl font-bold leading-tight rtl:leading-[1.35]">
+            <h3 className="mt-3 type-card-title leading-tight rtl:leading-[1.35]">
               {ar ? item.title_ar : item.title_en}
             </h3>
             <p className="mt-3 text-base leading-8 text-muted-foreground">
@@ -213,7 +213,7 @@ export function HomeSituations({ lang }: { lang: Lang }) {
             },
           ].map((group) => (
             <div key={group.title}>
-              <h4 className="font-display text-lg font-bold">{group.title}</h4>
+              <h4 className="type-card-title">{group.title}</h4>
               <ul className="mt-4 space-y-3">
                 {group.rows.map((row) => (
                   <li key={row} className="flex gap-2 text-sm leading-7 text-muted-foreground">
@@ -285,17 +285,16 @@ export function HomeGuidance({ lang }: { lang: Lang }) {
   const [showAllFaq, setShowAllFaq] = useState(false);
   return (
     <section className="container-site py-6 sm:py-9" aria-labelledby="home-guidance-title">
-      <Reveal>
-        <p className="eyebrow">{ar ? "09 — طريقة التعاون" : "09 — How we engage"}</p>
-        <h2
-          id="home-guidance-title"
-          className="mt-3 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-tight rtl:leading-[1.35]"
-        >
-          {ar
+      <p className="eyebrow">{ar ? "09 — طريقة التعاون" : "09 — How we engage"}</p>
+      <AnimatedHeading
+        id="home-guidance-title"
+        className="type-title mt-3 max-w-3xl"
+        text={
+          ar
             ? "مشروع محدد، أو فريق تسويق مستمر."
-            : "A defined project, or an ongoing marketing team."}
-        </h2>
-      </Reveal>
+            : "A defined project, or an ongoing marketing team."
+        }
+      />
       {/* One merged engagement row instead of two large cards plus a
           principles strip: the same two real ways of working, said once.
           The generic principles (original thinking / resourceful /
@@ -319,7 +318,7 @@ export function HomeGuidance({ lang }: { lang: Lang }) {
             key={card.title}
             className={`p-5 sm:p-6 ${index === 0 ? "border-b border-border sm:border-b-0 sm:border-e" : ""}`}
           >
-            <h3 className="flex items-center gap-2 font-display text-xl font-bold">
+            <h3 className="flex items-center gap-2 type-card-title">
               <SearchCheck aria-hidden className="size-5 text-primary" />
               {card.title}
             </h3>
@@ -330,7 +329,7 @@ export function HomeGuidance({ lang }: { lang: Lang }) {
       <div className="mt-7 grid gap-5 lg:grid-cols-[0.75fr_1.25fr]">
         <div>
           <p className="eyebrow">{ar ? "أسئلة قبل البدء" : "Questions before we start"}</p>
-          <h3 className="mt-3 font-display text-3xl font-bold leading-tight rtl:leading-[1.35]">
+          <h3 className="mt-3 type-card-title leading-tight rtl:leading-[1.35]">
             {ar ? "إجابات واضحة قبل أي التزام." : "Clear answers before any commitment."}
           </h3>
         </div>
@@ -349,7 +348,7 @@ export function HomeGuidance({ lang }: { lang: Lang }) {
                     aria-expanded={expanded}
                     aria-controls={`home-faq-${index}-panel`}
                     onClick={() => setOpen(expanded ? -1 : index)}
-                    className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-start font-display text-lg font-bold"
+                    className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-start type-card-title"
                   >
                     {ar ? faq.q_ar : faq.q_en}
                     <ChevronDown

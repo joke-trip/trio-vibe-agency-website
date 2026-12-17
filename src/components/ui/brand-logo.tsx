@@ -36,11 +36,13 @@ export function BrandLogo({
   brand,
   lang,
   size = "md",
+  eager = false,
 }: {
   brand: BrandGroup;
   items?: Media[];
   lang: "ar" | "en";
   size?: "xs" | "sm" | "md";
+  eager?: boolean;
 }) {
   const name = lang === "ar" ? brand.name_ar : brand.name_en;
   const box =
@@ -70,14 +72,20 @@ export function BrandLogo({
   }[size][bucket];
   return (
     <span className={`${box} brand-logo-plate relative block shrink-0 overflow-hidden rounded-2xl`}>
+      <span
+        aria-hidden
+        className="absolute inset-0 grid place-items-center px-2 text-center text-[13px] font-bold leading-5 text-muted-foreground"
+      >
+        {name}
+      </span>
       <img
         src={`https://media.triovibe.agency/site/v2/brand-logos/${brand.slug}.webp`}
         alt={lang === "ar" ? `شعار ${name}` : `${name} logo`}
         width={w}
         height={h}
-        loading="lazy"
+        loading={eager ? "eager" : "lazy"}
         decoding="async"
-        fetchPriority="low"
+        fetchPriority={eager ? "auto" : "low"}
         className={`absolute inset-0 h-full w-full object-contain ${pad}`}
         onError={(event) => {
           event.currentTarget.style.display = "none";

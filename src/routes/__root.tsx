@@ -36,7 +36,7 @@ function ChromeLinks({ lang }: { lang: "en" | "ar" }) {
     <>
       <header className="border-b border-border">
         <div className="container-site flex min-h-16 flex-col justify-center gap-1 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
-          <SmartLink href={`/${lang}`} className="font-display text-xl font-bold text-primary">
+          <SmartLink href={`/${lang}`} className="type-card-title text-primary">
             Trio Vibe
           </SmartLink>
           <nav
@@ -114,7 +114,7 @@ function NotFoundComponent() {
       <main id="main-content" className="grid flex-1 place-items-center px-6 py-16 text-center">
         <div>
           <p className="font-display text-9xl text-primary">404</p>
-          <h1 className="mt-5 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">
+          <h1 className="mt-5 type-title">
             {ar ? "هذه الصفحة غير موجودة." : "This page moved on."}
           </h1>
           <p className="mt-4 text-muted-foreground">
@@ -168,7 +168,7 @@ function ErrorComponent({ reset }: ErrorComponentProps) {
       <main id="main-content" className="grid flex-1 place-items-center px-6 py-16 text-center">
         <div className="max-w-lg">
           <p className="eyebrow">Trio Vibe</p>
-          <h1 className="mt-4 font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">
+          <h1 className="mt-4 type-title">
             {ar ? "تعذر تحميل المحتوى." : "The content could not load."}
           </h1>
           <p className="mt-5 leading-7 text-muted-foreground">

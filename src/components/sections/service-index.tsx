@@ -12,6 +12,8 @@ import { contactHref } from "@/lib/contact-prefill";
 import { ogServiceBySlug } from "@/lib/og-services";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 import { brandSrcSet } from "@/components/ui/brand-image-dims";
+import { AnimatedHeading } from "@/components/ui/motion-extras";
+import { Reveal } from "@/components/ui/reveal";
 
 // Services index in the old ogagencye spirit: simple, clear rows —
 // every group numbered 01-04 with its icon and detective image, every
@@ -265,7 +267,7 @@ const EXTRA_INTROS: Record<string, { en: string; ar: string }> = {
   },
   "media-buying": {
     en: "Budgets managed by return across Meta, TikTok, Snapchat and Google.",
-    ar: "ميزانيات تُدار بالعائد عبر Meta وTikTok وSnapchat وGoogle.",
+    ar: "ميزانيات تُدار بالعائد عبر Meta و TikTok و Snapchat و Google.",
   },
 };
 
@@ -343,24 +345,23 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
               <div className="flex items-center gap-4 sm:gap-5">
                 <span
                   dir="ltr"
-                  className="grid size-14 shrink-0 place-items-center rounded-2xl border border-primary/60 bg-black font-display text-lg font-bold tabular-nums text-primary sm:size-16 sm:text-xl"
+                  className="grid size-14 shrink-0 place-items-center rounded-2xl border border-primary/60 bg-black type-card-title tabular-nums text-primary sm:size-16 sm:text-xl"
                 >
                   {String(groupIndex + 1).padStart(2, "0")}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <GroupIcon aria-hidden className="size-6 shrink-0 text-primary" />
-                    <h2
+                    <AnimatedHeading
                       id={`services-${group.key}-title`}
-                      className="text-balance font-display text-2xl font-bold leading-tight sm:text-3xl"
-                    >
-                      {ar ? group.name_ar : group.name_en}
-                    </h2>
+                      text={ar ? group.name_ar : group.name_en}
+                      className="type-title"
+                    />
                     <span className="text-sm font-medium text-foreground/70">
                       {group.items.length} {serviceWord(group.items.length, ar)}
                     </span>
                   </div>
-                  <p className="mt-1.5 max-w-2xl leading-7 text-foreground/80">
+                  <p className="type-body mt-1.5 max-w-2xl text-foreground/80">
                     {ar ? group.intro_ar : group.intro_en}
                   </p>
                 </div>
@@ -378,8 +379,8 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
                 />
               </div>
               <ol className="mt-5 divide-y divide-primary/15 border-y border-primary/25">
-                {group.items.map((item) => (
-                  <li key={item.slug}>
+                {group.items.map((item, itemIndex) => (
+                  <Reveal as="li" key={item.slug} delay={Math.min(itemIndex % 4, 3) * 0.06}>
                     <Link
                       to="/$lang/services/$slug"
                       params={{ lang, slug: item.slug }}
@@ -402,7 +403,7 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
                         />
                       </span>
                       <span
-                        className={`col-start-2 leading-6 group-hover:text-primary ${item.nested ? "text-sm font-semibold" : "font-bold"}`}
+                        className={`type-card-title col-start-2 group-hover:text-primary ${item.nested ? "ps-3" : ""}`}
                       >
                         {ar ? item.ar : item.en}
                       </span>
@@ -414,7 +415,7 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
                         className="col-start-3 row-span-2 size-5 shrink-0 text-primary opacity-70 transition-opacity group-hover:opacity-100 rtl:-scale-x-100 sm:col-start-4 sm:row-span-1"
                       />
                     </Link>
-                  </li>
+                  </Reveal>
                 ))}
               </ol>
             </section>
@@ -440,10 +441,7 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
           });
         }}
       >
-        <label
-          htmlFor="situation-input"
-          className="block max-w-2xl font-display text-lg font-bold leading-8 sm:text-xl"
-        >
+        <label htmlFor="situation-input" className="type-card-title block max-w-2xl">
           {ar ? "مش لاقي خدمتك في القائمة؟" : "Do not see your service in the list?"}
         </label>
         <p className="mt-1 max-w-2xl leading-7 text-foreground/80">
