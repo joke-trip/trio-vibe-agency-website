@@ -106,7 +106,10 @@ describe("edge cache HEAD handling", () => {
       originCalls++;
       // The background revalidation stays in flight until released,
       // so it cannot rewrite the entry fresh mid-test.
-      if (originCalls > 1) await new Promise<void>((r) => { releaseRevalidation = r; });
+      if (originCalls > 1)
+        await new Promise<void>((r) => {
+          releaseRevalidation = r;
+        });
       return new Response(HTML, { status: 200, headers: { "content-type": "text/html" } });
     };
     await withEdgeCache(new Request(url), url, {}, origin, cache, "v1");
@@ -118,7 +121,11 @@ describe("edge cache HEAD handling", () => {
       cache.store.set(key, new Response(await res.clone().text(), { status: 200, headers }));
     }
     const waits: Promise<unknown>[] = [];
-    const ctx = { waitUntil: (p: Promise<unknown>) => { waits.push(p); } };
+    const ctx = {
+      waitUntil: (p: Promise<unknown>) => {
+        waits.push(p);
+      },
+    };
     for (let i = 0; i < 5; i++) {
       const res = await withEdgeCache(new Request(url), url, ctx, origin, cache, "v1");
       expect(res.headers.get("x-tv-cache")).toBe("STALE");

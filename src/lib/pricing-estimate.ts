@@ -77,7 +77,15 @@ export function estimateRange(
   // the project basis and flag the redirect for the UI to explain.
   // Prices do not change; only the billing basis is corrected.
   const identityRedirectedToProject = service === "brand" && timeline === "monthly";
-  const per = identityRedirectedToProject ? "project" : timeline === "monthly" ? "month" : timeline === "one-time" ? "project" : service === "brand" ? "project" : "month";
+  const per = identityRedirectedToProject
+    ? "project"
+    : timeline === "monthly"
+      ? "month"
+      : timeline === "one-time"
+        ? "project"
+        : service === "brand"
+          ? "project"
+          : "month";
   const floor = per === "month" ? GROWTH_MIN : LAUNCH_MIN;
   const rangeCeiling = per === "month" ? GROWTH_MAX : LAUNCH_MAX;
   const max = Math.min(ESTIMATE_CAP, Math.max(rangeCeiling, round50(base[1] * factor)));
@@ -85,12 +93,22 @@ export function estimateRange(
   // Ceiling of the widest approved plan on this basis: Launch $800 for a
   // one-time project, Partner $3,000 for a monthly retainer.
   const planCeiling = per === "month" ? ESTIMATE_CAP : LAUNCH_MAX;
-  return { min, max, per, planCeiling, abovePlanCeiling: max > planCeiling, ...(identityRedirectedToProject ? { identityRedirectedToProject } : {}) };
+  return {
+    min,
+    max,
+    per,
+    planCeiling,
+    abovePlanCeiling: max > planCeiling,
+    ...(identityRedirectedToProject ? { identityRedirectedToProject } : {}),
+  };
 }
 
 export type BudgetFit = "below" | "full" | "covers-low-end" | "may-reach-low-end" | "";
 
-export function budgetFitKind(estimate: Pick<Estimate, "min" | "max" | "per"> | null, budget: string): BudgetFit {
+export function budgetFitKind(
+  estimate: Pick<Estimate, "min" | "max" | "per"> | null,
+  budget: string,
+): BudgetFit {
   if (!estimate || !budget) return "";
   const range = BUDGET_RANGES[budget];
   if (!range) return "";
@@ -107,7 +125,10 @@ export function budgetFitKind(estimate: Pick<Estimate, "min" | "max" | "per"> | 
 // $250–800 — and the honest result there is "above the one-time plan
 // ceiling, no plan recommended", never a monthly plan relabelled as
 // the project's plan.
-export const PLAN_RANGES_ESTIMATE: Record<string, { min: number; max: number; per: "project" | "month" }> = {
+export const PLAN_RANGES_ESTIMATE: Record<
+  string,
+  { min: number; max: number; per: "project" | "month" }
+> = {
   launch: { min: LAUNCH_MIN, max: LAUNCH_MAX, per: "project" },
   growth: { min: GROWTH_MIN, max: GROWTH_MAX, per: "month" },
   partner: { min: 1000, max: ESTIMATE_CAP, per: "month" },
@@ -127,7 +148,9 @@ export function planRecommendation(
   estimate: Pick<Estimate, "min" | "max" | "per"> | null,
 ): PlanRecommendation {
   if (!estimate) return { slug: null, status: "no-estimate", planCeiling: null, per: null };
-  const sameBasis = Object.entries(PLAN_RANGES_ESTIMATE).filter(([, plan]) => plan.per === estimate.per);
+  const sameBasis = Object.entries(PLAN_RANGES_ESTIMATE).filter(
+    ([, plan]) => plan.per === estimate.per,
+  );
   const planCeiling = Math.max(...sameBasis.map(([, plan]) => plan.max));
   const planFloor = Math.min(...sameBasis.map(([, plan]) => plan.min));
   if (estimate.max > planCeiling)
@@ -137,11 +160,17 @@ export function planRecommendation(
   let best: string | null = null;
   let bestOverlap = 0;
   for (const [slug, plan] of sameBasis) {
-    const overlap = Math.max(0, Math.min(estimate.max, plan.max) - Math.max(estimate.min, plan.min));
+    const overlap = Math.max(
+      0,
+      Math.min(estimate.max, plan.max) - Math.max(estimate.min, plan.min),
+    );
     // Most overlap on the same basis wins; ties keep the earlier
     // (smaller) plan, so $250–800 stays Launch and $400–1,200 monthly
     // stays Growth.
-    if (overlap > bestOverlap) { best = slug; bestOverlap = overlap; }
+    if (overlap > bestOverlap) {
+      best = slug;
+      bestOverlap = overlap;
+    }
   }
   return best
     ? { slug: best, status: "recommended", planCeiling, per: estimate.per }

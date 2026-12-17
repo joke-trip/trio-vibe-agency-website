@@ -26,21 +26,29 @@ const META_DESCRIPTION_TARGET = 150;
 // diagnostic variants when it already offers the diagnostic.
 const FILLER_LINES: Record<Lang, { kind: "market" | "diagnostic"; text: string }[]> = {
   en: [
-    { kind: "diagnostic", text: "Book a marketing diagnostic and we reply within one business day with the starting point and first fix." },
-    { kind: "market", text: "Trio Vibe is a marketing and design agency for brands in Egypt, Saudi Arabia and the UAE." },
+    {
+      kind: "diagnostic",
+      text: "Book a marketing diagnostic and we reply within one business day with the starting point and first fix.",
+    },
+    {
+      kind: "market",
+      text: "Trio Vibe is a marketing and design agency for brands in Egypt, Saudi Arabia and the UAE.",
+    },
     { kind: "market", text: "For brands in Egypt, Saudi Arabia and the UAE, from Trio Vibe." },
     { kind: "market", text: "From Trio Vibe, for brands in Egypt, Saudi and the UAE." },
     { kind: "diagnostic", text: "Book a diagnostic; we reply within one business day." },
   ],
   ar: [
-    { kind: "diagnostic", text: "احجز تشخيص تسويقي ونرد خلال يوم عمل واحد بنقطة البداية وأول إصلاح." },
+    {
+      kind: "diagnostic",
+      text: "احجز تشخيص تسويقي ونرد خلال يوم عمل واحد بنقطة البداية وأول إصلاح.",
+    },
     { kind: "market", text: "Trio Vibe وكالة تسويق وتصميم لعلامات في مصر والسعودية والإمارات." },
     { kind: "market", text: "لعلامات في مصر والسعودية والإمارات، من Trio Vibe." },
     { kind: "diagnostic", text: "احجز تشخيص تسويقي ونرد خلال يوم عمل واحد." },
   ],
 };
-const DANGLING =
-  /\s+(?:&|and|or|in|on|for|with|of|to|the|a|an|في|و|أو|مع|من|إلى|على|عن|أن)$/i;
+const DANGLING = /\s+(?:&|and|or|in|on|for|with|of|to|the|a|an|في|و|أو|مع|من|إلى|على|عن|أن)$/i;
 
 function clean(value: string | null | undefined): string {
   // Descriptions may be composed from markdown body text; strip the
@@ -198,17 +206,31 @@ export function parsePageParam(value: unknown): number {
  * the article title: first clause when the title is long, word-boundary
  * trim as a last resort, brand suffix exactly once, no ellipsis.
  */
-export function articleSeoTitle({ seoTitle, title }: { seoTitle?: string | null; title: string }): string {
+export function articleSeoTitle({
+  seoTitle,
+  title,
+}: {
+  seoTitle?: string | null;
+  title: string;
+}): string {
   const suffix = " — Trio Vibe";
   const stored = (seoTitle ?? "").trim();
-  if (stored && stored.length + (stored.includes("Trio Vibe") ? 0 : suffix.length) <= 60 && !stored.includes(" | ")) {
+  if (
+    stored &&
+    stored.length + (stored.includes("Trio Vibe") ? 0 : suffix.length) <= 60 &&
+    !stored.includes(" | ")
+  ) {
     return stored.includes("Trio Vibe") ? stored : `${stored}${suffix}`;
   }
   const clean = title.trim().replace(/\s+/g, " ");
   if (clean.length + suffix.length <= 60) return `${clean}${suffix}`;
   const clause = clean.split(/(?<=[؟?])\s+|:\s+|\s+—\s+/)[0]?.trim() ?? "";
-  if (clause.length >= 12 && clause.includes(" ") && clause.length + suffix.length <= 60) return `${clause}${suffix}`;
+  if (clause.length >= 12 && clause.includes(" ") && clause.length + suffix.length <= 60)
+    return `${clause}${suffix}`;
   const budget = 60 - suffix.length;
-  const trimmed = clean.slice(0, budget).replace(/\s+\S*$/, "").replace(/[\s:،,؛;-]+$/, "");
+  const trimmed = clean
+    .slice(0, budget)
+    .replace(/\s+\S*$/, "")
+    .replace(/[\s:،,؛;-]+$/, "");
   return `${trimmed}${suffix}`;
 }

@@ -36,7 +36,13 @@
 //    backoff stops every request during an outage from re-running
 //    the failing loader (and its Supabase fan-out) while stale data
 //    is available; after the backoff the next request retries.
-type Entry = { at: number; value: unknown; lastErrorAt?: number; ttlMs?: number; degraded?: boolean };
+type Entry = {
+  at: number;
+  value: unknown;
+  lastErrorAt?: number;
+  ttlMs?: number;
+  degraded?: boolean;
+};
 
 const store = new Map<string, Entry>();
 

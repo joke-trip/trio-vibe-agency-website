@@ -10,15 +10,24 @@ import { SUPABASE_FETCH_TIMEOUT_MS } from "@/lib/fetch-timeout";
 // duplicated OG, silent admin cap, CSP remainder.
 const read = (path: string) => readFileSync(path, "utf8");
 const ogImage = (path: string) =>
-  pageHead({ lang: "en", siteUrl: "https://triovibe.agency", path, title: "T — Trio Vibe", description: "D." })
-    .meta.find((m) => "property" in m && m.property === "og:image");
+  pageHead({
+    lang: "en",
+    siteUrl: "https://triovibe.agency",
+    path,
+    title: "T — Trio Vibe",
+    description: "D.",
+  }).meta.find((m) => "property" in m && m.property === "og:image");
 
 describe("origin latency caps and caches", () => {
   it("caps each Supabase fetch at 2.5s and keeps longer caches", () => {
     expect(SUPABASE_FETCH_TIMEOUT_MS).toBe(2_500);
     expect(CONTENT_TTL_MS).toBe(1_800_000);
     expect(EDGE_FRESH_MS).toBe(1_800_000);
-    expect(EDGE_SWR_MS).toBe(14_400_000);
+    // SWR extended 4h -> 24h on 2026-12-17 (markets 1102 round):
+    // stale-if-error cannot answer when a 1102 kills the invocation
+    // during synchronous SSR, so stale+background-revalidate now
+    // covers the whole storage lifetime. See lib/edge-cache.ts.
+    expect(EDGE_SWR_MS).toBe(86_400_000);
   });
   it("starts the fallback guard in parallel with the first batch", () => {
     for (const file of [
@@ -36,7 +45,9 @@ describe("origin latency caps and caches", () => {
 describe("manifest", () => {
   it("exists, is linked, and /manifest.json redirects to it", () => {
     expect(read("src/routes/manifest[.]webmanifest.ts")).toContain("/manifest.webmanifest");
-    expect(read("src/routes/__root.tsx")).toContain('{ rel: "manifest", href: "/manifest.webmanifest" }');
+    expect(read("src/routes/__root.tsx")).toContain(
+      '{ rel: "manifest", href: "/manifest.webmanifest" }',
+    );
     expect(read("src/server.ts")).toContain('url.pathname === "/manifest.json"');
     expect(read("src/server.ts")).toContain("manifest-src 'self'");
   });
@@ -53,8 +64,18 @@ describe("SEO schema, lastmod, OG", () => {
     expect(sitemap.match(/CODE_CONTENT_UPDATED_AT/g)?.length).toBeGreaterThanOrEqual(10);
   });
   it("generic pages get distinct OG images; home keeps the default", () => {
-    const images = ["/en/about", "/en/contact", "/en/pricing", "/en/privacy", "/en/terms", "/en/services", "/en/work", "/en/markets/egypt", "/en/markets/saudi-arabia", "/en/markets/uae"]
-      .map((path) => ogImage(path));
+    const images = [
+      "/en/about",
+      "/en/contact",
+      "/en/pricing",
+      "/en/privacy",
+      "/en/terms",
+      "/en/services",
+      "/en/work",
+      "/en/markets/egypt",
+      "/en/markets/saudi-arabia",
+      "/en/markets/uae",
+    ].map((path) => ogImage(path));
     const contents = images.map((m) => (m && "content" in m ? m.content : ""));
     expect(new Set(contents).size).toBe(contents.length);
     expect(contents.every((c) => c.includes("media.triovibe.agency"))).toBe(true);

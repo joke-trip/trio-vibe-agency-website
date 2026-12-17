@@ -17,6 +17,7 @@ import alexandria700 from "@fontsource/alexandria/files/alexandria-arabic-700-no
 import poppins600 from "@fontsource/poppins/files/poppins-latin-600-normal.woff2?url";
 import poppins700 from "@fontsource/poppins/files/poppins-latin-700-normal.woff2?url";
 import { BackgroundGlow } from "@/components/layout/background-glow";
+import { armAfterHydration } from "@/lib/arm-after-hydration";
 import { SmartLink } from "@/components/ui/internal-link";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
 import { registerLenis } from "@/lib/smooth-scroll";
@@ -77,7 +78,10 @@ function ChromeFooter({ lang }: { lang: "en" | "ar" }) {
           >
             {ar ? "سياسة الخصوصية" : "Privacy policy"}
           </SmartLink>
-          <SmartLink href={`/${lang}/terms`} className="flex min-h-11 items-center px-3 hover:text-primary">
+          <SmartLink
+            href={`/${lang}/terms`}
+            className="flex min-h-11 items-center px-3 hover:text-primary"
+          >
             {ar ? "الشروط والأحكام" : "Terms"}
           </SmartLink>
           <SmartLink
@@ -103,7 +107,9 @@ function NotFoundComponent() {
   useLangTitle(ar ? "الصفحة غير موجودة — Trio Vibe" : "Page not found — Trio Vibe");
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <a href="#main-content" className="skip-link">{ar ? "تخطَّ إلى المحتوى" : "Skip to content"}</a>
+      <a href="#main-content" className="skip-link">
+        {ar ? "تخطَّ إلى المحتوى" : "Skip to content"}
+      </a>
       <ChromeLinks lang={lang} />
       <main id="main-content" className="grid flex-1 place-items-center px-6 py-16 text-center">
         <div>
@@ -155,7 +161,9 @@ function ErrorComponent({ reset }: ErrorComponentProps) {
   useLangTitle(ar ? "تعذر تحميل المحتوى — Trio Vibe" : "Content could not load — Trio Vibe");
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <a href="#main-content" className="skip-link">{ar ? "تخطَّ إلى المحتوى" : "Skip to content"}</a>
+      <a href="#main-content" className="skip-link">
+        {ar ? "تخطَّ إلى المحتوى" : "Skip to content"}
+      </a>
       <ChromeLinks lang={lang} />
       <main id="main-content" className="grid flex-1 place-items-center px-6 py-16 text-center">
         <div className="max-w-lg">
@@ -199,37 +207,81 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     const pathname = (matches?.at(-1) as { pathname?: string } | undefined)?.pathname ?? "";
     const ar = pathname.startsWith("/ar");
     return {
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      // Matches the shell/manifest background (#050403) so mobile
-      // browser chrome blends with the page instead of flashing white.
-      { name: "theme-color", content: "#050403" },
-      { name: "color-scheme", content: "dark" },
-      { title: ar ? "الصفحة غير موجودة — Trio Vibe" : "Trio Vibe — Marketing Agency in Egypt, Saudi Arabia & the UAE" },
-      { name: "description", content: ar ? "تريو فايب تبني الهويات وأنظمة المحتوى وحملات الأداء للعلامات في مصر والسعودية والإمارات، بأسعار منشورة." : "Brand identity, content systems and performance campaigns for brands in Egypt, Saudi Arabia and the UAE, with published pricing." },
-      { property: "og:site_name", content: "Trio Vibe" },
-    ],
-    links: [
-      // Preload the fonts the first screen actually paints with so
-      // Arabic headings/body do not swap (and shift) after CSS loads.
-      ...(ar
-        ? [
-            { rel: "preload", as: "font", type: "font/woff2", href: ibmPlex400, crossOrigin: "anonymous" as const },
-            { rel: "preload", as: "font", type: "font/woff2", href: alexandria700, crossOrigin: "anonymous" as const },
-            { rel: "preload", as: "font", type: "font/woff2", href: poppins600, crossOrigin: "anonymous" as const },
-          ]
-        : [
-            { rel: "preload", as: "font", type: "font/woff2", href: poppins600, crossOrigin: "anonymous" as const },
-            { rel: "preload", as: "font", type: "font/woff2", href: poppins700, crossOrigin: "anonymous" as const },
-          ]),
-      { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/svg+xml", href: "/brand/trio-vibe-logo-v3.svg" },
-      { rel: "shortcut icon", href: "/favicon.ico" },
-      { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "apple-touch-icon", sizes: "180x180", href: "/brand/trio-vibe-icon-180.png" },
-      { rel: "alternate", type: "application/rss+xml", title: ar ? "مقالات Trio Vibe" : "Trio Vibe Articles", href: ar ? "/rss.xml?lang=ar" : "/rss.xml" },
-    ],
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+        // Matches the shell/manifest background (#050403) so mobile
+        // browser chrome blends with the page instead of flashing white.
+        { name: "theme-color", content: "#050403" },
+        { name: "color-scheme", content: "dark" },
+        {
+          title: ar
+            ? "الصفحة غير موجودة — Trio Vibe"
+            : "Trio Vibe — Marketing Agency in Egypt, Saudi Arabia & the UAE",
+        },
+        {
+          name: "description",
+          content: ar
+            ? "تريو فايب تبني الهويات وأنظمة المحتوى وحملات الأداء للعلامات في مصر والسعودية والإمارات، بأسعار منشورة."
+            : "Brand identity, content systems and performance campaigns for brands in Egypt, Saudi Arabia and the UAE, with published pricing.",
+        },
+        { property: "og:site_name", content: "Trio Vibe" },
+      ],
+      links: [
+        // Preload the fonts the first screen actually paints with so
+        // Arabic headings/body do not swap (and shift) after CSS loads.
+        ...(ar
+          ? [
+              {
+                rel: "preload",
+                as: "font",
+                type: "font/woff2",
+                href: ibmPlex400,
+                crossOrigin: "anonymous" as const,
+              },
+              {
+                rel: "preload",
+                as: "font",
+                type: "font/woff2",
+                href: alexandria700,
+                crossOrigin: "anonymous" as const,
+              },
+              {
+                rel: "preload",
+                as: "font",
+                type: "font/woff2",
+                href: poppins600,
+                crossOrigin: "anonymous" as const,
+              },
+            ]
+          : [
+              {
+                rel: "preload",
+                as: "font",
+                type: "font/woff2",
+                href: poppins600,
+                crossOrigin: "anonymous" as const,
+              },
+              {
+                rel: "preload",
+                as: "font",
+                type: "font/woff2",
+                href: poppins700,
+                crossOrigin: "anonymous" as const,
+              },
+            ]),
+        { rel: "stylesheet", href: appCss },
+        { rel: "icon", type: "image/svg+xml", href: "/brand/trio-vibe-logo-v3.svg" },
+        { rel: "shortcut icon", href: "/favicon.ico" },
+        { rel: "manifest", href: "/manifest.webmanifest" },
+        { rel: "apple-touch-icon", sizes: "180x180", href: "/brand/trio-vibe-icon-180.png" },
+        {
+          rel: "alternate",
+          type: "application/rss+xml",
+          title: ar ? "مقالات Trio Vibe" : "Trio Vibe Articles",
+          href: ar ? "/rss.xml?lang=ar" : "/rss.xml",
+        },
+      ],
     };
   },
   shellComponent: RootShell,
@@ -244,7 +296,12 @@ function RootShell({ children }: { children: ReactNode }) {
   // Self-hosted type: Poppins for Latin/digits and IBM Plex Sans
   // Arabic for Arabic glyphs. STV awaits a written webfont licence.
   return (
-    <html lang={arabic ? "ar" : "en"} dir={arabic ? "rtl" : "ltr"} suppressHydrationWarning style={{ backgroundColor: "#050403" }}>
+    <html
+      lang={arabic ? "ar" : "en"}
+      dir={arabic ? "rtl" : "ltr"}
+      suppressHydrationWarning
+      style={{ backgroundColor: "#050403" }}
+    >
       <head>
         <HeadContent />
         <style
@@ -255,7 +312,13 @@ function RootShell({ children }: { children: ReactNode }) {
         />
       </head>
       <body style={{ backgroundColor: "#050403", color: "#f5efe6" }}>
-        <noscript><style>{".loading-screen{display:none!important}.reveal-anim,.stagger-anim>.stagger-item{animation:none!important;opacity:1!important;transform:none!important}"}</style></noscript>
+        <noscript>
+          <style>
+            {
+              ".loading-screen{display:none!important}.reveal-anim,.stagger-anim>.stagger-item{animation:none!important;opacity:1!important;transform:none!important}"
+            }
+          </style>
+        </noscript>
         <div className="loading-screen" aria-hidden="true" dir="ltr" suppressHydrationWarning>
           <span className="loading-halo" />
           <span className="loading-inner">
@@ -372,8 +435,6 @@ function RootComponent() {
       else queued.add(event.target);
     };
     document.addEventListener("error", onError, true);
-    let idle = 0;
-    let timer = 0;
     const arm = () => {
       armed = true;
       for (const img of queued) swap(img);
@@ -383,15 +444,10 @@ function RootComponent() {
         if (img.complete && img.naturalWidth === 0) swap(img);
       }
     };
-    if (typeof window.requestIdleCallback === "function") {
-      idle = window.requestIdleCallback(arm, { timeout: 2000 });
-    } else {
-      timer = window.setTimeout(arm, 350);
-    }
+    const cancelArm = armAfterHydration(arm);
     return () => {
       document.removeEventListener("error", onError, true);
-      if (idle) window.cancelIdleCallback?.(idle);
-      if (timer) window.clearTimeout(timer);
+      cancelArm();
     };
   }, []);
   // Pause animations only while their section is offscreen; every visible
@@ -431,7 +487,7 @@ function RootComponent() {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          (entry.target as HTMLElement).dataset['animOffscreen'] = String(!entry.isIntersecting);
+          (entry.target as HTMLElement).dataset["animOffscreen"] = String(!entry.isIntersecting);
           setSectionAnimations(entry.target, !entry.isIntersecting);
         }
       },
@@ -442,19 +498,19 @@ function RootComponent() {
     // lazy route tree produced hydration-mismatch warnings (footer
     // className) on every public page. Idle start keeps the pause
     // behaviour, just a beat later.
-    let idle = 0;
-    let timer = 0;
     let armed = false;
     const scan = () =>
       document
         .querySelectorAll("main section, main article, footer")
         .forEach((el) => observer.observe(el));
-    const start = () => { armed = true; scan(); };
-    if (typeof window.requestIdleCallback === "function") {
-      idle = window.requestIdleCallback(start, { timeout: 1500 });
-    } else {
-      timer = window.setTimeout(start, 350);
-    }
+    const start = () => {
+      armed = true;
+      scan();
+    };
+    // Same guard as background-glow (arm-after-hydration.ts): idle or
+    // a bare timer can fire while the lazy route tree is still
+    // hydrating on slow devices, which is the mismatch above.
+    const cancelArm = armAfterHydration(start);
     // Lazy sections mount after the first scan; without a rescan their
     // animations ran offscreen forever. Same armed guard as the
     // background observer so hydration mutations never toggle classes
@@ -463,12 +519,14 @@ function RootComponent() {
     const mo = new MutationObserver(() => {
       if (!armed || queued) return;
       queued = true;
-      requestAnimationFrame(() => { queued = false; scan(); });
+      requestAnimationFrame(() => {
+        queued = false;
+        scan();
+      });
     });
     mo.observe(document.body, { childList: true, subtree: true });
     return () => {
-      if (idle) window.cancelIdleCallback?.(idle);
-      if (timer) window.clearTimeout(timer);
+      cancelArm();
       mo.disconnect();
       observer.disconnect();
       // Never leave an animation stuck paused across a route change.
@@ -480,17 +538,26 @@ function RootComponent() {
     // Anonymous visitors never download Supabase JS (225KB chunk);
     // only a browser holding an auth token needs the listener.
     let hasToken = false;
-    try { hasToken = Object.keys(window.localStorage).some((k) => k.includes("auth-token")); } catch { /* private mode */ }
+    try {
+      hasToken = Object.keys(window.localStorage).some((k) => k.includes("auth-token"));
+    } catch {
+      /* private mode */
+    }
     if (!hasToken) return;
     let unsubscribe: (() => void) | undefined;
     let cancelled = false;
-    void import("@/integrations/supabase/client").then(({ supabase }) => {
-      if (cancelled) return;
-      unsubscribe = supabase.auth.onAuthStateChange((event) => {
-        if (["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) router.invalidate();
-      }).data.subscription.unsubscribe;
-    }).catch(() => undefined);
-    return () => { cancelled = true; unsubscribe?.(); };
+    void import("@/integrations/supabase/client")
+      .then(({ supabase }) => {
+        if (cancelled) return;
+        unsubscribe = supabase.auth.onAuthStateChange((event) => {
+          if (["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) router.invalidate();
+        }).data.subscription.unsubscribe;
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
   }, [router]);
   // Admin/auth are ssr:false tools: the animated background's
   // reduced-motion/small-screen state differs between the SSR shell

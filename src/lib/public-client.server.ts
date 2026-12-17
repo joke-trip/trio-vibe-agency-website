@@ -21,7 +21,10 @@ export function createPublicClient(url: string, key: string) {
   });
 }
 
-export function unwrap<T>(result: { data: T | null; error: { message: string } | null }): NonNullable<T> {
+export function unwrap<T>(result: {
+  data: T | null;
+  error: { message: string } | null;
+}): NonNullable<T> {
   if (result.error || result.data === null) {
     throw new Error("Published content is temporarily unavailable.");
   }
@@ -30,7 +33,10 @@ export function unwrap<T>(result: { data: T | null; error: { message: string } |
 
 /** Non-throwing unwrap for public pages: one failing table must not
  *  take down the whole page; callers merge code fallback content. */
-export function unwrapOr<T>(result: { data: T | null; error: { message: string } | null }, fallback: T): T {
+export function unwrapOr<T>(
+  result: { data: T | null; error: { message: string } | null },
+  fallback: T,
+): T {
   if (result.error) console.error("[content] query failed, using fallback:", result.error.message);
   return result.error || result.data === null ? fallback : result.data;
 }
@@ -46,9 +52,16 @@ export function loadPublicSettings(): Promise<SettingsRow[]> {
   return cachedContent(
     "site-settings",
     async () => {
-      const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
+      const client = createPublicClient(
+        process.env["SUPABASE_URL"]!,
+        process.env["SUPABASE_PUBLISHABLE_KEY"]!,
+      );
       return unwrapOr(
-        await client.from("site_settings").select("key,value").in("key", [...SETTINGS_KEYS]).limit(SETTINGS_KEYS.length),
+        await client
+          .from("site_settings")
+          .select("key,value")
+          .in("key", [...SETTINGS_KEYS])
+          .limit(SETTINGS_KEYS.length),
         [],
       ) as SettingsRow[];
     },

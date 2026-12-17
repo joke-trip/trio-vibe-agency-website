@@ -2,8 +2,13 @@ import { describe, expect, it } from "vitest";
 import { contactSchema } from "@/lib/contact";
 
 const brief = {
-  name: "Test visitor", brand: "Test brand", email: "visitor@example.com",
-  phone: "", market: "Egypt", service_needed: "Logo Design", budget_range: "not-sure",
+  name: "Test visitor",
+  brand: "Test brand",
+  email: "visitor@example.com",
+  phone: "",
+  market: "Egypt",
+  service_needed: "Logo Design",
+  budget_range: "not-sure",
   message: "",
 };
 
@@ -15,7 +20,11 @@ describe("contact persistence contract", () => {
   });
 
   it("allows multiple services beyond the legacy 120-character limit, up to 400", () => {
-    expect(contactSchema.safeParse({ ...brief, service_needed: "a".repeat(400) }).success).toBe(true);
-    expect(contactSchema.safeParse({ ...brief, service_needed: "a".repeat(401) }).success).toBe(false);
+    expect(contactSchema.safeParse({ ...brief, service_needed: "a".repeat(400) }).success).toBe(
+      true,
+    );
+    expect(contactSchema.safeParse({ ...brief, service_needed: "a".repeat(401) }).success).toBe(
+      false,
+    );
   });
 });

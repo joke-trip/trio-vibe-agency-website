@@ -7,9 +7,12 @@
 // admin-editable fields (features / who / promise, plus deliverables /
 // excluded / duration when those columns are migrated) override these.
 export type PlanDetail = {
-  deliverables_en: string[]; deliverables_ar: string[];
-  excluded_en: string; excluded_ar: string;
-  duration_en: string; duration_ar: string;
+  deliverables_en: string[];
+  deliverables_ar: string[];
+  excluded_en: string;
+  excluded_ar: string;
+  duration_en: string;
+  duration_ar: string;
 };
 
 // Single source for Launch outputs: the home teaser, the pricing page
@@ -17,8 +20,16 @@ export type PlanDetail = {
 // never promises different outputs in two places. Types of work only —
 // no quantities are invented here; counts stay in the written proposal.
 export const LAUNCH_OUTPUTS = {
-  en: ["Identity and logo system, or a starter content system", "Design rules your team can reuse", "Content direction for the first publish cycle"],
-  ar: ["هوية ونظام شعار، أو نظام محتوى تأسيسي", "قواعد تصميم يستخدمها فريقك", "اتجاه محتوى لأول دورة نشر"],
+  en: [
+    "Identity and logo system, or a starter content system",
+    "Design rules your team can reuse",
+    "Content direction for the first publish cycle",
+  ],
+  ar: [
+    "هوية ونظام شعار، أو نظام محتوى تأسيسي",
+    "قواعد تصميم يستخدمها فريقك",
+    "اتجاه محتوى لأول دورة نشر",
+  ],
 } as const;
 
 export const planDetails: Record<string, PlanDetail> = {
@@ -31,20 +42,35 @@ export const planDetails: Record<string, PlanDetail> = {
     duration_ar: "مشروع واحد.",
   },
   growth: {
-    deliverables_en: ["A monthly content system", "Campaigns managed by cost per result", "A monthly review and next step"],
-    deliverables_ar: ["نظام محتوى شهري", "حملات بنديرها بتكلفة النتيجة", "مراجعة شهرية وخطوة تالية"],
+    deliverables_en: [
+      "A monthly content system",
+      "Campaigns managed by cost per result",
+      "A monthly review and next step",
+    ],
+    deliverables_ar: [
+      "نظام محتوى شهري",
+      "حملات بنديرها بتكلفة النتيجة",
+      "مراجعة شهرية وخطوة تالية",
+    ],
     excluded_en: "Ad spend, printing and external shoots.",
     excluded_ar: "ميزانية الإعلانات والطباعة والتصوير الخارجي.",
     duration_en: "Monthly.",
     duration_ar: "شهري.",
   },
   partner: {
-    deliverables_en: ["Identity, content and performance, one team", "Campaigns in Egypt, Saudi Arabia or the UAE", "Planning and reviews on an agreed rhythm"],
-    deliverables_ar: ["هوية ومحتوى وأداء بفريق واحد", "حملات في مصر أو السعودية أو الإمارات", "تخطيط ومراجعة بإيقاع متفق عليه"],
+    deliverables_en: [
+      "Identity, content and performance, one team",
+      "Campaigns in Egypt, Saudi Arabia or the UAE",
+      "Planning and reviews on an agreed rhythm",
+    ],
+    deliverables_ar: [
+      "هوية ومحتوى وأداء بفريق واحد",
+      "حملات في مصر أو السعودية أو الإمارات",
+      "تخطيط ومراجعة بإيقاع متفق عليه",
+    ],
     excluded_en: "Ad spend, printing and external production.",
     excluded_ar: "ميزانية الإعلانات والطباعة والإنتاج الخارجي.",
     duration_en: "Monthly partnership, reviewed as work grows.",
     duration_ar: "شراكة شهرية، وبنراجعها مع نمو الشغل.",
   },
 };
-

@@ -1,7 +1,12 @@
 export const SHORT_REDIRECTS: Record<string, string> = {
-  "/about": "/en/about", "/contact": "/en/contact", "/insights": "/en/insights",
-  "/pricing": "/en/pricing", "/privacy": "/en/privacy", "/services": "/en/services",
-  "/terms": "/en/terms", "/work": "/en/work",
+  "/about": "/en/about",
+  "/contact": "/en/contact",
+  "/insights": "/en/insights",
+  "/pricing": "/en/pricing",
+  "/privacy": "/en/privacy",
+  "/services": "/en/services",
+  "/terms": "/en/terms",
+  "/work": "/en/work",
   // Broken market/category shapes seen live -> canonical existing routes.
   "/ar/marketing-agency-egypt": "/ar/markets/egypt",
   "/en/marketing-agency-egypt": "/en/markets/egypt",
@@ -14,7 +19,17 @@ export const SHORT_REDIRECTS: Record<string, string> = {
   "/insights/marketing-strategy": "/ar/insights/category/e-marketing-tips",
 };
 
-const LANGUAGE_SECTIONS = new Set(["about","contact","insights","pricing","privacy","services","terms","work","markets"]);
+const LANGUAGE_SECTIONS = new Set([
+  "about",
+  "contact",
+  "insights",
+  "pricing",
+  "privacy",
+  "services",
+  "terms",
+  "work",
+  "markets",
+]);
 /** Deep links without a language prefix (/services/logo-design) go to
  * the English canonical, preserving depth. Markets index has no page
  * of its own, so it lands on the primary market in the same language. */

@@ -10,7 +10,7 @@ describe("case-study dossier board", () => {
     // Entry starts on the first card.
     expect(screen.getByRole("heading", { name: "MCC" })).toBeInTheDocument();
     expect(document.querySelectorAll("[data-case-tab]")).toHaveLength(20);
-    fireEvent.click(document.querySelector("[data-case-tab=\"intext-contracting\"]")!);
+    fireEvent.click(document.querySelector('[data-case-tab="intext-contracting"]')!);
     expect(screen.getByRole("heading", { name: "INTEXT" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /افتح الملف كاملًا/ })).toHaveAttribute(
       "href",
@@ -19,7 +19,7 @@ describe("case-study dossier board", () => {
     // Switching language returns to the first card.
     rerender(<CaseStudies lang="en" />);
     expect(screen.getByRole("heading", { name: "MCC" })).toBeInTheDocument();
-    expect(document.querySelector("[data-case-tab=\"mcc-security\"]")).toHaveAttribute(
+    expect(document.querySelector('[data-case-tab="mcc-security"]')).toHaveAttribute(
       "aria-current",
       "true",
     );
@@ -40,7 +40,10 @@ import { caseDetails } from "@/lib/case-studies-detail";
 describe("before/after pairs", () => {
   it("derives the four real Pro English pairs and none elsewhere", () => {
     expect(beforeAfterPairs(caseDetails["proenglish-uae"]!.gallery).map((p) => p.key)).toEqual([
-      "home", "courses", "course-page", "mobile",
+      "home",
+      "courses",
+      "course-page",
+      "mobile",
     ]);
     expect(beforeAfterPairs(caseDetails["zoser-tech-egypt"]!.gallery)).toEqual([]);
     expect(beforeAfterPairs(caseDetails["life-ev"]!.gallery)).toEqual([]);

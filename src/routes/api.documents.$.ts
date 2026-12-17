@@ -9,7 +9,11 @@ export const Route = createFileRoute("/api/documents/$")({
         try {
           const url = new URL(request.url);
           const path = decodeURIComponent(params._splat ?? "");
-          const ok = await verifyDocumentSignature(path, url.searchParams.get("exp") ?? "", url.searchParams.get("sig") ?? "");
+          const ok = await verifyDocumentSignature(
+            path,
+            url.searchParams.get("exp") ?? "",
+            url.searchParams.get("sig") ?? "",
+          );
           if (!ok) return new Response("Forbidden", { status: 403 });
           return await r2Download("documents", path);
         } catch (error) {

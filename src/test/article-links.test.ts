@@ -121,16 +121,11 @@ describe("unpublished fallback articles are never linked", () => {
   it("excludes them from the link graph and every related list", () => {
     for (const slug of UNPUBLISHED_FALLBACK_SLUGS) {
       expect(linkableArticles.some((a) => a.slug === slug)).toBe(false);
-      for (const link of Object.values(articleLinks))
-        expect(link.related).not.toContain(slug);
+      for (const link of Object.values(articleLinks)) expect(link.related).not.toContain(slug);
       for (const service of fallbackServices)
-        expect(
-          fallbackArticlesForService(service.slug).map((a) => a.slug_en),
-        ).not.toContain(slug);
+        expect(fallbackArticlesForService(service.slug).map((a) => a.slug_en)).not.toContain(slug);
       for (const sector of fallbackSectors)
-        expect(
-          fallbackArticlesForSector(sector.slug).map((a) => a.slug_en),
-        ).not.toContain(slug);
+        expect(fallbackArticlesForSector(sector.slug).map((a) => a.slug_en)).not.toContain(slug);
     }
   });
 });

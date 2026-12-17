@@ -8,17 +8,36 @@ describe("case studies organised by service", () => {
   it("has twenty cases: ten OG cases first, then ten transferred cases", () => {
     expect(caseStudies).toHaveLength(20);
     expect(caseStudies.slice(0, 10).map((c) => c.client)).toEqual([
-      "MCC", "MOnME", "INTEXT", "Mambo", "Go Egypt",
-      "Rokaya Jaheen", "Al Dhafrah", "Cainira", "Savoury", "KGY",
+      "MCC",
+      "MOnME",
+      "INTEXT",
+      "Mambo",
+      "Go Egypt",
+      "Rokaya Jaheen",
+      "Al Dhafrah",
+      "Cainira",
+      "Savoury",
+      "KGY",
     ]);
     expect(caseStudies.slice(10).map((c) => c.client)).toEqual([
-      "Zoser Tech", "Pro English UAE", "RSA+ Qatar", "99 General Trading", "DotLynx",
-      "Egypt National Expo", "TA VIE", "Life EV", "OneStop", "New Life Clinics",
+      "Zoser Tech",
+      "Pro English UAE",
+      "RSA+ Qatar",
+      "99 General Trading",
+      "DotLynx",
+      "Egypt National Expo",
+      "TA VIE",
+      "Life EV",
+      "OneStop",
+      "New Life Clinics",
     ]);
   });
   it("assigns every case to the four Trio Vibe service areas", () => {
     expect(serviceAreas.map((area) => area.id)).toEqual([
-      "marketing-strategy", "branding-design", "content-digital", "websites-apps",
+      "marketing-strategy",
+      "branding-design",
+      "content-digital",
+      "websites-apps",
     ]);
     for (const c of caseStudies) {
       expect(c.serviceAreas).toContain(c.primaryServiceArea);
@@ -41,11 +60,39 @@ describe("case studies organised by service", () => {
   });
   it("keeps transferred source numbers labelled reported", () => {
     const byClient = Object.fromEntries(caseStudies.map((c) => [c.client, c]));
-    expect(byClient["Egypt National Expo"]!.metrics.map((m) => m.value)).toEqual(["EGP 900K", "4M", "50K+", "8K", "4K–5K", "EGP 120M"]);
-    expect(byClient["TA VIE"]!.metrics.map((m) => m.value)).toEqual(["EGP 105K", "6M", "11.7K", "EGP 450K", "1M", "48K"]);
-    expect(byClient["Life EV"]!.metrics.map((m) => m.value)).toEqual(["EGP 25K", "4.7M", "3.6K", "EGP 8M", "1.3M", "20.5K"]);
+    expect(byClient["Egypt National Expo"]!.metrics.map((m) => m.value)).toEqual([
+      "EGP 900K",
+      "4M",
+      "50K+",
+      "8K",
+      "4K–5K",
+      "EGP 120M",
+    ]);
+    expect(byClient["TA VIE"]!.metrics.map((m) => m.value)).toEqual([
+      "EGP 105K",
+      "6M",
+      "11.7K",
+      "EGP 450K",
+      "1M",
+      "48K",
+    ]);
+    expect(byClient["Life EV"]!.metrics.map((m) => m.value)).toEqual([
+      "EGP 25K",
+      "4.7M",
+      "3.6K",
+      "EGP 8M",
+      "1.3M",
+      "20.5K",
+    ]);
     expect(byClient["OneStop"]!.metrics.map((m) => m.value)).toContain("EGP 450K");
-    expect(byClient["New Life Clinics"]!.metrics.map((m) => m.value)).toEqual(["EGP 1M", "13M", "240K+", "EGP 16M+", "3M", "190K+"]);
+    expect(byClient["New Life Clinics"]!.metrics.map((m) => m.value)).toEqual([
+      "EGP 1M",
+      "13M",
+      "240K+",
+      "EGP 16M+",
+      "3M",
+      "190K+",
+    ]);
   });
   it("every case carries objectives, steps and captioned gallery images", () => {
     for (const c of caseStudies) {
@@ -67,22 +114,38 @@ describe("case studies organised by service", () => {
 });
 
 describe("localized identity covers for the five performance cases", () => {
-  const slugs = ["egypt-national-expo", "ta-vie-fashion", "life-ev", "onestop-training", "new-life-clinics"];
+  const slugs = [
+    "egypt-national-expo",
+    "ta-vie-fashion",
+    "life-ev",
+    "onestop-training",
+    "new-life-clinics",
+  ];
   it("ships distinct EN/AR cover files (master + 480) for card and gallery", () => {
     for (const slug of slugs) {
       const c = caseStudies.find((x) => x.slug === slug)!;
-      expect(c.image).toBe(`https://media.triovibe.agency/site/v2/case-studies/${slug}/00-${slug}.webp`);
-      expect(c.image_ar).toBe(`https://media.triovibe.agency/site/v2/case-studies/${slug}/00-${slug}-ar.webp`);
+      expect(c.image).toBe(
+        `https://media.triovibe.agency/site/v2/case-studies/${slug}/00-${slug}.webp`,
+      );
+      expect(c.image_ar).toBe(
+        `https://media.triovibe.agency/site/v2/case-studies/${slug}/00-${slug}-ar.webp`,
+      );
       expect(caseCoverImage(c, true)).toBe(c.image_ar);
       expect(caseCoverImage(c, false)).toBe(c.image);
       const cover = caseDetails[slug]!.gallery[0]!;
-      expect(cover.src).toBe(`https://media.triovibe.agency/site/v2/case-studies/${slug}/00-${slug}.webp`);
-      expect(cover.src_ar).toBe(`https://media.triovibe.agency/site/v2/case-studies/${slug}/00-${slug}-ar.webp`);
+      expect(cover.src).toBe(
+        `https://media.triovibe.agency/site/v2/case-studies/${slug}/00-${slug}.webp`,
+      );
+      expect(cover.src_ar).toBe(
+        `https://media.triovibe.agency/site/v2/case-studies/${slug}/00-${slug}-ar.webp`,
+      );
       expect([cover.w, cover.h]).toEqual([1600, 1200]);
       for (const f of [c.image, c.image_ar!, cover.src, cover.src_ar!]) {
         // Covers live on R2 since public/ was removed from the repo; the
         // responsive -480 variant is derived from the same R2 path.
-        expect(f, f).toMatch(/^https:\/\/media\.triovibe\.agency\/site\/v2\/case-studies\/.+\.webp$/);
+        expect(f, f).toMatch(
+          /^https:\/\/media\.triovibe\.agency\/site\/v2\/case-studies\/.+\.webp$/,
+        );
         expect(f.replace(/\.webp$/, "-480.webp")).toMatch(/-480\.webp$/);
       }
     }
@@ -112,7 +175,9 @@ describe("OG articles and detective system", () => {
       expect(article.title_en.length).toBeGreaterThan(5);
       expect(article.body_ar).toContain("## ملف القضية");
       expect(article.body_en).toContain("## The case file");
-      expect(article.brandCover).toBe(`https://media.triovibe.agency/site/v2/articles/generated/${article.slug}.webp`);
+      expect(article.brandCover).toBe(
+        `https://media.triovibe.agency/site/v2/articles/generated/${article.slug}.webp`,
+      );
     }
   });
   it("defines eight detective roles with Trio Vibe props", () => {

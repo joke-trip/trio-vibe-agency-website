@@ -53,7 +53,9 @@ describe("contact message length (relaxed minimum)", () => {
 
   it("form error names the 2000 ceiling in Arabic and English, with no 10-char minimum", () => {
     const form = read("src/components/sections/contact/contact-form.tsx");
-    expect(form).toContain("Your message is too long — please keep it to 2,000 characters or less.");
+    expect(form).toContain(
+      "Your message is too long — please keep it to 2,000 characters or less.",
+    );
     expect(form).toContain("رسالتك طويلة؛ اختصرها إلى 2000 حرف أو أقل.");
     expect(form).not.toContain("at least 10 characters");
     expect(form).not.toContain("10 حروف على الأقل");

@@ -11,7 +11,13 @@ import { articleOgImage, pageHead, jsonLd, pickOgImage } from "@/components/seo/
 import { MediaImage } from "@/components/ui/media-image";
 import { Cta } from "@/components/ui/cta";
 import { Downloads } from "@/components/sections/downloads";
-import { articleBrandCover, articleLinks, categoryAlias, fallbackArticles, fallbackCategories } from "@/lib/fallback-content";
+import { articleBrandCover } from "@/lib/article-brand-cover";
+import {
+  articleLinks,
+  categoryAlias,
+  fallbackArticles,
+  fallbackCategories,
+} from "@/lib/fallback-content";
 import { localSrcSet } from "@/lib/responsive-image";
 import { contactHref } from "@/lib/contact-prefill";
 import { SHORT_REDIRECTS } from "@/lib/short-redirects";
@@ -38,7 +44,12 @@ export const Route = createFileRoute("/$lang/insights/$slug")({
     // language instead of 404ing or serving a duplicate URL.
     const canonicalSlug = slugFor(content.article, lang);
     if (canonicalSlug && canonicalSlug !== params.slug) {
-      throw redirect({ to: "/$lang/insights/$slug", params: { lang, slug: canonicalSlug }, replace: true, code: 301 });
+      throw redirect({
+        to: "/$lang/insights/$slug",
+        params: { lang, slug: canonicalSlug },
+        replace: true,
+        code: 301,
+      });
     }
     return content;
   },
@@ -48,10 +59,21 @@ export const Route = createFileRoute("/$lang/insights/$slug")({
     // No market suffix on articles: appending "in Egypt, Saudi Arabia &
     // the UAE" to an already long stored seo_title produced ~190-char
     // titles that truncated mid-word. articleSeoTitle caps at 65 chars.
-    const title = article ? articleSeoTitle({ seoTitle: localized(article, "seo_title", lang), title: localized(article, "title", lang) }) : "Articles — Trio Vibe";
+    const title = article
+      ? articleSeoTitle({
+          seoTitle: localized(article, "seo_title", lang),
+          title: localized(article, "title", lang),
+        })
+      : "Articles — Trio Vibe";
     // Extra = excerpt + opening body text, so a short stored excerpt
     // still composes a full snippet from the article's own words.
-    const description = article ? fitMetaDescription(localized(article, "seo_description", lang) || localized(article, "excerpt", lang), lang, `${localized(article, "excerpt", lang)} ${localized(article, "body", lang).slice(0, 600)}`) : "Trio Vibe Articles";
+    const description = article
+      ? fitMetaDescription(
+          localized(article, "seo_description", lang) || localized(article, "excerpt", lang),
+          lang,
+          `${localized(article, "excerpt", lang)} ${localized(article, "body", lang).slice(0, 600)}`,
+        )
+      : "Trio Vibe Articles";
     // Canonical/hreflang use each language's own slug (slug_ar may differ
     // from slug_en on DB articles) instead of blindly swapping the prefix
     // on the visited URL. og:image is a real JPEG, never the SVG cover.
@@ -60,26 +82,102 @@ export const Route = createFileRoute("/$lang/insights/$slug")({
     // The article's own cover: DB cover media when raster, else the
     // generated brand cover the page itself shows. Generic OG only
     // when the article truly has neither.
-    const coverSrc = pickOgImage([loaderData?.cover?.webpSrcSet?.split(" ")[0], loaderData?.cover?.src, article ? articleBrandCover[article.slug_en] : undefined]);
+    const coverSrc = pickOgImage([
+      loaderData?.cover?.webpSrcSet?.split(" ")[0],
+      loaderData?.cover?.src,
+      article ? articleBrandCover[article.slug_en] : undefined,
+    ]);
     const ogImage = article
-      ? articleOgImage({ siteUrl: loaderData?.siteUrl ?? "", title: localized(article, "title", lang), lang, coverSrc })
+      ? articleOgImage({
+          siteUrl: loaderData?.siteUrl ?? "",
+          title: localized(article, "title", lang),
+          lang,
+          coverSrc,
+        })
       : undefined;
-    const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: article ? `/${lang}/insights/${slugFor(article, lang)}` : `/${lang}/insights/${params.slug}`, ...(article ? { alternatePath: `/${lang === "ar" ? "en" : "ar"}/insights/${slugFor(article, lang === "ar" ? "en" : "ar")}` } : {}), title, description, ...(ogImage ? { image: ogImage } : {}), type: "article" });
-    return { ...head, scripts: [jsonLd({ "@context": "https://schema.org", "@graph": [
-      { "@type": "Article", headline: article ? localized(article, "title", lang) : title, description, image: ogImage ? [ogImage] : undefined, datePublished: article?.published_at, dateModified: article?.updated_at, inLanguage: lang, author: { "@type": "Organization", name: "Trio Vibe" }, publisher: { "@type": "Organization", name: "Trio Vibe" } },
-      { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Trio Vibe", item: `${loaderData?.siteUrl ?? ""}/${lang}` }, { "@type": "ListItem", position: 2, name: lang === "ar" ? "المقالات" : "Articles", item: `${loaderData?.siteUrl ?? ""}/${lang}/insights` }, { "@type": "ListItem", position: 3, name: article ? localized(article, "title", lang) : title }] },
-    ] })] };
+    const head = pageHead({
+      lang,
+      siteUrl: loaderData?.siteUrl ?? "",
+      path: article
+        ? `/${lang}/insights/${slugFor(article, lang)}`
+        : `/${lang}/insights/${params.slug}`,
+      ...(article
+        ? {
+            alternatePath: `/${lang === "ar" ? "en" : "ar"}/insights/${slugFor(article, lang === "ar" ? "en" : "ar")}`,
+          }
+        : {}),
+      title,
+      description,
+      ...(ogImage ? { image: ogImage } : {}),
+      type: "article",
+    });
+    return {
+      ...head,
+      scripts: [
+        jsonLd({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Article",
+              headline: article ? localized(article, "title", lang) : title,
+              description,
+              image: ogImage ? [ogImage] : undefined,
+              datePublished: article?.published_at,
+              dateModified: article?.updated_at,
+              inLanguage: lang,
+              author: { "@type": "Organization", name: "Trio Vibe" },
+              publisher: { "@type": "Organization", name: "Trio Vibe" },
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                {
+                  "@type": "ListItem",
+                  position: 1,
+                  name: "Trio Vibe",
+                  item: `${loaderData?.siteUrl ?? ""}/${lang}`,
+                },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: lang === "ar" ? "المقالات" : "Articles",
+                  item: `${loaderData?.siteUrl ?? ""}/${lang}/insights`,
+                },
+                {
+                  "@type": "ListItem",
+                  position: 3,
+                  name: article ? localized(article, "title", lang) : title,
+                },
+              ],
+            },
+          ],
+        }),
+      ],
+    };
   },
   component: ArticleRoute,
 });
 function nodeText(children: React.ReactNode): string {
   if (typeof children === "string" || typeof children === "number") return String(children);
   if (Array.isArray(children)) return children.map(nodeText).join("");
-  if (children && typeof children === "object" && "props" in children) return nodeText((children as { props: { children?: React.ReactNode } }).props.children);
+  if (children && typeof children === "object" && "props" in children)
+    return nodeText((children as { props: { children?: React.ReactNode } }).props.children);
   return "";
 }
 function ArticleRoute() {
-  const { lang, article, category, cover, services, sectors, related, relatedMedia, documents, documentUrls, downloadSection } = Route.useLoaderData();
+  const {
+    lang,
+    article,
+    category,
+    cover,
+    services,
+    sectors,
+    related,
+    relatedMedia,
+    documents,
+    documentUrls,
+    downloadSection,
+  } = Route.useLoaderData();
   // Repair the flattened transferred body (glued headings, collapsed
   // tables, "*1***" lists) into real markdown; see lib/article-body.ts.
   const body = normalizeArticleBody(localized(article, "body", lang), lang);
@@ -89,12 +187,23 @@ function ArticleRoute() {
   const localArticle = fallbackArticles.find((item) => item.slug_en === article.slug_en);
   const otherLang = lang === "ar" ? "en" : "ar";
   const canonicalCategory = category
-    ? fallbackCategories.find((item) => item.slug === (categoryAlias[category.slug] ?? category.slug))
-    : (localArticle ? fallbackCategories.find((item) => item.id === localArticle.category_id) : undefined);
-  const categoryLabel = canonicalCategory ? localized(canonicalCategory, "title", lang)
-    : category ? localized(category, "title", lang) : (lang === "ar" ? "المقالات" : "Articles");
+    ? fallbackCategories.find(
+        (item) => item.slug === (categoryAlias[category.slug] ?? category.slug),
+      )
+    : localArticle
+      ? fallbackCategories.find((item) => item.id === localArticle.category_id)
+      : undefined;
+  const categoryLabel = canonicalCategory
+    ? localized(canonicalCategory, "title", lang)
+    : category
+      ? localized(category, "title", lang)
+      : lang === "ar"
+        ? "المقالات"
+        : "Articles";
   const ogSeed = ogArticleSeeds.find((item) => item.slug === article.slug_en);
-  const detectiveRole = ogSeed ? detectiveRoleById(ogSeed.role) : detectiveRoleForCategory(category?.slug ?? "");
+  const detectiveRole = ogSeed
+    ? detectiveRoleById(ogSeed.role)
+    : detectiveRoleForCategory(category?.slug ?? "");
   const toc = headings(body);
   // Deterministic heading ids keyed by source line. A render-time counter
   // increments again when React re-renders the markdown subtree during
@@ -111,10 +220,13 @@ function ArticleRoute() {
     });
   }
   const idForHeading = (node: unknown, text: string) => {
-    const line = (node as { position?: { start?: { line?: number } } } | undefined)?.position?.start?.line;
+    const line = (node as { position?: { start?: { line?: number } } } | undefined)?.position?.start
+      ?.line;
     return (line ? headingIdByLine.get(line) : undefined) ?? headingId(text.trim());
   };
-  useEffect(() => { trackEvent("article_read", { language: lang }); }, [lang, article.id]);
+  useEffect(() => {
+    trackEvent("article_read", { language: lang });
+  }, [lang, article.id]);
   // TOC anchors: scroll through Lenis when it is active — a native
   // smooth jump started during a Lenis wheel animation is overridden
   // by it, so the first click changed the hash without moving. Keep
@@ -130,17 +242,363 @@ function ArticleRoute() {
     History.prototype.replaceState.call(window.history, window.history.state, "", `#${id}`);
     scrollToElement(target);
   };
-  return <main className="container-site pb-16 page-top">
-    <nav aria-label={lang === "ar" ? "مسار التنقل" : "Breadcrumb"} className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><SmartLink className="inline-flex min-h-11 min-w-11 items-center justify-center" href={`/${lang}`}>Trio Vibe</SmartLink><span aria-hidden>/</span><SmartLink className="inline-flex min-h-11 min-w-11 items-center justify-center" href={`/${lang}/insights`}>{lang === "ar" ? "المقالات" : "Articles"}</SmartLink>{category ? <><span aria-hidden>/</span><SmartLink className="inline-flex min-h-11 min-w-11 items-center justify-center" href={`/${lang}/insights/category/${category.slug}`}>{localized(category, "title", lang)}</SmartLink></> : null}</nav>
-    <article><header className="mt-12 max-w-5xl"><p className="eyebrow">{categoryLabel}</p><h1 className="article-title mt-5 font-display leading-[1.02]">{localized(article, "title", lang)}</h1><p className="mt-7 max-w-3xl text-lg leading-8 text-muted-foreground">{localized(article, "excerpt", lang)}</p><div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground"><span>{lang === "ar" ? "بقلم" : "By"} <SmartLink href={`/${lang}/about`} className="inline-flex min-h-11 min-w-11 items-center justify-center text-primary">Trio Vibe</SmartLink></span>{article.published_at ? <span>{lang === "ar" ? "نُشر" : "Published"} <time dateTime={article.published_at}><bdi>{formatDate(article.published_at, lang)}</bdi></time></span> : null}<span><bdi>{readingTimeLabel(minutes, lang)}</bdi></span>{article.published_at && article.updated_at > article.published_at ? <span>{lang === "en" ? "Updated" : "تحديث"} <time dateTime={article.updated_at}><bdi>{formatDate(article.updated_at, lang)}</bdi></time></span> : null}<SmartLink href={`/${otherLang}/insights/${slugFor(article, otherLang)}`} hrefLang={otherLang} lang={otherLang} className="inline-flex min-h-11 min-w-11 items-center justify-center text-primary">{otherLang === "en" ? "Read in English" : "اقرأ بالعربية"}</SmartLink></div></header>
-      <div className="mt-10 max-w-3xl"><DetectiveRoleCard role={detectiveRole} lang={lang} compact /></div>
-      <div className="mt-12">{articleBrandCover[article.slug_en] ? <div className="aspect-video overflow-hidden rounded-2xl border border-border"><img src={articleBrandCover[article.slug_en]} srcSet={localSrcSet(articleBrandCover[article.slug_en]!)} sizes="(max-width: 768px) 100vw, 960px" fetchPriority="high" alt={lang === "ar" ? `غلاف مقال: ${article.title_ar}` : `Article cover: ${article.title_en}`} width={1200} height={675} loading="eager" decoding="async" className="h-full w-full bg-black object-contain" /></div> : cover ? <MediaImage media={cover} lang={lang} eager textSafe className="aspect-[16/9]! rounded-2xl border border-border" /> : <div className="grid aspect-video place-items-center rounded-2xl border border-border bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.2),transparent_60%)]"><span className="font-display text-6xl text-primary">Trio Vibe</span></div>}</div>
-      {minutes >= 6 && localized(article, "excerpt", lang) ? <section aria-label={lang === "ar" ? "الخلاصة التنفيذية" : "Executive summary"} className="mt-10 max-w-3xl rounded-2xl border border-border bg-card p-6 md:p-8"><h2 className="eyebrow">{lang === "ar" ? "الخلاصة التنفيذية" : "Executive summary"}</h2><p className="mt-3 leading-8 text-muted-foreground">{localized(article, "excerpt", lang)}</p>{toc.some((item) => item.level === 2) ? <><p className="mt-5 text-sm font-semibold">{lang === "ar" ? "يغطي المقال:" : "In this article:"}</p><ul className="mt-2 grid gap-1 text-sm leading-7 text-muted-foreground">{toc.filter((item) => item.level === 2).slice(0, 5).map((item) => <li key={item.id}><a href={`#${item.id}`} onClick={(event) => jumpToHeading(event, item.id)} className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-primary">{item.title}</a></li>)}</ul></> : null}</section> : null}
-      {toc.length > 2 ? <details className="mt-10 rounded-2xl border border-border bg-card p-5 lg:hidden"><summary className="flex min-h-11 cursor-pointer items-center font-semibold">{lang === "en" ? "On this page" : "في هذه الصفحة"}</summary><ol className="mt-3 grid gap-1 text-sm text-muted-foreground">{toc.map((item) => <li key={item.id} style={{ paddingInlineStart: item.level === 3 ? "1rem" : 0 }}><a href={`#${item.id}`} onClick={(event) => jumpToHeading(event, item.id)} className="inline-flex min-h-11 min-w-11 items-center hover:text-primary">{item.title}</a></li>)}</ol></details> : null}
-      <div className="mt-14 grid gap-12 lg:grid-cols-[0.28fr_0.72fr]">{toc.length > 2 ? <nav aria-label={lang === "en" ? "On this page" : "في هذه الصفحة"} className="hidden h-fit lg:sticky lg:top-28 lg:block"><p className="eyebrow">{lang === "en" ? "On this page" : "في هذه الصفحة"}</p><ol className="mt-5 grid max-h-[calc(100vh-12rem)] gap-1 overflow-y-auto pe-2 text-sm text-muted-foreground">{toc.map((item) => <li key={item.id} style={{ paddingInlineStart: item.level === 3 ? "1rem" : 0 }}><a href={`#${item.id}`} onClick={(event) => jumpToHeading(event, item.id)} className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-primary">{item.title}</a></li>)}</ol></nav> : <div />}<div className="prose-article max-w-[70ch]"><ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h2: ({ node, children }) => <h2 id={idForHeading(node, nodeText(children))} className="scroll-mt-28">{children}</h2>, h3: ({ node, children }) => <h3 id={idForHeading(node, nodeText(children))} className="scroll-mt-28">{children}</h3>, th: ({ children }) => <th scope="col">{children}</th>, a: ({ href, children }) => href ? <SmartLink href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{children}</SmartLink> : <a>{children}</a> }}>{body}</ReactMarkdown>{article.source_name && article.source_url ? <div className="mt-12 rounded-xl border border-border p-5 text-sm"><p className="font-semibold text-foreground">{lang === "en" ? "Original source" : "المصدر الأصلي"}</p><a href={article.source_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-primary">{article.source_name}</a>{article.news_date ? <time className="ms-3 text-muted-foreground" dir="ltr">{article.news_date}</time> : null}</div> : null}</div></div>
-    </article>
-    {(services.length || sectors.length || related.length) ? <aside className="mt-14 border-t border-border pt-10"><h2 className="font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">{lang === "en" ? "Keep exploring" : "تابع الاستكشاف"}</h2><div className="mt-7 grid gap-4 md:grid-cols-2">{services.map((service) => <SmartLink key={service.id} href={`/${lang}/services/${service.slug}`} aria-label={`${lang === "ar" ? "خدمة" : "Service"}: ${localized(service, "title", lang)}`} className="flex min-h-11 items-center rounded-xl border border-border p-5 hover:border-primary">{localized(service, "title", lang)}</SmartLink>)}{sectors.map((sector) => <SmartLink key={sector.id} href={`/${lang}/work/${sector.slug}`} aria-label={`${lang === "ar" ? "قطاع أعمال" : "Work sector"}: ${localized(sector, "name", lang)}`} className="flex min-h-11 items-center rounded-xl border border-border p-5 hover:border-primary">{localized(sector, "name", lang)}</SmartLink>)}{articleLinks[article.slug_en] ? <SmartLink href={`/${lang}/markets/${articleLinks[article.slug_en]!.market}`} className="flex min-h-11 items-center rounded-xl border border-border p-5 hover:border-primary">{lang === "ar" ? ({ egypt: "وكالة تسويق في مصر", "saudi-arabia": "وكالة تسويق في السعودية", uae: "وكالة تسويق في الإمارات" } as Record<string, string>)[articleLinks[article.slug_en]!.market] : ({ egypt: "Marketing agency in Egypt", "saudi-arabia": "Marketing agency in Saudi Arabia", uae: "Marketing agency in the UAE" } as Record<string, string>)[articleLinks[article.slug_en]!.market]}</SmartLink> : null}{related.map((item) => <SmartLink key={item.id} href={`/${lang}/insights/${slugFor(item, lang)}`} aria-label={`${lang === "ar" ? "مقال مرتبط" : "Related article"}: ${localized(item, "title", lang)}`} className="flex min-h-11 items-center gap-4 overflow-hidden rounded-xl border border-border p-3 hover:border-primary">{item.cover_media_id && relatedMedia?.[item.cover_media_id] ? <span className="w-24 shrink-0 overflow-hidden rounded-lg"><MediaImage media={relatedMedia[item.cover_media_id]} lang={lang} textSafe className="aspect-[16/9]!" /></span> : null}<span className="font-medium leading-7">{localized(item, "title", lang)}</span></SmartLink>)}</div></aside> : null}
-    {downloadSection ? <Downloads section={downloadSection} documents={documents} urls={documentUrls} lang={lang} /> : null}
-    <div className="mt-14 flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-primary/30 p-8"><div><h2 className="max-w-2xl font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">{lang === "en" ? "Want this checked on your own brand?" : "عايز نفحص ده على علامتك؟"}</h2><p className="mt-2 max-w-xl leading-7 text-muted-foreground">{lang === "en" ? "Book a marketing diagnostic: we review your current position and name the first fix, before any package commitment." : "احجز تشخيص تسويقي: نراجع وضعك الحالي ونسمي أول إصلاح، قبل أي التزام بباقة."}</p></div><span onClick={() => trackEvent("diagnostic_click", { location: "article", article: article.slug_en })}><Cta href={contactHref(lang, { intent: "diagnostic", summary: lang === "ar" ? `أريد تشخيص تسويقي بعد قراءة مقال: ${article.title_ar}` : `I would like a marketing diagnostic after reading: ${article.title_en}` })}>{lang === "en" ? "Book a marketing diagnostic" : "احجز تشخيص تسويقي"}</Cta></span></div>
-  </main>;
+  return (
+    <main className="container-site pb-16 page-top">
+      <nav
+        aria-label={lang === "ar" ? "مسار التنقل" : "Breadcrumb"}
+        className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+      >
+        <SmartLink
+          className="inline-flex min-h-11 min-w-11 items-center justify-center"
+          href={`/${lang}`}
+        >
+          Trio Vibe
+        </SmartLink>
+        <span aria-hidden>/</span>
+        <SmartLink
+          className="inline-flex min-h-11 min-w-11 items-center justify-center"
+          href={`/${lang}/insights`}
+        >
+          {lang === "ar" ? "المقالات" : "Articles"}
+        </SmartLink>
+        {category ? (
+          <>
+            <span aria-hidden>/</span>
+            <SmartLink
+              className="inline-flex min-h-11 min-w-11 items-center justify-center"
+              href={`/${lang}/insights/category/${category.slug}`}
+            >
+              {localized(category, "title", lang)}
+            </SmartLink>
+          </>
+        ) : null}
+      </nav>
+      <article>
+        <header className="mt-12 max-w-5xl">
+          <p className="eyebrow">{categoryLabel}</p>
+          <h1 className="article-title mt-5 font-display leading-[1.02]">
+            {localized(article, "title", lang)}
+          </h1>
+          <p className="mt-7 max-w-3xl text-lg leading-8 text-muted-foreground">
+            {localized(article, "excerpt", lang)}
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+            <span>
+              {lang === "ar" ? "بقلم" : "By"}{" "}
+              <SmartLink
+                href={`/${lang}/about`}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center text-primary"
+              >
+                Trio Vibe
+              </SmartLink>
+            </span>
+            {article.published_at ? (
+              <span>
+                {lang === "ar" ? "نُشر" : "Published"}{" "}
+                <time dateTime={article.published_at}>
+                  <bdi>{formatDate(article.published_at, lang)}</bdi>
+                </time>
+              </span>
+            ) : null}
+            <span>
+              <bdi>{readingTimeLabel(minutes, lang)}</bdi>
+            </span>
+            {article.published_at && article.updated_at > article.published_at ? (
+              <span>
+                {lang === "en" ? "Updated" : "تحديث"}{" "}
+                <time dateTime={article.updated_at}>
+                  <bdi>{formatDate(article.updated_at, lang)}</bdi>
+                </time>
+              </span>
+            ) : null}
+            <SmartLink
+              href={`/${otherLang}/insights/${slugFor(article, otherLang)}`}
+              hrefLang={otherLang}
+              lang={otherLang}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center text-primary"
+            >
+              {otherLang === "en" ? "Read in English" : "اقرأ بالعربية"}
+            </SmartLink>
+          </div>
+        </header>
+        <div className="mt-10 max-w-3xl">
+          <DetectiveRoleCard role={detectiveRole} lang={lang} compact />
+        </div>
+        <div className="mt-12">
+          {articleBrandCover[article.slug_en] ? (
+            <div className="aspect-video overflow-hidden rounded-2xl border border-border">
+              <img
+                src={articleBrandCover[article.slug_en]}
+                srcSet={localSrcSet(articleBrandCover[article.slug_en]!)}
+                sizes="(max-width: 768px) 100vw, 960px"
+                fetchPriority="high"
+                alt={
+                  lang === "ar"
+                    ? `غلاف مقال: ${article.title_ar}`
+                    : `Article cover: ${article.title_en}`
+                }
+                width={1200}
+                height={675}
+                loading="eager"
+                decoding="async"
+                className="h-full w-full bg-black object-contain"
+              />
+            </div>
+          ) : cover ? (
+            <MediaImage
+              media={cover}
+              lang={lang}
+              eager
+              textSafe
+              className="aspect-[16/9]! rounded-2xl border border-border"
+            />
+          ) : (
+            <div className="grid aspect-video place-items-center rounded-2xl border border-border bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.2),transparent_60%)]">
+              <span className="font-display text-6xl text-primary">Trio Vibe</span>
+            </div>
+          )}
+        </div>
+        {minutes >= 6 && localized(article, "excerpt", lang) ? (
+          <section
+            aria-label={lang === "ar" ? "الخلاصة التنفيذية" : "Executive summary"}
+            className="mt-10 max-w-3xl rounded-2xl border border-border bg-card p-6 md:p-8"
+          >
+            <h2 className="eyebrow">{lang === "ar" ? "الخلاصة التنفيذية" : "Executive summary"}</h2>
+            <p className="mt-3 leading-8 text-muted-foreground">
+              {localized(article, "excerpt", lang)}
+            </p>
+            {toc.some((item) => item.level === 2) ? (
+              <>
+                <p className="mt-5 text-sm font-semibold">
+                  {lang === "ar" ? "يغطي المقال:" : "In this article:"}
+                </p>
+                <ul className="mt-2 grid gap-1 text-sm leading-7 text-muted-foreground">
+                  {toc
+                    .filter((item) => item.level === 2)
+                    .slice(0, 5)
+                    .map((item) => (
+                      <li key={item.id}>
+                        <a
+                          href={`#${item.id}`}
+                          onClick={(event) => jumpToHeading(event, item.id)}
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-primary"
+                        >
+                          {item.title}
+                        </a>
+                      </li>
+                    ))}
+                </ul>
+              </>
+            ) : null}
+          </section>
+        ) : null}
+        {toc.length > 2 ? (
+          <details className="mt-10 rounded-2xl border border-border bg-card p-5 lg:hidden">
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
+              {lang === "en" ? "On this page" : "في هذه الصفحة"}
+            </summary>
+            <ol className="mt-3 grid gap-1 text-sm text-muted-foreground">
+              {toc.map((item) => (
+                <li key={item.id} style={{ paddingInlineStart: item.level === 3 ? "1rem" : 0 }}>
+                  <a
+                    href={`#${item.id}`}
+                    onClick={(event) => jumpToHeading(event, item.id)}
+                    className="inline-flex min-h-11 min-w-11 items-center hover:text-primary"
+                  >
+                    {item.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        ) : null}
+        <div className="mt-14 grid gap-12 lg:grid-cols-[0.28fr_0.72fr]">
+          {toc.length > 2 ? (
+            <nav
+              aria-label={lang === "en" ? "On this page" : "في هذه الصفحة"}
+              className="hidden h-fit lg:sticky lg:top-28 lg:block"
+            >
+              <p className="eyebrow">{lang === "en" ? "On this page" : "في هذه الصفحة"}</p>
+              <ol className="mt-5 grid max-h-[calc(100vh-12rem)] gap-1 overflow-y-auto pe-2 text-sm text-muted-foreground">
+                {toc.map((item) => (
+                  <li key={item.id} style={{ paddingInlineStart: item.level === 3 ? "1rem" : 0 }}>
+                    <a
+                      href={`#${item.id}`}
+                      onClick={(event) => jumpToHeading(event, item.id)}
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-primary"
+                    >
+                      {item.title}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          ) : (
+            <div />
+          )}
+          <div className="prose-article max-w-[70ch]">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                h2: ({ node, children }) => (
+                  <h2 id={idForHeading(node, nodeText(children))} className="scroll-mt-28">
+                    {children}
+                  </h2>
+                ),
+                h3: ({ node, children }) => (
+                  <h3 id={idForHeading(node, nodeText(children))} className="scroll-mt-28">
+                    {children}
+                  </h3>
+                ),
+                th: ({ children }) => <th scope="col">{children}</th>,
+                a: ({ href, children }) =>
+                  href ? (
+                    <SmartLink
+                      href={href}
+                      {...(href.startsWith("http")
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : {})}
+                    >
+                      {children}
+                    </SmartLink>
+                  ) : (
+                    <a>{children}</a>
+                  ),
+              }}
+            >
+              {body}
+            </ReactMarkdown>
+            {article.source_name && article.source_url ? (
+              <div className="mt-12 rounded-xl border border-border p-5 text-sm">
+                <p className="font-semibold text-foreground">
+                  {lang === "en" ? "Original source" : "المصدر الأصلي"}
+                </p>
+                <a
+                  href={article.source_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-block text-primary"
+                >
+                  {article.source_name}
+                </a>
+                {article.news_date ? (
+                  <time className="ms-3 text-muted-foreground" dir="ltr">
+                    {article.news_date}
+                  </time>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </article>
+      {services.length || sectors.length || related.length ? (
+        <aside className="mt-14 border-t border-border pt-10">
+          <h2 className="font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">
+            {lang === "en" ? "Keep exploring" : "تابع الاستكشاف"}
+          </h2>
+          <div className="mt-7 grid gap-4 md:grid-cols-2">
+            {services.map((service) => (
+              <SmartLink
+                key={service.id}
+                href={`/${lang}/services/${service.slug}`}
+                aria-label={`${lang === "ar" ? "خدمة" : "Service"}: ${localized(service, "title", lang)}`}
+                className="flex min-h-11 items-center rounded-xl border border-border p-5 hover:border-primary"
+              >
+                {localized(service, "title", lang)}
+              </SmartLink>
+            ))}
+            {sectors.map((sector) => (
+              <SmartLink
+                key={sector.id}
+                href={`/${lang}/work/${sector.slug}`}
+                aria-label={`${lang === "ar" ? "قطاع أعمال" : "Work sector"}: ${localized(sector, "name", lang)}`}
+                className="flex min-h-11 items-center rounded-xl border border-border p-5 hover:border-primary"
+              >
+                {localized(sector, "name", lang)}
+              </SmartLink>
+            ))}
+            {articleLinks[article.slug_en] ? (
+              <SmartLink
+                href={`/${lang}/markets/${articleLinks[article.slug_en]!.market}`}
+                className="flex min-h-11 items-center rounded-xl border border-border p-5 hover:border-primary"
+              >
+                {lang === "ar"
+                  ? (
+                      {
+                        egypt: "وكالة تسويق في مصر",
+                        "saudi-arabia": "وكالة تسويق في السعودية",
+                        uae: "وكالة تسويق في الإمارات",
+                      } as Record<string, string>
+                    )[articleLinks[article.slug_en]!.market]
+                  : (
+                      {
+                        egypt: "Marketing agency in Egypt",
+                        "saudi-arabia": "Marketing agency in Saudi Arabia",
+                        uae: "Marketing agency in the UAE",
+                      } as Record<string, string>
+                    )[articleLinks[article.slug_en]!.market]}
+              </SmartLink>
+            ) : null}
+            {related.map((item) => (
+              <SmartLink
+                key={item.id}
+                href={`/${lang}/insights/${slugFor(item, lang)}`}
+                aria-label={`${lang === "ar" ? "مقال مرتبط" : "Related article"}: ${localized(item, "title", lang)}`}
+                className="flex min-h-11 items-center gap-4 overflow-hidden rounded-xl border border-border p-3 hover:border-primary"
+              >
+                {item.cover_media_id && relatedMedia?.[item.cover_media_id] ? (
+                  <span className="w-24 shrink-0 overflow-hidden rounded-lg">
+                    <MediaImage
+                      media={relatedMedia[item.cover_media_id]}
+                      lang={lang}
+                      textSafe
+                      className="aspect-[16/9]!"
+                    />
+                  </span>
+                ) : null}
+                <span className="font-medium leading-7">{localized(item, "title", lang)}</span>
+              </SmartLink>
+            ))}
+          </div>
+        </aside>
+      ) : null}
+      {downloadSection ? (
+        <Downloads
+          section={downloadSection}
+          documents={documents}
+          urls={documentUrls}
+          lang={lang}
+        />
+      ) : null}
+      <div className="mt-14 flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-primary/30 p-8">
+        <div>
+          <h2 className="max-w-2xl font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">
+            {lang === "en" ? "Want this checked on your own brand?" : "عايز نفحص ده على علامتك؟"}
+          </h2>
+          <p className="mt-2 max-w-xl leading-7 text-muted-foreground">
+            {lang === "en"
+              ? "Book a marketing diagnostic: we review your current position and name the first fix, before any package commitment."
+              : "احجز تشخيص تسويقي: نراجع وضعك الحالي ونسمي أول إصلاح، قبل أي التزام بباقة."}
+          </p>
+        </div>
+        <span
+          onClick={() =>
+            trackEvent("diagnostic_click", { location: "article", article: article.slug_en })
+          }
+        >
+          <Cta
+            href={contactHref(lang, {
+              intent: "diagnostic",
+              summary:
+                lang === "ar"
+                  ? `أريد تشخيص تسويقي بعد قراءة مقال: ${article.title_ar}`
+                  : `I would like a marketing diagnostic after reading: ${article.title_en}`,
+            })}
+          >
+            {lang === "en" ? "Book a marketing diagnostic" : "احجز تشخيص تسويقي"}
+          </Cta>
+        </span>
+      </div>
+    </main>
+  );
 }

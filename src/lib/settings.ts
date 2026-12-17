@@ -44,7 +44,10 @@ export function parseSettings(rows: SettingsRow[], lang: Lang, siteUrl: string) 
     description_en: "",
     description_ar: "",
   } satisfies SeoSettings);
-  const analytics = setting(rows, "analytics", { ga4_id: "", meta_pixel_id: "" } satisfies AnalyticsSettings);
+  const analytics = setting(rows, "analytics", {
+    ga4_id: "",
+    meta_pixel_id: "",
+  } satisfies AnalyticsSettings);
   return { lang, siteUrl, brand, contact, seo, analytics };
 }
 

@@ -17,7 +17,12 @@ export function readingTime(markdown: string) {
 }
 
 export function headingId(title: string) {
-  return title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "section";
+  return (
+    title
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, "-")
+      .replace(/^-+|-+$/g, "") || "section"
+  );
 }
 export function headings(markdown: string) {
   const seen = new Map<string, number>();
@@ -40,11 +45,15 @@ export function headings(markdown: string) {
 
 export function preferredLanguage(acceptLanguage: string | null | undefined): Lang {
   if (!acceptLanguage) return "ar";
-  const entries = acceptLanguage.split(",").map((part) => {
-    const [tag, ...params] = part.trim().split(";");
-    const quality = params.map((param) => /^q=([0-9.]+)$/.exec(param.trim())?.[1]).find(Boolean);
-    return { tag: (tag ?? "").toLowerCase(), quality: quality ? Number(quality) : 1 };
-  }).filter((entry) => entry.tag && entry.quality > 0).sort((a, b) => b.quality - a.quality);
+  const entries = acceptLanguage
+    .split(",")
+    .map((part) => {
+      const [tag, ...params] = part.trim().split(";");
+      const quality = params.map((param) => /^q=([0-9.]+)$/.exec(param.trim())?.[1]).find(Boolean);
+      return { tag: (tag ?? "").toLowerCase(), quality: quality ? Number(quality) : 1 };
+    })
+    .filter((entry) => entry.tag && entry.quality > 0)
+    .sort((a, b) => b.quality - a.quality);
   for (const entry of entries) {
     if (entry.tag === "ar" || entry.tag.startsWith("ar-")) return "ar";
     if (entry.tag === "en" || entry.tag.startsWith("en-")) return "en";
@@ -63,21 +72,31 @@ export function formatNumber(value: number, lang: Lang) {
 export function readingTimeLabel(minutes: number, lang: Lang) {
   if (lang === "en") return `${formatNumber(minutes, lang)} min read`;
   switch (arabicPlural.select(minutes)) {
-    case "one": return "دقيقة قراءة واحدة";
-    case "two": return "دقيقتا قراءة";
-    case "few": return `${formatNumber(minutes, lang)} دقائق قراءة`;
-    default: return `${formatNumber(minutes, lang)} دقيقة قراءة`;
+    case "one":
+      return "دقيقة قراءة واحدة";
+    case "two":
+      return "دقيقتا قراءة";
+    case "few":
+      return `${formatNumber(minutes, lang)} دقائق قراءة`;
+    default:
+      return `${formatNumber(minutes, lang)} دقيقة قراءة`;
   }
 }
 export function articlesFoundLabel(total: number, lang: Lang) {
   if (lang === "en") return `${formatNumber(total, lang)} article${total === 1 ? "" : "s"} found`;
   switch (arabicPlural.select(total)) {
-    case "zero": return "لم نجد مقالات";
-    case "one": return "وجدنا مقالًا واحدًا";
-    case "two": return "وجدنا مقالين";
-    case "few": return `وجدنا ${formatNumber(total, lang)} مقالات`;
-    case "many": return `وجدنا ${formatNumber(total, lang)} مقالًا`;
-    default: return `وجدنا ${formatNumber(total, lang)} مقال`;
+    case "zero":
+      return "لم نجد مقالات";
+    case "one":
+      return "وجدنا مقالًا واحدًا";
+    case "two":
+      return "وجدنا مقالين";
+    case "few":
+      return `وجدنا ${formatNumber(total, lang)} مقالات`;
+    case "many":
+      return `وجدنا ${formatNumber(total, lang)} مقالًا`;
+    default:
+      return `وجدنا ${formatNumber(total, lang)} مقال`;
   }
 }
 // Arabic month names with Western digits (the site's numeral style),
@@ -85,5 +104,9 @@ export function articlesFoundLabel(total: number, lang: Lang) {
 export function formatDate(iso: string, lang: Lang) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "short", year: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
 }

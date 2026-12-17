@@ -27,7 +27,13 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
 // holds a session; anonymous visitors skip the Supabase JS download.
 const attachSupabaseAuth = createMiddleware({ type: "function" }).client(async ({ next }) => {
   let hasToken = false;
-  try { hasToken = typeof window !== "undefined" && Object.keys(window.localStorage).some((k) => k.includes("auth-token")); } catch { /* private mode */ }
+  try {
+    hasToken =
+      typeof window !== "undefined" &&
+      Object.keys(window.localStorage).some((k) => k.includes("auth-token"));
+  } catch {
+    /* private mode */
+  }
   if (!hasToken) return next({ headers: {} });
   const { supabase } = await import("@/integrations/supabase/client");
   const { data } = await supabase.auth.getSession();

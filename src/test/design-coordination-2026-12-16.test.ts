@@ -5,22 +5,31 @@ import { describe, expect, it } from "vitest";
 // Design coordination round (2026-12-16): one button family incl. icon
 // member, monotonic radius scale, semantic control tokens, base-layer
 // touch floor, shared Lightbox on case pages, no decorative red.
-const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
+// Source assertions compare against whitespace-compacted source so
+// Prettier formatting (line wraps, spacing around punctuation) does
+// not break them; expectations below are written in the same compact
+// form. Content is unchanged — only whitespace is normalized.
+const compactSource = (source: string) =>
+  source
+    .replace(/\s+/g, " ")
+    .replace(/ ?([{}();:,]) ?/g, "$1")
+    .replace(/ \./g, ".");
+const read = (path: string) => compactSource(readFileSync(join(process.cwd(), path), "utf8"));
 const css = read("src/styles.css");
 
 describe("design tokens", () => {
   it("radius scale is monotonic: xl 16, 2xl 20, 3xl 28", () => {
-    expect(css).toContain("--radius-xl: calc(var(--radius) + 4px)");
-    expect(css).toContain("--radius-2xl: calc(var(--radius) + 8px)");
-    expect(css).toContain("--radius-3xl: calc(var(--radius) + 16px)");
+    expect(css).toContain("--radius-xl:calc(var(--radius)+ 4px)");
+    expect(css).toContain("--radius-2xl:calc(var(--radius)+ 8px)");
+    expect(css).toContain("--radius-3xl:calc(var(--radius)+ 16px)");
   });
 
   it("brand colour utilities and semantic control tokens exist once", () => {
-    expect(css).toContain("--color-orange-soft: var(--brand-orange-soft)");
+    expect(css).toContain("--color-orange-soft:var(--brand-orange-soft)");
     expect(css).toContain("--gradient-cta:linear-gradient(120deg");
     expect(css).toContain("--focus-offset:2px");
-    expect(css).toContain("--dur-press:.16s");
-    expect(css).toContain("--dur-menu:.24s");
+    expect(css).toContain("--dur-press:0.16s");
+    expect(css).toContain("--dur-menu:0.24s");
     expect(css).toContain("--radius-input:1rem");
   });
 
@@ -43,17 +52,19 @@ describe("button family", () => {
     expect(css).not.toContain("label{min-height:44px}");
     expect(css).not.toContain(".btn-primary,.btn-secondary{min-height:3rem}");
     // The 44px floor lives in @layer base so utilities win.
-    expect(css).toContain('a, button, summary, [role="button"] { min-height: 44px; }');
+    expect(css).toContain('a,button,summary,[role="button"]{min-height:44px;}');
   });
 
   it("dead red pins and the misnamed hdr-red token are gone", () => {
     expect(css).not.toContain("--hdr-red");
     expect(css).not.toContain(".cta-pin");
-    expect(css).not.toContain("oklch(55% .21 25)");
+    expect(css).not.toContain("oklch(55%.21 25)");
   });
 
   it("h4 joins the Arabic heading face", () => {
-    expect(css).toContain('html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] h4');
+    expect(css).toContain(
+      'html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] h4',
+    );
   });
 
   it("Arabic letter-spacing reset spares LTR islands", () => {
@@ -69,7 +80,7 @@ describe("button family", () => {
 describe("component coordination", () => {
   it("case pages use the shared Lightbox, not a local dialog", () => {
     const page = read("src/routes/$lang.work.case.$slug.tsx");
-    expect(page).toContain('import { Lightbox } from "@/components/ui/lightbox"');
+    expect(page).toContain('import{Lightbox}from "@/components/ui/lightbox"');
     expect(page).toContain("<Lightbox items={lightboxItems}");
     expect(page).not.toContain('aria-modal="true"');
   });
@@ -89,7 +100,7 @@ describe("component coordination", () => {
 
   it("BrandSelect accessible name includes the selected value", () => {
     const select = read("src/components/ui/brand-select.tsx");
-    expect(select).toContain('aria-labelledby": `${labelId} ${listId}-value`');
+    expect(select).toContain('aria-labelledby":`${labelId}${listId}-value`');
   });
 
   it("service slider pause exposes aria-pressed", () => {

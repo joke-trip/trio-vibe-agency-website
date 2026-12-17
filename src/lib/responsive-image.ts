@@ -7,7 +7,8 @@ export function localSrcSet(src: string): string | undefined {
   return `${src.replace(/\.webp$/, "-480.webp")} 480w, ${src} 960w`;
 }
 export function localThumb(src: string): string {
-  if (!/\/site\/v2\/(case-studies|articles)\/.+\.webp$/.test(src) || src.includes("-480.")) return src;
+  if (!/\/site\/v2\/(case-studies|articles)\/.+\.webp$/.test(src) || src.includes("-480."))
+    return src;
   return src.replace(/\.webp$/, "-480.webp");
 }
 

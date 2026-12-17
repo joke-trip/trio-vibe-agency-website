@@ -6,7 +6,10 @@
 // (dynamic import) only by the article page. Regenerate by recomputing
 // depth = en+ar length and readingMinutes(normalizeArticleBody(...))
 // per slug; src/test/og-article-meta.test.ts fails if this drifts.
-export const ogArticleMeta: Record<string, { depth: number; minutesEn: number; minutesAr: number }> = {
+export const ogArticleMeta: Record<
+  string,
+  { depth: number; minutesEn: number; minutesAr: number }
+> = {
   "agency-cost": { depth: 39873, minutesEn: 18, minutesAr: 15 },
   "b2b-buying-committee": { depth: 40687, minutesEn: 19, minutesAr: 15 },
   "b2b-marketing-target-accounts": { depth: 35618, minutesEn: 17, minutesAr: 14 },

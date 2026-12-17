@@ -16,28 +16,48 @@ function NotFoundComponent() {
       </a>
       <header className="border-b border-border">
         <div className="container-site flex min-h-16 flex-col justify-center gap-1 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
-          <Link to="/$lang" params={{ lang }} className="flex min-h-11 items-center font-display text-xl font-bold text-primary">
+          <Link
+            to="/$lang"
+            params={{ lang }}
+            className="flex min-h-11 items-center font-display text-xl font-bold text-primary"
+          >
             Trio Vibe
           </Link>
-          <nav aria-label={ar ? "التنقل الرئيسي" : "Main navigation"} className="no-scrollbar -mx-1 flex max-w-full flex-nowrap gap-1 overflow-x-auto px-1 text-sm text-muted-foreground sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-            {([
-              ["/$lang", ar ? "الرئيسية" : "Home"],
-              ["/$lang/work", ar ? "معرض الأعمال" : "Portfolio"],
-              ["/$lang/services", ar ? "الخدمات" : "Services"],
-              ["/$lang/pricing", ar ? "الأسعار" : "Pricing"],
-              ["/$lang/insights", ar ? "المقالات" : "Articles"],
-              ["/$lang/contact", ar ? "تواصل" : "Contact"],
-            ] as const).map(([to, label]) => (
-              <Link key={to} to={to} params={{ lang }} className="flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 transition-colors hover:text-primary">
+          <nav
+            aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}
+            className="no-scrollbar -mx-1 flex max-w-full flex-nowrap gap-1 overflow-x-auto px-1 text-sm text-muted-foreground sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+          >
+            {(
+              [
+                ["/$lang", ar ? "الرئيسية" : "Home"],
+                ["/$lang/work", ar ? "معرض الأعمال" : "Portfolio"],
+                ["/$lang/services", ar ? "الخدمات" : "Services"],
+                ["/$lang/pricing", ar ? "الأسعار" : "Pricing"],
+                ["/$lang/insights", ar ? "المقالات" : "Articles"],
+                ["/$lang/contact", ar ? "تواصل" : "Contact"],
+              ] as const
+            ).map(([to, label]) => (
+              <Link
+                key={to}
+                to={to}
+                params={{ lang }}
+                className="flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 transition-colors hover:text-primary"
+              >
                 {label}
               </Link>
             ))}
           </nav>
         </div>
       </header>
-      <main id="main-content" tabIndex={-1} className="grid flex-1 place-items-center px-6 py-16 text-center">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="grid flex-1 place-items-center px-6 py-16 text-center"
+      >
         <div>
-          <p aria-hidden className="font-display text-9xl text-primary">404</p>
+          <p aria-hidden className="font-display text-9xl text-primary">
+            404
+          </p>
           <h1 className="mt-5 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">
             {ar ? "هذه الصفحة غير موجودة." : "This page moved on."}
           </h1>
@@ -79,12 +99,19 @@ function NotFoundComponent() {
 export const Route = createFileRoute("/$")({
   loader: async ({ location }) => {
     const match = await getRedirect({ data: { path: location.pathname } });
-    if (match) throw redirect({ href: match.new_path, code: match.status_code as 301 | 302 | 307 | 308 });
+    if (match)
+      throw redirect({ href: match.new_path, code: match.status_code as 301 | 302 | 307 | 308 });
     throw notFound();
   },
   notFoundComponent: NotFoundComponent,
   head: ({ match }) => {
     const ar = (match as { pathname?: string }).pathname?.startsWith("/ar");
-    return { meta: [{ title: ar ? "الصفحة غير موجودة — Trio Vibe" : "Page not found — Trio Vibe" }, { name: "robots", content: "noindex" }, { name: "twitter:card", content: "summary_large_image" }] };
+    return {
+      meta: [
+        { title: ar ? "الصفحة غير موجودة — Trio Vibe" : "Page not found — Trio Vibe" },
+        { name: "robots", content: "noindex" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
   },
 });

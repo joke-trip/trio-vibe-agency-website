@@ -65,15 +65,26 @@ describe("calculator: identity + monthly conflict", () => {
   });
 
   it("never flags the redirect for other services or timelines", () => {
-    expect(estimateRange("content", "EG", "ongoing", "monthly")!.identityRedirectedToProject).toBeUndefined();
-    expect(estimateRange("brand", "EG", "ongoing", "one-time")!.identityRedirectedToProject).toBeUndefined();
+    expect(
+      estimateRange("content", "EG", "ongoing", "monthly")!.identityRedirectedToProject,
+    ).toBeUndefined();
+    expect(
+      estimateRange("brand", "EG", "ongoing", "one-time")!.identityRedirectedToProject,
+    ).toBeUndefined();
     expect(estimateRange("brand", "EG", "ongoing", "unsure")!.per).toBe("project");
   });
 
   it("explains the redirect in the UI and recommends Launch, not Growth", () => {
     const plans: Plan[] = [
       { slug: "launch", name_en: "Launch", name_ar: "الانطلاق", features_en: [], features_ar: [] },
-      { slug: "growth", name_en: "Growth", name_ar: "النمو", features_en: [], features_ar: [], most_chosen: true },
+      {
+        slug: "growth",
+        name_en: "Growth",
+        name_ar: "النمو",
+        features_en: [],
+        features_ar: [],
+        most_chosen: true,
+      },
       { slug: "partner", name_en: "Partner", name_ar: "الشريك", features_en: [], features_ar: [] },
     ];
     render(<PricingSection lang="ar" plans={plans} whatsapp="201000000000" />);
@@ -102,14 +113,19 @@ describe("SEO service content", () => {
     for (const slug of ["seo", "local-seo", "technical-seo"]) {
       const includes = ogServiceIncludes(ogServiceBySlug.get(slug)!);
       const all = [...includes.en, ...includes.ar].join(" ");
-      expect(all, slug).toMatch(/Search Console|Google Business Profile|Crawl|الزحف|ملف النشاط|كلمات مفتاحية/);
+      expect(all, slug).toMatch(
+        /Search Console|Google Business Profile|Crawl|الزحف|ملف النشاط|كلمات مفتاحية/,
+      );
       expect(all, slug).not.toMatch(/saves|shares|الحفظ والمشاركة|نشر بلا نظام/i);
     }
   });
 
   it("service route depth copy for SEO is about search, not social", () => {
     const source = readFileSync(join(process.cwd(), "src/routes/$lang.services.$slug.tsx"), "utf8");
-    const seoDepth = source.slice(source.indexOf("const seoDepth"), source.indexOf("const depthForService"));
+    const seoDepth = source.slice(
+      source.indexOf("const seoDepth"),
+      source.indexOf("const depthForService"),
+    );
     expect(seoDepth).toContain("Search Console");
     expect(seoDepth).toContain("محركات البحث");
     expect(seoDepth).not.toMatch(/saves, shares|الحفظ والمشاركة/);

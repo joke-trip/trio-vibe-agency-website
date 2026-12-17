@@ -1,27 +1,49 @@
-type R2ObjectBody = { body: ReadableStream; size: number; httpMetadata?: { contentType?: string; cacheControl?: string } };
+type R2ObjectBody = {
+  body: ReadableStream;
+  size: number;
+  httpMetadata?: { contentType?: string; cacheControl?: string };
+};
 type R2Bucket = {
   get(key: string): Promise<R2ObjectBody | null>;
-  put(key: string, value: ArrayBuffer | ReadableStream, options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }): Promise<unknown>;
+  put(
+    key: string,
+    value: ArrayBuffer | ReadableStream,
+    options?: { httpMetadata?: { contentType?: string; cacheControl?: string } },
+  ): Promise<unknown>;
   delete(keys: string | string[]): Promise<void>;
 };
 
 import { requestEnv } from "./request-env.server";
 
-function findBindings(value: unknown, depth: number, seen: Set<unknown>): Record<string, R2Bucket | undefined> | null {
+function findBindings(
+  value: unknown,
+  depth: number,
+  seen: Set<unknown>,
+): Record<string, R2Bucket | undefined> | null {
   if (!value || typeof value !== "object" || depth < 0 || seen.has(value)) return null;
   seen.add(value);
   const record = value as Record<string, unknown>;
-  if (record["MEDIA_BUCKET"] || record["DOCUMENTS_BUCKET"]) return record as Record<string, R2Bucket | undefined>;
+  if (record["MEDIA_BUCKET"] || record["DOCUMENTS_BUCKET"])
+    return record as Record<string, R2Bucket | undefined>;
   for (const key of Object.keys(record)) {
-    try { const found = findBindings(record[key], depth - 1, seen); if (found) return found; } catch { /* ignore */ }
+    try {
+      const found = findBindings(record[key], depth - 1, seen);
+      if (found) return found;
+    } catch {
+      /* ignore */
+    }
   }
   return null;
 }
 async function bindings(): Promise<Record<string, R2Bucket | undefined>> {
   try {
-    const cf = await import(/* @vite-ignore */ "cloudflare:workers") as { env?: Record<string, R2Bucket | undefined> };
+    const cf = (await import(/* @vite-ignore */ "cloudflare:workers")) as {
+      env?: Record<string, R2Bucket | undefined>;
+    };
     if (cf.env?.["MEDIA_BUCKET"] || cf.env?.["DOCUMENTS_BUCKET"]) return cf.env;
-  } catch { /* not on Workers */ }
+  } catch {
+    /* not on Workers */
+  }
   return findBindings(requestEnv(), 6, new Set()) ?? {};
 }
 
@@ -33,12 +55,15 @@ export async function r2Bucket(bucket: string): Promise<R2Bucket> {
 }
 
 export async function r2Put(bucket: string, path: string, data: ArrayBuffer, contentType: string) {
-  await (await r2Bucket(bucket)).put(path, data, {
+  await (
+    await r2Bucket(bucket)
+  ).put(path, data, {
     httpMetadata: {
       contentType,
       // Private documents must never carry public cache metadata;
       // only public media is immutable-cacheable.
-      cacheControl: bucket === "media" ? "public, max-age=31536000, immutable" : "private, no-store",
+      cacheControl:
+        bucket === "media" ? "public, max-age=31536000, immutable" : "private, no-store",
     },
   });
 }

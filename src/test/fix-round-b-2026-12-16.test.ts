@@ -4,7 +4,16 @@ import { deliverContactWebhook } from "@/lib/contact-webhook.server";
 import { renderErrorPage } from "@/lib/error-page";
 import { CODE_CONTENT_UPDATED_AT } from "@/lib/seo-text";
 
-const read = (path: string) => readFileSync(path, "utf8");
+// Source assertions compare against whitespace-compacted source so
+// Prettier formatting (line wraps, spacing around punctuation) does
+// not break them; expectations below are written in the same compact
+// form. Content is unchanged — only whitespace is normalized.
+const compactSource = (source: string) =>
+  source
+    .replace(/\s+/g, " ")
+    .replace(/ ?([{}();:,]) ?/g, "$1")
+    .replace(/ \./g, ".");
+const read = (path: string) => compactSource(readFileSync(path, "utf8"));
 
 // Fix round B (2026-12-16): egress bounds on the home path, lead
 // webhook failure visibility, sitemap lastmod source, CSP tightening.
@@ -56,7 +65,7 @@ describe("home-path egress bounds", () => {
   });
 
   it("sector covers are limit(4) probes, not the whole archive", () => {
-    expect(home).toContain(".order(\"sort_order\").limit(4)");
+    expect(home).toContain('.order("sort_order").limit(4)');
     expect(home).not.toContain("sector_id.not.is.null,id.in.");
   });
 
@@ -65,8 +74,8 @@ describe("home-path egress bounds", () => {
   });
 
   it("work/services routes use their slim scopes", () => {
-    expect(read("src/routes/$lang.work.index.tsx")).toContain('scope: "work"');
-    expect(read("src/routes/$lang.services.index.tsx")).toContain('scope: "services"');
+    expect(read("src/routes/$lang.work.index.tsx")).toContain('scope:"work"');
+    expect(read("src/routes/$lang.services.index.tsx")).toContain('scope:"services"');
   });
 });
 
@@ -76,7 +85,7 @@ describe("sitemap lastmod source", () => {
     expect(Date.parse(CODE_CONTENT_UPDATED_AT)).toBeLessThanOrEqual(Date.now());
     const sitemap = read("src/routes/sitemap[.]xml.ts");
     expect(sitemap).toContain("CODE_CONTENT_UPDATED_AT");
-    expect(sitemap).not.toContain("modified: new Date()");
+    expect(sitemap).not.toContain("modified:new Date()");
   });
 });
 

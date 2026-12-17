@@ -1180,13 +1180,17 @@ const JPEG_BASE64 = [
 ].join("");
 
 export const Route = createFileRoute("/og-default.jpg")({
-  server: { handlers: { GET: async () => {
-    const bytes = Uint8Array.from(atob(JPEG_BASE64), (c) => c.charCodeAt(0));
-    return new Response(bytes, {
-      headers: {
-        "content-type": "image/jpeg",
-        "cache-control": "public, max-age=31536000, immutable",
+  server: {
+    handlers: {
+      GET: async () => {
+        const bytes = Uint8Array.from(atob(JPEG_BASE64), (c) => c.charCodeAt(0));
+        return new Response(bytes, {
+          headers: {
+            "content-type": "image/jpeg",
+            "cache-control": "public, max-age=31536000, immutable",
+          },
+        });
       },
-    });
-  } } },
+    },
+  },
 });

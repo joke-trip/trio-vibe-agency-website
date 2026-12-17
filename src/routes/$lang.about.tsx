@@ -12,7 +12,10 @@ export const Route = createFileRoute("/$lang/about")({
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
     const siteUrl = loaderData?.shell.siteUrl ?? "";
-    const title = lang === "en" ? "About Trio Vibe — Creative & Growth Agency in Egypt, Saudi Arabia & UAE" : "من نحن — Trio Vibe، وكالة إبداع ونمو في مصر والسعودية والإمارات";
+    const title =
+      lang === "en"
+        ? "About Trio Vibe — Creative & Growth Agency in Egypt, Saudi Arabia & UAE"
+        : "من نحن — Trio Vibe، وكالة إبداع ونمو في مصر والسعودية والإمارات";
     const description =
       lang === "en"
         ? "Every brand has a case. Trio Vibe gathers evidence, connects identity, content and advertising, and measures the result in Egypt, Saudi Arabia and the UAE."
@@ -42,7 +45,9 @@ export const Route = createFileRoute("/$lang/about")({
             "@id": `${siteUrl}/#organization`,
             name: "Trio Vibe",
             url: `${siteUrl}/${lang}`,
-            ...(loaderData?.shell.contact.instagram_url ? { sameAs: [loaderData.shell.contact.instagram_url] } : {}),
+            ...(loaderData?.shell.contact.instagram_url
+              ? { sameAs: [loaderData.shell.contact.instagram_url] }
+              : {}),
             slogan: lang === "ar" ? "أنت تتخيل، وإحنا نصنع" : "You imagine. We create.",
             areaServed: ["Egypt", "Saudi Arabia", "United Arab Emirates"],
           },
