@@ -78,6 +78,10 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
       if (e.key === "+" || e.key === "=") setZoom((z) => ({ ...z, scale: Math.min(3, z.scale * 1.5) }));
       if (e.key === "-" || e.key === "_") setZoom((z) => { const scale = Math.max(1, z.scale / 1.5); return scale === 1 ? { scale: 1, x: 0, y: 0, ox: 50, oy: 50 } : { ...z, scale }; });
       if (e.key === "0") setZoom({ scale: 1, x: 0, y: 0, ox: 50, oy: 50 });
+      // Keyboard arrows match the visible buttons' positions: in RTL
+      // "previous" sits at the right with a right-pointing chevron and
+      // "next" at the left, so ArrowRight = previous, ArrowLeft = next
+      // (same convention as the proof carousel). LTR is the mirror.
       if (e.key === "ArrowRight") step(ar ? -1 : 1);
       if (e.key === "ArrowLeft") step(ar ? 1 : -1);
       if (e.key === "Tab") {
@@ -223,8 +227,8 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
             step(end < start ? (ar ? -1 : 1) : (ar ? 1 : -1));
           }}
         >
-          <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3">
-            <p className="text-sm text-white/80"><span className="bidi-num" dir="ltr">{index + 1} / {total ?? items.length}</span></p>
+          <div className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-3">
+            <p className="rounded-full bg-black/60 px-3 py-1 text-sm text-white/90"><span className="bidi-num" dir="ltr">{index + 1} / {total ?? items.length}</span></p>
             <button ref={closeRef} type="button" onClick={onClose} aria-label={ar ? "إغلاق" : "Close"} className="btn-icon shrink-0">
               <X className="size-5" />
             </button>
@@ -234,7 +238,7 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
             initial={reduced ? false : { opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center py-4"
+            className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col items-center justify-center overflow-hidden py-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div
@@ -265,9 +269,9 @@ export function Lightbox({ items, index, lang, onClose, onIndex, total }: {
                 />
               </picture>
             </div>
-            {caption ? <figcaption className="mt-4 max-w-2xl text-center text-base leading-7 text-white/90">{caption}</figcaption> : null}
+            {caption ? <figcaption className="relative z-10 mt-4 max-w-2xl rounded-2xl bg-black/60 px-4 py-2 text-center text-base leading-7 text-white/90">{caption}</figcaption> : null}
           </motion.figure>
-          <div className="mx-auto flex w-full max-w-5xl items-center justify-center gap-3" onClick={(e) => e.stopPropagation()}>
+          <div className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-center gap-3" onClick={(e) => e.stopPropagation()}>
             <button type="button" onClick={() => step(-1)} aria-label={ar ? "الصورة السابقة" : "Previous image"} className="btn-icon btn-icon-lg">
               {ar ? <ChevronRight className="size-6" /> : <ChevronLeft className="size-6" />}
             </button>

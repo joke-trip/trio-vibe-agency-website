@@ -30,8 +30,9 @@ bucket_name = "trio-vibe-media"
 binding = "DOCUMENTS_BUCKET"
 bucket_name = "trio-vibe-documents"
 
-
-
-
-
-
+# Workers Logs: persisted invocation/custom logs so 1102/503 bursts
+# are diagnosable from the dashboard (Observability) instead of
+# inferred from crawl symptoms. Sampling 1 at current traffic.
+[observability]
+enabled = true
+head_sampling_rate = 1

@@ -10,10 +10,17 @@
 // a year (via applyHeaders), and never set no-store on admin/auth/api.
 //
 // Rules implemented here:
-//  - Only anonymous GET/HEAD of public language pages and the three
-//    feed files are cacheable. Cookies/authorization bypass entirely
-//    (a personalized response must never enter or leave the shared
-//    cache), as do admin/auth/api/downloads/_serverFn/root.
+//  - Only GET/HEAD of public language pages and the three feed files
+//    are cacheable; admin/auth/api/downloads/_serverFn/root never are.
+//    Public SSR is not personalized: no public loader reads cookies or
+//    authorization and no public response sets a cookie (verified
+//    2026-12-17 across routes/lib), so a cookie-bearing visitor shares
+//    the same entry instead of minting a cold SSR render — that bypass
+//    was a direct 1102/MISS-TTFB contributor once analytics cookies
+//    exist. Two guards keep this safe if that ever changes: a response
+//    carrying Set-Cookie is never stored (served private, no-store),
+//    and contact prefill params (intent/summary/...) bypass entirely
+//    because they render visitor-supplied values into the page.
 //  - A response is stored only after validating status, content-type
 //    and body shape for its kind. Entries written by this module carry
 //    resolved metadata (cached-at, content ETag, byte length), so a
@@ -26,9 +33,10 @@
 //    cached entry is served stale for up to a day (stale-if-error);
 //    without one, an invalid 200 becomes a no-store 502 instead of a
 //    blank 200 that browsers/CDNs might keep.
-//  - Tracking parameters (utm_*, click ids) are stripped from the
-//    cache key so campaign links share one entry instead of minting
-//    unbounded variants; ?page=1 is canonicalised away by the caller.
+//  - Only params that actually change SSR output stay in the cache
+//    key (page/category/q/service/lang); tracking and unknown params
+//    are stripped so campaign links share one entry instead of
+//    minting unbounded variants. ?page=1 is canonicalised by caller.
 //  - The fresh/SWR cache key is namespaced by the Worker deployment
 //    version (CF_VERSION_METADATA binding). The Cache API survives
 //    deploys, so without this a new release kept serving the previous
@@ -61,10 +69,14 @@ export const EDGE_FRESH_MS = 1_800_000;
 export const EDGE_SWR_MS = 14_400_000;
 export const EDGE_STALE_IF_ERROR_MS = 86_400_000;
 
-const TRACKING_PARAMS = new Set([
-  "gclid", "fbclid", "msclkid", "ttclid", "twclid", "li_fat_id",
-  "mc_cid", "mc_eid", "igshid", "_ga", "_gl", "ref", "source",
-]);
+// The complete set of query params any public route reads during SSR
+// (insights page/category/q, work service, rss lang). Everything else
+// — utm_*, click ids, typos, probes — cannot change the document, so
+// it must not fragment the cache key.
+const CACHE_KEY_PARAMS = new Set(["page", "category", "q", "service", "lang"]);
+// Contact prefill params render visitor-supplied values (calculator
+// summary, chosen plan...) into SSR HTML: personalized, never cached.
+const CONTACT_PREFILL_PARAMS = ["service", "market", "scope", "timeline", "budget", "plan", "intent", "summary"];
 
 export function isPrivatePath(pathname: string): boolean {
   return (
@@ -89,8 +101,9 @@ export function cacheKind(pathname: string): CacheKind | null {
 
 export function isCacheableRequest(request: Request, url: URL): boolean {
   if (request.method !== "GET" && request.method !== "HEAD") return false;
-  if (request.headers.has("authorization") || request.headers.has("cookie")) return false;
   if (isPrivatePath(url.pathname)) return false;
+  if (/^\/(ar|en)\/contact$/.test(url.pathname) &&
+      CONTACT_PREFILL_PARAMS.some((param) => url.searchParams.has(param))) return false;
   return cacheKind(url.pathname) !== null;
 }
 
@@ -101,7 +114,7 @@ export function isCacheableRequest(request: Request, url: URL): boolean {
 export function normalizedCacheUrl(url: URL, version?: string): string {
   const clean = new URL(url.toString());
   for (const key of [...clean.searchParams.keys()]) {
-    if (key.startsWith("utm_") || TRACKING_PARAMS.has(key)) clean.searchParams.delete(key);
+    if (!CACHE_KEY_PARAMS.has(key)) clean.searchParams.delete(key);
   }
   if (version) clean.searchParams.set("__tv_v", version);
   clean.searchParams.sort();
@@ -183,6 +196,22 @@ function ifNoneMatchHits(request: Request, etag: string): boolean {
     const t = tag.trim();
     return t === "*" || t === etag || t.replace(/^W\//, "") === etag.replace(/^W\//, "");
   });
+}
+
+/** Vary for a public document: Accept-Encoding only (plus any other
+ *  origin-declared dimension). Cookie/Authorization are removed, not
+ *  merged: the document does not vary by them (see header), and
+ *  declaring them fragmented every downstream shared cache into
+ *  per-visitor variants — the opposite of sharing. src/server.ts
+ *  still merges them onto origin responses; this policy, applied on
+ *  every serve/store path here, is the one that reaches clients for
+ *  cacheable public GET/HEAD. */
+export function publicVary(headers: Headers): void {
+  const kept = (headers.get("vary") ?? "")
+    .split(",").map((v) => v.trim()).filter(Boolean)
+    .filter((v) => !["cookie", "authorization"].includes(v.toLowerCase()));
+  if (!kept.some((v) => v.toLowerCase() === "accept-encoding")) kept.push("Accept-Encoding");
+  headers.set("vary", kept.join(", "));
 }
 
 /** Merge values into Vary without dropping what the origin declared. */
@@ -299,10 +328,9 @@ function serveCached(request: Request, kind: CacheKind, entry: CachedEntry, stat
   // Never leak the internal storage header (max-age=86400) to browsers.
   headers.set("cache-control", publicCacheControl(kind));
   headers.set("etag", entry.etag);
-  // The stored representation is the identity body; Cloudflare may
-  // compress it per Accept-Encoding, and cookie/authorization
-  // requests bypass this cache, so shared caches must key on them.
-  addVary(headers, "Accept-Encoding", "Cookie", "Authorization");
+  // Identity body, compressed per Accept-Encoding at the edge; the
+  // document does not vary by cookie/authorization.
+  publicVary(headers);
   if (ifNoneMatchHits(request, entry.etag)) {
     headers.delete("content-length");
     return new Response(null, { status: 304, headers });
@@ -327,6 +355,28 @@ export async function withEdgeCache(
   cacheOverride?: EdgeCache,
   version?: string,
 ): Promise<Response> {
+  // Trailing-slash canonicalisation for public documents: the router
+  // answered 307 (temporary) after a full SSR render. The canonical
+  // URL is permanent, so answer 301 here, before any SSR/cache work.
+  // Root "/" is excluded (language negotiation, never a 301) and
+  // private paths keep their own handling.
+  if ((request.method === "GET" || request.method === "HEAD") &&
+      url.pathname.length > 1 && url.pathname.endsWith("/") &&
+      !isPrivatePath(url.pathname) &&
+      cacheKind(url.pathname.replace(/\/+$/, "")) !== null) {
+    const location = url.pathname.replace(/\/+$/, "") + url.search;
+    return new Response(null, {
+      status: 301,
+      headers: {
+        location,
+        "cache-control": "public, max-age=86400, s-maxage=86400",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+      },
+    });
+  }
   const cache = cacheOverride ?? (globalThis as { caches?: { default?: EdgeCache } }).caches?.default;
   const kind = cacheKind(url.pathname);
   if (!cache || !kind || !isCacheableRequest(request, url)) return origin();
@@ -353,6 +403,9 @@ export async function withEdgeCache(
   };
 
   const store = async (res: Response, body: string): Promise<string | undefined> => {
+    // A Set-Cookie on a public document means it just became
+    // personalized: never store it in the shared cache.
+    if (res.headers.has("set-cookie")) return undefined;
     if (!isValidCachedBody(kind, res.status, res.headers.get("content-type") ?? "", body)) return undefined;
     const etag = etagFor(body);
     const headers = new Headers(res.headers);
@@ -363,7 +416,7 @@ export async function withEdgeCache(
     headers.set("x-tv-byte-length", String(new Blob([body]).size));
     headers.set("etag", etag);
     if (version) headers.set("x-tv-version", version);
-    addVary(headers, "Accept-Encoding", "Cookie", "Authorization");
+    publicVary(headers);
     try {
       const puts = [cache.put(key, new Response(body, { status: 200, headers }))];
       if (stableKey !== key) {
@@ -442,13 +495,14 @@ export async function withEdgeCache(
         headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-tv-cache": "MISS-INVALID", "retry-after": "60" },
       });
     }
+    const personalized = fresh.headers.has("set-cookie");
     const etag = await store(fresh, body) ?? etagFor(body);
     const headers = new Headers(fresh.headers);
     headers.set("x-tv-cache", "MISS");
     if (version) headers.set("x-tv-version", version);
-    headers.set("cache-control", publicCacheControl(kind));
+    headers.set("cache-control", personalized ? "private, no-store" : publicCacheControl(kind));
     headers.set("etag", etag);
-    addVary(headers, "Accept-Encoding", "Cookie", "Authorization");
+    publicVary(headers);
     if (ifNoneMatchHits(request, etag)) {
       headers.delete("content-length");
       return new Response(null, { status: 304, headers });

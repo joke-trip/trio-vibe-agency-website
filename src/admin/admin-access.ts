@@ -15,8 +15,12 @@
 // count. Existing rows are bound to user_id by migration
 // 202612160003, so the primary path needs no email claim at all.
 //
-// On a verified-email match the caller binds admin_users.user_id to
-// the token subject, so every later login matches by id alone.
+// On a verified-email match at aal2 (second factor verified) the
+// caller binds admin_users.user_id to the token subject, so every
+// later login matches by id alone. Binding is a permanent identity
+// claim, so it never happens on an aal1 session: getAdminSession
+// (aal1, role/email display + MFA setup) must not bind, even though
+// the email is verified. The bind lands on the first aal2 call.
 
 export type AdminClaims = Record<string, unknown>;
 
@@ -34,7 +38,7 @@ export function emailIsVerified(claims: AdminClaims): boolean {
 
 export type AdminMatch =
   | { kind: "user_id" }
-  | { kind: "verified_email"; bindUserId: true }
+  | { kind: "verified_email"; bindUserId: boolean }
   | { kind: "denied"; reason: "no_email" | "email_not_verified" };
 
 /**
@@ -47,5 +51,5 @@ export function adminMatch(claims: AdminClaims, byIdFound: boolean): AdminMatch 
   const email = String(claims["email"] ?? "").trim();
   if (!email) return { kind: "denied", reason: "no_email" };
   if (!emailIsVerified(claims)) return { kind: "denied", reason: "email_not_verified" };
-  return { kind: "verified_email", bindUserId: true };
+  return { kind: "verified_email", bindUserId: claims["aal"] === "aal2" };
 }

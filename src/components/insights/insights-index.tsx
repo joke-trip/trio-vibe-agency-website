@@ -17,6 +17,8 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
     const canonical = fallbackCategories.find((c) => c.slug === (categoryAlias[item.slug] ?? item.slug));
     return canonical ? localized(canonical, "title", lang) : localized(item, "title", lang);
   };
+  // Category H1 says "articles" so it never duplicates the matching
+  // service page H1 (SEO / Brand Identity / الهوية البصرية pairs).
   const pages = Math.max(1, Math.ceil(total / 9));
   const grid = content.featured ? articles.filter((item) => item.id !== content.featured?.id) : articles;
   const hasFilter = Boolean(query || category);
@@ -30,7 +32,7 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
   const clearHref = categoryPage && category ? `/${lang}/insights/category/${category}` : `/${lang}/insights`;
   return <main className="container-site pb-12 pt-[6.5rem] md:pt-28">
     <div className="grid items-center gap-4 lg:grid-cols-[1.15fr_0.85fr] lg:gap-6"><div><p className="eyebrow">{ar ? "Trio Vibe / المقالات" : "Trio Vibe / Articles"}</p>
-    <h1 className="article-title mt-3 max-w-5xl font-display leading-tight">{categoryPage && categoryTitle ? labelFor(categoryTitle) : ar ? "أفكار مفيدة، بلا ضجيج." : "Useful thinking. No marketing noise."}</h1>
+    <h1 className="article-title mt-3 max-w-5xl font-display leading-tight">{categoryPage && categoryTitle ? (ar ? `مقالات ${labelFor(categoryTitle)}` : `${labelFor(categoryTitle)} articles`) : ar ? "أفكار مفيدة، بلا ضجيج." : "Useful thinking. No marketing noise."}</h1>
     <p className="mt-3 max-w-2xl leading-8 text-muted-foreground">{ar ? "أفكار عملية لأصحاب الشركات ومديري التسويق في مصر والسعودية والإمارات، عن قرارات لا يحلها مزيد من النشاط. كل مقال له محقق ودور ودليل وخطوة تالية." : "Practical thinking for owners and marketing leaders in Egypt, Saudi Arabia and the UAE, about decisions more activity alone will not solve. Every article has a detective, a role, evidence and a next step."}</p><div className="mt-4 flex flex-wrap gap-2.5"><Link to="/$lang/contact" params={{ lang }} className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-primary">{ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}</Link><a href="#insights-search" className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-secondary">{ar ? "تصفح المقالات" : "Browse articles"}</a></div></div>
     <DetectiveRoleCard role={detectiveRoleById("market-strategist")} lang={lang} compact /></div>
     <form action={`/${lang}/insights`} role="search" className="mt-5 flex flex-col gap-3 sm:flex-row">

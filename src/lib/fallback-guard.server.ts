@@ -20,6 +20,8 @@
 // docs/BACKEND-SECURITY.md); a tombstone table is the future fix if
 // hard delete must stick.
 
+import { cachedContent } from "./server-cache";
+
 type GuardTable = "articles" | "services" | "sectors" | "article_categories";
 
 const CONFIG: Record<GuardTable, { slugColumn: string; select: string }> = {
@@ -29,9 +31,26 @@ const CONFIG: Record<GuardTable, { slugColumn: string; select: string }> = {
   article_categories: { slugColumn: "slug", select: "slug,visible" },
 };
 
+type GuardState = { suppressed: Set<string>; present: Set<string>; ok: boolean };
+
 export async function fallbackDbState(table: GuardTable, slugs: string[]): Promise<{ suppressed: Set<string>; present: Set<string> }> {
-  const unique = [...new Set(slugs.filter(Boolean))];
+  const unique = [...new Set(slugs.filter(Boolean))].sort();
   if (!unique.length) return { suppressed: new Set(), present: new Set() };
+  // Cached per isolate (same TTL as the content it guards): home,
+  // insights, sitemap and RSS each re-asked the identical service-role
+  // question on every cold load. A failed check (ok=false) is degraded
+  // and never pinned for the full TTL; a previous good answer wins
+  // over a failed reload (server-cache stale-if-error).
+  const state = await cachedContent(
+    `fallback-guard|${table}|${unique.join(",")}`,
+    () => loadFallbackDbState(table, unique),
+    undefined,
+    { cacheIf: (value) => value.ok },
+  );
+  return { suppressed: state.suppressed, present: state.present };
+}
+
+async function loadFallbackDbState(table: GuardTable, unique: string[]): Promise<GuardState> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { slugColumn, select } = CONFIG[table];
@@ -45,7 +64,7 @@ export async function fallbackDbState(table: GuardTable, slugs: string[]): Promi
     }).select(select).in(slugColumn, unique);
     if (error || !data) {
       if (error) console.error(`[fallback-guard] ${table} check failed, keeping fallback:`, error.message);
-      return { suppressed: new Set(), present: new Set() };
+      return { suppressed: new Set(), present: new Set(), ok: false };
     }
     const suppressed = new Set<string>();
     const present = new Set<string>();
@@ -56,10 +75,10 @@ export async function fallbackDbState(table: GuardTable, slugs: string[]): Promi
       const isPublic = row["visible"] === true && (row["status"] === undefined || row["status"] === "published");
       if (!isPublic) suppressed.add(slug);
     }
-    return { suppressed, present };
+    return { suppressed, present, ok: true };
   } catch (error) {
     console.error(`[fallback-guard] ${table} check threw, keeping fallback:`, error);
-    return { suppressed: new Set(), present: new Set() };
+    return { suppressed: new Set(), present: new Set(), ok: false };
   }
 }
 

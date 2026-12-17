@@ -83,8 +83,8 @@ describe("edge cache HEAD handling", () => {
     const second = await withEdgeCache(new Request(url), url, {}, origin, cache, "v2");
     expect(second.headers.get("etag")).toBe(first.headers.get("etag"));
     expect(first.headers.get("vary")).toContain("Accept-Encoding");
-    expect(first.headers.get("vary")).toContain("Cookie");
-    expect(first.headers.get("vary")).toContain("Authorization");
+    expect(first.headers.get("vary")).not.toContain("Cookie");
+    expect(first.headers.get("vary")).not.toContain("Authorization");
   });
 
   it("ETag ignores TanStack match timestamps but tracks content", () => {

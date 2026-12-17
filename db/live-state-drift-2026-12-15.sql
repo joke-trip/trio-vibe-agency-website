@@ -1,6 +1,6 @@
--- STATUS 2026-12-15: PARTLY SUPERSEDED by 202612150001_live_state_alignment.sql
--- (founders/author_id/bucket flags). The 4 redirect rows below exist ONLY here.
--- See docs/DB-AND-ASSETS.md.
+-- STATUS 2026-12-17: SUPERSEDED — founders/author_id/bucket flags by
+-- 202612150001_live_state_alignment.sql, the redirect rows by
+-- 202612170001_backend_atomicity_pricing_redirects.sql. Kept for history.
 -- Record live state verified 2026-12-15 so rebuilds match production.
 -- Idempotent; does not recreate founders or widen access.
 alter table public.articles drop column if exists author_id;

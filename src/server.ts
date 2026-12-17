@@ -6,6 +6,7 @@ import { runWithRequestEnv } from "./lib/request-env.server";
 import { languageRedirect, SHORT_REDIRECTS } from "./lib/short-redirects";
 import { addVary, cacheKind, isPrivatePath, publicCacheControl, withEdgeCache } from "./lib/edge-cache";
 import logoSvg from "./assets/trio-vibe-logo.svg?raw";
+import { ICON_180_PNG_BASE64, ICON_192_PNG_BASE64, ICON_512_PNG_BASE64 } from "./lib/icon-data";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -137,7 +138,7 @@ function applyHeaders(request: Request, response: Response, knownUrl?: URL): Res
     // requests that bypass the edge cache — the route-level headers
     // alone had no stale-if-error fallback.
     headers.set("cache-control", publicCacheControl(kind));
-    addVary(headers, "Accept-Encoding", "Cookie", "Authorization");
+    addVary(headers, "Accept-Encoding");
   } else if (assetPath && response.status === 200) {
     headers.set("cache-control", url.pathname.startsWith("/assets/")
       ? "public, max-age=31536000, immutable"
@@ -157,10 +158,10 @@ function applyHeaders(request: Request, response: Response, knownUrl?: URL): Res
     // repeat views still hit the edge.
     headers.set("cache-control", "public, max-age=0, must-revalidate, stale-if-error=86400");
     // Identity body, compressed per Accept-Encoding at the edge;
-    // cookie/authorization requests bypass the shared edge cache, so
-    // any downstream shared cache must key on them too. Merged with
+    // Public HTML is not personalized by cookie/authorization, so
+    // shared caches key only on encoding. Merged with
     // (never replacing) whatever Vary the origin declared.
-    addVary(headers, "Accept-Encoding", "Cookie", "Authorization");
+    addVary(headers, "Accept-Encoding");
   }
   if (request.method === "HEAD") {
     // Explicit HEAD handling outside the edge cache too: same status
@@ -211,6 +212,13 @@ export default {
       // one cacheable file for header, hero, footer, loader and favicon.
       return applyHeaders(request, new Response(request.method === "HEAD" ? null : logoSvg, {
         headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" },
+      }), url);
+    }
+    const iconPng = { "/brand/trio-vibe-icon-180.png": ICON_180_PNG_BASE64, "/brand/trio-vibe-icon-192.png": ICON_192_PNG_BASE64, "/brand/trio-vibe-icon-512.png": ICON_512_PNG_BASE64 }[url.pathname];
+    if (iconPng) {
+      const bytes = Uint8Array.from(atob(iconPng), (c) => c.charCodeAt(0));
+      return applyHeaders(request, new Response(request.method === "HEAD" ? null : bytes, {
+        headers: { "content-type": "image/png", "content-length": String(bytes.length), "cache-control": "public, max-age=31536000, immutable" },
       }), url);
     }
     if (url.pathname === "/manifest.json") {

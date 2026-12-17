@@ -15,16 +15,15 @@ export function BackgroundGlow() {
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.target.classList.toggle("anim-offscreen", !e.isIntersecting)),
-      { rootMargin: "80px" },
+      (entries) => entries.forEach((e) => (e.target as HTMLElement).dataset['animOffscreen'] = String(!e.isIntersecting)),
+      { rootMargin: "0px" },
     );
     const scan = () =>
       document
-        .querySelectorAll(".evidence-figure,.marquee-track,.welcome3d,.hero-detective-figure,.hdr-tape-track")
+        .querySelectorAll(".evidence-figure,.marquee-track,.welcome3d,.hero-detective-figure,.hdr-tape-track,.hero-glow,.hero-glow-b")
         .forEach((el) => io.observe(el));
     // Same hydration guard as the root observer: do not mutate SSR
     // classNames until the lazy route tree has hydrated.
-    let idle = 0;
     let timer = 0;
     // The MutationObserver below must not scan before that first idle
     // scan either: hydration itself mutates the DOM, and observing
@@ -32,11 +31,10 @@ export function BackgroundGlow() {
     // (service-slider evidence figures) — the same mismatch.
     let armed = false;
     const arm = () => { armed = true; scan(); };
-    if (typeof window.requestIdleCallback === "function") {
-      idle = window.requestIdleCallback(arm, { timeout: 1500 });
-    } else {
-      timer = window.setTimeout(arm, 350);
-    }
+    // A fixed post-hydration delay, not requestIdleCallback: on a
+    // page full of infinite animations idle may never arrive, which
+    // left offscreen ambient motion running (measured 2026-12-17).
+    timer = window.setTimeout(arm, 400);
     let queued = false;
     const mo = new MutationObserver(() => {
       if (!armed || queued) return;
@@ -45,7 +43,6 @@ export function BackgroundGlow() {
     });
     mo.observe(document.body, { childList: true, subtree: true });
     return () => {
-      if (idle) window.cancelIdleCallback?.(idle);
       if (timer) window.clearTimeout(timer);
       io.disconnect();
       mo.disconnect();

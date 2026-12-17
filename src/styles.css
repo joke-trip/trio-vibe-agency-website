@@ -860,7 +860,7 @@ html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
 /* Offscreen sections keep every animation, just paused until they enter
    the viewport again (transform/opacity work resumes exactly as before).
    Set by the root IntersectionObserver; visible motion is untouched. */
-.anim-offscreen,.anim-offscreen *:not(:where(.welcome3d-kicker,.welcome3d-logo,.welcome3d-chart i)),.anim-offscreen *::before,.anim-offscreen *::after{animation-play-state:paused!important}
+.anim-offscreen,.anim-offscreen *,.anim-offscreen *::before,.anim-offscreen *::after,[data-anim-offscreen="true"],[data-anim-offscreen="true"] *,[data-anim-offscreen="true"] *::before,[data-anim-offscreen="true"] *::after{animation-play-state:paused!important}
 
 /* --- Investigation-board header: glass evidence panel, orange thread + pin,
    case-file numbers, cursor glow, Portfolio dropdown, mobile tape ---
@@ -915,7 +915,7 @@ html[dir="rtl"] .case-progress span{transform-origin:100% 50%}
 @media(hover:hover) and (pointer:fine){.hdr-link:hover::before{opacity:1;transform:scale(1)}}
 .hdr-case-no{
   font-family:var(--type-display);font-weight:var(--type-weight-3);line-height:var(--type-leading-9);letter-spacing:var(--type-tracking-10);font-variant-numeric:tabular-nums;
-  transform:translateY(-.42em);font-size:12px;color:var(--brand-orange-soft);
+  transform:translateY(-.42em);font-size:13px;color:var(--brand-orange-soft);
 }
 .hdr-case-no-lg{font-size:var(--type-size-32);transform:none;color:var(--brand-orange-soft)}
 .hdr-case-no-menu{font-size:var(--type-size-15);transform:none}
@@ -1846,7 +1846,7 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,html[dir="rtl"] h4{lett
    The card is a soft glass panel aligned to the header grid; rings and
    orbit sit behind it, never across the logo. Motion is a slow float
    plus a gentle orange shadow pulse (transform/filter only). */
-#top .hero-main .welcome3d-kicker{letter-spacing:.38em;text-indent:.38em;opacity:.92;font-size:max(12px,.8rem)}
+#top .hero-main .welcome3d-kicker{letter-spacing:.38em;text-indent:.38em;opacity:.92;font-size:max(13px,.82rem)}
 #top .hero-main .welcome3d-kicker-ar{letter-spacing:0;text-indent:0}
 .welcome3d-logo-wrap{position:relative;z-index:1;display:block;will-change:transform;
   width:min(320px,86%);aspect-ratio:3328/891;margin:.9rem auto 0;
@@ -2222,9 +2222,9 @@ html[dir="rtl"] .eyebrow{
   letter-spacing:var(--type-tracking-3);
   font-size:max(12px,.9rem);
 }
-.evidence-stamp,.case-stamp,.hdr-case-no,.welcome3d-kicker{font-size:max(13px,.8rem)}
-html[dir="rtl"] .bidi-num:not(.stat-num){vertical-align:-.02em;font-size:max(12px,.94em)}
-small{font-size:max(12px,.8em)}
+.evidence-stamp,.case-stamp,.welcome3d-kicker{font-size:max(13px,.8rem)}
+html[dir="rtl"] .bidi-num:not(.stat-num){vertical-align:-.02em;font-size:max(13px,.94em)}
+small{font-size:max(13px,.85em)}
 
 /* Motion: transform/opacity only; no filter/clip-path animation */
 @keyframes tvLogoReveal{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}

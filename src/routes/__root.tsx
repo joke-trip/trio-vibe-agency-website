@@ -102,8 +102,9 @@ function NotFoundComponent() {
   useLangTitle(ar ? "الصفحة غير موجودة — Trio Vibe" : "Page not found — Trio Vibe");
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <a href="#main-content" className="skip-link">{ar ? "تخطَّ إلى المحتوى" : "Skip to content"}</a>
       <ChromeLinks lang={lang} />
-      <main className="grid flex-1 place-items-center px-6 py-16 text-center">
+      <main id="main-content" className="grid flex-1 place-items-center px-6 py-16 text-center">
         <div>
           <p className="font-display text-9xl text-primary">404</p>
           <h1 className="mt-5 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">
@@ -153,8 +154,9 @@ function ErrorComponent({ reset }: ErrorComponentProps) {
   useLangTitle(ar ? "تعذر تحميل المحتوى — Trio Vibe" : "Content could not load — Trio Vibe");
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <a href="#main-content" className="skip-link">{ar ? "تخطَّ إلى المحتوى" : "Skip to content"}</a>
       <ChromeLinks lang={lang} />
-      <main className="grid flex-1 place-items-center px-6 py-16 text-center">
+      <main id="main-content" className="grid flex-1 place-items-center px-6 py-16 text-center">
         <div className="max-w-lg">
           <p className="eyebrow">Trio Vibe</p>
           <h1 className="mt-4 font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold">
@@ -199,6 +201,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      // Matches the shell/manifest background (#050403) so mobile
+      // browser chrome blends with the page instead of flashing white.
+      { name: "theme-color", content: "#050403" },
+      { name: "color-scheme", content: "dark" },
       { title: ar ? "الصفحة غير موجودة — Trio Vibe" : "Trio Vibe — Marketing Agency in Egypt, Saudi Arabia & the UAE" },
       { name: "description", content: ar ? "تريو فايب تبني الهويات وأنظمة المحتوى وحملات الأداء للعلامات في مصر والسعودية والإمارات، بأسعار منشورة." : "Brand identity, content systems and performance campaigns for brands in Egypt, Saudi Arabia and the UAE, with published pricing." },
       { property: "og:site_name", content: "Trio Vibe" },
@@ -220,6 +226,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", type: "image/svg+xml", href: "/brand/trio-vibe-logo-v3.svg" },
       { rel: "shortcut icon", href: "/favicon.ico" },
       { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/brand/trio-vibe-icon-180.png" },
       { rel: "alternate", type: "application/rss+xml", title: ar ? "مقالات Trio Vibe" : "Trio Vibe Articles", href: ar ? "/rss.xml?lang=ar" : "/rss.xml" },
     ],
     };
@@ -347,15 +354,42 @@ function RootComponent() {
       img.removeAttribute("srcset");
       img.src = placeholder;
     };
+    // Swapping src/srcset on SSR nodes before the lazy route tree
+    // finishes hydrating makes React report an attributes hydration
+    // mismatch for every failed image (traced 2026-12-17: case-grid
+    // and brand-character imgs on work/contact/about/services).
+    // Queue early failures and only mutate the DOM once hydration
+    // has settled at idle — same arming pattern as the animation
+    // observer below. The fallback still lands, a beat later.
+    let armed = false;
+    const queued = new Set<HTMLImageElement>();
     const onError = (event: Event) => {
-      if (event.target instanceof HTMLImageElement) swap(event.target);
+      if (!(event.target instanceof HTMLImageElement)) return;
+      if (armed) swap(event.target);
+      else queued.add(event.target);
     };
     document.addEventListener("error", onError, true);
-    // Images that failed before hydration never fire error again.
-    for (const img of document.images) {
-      if (img.complete && img.naturalWidth === 0) swap(img);
+    let idle = 0;
+    let timer = 0;
+    const arm = () => {
+      armed = true;
+      for (const img of queued) swap(img);
+      queued.clear();
+      // Images that failed before hydration never fire error again.
+      for (const img of document.images) {
+        if (img.complete && img.naturalWidth === 0) swap(img);
+      }
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      idle = window.requestIdleCallback(arm, { timeout: 2000 });
+    } else {
+      timer = window.setTimeout(arm, 350);
     }
-    return () => document.removeEventListener("error", onError, true);
+    return () => {
+      document.removeEventListener("error", onError, true);
+      if (idle) window.cancelIdleCallback?.(idle);
+      if (timer) window.clearTimeout(timer);
+    };
   }, []);
   // Pause animations only while their section is offscreen; every visible
   // animation keeps running exactly as designed. The CSS class covers
@@ -394,7 +428,7 @@ function RootComponent() {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          entry.target.classList.toggle("anim-offscreen", !entry.isIntersecting);
+          (entry.target as HTMLElement).dataset['animOffscreen'] = String(!entry.isIntersecting);
           setSectionAnimations(entry.target, !entry.isIntersecting);
         }
       },

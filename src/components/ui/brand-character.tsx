@@ -10,6 +10,10 @@ type TagAlign = "start" | "center" | "end";
 // mouse or finger, drifts with scroll, floats gently. Decorative by default;
 // pass `label` only when the character itself carries meaning.
 //
+// A visible tag is real copy, so it is never inside aria-hidden: with a
+// tag and no label only the image stays decorative and the tag text is
+// exposed to assistive tech (2026-12-17 review, P2). With a label the
+// whole figure is one img role and the label must carry the meaning.
 // Tag rule: a label's width is independent of the character's width. It is a
 // caption in reserved flow by default, so a narrow character can never squeeze
 // it into broken words or let it grow over neighbouring copy. `overlay` is
@@ -37,7 +41,7 @@ export function BrandCharacter({ src, label, tag, tagPlacement = "caption", tagA
   const captionAlign = tagAlign === "start" ? "self-start" : tagAlign === "end" ? "self-end" : "self-center";
   const overlayAlign = tagAlign === "end" ? "end-4" : "start-4";
   const tagClassName = [
-    "z-10 w-max -rotate-3 whitespace-normal rounded-md border border-primary/60 bg-black/85 px-3 py-1.5 text-center text-xs font-bold leading-[1.45] text-primary backdrop-blur-sm [hyphens:none] [overflow-wrap:normal] [word-break:normal]",
+    "z-10 w-max -rotate-3 whitespace-normal rounded-md border border-primary/60 bg-black/85 px-3 py-1.5 text-center text-[13px] font-bold leading-[1.45] text-primary backdrop-blur-sm [hyphens:none] [overflow-wrap:normal] [word-break:normal]",
     tagPlacement === "overlay"
       ? `absolute bottom-4 max-w-[min(12rem,calc(100vw-2rem))] ${overlayAlign}`
       : tagPlacement === "responsive"
@@ -47,10 +51,10 @@ export function BrandCharacter({ src, label, tag, tagPlacement = "caption", tagA
   return (
     <motion.div ref={ref} onPointerMove={onPointer} onPointerLeave={reset} onPointerUp={reset}
       style={{ y, perspective: 900 }} className={`${/\b(absolute|fixed)\b/.test(className) ? "" : "relative"} select-none ${className}`}
-      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
+      {...(label ? { role: "img", "aria-label": label } : tag ? {} : { "aria-hidden": true })}>
       <motion.div className="relative flex flex-col items-center" {...(reduced ? {} : { style: { rotateX, rotateY, transformStyle: "preserve-3d" as const }, animate: inView ? { y: [0, -4, 0] } : { y: 0 } })}
-        transition={{ repeat: Infinity, duration: 5.5, ease: "easeInOut" }}>
-        <img src={src} alt="" aria-hidden width={BRAND_IMAGE_DIMS[src]?.width ?? 760} height={BRAND_IMAGE_DIMS[src]?.height ?? 912} draggable={false} loading={eager ? "eager" : "lazy"} decoding="async"
+        transition={inView && !reduced ? { repeat: Infinity, duration: 5.5, ease: "easeInOut" } : { duration: 0.3, ease: "easeOut" }}>
+        <img src={src} alt="" aria-hidden width={BRAND_IMAGE_DIMS[src]?.width ?? 760} height={BRAND_IMAGE_DIMS[src]?.height ?? 912} draggable={false} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "low"} decoding="async"
           className={`pointer-events-none h-auto w-full object-contain drop-shadow-[0_24px_44px_rgba(0,0,0,0.65)] ${imgClassName}`} />
         {tag ? (
           <span data-brand-tag data-tag-placement={tagPlacement} className={tagClassName}>

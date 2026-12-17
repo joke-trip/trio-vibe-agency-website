@@ -7,7 +7,7 @@ import { pageHead, jsonLd, breadcrumbJsonLd, pickOgImage } from "@/components/se
 import { contactHref } from "@/lib/contact-prefill";
 import { caseCoverImage, caseStudies, caseStudyBySlug } from "@/lib/case-studies";
 import { caseDetails } from "@/lib/case-studies-detail";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { BeforeAfter } from "@/components/sections/work/before-after";
 import { Lightbox } from "@/components/ui/lightbox";
@@ -44,15 +44,21 @@ export const Route = createFileRoute("/$lang/work/case/$slug")({
 });
 
 // Reel streams as a real MP4 from R2 (range requests, seeking).
-function CaseReel({ src, poster, ar }: { src: string; poster?: string | undefined; ar: boolean }) {
+function CaseReel({ src, poster, ar, captions }: { src: string; poster?: string | undefined; ar: boolean; captions?: { ar: string; en: string } | undefined }) {
   const [playing, setPlaying] = useState(false);
+  const captionUrl = useMemo(() => captions ? URL.createObjectURL(new Blob([ar ? captions.ar : captions.en], { type: "text/vtt" })) : undefined, [ar, captions]);
+  useEffect(() => () => { if (captionUrl) URL.revokeObjectURL(captionUrl); }, [captionUrl]);
   if (!playing) return (
     <button type="button" onClick={() => setPlaying(true)} className="relative block aspect-[9/16] max-h-[560px] w-full overflow-hidden bg-black focus-visible:outline-2 focus-visible:outline-primary" aria-label={ar ? "تشغيل فيديو المشروع: قبل وبعد" : "Play project reel: before and after"}>
       {poster ? <img src={poster} alt="" aria-hidden width={1280} height={720} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-70" /> : null}
       <span className="absolute inset-0 grid place-items-center"><span className="grid size-16 place-items-center rounded-full bg-primary text-2xl text-primary-foreground shadow-lg">▶</span></span>
     </button>
   );
-  return <video controls autoPlay playsInline poster={poster} src={src} className="mx-auto aspect-[9/16] max-h-[560px] w-full bg-black object-contain" aria-label={ar ? "فيديو المشروع: قبل وبعد" : "Project reel: before and after"} />;
+  return (
+    <video controls autoPlay playsInline poster={poster} src={src} className="mx-auto aspect-[9/16] max-h-[560px] w-full bg-black object-contain" aria-label={ar ? "فيديو المشروع: قبل وبعد" : "Project reel: before and after"}>
+      {captionUrl ? <track kind="captions" srcLang={ar ? "ar" : "en"} label={ar ? "العربية" : "English"} src={captionUrl} default /> : null}
+    </video>
+  );
 }
 
 
@@ -237,7 +243,7 @@ function TransferredCase({ study, lang }: { study: NonNullable<ReturnType<typeof
           ) : null}
           {detail.video ? (
             <figure className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
-              <CaseReel src={detail.video} poster={ar && gallery[0]?.src_ar ? gallery[0].src_ar : gallery[0]?.src} ar={ar} />
+              <CaseReel src={detail.video} poster={ar && gallery[0]?.src_ar ? gallery[0].src_ar : gallery[0]?.src} ar={ar} captions={detail.videoCaptions} />
               <figcaption className="px-3 py-2 text-[13px] leading-5 text-muted-foreground">{ar ? "فيديو المشروع: قبل وبعد إعادة التصميم" : "Project reel: before and after the redesign"}</figcaption>
             </figure>
           ) : null}

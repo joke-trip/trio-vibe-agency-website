@@ -1,8 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { SETTINGS_KEYS } from "./settings";
 import { cachedContent } from "./server-cache";
-import { createPublicClient, unwrapOr } from "./public-client.server";
+import { createPublicClient, loadPublicSettings, unwrapOr } from "./public-client.server";
 import { fallbackArticles } from "./fallback-content";
 import { suppressedFallbackSlugs } from "./fallback-guard.server";
 
@@ -54,7 +53,7 @@ async function loadRssContent() {
   const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
   const guardPromise = suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en));
   const [settings, articles] = await Promise.all([
-    client.from("site_settings").select("key,value").in("key", [...SETTINGS_KEYS]).then((r) => unwrapOr(r, [])),
+    loadPublicSettings(),
     client.from("articles").select("slug_en,slug_ar,title_en,title_ar,excerpt_en,excerpt_ar,published_at,updated_at").eq("status", "published").eq("visible", true).not("published_at", "is", null).lte("published_at", new Date().toISOString()).order("published_at", { ascending: false }).limit(50).then((r) => unwrapOr(r, [])),
   ]);
   // RSS needs a real pubDate, so undated long-form articles stay out

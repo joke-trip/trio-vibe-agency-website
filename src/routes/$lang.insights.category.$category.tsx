@@ -12,7 +12,7 @@ export const Route = createFileRoute("/$lang/insights/category/$category")({
   loaderDeps: ({ search }) => ({ page: search["page"] ?? 1 }),
   loader: async ({ params, deps }) => {
     const canonical = categoryAlias[params.category];
-    if (canonical && canonical !== params.category) throw redirect({ to: "/$lang/insights/category/$category", params: { lang: params.lang, category: canonical }, replace: true });
+    if (canonical && canonical !== params.category) throw redirect({ to: "/$lang/insights/category/$category", params: { lang: params.lang, category: canonical }, replace: true, code: 301 });
     const data = await getInsights({ data: { lang: params.lang as "en" | "ar", query: "", category: params.category, page: deps.page } }); if (!data) throw notFound(); return data;
   },
   head: ({ params, loaderData }) => {

@@ -1,6 +1,6 @@
--- STATUS 2026-12-15: MANUAL-ONLY — pricing_plans detail columns exist in no migration.
--- A rebuild from migrations alone will NOT reproduce live until Lovable
--- encodes this as a migration. See docs/DB-AND-ASSETS.md.
+-- STATUS 2026-12-17: ENCODED in supabase/migrations/202612170001_backend_atomicity_pricing_redirects.sql
+-- (written, live application unverified). Do not apply this manual copy
+-- separately once that migration is the path. See docs/DB-AND-ASSETS.md.
 -- Master-audit pricing detail columns. Apply via Lovable/Supabase after
 -- owner confirms package quantities; code already reads these when present
 -- and admin save retries without them until this runs. No counts seeded:

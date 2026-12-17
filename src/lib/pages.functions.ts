@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createPublicClient, unwrapOr } from "./public-client.server";
-import { parseSettings, SETTINGS_KEYS } from "./settings";
+import { createPublicClient, loadPublicSettings, unwrapOr } from "./public-client.server";
+import { parseSettings } from "./settings";
 import { resolveMedia, resolvePaths } from "./media.server";
-import type { MediaRow, SettingsRow } from "./content.types";
+import type { MediaRow } from "./content.types";
 import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
 import { isRemovedMedia } from "./brand-groups";
@@ -17,8 +17,8 @@ const stripBodies = <T extends object>(rows: T[]) => rows.map((row) => ({ ...row
 
 const lang = z.enum(["en", "ar"]);
 // Bucket visibility is NOT assumed: signed first, public fallback.
-async function shell(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
-  const settings = unwrapOr(await client.from("site_settings").select("key,value").in("key", [...SETTINGS_KEYS]).limit(SETTINGS_KEYS.length), []) as SettingsRow[];
+async function shell(_client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
+  const settings = await loadPublicSettings();
   const parsed = parseSettings(settings, language, requestSiteUrl(process.env["SITE_URL"]));
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const urls = await resolvePaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]);
@@ -33,6 +33,12 @@ async function loadSectorContent(data: { lang: "en" | "ar"; slug: string; page: 
     const { fallbackArticlesForSector, fallbackSectors, fallbackServices, sectorAlias, fixSectorName } = await import("./fallback-content.server");
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const slug = sectorAlias[data.slug] ?? data.slug;
+    // Guard checks are independent of the sector/media batch: start
+    // them now instead of paying a sequential phase after it.
+    const guardPromise = Promise.all([
+      suppressedFallbackSlugs("services", fallbackServices.map((f) => f.slug)),
+      suppressedFallbackSlugs("articles", fallbackArticlesForSector(slug).map((f) => f.slug_en)),
+    ]);
     const [{ parsed, urls }, sectorRow] = await Promise.all([
       shell(client, data.lang),
       client.from("sectors").select(COLUMNS.sectors).eq("slug", slug).eq("visible", true).maybeSingle(),
@@ -69,10 +75,7 @@ async function loadSectorContent(data: { lang: "en" | "ar"; slug: string; page: 
       resolveMedia(supabaseAdmin, rows),
     ]);
     const sectorFallbackArticles = fallbackArticlesForSector(sector.slug);
-    const [suppressedSvc, suppressedArt] = await Promise.all([
-      suppressedFallbackSlugs("services", fallbackServices.map((f) => f.slug)),
-      suppressedFallbackSlugs("articles", sectorFallbackArticles.map((f) => f.slug_en)),
-    ]);
+    const [suppressedSvc, suppressedArt] = await guardPromise;
     const articles = stripBodies(dbArticles.length ? dbArticles : sectorFallbackArticles.filter((a) => !suppressedArt.has(a.slug_en)));
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",
@@ -98,6 +101,7 @@ async function loadServiceContent(data: { lang: "en" | "ar"; slug: string }) {
     if (!serviceRow.data && serviceFallback && (await suppressedFallbackSlugs("services", [data.slug])).has(data.slug)) return null;
     if (!serviceRow.data && !serviceFallback) return null;
     const serviceBase = serviceFallback ?? serviceRow.data!;
+    const guardPromise = suppressedFallbackSlugs("articles", fallbackArticlesForService(data.slug).map((f) => f.slug_en));
     // Live service rows carry title + intro only (no body, no seo fields),
     // which made every service page thin. Merge the specific fallback body.
     const service = (serviceRow.data ? {
@@ -137,7 +141,7 @@ async function loadServiceContent(data: { lang: "en" | "ar"; slug: string }) {
     ] as Tables<"faqs">[];
     const [dbArticles, media] = await articlesAndMedia;
     const serviceFallbackArticles = fallbackArticlesForService(service.slug);
-    const suppressedSvcArt = await suppressedFallbackSlugs("articles", serviceFallbackArticles.map((f) => f.slug_en));
+    const suppressedSvcArt = await guardPromise;
     const articles = stripBodies(dbArticles.length ? dbArticles : serviceFallbackArticles.filter((a) => !suppressedSvcArt.has(a.slug_en)));
     return {
       ...parsed, logoUrl: urls.get(parsed.brand.logo_path) ?? "", ogUrl: urls.get(parsed.brand.og_path) ?? "",

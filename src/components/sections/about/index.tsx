@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   BarChart3,
   Fingerprint,
@@ -213,6 +213,23 @@ export function AboutPage({ lang }: { lang: Lang }) {
   const t = copy[lang];
   const reduced = useReducedMotion();
   const [activeCase, setActiveCase] = useState(0);
+  const caseTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // APG tabs, automatic activation: arrows move + select (Down/Up for
+  // the stacked list, Left/Right mirrored in RTL), Home/End jump,
+  // roving tabindex keeps one tab stop for the whole tablist.
+  const onCaseTabKeyDown = (event: React.KeyboardEvent, index: number) => {
+    const rtl = lang === "ar";
+    const last = t.cases.length - 1;
+    let next: number | null = null;
+    if (event.key === "ArrowDown" || event.key === (rtl ? "ArrowLeft" : "ArrowRight")) next = index === last ? 0 : index + 1;
+    else if (event.key === "ArrowUp" || event.key === (rtl ? "ArrowRight" : "ArrowLeft")) next = index === 0 ? last : index - 1;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = last;
+    if (next === null) return;
+    event.preventDefault();
+    setActiveCase(next);
+    caseTabRefs.current[next]?.focus();
+  };
   const current = t.cases[activeCase] ?? t.cases[0];
 
   return (
@@ -249,10 +266,10 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="container-site mt-7 sm:mt-10">
+      <section className="container-site mt-6 sm:mt-10">
         <div className="grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
           <SectionHeading eyebrow={lang === "ar" ? "ملف القضية" : "The case file"} title={t.storyTitle} />
-          <Stagger className="grid gap-5">
+          <Stagger className="grid gap-4">
             {t.story.map((paragraph, index) => (
               <StaggerItem key={paragraph} className="spotlight relative overflow-hidden rounded-3xl border border-border bg-card/60 p-5 sm:p-8">
                 <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.9)]" />
@@ -264,32 +281,37 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="container-site mt-7 sm:mt-10">
+      <section className="container-site mt-6 sm:mt-10">
         <SectionHeading eyebrow={t.evidenceEyebrow} title={t.evidenceTitle} sub={t.evidenceHint} />
         <div className="relative">
           <RedThread />
           <div className="mt-5 grid gap-4 lg:grid-cols-[0.95fr_1.05fr]">
-            <div className="grid gap-3" role="tablist" aria-label={t.evidenceEyebrow}>
+            <div className="grid gap-3" role="tablist" aria-orientation="vertical" aria-label={t.evidenceEyebrow}>
               {t.cases.map((item, index) => {
                 const active = activeCase === index;
                 return (
                   <button
                     key={item.title}
+                    ref={(el) => { caseTabRefs.current[index] = el; }}
+                    id={`about-case-tab-${index}`}
                     type="button"
                     role="tab"
                     aria-selected={active}
+                    aria-controls="about-case-panel"
+                    tabIndex={active ? 0 : -1}
+                    onKeyDown={(event) => onCaseTabKeyDown(event, index)}
                     onClick={() => setActiveCase(index)}
                     onPointerEnter={(event) => { if (event.pointerType === "mouse") setActiveCase(index); }}
                     className={`group relative min-h-20 overflow-hidden rounded-3xl border p-5 text-start transition-[border-color,background-color,transform] duration-300 motion-reduce:transition-none sm:p-6 ${active ? "border-primary/70 bg-card shadow-[0_24px_60px_-34px_rgba(0,0,0,0.95)]" : "border-border bg-card/45 hover:border-primary/40"}`}
                   >
                     <span aria-hidden className={`absolute end-5 top-5 size-2.5 rounded-full transition-colors ${active ? "bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.95)]" : "bg-muted-foreground/40"}`} />
-                    <span dir="ltr" className="font-display text-xs font-bold text-primary">CASE 0{index + 1}</span>
+                    <span dir="ltr" className="font-display text-[13px] font-bold text-primary">CASE 0{index + 1}</span>
                     <span className="mt-2 block pe-8 font-display text-xl font-bold leading-8 sm:text-2xl">{item.title}</span>
                   </button>
                 );
               })}
             </div>
-            <div className="spotlight relative min-h-64 overflow-hidden rounded-[2rem] border border-primary/30 bg-card p-5 sm:p-9">
+            <div id="about-case-panel" role="tabpanel" aria-labelledby={`about-case-tab-${activeCase}`} tabIndex={0} className="spotlight relative min-h-64 overflow-hidden rounded-[2rem] border border-primary/30 bg-card p-5 sm:p-9">
               <div aria-hidden className="hero-glow" />
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -315,7 +337,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="container-site mt-7 sm:mt-10">
+      <section className="container-site mt-6 sm:mt-10">
         <SectionHeading eyebrow={t.howEyebrow} title={t.howTitle} />
         <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {t.steps.map((step, index) => {
@@ -337,7 +359,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </Stagger>
       </section>
 
-      <section className="container-site mt-7 sm:mt-10">
+      <section className="container-site mt-6 sm:mt-10">
         <SectionHeading eyebrow={t.teamEyebrow} title={t.teamTitle} sub={t.teamSub} />
         <div className="about-specialties grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
           {detectiveRoles.map((role) => (
@@ -346,7 +368,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="container-site mt-7 sm:mt-10">
+      <section className="container-site mt-6 sm:mt-10">
         <SectionHeading eyebrow={t.numbersEyebrow} title={t.numbersTitle} />
         <Stagger className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
           {t.stats.map((stat, index) => (
@@ -363,15 +385,15 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </Stagger>
       </section>
 
-      <section className="container-site mt-7 sm:mt-10">
+      <section className="container-site mt-6 sm:mt-10">
         <SectionHeading eyebrow={t.marketsEyebrow} title={t.marketsTitle} />
         <Stagger className="grid gap-4 md:grid-cols-3">
           {t.markets.map((market) => (
             <StaggerItem key={market.slug}>
-              <Link to="/$lang/markets/$market" params={{ lang, market: market.slug }} className="spotlight group relative block min-h-36 overflow-hidden rounded-3xl border border-border bg-card/60 p-5 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7">
+              <Link to="/$lang/markets/$market" params={{ lang, market: market.slug }} className="spotlight group relative block min-h-32 overflow-hidden rounded-3xl border border-border bg-card/60 p-5 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:min-h-36 sm:p-7">
                 <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.9)]" />
                 <Globe2 className="size-8 text-primary transition-transform duration-300 group-hover:rotate-12 motion-reduce:transition-none" />
-                <h3 className="mt-8 font-display text-3xl font-bold">{market.name}</h3>
+                <h3 className="mt-5 font-display text-3xl font-bold sm:mt-8">{market.name}</h3>
                 <p className="mt-3 max-w-sm leading-[1.85] text-muted-foreground">{market.body}</p>
               </Link>
             </StaggerItem>
@@ -379,7 +401,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </Stagger>
       </section>
 
-      <section className="container-site mt-7 sm:mt-10">
+      <section className="container-site mt-6 sm:mt-10">
         <Reveal className="relative overflow-hidden rounded-[2rem] border border-primary/30 bg-card px-5 py-7 text-center sm:px-28 sm:py-12 lg:px-36">
           <div aria-hidden className="hero-glow" />
           <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/chess-queen.webp" className="pointer-events-none absolute bottom-4 start-4 z-0 hidden w-16 opacity-90 md:block lg:w-20" />

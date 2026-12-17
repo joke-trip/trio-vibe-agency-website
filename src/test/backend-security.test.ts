@@ -48,13 +48,13 @@ describe("edge cache validation", () => {
     expect(isValidCachedBody("robots", 200, "text/plain", "")).toBe(false);
   });
 
-  it("never caches private paths, cookies, or mutations", () => {
+  it("never caches private paths or mutations; public pages ignore cookies", () => {
     for (const path of ["/", "/admin", "/admin/x", "/auth", "/api/documents/a.pdf", "/downloads/x.pdf", "/_serverFn/abc"]) {
       expect(isPrivatePath(path)).toBe(true);
       expect(isCacheableRequest(new Request(`https://triovibe.agency${path}`), new URL(`https://triovibe.agency${path}`))).toBe(false);
     }
     const cookieReq = new Request("https://triovibe.agency/ar", { headers: { cookie: "sb=1" } });
-    expect(isCacheableRequest(cookieReq, new URL("https://triovibe.agency/ar"))).toBe(false);
+    expect(isCacheableRequest(cookieReq, new URL("https://triovibe.agency/ar"))).toBe(true);
     const post = new Request("https://triovibe.agency/ar", { method: "POST" });
     expect(isCacheableRequest(post, new URL("https://triovibe.agency/ar"))).toBe(false);
     expect(isCacheableRequest(new Request("https://triovibe.agency/arabic"), new URL("https://triovibe.agency/arabic"))).toBe(false);

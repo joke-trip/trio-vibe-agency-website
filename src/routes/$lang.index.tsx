@@ -18,7 +18,7 @@ export const Route = createFileRoute("/$lang/")({
       : "Creative and growth agency in Egypt, Saudi Arabia and the UAE: brand identity, content, paid advertising and websites, with published pricing and a reply within one business day.";
     const head = pageHead({ lang, siteUrl: loaderData?.siteUrl ?? "", path: `/${lang}`, title, description });
     return { ...head, scripts: [jsonLd({ "@context": "https://schema.org", "@graph": [
-      { "@type": "Organization", name: "Trio Vibe", url: `${loaderData?.siteUrl ?? ""}/${lang}`, logo: `${loaderData?.siteUrl ?? ""}/brand/trio-vibe-logo-v3.svg`, email: loaderData?.contact.email, areaServed: ["Egypt", "Saudi Arabia", "UAE"] },
+      { "@type": "Organization", "@id": `${loaderData?.siteUrl ?? ""}/#organization`, name: "Trio Vibe", url: `${loaderData?.siteUrl ?? ""}/${lang}`, logo: `${loaderData?.siteUrl ?? ""}/brand/trio-vibe-logo-v3.svg`, email: loaderData?.contact.email, areaServed: ["Egypt", "Saudi Arabia", "UAE"], ...(loaderData?.contact.instagram_url ? { sameAs: [loaderData.contact.instagram_url] } : {}) },
       { "@type": "WebSite", name: "Trio Vibe", url: `${loaderData?.siteUrl ?? ""}/${lang}`, inLanguage: lang },
     ] })] };
   },

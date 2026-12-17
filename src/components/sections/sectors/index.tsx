@@ -56,14 +56,14 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
               className="spotlight card-lift group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card"
             >
               {covers[sector.id] ? <div className="relative">
-                <MediaImage media={covers[sector.id]} lang={lang} className="aspect-[16/10]! border-b border-border" sizes="(max-width: 640px) 50vw, 25vw" />
-                <span className="absolute bottom-2.5 start-2.5 rounded-full bg-black/65 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+                <MediaImage media={covers[sector.id]} lang={lang} textSafe className="aspect-[16/10]! border-b border-border" sizes="(max-width: 640px) 50vw, 25vw" />
+                <span className="absolute bottom-2.5 start-2.5 rounded-full bg-black/65 px-2.5 py-1 text-[13px] font-semibold text-white backdrop-blur-sm">
                   <bdi dir="ltr" className="bidi-num">{counts[sector.id] ?? 0}</bdi>{" "}
                   <span>{imageWord(counts[sector.id] ?? 0, ar)}</span>
                 </span>
               </div> : <div className="relative grid aspect-[16/10] place-items-center border-b border-border bg-[radial-gradient(circle_at_50%_40%,oklch(72.3%_0.181_48.5/0.28),transparent_65%)]">
                 <span className="font-display text-3xl font-bold text-primary"><bdi dir="ltr" className="bidi-num">{counts[sector.id] ?? 0}</bdi></span>
-                <span className="absolute bottom-2.5 start-2.5 rounded-full bg-black/65 px-2.5 py-1 text-xs font-semibold text-white"><bdi dir="ltr" className="bidi-num">{counts[sector.id] ?? 0}</bdi> {imageWord(counts[sector.id] ?? 0, ar)}</span>
+                <span className="absolute bottom-2.5 start-2.5 rounded-full bg-black/65 px-2.5 py-1 text-[13px] font-semibold text-white"><bdi dir="ltr" className="bidi-num">{counts[sector.id] ?? 0}</bdi> {imageWord(counts[sector.id] ?? 0, ar)}</span>
               </div>}
               <div className="flex flex-1 items-start justify-between gap-2 p-3 sm:p-4">
                 <h3 className="min-h-[3.5rem] font-display text-base font-bold leading-snug sm:min-h-0 sm:text-lg"><bdi>{localized(sector, "name", lang)}</bdi></h3>
@@ -106,7 +106,7 @@ export function SectorStrip({ sectors, counts, lang, activeSlug }: {
           className={`flex min-h-11 shrink-0 snap-start items-center gap-2.5 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors ${activeSlug === sector.slug ? "btn-chip-active" : "btn-chip"}`}
         >
           <bdi>{localized(sector, "name", lang)}</bdi>
-          <bdi dir="ltr" className="bidi-num text-xs opacity-80">{counts[sector.id] ?? 0}</bdi>
+          <bdi dir="ltr" className="bidi-num text-[13px] opacity-80">{counts[sector.id] ?? 0}</bdi>
           {" "}<span className="sr-only">{imageWord(counts[sector.id] ?? 0, ar)}</span>
         </Link>
       ))}

@@ -50,7 +50,10 @@ async function access(context: AuthContext, mfa = true) {
   if (match.kind === "denied") throw new Error("This account is not on the admin allowlist.");
   const { data, error } = byId.data ? byId : await context.supabase.from("admin_users").select("id,role,email,active").eq("email", email).eq("active", true).limit(1).maybeSingle();
   if (error || !data) throw new Error("This account is not on the admin allowlist.");
-  if (match.kind === "verified_email") {
+  // Bind only after the second factor (admin-access.ts): an aal1
+  // session may learn its role for MFA setup but must not make the
+  // permanent user_id claim.
+  if (match.kind === "verified_email" && match.bindUserId) {
     await context.supabase.from("admin_users").update({ user_id: context.userId }).eq("id", data.id).is("user_id", null);
   }
   return data.role as "admin" | "editor";
@@ -144,12 +147,29 @@ export const deleteAdminRow = createServerFn({ method: "POST" }).middleware([req
     return { ok: true };
   });
 
+/** Call an admin RPC (migration 202612170001). Returns false only
+ *  when the function does not exist yet (migration not applied), so
+ *  callers can fall back; any real RPC error throws — silently
+ *  falling back after a partial failure would hide it. */
+async function callAdminRpc(context: AuthContext, name: string, args: Record<string, unknown>): Promise<boolean> {
+  const rpc = (context.supabase as unknown as {
+    rpc: (fn: string, params: Record<string, unknown>) => Promise<{ error: { message: string; code?: string } | null }>;
+  }).rpc.bind(context.supabase);
+  const { error } = await rpc(name, args);
+  if (!error) return true;
+  if (error.code === "PGRST202" || /could not find the function|function .* does not exist/i.test(error.message)) return false;
+  throw new Error(error.message);
+}
+
 export const reorderAdminRows = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ table: z.string(), ids: z.array(z.string().uuid()).max(250) }))
   .handler(async ({ data, context }) => {
     if (!isAdminTable(data.table) || !("sort" in registry[data.table] && registry[data.table].sort)) throw new Error("This collection is not sortable.");
     const role = await access(context as AuthContext); assertRole(data.table, role);
-    for (let start = 0; start < data.ids.length; start += 10) {
+    // Atomic path: one RPC transaction updates every row or none
+    // (the batched loop below could leave a half-applied order).
+    const atomic = await callAdminRpc(context as AuthContext, "admin_reorder_rows", { p_table: data.table, p_ids: data.ids });
+    if (!atomic) for (let start = 0; start < data.ids.length; start += 10) {
       const results = await Promise.all(data.ids.slice(start, start + 10).map((id, offset) =>
         dynamicTable(context as AuthContext, data.table).update({ sort_order: start + offset + 1 }).eq("id", id)));
       if (results.some((r) => r.error)) throw new Error("Could not save the new order.");
@@ -162,14 +182,35 @@ export const saveArticleRelations = createServerFn({ method: "POST" }).middlewar
   .inputValidator(z.object({ articleId: z.string().uuid(), serviceIds: z.array(z.string().uuid()).max(20), sectorIds: z.array(z.string().uuid()).max(20), relatedIds: z.array(z.string().uuid()).max(20) }))
   .handler(async ({ data, context }) => {
     await access(context as AuthContext);
-    const tables = [{ table: "article_services", key: "service_id", ids: data.serviceIds }, { table: "article_sectors", key: "sector_id", ids: data.sectorIds }, { table: "article_related", key: "related_article_id", ids: data.relatedIds.filter((id) => id !== data.articleId) }] as const;
-    for (const relation of tables) {
-      const { error: removeError } = await context.supabase.from(relation.table).delete().eq("article_id", data.articleId);
-      if (removeError) throw new Error("Could not update article relationships.");
-      if (relation.ids.length) {
-        const rows = relation.ids.map((id) => ({ article_id: data.articleId, [relation.key]: id }));
-        const { error } = await dynamicTable(context as AuthContext, relation.table).insert(rows);
-        if (error) throw new Error("Could not update article relationships.");
+    const relatedIds = data.relatedIds.filter((id) => id !== data.articleId);
+    // Atomic path: one RPC transaction replaces all three relation
+    // sets or none of them.
+    const atomic = await callAdminRpc(context as AuthContext, "admin_save_article_relations", {
+      p_article_id: data.articleId, p_service_ids: data.serviceIds, p_sector_ids: data.sectorIds, p_related_ids: relatedIds,
+    });
+    if (!atomic) {
+      // Fallback (RPC migration not applied yet): insert the new set
+      // first (duplicates ignored), then delete only rows outside it.
+      // A failure mid-way leaves a superset, never an article stripped
+      // of its relations — the old delete-then-insert did the opposite.
+      const tables = [{ table: "article_services", key: "service_id", ids: data.serviceIds }, { table: "article_sectors", key: "sector_id", ids: data.sectorIds }, { table: "article_related", key: "related_article_id", ids: relatedIds }] as const;
+      for (const relation of tables) {
+        if (relation.ids.length) {
+          const rows = relation.ids.map((id) => ({ article_id: data.articleId, [relation.key]: id }));
+          const upsert = (dynamicTable(context as AuthContext, relation.table) as unknown as {
+            upsert: (values: AdminRecord[], options: { onConflict: string; ignoreDuplicates: boolean }) => PromiseLike<{ error: QueryError }>;
+          }).upsert(rows, { onConflict: `article_id,${relation.key}`, ignoreDuplicates: true });
+          const { error } = await upsert;
+          if (error) throw new Error("Could not update article relationships.");
+          const prune = (context.supabase.from(relation.table) as unknown as {
+            delete: () => { eq: (c: string, v: string) => { not: (c: string, op: string, v: string) => PromiseLike<{ error: QueryError }> } };
+          }).delete().eq("article_id", data.articleId).not(relation.key, "in", `(${relation.ids.join(",")})`);
+          const { error: pruneError } = await prune;
+          if (pruneError) throw new Error("Could not update article relationships.");
+        } else {
+          const { error } = await context.supabase.from(relation.table).delete().eq("article_id", data.articleId);
+          if (error) throw new Error("Could not update article relationships.");
+        }
       }
     }
     await writeAuditLog(context as AuthContext, { action: "articles.relations", entityType: "articles", entityId: data.articleId, extra: { services: data.serviceIds.length, sectors: data.sectorIds.length, related: data.relatedIds.length } });
@@ -187,40 +228,76 @@ export const getMediaLibrary = createServerFn({ method: "GET" }).middleware([req
   return { media: (media ?? []).slice(0, ADMIN_ROW_LIMIT).map((row) => ({ ...row, signedUrl: signed.get(row.storage_path) ?? "" })), documents: (documents ?? []).map((doc) => ({ ...doc, signedUrl: docSigned.get(doc.storage_path) ?? "" })), truncated: (media?.length ?? 0) > ADMIN_ROW_LIMIT, limit: ADMIN_ROW_LIMIT };
 });
 
+export const MEDIA_ORIGINAL_MAX_BYTES = 20 * 1024 * 1024;
+export const MEDIA_DERIVATIVE_MAX_BYTES = 8 * 1024 * 1024;
+export const MEDIA_UPLOAD_TOTAL_MAX_BYTES = 32 * 1024 * 1024;
+
+/** Magic-byte check shared by the original and every derivative:
+ *  the client-supplied MIME type proves nothing. WebP must carry
+ *  both RIFF and WEBP markers; AVIF an ftyp box with an avif-family
+ *  brand (a bare ftyp also matches MP4/MOV). */
+export function imageMagicOk(type: string, head: Uint8Array): boolean {
+  const ascii = (from: number, to: number) => String.fromCharCode(...head.slice(from, to));
+  if (type === "image/png") return head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47;
+  if (type === "image/jpeg") return head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+  if (type === "image/webp") return ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP";
+  if (type === "image/avif") return ascii(4, 8) === "ftyp" && ["avif", "avis", "mif1", "mif2", "msf1"].includes(ascii(8, 12));
+  return false;
+}
+
 export const uploadMedia = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator((input) => { if (!(input instanceof FormData)) throw new Error("Form data required."); return input; })
   .handler(async ({ data, context }) => {
     await access(context as AuthContext);
     const original = data.get("original");
-    if (!(original instanceof File) || !/^image\/(png|jpeg|webp|avif)$/.test(original.type) || original.size > 20 * 1024 * 1024) throw new Error("Use a PNG, JPEG, WebP or AVIF image up to 20 MB.");
+    if (!(original instanceof File) || !/^image\/(png|jpeg|webp|avif)$/.test(original.type) || original.size > MEDIA_ORIGINAL_MAX_BYTES) throw new Error("Use a PNG, JPEG, WebP or AVIF image up to 20 MB.");
     // Validate metadata before uploading anything (invalid metadata
     // used to orphan files in R2), and sniff magic bytes: the MIME
     // type is client-supplied and proves nothing.
     const metadata = z.object({ alt_en: z.string().trim().min(2).max(500), alt_ar: z.string().trim().min(2).max(500), width: z.coerce.number().int().min(1).max(20000), height: z.coerce.number().int().min(1).max(20000), section: z.string().trim().max(80), sector_id: z.string().uuid().nullable(), focal_x: z.coerce.number().min(0).max(100), focal_y: z.coerce.number().min(0).max(100), sort_order: z.coerce.number().int().min(0).max(100000) }).parse(JSON.parse(String(data.get("metadata"))));
     const originalBytes = await original.arrayBuffer();
-    const head = new Uint8Array(originalBytes.slice(0, 12));
-    const magicOk =
-      (original.type === "image/png" && head[0] === 0x89 && head[1] === 0x50) ||
-      (original.type === "image/jpeg" && head[0] === 0xff && head[1] === 0xd8) ||
-      (original.type === "image/webp" && String.fromCharCode(...head.slice(0, 4)) === "RIFF") ||
-      (original.type === "image/avif" && String.fromCharCode(...head.slice(4, 8)) === "ftyp");
-    if (!magicOk) throw new Error("File content does not match its image type.");
+    if (!imageMagicOk(original.type, new Uint8Array(originalBytes.slice(0, 12)))) throw new Error("File content does not match its image type.");
+    // Validate every derivative BEFORE uploading anything: each one
+    // gets the same magic-byte check as the original, a per-file cap,
+    // and a total-upload cap (six unchecked <20MB derivatives used to
+    // allow ~140MB of arbitrary content into the public bucket).
+    // A derivative that is present but invalid is an error, never a
+    // silent skip that ships missing sizes.
+    const derivatives: { width: number; format: "webp" | "avif"; bytes: ArrayBuffer }[] = [];
+    let totalBytes = original.size;
+    for (const width of [480, 800, 1200]) for (const format of ["webp", "avif"] as const) {
+      const file = data.get(`${format}_${width}`);
+      if (!(file instanceof File) || file.size === 0) continue;
+      if (file.type !== `image/${format}` || file.size > MEDIA_DERIVATIVE_MAX_BYTES) {
+        throw new Error(`The ${width}px ${format.toUpperCase()} derivative must be a ${format.toUpperCase()} image up to 8 MB.`);
+      }
+      const bytes = await file.arrayBuffer();
+      if (!imageMagicOk(file.type, new Uint8Array(bytes.slice(0, 12)))) {
+        throw new Error(`The ${width}px ${format.toUpperCase()} derivative content does not match its image type.`);
+      }
+      totalBytes += file.size;
+      derivatives.push({ width, format, bytes });
+    }
+    if (totalBytes > MEDIA_UPLOAD_TOTAL_MAX_BYTES) throw new Error("The original and its derivatives together must be up to 32 MB.");
     const id = crypto.randomUUID();
     const safeName = original.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100);
     const originalPath = `originals/library/${id}-${safeName}`;
     const uploads: Promise<unknown>[] = [r2Put("media", originalPath, originalBytes, original.type)];
     const uploadedPaths = [originalPath];
     const optimized: Record<string, { webp?: string; avif?: string }> = {};
-    for (const width of [480, 800, 1200]) for (const format of ["webp", "avif"] as const) {
-      const file = data.get(`${format}_${width}`);
-      if (file instanceof File && file.type === `image/${format}` && file.size < 20 * 1024 * 1024) {
-        const path = `optimized/library/${id}-${width}.${format}`;
-        (optimized[String(width)] ??= {})[format] = path;
-        uploadedPaths.push(path);
-        uploads.push(file.arrayBuffer().then((buffer) => r2Put("media", path, buffer, file.type)));
-      }
+    for (const derivative of derivatives) {
+      const path = `optimized/library/${id}-${derivative.width}.${derivative.format}`;
+      (optimized[String(derivative.width)] ??= {})[derivative.format] = path;
+      uploadedPaths.push(path);
+      uploads.push(r2Put("media", path, derivative.bytes, `image/${derivative.format}`));
     }
-    await Promise.all(uploads);
+    try {
+      await Promise.all(uploads);
+    } catch {
+      // A failed derivative upload must not orphan the rest in R2.
+      await r2Remove("media", uploadedPaths).catch(() => undefined);
+      throw new Error("The image could not be uploaded.");
+    }
     const { data: row, error } = await context.supabase.from("media").insert({ ...metadata, storage_path: originalPath, optimized_paths: optimized }).select().single();
     if (error) {
       await r2Remove("media", uploadedPaths).catch(() => undefined);

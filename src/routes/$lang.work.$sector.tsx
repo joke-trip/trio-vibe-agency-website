@@ -18,7 +18,7 @@ import { Link } from "@tanstack/react-router";
 import { fitMetaDescription } from "@/lib/seo-text";
 
 export const Route = createFileRoute("/$lang/work/$sector")({
-  loader: async ({ params }) => { const canonical = sectorAlias[params.sector]; if (canonical && canonical !== params.sector) throw redirect({ to: "/$lang/work/$sector", params: { lang: params.lang, sector: canonical }, replace: true }); const data = await getSectorContent({ data: { lang: params.lang as "en" | "ar", slug: params.sector, page: 1 } }); if (!data) throw notFound(); return data; },
+  loader: async ({ params }) => { const canonical = sectorAlias[params.sector]; if (canonical && canonical !== params.sector) throw redirect({ to: "/$lang/work/$sector", params: { lang: params.lang, sector: canonical }, replace: true, code: 301 }); const data = await getSectorContent({ data: { lang: params.lang as "en" | "ar", slug: params.sector, page: 1 } }); if (!data) throw notFound(); return data; },
   head: ({ params, loaderData }) => {
     const lang = params.lang as "en" | "ar";
     const name = loaderData ? localized(loaderData.sector, "name", lang) : "Work";

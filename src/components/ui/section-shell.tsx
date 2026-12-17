@@ -20,10 +20,10 @@ export function SectionShell({
   level?: 1 | 2;
 }) {
   return (
-    <section id={id} className={`section-shell relative py-5 sm:py-8 lg:py-10 ${className}`}>
+    <section id={id} className={`section-shell relative py-4 sm:py-8 lg:py-10 ${className}`}>
       <div className="container-site">
         <Reveal>
-          <div className="mb-5 md:mb-7">
+          <div className="mb-4 md:mb-7">
             <div className="mb-3 flex items-center gap-4 md:mb-5">
               <span aria-hidden className="eyebrow-line h-px w-10 shrink-0 bg-primary" />
               <p className="eyebrow">{eyebrow}</p>

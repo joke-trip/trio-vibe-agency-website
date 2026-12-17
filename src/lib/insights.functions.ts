@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createPublicClient, unwrapOr } from "./public-client.server";
-import { parseSettings, SETTINGS_KEYS } from "./settings";
+import { createPublicClient, loadPublicSettings, unwrapOr } from "./public-client.server";
+import { parseSettings } from "./settings";
 import { resolveMedia, resolvePaths } from "./media.server";
 import { requestSiteUrl } from "./server-context";
 import type { Tables } from "@/integrations/supabase/types";
@@ -23,7 +23,8 @@ const publicDocuments = <T extends { storage_path: string }>(documents: T[]): T[
 
 const lang = z.enum(["en", "ar"]);
 async function context(client: ReturnType<typeof createPublicClient>, language: "en" | "ar") {
-  const settings = unwrapOr(await client.from("site_settings").select("key,value").in("key", [...SETTINGS_KEYS]), []) as unknown as import("./content.types").SettingsRow[];
+  void client;
+  const settings = await loadPublicSettings();
   const parsed = parseSettings(settings, language, requestSiteUrl(process.env["SITE_URL"]));
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const urls = await resolvePaths(supabaseAdmin, "media", [parsed.brand.logo_path, parsed.brand.og_path]);
@@ -52,8 +53,12 @@ export const getInsights = createServerFn({ method: "GET" })
 async function loadInsights(data: { lang: "en" | "ar"; query: string; category: string; page: number }) {
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
     const guardPromise = suppressedFallbackSlugs("articles", fallbackArticles.map((a) => a.slug_en));
-    const { parsed, urls, admin } = await context(client, data.lang);
-    const dbCategories = unwrapOr(await client.from("article_categories").select(COLUMNS.article_categories).eq("visible", true).order("sort_order"), []);
+    // Settings, categories and the guard are independent: one phase,
+    // not three sequential round-trips on a cold MISS.
+    const [{ parsed, urls, admin }, dbCategories] = await Promise.all([
+      context(client, data.lang),
+      client.from("article_categories").select(COLUMNS.article_categories).eq("visible", true).order("sort_order").then((r) => unwrapOr(r, [])),
+    ]);
     // Rename legacy slugs (brand12/performance2026) to canonical names and
     // dedupe, so one category never appears twice under two labels.
     const normalized = dbCategories.map((c) => {
@@ -145,7 +150,7 @@ async function loadArticle(data: { lang: "en" | "ar"; slug: string }) {
     // list (which ranks/labels from og-article-meta.server.ts).
     const { ogArticleBodies } = await import("./og-article-bodies.server");
     const client = createPublicClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!);
-    const { parsed, urls, admin } = await context(client, data.lang);
+    const contextPromise = context(client, data.lang);
     // Fast path: the 11 published articles live in fallback-content with
     // local generated covers. Serving them without the chain of DB link
     // queries is what stops article pages hanging for seconds.
@@ -154,6 +159,7 @@ async function loadArticle(data: { lang: "en" | "ar"; slug: string }) {
     // published rows go through the DB path below so admin edits show,
     // unpublished/hidden rows 404 instead of resurrecting fallback.
     const fastState = fast ? await fallbackDbState("articles", [fast.slug_en]) : null;
+    const { parsed, urls, admin } = await contextPromise;
     if (fast && fastState?.suppressed.has(fast.slug_en)) return null;
     // Code-unpublished seeds (UNPUBLISHED_FALLBACK_SLUGS) stay 404
     // even if their DB row is deleted; publishing means a published

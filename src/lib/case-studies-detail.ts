@@ -4,7 +4,7 @@ import { ogCaseDetails } from "./og-case-details";
 // case page (owner instruction 2026-12-13). Images are the original
 // files re-hosted compressed; captions translated EN/AR.
 export type CaseGalleryImage = { src: string; src_ar?: string; alt_en: string; alt_ar: string; caption_en: string; caption_ar: string; w: number; h: number };
-export type CaseDetail = { gallery: CaseGalleryImage[]; objectives_en: string[]; objectives_ar: string[]; steps_en: [string,string][]; steps_ar: [string,string][]; lesson_en: string; lesson_ar: string; evidence_en?: string; evidence_ar?: string; video?: string; sections_en?: { title: string; paras: string[] }[]; sections_ar?: { title: string; paras: string[] }[] };
+export type CaseDetail = { gallery: CaseGalleryImage[]; objectives_en: string[]; objectives_ar: string[]; steps_en: [string,string][]; steps_ar: [string,string][]; lesson_en: string; lesson_ar: string; evidence_en?: string; evidence_ar?: string; video?: string; videoCaptions?: { ar: string; en: string }; sections_en?: { title: string; paras: string[] }[]; sections_ar?: { title: string; paras: string[] }[] };
 export const caseDetails: Record<string, CaseDetail> = {
   ...ogCaseDetails,
   "zoser-tech-egypt": {
@@ -34,6 +34,90 @@ export const caseDetails: Record<string, CaseDetail> = {
   },
   "proenglish-uae": {
     video: "https://media.triovibe.agency/site/v1/case-studies/proenglish-uae/reel.mp4",
+    // Verified 2026-12-17 by local transcription (faster-whisper, VAD
+    // on and off): the 35s reel has music and Arabic on-screen text,
+    // no speech. These descriptive WebVTT tracks transcribe the
+    // on-screen text scene by scene so the message survives muted,
+    // small-screen and screen-reader use; the case route renders them
+    // as <track kind="captions"> via a Blob URL.
+    videoCaptions: {
+      ar: `WEBVTT
+
+00:00.000 --> 00:03.500
+[موسيقى] موقعك هو أول انطباع عن البيزنس بتاعك، فهل بيكسبك عملاء… ولا بيخسرك؟
+
+00:03.500 --> 00:06.000
+قبل التطوير: بوب أب بيغطي الصفحة كلها.
+
+00:06.000 --> 00:08.000
+شاشة تحميل بطيئة.
+
+00:08.000 --> 00:10.500
+اختبار لغة… من غير أسئلة!
+
+00:10.500 --> 00:12.500
+تجربة موبايل مش مريحة.
+
+00:12.500 --> 00:14.500
+فقررنا نبدأ من جديد… إعادة تصميم وتطوير كاملة.
+
+00:14.500 --> 00:17.500
+الصفحة الرئيسية: هوية أقوى، رسالة أوضح، تواصل مباشر.
+
+00:17.500 --> 00:20.500
+قسم الدورات: كروت دورات واضحة، وزر استفسار وتسجيل.
+
+00:20.500 --> 00:23.500
+صفحات الدورات: صفحات دورات احترافية بدعوة واضحة للتواصل.
+
+00:23.500 --> 00:27.000
+نسخة الموبايل: واجهة أوضح، أزرار تواصل ثابتة، تصفح أسهل.
+
+00:27.000 --> 00:30.500
+فورم التواصل والحجز: طلبات أكتر… بخطوات أقل.
+
+00:30.500 --> 00:35.000
+النتيجة؟ موقع يبيع عنك: تصميم عصري بهوية واضحة، تجربة موبايل سلسة، واتساب واتصال في كل صفحة، مسار حجز وتسجيل أسهل، من غير بوب أب مزعج.
+`,
+      en: `WEBVTT
+
+00:00.000 --> 00:03.500
+[Music] Your website is the first impression of your business — is it winning you customers, or losing them?
+
+00:03.500 --> 00:06.000
+Before the rebuild: a pop-up covering the whole page.
+
+00:06.000 --> 00:08.000
+A slow loading screen.
+
+00:08.000 --> 00:10.500
+A language test… with no questions!
+
+00:10.500 --> 00:12.500
+An uncomfortable mobile experience.
+
+00:12.500 --> 00:14.500
+So we started again… a complete redesign and rebuild.
+
+00:14.500 --> 00:17.500
+Homepage: stronger identity, clearer message, direct contact.
+
+00:17.500 --> 00:20.500
+Courses section: clear course cards, with enquiry and registration buttons.
+
+00:20.500 --> 00:23.500
+Course pages: professional course pages with a clear call to contact.
+
+00:23.500 --> 00:27.000
+Mobile version: clearer interface, fixed contact buttons, easier browsing.
+
+00:27.000 --> 00:30.500
+Contact and booking form: more requests… in fewer steps.
+
+00:30.500 --> 00:35.000
+The result? A website that sells for you: modern design with a clear identity, a smooth mobile experience, WhatsApp and calling on every page, an easier booking and registration path, and no annoying pop-up.
+`,
+    },
     gallery: [
       { src: "https://media.triovibe.agency/site/v2/case-studies/proenglish-uae/00-proenglish-uae.webp", alt_en: "Redesigned Pro English UAE website on desktop and mobile with the Abu Dhabi English courses hero", alt_ar: "الموقع بعد إعادة التصميم على الكمبيوتر والموبايل", caption_en: "Redesigned Pro English UAE website on desktop and mobile with the Abu Dhabi English courses hero", caption_ar: "الموقع بعد إعادة التصميم على الكمبيوتر والموبايل", w: 1600, h: 1200 },
       { src: "https://media.triovibe.agency/site/v2/case-studies/proenglish-uae/01-issue-popup.webp", alt_en: "A newsletter pop-up covered the content while visitors scrolled.", alt_ar: "المشكلة: بوب أب نشرة يغطي المحتوى", caption_en: "A newsletter pop-up covered the content while visitors scrolled.", caption_ar: "المشكلة: بوب أب نشرة يغطي المحتوى", w: 1600, h: 890 },

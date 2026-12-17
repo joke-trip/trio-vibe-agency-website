@@ -27,6 +27,18 @@ export default defineConfig({
     // folder so symlinked dependencies serve in dev; production
     // builds bundle fonts and are unaffected.
     server: { fs: { allow: [".."] } },
+    build: {
+      // Every browser that can run this bundle supports
+      // <link rel="modulepreload"> natively. The polyfill is not in
+      // today's build (modern target); pinning it off keeps a future
+      // target change from silently adding it to the entry chunk.
+      // Route chunks stay lazy — TanStack Start still emits the
+      // preload links themselves.
+      modulePreload: { polyfill: false },
+      // Gzip size reporting only slows the build; chunk weights are
+      // measured from .output when needed.
+      reportCompressedSize: false,
+    },
   },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).

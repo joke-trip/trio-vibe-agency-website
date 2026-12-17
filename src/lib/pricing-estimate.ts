@@ -50,6 +50,12 @@ export type Estimate = {
   /** True when the estimate's top sits above that ceiling, so no plan
    *  on the same basis honestly covers it and none is recommended. */
   abovePlanCeiling: boolean;
+  /** True when the visitor asked for brand identity on a monthly
+   *  timeline. Identity is a one-time Launch project — the monthly
+   *  Growth plan does not include creating it — so the estimate is
+   *  redirected to the project basis and the UI must say so instead
+   *  of recommending Growth for work it does not cover. */
+  identityRedirectedToProject?: boolean;
 };
 
 export function estimateRange(
@@ -64,7 +70,14 @@ export function estimateRange(
   const scopeFactor = SCOPE_FACTOR[scope];
   if (!base || marketFactor === undefined || scopeFactor === undefined) return null;
   const factor = marketFactor * scopeFactor;
-  const per = timeline === "monthly" ? "month" : timeline === "one-time" ? "project" : service === "brand" ? "project" : "month";
+  // Brand identity + monthly is a contradiction the calculator used
+  // to accept silently (identity/Egypt/ongoing/monthly recommended
+  // Growth, whose deliverables are social/content/ads — no identity).
+  // Identity lives in Launch as a one-time project, so estimate it on
+  // the project basis and flag the redirect for the UI to explain.
+  // Prices do not change; only the billing basis is corrected.
+  const identityRedirectedToProject = service === "brand" && timeline === "monthly";
+  const per = identityRedirectedToProject ? "project" : timeline === "monthly" ? "month" : timeline === "one-time" ? "project" : service === "brand" ? "project" : "month";
   const floor = per === "month" ? GROWTH_MIN : LAUNCH_MIN;
   const rangeCeiling = per === "month" ? GROWTH_MAX : LAUNCH_MAX;
   const max = Math.min(ESTIMATE_CAP, Math.max(rangeCeiling, round50(base[1] * factor)));
@@ -72,7 +85,7 @@ export function estimateRange(
   // Ceiling of the widest approved plan on this basis: Launch $800 for a
   // one-time project, Partner $3,000 for a monthly retainer.
   const planCeiling = per === "month" ? ESTIMATE_CAP : LAUNCH_MAX;
-  return { min, max, per, planCeiling, abovePlanCeiling: max > planCeiling };
+  return { min, max, per, planCeiling, abovePlanCeiling: max > planCeiling, ...(identityRedirectedToProject ? { identityRedirectedToProject } : {}) };
 }
 
 export type BudgetFit = "below" | "full" | "covers-low-end" | "may-reach-low-end" | "";

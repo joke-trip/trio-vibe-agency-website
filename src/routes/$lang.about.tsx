@@ -39,7 +39,10 @@ export const Route = createFileRoute("/$lang/about")({
           inLanguage: lang,
           mainEntity: {
             "@type": "Organization",
+            "@id": `${siteUrl}/#organization`,
             name: "Trio Vibe",
+            url: `${siteUrl}/${lang}`,
+            ...(loaderData?.shell.contact.instagram_url ? { sameAs: [loaderData.shell.contact.instagram_url] } : {}),
             slogan: lang === "ar" ? "أنت تتخيل، وإحنا نصنع" : "You imagine. We create.",
             areaServed: ["Egypt", "Saudi Arabia", "United Arab Emirates"],
           },

@@ -24,7 +24,16 @@ Rebuild from zero, in this order:
     confirmed auth accounts; drop the user_metadata email branch
 13. `202612160004_grants_site_settings.sql` — site_settings public
     keys only (brand/contact/seo/analytics); broad grants narrowed
+14. `202612160005_media_brand_columns.sql` — media.brand_* grouping
+    columns (was db/brand-groups-columns.sql, manual-only)
+15. `202612170001_backend_atomicity_pricing_redirects.sql` — pricing
+    detail columns + short-URL redirect seed (were manual-only in
+    db/) and the atomic admin RPCs (article relations, reorder).
+    Written 2026-12-17; live application must be verified, not assumed.
 
 Then seed with `db/seed.sql` if needed. The `db/*.sql` files are
 manual one-offs already folded into the migrations above where noted;
-do not re-apply them blindly on a rebuilt database.
+do not re-apply them blindly on a rebuilt database. Still manual-only
+(no migration): `db/about-us-cleanup.sql` section copy/media cleanup.
+Everything else in db/ is superseded or encoded above — each file's
+STATUS header says which, as of 2026-12-17.

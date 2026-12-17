@@ -54,7 +54,58 @@ export const ogServices: OgService[] = [
 export const ogServiceBySlug = new Map(ogServices.map((s) => [s.slug, s]));
 
 /** Deliverables per transferred service, derived from its scope line. */
+// SEO services get SEO deliverables, not the generic Content template:
+// the Arabic SEO page used to talk about social presence, posting and
+// saves/shares because it inherited the discipline copy. Types of work
+// only — no ranking promises, no invented counts.
+const SEO_INCLUDES: Record<string, { en: string[]; ar: string[] }> = {
+  seo: {
+    en: [
+      "Keyword and search-intent research in Arabic and English, mapped to your service pages",
+      "On-page fixes: titles, headings, internal links and page structure search engines can read",
+      "Content briefs for the pages that should answer what your customers actually search",
+      "Search Console and ranking checks reported against enquiries, not vanity positions",
+    ],
+    ar: [
+      "بحث كلمات مفتاحية ونية بحث بالعربي والإنجليزي، مربوط بصفحات خدماتك",
+      "إصلاحات داخل الصفحة: العناوين والعناوين الفرعية والروابط الداخلية وبنية تقراها محركات البحث",
+      "موجزات محتوى للصفحات اللي المفروض تجاوب على اللي عميلك بيدور عليه فعلًا",
+      "متابعة Search Console والترتيب مقابل الاستفسارات، مش مراكز للعرض",
+    ],
+  },
+  "local-seo": {
+    en: [
+      "Google Business Profile set up and kept accurate: categories, services, photos and hours",
+      "Name, address and phone kept identical everywhere your business is listed",
+      "Local landing content for the areas you actually serve",
+      "Review replies and local visibility checks reported monthly",
+    ],
+    ar: [
+      "إعداد ملف النشاط على Google والحفاظ على دقته: التصنيفات والخدمات والصور والمواعيد",
+      "الاسم والعنوان ورقم الهاتف ثابتين في كل مكان نشاطك مسجل فيه",
+      "محتوى محلي للمناطق اللي بتخدمها فعلًا",
+      "ردود على التقييمات وفحص للظهور المحلي بتقرير شهري",
+    ],
+  },
+  "technical-seo": {
+    en: [
+      "Crawl and indexation audit: what search engines can reach, and what they cannot",
+      "Speed and Core Web Vitals fixes on the pages that bring enquiries",
+      "Sitemap, canonical and structured-data checks so pages are understood correctly",
+      "A before/after report measured the same way, so the fix is provable",
+    ],
+    ar: [
+      "مراجعة الزحف والفهرسة: إيه اللي محركات البحث تقدر توصله وإيه اللي لأ",
+      "إصلاحات سرعة وCore Web Vitals على الصفحات اللي بتجيب استفسارات",
+      "فحص خريطة الموقع والروابط الأساسية والبيانات المنظمة عشان الصفحات تتفهم صح",
+      "تقرير قبل وبعد بنفس طريقة القياس، عشان الإصلاح يبقى قابل للإثبات",
+    ],
+  },
+};
+
 export function ogServiceIncludes(s: OgService): { en: string[]; ar: string[] } {
+  const seoIncludes = SEO_INCLUDES[s.slug];
+  if (seoIncludes) return seoIncludes;
   // Each service's own scope line leads, so the cards differ per service
   // instead of repeating one template; the rest states how the work runs.
   const focus: Record<OgService["discipline"], { en: string; ar: string }> = {

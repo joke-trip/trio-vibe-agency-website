@@ -46,6 +46,9 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   // tracked in refs below (the panel opens via CSS :hover/:focus-within).
   const dropHoverRef = useRef(false);
   const dropFocusRef = useRef(false);
+  // Mirrors hover/focus presence as state only so the trigger can report
+  // aria-expanded truthfully; the refs stay the scroll-handler source.
+  const [dropActive, setDropActive] = useState(false);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [thread, setThread] = useState({ x: 0, w: 0, show: false });
   const reduced = useReducedMotion();
@@ -63,8 +66,12 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     const onScroll = (event?: Event) => {
       // The dropdown must not stay open over the content while the page
       // scrolls under the fixed header. Ignore scrolls inside the panel's
-      // own list (they do not move the page).
-      if (event && event.target === document) {
+      // own list (they do not move the page). Focus inside the dropdown
+      // also exempts the scroll: tabbing from the trigger into the panel
+      // makes the browser/Lenis scroll the focused row into view, and
+      // closing on that scroll dropped focus to <body> and made every
+      // sector link unreachable by keyboard (2026-12-17 review, P1).
+      if (event && event.target === document && !dropFocusRef.current) {
         setDropClosed((closed) => (closed ? closed : true));
       }
       if (ticking) return;
@@ -298,6 +305,8 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         to={link.to}
         params={link.params}
         aria-current={active ? "page" : undefined}
+        aria-expanded={hasDrop ? dropActive && !dropClosed : undefined}
+        aria-controls={hasDrop ? "hdr-sector-panel" : undefined}
         onMouseEnter={() => setHoverIndex(index)}
         onFocus={() => setHoverIndex(index)}
         onClick={hasDrop ? () => setDropClosed(true) : undefined}
@@ -324,16 +333,18 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         className="hdr-has-drop relative flex"
         onMouseEnter={() => {
           dropHoverRef.current = true;
+          setDropActive(true);
           // Fresh entry re-arms a panel closed by scroll/navigation;
           // Escape keeps it closed because the pointer never left.
           setDropClosed(false);
         }}
         onMouseLeave={() => {
           dropHoverRef.current = false;
-          if (!dropFocusRef.current) setDropClosed(false);
+          if (!dropFocusRef.current) { setDropActive(false); setDropClosed(false); }
         }}
         onFocus={(e) => {
           dropFocusRef.current = true;
+          setDropActive(true);
           // Only a focus arriving from outside re-arms; Escape returning
           // focus to the trigger (relatedTarget inside) must stay closed.
           if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropClosed(false);
@@ -341,11 +352,12 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         onBlur={(e) => {
           if (e.currentTarget.contains(e.relatedTarget as Node)) return;
           dropFocusRef.current = false;
-          if (!dropHoverRef.current) setDropClosed(false);
+          if (!dropHoverRef.current) { setDropActive(false); setDropClosed(false); }
         }}
       >
         {anchor}
         <span
+          id="hdr-sector-panel"
           className="hdr-dropdown"
           role="group"
           aria-label={labels.sectors}
@@ -510,14 +522,32 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverIndex(null);
             }}
             onKeyDown={(e) => {
+              const wrap = (e.target as HTMLElement).closest(".hdr-has-drop");
+              if (!wrap) return;
               // Escape closes the Portfolio dropdown from the trigger or
               // any row inside it, and focus returns to the trigger.
-              if (e.key !== "Escape") return;
-              if (!(e.target as HTMLElement).closest(".hdr-has-drop")) return;
+              if (e.key === "Escape") {
+                e.preventDefault();
+                setDropClosed(true);
+                setHoverIndex(null);
+                linkRefs.current[links.findIndex((l) => l.href === `/${lang}/work`)]?.focus();
+                return;
+              }
+              // APG disclosure-nav keys: ArrowDown on the trigger enters
+              // the panel; ArrowUp/Down move between rows (wrapping back
+              // to the trigger), Home/End jump to first/last row. Tab
+              // order is untouched — every row stays tabbable.
+              if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+              const rows = [...wrap.querySelectorAll<HTMLAnchorElement>(".hdr-dropdown a")];
+              if (!rows.length) return;
               e.preventDefault();
-              setDropClosed(true);
-              setHoverIndex(null);
-              linkRefs.current[links.findIndex((l) => l.href === `/${lang}/work`)]?.focus();
+              setDropClosed(false);
+              const trigger = linkRefs.current[links.findIndex((l) => l.href === `/${lang}/work`)];
+              const current = rows.indexOf(document.activeElement as HTMLAnchorElement);
+              if (e.key === "Home") rows[0]?.focus();
+              else if (e.key === "End") rows[rows.length - 1]?.focus();
+              else if (e.key === "ArrowDown") (current < 0 ? rows[0] : rows[current + 1] ?? trigger)?.focus();
+              else (current < 0 ? rows[rows.length - 1] : current === 0 ? trigger : rows[current - 1])?.focus();
             }}
           >
             <span

@@ -91,7 +91,7 @@ export function Hero({
       ref={ref}
       id="top"
       data-hero-paused={welcomePaused ? "true" : undefined}
-      className="relative overflow-x-clip pb-5 sm:pb-8 lg:pb-10"
+      className="relative overflow-x-clip pb-4 sm:pb-8 lg:pb-10"
     >
       <div aria-hidden className="hero-glow" />
       <div aria-hidden className="hero-glow hero-glow-b" />
@@ -195,7 +195,7 @@ export function Hero({
             className="hero-fade mx-auto mt-3 flex max-w-2xl items-center justify-between gap-3 sm:mt-6"
             style={{ animationDelay: "0.44s" }}
           >
-            <p className="text-[13px] font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
+            <p className="text-sm font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
               {lang === "en" ? "How we work" : "كيف نعمل"}
             </p>
             <button
@@ -250,7 +250,7 @@ export function Hero({
                     <span
                       aria-hidden
                       dir="ltr"
-                      className={`block text-xs font-bold tabular-nums ${active ? "text-primary" : "text-muted-foreground"}`}
+                      className={`block text-[13px] font-bold tabular-nums ${active ? "text-primary" : "text-muted-foreground"}`}
                     >
                       0{index + 1}
                     </span>
@@ -259,7 +259,7 @@ export function Hero({
                     >
                       {item.label}
                     </span>
-                    <span className="mt-1 hidden text-[13px] leading-5 text-muted-foreground sm:block">
+                    <span className="mt-1 hidden text-sm leading-5 text-muted-foreground sm:block">
                       {item.desc}
                     </span>
                     {active && !reduced && !paused ? (
@@ -280,8 +280,8 @@ export function Hero({
           <motion.a
             href="#proof"
             {...(reduced || userPaused || welcomePaused || !cueVisible || !inView ? {} : { animate: { y: [0, 8, 0] } })}
-            transition={{ repeat: Infinity, duration: 2 }}
-            className="mt-5 hidden min-h-11 items-center justify-center gap-3 px-4 text-[13px] uppercase ltr:tracking-[0.14em] text-muted-foreground sm:flex"
+            transition={reduced || userPaused || welcomePaused || !cueVisible || !inView ? { duration: 0 } : { repeat: Infinity, duration: 2 }}
+            className="mt-5 hidden min-h-11 items-center justify-center gap-3 px-4 text-sm uppercase ltr:tracking-[0.14em] text-muted-foreground sm:flex"
           >
             <ArrowDown className="size-4 text-primary" />
             {lang === "en" ? "Scroll to the proof" : "مرّر إلى النتائج"}

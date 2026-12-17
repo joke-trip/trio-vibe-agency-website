@@ -70,7 +70,7 @@ function AuthPage() {
     setNotice("If this email is on the admin allowlist, a password-reset link is on its way. Open it, set a new password, then sign in here.");
   };
   const input = "mt-2 min-h-12 w-full rounded-xl border border-border bg-card px-4 py-3 text-base outline-none transition-colors duration-200 focus:border-primary";
-  if (recovery) return <main className="container-site grid min-h-screen place-items-center py-20"><form onSubmit={resetPassword} className="w-full max-w-md rounded-2xl border border-border bg-card p-8">
+  if (recovery) return <><a href="#main-content" className="skip-link">Skip to content</a><main id="main-content" tabIndex={-1} className="container-site grid min-h-screen place-items-center py-20"><form onSubmit={resetPassword} className="w-full max-w-md rounded-2xl border border-border bg-card p-8">
     <a href="/en" aria-label="Trio Vibe — home" className="block"><span className="font-display text-3xl font-bold tracking-tight text-primary">TRIO<span className="text-foreground">VIBE</span></span><span className="mt-1 block text-xs text-muted-foreground">Trio Vibe · you imagine, we creat</span></a>
     <h1 className="mt-8 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">Set a new password</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">You opened a password-reset link. Choose a new password, then sign in again — the allowlist and second factor still apply.</p>
     <label className="mt-7 block text-sm font-medium">New password<input required type="password" name="new-password" autoComplete="new-password" minLength={8} className={input} /></label>
@@ -78,8 +78,8 @@ function AuthPage() {
     {error ? <p role="alert" className="mt-4 text-sm text-primary">{error}</p> : null}
     {notice ? <p role="status" className="mt-4 text-sm leading-6 text-muted-foreground">{notice}</p> : null}
     <button disabled={busy} className="mt-7 min-h-12 w-full rounded-full px-6 py-3 text-sm font-semibold disabled:opacity-50 btn-primary">{busy ? "Working…" : "Set new password"}</button>
-  </form></main>;
-  return <main className="container-site grid min-h-screen place-items-center py-20"><form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-border bg-card p-8">
+  </form></main></>;
+  return <><a href="#main-content" className="skip-link">Skip to content</a><main id="main-content" tabIndex={-1} className="container-site grid min-h-screen place-items-center py-20"><form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-border bg-card p-8">
     <a href="/en" aria-label="Trio Vibe — home" className="block"><span className="font-display text-3xl font-bold tracking-tight text-primary">TRIO<span className="text-foreground">VIBE</span></span><span className="mt-1 block text-xs text-muted-foreground">Trio Vibe · you imagine, we creat</span></a>
     <h1 className="mt-8 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-bold">Admin sign in</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">Allowlisted accounts only. A second factor is required before editing.</p>
     <label className="mt-7 block text-sm font-medium">Email<input required type="email" name="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className={input} /></label>
@@ -88,5 +88,5 @@ function AuthPage() {
     {error ? <p role="alert" className="mt-4 text-sm text-primary">{error}</p> : null}
     {notice ? <p role="status" className="mt-4 text-sm leading-6 text-muted-foreground">{notice}</p> : null}
     <button disabled={busy} className="mt-7 min-h-12 w-full rounded-full px-6 py-3 text-sm font-semibold disabled:opacity-50 btn-primary">{busy ? "Working…" : "Sign in"}</button>
-  </form></main>;
+  </form></main></>;
 }

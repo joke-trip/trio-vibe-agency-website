@@ -1,6 +1,6 @@
--- STATUS 2026-12-15: MANUAL-ONLY — short-URL redirect rows exist in no migration.
--- A rebuild from migrations alone will NOT reproduce live until Lovable
--- encodes this as a migration. See docs/DB-AND-ASSETS.md.
+-- STATUS 2026-12-17: ENCODED in supabase/migrations/202612170001_backend_atomicity_pricing_redirects.sql
+-- (insert-missing seed; live application unverified). The code copy in
+-- src/lib/short-redirects.ts serves these regardless of DB rows.
 -- Short menu URLs -> English canonical routes (301). Idempotent.
 insert into public.redirects (old_path,new_path,status_code,sort_order,visible) values
 ('/about','/en/about',301,10,true),

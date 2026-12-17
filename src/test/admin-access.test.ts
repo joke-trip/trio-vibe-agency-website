@@ -25,22 +25,27 @@ describe("admin allowlist matching", () => {
     ).toEqual({ kind: "denied", reason: "email_not_verified" });
   });
 
-  it("allows a verified email and asks the caller to bind user_id", () => {
+  it("allows a verified email but binds user_id only after MFA (aal2)", () => {
     expect(
       adminMatch({ email: "abdoooha131ssan@gmail.com", email_verified: true }, false),
-    ).toEqual({ kind: "verified_email", bindUserId: true });
+    ).toEqual({ kind: "verified_email", bindUserId: false });
     expect(
       adminMatch(
         { email: "abdoooha131ssan@gmail.com", app_metadata: { email_verified: true } },
         false,
       ),
-    ).toEqual({ kind: "verified_email", bindUserId: true });
+    ).toEqual({ kind: "verified_email", bindUserId: false });
     expect(
       adminMatch(
         { email: "abdoooha131ssan@gmail.com", email_verified: "true" },
         false,
       ),
-    ).toEqual({ kind: "verified_email", bindUserId: true });
+    ).toEqual({ kind: "verified_email", bindUserId: false });
+  });
+
+  it("binds user_id only on an aal2 (MFA) session", () => {
+    expect(adminMatch({ email: "abdoooha131ssan@gmail.com", email_verified: true, aal: "aal2" }, false)).toEqual({ kind: "verified_email", bindUserId: true });
+    expect(adminMatch({ email: "abdoooha131ssan@gmail.com", email_verified: true, aal: "aal1" }, false)).toEqual({ kind: "verified_email", bindUserId: false });
   });
 
   it("denies when there is no email claim at all", () => {

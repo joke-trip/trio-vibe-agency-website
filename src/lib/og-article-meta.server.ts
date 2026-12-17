@@ -48,7 +48,7 @@ export const ogArticleMeta: Record<string, { depth: number; minutesEn: number; m
   "targeting-the-wrong-customer": { depth: 23304, minutesEn: 10, minutesAr: 9 },
   "test-business-idea-before-spending": { depth: 25782, minutesEn: 11, minutesAr: 10 },
   "value-proposition-one-sentence": { depth: 40291, minutesEn: 18, minutesAr: 15 },
-  "website-speed-business-decision": { depth: 39107, minutesEn: 19, minutesAr: 16 },
+  "website-speed-business-decision": { depth: 39107, minutesEn: 19, minutesAr: 15 },
   "website-store-or-app": { depth: 22616, minutesEn: 10, minutesAr: 9 },
   "website-that-sells": { depth: 39709, minutesEn: 19, minutesAr: 16 },
   "website-visitors-no-enquiries": { depth: 23719, minutesEn: 11, minutesAr: 10 },

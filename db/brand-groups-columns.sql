@@ -1,6 +1,5 @@
--- STATUS 2026-12-15: MANUAL-ONLY — media.brand_* columns exist in no migration.
--- A rebuild from migrations alone will NOT reproduce live until Lovable
--- encodes this as a migration. See docs/DB-AND-ASSETS.md.
+-- STATUS 2026-12-17: SUPERSEDED by supabase/migrations/202612160005_media_brand_columns.sql.
+-- Kept for history; do not run on current live. See docs/DB-AND-ASSETS.md.
 -- Company/logo grouping overrides for sector archive media.
 -- Apply via Lovable/Supabase (project rule: do not edit supabase/migrations
 -- by hand). Until applied, src/lib/brand-groups.ts provides the grouping

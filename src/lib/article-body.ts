@@ -28,7 +28,7 @@ const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\
 const CAMEL_KEEP = new Set([
   "WhatsApp", "YouTube", "LinkedIn", "PowerPoint", "WordPress",
   "JavaScript", "TypeScript", "TikTok", "ChatGPT", "OpenAI", "MacBook",
-  "PlayStation", "AirPods", "FaceTime",
+  "PlayStation", "AirPods", "FaceTime", "PageSpeed",
 ]);
 
 function extractSectionTitles(text: string): { text: string; titles: string[] } {
@@ -176,6 +176,16 @@ export function normalizeArticleBody(raw: string, lang: Lang): string {
     .replace(/\*(\d+)\*\*\*/g, "**$1. ")
     .replace(/^- \*(\d+)\*(?!\*)\s*/gm, "- **$1.** ");
 
+  // A numbered item must not render with a bullet AND its number
+  // ("• 1. …", 2,040 lines across the transferred bodies). Convert the
+  // flattened "- **1.** text" / "- **1. Label:** text" shapes to a real
+  // ordered list, keeping the source numbering and the bold label.
+  text = text.replace(
+    /^- \*\*(\d+)[.)]\s*(.*?)\*\*\s*(.*)$/gm,
+    (_match, num: string, label: string, rest: string) =>
+      label.trim() ? `${num}. **${label.trim()}** ${rest}`.trimEnd() : `${num}. ${rest}`,
+  );
+
   // Decision-table header chrome flattened into an intro line
   // ("WhatRecognise itEvidenceFirststepHow we will know Trio Vibe").
   text = text.split(/\n\n+/).filter((para) => {
@@ -295,6 +305,19 @@ export function normalizeArticleBody(raw: string, lang: Lang): string {
       CAMEL_KEEP.has(match) ? match : `${head} ${tail}`)
     .replace(/\*\*\*/g, "** ");
   text = text.replace(/\u0000(\d+)\u0000/g, (_, index: string) => protectedParts[Number(index)] ?? "");
+
+  if (lang === "en") {
+    // English copy uses English quotation marks, not the Arabic «…»
+    // the transferred bodies carried over (16 articles), and a count
+    // glued to its noun ("11pages") gets its space back.
+    text = text
+      .replace(/«\s*/g, "\u201c")
+      .replace(/\s*»/g, "\u201d")
+      .replace(
+        /(\d)(pages?|steps?|days?|weeks?|months?|years?|questions?|items?|articles?|services?|clients?|projects?|images?|videos?|posts?|campaigns?|brands?|markets?|sectors?|plans?|options?|reasons?|mistakes?|signs?|ways?|tips?|rules?|points?|hours?|minutes?|seconds?)\b/g,
+        "$1 $2",
+      );
+  }
 
   return text.replace(/\n{3,}/g, "\n\n").trim();
 }

@@ -6,7 +6,7 @@ import type { Lang } from "./content.types";
 // max(this, any DB date), never render time: a per-request date would
 // churn the sitemap body/ETag and teach crawlers to ignore lastmod.
 // Bump this when editing code-resident page content.
-export const CODE_CONTENT_UPDATED_AT = "2026-12-16T00:00:00.000Z";
+export const CODE_CONTENT_UPDATED_AT = "2026-12-16T23:30:00.000Z";
 
 // Meta descriptions: aim for a complete 150–160 character snippet.
 // The old logic padded short descriptions with whole extra sentences

@@ -17,7 +17,7 @@ describe("frontend fix round 2026-12-15", () => {
   it("offscreen observers defer past hydration", () => {
     expect(read("src/routes/__root.tsx")).toContain("requestIdleCallback(start");
     expect(read("src/components/layout/background-glow.tsx")).toContain(
-      "requestIdleCallback(arm",
+      "window.setTimeout(arm, 400)",
     );
   });
   it("hero entrance delays stay under half a second", () => {

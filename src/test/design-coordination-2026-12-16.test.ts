@@ -74,10 +74,10 @@ describe("component coordination", () => {
     expect(page).not.toContain('aria-modal="true"');
   });
 
-  it("Portfolio nav link carries no disclosure attributes", () => {
+  it("Portfolio nav link exposes disclosure state for keyboard users", () => {
     const header = read("src/components/layout/site-header.tsx");
     expect(header).not.toContain("aria-haspopup={hasDrop");
-    expect(header).not.toContain("aria-expanded={hasDrop");
+    expect(header).toContain("aria-expanded={hasDrop");
   });
 
   it("CTA uses the shared gradient and mirrors arrow rotation in RTL", () => {

@@ -15,6 +15,8 @@ export const Route = createFileRoute("/manifest.webmanifest")({
     background_color: "#050403",
     theme_color: "#050403",
     icons: [
+      { src: "/brand/trio-vibe-icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/brand/trio-vibe-icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
       { src: "/brand/trio-vibe-logo-v3.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
     ],
   }), { headers: { "content-type": "application/manifest+json; charset=utf-8", "cache-control": "public, max-age=86400, stale-while-revalidate=604800" } }) } },

@@ -126,6 +126,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   const startedAt = useRef(0);
   const startedRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const bannerRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const turnstileSiteKey = import.meta.env["VITE_TURNSTILE_SITE_KEY"] as string | undefined;
@@ -329,9 +330,19 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   };
   const focusField = (field: string) => {
     // Wait a frame so the target step is un-hidden before focusing.
+    // Scroll the error banner into view first (its scroll-mt clears the
+    // fixed header), then focus without scrolling: focusing with scroll
+    // pushed the banner's top under the header in Arabic (2026-12-17
+    // review). The field sits in the same step, right below the banner.
     requestAnimationFrame(() => {
       const name = field === "phone" ? "phone_local" : field === "consent" ? "consent" : field;
-      formRef.current?.querySelector<HTMLElement>(`[name="${name}"]`)?.focus({ preventScroll: false });
+      const el = formRef.current?.querySelector<HTMLElement>(`[name="${name}"]`);
+      // Consent sits far below the banner (step 4 review): scroll to
+      // the checkbox itself there; steps 1-3 fields fit under the
+      // banner in one viewport, so banner-first keeps both visible.
+      if (field === "consent") { el?.focus({ preventScroll: false }); return; }
+      bannerRef.current?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+      el?.focus({ preventScroll: true });
     });
   };
   const refreshCompleted = () => {
@@ -349,6 +360,23 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   // Mount-only: reflect prefilled controls in the completion badges.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { refreshCompleted(); }, []);
+  const validateFieldOnBlur = (event: React.FocusEvent<HTMLFormElement>) => {
+    const target = event.target as unknown as HTMLInputElement;
+    const field = target.name === "phone_local" ? "phone" : target.name;
+    if (!["name", "brand", "phone", "email", "message"].includes(field)) return;
+    const form = formRef.current;
+    if (!form) return;
+    const { values, code, local } = collect(form);
+    const hasValue = field === "phone" ? Boolean(local) : Boolean(values[field]?.trim());
+    if (!hasValue && !fieldErrors[field] && state !== "error") return;
+    const errs = validateValues(values, code, local);
+    const fields = field === "phone" || field === "email" ? ["phone", "email"] : [field];
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      for (const f of fields) { if (errs[f]) next[f] = errs[f]; else delete next[f]; }
+      return next;
+    });
+  };
   const validateStep = (step: number): boolean => {
     const form = formRef.current;
     if (!form) return true;
@@ -479,14 +507,14 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   // Clear red error state: red border + ring, not just coloured text.
   const inputCls = (field: string) => fieldErrors[field] ? `${input} border-red-400 ring-1 ring-red-400/70 focus:border-red-400` : input;
   const groupCls = (field: string) => `scroll-mt-40 rounded-2xl border p-4 ${fieldErrors[field] ? "border-red-400 ring-1 ring-red-400/70" : "border-border/60"}`;
-  const labelClass = "mb-2 block text-base font-medium";
+  const labelClass = "mb-2 block text-base font-medium [unicode-bidi:plaintext]";
   const req = <span aria-hidden className="text-primary"> *</span>;
   // Diagnostic path only: brand and budget are optional and say so,
   // instead of carrying the required asterisk.
-  const optionalTag = <span className="text-sm font-normal text-muted-foreground"> ({t.optional})</span>;
+  const optionalTag = <bdi className="text-sm font-normal text-muted-foreground"> ({t.optional})</bdi>;
   // Phone and email are not both optional: either one alone is enough,
   // and the label says exactly that instead of a bare "(optional)".
-  const oneOfTag = <span className="text-sm font-normal text-primary"> ({lang === "en" ? "phone or email — one is enough" : "الهاتف أو البريد، واحد كفاية"})</span>;
+  const oneOfTag = <bdi className="text-sm font-normal text-primary"> ({lang === "en" ? "phone or email — one is enough" : "الهاتف أو البريد، واحد كفاية"})</bdi>;
   const chip = "flex min-h-11 scroll-mt-40 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors duration-200 has-checked:border-primary has-checked:bg-[image:var(--gradient-cta)] has-checked:font-semibold has-checked:text-primary-foreground has-checked:shadow-[0_12px_28px_-12px_oklch(72.3%_.181_48.5/.85)] hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
   // Reserved error slot: the line is always there (empty = nbsp), so an
   // error appearing/clearing never pushes the form up or down.
@@ -534,7 +562,7 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
   void capabilities;
 
   return <>
-    <form ref={formRef} onSubmit={onSubmit} onFocus={() => { if (!startedRef.current) { startedRef.current = true; trackEvent("contact_form_start", { intent: initial.diagnostic ? "diagnostic" : "project" }); } }} onChange={(e) => { refreshCompleted(); const name = (e.target as unknown as HTMLInputElement).name; const field = name === "phone_local" ? "phone" : name; if (field && fieldErrors[field]) { const { values, code, local } = collect(e.currentTarget); const errs = validateValues(values, code, local); if (!errs[field]) setFieldErrors((prev) => { const next = { ...prev }; delete next[field]; return next; }); } }} className="relative grid scroll-mt-36 gap-3" noValidate>
+    <form ref={formRef} onSubmit={onSubmit} onFocus={() => { if (!startedRef.current) { startedRef.current = true; trackEvent("contact_form_start", { intent: initial.diagnostic ? "diagnostic" : "project" }); } }} onBlur={validateFieldOnBlur} onChange={(e) => { refreshCompleted(); const name = (e.target as unknown as HTMLInputElement).name; const field = name === "phone_local" ? "phone" : name; if (field && fieldErrors[field]) { const { values, code, local } = collect(e.currentTarget); const errs = validateValues(values, code, local); if (!errs[field]) setFieldErrors((prev) => { const next = { ...prev }; delete next[field]; return next; }); } }} className="relative grid scroll-mt-36 gap-3" noValidate>
       {/* Step indicator + progress: where you are, what is done, how far
           is left. Non-interactive on purpose — the step heads below are
           the controls, and they validate before moving (no jumping). */}
@@ -560,8 +588,8 @@ export function ContactForm({ lang, capabilities, initial: prefill }: { lang: La
         </div>
       </div>
       {/* Reserved slot: the summary error never pushes the steps down. */}
-      <div aria-live="polite" className="min-h-12">
-        {state === "error" && message ? <p role="alert" className="flex min-h-12 items-center rounded-2xl border border-red-400/70 bg-red-400/10 px-4 py-2.5 text-base font-medium leading-6 text-red-200">{messageText}</p> : null}
+      <div ref={bannerRef} aria-live="polite" className="min-h-11 scroll-mt-32">
+        {state === "error" && message ? <p role="alert" className="flex min-h-11 items-center rounded-2xl border border-red-400/70 bg-red-400/10 px-4 py-2 text-base font-medium leading-6 text-red-200 [unicode-bidi:plaintext]">{messageText}</p> : null}
       </div>
       {stepHead(1, t.step1)}
       <div id="contact-step-1-body" role="region" aria-labelledby="contact-step-1-head" className={stepWrap(1)} aria-hidden={openStep !== 1} inert={openStep !== 1}><div className={stepBody}>
