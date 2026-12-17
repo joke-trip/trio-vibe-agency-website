@@ -14,6 +14,7 @@ import { Downloads } from "@/components/sections/downloads";
 import { articleBrandCover } from "@/lib/article-brand-cover";
 import {
   articleLinks,
+  articleCategoryOverride,
   categoryAlias,
   fallbackArticles,
   fallbackCategories,
@@ -186,13 +187,15 @@ function ArticleRoute() {
   const minutes = readingMinutes(body, lang);
   const localArticle = fallbackArticles.find((item) => item.slug_en === article.slug_en);
   const otherLang = lang === "ar" ? "en" : "ar";
-  const canonicalCategory = category
-    ? fallbackCategories.find(
-        (item) => item.slug === (categoryAlias[category.slug] ?? category.slug),
-      )
-    : localArticle
-      ? fallbackCategories.find((item) => item.id === localArticle.category_id)
-      : undefined;
+  const canonicalCategory = articleCategoryOverride[article.slug_en]
+    ? fallbackCategories.find((item) => item.slug === articleCategoryOverride[article.slug_en])
+    : category
+      ? fallbackCategories.find(
+          (item) => item.slug === (categoryAlias[category.slug] ?? category.slug),
+        )
+      : localArticle
+        ? fallbackCategories.find((item) => item.id === localArticle.category_id)
+        : undefined;
   const categoryLabel = canonicalCategory
     ? localized(canonicalCategory, "title", lang)
     : category
@@ -359,15 +362,19 @@ function ArticleRoute() {
         {minutes >= 6 && localized(article, "excerpt", lang) ? (
           <section
             aria-label={lang === "ar" ? "الخلاصة التنفيذية" : "Executive summary"}
-            className="mt-10 max-w-3xl card-surface p-6 md:p-8"
+            className="mt-10 card-surface p-6 md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:gap-8 md:p-8"
           >
-            <h2 className="eyebrow">{lang === "ar" ? "الخلاصة التنفيذية" : "Executive summary"}</h2>
-            <p className="mt-3 leading-8 text-muted-foreground">
-              {localized(article, "excerpt", lang)}
-            </p>
+            <div>
+              <h2 className="eyebrow">
+                {lang === "ar" ? "الخلاصة التنفيذية" : "Executive summary"}
+              </h2>
+              <p className="mt-3 leading-8 text-muted-foreground">
+                {localized(article, "excerpt", lang)}
+              </p>
+            </div>
             {toc.some((item) => item.level === 2) ? (
-              <>
-                <p className="mt-5 text-sm font-semibold">
+              <div>
+                <p className="mt-5 text-sm font-semibold md:mt-0">
                   {lang === "ar" ? "يغطي المقال:" : "In this article:"}
                 </p>
                 <ul className="mt-2 grid gap-1 text-sm leading-7 text-muted-foreground">
@@ -386,7 +393,7 @@ function ArticleRoute() {
                       </li>
                     ))}
                 </ul>
-              </>
+              </div>
             ) : null}
           </section>
         ) : null}

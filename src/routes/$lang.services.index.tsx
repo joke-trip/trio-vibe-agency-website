@@ -54,9 +54,9 @@ function ServicesRoute() {
     <main className="container-site pb-20 page-top">
       <div>
         <p className="eyebrow">
-          <span dir="ltr" className="tabular-nums">
+          <bdi dir="ltr" className="tabular-nums">
             01 — 04
-          </span>
+          </bdi>
           {" · "}
           {ar ? "أربع مجموعات · 42 خدمة" : "Four groups · 42 services"}
         </p>

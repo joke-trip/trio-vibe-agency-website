@@ -365,6 +365,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         }}
         to={link.to}
         params={link.params}
+        activeOptions={{ exact: true }}
         aria-current={active ? "page" : undefined}
         aria-expanded={hasDrop ? dropActive && !dropClosed : undefined}
         aria-controls={hasDrop ? "hdr-sector-panel" : undefined}
@@ -787,6 +788,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                     <Link
                       to={link.to}
                       params={link.params}
+                      activeOptions={{ exact: true }}
                       onClick={closeMenu}
                       aria-current={isActive(link.href) ? "page" : undefined}
                       className={`hdr-menu-link group relative flex min-h-11 items-center gap-3 border-b border-border py-1.5 pe-3 ps-11 font-display text-[1.25rem] font-bold leading-tight ${isActive(link.href) ? "is-active border-transparent" : "text-foreground"}`}

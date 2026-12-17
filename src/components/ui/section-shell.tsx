@@ -4,6 +4,21 @@ import { AnimatedHeading } from "./motion-extras";
 // Section heading block: eyebrow + title + lead. The title owns the
 // section-heading motion alone — no Reveal wrapper around it (that was
 // the double-motion defect). Eyebrow and lead are static by rule.
+// A leading case number or range ("02 — Sectors", "01 — 04") is isolated
+// LTR so RTL bidi never renders it reversed ("04 — 01").
+function EyebrowText({ text }: { text: string }) {
+  const match = text.match(/^(\d+(?:\s—\s\d+)?)(.*)$/s);
+  if (!match) return <>{text}</>;
+  return (
+    <>
+      <bdi dir="ltr" className="tabular-nums">
+        {match[1]}
+      </bdi>
+      {match[2]}
+    </>
+  );
+}
+
 export function SectionShell({
   id,
   eyebrow,
@@ -32,7 +47,9 @@ export function SectionShell({
         <div className="section-head">
           <div className="mb-3 flex items-center gap-4 md:mb-5">
             <span aria-hidden className="eyebrow-line h-px w-10 shrink-0 bg-primary" />
-            <p className="eyebrow">{eyebrow}</p>
+            <p className="eyebrow">
+              <EyebrowText text={eyebrow} />
+            </p>
           </div>
           <AnimatedHeading
             as={level === 1 ? "h1" : "h2"}

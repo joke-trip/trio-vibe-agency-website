@@ -91,7 +91,7 @@ export const fallbackSectors = sectorRows.map(
     updated_at: now,
   }),
 ) as unknown as Tables<"sectors">[];
-export { sectorAlias, categoryAlias } from "./route-aliases";
+export { sectorAlias, categoryAlias, articleCategoryOverride } from "./route-aliases";
 // Correct Arabic names and sector descriptions regardless of legacy DB
 // spellings (ايجنسي/ادارة اعمال) and generic intros, so each sector shows
 // its own way of working immediately after publish.

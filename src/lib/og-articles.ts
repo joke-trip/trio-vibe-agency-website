@@ -88,7 +88,7 @@ const rows: Row[] = [
   ],
   [
     "online-booking-ordering-own-or-platform",
-    "seo",
+    "e-marketing-tips",
     "experience-designer",
     "Online booking and ordering: on your own site or on a platform?",
     "حجز وطلب أونلاين: على موقعك ولا على منصة؟ القرار قبل ما تدفع في أي نظام",

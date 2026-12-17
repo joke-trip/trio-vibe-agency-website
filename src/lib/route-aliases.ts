@@ -27,3 +27,11 @@ export const categoryAlias: Record<string, string> = {
   "marketing-strategy": "e-marketing-tips",
   strategy: "e-marketing-tips",
 };
+
+// One transferred article was catalogued under SEO although its topic is
+// the booking/ordering system decision (own site vs platform). The DB row
+// inherited that category, so display surfaces canonicalise this slug to
+// e-marketing-tips in code instead of rewriting production data.
+export const articleCategoryOverride: Record<string, string> = {
+  "online-booking-ordering-own-or-platform": "e-marketing-tips",
+};

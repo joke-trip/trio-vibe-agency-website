@@ -3713,10 +3713,14 @@ a.will-change-transform:focus-visible,
      the longest one-word English title ("Construction", ~138px at
      card-title size) plus footer padding, or the word breaks. */
   #sectors .snap-start {
-    width: 11.5rem;
+    /* 42vw leaves a clear peek of the third card at 360-428px so the
+       row reads as swipeable; the title size below keeps the longest
+       one-word title ("Construction") on one line inside it. */
+    width: min(11.5rem, 42vw);
   }
   #sectors h3 {
     min-height: 0;
+    font-size: 1.125rem;
   }
   #sectors .container-site > p {
     margin-top: 0.75rem;

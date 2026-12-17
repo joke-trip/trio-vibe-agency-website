@@ -6,7 +6,12 @@ import { formatDate, readingTimeLabel, slugFor } from "@/lib/url";
 import { normalizeArticleBody, readingMinutes } from "@/lib/article-body";
 import { MediaImage } from "@/components/ui/media-image";
 import { articleBrandCover } from "@/lib/article-brand-cover";
-import { categoryAlias, fallbackArticles, fallbackCategories } from "@/lib/fallback-content";
+import {
+  articleCategoryOverride,
+  categoryAlias,
+  fallbackArticles,
+  fallbackCategories,
+} from "@/lib/fallback-content";
 import { ogArticleSeeds } from "@/lib/og-articles";
 import { detectiveRoleById, detectiveRoleForCategory } from "@/lib/detective-system";
 import { DetectiveRoleBadge } from "@/components/ui/detective-role";
@@ -44,7 +49,9 @@ export function ArticleCard({
     );
   // A generic DB category ("Articles" / "المقالات") or a mismatched id must
   // not hide the article's real category: fall back to its canonical one.
-  const canonicalSlug = category ? (categoryAlias[category.slug] ?? category.slug) : undefined;
+  const canonicalSlug =
+    articleCategoryOverride[article.slug_en] ??
+    (category ? (categoryAlias[category.slug] ?? category.slug) : undefined);
   const canonical =
     fallbackCategories.find((item) => item.slug === canonicalSlug) ??
     (local ? fallbackCategories.find((item) => item.id === local.category_id) : undefined);

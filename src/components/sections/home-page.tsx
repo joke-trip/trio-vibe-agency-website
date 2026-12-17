@@ -199,7 +199,6 @@ export function HomePage({ content }: { content: HomeContent }) {
             src="https://media.triovibe.agency/site/v2/brand/detective-approaching.webp"
             sizes="(max-width: 1024px) 96px, 112px"
             tag={lang === "en" ? "Your move." : "دورك الآن."}
-            tagPlacement="overlay"
             className="pointer-events-none absolute bottom-5 start-5 z-0 hidden w-24 lg:block lg:w-28"
           />
           <p className="eyebrow relative z-10">

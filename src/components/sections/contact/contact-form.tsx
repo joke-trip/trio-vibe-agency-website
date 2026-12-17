@@ -1078,7 +1078,7 @@ export function ContactForm({
                     className="w-40 shrink-0 sm:w-44"
                     options={COUNTRIES.map((c) => ({
                       value: c.code,
-                      label: lang === "en" ? `${c.code} ${c.en}` : `${c.ar} ${c.code}`,
+                      label: lang === "en" ? `${c.code} ${c.en}` : `${c.ar} \u2066${c.code}\u2069`,
                     }))}
                   />
                   <input
@@ -1113,8 +1113,9 @@ export function ContactForm({
                       <>
                         رقم موبايل مصري بدون صفر البداية، مثال:{" "}
                         <bdi dir="ltr" className="whitespace-nowrap">
-                          10xx xxx xxxx.
+                          10xx xxx xxxx
                         </bdi>
+                        .
                       </>
                     )
                   ) : lang === "en" ? (

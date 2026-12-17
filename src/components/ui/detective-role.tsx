@@ -30,7 +30,7 @@ export function DetectiveRoleCard({
       />
       <span aria-hidden className="evidence-pin start-6 top-4 z-10" />
       <div
-        className={`relative z-[1] grid h-full items-center gap-3 ${compact ? "grid-cols-[minmax(0,0.58fr)_minmax(0,1.42fr)] p-4 sm:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]" : "grid-cols-[minmax(0,0.58fr)_minmax(0,1.42fr)] p-5 sm:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] sm:p-6"}`}
+        className={`relative z-[1] grid h-full items-center gap-3 ${compact ? "grid-cols-[6rem_minmax(0,1fr)] p-4 sm:grid-cols-[9rem_minmax(0,1fr)]" : "grid-cols-[6rem_minmax(0,1fr)] p-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:p-6"}`}
       >
         <div className="relative mx-auto grid h-40 w-full max-w-24 place-items-end sm:h-52 sm:max-w-36">
           <BrandCharacter

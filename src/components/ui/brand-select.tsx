@@ -147,7 +147,7 @@ export function BrandSelect({
       >
         <span
           id={`${listId}-value`}
-          className={`min-w-0 truncate ${selected ? "font-medium" : "text-muted-foreground"}`}
+          className={`min-w-0 truncate [unicode-bidi:plaintext] ${selected ? "font-medium" : "text-muted-foreground"}`}
         >
           {selected?.label ?? placeholder}
         </span>
@@ -182,7 +182,7 @@ export function BrandSelect({
                 onClick={() => choose(option)}
                 className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3.5 py-2.5 text-start text-base transition-colors duration-200 ${i === active ? "bg-primary/15 text-foreground" : "text-muted-foreground"} ${option.value === value ? "font-semibold text-primary" : ""}`}
               >
-                <span>
+                <span className="[unicode-bidi:plaintext]">
                   {option.label}
                   {option.hint ? (
                     <span className="ms-2 text-sm text-muted-foreground">{option.hint}</span>

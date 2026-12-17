@@ -337,6 +337,9 @@ export function Testimonials({ lang }: { lang: Lang }) {
     const back = ar ? dragX < -48 : dragX > 48;
     if (advance) go(index + 1);
     else if (back) go(index - 1);
+    // A real horizontal drag latches the pause; a vertical scroll that
+    // merely starts on the section must not cancel the visitor's Play.
+    if (moved.current) setUserPaused(true);
     dragXRef.current = 0;
     if (trackRef.current) trackRef.current.style.transform = baseTransform;
     setDragging(false);
@@ -352,10 +355,6 @@ export function Testimonials({ lang }: { lang: Lang }) {
       aria-roledescription="carousel"
       aria-label={ar ? "شهادات العملاء" : "Client testimonials"}
       className="container-site section-rhythm-compact"
-      onPointerDown={(event) => {
-        if (event.pointerType === "touch" && !(event.target as HTMLElement).closest("button, a"))
-          setUserPaused(true);
-      }}
       onPointerEnter={(event) => {
         if (event.pointerType !== "touch") setInteractionPaused(true);
       }}
