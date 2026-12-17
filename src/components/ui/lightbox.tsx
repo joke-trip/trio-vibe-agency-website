@@ -282,7 +282,10 @@ export function Lightbox({
   // page's stacking contexts (reveal transforms, z-[1] content wrapper)
   // and the fixed site header painted over its top bar on iPhone —
   // counter over the logo, close X over the menu button. At body level
-  // with z-[120] the viewer is unambiguously above the header (z-50).
+  // with z-[120] the viewer is above the header (z-50), its backdrop is
+  // fully opaque (a 92% black let the dimmed header show through in the
+  // same strip), and on phones its top bar sits below the header's
+  // safe-area strip so counter/X never share the logo/burger row.
   if (typeof document === "undefined") return null;
   return createPortal(
     <AnimatePresence>
@@ -296,7 +299,7 @@ export function Lightbox({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: reduced ? 0 : 0.25 }}
-          className="fixed inset-0 z-[120] flex flex-col bg-black/92 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] backdrop-blur-md sm:p-8"
+          className="fixed inset-0 z-[120] flex flex-col bg-[#050403] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-[calc(5.75rem+env(safe-area-inset-top))] sm:p-8 sm:pt-[calc(2rem+env(safe-area-inset-top))]"
           onClick={onClose}
           onTouchStart={(e) => {
             touchX.current = e.touches[0]?.clientX ?? null;
@@ -365,7 +368,7 @@ export function Lightbox({
                   loading="eager"
                   decoding="async"
                   draggable={false}
-                  className="max-h-[62dvh] w-auto max-w-full rounded-[24px] border border-white/15 object-contain will-change-transform"
+                  className="max-h-[54dvh] w-auto max-w-full rounded-[24px] border border-white/15 object-contain will-change-transform sm:max-h-[62dvh]"
                   style={{
                     transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`,
                     transformOrigin: `${zoom.ox}% ${zoom.oy}%`,

@@ -41,8 +41,13 @@ export function AnimatedHeading({
       // an off-screen one still waits for its first scroll into view.
       key={text}
       className={className}
-      initial="hidden"
-      whileInView="show"
+      // Page titles (h1) are visible from the first paint: SSR used to
+      // ship their words at opacity 0.001 / translateY(110%), so a hard
+      // load whose hydration or whileInView trigger lagged on iPhone
+      // showed an empty title area (Arabic Contact, 2026-12-17).
+      // Section headings (h2) keep the scroll reveal.
+      initial={Tag === "h1" ? "show" : "hidden"}
+      {...(Tag === "h1" ? { animate: "show" } : { whileInView: "show" })}
       viewport={{ once: true, amount: 0.1, margin: "0px 0px 0px 0px" }}
       transition={{ staggerChildren: 0.055, delayChildren: delay }}
       aria-label={text}

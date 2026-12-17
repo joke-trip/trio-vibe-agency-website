@@ -5068,6 +5068,11 @@ small {
 .loading-screen * {
   pointer-events: none !important;
 }
+/* Set by the shell fail-safe script; also hides any loader node React
+   recreates during hydration after the script removed the SSR one. */
+html.tv-loader-done .loading-screen {
+  display: none !important;
+}
 .loading-screen {
   place-items: center;
   overflow: clip;
@@ -5081,7 +5086,9 @@ small {
   gap: 1.1rem;
   padding: 1.5rem;
   background: radial-gradient(circle at 50% 42%, #20150c 0%, #0a0705 58%, #050403 100%);
-  animation: tvLoaderOut 0.2s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards;
+  /* Same timing as the critical inline shell CSS: when this stylesheet
+     arrives after first paint it must not restart/extend the intro. */
+  animation: tvLoaderOut 0.15s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
 }
 .stat-num {
   background: var(--gradient-orange);

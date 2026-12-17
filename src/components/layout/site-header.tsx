@@ -113,8 +113,16 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+  const previousPathnameRef = useRef(pathname);
   useEffect(() => {
+    // Only an actual pathname change is a navigation. Mount, StrictMode
+    // effect replay and header remounts all rerun this with the same
+    // pathname; closing then cancels a menu opened on the first tap
+    // through the pre-hydration fallback (observed on hard load).
+    if (previousPathnameRef.current === pathname) return;
+    previousPathnameRef.current = pathname;
     setOpen(false);
+    (window as unknown as { __tvMenuOpen?: boolean }).__tvMenuOpen = false;
     // Navigating (including clicking a sector row) closes the dropdown;
     // it only re-arms once pointer AND focus have both left the wrapper,
     // so :hover/:focus-within cannot reopen it over the new page.
@@ -125,18 +133,35 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   // Declared after the pathname effect so its mount run cannot close a
   // menu the visitor already opened through the pre-hydration fallback.
   useEffect(() => {
-    if (preMenuRef.current?.checked) setOpen(true);
+    // The header can remount while the route shell settles; the first
+    // mount unmounts the checkbox fallback, so a checked state read
+    // there is recorded on window for the next mount to pick up instead
+    // of silently closing a menu opened on the first tap.
+    if (
+      preMenuRef.current?.checked ||
+      (window as unknown as { __tvMenuOpen?: boolean }).__tvMenuOpen
+    ) {
+      (window as unknown as { __tvMenuOpen?: boolean }).__tvMenuOpen = true;
+      setOpen(true);
+    }
     setHydrated(true);
   }, []);
+  useEffect(() => {
+    if (open) (window as unknown as { __tvMenuOpen?: boolean }).__tvMenuOpen = true;
+  }, [open]);
 
   const close = useCallback(() => {
     setOpen(false);
+    (window as unknown as { __tvMenuOpen?: boolean }).__tvMenuOpen = false;
     toggleRef.current?.focus();
   }, []);
   // Link activation closes the drawer without stealing focus back to the
   // burger: clicking the current page's link changes no pathname, so the
   // pathname effect alone left the menu open over the same page.
-  const closeMenu = useCallback(() => setOpen(false), []);
+  const closeMenu = useCallback(() => {
+    setOpen(false);
+    (window as unknown as { __tvMenuOpen?: boolean }).__tvMenuOpen = false;
+  }, []);
 
   // Growing past the lg breakpoint while the drawer is open hides the
   // burger (lg:hidden) but kept body scroll locked forever. Close the
@@ -145,7 +170,10 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1024px)");
     const onChange = () => {
-      if (query.matches) setOpen(false);
+      if (query.matches) {
+        setOpen(false);
+        (window as unknown as { __tvMenuOpen?: boolean }).__tvMenuOpen = false;
+      }
     };
     onChange();
     query.addEventListener("change", onChange);
@@ -485,6 +513,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
             ref={preMenuRef}
             id="prehydration-menu-toggle"
             type="checkbox"
+            autoComplete="off"
             className="prehydration-menu-toggle"
             aria-label={ar ? "فتح القائمة" : "Open menu"}
           />
@@ -518,6 +547,16 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               {labels.start}
             </a>
           </nav>
+          {/* Capture a first tap before hydration: React can reset the
+              checkbox's checked property while hydrating, before the
+              transfer effect reads it, silently closing the menu the
+              visitor just opened. This runs at parse time. */}
+          <script
+            dangerouslySetInnerHTML={{
+              __html:
+                "(function(){var t=document.getElementById('prehydration-menu-toggle');if(!t)return;var sync=function(){window.__tvMenuOpen=!!t.checked};sync();t.addEventListener('change',sync)})()",
+            }}
+          />
         </>
       ) : null}
       <div className="container-site">
@@ -635,7 +674,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 tabIndex={hydrated ? 0 : -1}
                 aria-hidden={hydrated ? undefined : true}
                 onClick={() => (open ? close() : setOpen(true))}
-                className="hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-primary/50 bg-[#050403] shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_26px_-12px_oklch(72.3%_0.181_48.5/0.8)] transition-[border-color,transform] duration-200 hover:border-primary active:scale-[0.97] lg:hidden"
+                className={`hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-primary/50 bg-[#050403] shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_26px_-12px_oklch(72.3%_0.181_48.5/0.8)] transition-[border-color,transform] duration-200 hover:border-primary active:scale-[0.97] lg:hidden ${hydrated ? "" : "pointer-events-none"}`}
                 aria-expanded={open}
                 aria-haspopup="dialog"
                 aria-controls="mobile-menu"
@@ -674,17 +713,24 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         {open ? (
           <>
             <motion.button
+              key="mobile-menu-backdrop"
               type="button"
               aria-label={ar ? "إغلاق القائمة" : "Close menu"}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0, pointerEvents: "none" }}
-              transition={{ duration: reduced ? 0 : 0.3 }}
+              exit={{
+                opacity: 0,
+                pointerEvents: "none",
+                visibility: "hidden",
+                transitionEnd: { display: "none" },
+              }}
+              transition={{ duration: reduced ? 0 : 0.16 }}
               onClick={close}
               tabIndex={-1}
               className="hdr-backdrop pointer-events-auto fixed inset-0 z-40 cursor-default bg-black/80 lg:hidden"
             />
             <motion.nav
+              key="mobile-menu-drawer"
               ref={drawerRef}
               id="mobile-menu"
               role="dialog"
@@ -695,10 +741,21 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               animate={{ opacity: 1, y: 0 }}
               exit={
                 reduced
-                  ? { opacity: 0, pointerEvents: "none" }
-                  : { opacity: 0, y: -12, pointerEvents: "none" }
+                  ? {
+                      opacity: 0,
+                      pointerEvents: "none",
+                      visibility: "hidden",
+                      transitionEnd: { display: "none" },
+                    }
+                  : {
+                      opacity: 0,
+                      y: -12,
+                      pointerEvents: "none",
+                      visibility: "hidden",
+                      transitionEnd: { display: "none" },
+                    }
               }
-              transition={{ duration: reduced ? 0 : 0.3, ease }}
+              transition={{ duration: reduced ? 0 : 0.16, ease }}
               className="mobile-menu hdr-menu pointer-events-auto fixed inset-0 z-50 flex h-dvh flex-col overflow-y-auto overscroll-contain bg-[#050403] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(6rem+env(safe-area-inset-top))] sm:px-8 lg:hidden"
             >
               <div aria-hidden dir="ltr" className="hdr-tape">
