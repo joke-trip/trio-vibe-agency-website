@@ -243,7 +243,7 @@ export function WorkArchive({
     searching && content && visibleItems.length === 0 && visibleLogos.length === 0;
 
   const chipClass = (active: boolean) =>
-    `inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-center text-sm leading-[1.65] ${active ? "btn-chip-active" : "btn-chip"}`;
+    `inline-flex min-h-11 min-w-0 items-center justify-center gap-2 whitespace-normal rounded-full px-4 py-2 text-center text-sm leading-snug ${active ? "btn-chip-active" : "btn-chip"}`;
 
   return (
     <div>
@@ -253,7 +253,7 @@ export function WorkArchive({
         role="group"
         aria-label={ar ? "فلترة الأرشيف حسب القطاع" : "Filter the archive by sector"}
       >
-        {sectors.map((s) => {
+        {sectors.map((s, sectorIndex) => {
           const active = s.slug === activeSector;
           return (
             <button
@@ -261,7 +261,7 @@ export function WorkArchive({
               type="button"
               aria-pressed={active}
               onClick={() => selectSector(s.slug)}
-              className={chipClass(active)}
+              className={`${chipClass(active)} ${sectors.length % 2 === 1 && sectorIndex === sectors.length - 1 ? "col-span-2 sm:col-span-1" : ""}`}
             >
               <bdi>{localized(s, "name", lang)}</bdi>
               <bdi dir="ltr" className="bidi-num text-xs opacity-80">

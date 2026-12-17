@@ -21,20 +21,30 @@ describe("expanded visual mess fixes 2026-12-17", () => {
     );
   });
 
-  it("keeps pause controls driven by user state, not hover/focus", () => {
+  it("pause controls reflect effective state and Play clears every source", () => {
     const testimonials = read("src/components/sections/testimonials/index.tsx");
     const partners = read("src/components/sections/partners/index.tsx");
-    expect(testimonials).toContain("aria-pressed={userPaused}");
-    expect(testimonials).toContain("setInteractionPaused(false);\n                setUserPaused");
-    expect(partners).toContain("const controlPaused = userPaused || touchPaused");
-    expect(partners).toContain("}, [lang]);");
+    expect(testimonials).toContain("aria-pressed={paused}");
+    expect(testimonials).toContain("setExpanded(null)");
+    expect(partners).toContain("const controlPaused = userPaused || touchPaused || hoverPaused");
+    expect(partners).toContain("IntersectionObserver");
+    expect(partners).toContain("key={lang}");
+  });
+
+  it("sector title gets full footer width and pricing badge is in flow", () => {
+    const sectors = read("src/components/sections/sectors/index.tsx");
+    expect(sectors).toContain("[overflow-wrap:normal] [word-break:normal]");
+    expect(sectors).not.toContain("justify-between gap-2 p-3");
+    const pricing = read("src/components/pricing/pricing-section.tsx");
+    expect(pricing).not.toContain("absolute -top-3.5");
+    expect(pricing).toContain("grid-cols-[1fr_auto_1fr]");
   });
 
   it("uses unified labels, bounded sector cards and aligned team stages", () => {
     expect(read("src/components/sections/about/index.tsx")).toContain(
       'className="tag-outline min-h-9 px-4">{t.eyebrow}',
     );
-    expect(read("src/components/sections/sectors/index.tsx")).toContain("w-44 shrink-0");
+    expect(read("src/components/sections/sectors/index.tsx")).toContain("w-56 shrink-0");
     expect(read("src/components/ui/detective-role.tsx")).toContain("grid h-40 w-full");
     expect(read("src/components/ui/detective-role.tsx")).toContain("size-10 shrink-0");
   });

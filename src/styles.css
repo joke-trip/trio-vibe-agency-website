@@ -3709,11 +3709,11 @@ a.will-change-transform:focus-visible,
 }
 /* Hero headline: same measured mobile size as before this round. */
 @media (max-width: 640px) {
-  /* Sectors on phones: same visible snap row, slightly narrower
-     cards and no reserved title height, so the section is shorter
-     without hiding any sector. */
+  /* Sectors on phones: same visible snap row. Card width must fit
+     the longest one-word English title ("Construction", ~138px at
+     card-title size) plus footer padding, or the word breaks. */
   #sectors .snap-start {
-    width: 9rem;
+    width: 11.5rem;
   }
   #sectors h3 {
     min-height: 0;

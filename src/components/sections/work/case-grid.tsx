@@ -57,7 +57,7 @@ export function CaseGrid({
   const filtering = filter !== "all";
 
   const chipClass = (active: boolean) =>
-    `inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-center text-sm leading-[1.65] ${active ? "btn-chip-active" : "btn-chip"}`;
+    `inline-flex min-h-11 min-w-0 items-center justify-center gap-2 whitespace-normal rounded-full px-4 py-2 text-center text-sm leading-snug ${active ? "btn-chip-active" : "btn-chip"}`;
 
   return (
     <div>
@@ -79,7 +79,7 @@ export function CaseGrid({
           </bdi>{" "}
           <span className="sr-only">{caseWord(caseStudies.length, ar)}</span>
         </button>
-        {serviceAreas.map((area) => {
+        {serviceAreas.map((area, areaIndex) => {
           const count = caseStudies.filter((c) => c.serviceAreas.includes(area.id)).length;
           const active = filter === area.id;
           return (
@@ -88,7 +88,7 @@ export function CaseGrid({
               type="button"
               aria-pressed={active}
               onClick={() => onFilterChange(active ? "all" : area.id)}
-              className={chipClass(active)}
+              className={`${chipClass(active)} ${(serviceAreas.length + 1) % 2 === 1 && areaIndex === serviceAreas.length - 1 ? "col-span-2 sm:col-span-1" : ""}`}
             >
               <bdi>{ar ? area.title_ar : area.title_en}</bdi>
               <bdi dir="ltr" className="bidi-num text-xs opacity-80">

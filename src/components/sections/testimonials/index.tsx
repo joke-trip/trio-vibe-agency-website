@@ -540,12 +540,17 @@ export function Testimonials({ lang }: { lang: Lang }) {
             <button
               type="button"
               onClick={() => {
-                setInteractionPaused(false);
-                setUserPaused((value) => !value);
+                if (paused) {
+                  setUserPaused(false);
+                  setInteractionPaused(false);
+                  setExpanded(null);
+                } else {
+                  setUserPaused(true);
+                }
               }}
-              aria-pressed={userPaused}
+              aria-pressed={paused}
               aria-label={
-                userPaused
+                paused
                   ? ar
                     ? "تشغيل شهادات العملاء"
                     : "Play testimonials"
@@ -555,7 +560,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
               }
               className={controlClass}
             >
-              {userPaused ? <Play className="size-5" /> : <Pause className="size-5" />}
+              {paused ? <Play className="size-5" /> : <Pause className="size-5" />}
             </button>
             <button
               type="button"

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import type { Lang } from "@/lib/content.types";
 import { BRAND_GROUPS, brandCaptionRepeatsLogo } from "@/lib/brand-groups";
@@ -23,13 +23,33 @@ export function Partners({ lang }: { lang: Lang }) {
   const [userPaused, setUserPaused] = useState(false);
   const [touchPaused, setTouchPaused] = useState(false);
   const [hoverPaused, setHoverPaused] = useState(false);
+  const [started, setStarted] = useState(false);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const brands = BRAND_GROUPS;
   useEffect(() => {
     setUserPaused(false);
     setTouchPaused(false);
     setHoverPaused(false);
+    setStarted(false);
   }, [lang]);
-  const controlPaused = userPaused || touchPaused;
+  // Start the marquee from phase zero the first time it is actually
+  // visible, in both languages: without this gate the CSS animation
+  // runs from page load, so the first-seen position depends on load
+  // time, scroll speed and content height above the strip, and a
+  // language switch inherits the previous language's phase.
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el || started) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setStarted(true);
+      },
+      { threshold: 0.15 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [started, lang]);
+  const controlPaused = userPaused || touchPaused || hoverPaused;
   return (
     <section
       id="partners"
@@ -54,9 +74,10 @@ export function Partners({ lang }: { lang: Lang }) {
           <button
             type="button"
             onClick={() => {
-              if (userPaused || touchPaused) {
+              if (controlPaused) {
                 setUserPaused(false);
                 setTouchPaused(false);
+                setHoverPaused(false);
               } else setUserPaused(true);
             }}
             aria-pressed={controlPaused}
@@ -78,6 +99,7 @@ export function Partners({ lang }: { lang: Lang }) {
         </div>
       </div>
       <div
+        ref={viewportRef}
         dir="ltr"
         className="marquee-viewport partners-viewport relative mt-4 overflow-hidden"
         onMouseEnter={() => setHoverPaused(true)}
@@ -89,7 +111,8 @@ export function Partners({ lang }: { lang: Lang }) {
         onTouchStart={() => setTouchPaused(true)}
       >
         <div
-          className={`marquee-track flex w-max items-stretch ${userPaused || touchPaused || hoverPaused ? "is-paused" : ""}`}
+          key={lang}
+          className={`marquee-track flex w-max items-stretch ${!started || controlPaused ? "is-paused" : ""}`}
         >
           {[0, 1, 2].map((copy) => (
             <div
@@ -111,7 +134,7 @@ export function Partners({ lang }: { lang: Lang }) {
                     tabIndex={duplicate ? -1 : undefined}
                     {...(duplicate ? ({ inert: true } as Record<string, unknown>) : {})}
                     aria-label={ar ? `أعمال ${name}` : `${name} work`}
-                    className="partner-tile group flex min-h-44 w-44 shrink-0 flex-col items-center justify-start gap-2.5 px-4 py-2.5 transition-colors sm:min-h-48 sm:w-[13.5rem] sm:px-5"
+                    className="partner-tile group flex min-h-40 w-44 shrink-0 flex-col items-center justify-center gap-2.5 px-4 py-2.5 transition-colors sm:min-h-44 sm:w-[13.5rem] sm:px-5"
                   >
                     <BrandLogo brand={brand} lang={lang} eager priority={index < 8} />
                     {/* Caption is the single visible name next to a
@@ -119,7 +142,7 @@ export function Partners({ lang }: { lang: Lang }) {
                         the name, so their caption stays empty (the
                         link aria-label still carries the localised
                         name) instead of printing it twice. */}
-                    <span className="flex min-h-[3.75rem] max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
+                    <span className="flex min-h-10 max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
                       {brandCaptionRepeatsLogo(brand.slug, lang) ? "" : name}
                     </span>
                   </Link>

@@ -77,7 +77,7 @@ describe("partners logo strip ghost names + fill 2026-12-17", () => {
     // Contiguous tiles: no external margin and no edge fade, so no
     // black band can appear at either viewport edge at any phase.
     // Pitch is unchanged (176px mobile / 216px sm).
-    expect(partners).toContain("partner-tile group flex min-h-44 w-44");
+    expect(partners).toContain("partner-tile group flex min-h-40 w-44");
     expect(partners).toContain("sm:w-[13.5rem]");
     expect(partners).not.toContain("me-4");
     expect(partners).not.toContain("sm:me-6");

@@ -252,7 +252,10 @@ export function PricingSection({
     const card = row?.querySelectorAll<HTMLElement>("article")[i];
     if (!row || !card) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const delta = card.getBoundingClientRect().left - row.getBoundingClientRect().left - 16;
+    const delta =
+      card.getBoundingClientRect().left -
+      row.getBoundingClientRect().left -
+      (row.clientWidth - card.offsetWidth) / 2;
     row.scrollBy({ left: delta, behavior: reduced ? "auto" : "smooth" });
   };
   // Entering the page or switching language always starts on the first
@@ -350,11 +353,16 @@ export function PricingSection({
               delay={planCardIndex * 0.06}
               className={`card-lift relative flex w-[78vw] max-w-sm shrink-0 snap-center scroll-mt-32 flex-col md:w-auto md:max-w-none card-pad ${most ? "card-accent shadow-featured" : "card-surface"}`}
             >
-              {most ? (
-                <span className="badge-solid absolute -top-3.5 start-5 min-h-8 bg-[linear-gradient(120deg,oklch(81.2%_0.135_62),oklch(72.3%_0.181_48.5))] shadow-card">
-                  {ar ? "موصى بها" : "Recommended"}
-                </span>
-              ) : null}
+              {/* Badge lives in flow in a row reserved on every card:
+                  as an absolute tab it was clipped by the carousel
+                  peek/overflow on the next card. */}
+              <span className="flex min-h-8 items-center">
+                {most ? (
+                  <span className="badge-solid min-h-8 bg-[linear-gradient(120deg,oklch(81.2%_0.135_62),oklch(72.3%_0.181_48.5))] shadow-card">
+                    {ar ? "موصى بها" : "Recommended"}
+                  </span>
+                ) : null}
+              </span>
               {headingLevel === 1 ? (
                 <h2 className="type-card-title mt-2">{ar ? p.name_ar : p.name_en}</h2>
               ) : (
@@ -513,30 +521,34 @@ export function PricingSection({
       </p>
       {/* Swipe progress for the mobile card row; the grid needs none. */}
       <div
-        className="relative mt-1 flex items-center justify-center gap-1 md:hidden"
+        className="mt-1 grid grid-cols-[1fr_auto_1fr] items-center md:hidden"
         role="group"
         aria-label={ar ? "تقدم باقات الأسعار" : "Pricing plans progress"}
       >
-        {plans.map((p, i) => (
-          <button
-            key={p.slug}
-            type="button"
-            onClick={() => goToPlan(i)}
-            aria-label={ar ? `اذهب إلى باقة ${p.name_ar}` : `Go to the ${p.name_en} plan`}
-            aria-current={i === planIndex}
-            className="grid min-h-11 min-w-11 place-items-center gap-4"
-          >
-            <span
-              className={`block h-2 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${i === planIndex ? "w-8 bg-primary shadow-card" : "w-2 bg-white/20"}`}
-            />
-          </button>
-        ))}
+        <span aria-hidden />
+        <span className="flex items-center justify-center gap-1">
+          {plans.map((p, i) => (
+            <button
+              key={p.slug}
+              type="button"
+              onClick={() => goToPlan(i)}
+              aria-label={ar ? `اذهب إلى باقة ${p.name_ar}` : `Go to the ${p.name_en} plan`}
+              aria-current={i === planIndex}
+              className="grid min-h-11 min-w-11 place-items-center gap-4"
+            >
+              <span
+                className={`block h-2 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${i === planIndex ? "w-8 bg-primary shadow-card" : "w-2 bg-white/20"}`}
+              />
+            </button>
+          ))}
+        </span>
         <span
           aria-hidden
-          dir="ltr"
-          className="absolute end-0 text-xs font-bold tabular-nums text-muted-foreground"
+          className="justify-self-end text-xs font-bold tabular-nums text-muted-foreground"
         >
-          {planIndex + 1} / {plans.length}
+          <bdi dir="ltr">
+            {planIndex + 1} / {plans.length}
+          </bdi>
         </span>
       </div>
       {teaser ? null : (

@@ -30,7 +30,7 @@ export function DetectiveRoleCard({
       />
       <span aria-hidden className="evidence-pin start-6 top-4 z-10" />
       <div
-        className={`relative z-[1] grid items-center gap-3 ${compact ? "grid-cols-[minmax(0,0.58fr)_minmax(0,1.42fr)] p-4 sm:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]" : "grid-cols-[minmax(0,0.58fr)_minmax(0,1.42fr)] p-5 sm:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] sm:p-6"}`}
+        className={`relative z-[1] grid h-full items-center gap-3 ${compact ? "grid-cols-[minmax(0,0.58fr)_minmax(0,1.42fr)] p-4 sm:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]" : "grid-cols-[minmax(0,0.58fr)_minmax(0,1.42fr)] p-5 sm:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] sm:p-6"}`}
       >
         <div className="relative mx-auto grid h-40 w-full max-w-24 place-items-end sm:h-52 sm:max-w-36">
           <BrandCharacter
@@ -52,16 +52,16 @@ export function DetectiveRoleCard({
             className="absolute bottom-0 -end-2 h-14 w-10 object-contain drop-shadow-card sm:h-16 sm:w-12"
           />
         </div>
-        <div className="min-w-0">
+        <div className="flex h-full min-w-0 flex-col items-start">
           <p className="tag-outline min-h-8">{ar ? "ملف المحقق" : "Detective file"}</p>
           <p className="type-card-title mt-1">{ar ? role.title_ar : role.title_en}</p>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          <p className="mb-3 mt-2 text-sm leading-6 text-muted-foreground">
             {ar ? role.job_ar : role.job_en}
           </p>
           <span
             data-brand-tag
             data-tag-placement="inline"
-            className="tag-outline mt-3 min-h-10 max-w-full whitespace-normal text-center leading-[1.45] [hyphens:none] [overflow-wrap:normal] [word-break:normal]"
+            className="tag-outline mt-auto min-h-10 max-w-full whitespace-normal text-center leading-[1.45] [hyphens:none] [overflow-wrap:normal] [word-break:normal]"
           >
             {ar ? role.tag_ar : role.tag_en}
           </span>
