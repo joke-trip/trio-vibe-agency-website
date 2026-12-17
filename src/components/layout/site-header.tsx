@@ -221,7 +221,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     const inerted = [
       ...document.querySelectorAll<HTMLElement>("main, footer, .whatsapp-float"),
       ...(headerRef.current?.querySelectorAll<HTMLElement>(
-        ".skip-link, .hdr-logo, .hdr-lang, .hdr-cta",
+        ".skip-link, .hdr-logo, [data-lang-switch], .hdr-cta",
       ) ?? []),
     ].filter((el) => !el.hasAttribute("inert"));
     inerted.forEach((el) => el.setAttribute("inert", ""));
@@ -659,10 +659,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
           </nav>
 
           <div className="relative z-[60] flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-2 xl:gap-3">
-            <span className="hdr-lang rounded-full border border-border px-1.5">
-              <span aria-hidden className="hdr-lang-pin" />
-              <LanguageToggle lang={lang} path={pathname} />
-            </span>
+            <LanguageToggle lang={lang} path={pathname} />
             <span className="hidden xl:block">
               <Cta href={`/${lang}/contact`} className="hdr-cta whitespace-nowrap px-5">
                 {labels.start}

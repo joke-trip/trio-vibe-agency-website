@@ -30,7 +30,10 @@ describe("translucent glass header 2026-12-17", () => {
     expect(bar).toContain("rgb(5 4 3 / 0.42)");
     expect(bar).toContain("backdrop-filter: blur(18px) saturate(1.5)");
     expect(bar).not.toContain("#050403 !important");
-    expect(css).toMatch(/\.hdr-lang,\s*\.hdr-burger \{[^}]*rgb\(5 4 3 \/ 0\.52\)/);
+    expect(css).toMatch(/\.hdr-burger \{[^}]*rgb\(5 4 3 \/ 0\.52\)/);
+    // The compact language switch carries its own glass; the old
+    // segmented shell (.hdr-lang) is gone from CSS and markup.
+    expect(css).not.toContain(".hdr-lang");
 
     const header = read("src/components/layout/site-header.tsx");
     expect(header).not.toContain("border-primary/35 bg-[#050403]");

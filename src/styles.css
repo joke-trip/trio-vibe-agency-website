@@ -564,13 +564,6 @@ html[dir="rtl"] h4 {
    layered height/object-fit utilities (it stretched the services detective to
    its natural 760px height and cropped contain images). Sizing/fit is set
    per-image in markup; max-width:100% stays in @layer base above. */
-.lang-toggle {
-  display: inline-flex;
-  align-items: center;
-  font-size: 0.85rem;
-  gap: 0.2rem;
-}
-
 /* --- Sections pass: mobile spacing, overflow, Arabic headings --- */
 html,
 body {
@@ -923,15 +916,6 @@ textarea {
 }
 
 /* --- Mobile review fixes --- */
-.lang-toggle a,
-.lang-toggle button {
-  display: inline-flex;
-  align-items: center;
-  min-width: 44px;
-  min-height: 44px;
-  justify-content: center;
-  padding-inline: 0.6rem;
-}
 @media (max-width: 640px) {
   .stat-value {
     font-size: clamp(1.9rem, 9vw, 2.4rem);
@@ -2055,9 +2039,8 @@ html[dir="rtl"] .case-progress span {
   opacity: 0;
 }
 
-/* logo + language + burger pins */
+/* logo + burger pins */
 .hdr-logo-pin,
-.hdr-lang-pin,
 .hdr-burger-pin {
   position: absolute;
   width: 0.5rem;
@@ -2083,12 +2066,6 @@ html[dir="rtl"] .case-progress span {
     opacity: 1;
     transform: scale(1);
   }
-}
-.hdr-lang-pin {
-  top: -0.2rem;
-  inset-inline-start: -0.2rem;
-  width: 0.42rem;
-  height: 0.42rem;
 }
 .hdr-burger-pin {
   top: 0.35rem;
@@ -2509,15 +2486,6 @@ h4 {
   vertical-align: baseline;
 }
 @media (max-width: 640px) {
-  .lang-toggle {
-    font-size: 0.82rem;
-  }
-  .lang-toggle a {
-    padding-inline: 0.55rem;
-  }
-  .hdr-lang {
-    padding-inline: 0.25rem;
-  }
   .welcome3d-chip {
     backdrop-filter: none;
     font-size: var(--type-caption-size);
@@ -2676,9 +2644,6 @@ button {
   .hdr-logo {
     width: 5.25rem !important;
   }
-  .hdr-lang {
-    padding-inline: 0.25rem;
-  }
   .welcome3d-chip {
     display: none;
   }
@@ -2822,27 +2787,6 @@ html[dir="rtl"] .hero-stage-bar {
   min-height: 3.5rem;
   padding-inline: 1.9rem;
   font-size: var(--type-body-size);
-}
-.lang-globe {
-  display: grid;
-  place-items: center;
-  width: 1.65rem;
-  height: 1.65rem;
-  border-radius: 50%;
-  flex-shrink: 0;
-  color: var(--brand-orange-soft);
-  border: 1px solid oklch(72.3% 0.181 48.5/0.55);
-  background: radial-gradient(circle at 35% 30%, oklch(72.3% 0.181 48.5/0.35), transparent 70%);
-}
-@media (max-width: 640px) {
-  .lang-globe {
-    display: none;
-  }
-  .lang-toggle a {
-    min-height: 2.75rem;
-    min-width: 2.75rem;
-    padding-inline: 0.7rem;
-  }
 }
 .whatsapp-disc {
   position: relative;
@@ -3293,13 +3237,9 @@ html[dir="rtl"] .hero-stage-bar {
      rhythm; hero (#top) rules keep the Welcome card clear of the
      header and its text (no glue). */
 }
-/* Header at lg (1024-1279): the language globe hides so logo + nav +
-   language fit without the CTA (hidden below xl) or case numbers
-   (hidden below 2xl) — labels never clip. */
+/* Header at lg (1024-1279): logo + nav + language fit without the
+   CTA (hidden below xl) or case numbers (hidden below 2xl). */
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .lang-globe {
-    display: none;
-  }
   .hdr-nav {
     padding: 0.25rem;
   }
@@ -4442,10 +4382,10 @@ body {
     linear-gradient(150deg, rgb(255 255 255 / 0.08), transparent 42%),
     linear-gradient(160deg, oklch(72.3% 0.181 48.5 / 0.08), rgb(5 4 3 / 0.72) 58%);
 }
-/* Language pill and burger share the same glass, not solid black.
-   No backdrop-filter of their own: nested inside the bar's blur they
-   would only sample the bar surface (another backdrop root). */
-.hdr-lang,
+/* The burger shares the bar glass, not solid black. No
+   backdrop-filter of its own: nested inside the bar's blur it would
+   only sample the bar surface (another backdrop root). The language
+   switch carries its own glass in language-toggle.tsx. */
 .hdr-burger {
   background: rgb(5 4 3 / 0.52);
 }
@@ -4462,7 +4402,6 @@ body {
 @media (prefers-reduced-transparency: reduce) {
   .hdr-bar,
   .site-header.is-open .hdr-bar,
-  .hdr-lang,
   .hdr-burger {
     background: rgb(5 4 3 / 0.94);
     -webkit-backdrop-filter: none;
@@ -4501,7 +4440,6 @@ body {
     display: none;
   }
 }
-.hdr-lang-pin,
 .hdr-burger-pin {
   display: none;
 }
@@ -4588,22 +4526,6 @@ body {
 }
 .hdr-logo img {
   filter: drop-shadow(0 1px 6px rgb(0 0 0/0.65));
-}
-.hdr-lang {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  border-color: oklch(72.3% 0.181 48.5/0.38) !important;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255/0.1),
-    0 10px 26px -14px oklch(72.3% 0.181 48.5/0.85);
-  padding: 0.22rem;
-  background: #050403 !important;
-}
-.lang-toggle a {
-  min-height: 44px;
-  min-width: 44px;
-  font-size: 14px;
 }
 .hdr-burger {
   min-width: 44px;
