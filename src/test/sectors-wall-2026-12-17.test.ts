@@ -1,0 +1,34 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
+const sectors = read("src/components/sections/sectors/index.tsx");
+const home = read("src/lib/home.functions.ts");
+const css = read("src/styles.css");
+
+describe("sectors portrait wall 2026-12-17", () => {
+  it("loads a bounded company-grouped wall instead of one cover", () => {
+    expect(home).toContain("loadSectorWall");
+    expect(home).toContain(".limit(32)");
+    expect(home).toContain("MEDIA_BRAND[row.storage_path]");
+    expect(home).toContain("while (picked.length < 4");
+    expect(home).not.toContain("const sectorWall: never[] = []");
+  });
+
+  it("renders two opposite full-bleed portrait rows with one pause", () => {
+    expect(sectors).toContain('sector-wall-row-${rowIndex === 0 ? "forward" : "reverse"}');
+    expect(sectors).toContain('aspectRatio="3 / 4"');
+    expect(sectors).toContain("eager");
+    expect(sectors).not.toContain("textSafe");
+    expect(sectors).not.toContain("card-surface");
+    expect(sectors).toContain("aria-pressed={userPaused || touchPaused || hoverPaused}");
+    expect(sectors).toContain("inert: true");
+    expect(css).toContain("@keyframes sector-wall-forward");
+    expect(css).toContain("@keyframes sector-wall-reverse");
+    const wallCss = css.split("/* Sectors wall:")[1]!;
+    expect(wallCss).not.toContain("backdrop-filter:");
+    expect(wallCss).not.toContain("mask-image:");
+    expect(wallCss).toContain("prefers-reduced-motion: reduce");
+  });
+});

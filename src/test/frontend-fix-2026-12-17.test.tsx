@@ -161,9 +161,10 @@ describe("wiring that needs a real browser (source assertions)", () => {
     expect(notFound).toContain('id="main-content"');
   });
 
-  it("sector covers are text-safe (contain) so artwork words are not cropped", () => {
+  it("sector wall is full-bleed portrait by owner direction, no inset plate", () => {
     const sectors = read("components/sections/sectors/index.tsx");
-    expect(sectors).toContain('textSafe className="aspect-[4/3]!');
+    expect(sectors).toContain('aspectRatio="3 / 4"');
+    expect(sectors).not.toContain("textSafe");
   });
 
   it("article TOC jumps go through Lenis, not native smooth scroll", () => {

@@ -158,6 +158,7 @@ export function HomePage({ content }: { content: HomeContent }) {
           sectors={content.sectors}
           counts={content.sectorCounts}
           covers={content.sectorCovers}
+          wall={content.sectorWall}
           lang={lang}
           eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"}
         />

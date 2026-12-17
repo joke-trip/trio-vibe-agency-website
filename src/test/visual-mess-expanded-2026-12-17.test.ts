@@ -44,7 +44,7 @@ describe("expanded visual mess fixes 2026-12-17", () => {
     expect(read("src/components/sections/about/index.tsx")).toContain(
       'className="tag-outline min-h-9 px-4">{t.eyebrow}',
     );
-    expect(read("src/components/sections/sectors/index.tsx")).toContain("w-56 shrink-0");
+    expect(read("src/components/sections/sectors/index.tsx")).toContain("w-[9.25rem] shrink-0");
     expect(read("src/components/ui/detective-role.tsx")).toContain("grid h-40 w-full");
     expect(read("src/components/ui/detective-role.tsx")).toContain("size-10 shrink-0");
   });

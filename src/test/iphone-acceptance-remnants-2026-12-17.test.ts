@@ -10,11 +10,13 @@ describe("iPhone acceptance remnants 2026-12-17", () => {
     expect(css).not.toContain('html[dir="rtl"] .filter-scroll {');
   });
 
-  it("sector row peeks 20px inside the container, Construction unbroken", () => {
+  it("sector wall peeks full-bleed, Construction unbroken", () => {
     const css = read("src/styles.css");
-    expect(css).toContain("width: min(11.5rem, calc((100vw - 5.5rem) / 2))");
-    expect(css).toContain("#sectors h3 {\n    min-height: 0;\n    /* 15px");
-    expect(read("src/components/sections/sectors/index.tsx")).toContain("gap-3 sm:gap-4");
+    expect(css).toContain(".sector-wall-bleed");
+    expect(css).toContain("width: 100vw");
+    const sectors = read("src/components/sections/sectors/index.tsx");
+    expect(sectors).toContain("w-[9.25rem]");
+    expect(sectors).toContain("[overflow-wrap:normal] [word-break:normal]");
   });
 
   it("sector prices carry the second dollar sign like home/pricing", () => {

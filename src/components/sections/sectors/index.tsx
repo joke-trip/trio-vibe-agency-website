@@ -1,11 +1,12 @@
-import { ArrowUpRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Pause, Play } from "lucide-react";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 import type { Lang, Media } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { SectionShell } from "@/components/ui/section-shell";
 import { MediaImage } from "@/components/ui/media-image";
-import { Stagger, StaggerItem } from "@/components/ui/reveal";
+import { brandForMedia } from "@/lib/brand-groups";
 
 // The real work sectors from the database, visible and one click away:
 // cover image from the sector's own archive, real image count, direct link
@@ -60,22 +61,152 @@ export function Sectors({
   sectors,
   counts,
   covers,
+  wall = [],
   lang,
   eyebrow,
 }: {
   sectors: Tables<"sectors">[];
   counts: Record<string, number>;
   covers: Record<string, Media>;
+  wall?: Media[];
   lang: Lang;
   eyebrow: string;
 }) {
   const ar = lang === "ar";
   const total = sectors.reduce((sum, sector) => sum + (counts[sector.id] ?? 0), 0);
+  const [userPaused, setUserPaused] = useState(false);
+  const [touchPaused, setTouchPaused] = useState(false);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [inView, setInView] = useState(false);
+  const wallRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setUserPaused(false);
+    setTouchPaused(false);
+    setHoverPaused(false);
+  }, [lang]);
+
+  // Transform-only motion that runs only while the wall is on screen.
+  useEffect(() => {
+    const el = wallRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => setInView(entries.some((entry) => entry.isIntersecting)),
+      { threshold: 0.08 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const paused = userPaused || touchPaused || hoverPaused || !inView;
+
+  // Cards stay grouped by sector (and, from the server selection, by
+  // company inside the sector). Sectors are snake-assigned by image
+  // count so both rows carry a balanced archive weight, four each.
+  const imagesFor = (sector: Tables<"sectors">) => {
+    const rows = wall.filter((row) => row.sector_id === sector.id);
+    return rows.length ? rows : covers[sector.id] ? [covers[sector.id]!] : [];
+  };
+  const ranked = [...sectors].sort((a, b) => (counts[b.id] ?? 0) - (counts[a.id] ?? 0));
+  const rowSectors: Tables<"sectors">[][] = [[], []];
+  ranked.forEach((sector, index) => {
+    const row = [0, 1, 1, 0][index % 4]!;
+    if (rowSectors[row]!.length < 4) rowSectors[row]!.push(sector);
+    else rowSectors[1 - row]!.push(sector);
+  });
+  // Second row reads in reverse sector order so the same sector never
+  // sits above itself and the two directions feel interleaved.
+  rowSectors[1]!.reverse();
+
+  const renderRow = (rowIndex: number) => {
+    const cards = rowSectors[rowIndex]!.flatMap((sector) =>
+      imagesFor(sector).map((media) => ({ sector, media })),
+    );
+    if (!cards.length) return null;
+    return (
+      <div
+        dir="ltr"
+        className={`sector-wall-row sector-wall-row-${rowIndex === 0 ? "forward" : "reverse"} flex w-max ${paused ? "is-paused" : ""}`}
+      >
+        {[0, 1].map((copy) => (
+          <div
+            key={copy}
+            aria-hidden={copy > 0 || undefined}
+            className="sector-wall-group flex shrink-0"
+          >
+            {cards.map(({ sector, media }, cardIndex) => {
+              const duplicate = copy > 0;
+              const sectorName = localized(sector, "name", lang);
+              const brand = brandForMedia(media, sector.slug);
+              const company = brand ? (ar ? brand.name_ar : brand.name_en) : "";
+              const count = counts[sector.id] ?? 0;
+              return (
+                <Link
+                  key={`${sector.id}-${media.id}-${copy}-${cardIndex}`}
+                  to="/$lang/work/$sector"
+                  params={{ lang, sector: sector.slug }}
+                  {...(brand ? { hash: `brand-${brand.slug}` } : {})}
+                  aria-hidden={duplicate || undefined}
+                  tabIndex={duplicate ? -1 : undefined}
+                  {...(duplicate ? ({ inert: true } as Record<string, unknown>) : {})}
+                  aria-label={
+                    ar
+                      ? `أعمال ${sectorName}${company ? ` — ${company}` : ""}`
+                      : `${sectorName} work${company ? ` — ${company}` : ""}`
+                  }
+                  className="sector-wall-card group relative me-3 block h-[12.3125rem] w-[9.25rem] shrink-0 overflow-hidden rounded-[1.25rem] border border-white/10 shadow-[0_18px_36px_-20px_rgb(0_0_0/0.9)] max-[380px]:h-[11.3125rem] max-[380px]:w-[8.5rem] sm:me-4 sm:h-[14.6875rem] sm:w-44 lg:h-[17.3125rem] lg:w-52"
+                >
+                  <MediaImage
+                    media={media}
+                    lang={lang}
+                    eager
+                    ratio="portrait"
+                    aspectRatio="3 / 4"
+                    sizes="(max-width: 640px) 148px, (max-width: 1024px) 176px, 208px"
+                    altOverride=""
+                    className="absolute inset-0 h-full"
+                    imageClassName="transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.08),transparent_38%,rgb(0_0_0/0.55)_72%,rgb(0_0_0/0.92))]"
+                  />
+                  <span className="absolute end-2.5 top-2.5 grid size-9 place-items-center rounded-full border border-primary/40 bg-black/55">
+                    <ArrowUpRight className="size-4 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
+                  </span>
+                  <span
+                    className="absolute inset-x-0 bottom-0 block p-3 text-start"
+                    dir={ar ? "rtl" : "ltr"}
+                  >
+                    {company ? (
+                      <span className="block truncate text-[13px] font-semibold text-primary">
+                        <bdi>{company}</bdi>
+                      </span>
+                    ) : null}
+                    <span className="type-card-title block text-white [overflow-wrap:normal] [word-break:normal]">
+                      <bdi>{sectorName}</bdi>
+                    </span>
+                    <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[13px] font-semibold text-white">
+                      <bdi dir="ltr" className="bidi-num">
+                        {count}
+                      </bdi>{" "}
+                      <span>{imageWord(count, ar)}</span>
+                    </span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    );
+  };
+
   return (
     <SectionShell
       density="compact"
       id="sectors"
-      className="scroll-mt-28"
+      className="scroll-mt-28 overflow-hidden"
       eyebrow={eyebrow}
       title={ar ? "أعمالنا حسب القطاع." : "Our work, by sector."}
       sub={
@@ -83,61 +214,48 @@ export function Sectors({
           ? `${total} ${imageWord(total, ar)} من أعمالنا الفعلية في ${sectors.length} ${sectorWord(sectors.length, ar)}. اختار قطاعك وشوف الأعمال مباشرة.`
           : `${total} ${imageWord(total, ar)} of our actual work across ${sectors.length} ${sectorWord(sectors.length, ar)}. Pick yours and see the work directly.`
       }
+      action={
+        <button
+          type="button"
+          onClick={() => {
+            if (userPaused || touchPaused || hoverPaused) {
+              setUserPaused(false);
+              setTouchPaused(false);
+              setHoverPaused(false);
+            } else setUserPaused(true);
+          }}
+          aria-pressed={userPaused || touchPaused || hoverPaused}
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold btn-secondary"
+        >
+          {userPaused || touchPaused || hoverPaused ? (
+            <Play aria-hidden className="size-4" />
+          ) : (
+            <Pause aria-hidden className="size-4" />
+          )}
+          {userPaused || touchPaused || hoverPaused
+            ? ar
+              ? "تشغيل القطاعات"
+              : "Play sectors"
+            : ar
+              ? "إيقاف القطاعات"
+              : "Pause sectors"}
+        </button>
+      }
     >
-      <Stagger className="flex snap-x snap-mandatory overflow-x-auto scroll-px-4 px-1 pb-3 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 gap-3 sm:gap-4">
-        {sectors.map((sector) => (
-          <StaggerItem key={sector.id} className="w-56 shrink-0 snap-start sm:w-auto">
-            <Link
-              to="/$lang/work/$sector"
-              params={{ lang, sector: sector.slug }}
-              className="spotlight card-lift group flex h-full flex-col overflow-hidden card-surface"
-            >
-              {covers[sector.id] ? (
-                <div className="relative">
-                  <MediaImage
-                    media={covers[sector.id]}
-                    lang={lang}
-                    textSafe
-                    className="aspect-[4/3]! border-b border-border"
-                    sizes="(max-width: 640px) 50vw, 25vw"
-                  />
-                  <span className="absolute end-2.5 top-2.5 grid size-9 place-items-center rounded-full border border-primary/30 bg-black/55 backdrop-blur-sm">
-                    <ArrowUpRight className="size-4 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
-                  </span>
-                  <span className="absolute bottom-2.5 start-2.5 rounded-full bg-black/65 px-2.5 py-1 text-[13px] font-semibold text-white backdrop-blur-sm">
-                    <bdi dir="ltr" className="bidi-num">
-                      {counts[sector.id] ?? 0}
-                    </bdi>{" "}
-                    <span>{imageWord(counts[sector.id] ?? 0, ar)}</span>
-                  </span>
-                </div>
-              ) : (
-                <div className="relative grid aspect-[4/3] place-items-center border-b border-border bg-[radial-gradient(circle_at_50%_40%,oklch(72.3%_0.181_48.5/0.28),transparent_65%)] gap-4">
-                  <span className="type-card-title text-primary">
-                    <bdi dir="ltr" className="bidi-num">
-                      {counts[sector.id] ?? 0}
-                    </bdi>
-                  </span>
-                  <span className="absolute end-2.5 top-2.5 grid size-9 place-items-center rounded-full border border-primary/30 bg-black/55">
-                    <ArrowUpRight className="size-4 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
-                  </span>
-                  <span className="absolute bottom-2.5 start-2.5 rounded-full bg-black/65 px-2.5 py-1 text-[13px] font-semibold text-white">
-                    <bdi dir="ltr" className="bidi-num">
-                      {counts[sector.id] ?? 0}
-                    </bdi>{" "}
-                    {imageWord(counts[sector.id] ?? 0, ar)}
-                  </span>
-                </div>
-              )}
-              <div className="flex flex-1 items-start p-2.5 sm:p-4">
-                <h3 className="type-card-title min-h-[3.5rem] min-w-0 flex-1 [overflow-wrap:normal] [word-break:normal] sm:min-h-0">
-                  <bdi>{localized(sector, "name", lang)}</bdi>
-                </h3>
-              </div>
-            </Link>
-          </StaggerItem>
-        ))}
-      </Stagger>
+      <div
+        ref={wallRef}
+        className="sector-wall-bleed space-y-3 overflow-hidden py-2 sm:space-y-4"
+        onMouseEnter={() => setHoverPaused(true)}
+        onMouseLeave={() => setHoverPaused(false)}
+        onFocus={() => setHoverPaused(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverPaused(false);
+        }}
+        onTouchStart={() => setTouchPaused(true)}
+      >
+        {renderRow(0)}
+        {renderRow(1)}
+      </div>
       <p className="mt-6 text-base text-muted-foreground">
         {ar ? "قطاعك غير موجود هنا؟" : "Your sector not listed?"}{" "}
         <Link

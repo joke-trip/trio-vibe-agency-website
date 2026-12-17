@@ -8,7 +8,7 @@ const css = read("src/styles.css");
 const brandLogo = read("src/components/ui/brand-logo.tsx");
 const partners = read("src/components/sections/partners/index.tsx");
 
-describe("partners logo strip ghost names + fill 2026-12-17", () => {
+describe("partners logo strip ghost names + floating glass cards 2026-12-17", () => {
   it("shows only the mark region where the asset bakes in the name", () => {
     // Affected on real devices: Ever Young, AlKhalid, ANGY, Rosel,
     // Dr Marwa, YOUTH (desktop EN) and إيفر يونج/الخالد/مارفي/الهرم/مجاز
@@ -64,25 +64,34 @@ describe("partners logo strip ghost names + fill 2026-12-17", () => {
     expect(partners).toContain('brandCaptionRepeatsLogo(brand.slug, lang) ? "" : name');
   });
 
-  it("keeps the strip covered at every phase with per-group layers", () => {
+  it("keeps the strip moving with floating transparent glass cards", () => {
     // Three identical groups, each travelling exactly one group width:
-    // group width (3872px mobile / 4752px desktop) exceeds every
-    // viewport up to 1920, so coverage never lapses, and no animated
-    // layer is wider than one group (iOS tile blanking).
+    // group width (4224px mobile / 5280px desktop incl. card gaps)
+    // exceeds every viewport up to 1920, so coverage never lapses, and
+    // no animated layer is wider than one group (iOS tile blanking).
     expect(partners).toContain("{[0, 1, 2].map((copy)");
     expect(partners).toContain("marquee-group flex shrink-0");
     expect(css).toContain("transform: translate3d(-100%, 0, 0)");
     expect(css).toContain(".marquee-group {\n  animation: marquee-ltr 70s linear infinite;");
     expect(css).toContain(".marquee-track.is-paused .marquee-group");
-    // Contiguous tiles: no external margin and no edge fade, so no
-    // black band can appear at either viewport edge at any phase.
-    // Pitch is unchanged (176px mobile / 216px sm).
-    expect(partners).toContain("partner-tile group flex min-h-40 w-44");
+    // Owner-rejected contiguous dark tiles stay gone: cards float with
+    // breathing room, transparent glass, lit rim and depth shadow, and
+    // the logo itself sits on no solid plate.
+    expect(partners).toContain("partner-card group me-4 flex");
+    expect(partners).toContain("sm:me-6");
     expect(partners).toContain("sm:w-[13.5rem]");
-    expect(partners).not.toContain("me-4");
-    expect(partners).not.toContain("sm:me-6");
-    expect(css).toContain(".partner-tile {");
+    expect(partners).toContain('size="lg"');
+    expect(partners).toContain("plate={false}");
+    expect(partners).not.toContain("partner-tile");
+    expect(css).toContain(".partner-card {");
+    expect(css).toContain(".partner-card::before");
+    expect(css).toContain(".brand-logo-bare");
+    expect(css).not.toContain(".partner-tile");
     expect(css).not.toContain(".partners-viewport::before");
     expect(css).not.toContain(".partners-viewport::after");
+    const partnersCss = css.split("/* Partners strip:")[1]!.split("/* Stats rest")[0]!;
+    expect(partnersCss).not.toContain("backdrop-filter:");
+    expect(partnersCss).not.toContain("mask-image:");
+    expect(partnersCss).not.toContain("nth-child(even)");
   });
 });

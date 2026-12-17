@@ -13,7 +13,14 @@ describe("cleanup round 2026-12-17", () => {
   it("keeps only the budgeted infinite animations", () => {
     const infinite = [...css.matchAll(/animation:\s*([a-zA-Z-]+)[^;]*infinite/g)].map((m) => m[1]);
     expect(new Set(infinite)).toEqual(
-      new Set(["pending-slide", "tvPendingPulse", "tvWelcomeFloat", "marquee-ltr", "tvHoloSheen"]),
+      new Set([
+        "pending-slide",
+        "tvPendingPulse",
+        "tvWelcomeFloat",
+        "marquee-ltr",
+        "tvHoloSheen",
+        "sector-wall-forward",
+      ]),
     );
   });
 

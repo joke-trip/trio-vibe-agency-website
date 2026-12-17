@@ -25,6 +25,7 @@ export function SectionShell({
   title,
   sub,
   children,
+  action,
   className = "",
   level = 2,
   density = "standard",
@@ -34,6 +35,7 @@ export function SectionShell({
   title: string;
   sub?: string;
   children: ReactNode;
+  action?: ReactNode;
   className?: string;
   level?: 1 | 2;
   density?: "standard" | "compact";
@@ -45,20 +47,25 @@ export function SectionShell({
     >
       <div className="container-site">
         <div className="section-head">
-          <div className="mb-3 flex items-center gap-4 md:mb-5">
-            <span aria-hidden className="eyebrow-line h-px w-10 shrink-0 bg-primary" />
-            <p className="eyebrow">
-              <EyebrowText text={eyebrow} />
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <div className="mb-3 flex items-center gap-4 md:mb-5">
+                <span aria-hidden className="eyebrow-line h-px w-10 shrink-0 bg-primary" />
+                <p className="eyebrow">
+                  <EyebrowText text={eyebrow} />
+                </p>
+              </div>
+              <AnimatedHeading
+                as={level === 1 ? "h1" : "h2"}
+                text={title}
+                className={`max-w-5xl ${level === 1 ? "type-display" : "type-title"}`}
+              />
+              {sub ? (
+                <p className="type-lead mt-3 max-w-2xl text-muted-foreground md:mt-6">{sub}</p>
+              ) : null}
+            </div>
+            {action}
           </div>
-          <AnimatedHeading
-            as={level === 1 ? "h1" : "h2"}
-            text={title}
-            className={`max-w-5xl ${level === 1 ? "type-display" : "type-title"}`}
-          />
-          {sub ? (
-            <p className="type-lead mt-3 max-w-2xl text-muted-foreground md:mt-6">{sub}</p>
-          ) : null}
         </div>
         {children}
       </div>

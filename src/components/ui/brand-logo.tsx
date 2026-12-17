@@ -77,13 +77,15 @@ export function BrandLogo({
   brand,
   lang,
   size = "md",
+  plate = true,
   eager = false,
   priority = false,
 }: {
   brand: BrandGroup;
   items?: Media[];
   lang: "ar" | "en";
-  size?: "xs" | "sm" | "md";
+  size?: "xs" | "sm" | "md" | "lg";
+  plate?: boolean;
   eager?: boolean;
   priority?: boolean;
 }) {
@@ -94,7 +96,9 @@ export function BrandLogo({
       ? "h-9 w-20"
       : size === "sm"
         ? "h-14 w-28 sm:h-16 sm:w-32"
-        : "h-24 w-36 sm:h-28 sm:w-44";
+        : size === "lg"
+          ? "h-[6.75rem] w-40 max-[380px]:h-[6.25rem] max-[380px]:w-[9.25rem] sm:h-32 sm:w-48"
+          : "h-24 w-36 sm:h-28 sm:w-44";
   // Optical sizing: a 5.5:1 wordmark and a square emblem in the same box
   // read at wildly different sizes. The mark fills the plate and
   // preserveAspectRatio="meet" fits it; plate padding per aspect bucket
@@ -115,9 +119,18 @@ export function BrandLogo({
       "px-6 py-2 sm:px-8",
       "px-8 py-1.5 sm:px-10",
     ],
+    lg: [
+      "px-1 py-3 sm:py-4",
+      "px-1 py-3 sm:py-4",
+      "px-2 py-2 sm:py-2.5",
+      "px-4 py-1 sm:px-5",
+      "px-6 py-0.5 sm:px-7",
+    ],
   }[size][bucket];
   return (
-    <span className={`${box} brand-logo-plate relative block shrink-0 overflow-hidden rounded-2xl`}>
+    <span
+      className={`${box} ${plate ? "brand-logo-plate" : "brand-logo-bare"} relative block shrink-0 overflow-hidden rounded-2xl`}
+    >
       {failed ? (
         <span
           aria-hidden
@@ -130,7 +143,7 @@ export function BrandLogo({
           <svg
             viewBox={`${cx} ${cy} ${cw} ${ch}`}
             preserveAspectRatio="xMidYMid meet"
-            className="block h-full w-full"
+            className="brand-logo-mark block h-full w-full"
             focusable="false"
           >
             <image

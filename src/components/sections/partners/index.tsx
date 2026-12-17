@@ -10,12 +10,11 @@ import { RouteLink as Link } from "@/components/ui/internal-link";
 // transparent, colour-unified logo, linking to that company's section on
 // its sector page. Pauses on hover, touch and keyboard focus, and from a
 // visible pause/play button (hover alone is undiscoverable, and touch has
-// no hover at all). Tiles are contiguous (no external margin): the old
-// external-margin gap plus card padding left a 32/40px black band that
-// showed at the viewport edge whenever it crossed it on a real iPhone.
-// The tile background now reaches the edge at every phase and the
-// visual separation (plate, 1px divider, alternating shade) lives
-// inside the tile. The marquee animation is disabled under
+// no hover at all). Each brand floats on its own transparent glass card
+// with breathing room between cards; the owner explicitly prefers that
+// professional look over a literal zero-gap strip of dark contiguous
+// tiles. No mask, backdrop-filter or solid logo plate is used, so iOS
+// Safari paint stays reliable. The marquee animation is disabled under
 // prefers-reduced-motion (see styles.css), where the row stays manually
 // scrollable.
 export function Partners({ lang }: { lang: Lang }) {
@@ -101,7 +100,7 @@ export function Partners({ lang }: { lang: Lang }) {
       <div
         ref={viewportRef}
         dir="ltr"
-        className="marquee-viewport partners-viewport relative mt-4 overflow-hidden"
+        className="marquee-viewport partners-viewport relative mt-2 overflow-hidden py-5 sm:py-6"
         onMouseEnter={() => setHoverPaused(true)}
         onMouseLeave={() => setHoverPaused(false)}
         onFocus={() => setHoverPaused(true)}
@@ -134,15 +133,22 @@ export function Partners({ lang }: { lang: Lang }) {
                     tabIndex={duplicate ? -1 : undefined}
                     {...(duplicate ? ({ inert: true } as Record<string, unknown>) : {})}
                     aria-label={ar ? `أعمال ${name}` : `${name} work`}
-                    className="partner-tile group flex min-h-40 w-44 shrink-0 flex-col items-center justify-center gap-2.5 px-4 py-2.5 transition-colors sm:min-h-44 sm:w-[13.5rem] sm:px-5"
+                    className="partner-card group me-4 flex min-h-44 w-44 shrink-0 flex-col items-center justify-center gap-2 rounded-[1.25rem] px-2 py-3 max-[380px]:me-3.5 max-[380px]:w-[10.5rem] sm:me-6 sm:min-h-48 sm:w-[13.5rem] sm:px-3"
                   >
-                    <BrandLogo brand={brand} lang={lang} eager priority={index < 8} />
+                    <BrandLogo
+                      brand={brand}
+                      lang={lang}
+                      size="lg"
+                      plate={false}
+                      eager
+                      priority={index < 8}
+                    />
                     {/* Caption is the single visible name next to a
                         mark-only logo; wordmark assets already read as
                         the name, so their caption stays empty (the
                         link aria-label still carries the localised
                         name) instead of printing it twice. */}
-                    <span className="flex min-h-10 max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
+                    <span className="flex min-h-5 max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
                       {brandCaptionRepeatsLogo(brand.slug, lang) ? "" : name}
                     </span>
                   </Link>

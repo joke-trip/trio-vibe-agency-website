@@ -5,7 +5,7 @@ import { parseSettings } from "./settings";
 import { resolveMedia, resolvePaths } from "./media.server";
 import type { Media, MediaRow } from "./content.types";
 import { requestSiteUrl } from "./server-context";
-import { isRemovedMedia } from "./brand-groups";
+import { isRemovedMedia, MEDIA_BRAND } from "./brand-groups";
 import { COLUMNS, mediaSelect } from "./columns";
 import { cachedContent } from "./server-cache";
 import { suppressedFallbackSlugs } from "./fallback-guard.server";
@@ -116,11 +116,12 @@ async function loadSectorCounts(client: PublicClient): Promise<Record<string, nu
   return counts;
 }
 
-/** One cover per sector: a limit(4) probe per sector (parallel, tiny)
- *  instead of shipping the whole archive to find each first row. The
- *  headroom of 4 lets the removed-brand filter skip a removed first
- *  row without losing the cover. */
-async function loadSectorCovers(client: PublicClient, sectorIds: string[]): Promise<MediaRow[]> {
+/** Sector wall: up to four portrait-friendly images per sector for the
+ *  two counter-moving home rows, grouped round-robin by company so a
+ *  sector block never shows one company four times while others wait.
+ *  One bounded probe per sector (limit 32) replaces the old cover-only
+ *  probe; the first wall image doubles as the sector cover. */
+async function loadSectorWall(client: PublicClient, sectorIds: string[]): Promise<MediaRow[]> {
   const probes = sectorIds
     .filter((id) => UUID_RE.test(id))
     .map(async (sectorId) => {
@@ -131,13 +132,40 @@ async function loadSectorCovers(client: PublicClient, sectorIds: string[]): Prom
           .eq("visible", true)
           .eq("sector_id", sectorId)
           .order("sort_order")
-          .limit(4);
+          .limit(32);
       let result = await query(MEDIA_COLUMNS);
       if (result.error) result = (await query(COLUMNS.media_base)) as typeof result;
-      const rows = unwrapOr(result, []) as unknown as MediaRow[];
-      return rows.find((row) => !isRemovedMedia(row));
+      const rows = (unwrapOr(result, []) as unknown as MediaRow[]).filter(
+        (row) => !isRemovedMedia(row),
+      );
+      const byBrand = new Map<string, MediaRow[]>();
+      for (const row of rows) {
+        const brand =
+          (row as MediaRow & { brand_slug?: string | null }).brand_slug ||
+          MEDIA_BRAND[row.storage_path] ||
+          row.id;
+        byBrand.set(brand, [...(byBrand.get(brand) ?? []), row]);
+      }
+      // Portrait cards crop least when the source is already near 3/4.
+      for (const list of byBrand.values()) {
+        list.sort((a, b) => {
+          const score = (row: MediaRow) =>
+            row.width > 0 && row.height > 0 ? Math.abs(Math.log(row.width / row.height / 0.75)) : 9;
+          return score(a) - score(b) || (a.sort_order ?? 0) - (b.sort_order ?? 0);
+        });
+      }
+      const picked: MediaRow[] = [];
+      const queues = [...byBrand.values()];
+      while (picked.length < 4 && queues.some((queue) => queue.length)) {
+        for (const queue of queues) {
+          const next = queue.shift();
+          if (next) picked.push(next);
+          if (picked.length >= 4) break;
+        }
+      }
+      return picked;
     });
-  return (await Promise.all(probes)).filter((row): row is MediaRow => Boolean(row));
+  return (await Promise.all(probes)).flat();
 }
 
 /** Media rows referenced by id (section/article covers): bounded by
@@ -160,19 +188,23 @@ async function loadReferencedMedia(client: PublicClient, ids: string[]): Promise
 /** Shipped media keeps only what MediaImage reads; storage_path is
  *  already inside src/srcSets and timestamps/brand fields are admin
  *  data that inflated every SSR payload. */
-function slimMedia(media: Record<string, Media>): Record<string, Media> {
+function slimMedia(media: Record<string, Media>, keepBrand = false): Record<string, Media> {
   return Object.fromEntries(
     Object.entries(media).map(([id, row]) => [
       id,
       {
         ...row,
-        storage_path: "",
+        storage_path: keepBrand ? row.storage_path : "",
         created_at: "",
         updated_at: "",
         optimized_paths: {},
-        brand_slug: null,
-        brand_name_en: null,
-        brand_name_ar: null,
+        brand_slug: keepBrand ? (row as Media & { brand_slug?: string | null }).brand_slug : null,
+        brand_name_en: keepBrand
+          ? (row as Media & { brand_name_en?: string | null }).brand_name_en
+          : null,
+        brand_name_ar: keepBrand
+          ? (row as Media & { brand_name_ar?: string | null }).brand_name_ar
+          : null,
         brand_logo_crop: null,
       } as Media,
     ]),
@@ -465,7 +497,7 @@ async function loadHomeContent(lang: "en" | "ar", scope: Scope) {
   const [sectorCounts, coverRows, mediaRows, brandUrls] = await Promise.all([
     needsSectors ? loadSectorCounts(client) : Promise.resolve({} as Record<string, number>),
     home || full
-      ? loadSectorCovers(
+      ? loadSectorWall(
           client,
           mergedSectorsRaw.map((s) => s.id),
         )
@@ -480,10 +512,13 @@ async function loadHomeContent(lang: "en" | "ar", scope: Scope) {
     resolveMedia(supabaseAdmin, coverRows),
   ]);
   const sectorCovers: Record<string, Media> = {};
+  const sectorWall: Media[] = [];
   for (const row of coverRows) {
-    if (row.sector_id && sectorSigned[row.id]) sectorCovers[row.sector_id] = sectorSigned[row.id]!;
+    const signed = sectorSigned[row.id];
+    if (!row.sector_id || !signed) continue;
+    sectorWall.push(signed);
+    sectorCovers[row.sector_id] ??= signed;
   }
-  const sectorWall: never[] = [];
   const caseCovers: Record<string, never> = {};
   return {
     ...parsed,
@@ -542,7 +577,9 @@ async function loadHomeContent(lang: "en" | "ar", scope: Scope) {
     sectors: mergedSectors,
     sectorCounts,
     sectorCovers: slimMedia(sectorCovers),
-    sectorWall,
+    sectorWall: Object.values(
+      slimMedia(Object.fromEntries(sectorWall.map((row) => [row.id, row])), true),
+    ),
     caseCovers,
     articles: mergedArticles,
     categories: mergedCategories,

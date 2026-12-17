@@ -64,8 +64,9 @@ describe("home-path egress bounds", () => {
     expect(home).toContain(".limit(1000)");
   });
 
-  it("sector covers are limit(4) probes, not the whole archive", () => {
-    expect(home).toContain('.order("sort_order").limit(4)');
+  it("sector wall is a limit(32) probe per sector, not the whole archive", () => {
+    expect(home).toContain('.order("sort_order")');
+    expect(home).toContain(".limit(32)");
     expect(home).not.toContain("sector_id.not.is.null,id.in.");
   });
 
