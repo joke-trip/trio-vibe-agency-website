@@ -5911,9 +5911,9 @@ header.site-header .hdr-bar {
     width: auto !important; height: auto !important; margin: 0 !important;
     aspect-ratio: 3 / 4;
   }
-  /* the wall repeats every card twice for the loop; show 8 unique cards */
-  .sector-wall-row .sector-wall-card:nth-child(2n) { display: none !important; }
-  .sector-wall-row .sector-wall-card:nth-child(n + 17) { display: none !important; }
+  /* the wall repeats every card twice for the loop; the extra copies
+     are their own groups, so show the first eight unique cards */
+  .sector-wall-row .sector-wall-card:nth-child(n + 9) { display: none !important; }
 }
 
 /* 5. ACTIONS — one filled button per block; the second action stays quiet. */
@@ -5939,4 +5939,11 @@ a.border-primary\/45:hover,
 #top .hero-glow-b { display: none !important; }
 @media (min-width: 640px) {
   section#top .container-site > .hero-main { width: min(100%, 360px); }
+}
+
+/* 8. BACKGROUND — the fixed starfield paints dots across body copy, and on a
+   phone one lands under a word often enough to read as a stray underline.
+   Keep the atmosphere; drop the dots where the text is. */
+@media (max-width: 639px) {
+  .tv-bg::before { opacity: 0.28 !important; }
 }

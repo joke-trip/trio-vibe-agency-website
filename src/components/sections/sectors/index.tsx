@@ -125,9 +125,16 @@ export function Sectors({
   }
 
   const renderRow = (rowIndex: number) => {
-    const cards = rowSectors[rowIndex]!.flatMap((sector) =>
+    // Round-robin across the row's sectors. Grouped by sector, the wall
+    // opened with eight construction cards in a row (construction has the
+    // most companies), so the section promising "8 sectors" showed one.
+    const perSector = rowSectors[rowIndex]!.map((sector) =>
       imagesFor(sector).map((media) => ({ sector, media })),
     );
+    const cards: { sector: Tables<"sectors">; media: Media | null }[] = [];
+    const longest = Math.max(0, ...perSector.map((list) => list.length));
+    for (let i = 0; i < longest; i += 1)
+      for (const list of perSector) if (list[i]) cards.push(list[i]!);
     if (!cards.length) return null;
     return (
       <div
