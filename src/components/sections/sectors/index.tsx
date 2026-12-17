@@ -179,21 +179,21 @@ export function Sectors({
                   />
                   <span
                     aria-hidden
-                    className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.08),transparent_38%,rgb(0_0_0/0.55)_72%,rgb(0_0_0/0.92))]"
+                    className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.16),transparent_34%,rgb(0_0_0/0.42)_58%,rgb(0_0_0/0.94)_84%)]"
                   />
                   <span className="absolute end-2.5 top-2.5 grid size-9 place-items-center rounded-full border border-primary/40 bg-black/55">
                     <ArrowUpRight className="size-4 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
                   </span>
                   <span
-                    className="absolute inset-x-0 bottom-0 block p-3 text-start"
+                    className="absolute inset-x-0 bottom-0 block bg-[linear-gradient(180deg,transparent,rgb(0_0_0/0.88)_34%,rgb(0_0_0/0.96))] p-3 pt-7 text-start [text-shadow:0_1px_8px_rgb(0_0_0/0.9)]"
                     dir={ar ? "rtl" : "ltr"}
                   >
                     {company ? (
-                      <span className="block truncate text-[13px] font-semibold text-primary">
+                      <span className="line-clamp-3 block text-[13px] font-semibold leading-4 text-primary [overflow-wrap:anywhere]">
                         <bdi>{company}</bdi>
                       </span>
                     ) : null}
-                    <span className="type-card-title block text-white [overflow-wrap:normal] [word-break:normal]">
+                    <span className="line-clamp-2 block text-lg font-bold leading-6 text-white [overflow-wrap:anywhere] [word-break:normal] sm:text-xl sm:leading-7">
                       <bdi>{sectorName}</bdi>
                     </span>
                     <span className="mt-1 flex items-center gap-1 text-[13px] font-semibold text-primary">

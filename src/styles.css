@@ -5136,25 +5136,33 @@ html.tab-hidden .welcome3d * {
   direction: ltr;
   overflow: hidden;
   isolation: isolate;
-  background: transparent;
+  /* Ambient light behind the strip is what makes the glass read as
+     transparent: alpha cards over flat black look like black tiles. */
+  background:
+    radial-gradient(42rem 12rem at 18% 42%, oklch(72.3% 0.181 48.5 / 0.16), transparent 68%),
+    radial-gradient(38rem 11rem at 82% 58%, oklch(100% 0 0 / 0.07), transparent 70%),
+    linear-gradient(180deg, transparent, oklch(72.3% 0.181 48.5 / 0.045), transparent);
+  perspective: 1200px;
 }
 .partner-card {
   position: relative;
-  border: 1px solid oklch(100% 0 0 / 0.12);
+  border: 1px solid oklch(100% 0 0 / 0.24);
   background:
-    radial-gradient(120% 90% at 50% -18%, oklch(100% 0 0 / 0.1), transparent 55%),
+    radial-gradient(120% 90% at 50% -18%, oklch(100% 0 0 / 0.24), transparent 58%),
     linear-gradient(
       155deg,
-      oklch(100% 0 0 / 0.065),
-      oklch(100% 0 0 / 0.02) 52%,
-      oklch(72.3% 0.181 48.5 / 0.045)
+      oklch(100% 0 0 / 0.17),
+      oklch(100% 0 0 / 0.055) 48%,
+      oklch(72.3% 0.181 48.5 / 0.13)
     );
   box-shadow:
-    inset 0 1px 0 oklch(100% 0 0 / 0.16),
-    inset 1px 0 0 oklch(100% 0 0 / 0.05),
-    inset 0 -12px 18px -12px oklch(0% 0 0 / 0.5),
-    0 16px 30px -18px oklch(0% 0 0 / 0.88),
-    0 8px 22px -16px oklch(72.3% 0.181 48.5 / 0.38);
+    inset 0 1px 0 oklch(100% 0 0 / 0.38),
+    inset 1px 0 0 oklch(100% 0 0 / 0.14),
+    inset -1px 0 0 oklch(72.3% 0.181 48.5 / 0.16),
+    inset 0 -18px 24px -18px oklch(0% 0 0 / 0.62),
+    0 22px 38px -20px oklch(0% 0 0 / 0.94),
+    0 12px 30px -16px oklch(72.3% 0.181 48.5 / 0.48);
+  transform: rotateX(1.5deg);
   transition:
     transform 0.3s var(--ease-out, ease),
     border-color 0.3s ease,
@@ -5170,11 +5178,32 @@ html.tab-hidden .welcome3d * {
   background: linear-gradient(
     90deg,
     transparent,
-    oklch(100% 0 0 / 0.32),
-    oklch(72.3% 0.181 48.5 / 0.35),
+    oklch(100% 0 0 / 0.62),
+    oklch(72.3% 0.181 48.5 / 0.55),
     transparent
   );
   pointer-events: none;
+}
+/* Diagonal glass sheen, painted inside the radius (no mask/filter). */
+.partner-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(118deg, transparent 18%, oklch(100% 0 0 / 0.11) 38%, transparent 56%);
+  pointer-events: none;
+}
+.partner-card > * {
+  position: relative;
+  z-index: 1;
+}
+/* MARVY's asset is an opaque cream arch; frame it as an arch instead
+   of letting a white rectangle sit inside the glass card. */
+.partner-card [data-logo-slug="marvy-clinic"] {
+  border-radius: 7rem 7rem 1rem 1rem;
+  box-shadow:
+    inset 0 0 0 1px oklch(100% 0 0 / 0.22),
+    0 14px 26px -18px oklch(0% 0 0 / 0.9);
 }
 .partner-card .brand-logo-mark {
   filter: drop-shadow(0 6px 10px oklch(0% 0 0 / 0.38));
@@ -5188,14 +5217,14 @@ html.tab-hidden .welcome3d * {
       inset 0 -1px 0 oklch(0% 0 0 / 0.35),
       0 22px 36px -18px oklch(0% 0 0 / 0.92),
       0 12px 28px -16px oklch(72.3% 0.181 48.5 / 0.5);
-    transform: translate3d(0, -4px, 0);
+    transform: translate3d(0, -5px, 0) rotateX(0deg);
   }
   .partner-card:hover .brand-logo-mark {
     transform: scale(1.035);
   }
 }
 .partner-card:active {
-  transform: translate3d(0, -1px, 0) scale(0.99);
+  transform: translate3d(0, -1px, 0) scale(0.99) rotateX(0deg);
 }
 .partner-card:focus-visible {
   border-color: oklch(72.3% 0.181 48.5 / 0.65);
@@ -5818,8 +5847,19 @@ html.is-zoomed .hdr-bar {
    track), eager images, no mask/backdrop-filter — iOS Safari paint
    stays reliable and the cards peek cleanly at both edges. */
 .sector-wall-bleed {
+  /* The wall is an LTR transform track even inside the RTL page.
+     Without this, the w-max rows anchor to the RTL inline-start
+     (right) edge and slide out of the section with no wrap: row one
+     emptied in ~15s and the reverse row never entered (real desktop
+     acceptance 2026-12-17). Symmetric margin-inline + LTR direction pin the
+     track's left edge to the viewport's left edge in both languages. */
+  direction: ltr;
   width: 100vw;
   margin-inline: calc(50% - 50vw);
+}
+.sector-wall-row {
+  direction: ltr;
+  justify-content: flex-start;
 }
 @keyframes sector-wall-forward {
   from {

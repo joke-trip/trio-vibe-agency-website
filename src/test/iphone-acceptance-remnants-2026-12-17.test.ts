@@ -16,7 +16,7 @@ describe("iPhone acceptance remnants 2026-12-17", () => {
     expect(css).toContain("width: 100vw");
     const sectors = read("src/components/sections/sectors/index.tsx");
     expect(sectors).toContain("w-[9.25rem]");
-    expect(sectors).toContain("[overflow-wrap:normal] [word-break:normal]");
+    expect(sectors).toContain("[overflow-wrap:anywhere] [word-break:normal]");
   });
 
   it("sector prices carry the second dollar sign like home/pricing", () => {

@@ -1,5 +1,5 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getSectorContent } from "@/lib/pages.functions";
 import type { Media } from "@/lib/content.types";
 import { cleanLegacyArabic, localized } from "@/lib/content.types";
@@ -119,14 +119,40 @@ function SectorRoute() {
   const ar = lang === "ar";
   const items = initial.items;
   const [brandFilter, setBrandFilter] = useState("");
+  const hashBrandRef = useRef("");
   const [lightbox, setLightbox] = useState<number | null>(null);
   // Switching sector reuses this component: reset filter/lightbox, and
   // honour a #brand-<slug> deep link from the work page.
   useEffect(() => {
     setLightbox(null);
     const hash = window.location.hash.replace("#brand-", "");
-    setBrandFilter(brandsForSector(initial.sector.slug).some((b) => b.slug === hash) ? hash : "");
+    hashBrandRef.current = brandsForSector(initial.sector.slug).some((b) => b.slug === hash)
+      ? hash
+      : "";
+    setBrandFilter(hashBrandRef.current);
   }, [initial.sector.slug]);
+  // A #brand-<slug> deep link must land on that company's section, not
+  // wherever the router's initial hash scroll left the page (OSG
+  // landed on the CTA/footer: the hash scroll ran before the brand
+  // filter re-laid-out the page). Re-scroll after the filter commits,
+  // and once more after images settle the layout.
+  useEffect(() => {
+    if (!brandFilter || brandFilter !== hashBrandRef.current) return;
+    const target = document.getElementById(`brand-${brandFilter}`);
+    if (!target) return;
+    const scroll = () => target.scrollIntoView({ block: "start", behavior: "auto" });
+    const raf = requestAnimationFrame(scroll);
+    const timer = window.setTimeout(scroll, 450);
+    const cancel = () => window.clearTimeout(timer);
+    window.addEventListener("wheel", cancel, { once: true, passive: true });
+    window.addEventListener("touchmove", cancel, { once: true, passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+      window.removeEventListener("wheel", cancel);
+      window.removeEventListener("touchmove", cancel);
+    };
+  }, [brandFilter]);
   // Group the archive by company/logo; ungrouped work stays visible last.
   const groups = brandsForSector(sector.slug)
     .map((brand) => ({

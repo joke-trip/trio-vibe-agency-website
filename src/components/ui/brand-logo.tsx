@@ -63,14 +63,29 @@ const LOGO_DIMS: Record<string, [number, number]> = {
  */
 const LOGO_MARK_CROP: Record<string, [number, number, number, number]> = {
   "alkhalid-clinic": [0, 0, 320, 164],
-  "anchor-construction": [0, 0, 320, 199],
+  "anchor-construction": [6, 6, 308, 182],
   "angy-clinics": [86, 0, 134, 266],
   "comfort-serve": [105, 0, 110, 121],
   "dr-ahmed-gamal": [62, 0, 186, 176],
   "dr-mohamed-hegazy": [106, 0, 106, 118],
   "monsef-eye-clinic": [0, 8, 106, 64],
-  osg: [0, 0, 232, 290],
+  osg: [6, 6, 220, 283],
   "pure-cosmetics": [77, 0, 148, 146],
+};
+
+/**
+ * Per-logo optical scale inside the shared box. Full-asset wordmarks
+ * and tall emblems otherwise dwarf mark-only logos; MARVY's opaque
+ * cream arch and the Majaz calligraphy read largest, AlKhalid's
+ * fine-line lotus reads smallest. Scaling the rendered mark (never
+ * re-cropping) keeps every baked name/fragment state unchanged.
+ */
+const LOGO_OPTICAL_SCALE: Record<string, number> = {
+  "marvy-clinic": 0.84,
+  majaz: 0.9,
+  osg: 0.92,
+  "alkhalid-clinic": 1.07,
+  "anchor-construction": 0.98,
 };
 
 export function BrandLogo({
@@ -129,6 +144,7 @@ export function BrandLogo({
   }[size][bucket];
   return (
     <span
+      data-logo-slug={brand.slug}
       className={`${box} ${plate ? "brand-logo-plate" : "brand-logo-bare"} relative block shrink-0 overflow-hidden rounded-2xl`}
     >
       {failed ? (
@@ -144,6 +160,11 @@ export function BrandLogo({
             viewBox={`${cx} ${cy} ${cw} ${ch}`}
             preserveAspectRatio="xMidYMid meet"
             className="brand-logo-mark block h-full w-full"
+            style={
+              LOGO_OPTICAL_SCALE[brand.slug]
+                ? { transform: `scale(${LOGO_OPTICAL_SCALE[brand.slug]})` }
+                : undefined
+            }
             focusable="false"
           >
             <image

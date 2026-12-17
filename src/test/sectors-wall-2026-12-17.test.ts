@@ -32,4 +32,19 @@ describe("sectors portrait wall 2026-12-17", () => {
     expect(wallCss).not.toContain("mask-image:");
     expect(wallCss).toContain("prefers-reduced-motion: reduce");
   });
+
+  it("pins the LTR track inside the RTL page so rows wrap forever", () => {
+    // Real desktop acceptance: Arabic row one slid out and emptied in
+    // ~15s and row two never appeared, because the w-max rows anchored
+    // to the RTL inline-start edge. The bleed must force LTR + a
+    // physical left margin in both languages.
+    const wallCss = css.split("/* Sectors wall:")[1]!;
+    expect(wallCss).toContain("direction: ltr;");
+    expect(wallCss).toContain("margin-inline: calc(50% - 50vw);");
+    expect(wallCss).not.toContain("margin-left: calc(50% - 50vw);");
+    expect(sectors).toContain('dir="ltr"');
+    // Overlay text wraps instead of truncating long company names.
+    expect(sectors).not.toContain("block truncate");
+    expect(sectors).toContain("line-clamp-2");
+  });
 });

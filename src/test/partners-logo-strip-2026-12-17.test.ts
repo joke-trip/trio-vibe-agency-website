@@ -93,5 +93,14 @@ describe("partners logo strip ghost names + floating glass cards 2026-12-17", ()
     expect(partnersCss).not.toContain("backdrop-filter:");
     expect(partnersCss).not.toContain("mask-image:");
     expect(partnersCss).not.toContain("nth-child(even)");
+    // Glass must read transparent over the page: ambient light behind
+    // the strip, stronger alpha/highlight/sheen, per-logo optical
+    // scale, and MARVY framed as its arch (real desktop acceptance:
+    // flat near-opaque black tiles).
+    expect(partnersCss).toContain("radial-gradient(42rem 12rem");
+    expect(partnersCss).toContain(".partner-card::after");
+    expect(partnersCss).toContain('[data-logo-slug="marvy-clinic"]');
+    expect(brandLogo).toContain("LOGO_OPTICAL_SCALE");
+    expect(brandLogo).toContain('"anchor-construction": [6, 6, 308, 182]');
   });
 });

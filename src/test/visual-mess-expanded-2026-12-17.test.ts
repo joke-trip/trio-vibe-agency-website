@@ -33,7 +33,7 @@ describe("expanded visual mess fixes 2026-12-17", () => {
 
   it("sector title gets full footer width and pricing badge is in flow", () => {
     const sectors = read("src/components/sections/sectors/index.tsx");
-    expect(sectors).toContain("[overflow-wrap:normal] [word-break:normal]");
+    expect(sectors).toContain("[overflow-wrap:anywhere] [word-break:normal]");
     expect(sectors).not.toContain("justify-between gap-2 p-3");
     const pricing = read("src/components/pricing/pricing-section.tsx");
     expect(pricing).not.toContain("absolute -top-3.5");
