@@ -135,6 +135,24 @@
   --radius-row: 0.75rem;
   --control-h: 3rem;
   --control-h-lg: 3.25rem;
+  /* Sections/Cards semantic layer (2026-12-17): few roles, one family. */
+  --section-pad-compact: calc(var(--section-pad) * 0.55);
+  --section-head-gap: 1rem;
+  --radius-card: 1.25rem;
+  --radius-panel-lg: 1.75rem;
+  --radius-tile: 1rem;
+  --card-bg: var(--card);
+  --card-bg-soft: color-mix(in oklab, var(--card) 60%, transparent);
+  --card-bg-inset: color-mix(in oklab, var(--card) 45%, transparent);
+  --card-border: var(--border);
+  --card-border-accent: color-mix(in oklab, var(--primary) 30%, transparent);
+  --card-border-active: var(--primary);
+  --shadow-card: 0 18px 42px -30px rgb(0 0 0 / 0.9);
+  --shadow-featured: 0 24px 54px -28px oklch(72.3% 0.181 48.5 / 0.38);
+  --shadow-board: 0 32px 90px -42px rgb(0 0 0 / 0.95);
+  --card-pad: 1.25rem;
+  --panel-pad: 1.5rem;
+  --grid-gap: 1rem;
 }
 
 @layer base {
@@ -324,12 +342,135 @@
   font-style: normal;
   font-weight: 700;
 }
-@utility glass {
-  background: oklch(18.5% 0.011 45 / 0.76);
-  backdrop-filter: blur(18px);
+@utility section-rhythm {
+  padding-block: var(--section-pad);
 }
-@utility hairline {
-  border-color: oklch(100% 0 0 / 0.1);
+@utility section-rhythm-compact {
+  padding-block: var(--section-pad-compact);
+}
+@utility section-head {
+  margin-bottom: var(--section-head-gap);
+  @media (min-width: 768px) {
+    margin-bottom: 1.75rem;
+  }
+}
+@utility card-surface {
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+@utility card-surface-soft {
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  background: var(--card-bg-soft);
+  box-shadow: var(--shadow-card);
+}
+@utility card-surface-inset {
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  background: var(--card-bg-inset);
+}
+@utility card-accent {
+  border: 1px solid var(--card-border-accent);
+  border-radius: var(--radius-card);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+@utility card-accent-soft {
+  border: 1px solid var(--card-border-accent);
+  border-radius: var(--radius-card);
+  background: var(--card-bg-soft);
+  box-shadow: var(--shadow-card);
+}
+@utility panel-surface {
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-panel-lg);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-board);
+}
+@utility panel-surface-soft {
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-panel-lg);
+  background: var(--card-bg-soft);
+  box-shadow: var(--shadow-board);
+}
+@utility panel-accent {
+  border: 1px solid var(--card-border-accent);
+  border-radius: var(--radius-panel-lg);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-board);
+}
+@utility panel-accent-soft {
+  border: 1px solid var(--card-border-accent);
+  border-radius: var(--radius-panel-lg);
+  background: var(--card-bg-soft);
+  box-shadow: var(--shadow-board);
+}
+@utility row-surface {
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-tile);
+  background: var(--card-bg);
+}
+@utility row-surface-soft {
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-tile);
+  background: var(--card-bg-soft);
+}
+@utility tile-surface {
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-tile);
+  background: var(--card-bg-inset);
+}
+@utility card-pad {
+  padding: var(--card-pad);
+  @media (min-width: 640px) {
+    padding: 1.5rem;
+  }
+}
+@utility panel-pad {
+  padding: var(--panel-pad);
+  @media (min-width: 640px) {
+    padding: 2rem;
+  }
+}
+@utility grid-cards {
+  display: grid;
+  gap: var(--grid-gap);
+  @media (min-width: 640px) {
+    gap: 1.25rem;
+  }
+}
+@utility badge-solid {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0.25rem 0.75rem;
+  font-size: var(--type-caption-size);
+  font-weight: 700;
+  line-height: 1.5;
+}
+@utility tag-outline {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--card-border-accent);
+  border-radius: 999px;
+  color: var(--brand-orange-soft);
+  padding: 0.25rem 0.75rem;
+  font-size: var(--type-caption-size);
+  font-weight: 600;
+  line-height: 1.5;
+}
+@utility shadow-card {
+  box-shadow: var(--shadow-card);
+}
+@utility shadow-featured {
+  box-shadow: var(--shadow-featured);
+}
+@utility shadow-board {
+  box-shadow: var(--shadow-board);
 }
 @utility prose-article {
   color: var(--muted-foreground);
@@ -459,16 +600,6 @@ body::before {
   background-size: 26px 26px;
   mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 78%);
 }
-@keyframes tvGlowBreathe {
-  from {
-    transform: scale(0.92) translate3d(-1.5%, 0, 0);
-    opacity: 0.65;
-  }
-  to {
-    transform: scale(1.12) translate3d(1.5%, 2%, 0);
-    opacity: 1;
-  }
-}
 /* scroll progress (Velvet) */
 .scroll-progress {
   position: fixed;
@@ -512,48 +643,6 @@ article::after {
   }
 }
 /* loader: halo pulse + anamorphic flare + zoom (Velvet intro, orange) */
-@keyframes tvIntroZoom {
-  0% {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  14% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  86% {
-    opacity: 1;
-    transform: scale(1.02);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.09);
-  }
-}
-@keyframes tvFlare {
-  0%,
-  10% {
-    opacity: 0;
-    transform: translateX(-35%) scaleX(0.4);
-  }
-  28% {
-    opacity: 0.9;
-    transform: none;
-  }
-  52% {
-    opacity: 0;
-    transform: translateX(35%) scaleX(0.5);
-  }
-  58% {
-    opacity: 0.65;
-    transform: none;
-  }
-  78%,
-  100% {
-    opacity: 0;
-    transform: translateX(25%) scaleX(0.3);
-  }
-}
 /* stat counter: single line, reserved width, no label jump */
 .stat-reserve {
   visibility: hidden;
@@ -595,10 +684,6 @@ body::after {
   will-change: auto;
 }
 @media (max-width: 768px) {
-  .glass {
-    backdrop-filter: none;
-    background: oklch(16.5% 0.01 45/0.94);
-  }
   body::after {
     animation: none;
     opacity: 0.8;
@@ -656,21 +741,25 @@ footer .container-site {
 /* --- Restructure + animation pass (Emil/GSAP principles, Velvet ease) --- */
 .card-lift {
   transition:
-    transform var(--dur-slow) var(--ease-out),
-    border-color var(--dur-slow) var(--ease-out);
+    transform var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .card-lift:hover {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
     border-color: oklch(72.3% 0.181 48.5/0.55);
     box-shadow: 0 22px 44px -22px oklch(72.3% 0.181 48.5/0.35);
   }
   .card-lift:hover img {
-    transform: scale(1.035);
+    transform: scale(1.03);
   }
 }
 .card-lift img {
-  transition: transform var(--motion-page-intro) var(--ease-out);
+  transition: transform 0.5s var(--ease-out);
+}
+.card-lift:active {
+  transform: scale(0.99);
 }
 section[id] {
   scroll-margin-top: 7.5rem;
@@ -1700,15 +1789,6 @@ html[dir="rtl"] .evidence-stamp {
    draws across, metrics stagger in. Reduced motion is handled globally. */
 .case-board {
   animation: caseFileIn 0.5s var(--ease-out) both;
-}
-.work-card-in {
-  animation: caseFileIn 0.5s var(--ease-out) both;
-  animation-delay: var(--work-delay, 0ms);
-}
-@media (prefers-reduced-motion: reduce) {
-  .work-card-in {
-    animation: none;
-  }
 }
 @keyframes caseFileIn {
   from {
@@ -3199,12 +3279,6 @@ html[dir="rtl"] .hero-stage-bar {
      separate chapters. The proof cluster keeps a tighter inner
      rhythm; hero (#top) rules keep the Welcome card clear of the
      header and its text (no glue). */
-  .home-page section {
-    padding-block: 1.5rem;
-  }
-  .home-page .proof-cluster section {
-    padding-block: 1rem;
-  }
 }
 /* Header at lg (1024-1279): the language globe hides so logo + nav +
    language fit without the CTA (hidden below xl) or case numbers
@@ -3867,7 +3941,14 @@ html[dir="rtl"] .eyebrow-line {
     --tv-reveal-delay: 0.18s;
   }
   .stagger-anim > .stagger-item[data-tv-motion="shown"]:nth-child(n + 5) {
-    --tv-reveal-delay: 0.24s;
+    --tv-reveal-delay: 0.18s;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-anim[data-tv-motion="settled"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3991,20 +4072,6 @@ footer a {
   );
   opacity: 0.85;
 }
-.service-card {
-  animation: serviceCardIn var(--motion-section-heading) var(--ease-out) both;
-  animation-delay: var(--service-delay, 0ms);
-}
-@keyframes serviceCardIn {
-  from {
-    opacity: 0.25;
-    transform: translateY(18px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
 @media (max-width: 640px) and (max-height: 760px) {
   .welcome3d-chart {
     display: none;
@@ -4014,11 +4081,6 @@ footer a {
   }
   .hero-sub {
     line-height: 1.55;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .service-card {
-    animation: none !important;
   }
 }
 
@@ -4049,9 +4111,6 @@ svg.lucide {
   }
   .welcome3d-ring-b {
     display: none;
-  }
-  .proof-cluster section {
-    padding-block: 0.85rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4114,9 +4173,6 @@ body {
   }
 }
 /* Sections/cards/scrollers: one shell rhythm. */
-.proof-cluster section {
-  padding-block: calc(var(--section-pad) * 0.55);
-}
 [class*="overflow-x-auto"] {
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -5131,10 +5187,10 @@ html.tab-hidden .welcome3d * {
   display: none;
 }
 
-/* Consistent section rhythm / card sizes */
-.home-page > section,
-.proof-cluster > section {
-  padding-block: var(--section-pad);
+/* Hero bottom spacing pinned exactly as before; every other home
+   section carries section-rhythm / section-rhythm-compact itself. */
+.home-page > #top {
+  padding-bottom: var(--section-pad);
 }
 #pricing-plans {
   scroll-margin-top: 8rem;
@@ -5304,11 +5360,6 @@ textarea:focus-visible,
 .home-page .proof-cluster {
   border-radius: 0;
 }
-@media (max-width: 640px) {
-  .section-shell {
-    padding-block: 1.25rem;
-  }
-}
 @media (min-width: 1024px) and (max-width: 1279px) {
   .hdr-bar {
     gap: 0.5rem !important;
@@ -5323,7 +5374,6 @@ textarea:focus-visible,
   }
 }
 .case-tab,
-.service-card > a,
 .spotlight.card-lift {
   border-radius: var(--card-radius);
 }

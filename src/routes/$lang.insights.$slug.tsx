@@ -351,7 +351,7 @@ function ArticleRoute() {
               className="aspect-[16/9]! rounded-2xl border border-border"
             />
           ) : (
-            <div className="grid aspect-video place-items-center rounded-2xl border border-border bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.2),transparent_60%)]">
+            <div className="grid aspect-video place-items-center rounded-2xl border border-border bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.2),transparent_60%)] gap-4">
               <span className="font-display text-6xl text-primary">Trio Vibe</span>
             </div>
           )}
@@ -359,7 +359,7 @@ function ArticleRoute() {
         {minutes >= 6 && localized(article, "excerpt", lang) ? (
           <section
             aria-label={lang === "ar" ? "الخلاصة التنفيذية" : "Executive summary"}
-            className="mt-10 max-w-3xl rounded-2xl border border-border bg-card p-6 md:p-8"
+            className="mt-10 max-w-3xl card-surface p-6 md:p-8"
           >
             <h2 className="eyebrow">{lang === "ar" ? "الخلاصة التنفيذية" : "Executive summary"}</h2>
             <p className="mt-3 leading-8 text-muted-foreground">
@@ -391,7 +391,7 @@ function ArticleRoute() {
           </section>
         ) : null}
         {toc.length > 2 ? (
-          <details className="mt-10 rounded-2xl border border-border bg-card p-5 lg:hidden">
+          <details className="mt-10 card-surface p-5 lg:hidden">
             <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
               {lang === "en" ? "On this page" : "في هذه الصفحة"}
             </summary>
@@ -498,7 +498,7 @@ function ArticleRoute() {
       {services.length || sectors.length || related.length ? (
         <aside className="mt-14 border-t border-border pt-10">
           <h2 className="type-title">{lang === "en" ? "Keep exploring" : "تابع الاستكشاف"}</h2>
-          <div className="mt-7 grid gap-4 md:grid-cols-2">
+          <div className="grid-cards mt-7 grid md:grid-cols-2">
             {services.map((service) => (
               <SmartLink
                 key={service.id}

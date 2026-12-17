@@ -28,7 +28,7 @@ export function Partners({ lang }: { lang: Lang }) {
     <section
       id="partners"
       aria-label={ar ? "علامات من أرشيف أعمالنا" : "Brands from our work archive"}
-      className="relative overflow-hidden py-4 sm:py-6"
+      className="relative overflow-hidden section-rhythm-compact"
     >
       <div className="container-site">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -47,16 +47,21 @@ export function Partners({ lang }: { lang: Lang }) {
           </div>
           <button
             type="button"
-            onClick={() => setUserPaused((value) => !value)}
-            aria-pressed={userPaused}
+            onClick={() => {
+              if (userPaused || touchPaused) {
+                setUserPaused(false);
+                setTouchPaused(false);
+              } else setUserPaused(true);
+            }}
+            aria-pressed={userPaused || touchPaused || hoverPaused}
             className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold btn-secondary"
           >
-            {userPaused ? (
+            {userPaused || touchPaused || hoverPaused ? (
               <Play aria-hidden className="size-4" />
             ) : (
               <Pause aria-hidden className="size-4" />
             )}
-            {userPaused
+            {userPaused || touchPaused || hoverPaused
               ? ar
                 ? "تشغيل الشريط"
                 : "Play logo strip"
@@ -72,10 +77,10 @@ export function Partners({ lang }: { lang: Lang }) {
         onMouseEnter={() => setHoverPaused(true)}
         onMouseLeave={() => setHoverPaused(false)}
         onFocus={() => setHoverPaused(true)}
-        onBlur={() => setHoverPaused(false)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverPaused(false);
+        }}
         onTouchStart={() => setTouchPaused(true)}
-        onTouchEnd={() => setTouchPaused(false)}
-        onTouchCancel={() => setTouchPaused(false)}
       >
         <div
           className={`marquee-track flex w-max items-stretch ${userPaused || touchPaused || hoverPaused ? "is-paused" : ""}`}

@@ -345,7 +345,7 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
               <div className="flex items-center gap-3 sm:gap-5">
                 <span
                   dir="ltr"
-                  className="grid size-12 shrink-0 place-items-center rounded-2xl border border-primary/60 bg-black type-card-title tabular-nums text-primary sm:size-16 sm:text-xl"
+                  className="grid size-12 shrink-0 place-items-center rounded-2xl border border-primary/60 bg-black type-card-title tabular-nums text-primary sm:size-16 sm:text-xl gap-4"
                 >
                   {String(groupIndex + 1).padStart(2, "0")}
                 </span>

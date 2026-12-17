@@ -1,5 +1,5 @@
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MOTION } from "@/lib/motion";
 
 // One easing for the whole site, single-sourced from the motion tokens.
@@ -93,7 +93,10 @@ export function AnimatedHeading({
       initial={false}
       animate={state === "armed" ? "hidden" : "show"}
       transition={{
-        staggerChildren: MOTION.delay.headingStagger,
+        staggerChildren: Math.min(
+          MOTION.delay.headingStagger,
+          MOTION.delay.headingStaggerCap / Math.max(words.length - 1, 1),
+        ),
         delayChildren: state === "shown" ? delay : 0,
       }}
       aria-label={text}
@@ -121,73 +124,5 @@ export function AnimatedHeading({
         </span>
       ))}
     </MotionTag>
-  );
-}
-
-/**
- * Light 3D tilt for hero/card surfaces: pointer-driven rotateX/rotateY with
- * spring smoothing and a moving orange sheen. Hover-capable pointers only;
- * disabled for reduced motion and touch, so mobile stays at 60fps.
- */
-export function Tilt({
-  children,
-  className = "",
-  max = 6,
-}: {
-  children: ReactNode;
-  className?: string;
-  max?: number;
-}) {
-  const reduced = useReducedMotion();
-  const ref = useRef<HTMLDivElement>(null);
-  const px = useMotionValue(0.5);
-  const py = useMotionValue(0.5);
-  const rotateX = useSpring(useTransform(py, [0, 1], [max, -max]), {
-    stiffness: 160,
-    damping: 20,
-    mass: 0.4,
-  });
-  const rotateY = useSpring(useTransform(px, [0, 1], [-max, max]), {
-    stiffness: 160,
-    damping: 20,
-    mass: 0.4,
-  });
-  const sheenX = useTransform(px, [0, 1], ["15%", "85%"]);
-  const sheenY = useTransform(py, [0, 1], ["15%", "85%"]);
-  const sheen = useTransform(
-    [sheenX, sheenY],
-    ([x, y]) =>
-      `radial-gradient(420px circle at ${x} ${y}, oklch(72.3% 0.181 48.5 / 0.16), transparent 65%)`,
-  );
-  if (reduced) return <div className={className}>{children}</div>;
-  return (
-    <div
-      ref={ref}
-      className={className}
-      style={{ perspective: 1100 }}
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse" || !ref.current) return;
-        const rect = ref.current.getBoundingClientRect();
-        if (!Number.isFinite(e.clientX) || !rect.width) return;
-        px.set((e.clientX - rect.left) / rect.width);
-        py.set((e.clientY - rect.top) / rect.height);
-      }}
-      onPointerLeave={() => {
-        px.set(0.5);
-        py.set(0.5);
-      }}
-    >
-      <motion.div
-        className="relative will-change-transform"
-        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-      >
-        {children}
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-2xl"
-          style={{ background: sheen, transform: "translateZ(24px)" }}
-        />
-      </motion.div>
-    </div>
   );
 }

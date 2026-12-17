@@ -34,12 +34,12 @@ export function Contact({
       sub={localized(section, "sub", lang)}
       className="border-t border-border"
     >
-      <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,0.65fr)_minmax(0,1.35fr)] lg:gap-10">
+      <div className="grid min-w-0 lg:grid-cols-[minmax(0,0.65fr)_minmax(0,1.35fr)] lg:gap-10">
         {/* Form first in DOM and on mobile (progress + first field on the first screen); contact cards/about follow. Desktop columns restore sidebar | form. */}
         <div className="order-1 min-w-0 lg:order-none lg:col-start-2 lg:row-start-1">
           <ContactForm lang={lang} capabilities={capabilities} initial={initial} />
         </div>
-        <div className="order-2 grid min-w-0 content-start gap-3 lg:order-none lg:col-start-1 lg:row-start-1">
+        <div className="order-2 grid min-w-0 content-start lg:order-none lg:col-start-1 lg:row-start-1 gap-4">
           <a
             href={whatsapp}
             target="_blank"
@@ -81,7 +81,7 @@ export function Contact({
               </p>
             </div>
           </a>
-          <div className="rounded-xl border border-primary/25 bg-card/60 p-4">
+          <div className="row-surface-soft p-4">
             <p className="eyebrow">{ar ? "من نحن" : "About us"}</p>
             <p className="type-card-title mt-4">
               {ar

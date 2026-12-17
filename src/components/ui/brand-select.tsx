@@ -143,7 +143,7 @@ export function BrandSelect({
             }, 0);
           }
         }}
-        className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border bg-black/55 px-4 py-3 text-start text-base shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md transition-[border-color,box-shadow] duration-200 hover:shadow-[0_0_24px_-12px_oklch(72.3%_0.181_48.5/0.75)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${open ? "border-primary" : "border-border hover:border-primary/60"}`}
+        className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border bg-black/55 px-4 py-3 text-start text-base shadow-card backdrop-blur-md transition-[border-color,box-shadow] duration-200 hover:shadow-card focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${open ? "border-primary" : "border-border hover:border-primary/60"}`}
       >
         <span
           id={`${listId}-value`}
@@ -166,7 +166,7 @@ export function BrandSelect({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, pointerEvents: "none" as const }}
             transition={{ duration: reduced ? 0.01 : 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className={`mt-2 max-h-72 overflow-y-auto rounded-xl border border-primary/25 bg-[#171310] p-1.5 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.85)] ${inFlow ? "static w-full" : "absolute inset-x-0 top-full z-30 min-w-[16rem] max-w-[calc(100vw-2rem)] origin-top max-sm:static max-sm:min-w-0 max-sm:max-w-full"}`}
+            className={`mt-2 max-h-72 overflow-y-auto rounded-xl border border-primary/25 bg-[#171310] p-1.5 shadow-card ${inFlow ? "static w-full" : "absolute inset-x-0 top-full z-30 min-w-[16rem] max-w-[calc(100vw-2rem)] origin-top max-sm:static max-sm:min-w-0 max-sm:max-w-full"}`}
           >
             {options.map((option, i) => (
               <li

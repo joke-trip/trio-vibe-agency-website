@@ -12,6 +12,7 @@ export function SectionShell({
   children,
   className = "",
   level = 2,
+  density = "standard",
 }: {
   id?: string;
   eyebrow: string;
@@ -20,11 +21,15 @@ export function SectionShell({
   children: ReactNode;
   className?: string;
   level?: 1 | 2;
+  density?: "standard" | "compact";
 }) {
   return (
-    <section id={id} className={`section-shell relative py-4 sm:py-8 lg:py-10 ${className}`}>
+    <section
+      id={id}
+      className={`section-shell relative ${density === "compact" ? "section-rhythm-compact" : "section-rhythm"} ${className}`}
+    >
       <div className="container-site">
-        <div className="mb-4 md:mb-7">
+        <div className="section-head">
           <div className="mb-3 flex items-center gap-4 md:mb-5">
             <span aria-hidden className="eyebrow-line h-px w-10 shrink-0 bg-primary" />
             <p className="eyebrow">{eyebrow}</p>

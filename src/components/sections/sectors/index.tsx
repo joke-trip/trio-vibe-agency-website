@@ -73,6 +73,7 @@ export function Sectors({
   const total = sectors.reduce((sum, sector) => sum + (counts[sector.id] ?? 0), 0);
   return (
     <SectionShell
+      density="compact"
       id="sectors"
       className="scroll-mt-28"
       eyebrow={eyebrow}
@@ -83,13 +84,13 @@ export function Sectors({
           : `${total} ${imageWord(total, ar)} of our actual work across ${sectors.length} ${sectorWord(sectors.length, ar)}. Pick yours and see the work directly.`
       }
     >
-      <Stagger className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-1 pb-3 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
+      <Stagger className="flex snap-x snap-mandatory overflow-x-auto scroll-px-4 px-1 pb-3 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 gap-4">
         {sectors.map((sector) => (
           <StaggerItem key={sector.id} className="w-40 shrink-0 snap-start sm:w-auto">
             <Link
               to="/$lang/work/$sector"
               params={{ lang, sector: sector.slug }}
-              className="spotlight card-lift group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card"
+              className="spotlight card-lift group flex h-full flex-col overflow-hidden card-surface"
             >
               {covers[sector.id] ? (
                 <div className="relative">
@@ -108,7 +109,7 @@ export function Sectors({
                   </span>
                 </div>
               ) : (
-                <div className="relative grid aspect-[16/10] place-items-center border-b border-border bg-[radial-gradient(circle_at_50%_40%,oklch(72.3%_0.181_48.5/0.28),transparent_65%)]">
+                <div className="relative grid aspect-[16/10] place-items-center border-b border-border bg-[radial-gradient(circle_at_50%_40%,oklch(72.3%_0.181_48.5/0.28),transparent_65%)] gap-4">
                   <span className="type-card-title text-primary">
                     <bdi dir="ltr" className="bidi-num">
                       {counts[sector.id] ?? 0}

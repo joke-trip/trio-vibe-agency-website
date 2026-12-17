@@ -62,7 +62,7 @@ export function MediaImage({
       >
         <span
           aria-hidden
-          className="absolute start-4 top-4 size-[0.42rem] rounded-full bg-primary shadow-[0_0_0_2px_rgb(0_0_0/0.35),0_0_10px_oklch(72.3%_0.181_48.5/0.9)]"
+          className="absolute start-4 top-4 size-[0.42rem] rounded-full bg-primary shadow-card"
         />
         <span
           dir="ltr"
@@ -126,7 +126,7 @@ export function MediaImage({
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : "low"}
           decoding="async"
-          className={`h-full w-full ${fitContain ? `object-contain object-center ${textSafe ? "p-2 sm:p-3" : ""}` : "object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.035] motion-reduce:transition-none"} ${imageClassName}`}
+          className={`h-full w-full ${fitContain ? `object-contain object-center ${textSafe ? "p-2 sm:p-3" : ""}` : "object-cover"} ${imageClassName}`}
           style={{ objectPosition }}
           ref={(node) => {
             if (node?.complete && node.naturalWidth === 0) setFailed(true);

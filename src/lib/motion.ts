@@ -22,17 +22,17 @@ export const MOTION = {
     interactive: 0.18,
     menu: 0.24,
     ambient: 5.5,
+    carousel: 0.5,
   },
-  delay: { none: 0, stagger: 0.06, headingStagger: 0.045 },
+  delay: {
+    none: 0,
+    stagger: 0.06,
+    headingStagger: 0.045,
+    staggerCap: 0.18,
+    headingStaggerCap: 0.18,
+  },
   distance: { contentReveal: 16 },
   ease: {
     out: [0.16, 1, 0.3, 1] as const,
   },
 } as const;
-export const entrance = {
-  initial: { opacity: 0, y: MOTION.distance.contentReveal },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.15 },
-  transition: { duration: MOTION.duration.contentReveal, ease: MOTION.ease.out },
-} as const;
-export const reducedMotionQuery = "(prefers-reduced-motion: reduce)";

@@ -172,7 +172,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
       id="service-files"
       aria-roledescription="carousel"
       aria-label={ar ? "خدماتنا — ملفات القضية" : "Our services — case files"}
-      className="relative overflow-hidden py-4 sm:py-6"
+      className="relative overflow-hidden section-rhythm"
       onMouseEnter={() => setInteractionPaused(true)}
       onMouseLeave={() => setInteractionPaused(false)}
       onFocus={() => setInteractionPaused(true)}
@@ -207,7 +207,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                 setTouchPaused(false);
                 setUserPaused((value) => !value);
               }}
-              aria-pressed={userPaused}
+              aria-pressed={paused}
               aria-label={
                 userPaused
                   ? ar
@@ -219,7 +219,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
               }
               className="btn-icon"
             >
-              {userPaused ? <Play className="size-5" /> : <Pause className="size-5" />}
+              {paused ? <Play className="size-5" /> : <Pause className="size-5" />}
             </button>
             <button
               type="button"
@@ -257,7 +257,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
         >
           <div aria-hidden className="evidence-string" />
           <div
-            className={`flex w-full ${dragging || resetting ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"} motion-reduce:transition-none`}
+            className={`flex w-full ${dragging || resetting ? "" : "transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"} motion-reduce:transition-none`}
             dir="ltr"
             style={{ transform: `translateX(calc(${-index * 100}% + ${dragX}px))` }}
           >
@@ -341,13 +341,11 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                 onClick={() => go(i)}
                 aria-label={ar ? `اذهب إلى ${service.title_ar}` : `Go to ${service.title_en}`}
                 aria-current={i === index}
-                className="group grid min-h-11 flex-1 place-items-center"
+                className="group grid min-h-11 flex-1 place-items-center gap-4"
               >
                 <span
                   className={`block h-1 w-full rounded-full transition-colors motion-reduce:transition-none ${
-                    i === index
-                      ? "bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.8)]"
-                      : "bg-white/15 group-hover:bg-white/35"
+                    i === index ? "bg-primary shadow-card" : "bg-white/15 group-hover:bg-white/35"
                   }`}
                 />
               </button>

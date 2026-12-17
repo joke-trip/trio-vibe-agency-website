@@ -103,7 +103,7 @@ export function BrandCharacter({
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : "low"}
           decoding="async"
-          className={`pointer-events-none h-auto w-full object-contain drop-shadow-[0_24px_44px_rgba(0,0,0,0.65)] ${imgClassName}`}
+          className={`pointer-events-none h-auto w-full object-contain drop-shadow-card ${imgClassName}`}
         />
         {tag ? (
           <span data-brand-tag data-tag-placement={tagPlacement} className={tagClassName}>

@@ -298,7 +298,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
             <p className="eyebrow">{t.eyebrow}</p>
             <h1 className="type-display mt-4 max-w-3xl">{t.title}</h1>
             <p className="type-lead mt-4 max-w-2xl text-muted-foreground">{t.intro}</p>
-            <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
+            <div className="mt-6 grid sm:flex sm:flex-wrap gap-4">
               <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">
                 {t.start}
               </Cta>
@@ -307,11 +307,11 @@ export function AboutPage({ lang }: { lang: Lang }) {
               </Cta>
             </div>
           </Reveal>
-          <Reveal delay={0.08} className="relative mx-auto w-full max-w-xl">
-            <div className="spotlight relative overflow-hidden rounded-[2rem] border border-primary/25 bg-card/70 p-4 shadow-[0_32px_90px_-42px_rgba(0,0,0,0.95)] backdrop-blur sm:p-8">
+          <Reveal delay={0.06} className="relative mx-auto w-full max-w-xl">
+            <div className="spotlight relative overflow-hidden panel-accent-soft p-4 shadow-card backdrop-blur sm:p-8">
               <span
                 aria-hidden
-                className="absolute end-5 top-5 size-3 rounded-full bg-primary shadow-[0_0_18px_oklch(72.3%_0.181_48.5/0.95)]"
+                className="absolute end-5 top-5 size-3 rounded-full bg-primary shadow-card"
               />
               <BrandCharacter
                 src="https://media.triovibe.agency/site/v2/brand/detective-mobile.webp"
@@ -342,7 +342,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="container-site mt-6 sm:mt-10">
+      <section className="container-site section-rhythm-compact">
         <div className="grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
           <SectionHeading
             eyebrow={lang === "ar" ? "ملف القضية" : "The case file"}
@@ -352,11 +352,11 @@ export function AboutPage({ lang }: { lang: Lang }) {
             {t.story.map((paragraph, index) => (
               <StaggerItem
                 key={paragraph}
-                className="spotlight relative overflow-hidden rounded-3xl border border-border bg-card/60 p-5 sm:p-8"
+                className="spotlight relative overflow-hidden panel-surface-soft p-5 sm:p-8"
               >
                 <span
                   aria-hidden
-                  className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.9)]"
+                  className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-card"
                 />
                 <span dir="ltr" className="font-display text-sm font-bold text-primary">
                   0{index + 1}
@@ -372,13 +372,13 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="container-site mt-6 sm:mt-10">
+      <section className="container-site section-rhythm-compact">
         <SectionHeading eyebrow={t.evidenceEyebrow} title={t.evidenceTitle} sub={t.evidenceHint} />
         <div className="relative">
           <RedThread />
-          <div className="mt-5 grid gap-4 lg:grid-cols-[0.95fr_1.05fr]">
+          <div className="grid-cards mt-5 grid lg:grid-cols-[0.95fr_1.05fr]">
             <div
-              className="grid gap-3"
+              className="grid gap-4"
               role="tablist"
               aria-orientation="vertical"
               aria-label={t.evidenceEyebrow}
@@ -402,11 +402,11 @@ export function AboutPage({ lang }: { lang: Lang }) {
                     onPointerEnter={(event) => {
                       if (event.pointerType === "mouse") setActiveCase(index);
                     }}
-                    className={`group relative min-h-20 overflow-hidden rounded-3xl border p-5 text-start transition-[border-color,background-color,transform] duration-300 motion-reduce:transition-none sm:p-6 ${active ? "border-primary/70 bg-card shadow-[0_24px_60px_-34px_rgba(0,0,0,0.95)]" : "border-border bg-card/45 hover:border-primary/40"}`}
+                    className={`group relative min-h-20 overflow-hidden rounded-3xl border p-5 text-start transition-[border-color,background-color,transform] duration-300 motion-reduce:transition-none sm:p-6 ${active ? "border-primary/70 bg-card shadow-card" : "border-border bg-card/45 hover:border-primary/40"}`}
                   >
                     <span
                       aria-hidden
-                      className={`absolute end-5 top-5 size-2.5 rounded-full transition-colors ${active ? "bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.95)]" : "bg-muted-foreground/40"}`}
+                      className={`absolute end-5 top-5 size-2.5 rounded-full transition-colors ${active ? "bg-primary shadow-card" : "bg-muted-foreground/40"}`}
                     />
                     <span dir="ltr" className="font-display text-[13px] font-bold text-primary">
                       CASE 0{index + 1}
@@ -423,7 +423,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
               role="tabpanel"
               aria-labelledby={`about-case-tab-${activeCase}`}
               tabIndex={0}
-              className="spotlight relative min-h-64 overflow-hidden rounded-[2rem] border border-primary/30 bg-card p-5 sm:p-9"
+              className="spotlight relative min-h-64 overflow-hidden panel-accent p-5 sm:p-9"
             >
               <div aria-hidden className="hero-glow" />
               <AnimatePresence mode="wait" initial={false}>
@@ -454,22 +454,22 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="container-site mt-6 sm:mt-10">
+      <section className="container-site section-rhythm-compact">
         <SectionHeading eyebrow={t.howEyebrow} title={t.howTitle} />
-        <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Stagger className="grid-cards grid sm:grid-cols-2 xl:grid-cols-4">
           {t.steps.map((step, index) => {
             const Icon = stepIcons[index] ?? Search;
             return (
               <StaggerItem
                 key={step.title}
-                className="spotlight group relative overflow-hidden rounded-3xl border border-border bg-card/60 p-5 transition-colors hover:border-primary/50 sm:p-7"
+                className="spotlight group relative overflow-hidden panel-surface-soft p-5 transition-colors hover:border-primary/50 sm:p-7"
               >
                 <span
                   aria-hidden
-                  className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.9)]"
+                  className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-card"
                 />
                 <div className="flex items-center justify-between gap-4">
-                  <span className="grid size-12 place-items-center rounded-2xl border border-primary/35 bg-primary/10 text-primary transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none">
+                  <span className="grid size-12 place-items-center rounded-2xl border border-primary/35 bg-primary/10 text-primary gap-4">
                     <Icon className="size-6" />
                   </span>
                   <span dir="ltr" className="type-card-title text-primary/80">
@@ -484,18 +484,18 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </Stagger>
       </section>
 
-      <section className="container-site mt-6 sm:mt-10">
+      <section className="container-site section-rhythm-compact">
         <SectionHeading eyebrow={t.teamEyebrow} title={t.teamTitle} sub={t.teamSub} />
-        <div className="about-specialties grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
+        <div className="grid-cards about-specialties grid grid-cols-2 gap-2 sm: xl:grid-cols-4">
           {detectiveRoles.map((role) => (
             <DetectiveRoleCard key={role.id} role={role} lang={lang} compact />
           ))}
         </div>
       </section>
 
-      <section className="container-site mt-6 sm:mt-10">
+      <section className="container-site section-rhythm-compact">
         <SectionHeading eyebrow={t.numbersEyebrow} title={t.numbersTitle} />
-        <Stagger className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
+        <Stagger className="grid-cards grid grid-cols-2 border-y border-border lg:grid-cols-4">
           {t.stats.map((stat, index) => (
             <StaggerItem
               key={stat.label}
@@ -507,7 +507,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                   prefix={stat.prefix}
                   suffix={stat.suffix}
                   minIntegerDigits={stat.digits}
-                  delay={index * 0.09}
+                  delay={(index % 4) * 0.06}
                   lang={lang}
                 />
               </p>
@@ -517,19 +517,19 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </Stagger>
       </section>
 
-      <section className="container-site mt-6 sm:mt-10">
+      <section className="container-site section-rhythm-compact">
         <SectionHeading eyebrow={t.marketsEyebrow} title={t.marketsTitle} />
-        <Stagger className="grid gap-4 md:grid-cols-3">
+        <Stagger className="grid-cards grid md:grid-cols-3">
           {t.markets.map((market) => (
             <StaggerItem key={market.slug}>
               <Link
                 to="/$lang/markets/$market"
                 params={{ lang, market: market.slug }}
-                className="spotlight group relative block min-h-32 overflow-hidden rounded-3xl border border-border bg-card/60 p-5 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:min-h-36 sm:p-7"
+                className="spotlight card-lift group relative block min-h-32 overflow-hidden panel-surface-soft p-5 sm:min-h-36 sm:p-7"
               >
                 <span
                   aria-hidden
-                  className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.9)]"
+                  className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-card"
                 />
                 <Globe2 className="size-8 text-primary transition-transform duration-300 group-hover:rotate-12 motion-reduce:transition-none" />
                 <h3 className="mt-5 type-card-title sm:mt-8">{market.name}</h3>
@@ -540,8 +540,8 @@ export function AboutPage({ lang }: { lang: Lang }) {
         </Stagger>
       </section>
 
-      <section className="container-site mt-6 sm:mt-10">
-        <Reveal className="relative overflow-hidden rounded-[2rem] border border-primary/30 bg-card px-5 py-7 text-center sm:px-28 sm:py-12 lg:px-36">
+      <section className="container-site section-rhythm-compact">
+        <Reveal className="relative overflow-hidden panel-accent px-5 py-7 text-center sm:px-28 sm:py-12 lg:px-36">
           <div aria-hidden className="hero-glow" />
           <BrandCharacter
             src="https://media.triovibe.agency/site/v2/brand/chess-queen.webp"
@@ -556,7 +556,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
           <p className="eyebrow relative z-10">{t.ctaEyebrow}</p>
           <h2 className="type-title relative z-10 mx-auto mt-4 max-w-3xl">{t.ctaTitle}</h2>
           <p className="relative z-10 mx-auto mt-5 max-w-2xl text-muted-foreground">{t.ctaBody}</p>
-          <div className="relative z-10 mt-8 grid gap-3 sm:flex sm:flex-wrap sm:justify-center">
+          <div className="relative z-10 mt-8 grid sm:flex sm:flex-wrap sm:justify-center gap-4">
             <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">
               {t.start}
             </Cta>

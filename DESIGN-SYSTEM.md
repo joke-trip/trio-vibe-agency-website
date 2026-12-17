@@ -186,3 +186,31 @@ decisive motion — no word dancing, no bouncing, no orange wash over text.
   is two explicit groups looping `translate3d(-50%)`; `<html lang/dir>`
   follows presented matches (`src/lib/presented-lang.ts`), not the
   pending URL, so Back never paints the old language in the new dir.
+
+## Unified sections/cards/carousels (2026-12-17, binding)
+
+Hero Welcome card is frozen: design, logo, content, place and identity do
+not change in section/card rounds; only spacing and entry rhythm around it.
+
+- Section shells: `SectionShell` (`density: standard|compact`) +
+  `section-rhythm` / `section-rhythm-compact` / `section-head`. No legacy
+  home/proof-cluster padding overrides; hero bottom spacing is pinned.
+- Card family by role, not clones: `card-surface(-soft/-inset)`,
+  `card-accent(-soft)`, `panel-surface(-soft)`, `panel-accent(-soft)`,
+  `row-surface(-soft)`, `tile-surface`, evidence `Board` texture only where
+  identity needs it, ruled stat strips stay unboxed. Radii: row/tile 16,
+  card 20, panel 28, pill. Borders: neutral, accent 30%, active primary.
+  Surfaces: card, card/60 soft, card/45 inset, black media well. Shadows:
+  `--shadow-card/featured/board` only. Padding: `card-pad` / `panel-pad`
+  tiers; grids: `grid-cards` gap 16→20px. Labels: `eyebrow`, `badge-solid`,
+  `tag-outline`; interactive labels are `btn-chip` only.
+- CTA placement: page-level `Cta` 52px, in-card/form `btn-*` 48px,
+  filters `btn-chip` 44px. No ad-hoc pill links for the same tier.
+- Choreography: section heading once (word stagger capped 180ms), then
+  cards once 16px/0.55s, 60ms stagger capped 180ms; jump/Back/reload/
+  language show complete content, scroll-up never re-hides. Carousels:
+  500ms slide, autoplay only with reason, hover/focus/first-touch/button
+  latch pause until Play, `aria-pressed` = actual paused state, in-view
+  and tab-hidden gating, reduced-motion = no autoplay. Hover lift is
+  `.card-lift` only (-4px, fine pointer), press/focus is the touch/keyboard
+  equivalent. Article body, prices, forms, footer stay static.

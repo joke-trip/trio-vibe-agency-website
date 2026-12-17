@@ -25,12 +25,15 @@ function useContentReveal<T extends HTMLElement>(delay: number) {
       return;
     }
     el.dataset["tvMotion"] = "armed";
-    el.style.setProperty("--tv-reveal-delay", `${Math.min(delay, 0.3)}s`);
+    el.style.setProperty("--tv-reveal-delay", `${Math.min(delay, MOTION.delay.staggerCap)}s`);
     let done = false;
     const show = () => {
       if (done) return;
       done = true;
       el.dataset["tvMotion"] = "shown";
+      window.setTimeout(() => {
+        el.dataset["tvMotion"] = "settled";
+      }, 800);
       io?.disconnect();
       window.removeEventListener("scroll", onScroll, true);
     };

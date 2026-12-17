@@ -131,7 +131,7 @@ export function CaseGrid({
       </div>
 
       {/* One grid, every matching case visible — no carousel, no drawer. */}
-      <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+      <ul className="grid-cards mt-5 grid grid-cols-1 sm:grid-cols-2 sm: lg:grid-cols-3">
         {visible.map((item, index) => {
           const metric = cardMetric(item, ar);
           return (
@@ -144,7 +144,7 @@ export function CaseGrid({
               <Link
                 to="/$lang/work/case/$slug"
                 params={{ lang, slug: item.slug }}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-primary/25 bg-black transition-[border-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="card-lift group flex h-full flex-col overflow-hidden card-accent bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 <span className="block overflow-hidden bg-black">
                   <img

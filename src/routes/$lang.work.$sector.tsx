@@ -211,7 +211,7 @@ function SectorRoute() {
         <span>{ar ? "من أعمالنا في هذا القطاع" : "of our work in this sector"}</span>
       </p>
       {detail ? (
-        <section className="mt-10 grid gap-6 rounded-2xl border border-border bg-card p-7 md:grid-cols-[1.1fr_0.9fr] md:p-9">
+        <section className="mt-10 grid gap-6 card-surface p-7 md:grid-cols-[1.1fr_0.9fr] md:p-9">
           <div>
             <h2 className="type-title">
               {ar ? `كيف نعمل مع ${sectorName}؟` : `How we work with ${sectorName}`}
@@ -255,7 +255,7 @@ function SectorRoute() {
               )}
             </p>
           </div>
-          <ul className="grid content-start gap-3">
+          <ul className="grid content-start gap-4">
             {(ar ? detail.points_ar : detail.points_en).map((point) => (
               <li key={point} className="flex gap-3 leading-7 text-muted-foreground">
                 <span aria-hidden className="mt-3 size-1.5 shrink-0 rounded-full bg-primary" />
@@ -308,7 +308,7 @@ function SectorRoute() {
       ) : null}
       {visibleGroups.map(({ brand, items: brandItems }) => (
         <section key={brand.slug} id={`brand-${brand.slug}`} className="mt-12 scroll-mt-28">
-          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-b border-border pb-4 sm:flex sm:flex-wrap sm:gap-4">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-b border-border pb-4 sm:flex sm:flex-wrap sm:">
             <BrandLogo brand={brand} items={brandItems} lang={lang} size="sm" />
             <div className="min-w-0">
               <h2 className="type-title" dir="auto">
@@ -323,9 +323,9 @@ function SectorRoute() {
               </p>
             </div>
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+          <div className="grid-cards mt-6 grid grid-cols-2 lg:grid-cols-3">
             {brandItems.map((item, index) => (
-              <Reveal key={item.id} delay={(index % 6) * 0.04}>
+              <Reveal key={item.id} delay={(index % 4) * 0.06}>
                 <button
                   type="button"
                   onClick={() => openLightbox(item)}
@@ -354,9 +354,9 @@ function SectorRoute() {
           <h2 className="border-b border-border pb-4 type-title">
             {ar ? "أعمال أخرى في القطاع" : "More work in this sector"}
           </h2>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+          <div className="grid-cards mt-6 grid grid-cols-2 lg:grid-cols-3">
             {ungrouped.map((item, index) => (
-              <Reveal key={item.id} delay={(index % 6) * 0.04}>
+              <Reveal key={item.id} delay={(index % 4) * 0.06}>
                 <button
                   type="button"
                   onClick={() => openLightbox(item)}
@@ -418,7 +418,7 @@ function SectorRoute() {
             ))}
         </div>
         {initial.articles.length ? (
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
+          <div className="grid-cards mt-10 grid md:grid-cols-2">
             {initial.articles.map((article) => (
               <Link
                 key={article.id}
@@ -431,7 +431,7 @@ function SectorRoute() {
             ))}
           </div>
         ) : null}
-        <div className="relative mt-16 overflow-hidden rounded-3xl border border-primary/30 bg-card px-6 py-10 text-center sm:px-10">
+        <div className="relative mt-16 overflow-hidden panel-accent px-6 py-10 text-center sm:px-10">
           <div aria-hidden className="hero-glow" />
           <h2 className="relative type-title">
             {ar ? "تعمل في هذا القطاع؟" : "Working in this sector?"}

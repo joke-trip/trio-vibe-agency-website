@@ -28,8 +28,8 @@ const copy = {
 export function AboutTeaser({ lang }: { lang: Lang }) {
   const t = copy[lang];
   return (
-    <section id="about" className="container-site py-4 sm:py-12 lg:py-16">
-      <div className="spotlight relative overflow-hidden rounded-[2rem] border border-primary/25 bg-card/70 p-5 sm:p-10 lg:p-12">
+    <section id="about" className="container-site section-rhythm">
+      <div className="spotlight relative overflow-hidden panel-accent-soft p-5 sm:p-10 lg:p-12">
         <div aria-hidden className="hero-glow" />
         <div className="relative grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
           <div>

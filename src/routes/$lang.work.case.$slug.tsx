@@ -132,8 +132,8 @@ function CaseReel({
             className="absolute inset-0 h-full w-full object-cover opacity-70"
           />
         ) : null}
-        <span className="absolute inset-0 grid place-items-center">
-          <span className="grid size-16 place-items-center rounded-full bg-primary text-2xl text-primary-foreground shadow-lg">
+        <span className="absolute inset-0 grid place-items-center gap-4">
+          <span className="grid size-16 place-items-center rounded-full bg-primary text-2xl text-primary-foreground shadow-lg gap-4">
             ▶
           </span>
         </span>
@@ -295,7 +295,7 @@ function TransferredCase({
               : "Delivered scope",
         )}
         {study.metrics.length ? (
-          <dl className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-primary/30 bg-card p-4 sm:grid-cols-3 lg:grid-cols-6">
+          <dl className="grid-cards mt-4 grid grid-cols-2 card-accent p-4 sm:grid-cols-3 lg:grid-cols-6">
             {study.metrics.map((metric) => (
               <div key={metric.value + metric.label_en}>
                 <dd className="type-card-title font-black text-primary" dir="ltr">
@@ -314,10 +314,7 @@ function TransferredCase({
         )}
       </section>
 
-      <section
-        id="challenge"
-        className="mt-10 scroll-mt-28 rounded-2xl border border-border bg-card p-5 sm:p-6"
-      >
+      <section id="challenge" className="mt-10 scroll-mt-28 card-surface card-pad">
         {heading("challenge", ar ? "التحدي" : "The challenge")}
         <p className="mt-3 max-w-3xl text-[15px] leading-7 text-muted-foreground [unicode-bidi:plaintext]">
           {ar ? study.challenge_ar : study.challenge_en}
@@ -327,7 +324,7 @@ function TransferredCase({
             <h3 className="type-body-sm mt-5 font-bold text-primary">
               {ar ? "الأهداف" : "Objectives"}
             </h3>
-            <ul className="mt-2 grid gap-2 sm:grid-cols-3">
+            <ul className="grid-cards mt-2 grid gap-2 sm:grid-cols-3">
               {(ar ? detail.objectives_ar : detail.objectives_en).map((o) => (
                 <li
                   key={o}
@@ -341,23 +338,17 @@ function TransferredCase({
         ) : null}
       </section>
 
-      <section
-        id="strategy"
-        className="mt-4 scroll-mt-28 rounded-2xl border border-border bg-card p-5 sm:p-6"
-      >
+      <section id="strategy" className="mt-4 scroll-mt-28 card-surface card-pad">
         {heading("strategy", ar ? "الاستراتيجية" : "Strategy")}
         <p className="mt-3 max-w-3xl text-[15px] leading-7 text-muted-foreground [unicode-bidi:plaintext]">
           {ar ? study.strategy_ar : study.strategy_en}
         </p>
       </section>
 
-      <section
-        id="execution"
-        className="mt-4 scroll-mt-28 rounded-2xl border border-border bg-card p-5 sm:p-6"
-      >
+      <section id="execution" className="mt-4 scroll-mt-28 card-surface card-pad">
         {heading("execution", ar ? "التنفيذ خطوة بخطوة" : "Execution, step by step")}
         {detail ? (
-          <ol className="mt-4 grid gap-4 md:grid-cols-3">
+          <ol className="grid-cards mt-4 grid md:grid-cols-3">
             {(ar ? detail.steps_ar : detail.steps_en).map(([t, b], i) => (
               <li key={t} className="relative rounded-xl bg-muted/60 p-4">
                 <span aria-hidden className="type-card-title font-black text-primary" dir="ltr">
@@ -373,10 +364,7 @@ function TransferredCase({
         ) : null}
       </section>
 
-      <section
-        id="result"
-        className="mt-4 scroll-mt-28 rounded-2xl border border-primary/30 bg-card p-5 sm:p-6"
-      >
+      <section id="result" className="mt-4 scroll-mt-28 card-accent card-pad">
         {heading("result", ar ? "النتيجة" : "The result")}
         <p className="mt-3 max-w-3xl text-[15px] leading-7 text-muted-foreground [unicode-bidi:plaintext]">
           {ar ? study.result_ar : study.result_en}
@@ -391,9 +379,9 @@ function TransferredCase({
       {story.length ? (
         <section id="story" className="mt-10 scroll-mt-28">
           {heading("story", ar ? "القصة كاملة، فصلًا فصلًا" : "The full story, chapter by chapter")}
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="grid-cards mt-4 grid md:grid-cols-2">
             {story.map((s) => (
-              <article key={s.title} className="rounded-2xl border border-border bg-card p-5">
+              <article key={s.title} className="card-surface p-5">
                 <h3 className="type-body-sm font-bold text-primary [unicode-bidi:plaintext]">
                   {s.title}
                 </h3>
@@ -429,14 +417,14 @@ function TransferredCase({
               <span>{imageWord(gallery.length, ar)}</span>
             </p>
           </div>
-          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <ul className="grid-cards mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
             {gallery.slice(0, shown).map((img, i) => (
               <li key={img.src}>
                 <button
                   type="button"
                   onClick={() => setOpen(i)}
                   aria-label={`${ar ? "تكبير" : "Enlarge"}: ${ar ? img.caption_ar : img.caption_en}`}
-                  className="group block w-full overflow-hidden rounded-xl border border-border bg-card text-start focus-visible:outline-2 focus-visible:outline-primary"
+                  className="group block w-full overflow-hidden row-surface text-start focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   <span className="relative block overflow-hidden">
                     <img
@@ -449,11 +437,11 @@ function TransferredCase({
                       loading={i === 0 ? "eager" : "lazy"}
                       fetchPriority={i === 0 ? "auto" : "low"}
                       decoding="async"
-                      className="aspect-[4/3] w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+                      className="aspect-[4/3] w-full object-cover object-top"
                     />
                     <span
                       aria-hidden
-                      className="absolute start-2.5 top-2.5 size-2 rounded-full bg-primary shadow-[0_0_0_3px_oklch(72.3%_0.181_48.5/0.25)]"
+                      className="absolute start-2.5 top-2.5 size-2 rounded-full bg-primary shadow-card"
                     />
                   </span>
                   <span className="block px-3 py-2 text-[13px] leading-5 text-muted-foreground [unicode-bidi:plaintext]">
@@ -481,7 +469,7 @@ function TransferredCase({
             </button>
           ) : null}
           {detail.video ? (
-            <figure className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
+            <figure className="mt-4 overflow-hidden row-surface">
               <CaseReel
                 src={detail.video}
                 poster={ar && gallery[0]?.src_ar ? gallery[0].src_ar : gallery[0]?.src}
@@ -503,10 +491,7 @@ function TransferredCase({
         </section>
       ) : null}
 
-      <section
-        id="evidence"
-        className="mt-10 scroll-mt-28 rounded-2xl border border-primary/30 bg-card p-5 sm:p-6"
-      >
+      <section id="evidence" className="mt-10 scroll-mt-28 card-accent card-pad">
         {heading("evidence", ar ? "حدود الدليل" : "What this does not claim")}
         <p className="mt-3 max-w-3xl text-[15px] leading-7 text-muted-foreground">
           {study.kind === "performance"
@@ -521,7 +506,7 @@ function TransferredCase({
 
       <section
         aria-label={ar ? "الخطوة التالية" : "Next step"}
-        className="mt-8 rounded-2xl border border-primary/40 bg-primary/5 p-5 sm:p-6"
+        className="mt-8 rounded-2xl border border-primary/40 bg-primary/5 card-pad"
       >
         <h2 className="type-title">{ar ? "تواجه مشكلة مشابهة؟" : "Facing a similar problem?"}</h2>
         <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">
@@ -556,12 +541,12 @@ function TransferredCase({
 
       <nav
         aria-label={ar ? "التنقل بين ملفات القضايا" : "Case file navigation"}
-        className="mt-10 grid gap-3 sm:grid-cols-2"
+        className="grid-cards mt-10 grid sm:grid-cols-2"
       >
         <Link
           to="/$lang/work/case/$slug"
           params={{ lang, slug: prev.slug }}
-          className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary"
+          className="group flex items-center gap-3 card-surface p-4 transition-colors hover:border-primary"
         >
           <ArrowLeft aria-hidden className="size-5 shrink-0 text-primary rtl:-scale-x-100" />
           <span className="min-w-0">
@@ -584,7 +569,7 @@ function TransferredCase({
         <Link
           to="/$lang/work/case/$slug"
           params={{ lang, slug: next.slug }}
-          className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary"
+          className="group flex items-center gap-3 card-surface p-4 transition-colors hover:border-primary"
         >
           <img
             src={localThumb(caseCoverImage(next, ar))}

@@ -65,7 +65,7 @@ export function ArticleCard({
     <Link
       to="/$lang/insights/$slug"
       params={{ lang, slug: slugFor(article, lang) }}
-      className={`group relative block min-h-11 overflow-hidden focus-visible:outline-2 focus-visible:outline-primary rounded-2xl border border-border bg-card transition-colors hover:border-primary ${featured ? "grid md:grid-cols-2" : "block"}`}
+      className={`group relative block min-h-11 overflow-hidden focus-visible:outline-2 focus-visible:outline-primary card-surface transition-colors hover:border-primary ${featured ? "grid md:grid-cols-2" : "block"}`}
     >
       {articleBrandCover[article.slug_en] ? (
         <div className={`overflow-hidden ${featured ? "min-h-72" : "aspect-video"}`}>
@@ -104,7 +104,7 @@ export function ArticleCard({
       <span className="absolute start-3 top-3 z-10 max-w-[calc(100%-1.5rem)]">
         <DetectiveRoleBadge role={role} lang={lang} />
       </span>
-      <div className="p-5 sm:p-6 md:p-8">
+      <div className="card-pad md:p-8">
         <div className="flex flex-wrap gap-3 text-sm uppercase tracking-[0.12em] rtl:tracking-normal rtl:normal-case text-primary">
           <span className="[unicode-bidi:plaintext]">{categoryLabel}</span>
           <span className="text-muted-foreground">

@@ -137,7 +137,7 @@ export function HomePage({ content }: { content: HomeContent }) {
             ? "Proof: results, brands, cases, testimonials and sectors"
             : "الإثبات: النتائج والعلامات ودراسات الحالة وآراء العملاء والقطاعات"
         }
-        className="proof-cluster border-y border-border/60 bg-card/20 [&_section]:py-4 sm:[&_section]:py-5"
+        className="proof-cluster border-y border-border/60 bg-card/20"
       >
         {section("proof") ? (
           <Proof
@@ -175,7 +175,7 @@ export function HomePage({ content }: { content: HomeContent }) {
       ) : null}
       <AboutTeaser lang={lang} />
       {section("downloads") ? (
-        <section className="container-site py-6 sm:py-8">
+        <section className="container-site section-rhythm">
           <Downloads
             compact
             section={unnumbered("downloads")!}
@@ -187,8 +187,8 @@ export function HomePage({ content }: { content: HomeContent }) {
       ) : null}
       <HomeGuidance lang={lang} />
       <HomeArticles lang={lang} />
-      <section id="start" className="container-site py-6 sm:py-8 lg:py-10">
-        <div className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card px-4 py-5 text-center sm:px-24 sm:py-8 lg:px-36">
+      <section id="start" className="container-site section-rhythm">
+        <div className="relative overflow-hidden panel-accent px-4 py-5 text-center sm:px-24 sm:py-8 lg:px-36">
           <div aria-hidden className="hero-glow" />
           <BrandCharacter
             src="https://media.triovibe.agency/site/v2/brand/prop-exhibit-tag.webp"
@@ -239,7 +239,7 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
   if (!picks.length) return null;
   return (
     <section
-      className="container-site py-6 sm:py-8"
+      className="container-site section-rhythm"
       aria-label={ar ? "مقالات من ملف القضية" : "Articles from the case file"}
     >
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2.5">
@@ -258,13 +258,13 @@ function HomeArticles({ lang }: { lang: "ar" | "en" }) {
           {ar ? "كل المقالات" : "All articles"}
         </Link>
       </div>
-      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 pb-2 md:grid md:grid-cols-3 md:overflow-visible md:pb-0">
+      <div className="flex snap-x snap-mandatory overflow-x-auto scroll-px-4 pb-2 md:grid md:grid-cols-3 md:overflow-visible md:pb-0 gap-4">
         {picks.map((seed) => (
           <Link
             key={seed.slug}
             to="/$lang/insights/$slug"
             params={{ lang, slug: seed.slug }}
-            className="group flex min-w-[82%] snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/50 sm:min-w-[55%] md:min-w-0"
+            className="group flex min-w-[82%] snap-start flex-col overflow-hidden card-surface transition-colors hover:border-primary/50 sm:min-w-[55%] md:min-w-0"
           >
             <img
               src={localThumb(seed.brandCover)}

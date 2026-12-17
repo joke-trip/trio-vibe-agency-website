@@ -775,7 +775,7 @@ export function ContactForm({
   };
 
   const input =
-    "min-h-12 w-full scroll-mt-40 rounded-xl border border-border bg-card px-4 py-3 text-base outline-none transition-colors duration-200 placeholder:font-normal focus:border-primary";
+    "min-h-12 w-full scroll-mt-40 row-surface px-4 py-3 text-base outline-none transition-colors duration-200 placeholder:font-normal focus:border-primary";
   // Clear red error state: red border + ring, not just coloured text.
   const inputCls = (field: string) =>
     fieldErrors[field]
@@ -804,7 +804,7 @@ export function ContactForm({
     </bdi>
   );
   const chip =
-    "flex min-h-11 scroll-mt-40 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors duration-200 has-checked:border-primary has-checked:bg-[image:var(--gradient-cta)] has-checked:font-semibold has-checked:text-primary-foreground has-checked:shadow-[0_12px_28px_-12px_oklch(72.3%_.181_48.5/.85)] hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
+    "flex min-h-11 scroll-mt-40 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors duration-200 has-checked:border-primary has-checked:bg-[image:var(--gradient-cta)] has-checked:font-semibold has-checked:text-primary-foreground has-checked:shadow-card hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
   // Reserved error slot: the line is always there (empty = nbsp), so an
   // error appearing/clearing never pushes the form up or down.
   const errorText = (field: string): string | undefined => {
@@ -859,7 +859,7 @@ export function ContactForm({
       onClick={() => requestStep(n)}
       aria-expanded={openStep === n}
       aria-controls={`contact-step-${n}-body`}
-      className="flex min-h-14 w-full scroll-mt-36 items-center gap-3 rounded-2xl border border-primary/30 bg-card px-4 py-3 text-start transition-colors hover:border-primary"
+      className="flex min-h-14 w-full scroll-mt-36 items-center gap-3 card-accent px-4 py-3 text-start transition-colors hover:border-primary"
     >
       <span
         dir="ltr"
@@ -882,7 +882,7 @@ export function ContactForm({
   // Closed steps are display:none — actually folded, not just transparent
   // or clipped — while staying mounted so entered values never reset.
   const stepWrap = (n: number) => (openStep === n ? "grid" : "hidden");
-  const stepBody = "grid gap-4 rounded-2xl border border-border bg-card/40 p-4 sm:p-5";
+  const stepBody = "grid gap-4 card-surface/40 p-4 sm:p-5";
 
   const popMessage = popout ? buildMessage(popout.brief) : "";
   // Capability ids pre-checked from the calculator's service choice.
@@ -930,13 +930,13 @@ export function ContactForm({
               });
           }
         }}
-        className="relative grid scroll-mt-36 gap-3"
+        className="relative grid scroll-mt-36 gap-4"
         noValidate
       >
         {/* Step indicator + progress: where you are, what is done, how far
           is left. Non-interactive on purpose — the step heads below are
           the controls, and they validate before moving (no jumping). */}
-        <div className="rounded-2xl border border-border bg-card/60 px-3.5 py-3 sm:px-4">
+        <div className="card-surface-soft px-3.5 py-3 sm:px-4">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-bold">
               {lang === "en"
@@ -954,7 +954,7 @@ export function ContactForm({
             </p>
           </div>
           <ol
-            className="mt-2.5 grid grid-cols-4 gap-1.5"
+            className="grid-cards mt-2.5 grid grid-cols-4 gap-1.5"
             aria-label={lang === "en" ? "Form steps" : "خطوات النموذج"}
           >
             {(lang === "en"
@@ -1017,7 +1017,7 @@ export function ContactForm({
           inert={openStep !== 1}
         >
           <div className={stepBody}>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid-cards grid sm:grid-cols-2">
               <div>
                 <label htmlFor="contact-name" className={labelClass}>
                   {t.name}
@@ -1059,7 +1059,7 @@ export function ContactForm({
                 {errorFor("brand")}
               </div>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid-cards grid sm:grid-cols-2">
               <div>
                 <label htmlFor="contact-phone" className={labelClass}>
                   {t.phone}
@@ -1179,7 +1179,7 @@ export function ContactForm({
                 {t.service}
                 {req}
               </legend>
-              <div className="grid gap-5">
+              <div className="grid gap-4">
                 {[
                   {
                     group: "Strategy",
@@ -1290,7 +1290,7 @@ export function ContactForm({
                 {t.budget}
                 {initial.diagnostic ? optionalTag : req}
               </legend>
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="grid-cards grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {budgetValues.map((value) => (
                   <label key={value} className={chip}>
                     <input
@@ -1383,7 +1383,7 @@ export function ContactForm({
         >
           <div className={stepBody}>
             {review ? (
-              <dl className="grid gap-3">
+              <dl className="grid gap-4">
                 {(
                   [
                     ["name", 1],
@@ -1584,7 +1584,7 @@ export function ContactForm({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reduced ? 0 : 0.25 }}
-            className="fixed inset-0 z-[90] grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[90] grid place-items-center bg-black/70 p-4 backdrop-blur-sm gap-4"
             onClick={() => setPopout(null)}
           >
             <motion.div
@@ -1609,7 +1609,7 @@ export function ContactForm({
                       ? { duration: 0 }
                       : { delay: 0.12, type: "spring", stiffness: 260, damping: 18 }
                   }
-                  className="grid size-14 shrink-0 place-items-center rounded-full bg-primary/15 text-primary"
+                  className="grid size-14 shrink-0 place-items-center rounded-full bg-primary/15 text-primary gap-4"
                 >
                   <CheckCircle2 className="size-8" />
                 </motion.span>
@@ -1648,10 +1648,10 @@ export function ContactForm({
                   )}
                 </ol>
               ) : null}
-              <pre className="mt-5 whitespace-pre-wrap rounded-2xl border border-border bg-card p-4 font-sans text-base leading-7">
+              <pre className="mt-5 whitespace-pre-wrap card-surface p-4 font-sans text-base leading-7">
                 {popMessage}
               </pre>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <div className="grid-cards mt-6 grid sm:grid-cols-2">
                 <a
                   href={`https://wa.me/201094262726?text=${encodeURIComponent(popMessage)}`}
                   target="_blank"

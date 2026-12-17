@@ -44,7 +44,7 @@ export function InsightsIndex({
     categoryPage && category ? `/${lang}/insights/category/${category}` : `/${lang}/insights`;
   return (
     <main className="container-site pb-12 pt-[6.5rem] md:pt-28">
-      <div className="grid items-center gap-4 lg:grid-cols-[1.15fr_0.85fr] lg:gap-6">
+      <div className="grid items-center lg:grid-cols-[1.15fr_0.85fr] lg:gap-6">
         <div>
           <p className="eyebrow">{ar ? "Trio Vibe / المقالات" : "Trio Vibe / Articles"}</p>
           <h1 className="type-display mt-3 max-w-5xl">
@@ -164,7 +164,7 @@ export function InsightsIndex({
         </Reveal>
       ) : null}
       {grid.length ? (
-        <div className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid-cards mt-7 grid md:grid-cols-2 lg:grid-cols-3">
           {grid.map((article, index) => (
             <Reveal
               key={article.id}

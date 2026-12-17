@@ -138,20 +138,16 @@ function MarketRoute() {
           : "We reply within one business day and agree a call time."}
       </p>
 
-      <div className="mt-12 grid gap-5 lg:grid-cols-3">
+      <div className="grid-cards mt-12 grid lg:grid-cols-3">
         {(ar ? page.points_ar : page.points_en).map((point, i) => (
-          <Reveal
-            key={point}
-            delay={i * 0.06}
-            className="spotlight rounded-2xl border border-border bg-card p-6"
-          >
+          <Reveal key={point} delay={i * 0.06} className="spotlight card-surface p-6">
             <Check aria-hidden className="size-6 text-primary" />
             <p className="mt-4 text-base leading-8">{point}</p>
           </Reveal>
         ))}
       </div>
 
-      <section className="mt-12 rounded-2xl border border-primary/30 bg-card p-6 sm:p-8">
+      <section className="mt-12 card-accent panel-pad">
         <h2 className="type-title">{ar ? "الدليل" : "Proof"}</h2>
         <p className="mt-3 max-w-3xl text-base leading-8 text-muted-foreground">
           {ar ? page.proof_ar : page.proof_en}
@@ -188,9 +184,9 @@ function MarketRoute() {
 
       <section className="mt-12">
         <h2 className="type-title">{ar ? "أسئلة شائعة" : "Common questions"}</h2>
-        <div className="mt-5 grid gap-4 lg:grid-cols-2">
+        <div className="grid-cards mt-5 grid lg:grid-cols-2">
           {(ar ? page.faq_ar : page.faq_en).map(([q, a]) => (
-            <article key={q} className="rounded-2xl border border-border bg-card p-6">
+            <article key={q} className="card-surface p-6">
               <h3 className="type-card-title">{q}</h3>
               <p className="mt-2 text-base leading-8 text-muted-foreground">{a}</p>
             </article>

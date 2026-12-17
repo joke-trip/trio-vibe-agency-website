@@ -230,7 +230,7 @@ export function PricingSection({
     highlightTimer.current = window.setTimeout(() => setHighlightedField(null), 1800);
   };
   const fieldCls = (id: string) =>
-    `scroll-mt-28 rounded-2xl transition-shadow duration-300 motion-reduce:transition-none ${highlightedField === id ? "shadow-[0_0_0_2px_oklch(72.3%_0.181_48.5),0_0_28px_-4px_oklch(72.3%_0.181_48.5/0.8)]" : ""}`;
+    `scroll-mt-28 rounded-2xl transition-shadow duration-300 motion-reduce:transition-none ${highlightedField === id ? "shadow-card" : ""}`;
   // Mobile plan carousel: which card is in view, for the progress dots.
   // RTL scrollLeft runs negative in modern browsers, hence Math.abs.
   const plansRef = useRef<HTMLDivElement>(null);
@@ -288,7 +288,7 @@ export function PricingSection({
   return (
     <section
       id="pricing"
-      className={`container-site py-3 sm:py-5 lg:py-7 ${teaser ? "pricing-teaser" : ""}`}
+      className={`container-site section-rhythm ${teaser ? "pricing-teaser" : ""}`}
     >
       <p className="eyebrow">
         {teaser ? (ar ? "06 — الأسعار" : "06 — Pricing") : ar ? "الأسعار" : "Pricing"}
@@ -327,7 +327,7 @@ export function PricingSection({
         id="pricing-plans"
         ref={plansRef}
         onScroll={onPlansScroll}
-        className="-mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 pt-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0"
+        className="-mx-4 mt-4 flex snap-x snap-mandatory overflow-x-auto scroll-px-4 px-4 pb-2 pt-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0 gap-4"
       >
         {plans.map((p, planCardIndex) => {
           const most = p.most_chosen ?? p.slug === "growth";
@@ -348,10 +348,10 @@ export function PricingSection({
               as="article"
               key={p.slug}
               delay={planCardIndex * 0.06}
-              className={`card-lift relative flex w-[80vw] max-w-sm shrink-0 snap-start scroll-mt-32 flex-col md:w-auto md:max-w-none rounded-2xl border bg-card p-5 sm:p-6 ${most ? "border-primary shadow-[0_24px_50px_-24px_oklch(72.3%_0.181_48.5/0.55)]" : "border-border"}`}
+              className={`card-lift relative flex w-[80vw] max-w-sm shrink-0 snap-start scroll-mt-32 flex-col md:w-auto md:max-w-none card-pad ${most ? "card-accent shadow-featured" : "card-surface"}`}
             >
               {most ? (
-                <span className="absolute -top-3.5 start-5 rounded-full bg-[linear-gradient(120deg,oklch(81.2%_0.135_62),oklch(72.3%_0.181_48.5))] px-3 py-1 text-[13px] font-bold text-primary-foreground shadow-[0_10px_24px_-10px_oklch(72.3%_0.181_48.5/0.9)]">
+                <span className="absolute -top-3.5 start-5 rounded-full bg-[linear-gradient(120deg,oklch(81.2%_0.135_62),oklch(72.3%_0.181_48.5))] px-3 py-1 text-[13px] font-bold text-primary-foreground shadow-card">
                   {ar ? "موصى بها" : "Recommended"}
                 </span>
               ) : null}
@@ -524,10 +524,10 @@ export function PricingSection({
             onClick={() => goToPlan(i)}
             aria-label={ar ? `اذهب إلى باقة ${p.name_ar}` : `Go to the ${p.name_en} plan`}
             aria-current={i === planIndex}
-            className="grid min-h-11 min-w-11 place-items-center"
+            className="grid min-h-11 min-w-11 place-items-center gap-4"
           >
             <span
-              className={`block h-2 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${i === planIndex ? "w-8 bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.8)]" : "w-2 bg-white/20"}`}
+              className={`block h-2 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${i === planIndex ? "w-8 bg-primary shadow-card" : "w-2 bg-white/20"}`}
             />
           </button>
         ))}
@@ -547,7 +547,7 @@ export function PricingSection({
         </p>
       )}
       {teaser ? (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/30 bg-card p-5 sm:p-6">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 card-accent card-pad">
           <p className="max-w-xl text-base leading-7 text-muted-foreground">
             {ar
               ? "احسب نطاقك التقديري في صفحة الأسعار."
@@ -562,7 +562,7 @@ export function PricingSection({
           </Link>
         </div>
       ) : (
-        <div className="mt-4 rounded-2xl border border-border bg-card p-4 sm:p-6">
+        <div className="mt-4 card-surface p-4 sm:p-6">
           <h2 className="type-title">{ar ? "احسب ميزانيتك" : "Set your budget"}</h2>
           <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
             {ar
@@ -590,7 +590,7 @@ export function PricingSection({
           {/* inFlow on every calculator select: the open list pushes the
             next row down instead of overlaying its label/field (on
             desktop an absolute list covered Scope under Service). */}
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="grid-cards mt-4 grid sm:grid-cols-2">
             <div id="calc-field-service" className={fieldCls("calc-field-service")}>
               <span id="calc-service-label" className="mb-1.5 block text-sm font-semibold">
                 {ar ? "الخدمة" : "Service"}
@@ -690,7 +690,7 @@ export function PricingSection({
           ) : null}
           <div
             aria-live="polite"
-            className="mt-4 scroll-mt-32 rounded-2xl border border-primary/45 bg-background p-4 shadow-[0_18px_44px_-16px_rgba(0,0,0,0.85)]"
+            className="mt-4 scroll-mt-32 rounded-2xl border border-primary/45 bg-background p-4 shadow-card"
           >
             {!complete ? (
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

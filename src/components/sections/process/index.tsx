@@ -87,7 +87,7 @@ function Suspects({ lang }: { lang: Lang }) {
           transition={{ duration: 1.4, ease: "easeOut" }}
         />
       </svg>
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+      <div className="grid-cards mt-3 grid sm:grid-cols-3">
         {suspects.map((s, i) => {
           const Icon = s.icon;
           const active = open === i;
@@ -104,7 +104,7 @@ function Suspects({ lang }: { lang: Lang }) {
             >
               <span
                 aria-hidden
-                className="absolute end-3 top-3 size-2.5 rounded-full bg-primary shadow-[0_0_10px_oklch(72.3%_0.181_48.5/0.9)]"
+                className="absolute end-3 top-3 size-2.5 rounded-full bg-primary shadow-card"
               />
               <Icon className="size-6 text-primary" />
               <span className="mt-3 block type-card-title">{s.name}</span>
@@ -197,7 +197,7 @@ export function Process({
     >
       <Suspects lang={lang} />
       {/* Evidence method: what we define, watch and report at each stage. */}
-      <div className="mb-5 flex snap-x snap-mandatory gap-2 overflow-x-auto pb-2 sm:mb-10 sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:pb-0">
+      <div className="mb-5 flex snap-x snap-mandatory gap-2 overflow-x-auto pb-2 sm:mb-10 sm:grid sm:grid-cols-3 sm: sm:overflow-visible sm:pb-0">
         {[
           {
             t_en: "Before we start",
@@ -220,7 +220,7 @@ export function Process({
         ].map((item) => (
           <div
             key={item.t_en}
-            className="min-w-[72%] snap-start rounded-2xl border border-border bg-card/60 p-3 sm:min-w-0 sm:p-5"
+            className="min-w-[72%] snap-start card-surface-soft p-3 sm:min-w-0 sm:p-5"
           >
             <h3 className="type-body-sm font-bold text-primary">
               {lang === "ar" ? item.t_ar : item.t_en}
@@ -254,7 +254,7 @@ export function Process({
               className="relative border-b border-border py-3 last:border-0 sm:py-9"
             >
               <span className="absolute -start-[1.875rem] top-8 size-3 rounded-full border-2 border-background bg-primary sm:-start-[2.375rem] sm:top-11 md:-start-[3.875rem]" />
-              <div className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 sm:gap-4 md:grid-cols-[0.15fr_0.3fr_0.55fr]">
+              <div className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 sm: md:grid-cols-[0.15fr_0.3fr_0.55fr]">
                 <span className="bidi-num type-title text-primary">0{index + 1}</span>
                 <h3 className="type-title">{lang === "ar" ? step.title_ar : step.title_en}</h3>
                 <div className="col-span-2 md:col-span-1">

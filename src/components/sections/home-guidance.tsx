@@ -136,9 +136,9 @@ export function HomeSituations({ lang }: { lang: Lang }) {
   const item = SITUATIONS[active]!;
   const Arrow = ar ? ArrowUpLeft : ArrowUpRight;
   return (
-    <section className="container-site py-6 sm:py-9" aria-labelledby="home-situations-title">
+    <section className="container-site section-rhythm" aria-labelledby="home-situations-title">
       <p className="eyebrow">{ar ? "04 — من أين نبدأ؟" : "04 — Where do we start?"}</p>
-      <div className="mt-3 grid gap-4 lg:grid-cols-[1fr_0.7fr] lg:items-end">
+      <div className="grid-cards mt-3 grid lg:grid-cols-[1fr_0.7fr] lg:items-end">
         <AnimatedHeading
           id="home-situations-title"
           className="type-title max-w-3xl"
@@ -284,7 +284,7 @@ export function HomeGuidance({ lang }: { lang: Lang }) {
   // shows the full list.
   const [showAllFaq, setShowAllFaq] = useState(false);
   return (
-    <section className="container-site py-6 sm:py-9" aria-labelledby="home-guidance-title">
+    <section className="container-site section-rhythm" aria-labelledby="home-guidance-title">
       <p className="eyebrow">{ar ? "09 — طريقة التعاون" : "09 — How we engage"}</p>
       <AnimatedHeading
         id="home-guidance-title"
@@ -299,7 +299,7 @@ export function HomeGuidance({ lang }: { lang: Lang }) {
           principles strip: the same two real ways of working, said once.
           The generic principles (original thinking / resourceful /
           responsible) repeated the About story and are gone. */}
-      <Reveal className="mt-5 grid rounded-3xl border border-border bg-card/70 sm:grid-cols-2">
+      <Reveal className="grid-cards mt-5 grid panel-surface-soft sm:grid-cols-2">
         {[
           {
             title: ar ? "مشروع" : "Project",
@@ -316,7 +316,7 @@ export function HomeGuidance({ lang }: { lang: Lang }) {
         ].map((card, index) => (
           <div
             key={card.title}
-            className={`p-5 sm:p-6 ${index === 0 ? "border-b border-border sm:border-b-0 sm:border-e" : ""}`}
+            className={`card-pad ${index === 0 ? "border-b border-border sm:border-b-0 sm:border-e" : ""}`}
           >
             <h3 className="flex items-center gap-2 type-card-title">
               <SearchCheck aria-hidden className="size-5 text-primary" />
@@ -326,7 +326,7 @@ export function HomeGuidance({ lang }: { lang: Lang }) {
           </div>
         ))}
       </Reveal>
-      <div className="mt-7 grid gap-5 lg:grid-cols-[0.75fr_1.25fr]">
+      <div className="grid-cards mt-7 grid lg:grid-cols-[0.75fr_1.25fr]">
         <div>
           <p className="eyebrow">{ar ? "أسئلة قبل البدء" : "Questions before we start"}</p>
           <h3 className="mt-3 type-card-title leading-tight rtl:leading-[1.35]">

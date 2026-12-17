@@ -39,7 +39,7 @@ export function Downloads({
               rel="noopener noreferrer"
               download={`trio-vibe-content-plan-${doc.language}.pdf`}
               onClick={() => trackEvent("pdf_download", { language: doc.language })}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-transform hover:-translate-y-0.5 ${doc.language === lang ? "btn-primary" : "btn-secondary"}`}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${doc.language === lang ? "btn-primary" : "btn-secondary"}`}
             >
               <Download className="size-4" />
               {doc.language === "ar" ? "PDF عربي" : "PDF English"}
@@ -77,7 +77,7 @@ export function Downloads({
           </li>
         ))}
       </ul>
-      <div className="mt-6 grid items-stretch gap-4 md:grid-cols-2">
+      <div className="grid-cards mt-6 grid items-stretch md:grid-cols-2">
         {ordered.map((doc) => (
           <div
             key={doc.id}

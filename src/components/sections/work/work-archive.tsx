@@ -5,6 +5,7 @@ import type { Lang, Media, SectorContent } from "@/lib/content.types";
 import { cleanLegacyArabic, localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { getSectorContent } from "@/lib/pages.functions";
+import { Reveal } from "@/components/ui/reveal";
 import { MediaImage } from "@/components/ui/media-image";
 import { Lightbox } from "@/components/ui/lightbox";
 import { RouteLink as Link } from "@/components/ui/internal-link";
@@ -343,7 +344,7 @@ export function WorkArchive({
 
       {loading && !content ? (
         <div
-          className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3"
+          className="grid-cards mt-5 grid grid-cols-2 lg:grid-cols-3"
           role="status"
           aria-label={ar ? "جارٍ تحميل صور القطاع" : "Loading sector images"}
         >
@@ -369,11 +370,13 @@ export function WorkArchive({
       ) : (
         <>
           {visibleItems.length ? (
-            <ul key={activeSector} className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+            <ul key={activeSector} className="grid-cards mt-5 grid grid-cols-2 lg:grid-cols-3">
               {visibleItems.map((item, index) => (
-                <li
+                <Reveal
+                  as="li"
                   key={item.id}
-                  className={`work-card-in min-w-0 ${
+                  delay={(index % 4) * 0.06}
+                  className={`min-w-0 ${
                     index === visibleItems.length - 1 && visibleItems.length % 2 === 1
                       ? "col-span-2 mx-auto w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-1.25rem)/2)] lg:col-span-1 lg:mx-0 lg:w-auto"
                       : ""
@@ -382,13 +385,12 @@ export function WorkArchive({
                       ? "lg:col-start-2"
                       : ""
                   }`}
-                  style={{ "--work-delay": `${Math.min(index, 11) * 45}ms` } as React.CSSProperties}
                 >
                   <button
                     type="button"
                     onClick={() => openLightbox(item)}
                     aria-label={caption(item, index)}
-                    className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-primary/25 bg-black text-start transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                    className="card-lift group flex h-full w-full flex-col overflow-hidden card-accent bg-black text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                   >
                     <MediaImage
                       media={item}
@@ -403,7 +405,7 @@ export function WorkArchive({
                       {caption(item, index)}
                     </span>
                   </button>
-                </li>
+                </Reveal>
               ))}
             </ul>
           ) : null}
@@ -445,13 +447,13 @@ export function WorkArchive({
               {logoWord(visibleLogos.length, ar)}
             </span>
           </h3>
-          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <ul className="grid-cards mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
             {visibleLogos.map((logo) => {
               const { name, sector: logoSector } = logoCaption(logo, ar);
               return (
                 <li
                   key={logo.src}
-                  className="rounded-xl border border-primary/25 bg-black p-3 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  className="card-lift row-surface bg-black p-3 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
                   <span className="flex h-16 items-center justify-center rounded-lg bg-[#f4f4f5] p-2 sm:h-20">
                     <img

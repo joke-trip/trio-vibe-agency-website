@@ -119,7 +119,7 @@ describe("component coordination", () => {
 
   it("service slider pause exposes aria-pressed", () => {
     const slider = read("src/components/sections/service-slider.tsx");
-    expect(slider).toContain("aria-pressed={userPaused}");
+    expect(slider).toContain("aria-pressed={paused}");
   });
 
   it("no decorative red utilities remain in components", () => {

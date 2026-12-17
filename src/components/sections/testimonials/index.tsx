@@ -232,6 +232,12 @@ export function Testimonials({ lang }: { lang: Lang }) {
   useEffect(() => {
     setIndex((i) => Math.min(i, maxIndex));
   }, [maxIndex]);
+  useEffect(() => {
+    setIndex(0);
+    setExpanded(null);
+    setUserPaused(false);
+    setInteractionPaused(false);
+  }, [lang]);
 
   useEffect(() => {
     const measure = () => {
@@ -345,7 +351,10 @@ export function Testimonials({ lang }: { lang: Lang }) {
       id="testimonials"
       aria-roledescription="carousel"
       aria-label={ar ? "شهادات العملاء" : "Client testimonials"}
-      className="container-site py-4 sm:py-7"
+      className="container-site section-rhythm-compact"
+      onPointerDown={(event) => {
+        if (event.pointerType === "touch") setUserPaused(true);
+      }}
       onPointerEnter={(event) => {
         if (event.pointerType !== "touch") setInteractionPaused(true);
       }}
@@ -395,7 +404,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
           <div
             ref={trackRef}
             data-testid="testimonials-track"
-            className={`flex w-full items-stretch ${dragging ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"} motion-reduce:transition-none`}
+            className={`flex w-full items-stretch ${dragging ? "" : "transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"} motion-reduce:transition-none`}
             dir="ltr"
             style={{ transform: baseTransform }}
           >
@@ -419,7 +428,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
                   {...(!visible ? ({ inert: true } as Record<string, unknown>) : {})}
                   className="w-full shrink-0 pe-2 sm:pe-3 lg:w-1/2 xl:w-1/3"
                 >
-                  <div className="flex h-full flex-col rounded-2xl border border-border/80 bg-card/80 p-4 shadow-[0_12px_32px_rgba(0,0,0,0.18)] sm:p-5">
+                  <div className="flex h-full flex-col card-surface-soft p-4 shadow-card sm:p-5">
                     <figcaption className="flex items-center gap-3">
                       <span
                         className={`grid h-14 w-20 shrink-0 place-items-center overflow-hidden rounded-[14px] ring-1 ring-white/15 ${
@@ -506,13 +515,11 @@ export function Testimonials({ lang }: { lang: Lang }) {
                     ar ? `اذهب إلى شهادة ${item.name_ar}` : `Go to ${item.name_en}’s testimonial`
                   }
                   aria-current={i === index}
-                  className="group grid min-h-[44px] flex-1 place-items-center px-0.5"
+                  className="group grid min-h-[44px] flex-1 place-items-center px-0.5 gap-4"
                 >
                   <span
                     className={`block h-2 w-full rounded-full transition-colors motion-reduce:transition-none ${
-                      inView
-                        ? "bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.8)]"
-                        : "bg-white/15 group-hover:bg-white/35"
+                      inView ? "bg-primary shadow-card" : "bg-white/15 group-hover:bg-white/35"
                     }`}
                   />
                 </button>
@@ -532,7 +539,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
             <button
               type="button"
               onClick={() => setUserPaused((value) => !value)}
-              aria-pressed={userPaused}
+              aria-pressed={paused}
               aria-label={
                 userPaused
                   ? ar
@@ -544,7 +551,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
               }
               className={controlClass}
             >
-              {userPaused ? <Play className="size-5" /> : <Pause className="size-5" />}
+              {paused ? <Play className="size-5" /> : <Pause className="size-5" />}
             </button>
             <button
               type="button"

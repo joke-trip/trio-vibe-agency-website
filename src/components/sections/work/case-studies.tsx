@@ -151,6 +151,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
 
   return (
     <SectionShell
+      density="compact"
       id="case-studies"
       className="scroll-mt-36"
       eyebrow={eyebrow ?? (ar ? "دراسات الحالة" : "Case studies")}
@@ -169,7 +170,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
         }}
       >
         <div
-          className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4"
+          className="grid-cards mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4"
           role="group"
           aria-label={ar ? "أقسام دراسات الحالة حسب الخدمة" : "Case-study service areas"}
         >
@@ -301,7 +302,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 : "Verified scope"}
           </span>
 
-          <div className="relative z-[1] grid items-start gap-5 px-4 pb-6 pt-16 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:px-12 lg:pb-9 lg:pt-20">
+          <div className="relative z-[1] grid items-start px-4 pb-6 pt-16 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:px-12 lg:pb-9 lg:pt-20">
             <figure
               ref={photoRef}
               className="case-photo relative z-0 mx-auto w-full max-w-[34rem]"
@@ -371,7 +372,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               </div>
 
               {headlineMetrics.length ? (
-                <dl className="mt-5 grid grid-cols-3 gap-3 border-y border-dashed border-white/15 py-4">
+                <dl className="grid-cards mt-5 grid grid-cols-3 border-y border-dashed border-white/15 py-4">
                   {headlineMetrics.map((metric, i) => (
                     <div
                       key={metric!.value + metric!.label_en}
@@ -443,7 +444,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 className={`case-tab group relative w-[8.75rem] shrink-0 overflow-hidden rounded-xl border text-start transition-[border-color,transform,opacity] duration-200 motion-reduce:transition-none sm:w-44 ${
                   active
                     ? "border-primary opacity-100"
-                    : "border-border opacity-70 hover:-translate-y-0.5 hover:border-primary/50 hover:opacity-100"
+                    : "border-border opacity-70 hover:border-primary/50 hover:opacity-100"
                 }`}
               >
                 <span className="relative block overflow-hidden">
@@ -461,7 +462,7 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                   />
                   <span
                     aria-hidden
-                    className={`absolute start-2 top-2 size-2 rounded-full shadow-[0_0_0_3px_oklch(72.3%_0.181_48.5/0.25)] ${active ? "bg-primary" : "bg-black/70 ring-1 ring-primary/50"}`}
+                    className={`absolute start-2 top-2 size-2 rounded-full shadow-card ${active ? "bg-primary" : "bg-black/70 ring-1 ring-primary/50"}`}
                   />
                   <span
                     aria-hidden

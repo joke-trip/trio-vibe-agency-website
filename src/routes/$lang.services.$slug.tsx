@@ -190,10 +190,10 @@ function ServiceRoute() {
           )[service.discipline]) as DetectiveRoleId | undefined;
         const role = roleId ? detectiveRoleById(roleId) : undefined;
         return role ? (
-          <div className="mt-10 grid items-stretch gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="grid-cards mt-10 grid items-stretch lg:grid-cols-[1.2fr_0.8fr]">
             <DetectiveRoleCard role={role} lang={lang} />
             {og ? (
-              <figure className="evidence-board relative grid place-items-center overflow-hidden rounded-3xl border border-border p-6">
+              <figure className="evidence-board relative grid place-items-center overflow-hidden rounded-3xl border border-border p-6 gap-4">
                 <span aria-hidden className="evidence-pin start-6 top-4" />
                 <img
                   src={og.prop}
@@ -208,7 +208,7 @@ function ServiceRoute() {
                   height={480}
                   loading="lazy"
                   decoding="async"
-                  className="max-h-56 w-auto object-contain drop-shadow-[0_20px_36px_rgba(0,0,0,0.65)]"
+                  className="max-h-56 w-auto object-contain drop-shadow-card"
                 />
                 <figcaption className="mt-4 text-sm font-semibold text-muted-foreground">
                   {lang === "ar"
@@ -221,14 +221,14 @@ function ServiceRoute() {
         ) : null;
       })()}
       {service.slug === "logo-design" ? (
-        <figure className="mt-10 rounded-2xl border border-border bg-card p-6 sm:p-8">
+        <figure className="mt-10 card-surface panel-pad">
           <figcaption className="eyebrow">
             {lang === "ar"
               ? "مثال بصري — نسخ الشعار التي تستلمها (شعارنا كمثال)"
               : "Visual example — the logo versions you receive (our own mark as the example)"}
           </figcaption>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            <div className="grid place-items-center rounded-xl bg-black p-6">
+          <div className="grid-cards mt-6 grid sm:grid-cols-3">
+            <div className="grid place-items-center rounded-xl bg-black p-6 gap-4">
               <img
                 src={LOGO_DATA_URI}
                 alt={
@@ -243,7 +243,7 @@ function ServiceRoute() {
                 className="h-auto w-full max-w-44"
               />
             </div>
-            <div className="grid place-items-center rounded-xl bg-white p-6">
+            <div className="grid place-items-center rounded-xl bg-white p-6 gap-4">
               <img
                 src={LOGO_DATA_URI}
                 alt={lang === "ar" ? "الشعار على أبيض للطباعة" : "Logo on white for print"}
@@ -254,8 +254,8 @@ function ServiceRoute() {
                 className="h-auto w-full max-w-44"
               />
             </div>
-            <div className="grid place-items-center rounded-xl border border-border p-6">
-              <span className="grid size-20 place-items-center overflow-hidden rounded-full bg-black">
+            <div className="grid place-items-center rounded-xl border border-border p-6 gap-4">
+              <span className="grid size-20 place-items-center overflow-hidden rounded-full bg-black gap-4">
                 <img
                   src={LOGO_DATA_URI}
                   alt={
@@ -289,26 +289,18 @@ function ServiceRoute() {
             : `ماذا تشمل خدمة ${localized(service, "title", lang)}؟`}
         </h2>
         {includes.length ? (
-          <ul className="mt-8 grid gap-4 md:grid-cols-2">
+          <ul className="grid-cards mt-8 grid md:grid-cols-2">
             {includes.map((item, index) => (
-              <Reveal
-                key={item}
-                delay={index * 0.05}
-                className="rounded-2xl border border-border bg-card p-6"
-              >
+              <Reveal key={item} delay={(index % 4) * 0.06} className="card-surface p-6">
                 <span className="bidi-num text-xs text-primary">0{index + 1}</span>
                 <p className="mt-3 leading-8 text-muted-foreground">{item}</p>
               </Reveal>
             ))}
           </ul>
         ) : (
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
+          <div className="grid-cards mt-8 grid md:grid-cols-2">
             {capabilities.map((item, index) => (
-              <Reveal
-                key={item.id}
-                delay={index * 0.05}
-                className="rounded-2xl border border-border bg-card p-7"
-              >
+              <Reveal key={item.id} delay={(index % 4) * 0.06} className="card-surface p-7">
                 <span className="bidi-num text-xs text-primary">0{index + 1}</span>
                 <h3 className="mt-5 type-card-title">{localized(item, "title", lang)}</h3>
                 <p className="mt-4 text-sm leading-7 text-muted-foreground">
@@ -318,7 +310,7 @@ function ServiceRoute() {
             ))}
           </div>
         )}
-        <div className="mt-8 rounded-2xl border border-primary/30 bg-card p-7 md:flex md:items-center md:justify-between md:gap-8">
+        <div className="mt-8 card-accent p-7 md:flex md:items-center md:justify-between md:gap-8">
           <div>
             <p className="eyebrow">{lang === "en" ? "Price & timeline" : "السعر والمدة"}</p>
             <p className="mt-3 type-title">
@@ -457,7 +449,7 @@ function ServiceRoute() {
             <h2 className="type-title">
               {lang === "en" ? "Who it is for, and how we judge it" : "لمن تناسب، وكيف نحكم عليها؟"}
             </h2>
-            <div className="mt-7 grid gap-4 md:grid-cols-3">
+            <div className="grid-cards mt-7 grid md:grid-cols-3">
               {[
                 [lang === "en" ? "Who it fits" : "لمن تناسب", depthForService[`who_${lang}`]],
                 [
@@ -469,7 +461,7 @@ function ServiceRoute() {
                   depthForService[`measure_${lang}`],
                 ],
               ].map(([title, text]) => (
-                <div key={title} className="rounded-2xl border border-border bg-card p-6">
+                <div key={title} className="card-surface p-6">
                   <h3 className="type-card-title">{title}</h3>
                   <p className="mt-3 leading-7 text-muted-foreground">{text}</p>
                 </div>
@@ -491,7 +483,7 @@ function ServiceRoute() {
           {steps.map((step, index) => (
             <div
               key={step.id}
-              className="grid gap-3 border-b border-border py-6 md:grid-cols-[0.1fr_0.3fr_0.6fr]"
+              className="grid-cards grid border-b border-border py-6 md:grid-cols-[0.1fr_0.3fr_0.6fr]"
             >
               <span className="text-primary">0{index + 1}</span>
               <h3 className="type-card-title">{localized(step, "title", lang)}</h3>
@@ -517,7 +509,7 @@ function ServiceRoute() {
       {articles.length ? (
         <section className="mt-16">
           <h2 className="type-title">{lang === "en" ? "Related articles" : "مقالات مرتبطة"}</h2>
-          <div className="mt-7 grid gap-4 md:grid-cols-2">
+          <div className="grid-cards mt-7 grid md:grid-cols-2">
             {articles.map((article) => (
               <Link
                 key={article.id}

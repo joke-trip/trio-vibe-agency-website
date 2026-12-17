@@ -49,7 +49,7 @@ export function DetectiveRoleCard({
             height={160}
             loading="lazy"
             decoding="async"
-            className="absolute bottom-0 -end-2 h-14 w-10 object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)] sm:h-16 sm:w-12"
+            className="absolute bottom-0 -end-2 h-14 w-10 object-contain drop-shadow-card sm:h-16 sm:w-12"
           />
         </div>
         <div className="min-w-0">

@@ -53,7 +53,7 @@ const RESULTS = [
 function ResultsGrid({ lang, roomy = false }: { lang: Lang; roomy?: boolean }) {
   const ar = lang === "ar";
   return (
-    <Stagger className="proof-results grid grid-cols-2 border-y border-border lg:grid-cols-4">
+    <Stagger className="grid-cards proof-results grid grid-cols-2 border-y border-border lg:grid-cols-4">
       {RESULTS.map((stat, index) => (
         <StaggerItem
           key={stat.id}
@@ -67,7 +67,7 @@ function ResultsGrid({ lang, roomy = false }: { lang: Lang; roomy?: boolean }) {
               prefix={stat.prefix}
               suffix={stat.suffix}
               minIntegerDigits={stat.minIntegerDigits}
-              delay={index * 0.09}
+              delay={(index % 4) * 0.06}
               lang={lang}
             />
           </p>
@@ -101,13 +101,13 @@ export function Proof({
     const rtl = getComputedStyle(el).direction === "rtl";
     el.scrollBy({
       left: dir * (rtl ? -1 : 1) * Math.min(el.clientWidth * 0.85, 480),
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   };
 
   if (compact) {
     return (
-      <section id="proof" className="relative py-3 sm:py-6">
+      <section id="proof" className="relative section-rhythm-compact">
         <div className="container-site">
           <h2 className="eyebrow proof-eyebrow mb-5">{ar ? "01 — النتائج" : "01 — Results"}</h2>
           <ResultsGrid lang={lang} />
@@ -154,7 +154,7 @@ export function Proof({
         {cases.map((item, index) => (
           <article
             key={item.id}
-            className="group w-[82vw] max-w-md shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/50 sm:w-[52vw] lg:w-[36vw]"
+            className="group w-[82vw] max-w-md shrink-0 snap-start overflow-hidden card-surface transition-colors hover:border-primary/50 sm:w-[52vw] lg:w-[36vw]"
           >
             <MediaImage
               media={item.media_id ? media[item.media_id] : null}
@@ -164,7 +164,7 @@ export function Proof({
               className="aspect-[4/3]! border-b border-border"
               sizes="(max-width: 640px) 82vw, 36vw"
             />
-            <div className="p-5 sm:p-6">
+            <div className="card-pad">
               <p className="eyebrow">{localized(item, "category", lang)}</p>
               <h3 className="type-card-title mt-3">{localized(item, "title", lang)}</h3>
               <p className="mt-3 text-base leading-8 text-muted-foreground [unicode-bidi:plaintext] sm:mt-4">
