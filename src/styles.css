@@ -5941,9 +5941,9 @@ a.border-primary\/45:hover,
   section#top .container-site > .hero-main { width: min(100%, 360px); }
 }
 
-/* 8. BACKGROUND — the fixed starfield paints dots across body copy, and on a
-   phone one lands under a word often enough to read as a stray underline.
-   Keep the atmosphere on desktop; on a phone the dots are noise. */
+/* 8. BACKGROUND — the three floating holo dots in the fixed layer are 6px
+   blobs that land on body copy; on a phone one under a word reads as a
+   stray underline. Keep them on desktop, where they sit in the margins. */
 @media (max-width: 639px) {
-  .tv-bg::before { display: none !important; }
+  .tv-bg .tv-holo-dot { display: none !important; }
 }
