@@ -1,6 +1,7 @@
 # SITE_URL and indexability
 
 Owner steps (Cloudflare/Lovable hosting dashboard):
+
 1. Connect `triovibe.agency` to the production deployment and confirm HTTPS.
 2. Set server environment variable `SITE_URL=https://triovibe.agency` (no trailing slash).
 3. Redeploy/restart so the Worker reads the new environment.

@@ -32,7 +32,12 @@ function verifiedFlag(value: unknown): boolean {
 export function emailIsVerified(claims: AdminClaims): boolean {
   if (verifiedFlag(claims["email_verified"])) return true;
   const appMeta = claims["app_metadata"];
-  if (appMeta && typeof appMeta === "object" && verifiedFlag((appMeta as AdminClaims)["email_verified"])) return true;
+  if (
+    appMeta &&
+    typeof appMeta === "object" &&
+    verifiedFlag((appMeta as AdminClaims)["email_verified"])
+  )
+    return true;
   return false;
 }
 

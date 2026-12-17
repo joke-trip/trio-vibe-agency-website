@@ -18,17 +18,51 @@ import { Stagger, StaggerItem } from "@/components/ui/reveal";
 // Arabic counted nouns via CLDR plural categories (same pattern as
 // src/lib/url.ts): 1 صورة، 2 صورة، 3-10 صور، 11-99 صورةً، 100+ صورة.
 const arPlural = new Intl.PluralRules("ar");
-function countedWord(count: number, ar: boolean, forms: { one: string; two: string; few: string; many: string; other: string; enOne: string; enMany: string }) {
+function countedWord(
+  count: number,
+  ar: boolean,
+  forms: {
+    one: string;
+    two: string;
+    few: string;
+    many: string;
+    other: string;
+    enOne: string;
+    enMany: string;
+  },
+) {
   if (!ar) return count === 1 ? forms.enOne : forms.enMany;
   return forms[arPlural.select(count) as "one" | "two" | "few" | "many" | "other"] ?? forms.other;
 }
 const imageWord = (n: number, ar: boolean) =>
-  countedWord(n, ar, { one: "صورة", two: "صورة", few: "صور", many: "صورةً", other: "صورة", enOne: "image", enMany: "images" });
+  countedWord(n, ar, {
+    one: "صورة",
+    two: "صورة",
+    few: "صور",
+    many: "صورةً",
+    other: "صورة",
+    enOne: "image",
+    enMany: "images",
+  });
 
 const sectorWord = (n: number, ar: boolean) =>
-  countedWord(n, ar, { one: "قطاع", two: "قطاع", few: "قطاعات", many: "قطاعًا", other: "قطاع", enOne: "sector", enMany: "sectors" });
+  countedWord(n, ar, {
+    one: "قطاع",
+    two: "قطاع",
+    few: "قطاعات",
+    many: "قطاعًا",
+    other: "قطاع",
+    enOne: "sector",
+    enMany: "sectors",
+  });
 
-export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
+export function Sectors({
+  sectors,
+  counts,
+  covers,
+  lang,
+  eyebrow,
+}: {
   sectors: Tables<"sectors">[];
   counts: Record<string, number>;
   covers: Record<string, Media>;
@@ -43,9 +77,11 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
       className="scroll-mt-28"
       eyebrow={eyebrow}
       title={ar ? "أعمالنا حسب القطاع." : "Our work, by sector."}
-      sub={ar
-        ? `${total} ${imageWord(total, ar)} من أعمالنا الفعلية في ${sectors.length} ${sectorWord(sectors.length, ar)}. اختار قطاعك وشوف الأعمال مباشرة.`
-        : `${total} ${imageWord(total, ar)} of our actual work across ${sectors.length} ${sectorWord(sectors.length, ar)}. Pick yours and see the work directly.`}
+      sub={
+        ar
+          ? `${total} ${imageWord(total, ar)} من أعمالنا الفعلية في ${sectors.length} ${sectorWord(sectors.length, ar)}. اختار قطاعك وشوف الأعمال مباشرة.`
+          : `${total} ${imageWord(total, ar)} of our actual work across ${sectors.length} ${sectorWord(sectors.length, ar)}. Pick yours and see the work directly.`
+      }
     >
       <Stagger className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-1 pb-3 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
         {sectors.map((sector) => (
@@ -55,32 +91,69 @@ export function Sectors({ sectors, counts, covers, lang, eyebrow }: {
               params={{ lang, sector: sector.slug }}
               className="spotlight card-lift group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card"
             >
-              {covers[sector.id] ? <div className="relative">
-                <MediaImage media={covers[sector.id]} lang={lang} textSafe className="aspect-[16/10]! border-b border-border" sizes="(max-width: 640px) 50vw, 25vw" />
-                <span className="absolute bottom-2.5 start-2.5 rounded-full bg-black/65 px-2.5 py-1 text-[13px] font-semibold text-white backdrop-blur-sm">
-                  <bdi dir="ltr" className="bidi-num">{counts[sector.id] ?? 0}</bdi>{" "}
-                  <span>{imageWord(counts[sector.id] ?? 0, ar)}</span>
-                </span>
-              </div> : <div className="relative grid aspect-[16/10] place-items-center border-b border-border bg-[radial-gradient(circle_at_50%_40%,oklch(72.3%_0.181_48.5/0.28),transparent_65%)]">
-                <span className="font-display text-3xl font-bold text-primary"><bdi dir="ltr" className="bidi-num">{counts[sector.id] ?? 0}</bdi></span>
-                <span className="absolute bottom-2.5 start-2.5 rounded-full bg-black/65 px-2.5 py-1 text-[13px] font-semibold text-white"><bdi dir="ltr" className="bidi-num">{counts[sector.id] ?? 0}</bdi> {imageWord(counts[sector.id] ?? 0, ar)}</span>
-              </div>}
+              {covers[sector.id] ? (
+                <div className="relative">
+                  <MediaImage
+                    media={covers[sector.id]}
+                    lang={lang}
+                    textSafe
+                    className="aspect-[16/10]! border-b border-border"
+                    sizes="(max-width: 640px) 50vw, 25vw"
+                  />
+                  <span className="absolute bottom-2.5 start-2.5 rounded-full bg-black/65 px-2.5 py-1 text-[13px] font-semibold text-white backdrop-blur-sm">
+                    <bdi dir="ltr" className="bidi-num">
+                      {counts[sector.id] ?? 0}
+                    </bdi>{" "}
+                    <span>{imageWord(counts[sector.id] ?? 0, ar)}</span>
+                  </span>
+                </div>
+              ) : (
+                <div className="relative grid aspect-[16/10] place-items-center border-b border-border bg-[radial-gradient(circle_at_50%_40%,oklch(72.3%_0.181_48.5/0.28),transparent_65%)]">
+                  <span className="font-display text-3xl font-bold text-primary">
+                    <bdi dir="ltr" className="bidi-num">
+                      {counts[sector.id] ?? 0}
+                    </bdi>
+                  </span>
+                  <span className="absolute bottom-2.5 start-2.5 rounded-full bg-black/65 px-2.5 py-1 text-[13px] font-semibold text-white">
+                    <bdi dir="ltr" className="bidi-num">
+                      {counts[sector.id] ?? 0}
+                    </bdi>{" "}
+                    {imageWord(counts[sector.id] ?? 0, ar)}
+                  </span>
+                </div>
+              )}
               <div className="flex flex-1 items-start justify-between gap-2 p-3 sm:p-4">
-                <h3 className="min-h-[3.5rem] font-display text-base font-bold leading-snug sm:min-h-0 sm:text-lg"><bdi>{localized(sector, "name", lang)}</bdi></h3>
+                <h3 className="min-h-[3.5rem] font-display text-base font-bold leading-snug sm:min-h-0 sm:text-lg">
+                  <bdi>{localized(sector, "name", lang)}</bdi>
+                </h3>
                 <ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
               </div>
             </Link>
           </StaggerItem>
         ))}
       </Stagger>
-      <p className="mt-6 text-base text-muted-foreground">{ar ? "قطاعك غير موجود هنا؟" : "Your sector not listed?"} <Link to="/$lang/contact" params={{ lang }} className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline">{ar ? "قول لنا عنه ونبدأ من هناك" : "Tell us about it and we start there"}</Link></p>
+      <p className="mt-6 text-base text-muted-foreground">
+        {ar ? "قطاعك غير موجود هنا؟" : "Your sector not listed?"}{" "}
+        <Link
+          to="/$lang/contact"
+          params={{ lang }}
+          className="inline-flex min-h-11 items-center px-1 font-semibold text-primary underline"
+        >
+          {ar ? "قول لنا عنه ونبدأ من هناك" : "Tell us about it and we start there"}
+        </Link>
+      </p>
     </SectionShell>
   );
 }
 
 // Horizontal sector strip for /work and sector pages: every sector one tap
 // away, active sector highlighted, counts from real data.
-export function SectorStrip({ sectors, counts, lang, activeSlug }: {
+export function SectorStrip({
+  sectors,
+  counts,
+  lang,
+  activeSlug,
+}: {
   sectors: Tables<"sectors">[];
   counts: Record<string, number>;
   lang: Lang;
@@ -88,7 +161,10 @@ export function SectorStrip({ sectors, counts, lang, activeSlug }: {
 }) {
   const ar = lang === "ar";
   return (
-    <nav aria-label={ar ? "قطاعات الأعمال" : "Work sectors"} className="filter-scroll no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+    <nav
+      aria-label={ar ? "قطاعات الأعمال" : "Work sectors"}
+      className="filter-scroll no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+    >
       <Link
         to="/$lang/work"
         params={{ lang }}
@@ -106,8 +182,10 @@ export function SectorStrip({ sectors, counts, lang, activeSlug }: {
           className={`flex min-h-11 shrink-0 snap-start items-center gap-2.5 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors ${activeSlug === sector.slug ? "btn-chip-active" : "btn-chip"}`}
         >
           <bdi>{localized(sector, "name", lang)}</bdi>
-          <bdi dir="ltr" className="bidi-num text-[13px] opacity-80">{counts[sector.id] ?? 0}</bdi>
-          {" "}<span className="sr-only">{imageWord(counts[sector.id] ?? 0, ar)}</span>
+          <bdi dir="ltr" className="bidi-num text-[13px] opacity-80">
+            {counts[sector.id] ?? 0}
+          </bdi>{" "}
+          <span className="sr-only">{imageWord(counts[sector.id] ?? 0, ar)}</span>
         </Link>
       ))}
     </nav>

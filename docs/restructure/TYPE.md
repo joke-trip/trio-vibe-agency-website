@@ -1,6 +1,7 @@
 # Typography
 
 Two families site-wide:
+
 - Display/body/numerals (Latin): Poppins 400–800 (`--type-display`, `--type-body`)
 - Arabic display/body: IBM Plex Sans Arabic (body/UI) + Alexandria (Arabic headings only) 400–700 (`--type-ar-display`, `--type-ar-body`)
 

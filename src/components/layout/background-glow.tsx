@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { armAfterHydration } from "@/lib/arm-after-hydration";
 
 /**
  * Living hologram background for the whole page, in the language of
@@ -15,35 +16,46 @@ export function BackgroundGlow() {
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => (e.target as HTMLElement).dataset['animOffscreen'] = String(!e.isIntersecting)),
+      (entries) =>
+        entries.forEach(
+          (e) => ((e.target as HTMLElement).dataset["animOffscreen"] = String(!e.isIntersecting)),
+        ),
       { rootMargin: "0px" },
     );
     const scan = () =>
       document
-        .querySelectorAll(".evidence-figure,.marquee-track,.welcome3d,.hero-detective-figure,.hdr-tape-track,.hero-glow,.hero-glow-b")
+        .querySelectorAll(
+          ".evidence-figure,.marquee-track,.welcome3d,.hero-detective-figure,.hdr-tape-track,.hero-glow,.hero-glow-b",
+        )
         .forEach((el) => io.observe(el));
     // Same hydration guard as the root observer: do not mutate SSR
     // classNames until the lazy route tree has hydrated.
-    let timer = 0;
     // The MutationObserver below must not scan before that first idle
     // scan either: hydration itself mutates the DOM, and observing
     // then toggles .anim-offscreen on not-yet-hydrated lazy sections
     // (service-slider evidence figures) — the same mismatch.
     let armed = false;
-    const arm = () => { armed = true; scan(); };
-    // A fixed post-hydration delay, not requestIdleCallback: on a
-    // page full of infinite animations idle may never arrive, which
-    // left offscreen ambient motion running (measured 2026-12-17).
-    timer = window.setTimeout(arm, 400);
+    const arm = () => {
+      armed = true;
+      scan();
+    };
+    // Arm only once hydration settles (arm-after-hydration.ts): a
+    // fixed 400ms timer and even window load can both fire while the
+    // lazy home route is still hydrating, and toggling
+    // data-anim-offscreen on its figures is a hydration mismatch.
+    const cancelArm = armAfterHydration(arm);
     let queued = false;
     const mo = new MutationObserver(() => {
       if (!armed || queued) return;
       queued = true;
-      requestAnimationFrame(() => { queued = false; scan(); });
+      requestAnimationFrame(() => {
+        queued = false;
+        scan();
+      });
     });
     mo.observe(document.body, { childList: true, subtree: true });
     return () => {
-      if (timer) window.clearTimeout(timer);
+      cancelArm();
       io.disconnect();
       mo.disconnect();
     };
@@ -53,7 +65,9 @@ export function BackgroundGlow() {
       <span className="tv-holo-floor" />
       <span className="tv-holo-ring tv-holo-ring-a" />
       <span className="tv-holo-ring tv-holo-ring-b" />
-      <span className="tv-holo-orbit"><i /></span>
+      <span className="tv-holo-orbit">
+        <i />
+      </span>
       <span className="tv-holo-sheen" />
       <span className="tv-holo-dot tv-holo-dot-a" />
       <span className="tv-holo-dot tv-holo-dot-b" />

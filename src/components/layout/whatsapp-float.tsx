@@ -67,7 +67,11 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
       { threshold: 0.08 },
     );
     const scan = () => {
-      const targets = [...document.querySelectorAll("footer, form, button[type='submit'], #start, [role='dialog'], .mobile-menu")];
+      const targets = [
+        ...document.querySelectorAll(
+          "footer, form, button[type='submit'], #start, [role='dialog'], .mobile-menu",
+        ),
+      ];
       const current = new Set(targets);
       visible.forEach((el) => {
         if (!current.has(el)) {
@@ -144,7 +148,14 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
       const box = el.getBoundingClientRect();
       // Probe the resting position, not the hidden state's 6px slide.
       const lift = el.classList.contains("is-hidden") ? 6 : 0;
-      const r = { left: box.left, right: box.right, top: box.top - lift, bottom: box.bottom - lift, width: box.width, height: box.height };
+      const r = {
+        left: box.left,
+        right: box.right,
+        top: box.top - lift,
+        bottom: box.bottom - lift,
+        width: box.width,
+        height: box.height,
+      };
       const points: Array<[number, number]> = [
         [r.left + r.width / 2, r.top + r.height / 2],
         [r.left + 8, r.top + 8],

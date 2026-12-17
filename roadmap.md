@@ -11,6 +11,7 @@
 - [ ] Write handover/deployment documentation, audit requirements, and commit changes
 
 ## Admin access repair
+
 - [ ] Provision confirmed admin account and link allowlist
 - [ ] Apply allowed review migration changes after scope confirmation
 - [ ] Verify sign-in, MFA enrollment screen, and contact saving

@@ -42,20 +42,20 @@ Copy `.env.example` to `.env` for local work. In production set the same names
 in the Cloudflare Workers dashboard (Settings → Variables and Secrets);
 secrets must be added as encrypted secrets, not plain variables.
 
-| Variable | Where | Notes |
-| --- | --- | --- |
-| `SUPABASE_URL` | server | Supabase project URL |
-| `SUPABASE_PUBLISHABLE_KEY` | server | publishable/anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | server **secret** | bypasses RLS; never expose to the browser, never prefix with `VITE_` |
-| `VITE_SUPABASE_URL` | browser | same project URL, public |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | browser | publishable/anon key, public |
-| `SITE_URL` | server | absolute production origin, no trailing slash; the only absolute-URL base (canonical, sitemap, OG) |
-| `TURNSTILE_SECRET_KEY` | server **secret** | DEFERRED until Cloudflare/domain step — leave empty for now |
-| `VITE_TURNSTILE_SITE_KEY` | browser | DEFERRED until Cloudflare/domain step — leave empty for now |
-| `CONTACT_NOTIFICATION_WEBHOOK` | server **secret** | optional contact-brief notification hook |
-| `CONTACT_NOTIFICATION_WEBHOOK_SECRET` | server **secret** | HMAC-SHA256 signing key for webhook deliveries (unsigned when unset) |
-| `DOCUMENT_SIGNING_SECRET` | server **secret** | HMAC key for private document URLs (falls back to service key) |
-| `MEDIA_BASE_URL` | server | public R2 media origin (default in `wrangler.toml`) |
+| Variable                              | Where             | Notes                                                                                              |
+| ------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------- |
+| `SUPABASE_URL`                        | server            | Supabase project URL                                                                               |
+| `SUPABASE_PUBLISHABLE_KEY`            | server            | publishable/anon key                                                                               |
+| `SUPABASE_SERVICE_ROLE_KEY`           | server **secret** | bypasses RLS; never expose to the browser, never prefix with `VITE_`                               |
+| `VITE_SUPABASE_URL`                   | browser           | same project URL, public                                                                           |
+| `VITE_SUPABASE_PUBLISHABLE_KEY`       | browser           | publishable/anon key, public                                                                       |
+| `SITE_URL`                            | server            | absolute production origin, no trailing slash; the only absolute-URL base (canonical, sitemap, OG) |
+| `TURNSTILE_SECRET_KEY`                | server **secret** | DEFERRED until Cloudflare/domain step — leave empty for now                                        |
+| `VITE_TURNSTILE_SITE_KEY`             | browser           | DEFERRED until Cloudflare/domain step — leave empty for now                                        |
+| `CONTACT_NOTIFICATION_WEBHOOK`        | server **secret** | optional contact-brief notification hook                                                           |
+| `CONTACT_NOTIFICATION_WEBHOOK_SECRET` | server **secret** | HMAC-SHA256 signing key for webhook deliveries (unsigned when unset)                               |
+| `DOCUMENT_SIGNING_SECRET`             | server **secret** | HMAC key for private document URLs (falls back to service key)                                     |
+| `MEDIA_BASE_URL`                      | server            | public R2 media origin (default in `wrangler.toml`)                                                |
 
 ## Database (Supabase)
 

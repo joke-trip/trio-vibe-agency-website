@@ -47,7 +47,8 @@ export const TESTIMONIALS = [
     name_ar: "م. أحمد القديحي",
     role_en: "Art Creator",
     role_ar: "Art Creator",
-    image: "https://media.triovibe.agency/site/v2/client-logos/art-creator-decorations-models-saudi-logo.webp",
+    image:
+      "https://media.triovibe.agency/site/v2/client-logos/art-creator-decorations-models-saudi-logo.webp",
     image_fit: "contain",
     image_alt_en: "Art Creator logo",
     image_alt_ar: "شعار Art Creator",
@@ -61,7 +62,8 @@ export const TESTIMONIALS = [
     name_ar: "د. عمرو سعيد",
     role_en: "Bin Cure",
     role_ar: "Bin Cure",
-    image: "https://media.triovibe.agency/site/v2/client-logos/dr-amr-saeed-pain-treatment-logo.webp",
+    image:
+      "https://media.triovibe.agency/site/v2/client-logos/dr-amr-saeed-pain-treatment-logo.webp",
     image_fit: "contain",
     image_alt_en: "Bin Cure logo",
     image_alt_ar: "شعار Bin Cure",
@@ -103,7 +105,8 @@ export const TESTIMONIALS = [
     name_ar: "حمد الرماحي",
     role_en: "Al Rimah Al Awali (Sayyib)",
     role_ar: "الرماح العوالي (صيّب)",
-    image: "https://media.triovibe.agency/site/v2/client-logos/sayyib-cleaning-personal-care-products-logo.webp",
+    image:
+      "https://media.triovibe.agency/site/v2/client-logos/sayyib-cleaning-personal-care-products-logo.webp",
     image_fit: "contain",
     image_alt_en: "Sayyib logo",
     image_alt_ar: "شعار Sayyib",
@@ -130,7 +133,8 @@ export const TESTIMONIALS = [
     name_ar: "م. أحمد عوض",
     role_en: "Owner, Mother Made & LivingWell",
     role_ar: "مالك Mother Made وLivingWell",
-    image: "https://media.triovibe.agency/site/v2/client-logos/mother-made-beauty-care-products-logo.webp",
+    image:
+      "https://media.triovibe.agency/site/v2/client-logos/mother-made-beauty-care-products-logo.webp",
     image_fit: "contain",
     image_alt_en: "Mother Made logo",
     image_alt_ar: "شعار Mother Made",
@@ -144,7 +148,8 @@ export const TESTIMONIALS = [
     name_ar: "هاني نزار",
     role_en: "Founder, Savoury & Pistachio",
     role_ar: "مؤسس Savoury وPistachio",
-    image: "https://media.triovibe.agency/site/v2/client-logos/savoury-hospitality-development-logo.webp",
+    image:
+      "https://media.triovibe.agency/site/v2/client-logos/savoury-hospitality-development-logo.webp",
     image_fit: "contain-dark",
     image_alt_en: "Savoury logo",
     image_alt_ar: "شعار Savoury",
@@ -158,7 +163,8 @@ export const TESTIMONIALS = [
     name_ar: "ممدوح عناني",
     role_en: "Owner, Jouri, Fitness Reps, Five Senses & View Clinics",
     role_ar: "مالك جوري وFitness Reps وFive Senses وعيادات View",
-    image: "https://media.triovibe.agency/site/v2/client-logos/jouri-ward-restaurant-cafe-logo.webp",
+    image:
+      "https://media.triovibe.agency/site/v2/client-logos/jouri-ward-restaurant-cafe-logo.webp",
     image_fit: "contain",
     image_alt_en: "Ward Jouri logo",
     image_alt_ar: "شعار Ward Jouri",

@@ -1,6 +1,7 @@
 # Backend / security / data — state after 2026-12-16 fix round
 
 ## Edge cache (`src/lib/edge-cache.ts`, used by `src/server.ts`)
+
 - Only anonymous GET/HEAD of `/ar|/en…`, `/rss.xml`, `/sitemap.xml`,
   `/robots.txt` enter the Cloudflare Cache API. Cookies/authorization,
   admin/auth/api/downloads/_serverFn, root language redirect and all
@@ -26,6 +27,7 @@
   asset is no longer immutable for a year); 5xx is always no-store.
 
 ## Content cache & Supabase load
+
 - In-isolate cache stores resolved values only — never an in-flight
   Promise (Workers cross-request promise sharing caused intermittent
   SSR 500s; same for the SSR entry import in `src/server.ts`).
@@ -40,6 +42,7 @@
   instead of `*`; reorder updates run in parallel batches.
 
 ## Fallback CMS precedence
+
 - Published DB rows win; code fallback fills empty fields only
   (`src/lib/content-merge.ts`). A DB body ≥500 chars wins over the
   code body; shorter stand-ins are filled by the long-form code body.
@@ -53,6 +56,7 @@
 - Future-dated published articles are hidden until their date.
 
 ## Contact form
+
 - Server-only insert via service role; Turnstile fail-closed (key
   pair, action + hostname required, remoteip sent), consent required
   server-side and stamped with a server-fixed version, rate limit
@@ -87,6 +91,7 @@
   is unchanged.
 
 ## Audit logs
+
 - Every admin mutation (create/update/delete/reorder/relations/
   media upload/document replace) writes an append-only `audit_logs`
   row as the signed-in editor (RLS: actor must be auth.uid()).
@@ -94,6 +99,7 @@
   no contact PII. Insert failure is logged loudly, not fatal.
 
 ## .env
+
 - `.env` is tracked on GitHub main (verified 2026-12-15) despite
   `.gitignore`. It must be deleted from the repo by the coordinator
   (delete_file) and any secret values it contained rotated, since
@@ -101,6 +107,7 @@
   the code reads, including `DOCUMENT_SIGNING_SECRET`/`MEDIA_BASE_URL`.
 
 ## Migrations / squash
+
 - Do not rename/renumber applied migrations (history desync). The
   safe squash remains the baseline plan in `docs/DB-AND-ASSETS.md`:
   dump live, one guarded baseline migration via Lovable, prove zero
@@ -110,6 +117,7 @@
   against existing duplicates, never re-run superseded files.
 
 ## Not verified live (needs owner/coordinator)
+
 - Whether the manual db/*.sql files were applied to live Supabase
   (migration 202612160001 makes contact/admin-grants moot either way).
 - Turnstile end-to-end (needs a real form submission), audit insert

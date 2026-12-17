@@ -15,9 +15,23 @@ export function LanguageToggle({ lang, path = "" }: { lang: "en" | "ar"; path?: 
     }`;
   return (
     <nav className="lang-toggle" aria-label="Language">
-      <span aria-hidden className="lang-globe"><Globe2 className="size-3.5" /></span>
-      <SmartLink href={`/ar${clean}`} aria-current={lang === "ar" ? "page" : undefined} className={link(lang === "ar")}>عربي</SmartLink>
-      <SmartLink href={`/en${clean}`} aria-current={lang === "en" ? "page" : undefined} className={link(lang === "en")}>EN</SmartLink>
+      <span aria-hidden className="lang-globe">
+        <Globe2 className="size-3.5" />
+      </span>
+      <SmartLink
+        href={`/ar${clean}`}
+        aria-current={lang === "ar" ? "page" : undefined}
+        className={link(lang === "ar")}
+      >
+        عربي
+      </SmartLink>
+      <SmartLink
+        href={`/en${clean}`}
+        aria-current={lang === "en" ? "page" : undefined}
+        className={link(lang === "en")}
+      >
+        EN
+      </SmartLink>
     </nav>
   );
 }

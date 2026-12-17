@@ -7,20 +7,30 @@ import { DetectiveRoleCard } from "@/components/ui/detective-role";
 import { detectiveRoleById } from "@/lib/detective-system";
 import { RouteLink as Link, SmartLink } from "@/components/ui/internal-link";
 
-export function InsightsIndex({ content, categoryPage = false }: { content: InsightsContent; categoryPage?: boolean }) {
+export function InsightsIndex({
+  content,
+  categoryPage = false,
+}: {
+  content: InsightsContent;
+  categoryPage?: boolean;
+}) {
   const { lang, categories, articles, media, total, page, query, category } = content;
   const ar = lang === "ar";
   const categoryTitle = categories.find((item) => item.slug === category);
   // Show the canonical category name even when a legacy/generic DB row
   // ("Articles" / "المقالات") carries the slug.
   const labelFor = (item: (typeof categories)[number]) => {
-    const canonical = fallbackCategories.find((c) => c.slug === (categoryAlias[item.slug] ?? item.slug));
+    const canonical = fallbackCategories.find(
+      (c) => c.slug === (categoryAlias[item.slug] ?? item.slug),
+    );
     return canonical ? localized(canonical, "title", lang) : localized(item, "title", lang);
   };
   // Category H1 says "articles" so it never duplicates the matching
   // service page H1 (SEO / Brand Identity / الهوية البصرية pairs).
   const pages = Math.max(1, Math.ceil(total / 9));
-  const grid = content.featured ? articles.filter((item) => item.id !== content.featured?.id) : articles;
+  const grid = content.featured
+    ? articles.filter((item) => item.id !== content.featured?.id)
+    : articles;
   const hasFilter = Boolean(query || category);
   const href = (nextPage: number) => {
     const params = new URLSearchParams();
@@ -29,38 +39,234 @@ export function InsightsIndex({ content, categoryPage = false }: { content: Insi
     if (nextPage > 1) params.set("page", String(nextPage));
     return `${categoryPage ? `/${lang}/insights/category/${category}` : `/${lang}/insights`}${params.size ? `?${params}` : ""}`;
   };
-  const clearHref = categoryPage && category ? `/${lang}/insights/category/${category}` : `/${lang}/insights`;
-  return <main className="container-site pb-12 pt-[6.5rem] md:pt-28">
-    <div className="grid items-center gap-4 lg:grid-cols-[1.15fr_0.85fr] lg:gap-6"><div><p className="eyebrow">{ar ? "Trio Vibe / المقالات" : "Trio Vibe / Articles"}</p>
-    <h1 className="article-title mt-3 max-w-5xl font-display leading-tight">{categoryPage && categoryTitle ? (ar ? `مقالات ${labelFor(categoryTitle)}` : `${labelFor(categoryTitle)} articles`) : ar ? "أفكار مفيدة، بلا ضجيج." : "Useful thinking. No marketing noise."}</h1>
-    <p className="mt-3 max-w-2xl leading-8 text-muted-foreground">{ar ? "أفكار عملية لأصحاب الشركات ومديري التسويق في مصر والسعودية والإمارات، عن قرارات لا يحلها مزيد من النشاط. كل مقال له محقق ودور ودليل وخطوة تالية." : "Practical thinking for owners and marketing leaders in Egypt, Saudi Arabia and the UAE, about decisions more activity alone will not solve. Every article has a detective, a role, evidence and a next step."}</p><div className="mt-4 flex flex-wrap gap-2.5"><Link to="/$lang/contact" params={{ lang }} className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-primary">{ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}</Link><a href="#insights-search" className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-secondary">{ar ? "تصفح المقالات" : "Browse articles"}</a></div></div>
-    <DetectiveRoleCard role={detectiveRoleById("market-strategist")} lang={lang} compact /></div>
-    <form action={`/${lang}/insights`} role="search" className="mt-5 flex flex-col gap-3 sm:flex-row">
-      <label htmlFor="insights-search" className="sr-only">{ar ? "ابحث في المقالات المنشورة" : "Search published articles"}</label>
-      <input id="insights-search" type="search" name="q" defaultValue={query} maxLength={100} placeholder={ar ? "ابحث في المقالات المنشورة" : "Search published articles"} className="min-h-12 w-full min-w-0 flex-1 rounded-full border border-border bg-card px-5 py-3 text-sm outline-none focus:border-primary" />
-      <button type="submit" className="min-h-12 shrink-0 whitespace-nowrap rounded-full px-7 py-3 text-sm font-semibold btn-primary">{ar ? "بحث" : "Search"}</button>
-      {query ? <SmartLink href={clearHref} className="inline-flex min-h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold text-primary btn-secondary">{ar ? "مسح البحث" : "Clear search"}</SmartLink> : null}
-    </form>
-    <nav className="mt-8 flex flex-wrap gap-2" aria-label={ar ? "تصنيفات المقالات" : "Article categories"}>
-      <Link to="/$lang/insights" params={{ lang }} aria-current={!category ? "page" : undefined} className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-4 py-2 text-sm leading-[1.65] ${!category ? "btn-chip-active" : "btn-chip"}`}>{ar ? "الكل" : "All"}</Link>
-      {categories.map((item) => <Link key={item.id} to="/$lang/insights/category/$category" params={{ lang, category: item.slug }} aria-current={category === item.slug ? "page" : undefined} className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-4 py-2 text-sm leading-[1.65] ${category === item.slug ? "btn-chip-active" : "btn-chip"}`}>{labelFor(item)}</Link>)}
-    </nav>
-    {hasFilter && articles.length ? <p role="status" className="mt-8 text-sm text-muted-foreground">{ar ? <>{articlesFoundLabel(total, lang)}{query ? <> عن «{query}»</> : null}{categoryTitle ? <> في {labelFor(categoryTitle)}</> : null}.</> : <>{articlesFoundLabel(total, lang)}{query ? <> for “{query}”</> : null}{categoryTitle ? <> in {labelFor(categoryTitle)}</> : null}.</>}</p> : null}
-    {content.featured ? <div className="mt-7"><ArticleCard article={content.featured} categories={categories} media={media} lang={lang} featured /></div> : null}
-    {grid.length ? <div className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{grid.map((article) => <ArticleCard key={article.id} article={article} categories={categories} media={media} lang={lang} />)}</div>
-    : articles.length ? null
-    : <div className="mt-16 rounded-2xl border border-border p-10 text-center">
-        <h2 className="font-display text-3xl">{hasFilter ? (ar ? "لا نتائج مطابقة." : "No matching articles.") : (ar ? "لا توجد مقالات منشورة هنا بعد." : "No published articles here yet.")}</h2>
-        <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-muted-foreground">{query ? (ar ? <>لم نجد مقالًا عن «{query}». جرّب كلمة أقصر، أو تصفح التصنيفات التالية.</> : <>Nothing matched “{query}”. Try a shorter word, or browse the categories below.</>) : categoryTitle ? (ar ? <>لا مقالات منشورة في {labelFor(categoryTitle)} بعد. جرّب تصنيفًا آخر.</> : <>No published articles in {labelFor(categoryTitle)} yet. Try another category.</>) : (ar ? "ستظهر المقالات الجديدة بعد المراجعة التحريرية والنشر." : "New work will appear after editorial review and publishing.")}</p>
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
-          {hasFilter ? <Link to="/$lang/insights" params={{ lang }} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-6 py-2.5 text-sm font-semibold btn-primary">{ar ? "مسح البحث والتصنيف" : "Clear search and category"}</Link> : null}
-          {categories.map((item) => <Link key={item.id} to="/$lang/insights/category/$category" params={{ lang, category: item.slug }} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-sm leading-[1.65] text-muted-foreground btn-secondary">{labelFor(item)}</Link>)}
+  const clearHref =
+    categoryPage && category ? `/${lang}/insights/category/${category}` : `/${lang}/insights`;
+  return (
+    <main className="container-site pb-12 pt-[6.5rem] md:pt-28">
+      <div className="grid items-center gap-4 lg:grid-cols-[1.15fr_0.85fr] lg:gap-6">
+        <div>
+          <p className="eyebrow">{ar ? "Trio Vibe / المقالات" : "Trio Vibe / Articles"}</p>
+          <h1 className="article-title mt-3 max-w-5xl font-display leading-tight">
+            {categoryPage && categoryTitle
+              ? ar
+                ? `مقالات ${labelFor(categoryTitle)}`
+                : `${labelFor(categoryTitle)} articles`
+              : ar
+                ? "أفكار مفيدة، بلا ضجيج."
+                : "Useful thinking. No marketing noise."}
+          </h1>
+          <p className="mt-3 max-w-2xl leading-8 text-muted-foreground">
+            {ar
+              ? "أفكار عملية لأصحاب الشركات ومديري التسويق في مصر والسعودية والإمارات، عن قرارات لا يحلها مزيد من النشاط. كل مقال له محقق ودور ودليل وخطوة تالية."
+              : "Practical thinking for owners and marketing leaders in Egypt, Saudi Arabia and the UAE, about decisions more activity alone will not solve. Every article has a detective, a role, evidence and a next step."}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <Link
+              to="/$lang/contact"
+              params={{ lang }}
+              className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-primary"
+            >
+              {ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}
+            </Link>
+            <a
+              href="#insights-search"
+              className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-secondary"
+            >
+              {ar ? "تصفح المقالات" : "Browse articles"}
+            </a>
+          </div>
         </div>
-      </div>}
-    {pages > 1 ? <nav aria-label={ar ? "صفحات المقالات" : "Article pages"} className="mt-12 flex items-center justify-center gap-4">
-      {page > 1 ? <SmartLink className="inline-flex min-h-11 items-center rounded-full px-5 py-2 btn-secondary" href={href(page - 1)}>{ar ? "السابق" : "Previous"}</SmartLink> : <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-full px-5 py-2 opacity-40 btn-secondary">{ar ? "السابق" : "Previous"}</span>}
-      <span dir="ltr">{page} / {pages}</span>
-      {page < pages ? <SmartLink className="inline-flex min-h-11 items-center rounded-full px-5 py-2 btn-secondary" href={href(page + 1)}>{ar ? "التالي" : "Next"}</SmartLink> : <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-full px-5 py-2 opacity-40 btn-secondary">{ar ? "التالي" : "Next"}</span>}
-    </nav> : null}
-  </main>;
+        <DetectiveRoleCard role={detectiveRoleById("market-strategist")} lang={lang} compact />
+      </div>
+      <form
+        action={`/${lang}/insights`}
+        role="search"
+        className="mt-5 flex flex-col gap-3 sm:flex-row"
+      >
+        <label htmlFor="insights-search" className="sr-only">
+          {ar ? "ابحث في المقالات المنشورة" : "Search published articles"}
+        </label>
+        <input
+          id="insights-search"
+          type="search"
+          name="q"
+          defaultValue={query}
+          maxLength={100}
+          placeholder={ar ? "ابحث في المقالات المنشورة" : "Search published articles"}
+          className="min-h-12 w-full min-w-0 flex-1 rounded-full border border-border bg-card px-5 py-3 text-sm outline-none focus:border-primary"
+        />
+        <button
+          type="submit"
+          className="min-h-12 shrink-0 whitespace-nowrap rounded-full px-7 py-3 text-sm font-semibold btn-primary"
+        >
+          {ar ? "بحث" : "Search"}
+        </button>
+        {query ? (
+          <SmartLink
+            href={clearHref}
+            className="inline-flex min-h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold text-primary btn-secondary"
+          >
+            {ar ? "مسح البحث" : "Clear search"}
+          </SmartLink>
+        ) : null}
+      </form>
+      <nav
+        className="mt-8 flex flex-wrap gap-2"
+        aria-label={ar ? "تصنيفات المقالات" : "Article categories"}
+      >
+        <Link
+          to="/$lang/insights"
+          params={{ lang }}
+          aria-current={!category ? "page" : undefined}
+          className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-4 py-2 text-sm leading-[1.65] ${!category ? "btn-chip-active" : "btn-chip"}`}
+        >
+          {ar ? "الكل" : "All"}
+        </Link>
+        {categories.map((item) => (
+          <Link
+            key={item.id}
+            to="/$lang/insights/category/$category"
+            params={{ lang, category: item.slug }}
+            aria-current={category === item.slug ? "page" : undefined}
+            className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-4 py-2 text-sm leading-[1.65] ${category === item.slug ? "btn-chip-active" : "btn-chip"}`}
+          >
+            {labelFor(item)}
+          </Link>
+        ))}
+      </nav>
+      {hasFilter && articles.length ? (
+        <p role="status" className="mt-8 text-sm text-muted-foreground">
+          {ar ? (
+            <>
+              {articlesFoundLabel(total, lang)}
+              {query ? <> عن «{query}»</> : null}
+              {categoryTitle ? <> في {labelFor(categoryTitle)}</> : null}.
+            </>
+          ) : (
+            <>
+              {articlesFoundLabel(total, lang)}
+              {query ? <> for “{query}”</> : null}
+              {categoryTitle ? <> in {labelFor(categoryTitle)}</> : null}.
+            </>
+          )}
+        </p>
+      ) : null}
+      {content.featured ? (
+        <div className="mt-7">
+          <ArticleCard
+            article={content.featured}
+            categories={categories}
+            media={media}
+            lang={lang}
+            featured
+          />
+        </div>
+      ) : null}
+      {grid.length ? (
+        <div className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {grid.map((article) => (
+            <ArticleCard
+              key={article.id}
+              article={article}
+              categories={categories}
+              media={media}
+              lang={lang}
+            />
+          ))}
+        </div>
+      ) : articles.length ? null : (
+        <div className="mt-16 rounded-2xl border border-border p-10 text-center">
+          <h2 className="font-display text-3xl">
+            {hasFilter
+              ? ar
+                ? "لا نتائج مطابقة."
+                : "No matching articles."
+              : ar
+                ? "لا توجد مقالات منشورة هنا بعد."
+                : "No published articles here yet."}
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-muted-foreground">
+            {query ? (
+              ar ? (
+                <>لم نجد مقالًا عن «{query}». جرّب كلمة أقصر، أو تصفح التصنيفات التالية.</>
+              ) : (
+                <>Nothing matched “{query}”. Try a shorter word, or browse the categories below.</>
+              )
+            ) : categoryTitle ? (
+              ar ? (
+                <>لا مقالات منشورة في {labelFor(categoryTitle)} بعد. جرّب تصنيفًا آخر.</>
+              ) : (
+                <>No published articles in {labelFor(categoryTitle)} yet. Try another category.</>
+              )
+            ) : ar ? (
+              "ستظهر المقالات الجديدة بعد المراجعة التحريرية والنشر."
+            ) : (
+              "New work will appear after editorial review and publishing."
+            )}
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+            {hasFilter ? (
+              <Link
+                to="/$lang/insights"
+                params={{ lang }}
+                className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-6 py-2.5 text-sm font-semibold btn-primary"
+              >
+                {ar ? "مسح البحث والتصنيف" : "Clear search and category"}
+              </Link>
+            ) : null}
+            {categories.map((item) => (
+              <Link
+                key={item.id}
+                to="/$lang/insights/category/$category"
+                params={{ lang, category: item.slug }}
+                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-sm leading-[1.65] text-muted-foreground btn-secondary"
+              >
+                {labelFor(item)}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+      {pages > 1 ? (
+        <nav
+          aria-label={ar ? "صفحات المقالات" : "Article pages"}
+          className="mt-12 flex items-center justify-center gap-4"
+        >
+          {page > 1 ? (
+            <SmartLink
+              className="inline-flex min-h-11 items-center rounded-full px-5 py-2 btn-secondary"
+              href={href(page - 1)}
+            >
+              {ar ? "السابق" : "Previous"}
+            </SmartLink>
+          ) : (
+            <span
+              aria-disabled="true"
+              className="inline-flex min-h-11 items-center rounded-full px-5 py-2 opacity-40 btn-secondary"
+            >
+              {ar ? "السابق" : "Previous"}
+            </span>
+          )}
+          <span dir="ltr">
+            {page} / {pages}
+          </span>
+          {page < pages ? (
+            <SmartLink
+              className="inline-flex min-h-11 items-center rounded-full px-5 py-2 btn-secondary"
+              href={href(page + 1)}
+            >
+              {ar ? "التالي" : "Next"}
+            </SmartLink>
+          ) : (
+            <span
+              aria-disabled="true"
+              className="inline-flex min-h-11 items-center rounded-full px-5 py-2 opacity-40 btn-secondary"
+            >
+              {ar ? "التالي" : "Next"}
+            </span>
+          )}
+        </nav>
+      ) : null}
+    </main>
+  );
 }

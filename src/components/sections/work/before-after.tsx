@@ -28,13 +28,20 @@ export function BeforeAfter({ pairs, lang }: { pairs: BeforeAfterPair[]; lang: L
   return (
     <div>
       {pairs.length > 1 ? (
-        <div className="mb-3 flex flex-wrap gap-1.5" role="group" aria-label={ar ? "اختار شاشة المقارنة" : "Choose comparison screen"}>
+        <div
+          className="mb-3 flex flex-wrap gap-1.5"
+          role="group"
+          aria-label={ar ? "اختار شاشة المقارنة" : "Choose comparison screen"}
+        >
           {pairs.map((p, i) => (
             <button
               key={p.key}
               type="button"
               aria-pressed={i === pairIndex}
-              onClick={() => { setPairIndex(i); setPos(50); }}
+              onClick={() => {
+                setPairIndex(i);
+                setPos(50);
+              }}
               className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors motion-reduce:transition-none ${
                 i === pairIndex ? "btn-chip-active" : "btn-chip"
               }`}
@@ -55,9 +62,15 @@ export function BeforeAfter({ pairs, lang }: { pairs: BeforeAfterPair[]; lang: L
           event.currentTarget.setPointerCapture(event.pointerId);
           setFromClientX(event.clientX);
         }}
-        onPointerMove={(event) => { if (dragging.current) setFromClientX(event.clientX); }}
-        onPointerUp={() => { dragging.current = false; }}
-        onPointerCancel={() => { dragging.current = false; }}
+        onPointerMove={(event) => {
+          if (dragging.current) setFromClientX(event.clientX);
+        }}
+        onPointerUp={() => {
+          dragging.current = false;
+        }}
+        onPointerCancel={() => {
+          dragging.current = false;
+        }}
       >
         <img
           src={pair.before.src}
@@ -107,13 +120,19 @@ export function BeforeAfter({ pairs, lang }: { pairs: BeforeAfterPair[]; lang: L
           max={96}
           value={Math.round(pos)}
           onChange={(event) => setPos(Number(event.target.value))}
-          aria-label={ar ? `مقارنة قبل وبعد: ${pair.label_ar}` : `Before and after comparison: ${pair.label_en}`}
+          aria-label={
+            ar
+              ? `مقارنة قبل وبعد: ${pair.label_ar}`
+              : `Before and after comparison: ${pair.label_en}`
+          }
           className="before-after-range min-h-11 flex-1"
         />
         <span className="text-primary">{ar ? "بعد" : "After"}</span>
       </label>
       <p className="mt-1 text-center text-sm text-muted-foreground">
-        {ar ? "اسحب الخيط الأحمر لترى الفرق بنفسك" : "Drag the red thread to see the difference yourself"}
+        {ar
+          ? "اسحب الخيط الأحمر لترى الفرق بنفسك"
+          : "Drag the red thread to see the difference yourself"}
       </p>
     </div>
   );

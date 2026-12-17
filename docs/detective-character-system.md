@@ -8,16 +8,16 @@ wardrobe or artwork.
 
 ## Roles
 
-| Role | Arabic | Prop | Use for |
-|---|---|---|---|
-| The Market Strategist | محقق السوق | Chess queen | Strategy, research, pricing, positioning |
-| The Brand Architect | مهندس العلامة | Fingerprint | Naming, identity, packaging, profiles |
-| The Content Producer | منتج المحتوى | Bullet/target | Photo, video, reels, campaigns |
-| The Digital Engineer | مهندس النمو الرقمي | Evidence board | SEO, analytics, tracking, growth systems |
-| The Media Planner | مخطط الإعلانات | Target | Ads, budgets, targeting, lead quality |
-| The Community Builder | باني المجتمع | Fingerprint | Social media, WhatsApp, community |
-| The Experience Designer | مصمم التجربة | Evidence board | Websites, stores, apps, booking |
-| The Account Lead | قائد ملف العميل | Growth briefcase | Agency choice, sales handoff, delivery |
+| Role                    | Arabic             | Prop             | Use for                                  |
+| ----------------------- | ------------------ | ---------------- | ---------------------------------------- |
+| The Market Strategist   | محقق السوق         | Chess queen      | Strategy, research, pricing, positioning |
+| The Brand Architect     | مهندس العلامة      | Fingerprint      | Naming, identity, packaging, profiles    |
+| The Content Producer    | منتج المحتوى       | Bullet/target    | Photo, video, reels, campaigns           |
+| The Digital Engineer    | مهندس النمو الرقمي | Evidence board   | SEO, analytics, tracking, growth systems |
+| The Media Planner       | مخطط الإعلانات     | Target           | Ads, budgets, targeting, lead quality    |
+| The Community Builder   | باني المجتمع       | Fingerprint      | Social media, WhatsApp, community        |
+| The Experience Designer | مصمم التجربة       | Evidence board   | Websites, stores, apps, booking          |
+| The Account Lead        | قائد ملف العميل    | Growth briefcase | Agency choice, sales handoff, delivery   |
 
 Code source: `src/lib/detective-system.ts`.
 Reusable UI: `src/components/ui/detective-role.tsx`.

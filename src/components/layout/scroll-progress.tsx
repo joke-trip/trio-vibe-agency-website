@@ -5,10 +5,16 @@ export function ScrollProgress() {
     let frame = 0;
     const update = () => {
       const max = document.documentElement.scrollHeight - innerHeight;
-      if (ref.current) ref.current.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+      if (ref.current)
+        ref.current.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
     };
-    const onScroll = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); };
-    update(); addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll);
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    update();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
     // Spotlight glow follows the pointer over cards. Writing the inherited
     // --glow-x/--glow-y variables on every pointermove forces style
     // recalculation across the card subtree many times per frame, so keep
@@ -32,7 +38,13 @@ export function ScrollProgress() {
       if (!glowFrame) glowFrame = requestAnimationFrame(writeGlow);
     };
     addEventListener("pointermove", onMove, { passive: true });
-    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); removeEventListener("pointermove", onMove); cancelAnimationFrame(frame); cancelAnimationFrame(glowFrame); };
+    return () => {
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
+      removeEventListener("pointermove", onMove);
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(glowFrame);
+    };
   }, []);
   return <div ref={ref} aria-hidden className="scroll-progress" />;
 }

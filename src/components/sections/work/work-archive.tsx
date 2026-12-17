@@ -369,10 +369,7 @@ export function WorkArchive({
       ) : (
         <>
           {visibleItems.length ? (
-            <ul
-              key={activeSector}
-              className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3"
-            >
+            <ul key={activeSector} className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
               {visibleItems.map((item, index) => (
                 <li
                   key={item.id}
@@ -452,7 +449,10 @@ export function WorkArchive({
             {visibleLogos.map((logo) => {
               const { name, sector: logoSector } = logoCaption(logo, ar);
               return (
-                <li key={logo.src} className="rounded-xl border border-primary/25 bg-black p-3 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                <li
+                  key={logo.src}
+                  className="rounded-xl border border-primary/25 bg-black p-3 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                >
                   <span className="flex h-16 items-center justify-center rounded-lg bg-[#f4f4f5] p-2 sm:h-20">
                     <img
                       src={logo.src}

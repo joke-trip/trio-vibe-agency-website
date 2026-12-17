@@ -279,8 +279,14 @@ export function Hero({
           </ol>
           <motion.a
             href="#proof"
-            {...(reduced || userPaused || welcomePaused || !cueVisible || !inView ? {} : { animate: { y: [0, 8, 0] } })}
-            transition={reduced || userPaused || welcomePaused || !cueVisible || !inView ? { duration: 0 } : { repeat: Infinity, duration: 2 }}
+            {...(reduced || userPaused || welcomePaused || !cueVisible || !inView
+              ? {}
+              : { animate: { y: [0, 8, 0] } })}
+            transition={
+              reduced || userPaused || welcomePaused || !cueVisible || !inView
+                ? { duration: 0 }
+                : { repeat: Infinity, duration: 2 }
+            }
             className="mt-5 hidden min-h-11 items-center justify-center gap-3 px-4 text-sm uppercase ltr:tracking-[0.14em] text-muted-foreground sm:flex"
           >
             <ArrowDown className="size-4 text-primary" />

@@ -3,7 +3,7 @@
 Checked live 2026-12-16:
 
 - `https://triovibe.agency/ar` already sends `Strict-Transport-Security:
-  max-age=31536000; includeSubDomains` and `x-content-type-options: nosniff`
+max-age=31536000; includeSubDomains` and `x-content-type-options: nosniff`
   (src/server.ts for worker responses, `public/_headers` for static assets).
 - `https://media.triovibe.agency/...` (R2 custom domain) sends
   `Cache-Control: public, max-age=31536000, immutable` from object metadata.

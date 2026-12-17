@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
-import { BRAND_IMAGE_DIMS } from "@/components/ui/brand-image-dims";
+import { BRAND_IMAGE_DIMS, brandSrcSet } from "@/components/ui/brand-image-dims";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 
 // "Case files" service slider: four service areas pinned to an evidence board,
@@ -15,37 +15,72 @@ const SERVICES = [
     id: "marketing-strategy",
     title_en: "Marketing & Strategy",
     title_ar: "التسويق والاستراتيجية",
-    body_en: "Research, audits, positioning, pricing and launch decisions made before serious spend begins.",
+    body_en:
+      "Research, audits, positioning, pricing and launch decisions made before serious spend begins.",
     body_ar: "دراسة وتدقيق وتموضع وتسعير وقرارات إطلاق تتحسم قبل ما يبدأ الإنفاق الكبير.",
-    tags: [["market-research","Market research","أبحاث السوق"],["customer-research","Customer segmentation","تقسيم العملاء"],["marketing-audits","Audits","تدقيق"],["pricing-strategy","Pricing","تسعير"],["launch-market-entry","Market entry","دخول سوق"],["outsourced-marketing-team","Outsourced team","فريق تسويق خارجي"]],
-    image: "https://media.triovibe.agency/site/v2/brand/detective-magnifier.webp", href: "strategy",
+    tags: [
+      ["market-research", "Market research", "أبحاث السوق"],
+      ["customer-research", "Customer segmentation", "تقسيم العملاء"],
+      ["marketing-audits", "Audits", "تدقيق"],
+      ["pricing-strategy", "Pricing", "تسعير"],
+      ["launch-market-entry", "Market entry", "دخول سوق"],
+      ["outsourced-marketing-team", "Outsourced team", "فريق تسويق خارجي"],
+    ],
+    image: "https://media.triovibe.agency/site/v2/brand/detective-magnifier.webp",
+    href: "strategy",
   },
   {
     id: "branding-design",
     title_en: "Branding & Design",
     title_ar: "العلامة والتصميم",
-    body_en: "From the idea behind the brand to identity, packaging, profiles and print files ready to use.",
+    body_en:
+      "From the idea behind the brand to identity, packaging, profiles and print files ready to use.",
     body_ar: "من فكرة العلامة إلى الهوية والعبوات وملف الشركة وملفات الطباعة الجاهزة للاستخدام.",
-    tags: [["branding-strategy","Positioning","تموضع"],["naming-verbal-identity","Naming","اختيار الاسم"],["brand-identity","Visual identity","هوية بصرية"],["packaging-design","Packaging","عبوات"],["company-profiles-presentations","Profiles","بروفايل شركة"],["print-design-production","Print design","تصميم مطبوعات"]],
-    image: "https://media.triovibe.agency/site/v2/brand/detective-lapel.webp", href: "brand",
+    tags: [
+      ["branding-strategy", "Positioning", "تموضع"],
+      ["naming-verbal-identity", "Naming", "اختيار الاسم"],
+      ["brand-identity", "Visual identity", "هوية بصرية"],
+      ["packaging-design", "Packaging", "عبوات"],
+      ["company-profiles-presentations", "Profiles", "بروفايل شركة"],
+      ["print-design-production", "Print design", "تصميم مطبوعات"],
+    ],
+    image: "https://media.triovibe.agency/site/v2/brand/detective-lapel.webp",
+    href: "brand",
   },
   {
     id: "content-digital",
     title_en: "Content & Digital Marketing",
     title_ar: "المحتوى والتسويق الرقمي",
-    body_en: "Content, social, paid media, SEO, retention and analytics connected to one measurable goal.",
+    body_en:
+      "Content, social, paid media, SEO, retention and analytics connected to one measurable goal.",
     body_ar: "محتوى وسوشيال ميديا وإعلانات وSEO واحتفاظ وقياس، كلها مربوطة بهدف واحد قابل للقياس.",
-    tags: [["content-creation","Creative content","محتوى إبداعي"],["photo-video-production","Photo & video","تصوير وفيديو"],["social-media-management","Social media","سوشيال ميديا"],["media-buying","Media buying","شراء إعلانات"],["seo","SEO","SEO"],["analytics-conversion","CRM & analytics","متابعة العملاء والقياس"]],
-    image: "https://media.triovibe.agency/site/v2/brand/detective-notes.webp", href: "content",
+    tags: [
+      ["content-creation", "Creative content", "محتوى إبداعي"],
+      ["photo-video-production", "Photo & video", "تصوير وفيديو"],
+      ["social-media-management", "Social media", "سوشيال ميديا"],
+      ["media-buying", "Media buying", "شراء إعلانات"],
+      ["seo", "SEO", "SEO"],
+      ["analytics-conversion", "CRM & analytics", "متابعة العملاء والقياس"],
+    ],
+    image: "https://media.triovibe.agency/site/v2/brand/detective-notes.webp",
+    href: "content",
   },
   {
     id: "websites-apps",
     title_en: "Websites & Apps",
     title_ar: "المواقع والتطبيقات",
-    body_en: "Websites, landing pages, online stores and apps built around the visitor's next step, then maintained.",
+    body_en:
+      "Websites, landing pages, online stores and apps built around the visitor's next step, then maintained.",
     body_ar: "مواقع وصفحات هبوط ومتاجر وتطبيقات مبنية حول خطوة الزائر التالية، مع متابعة وصيانة.",
-    tags: [["website-design-development","Websites","مواقع"],["landing-pages","Landing pages","صفحات هبوط"],["ecommerce","E-commerce","متاجر إلكترونية"],["mobile-apps","Mobile apps","تطبيقات"],["website-maintenance-hosting","Maintenance & hosting","صيانة واستضافة"]],
-    image: "https://media.triovibe.agency/site/v2/brand/detective-mobile.webp", href: "websites-apps",
+    tags: [
+      ["website-design-development", "Websites", "مواقع"],
+      ["landing-pages", "Landing pages", "صفحات هبوط"],
+      ["ecommerce", "E-commerce", "متاجر إلكترونية"],
+      ["mobile-apps", "Mobile apps", "تطبيقات"],
+      ["website-maintenance-hosting", "Maintenance & hosting", "صيانة واستضافة"],
+    ],
+    image: "https://media.triovibe.agency/site/v2/brand/detective-mobile.webp",
+    href: "websites-apps",
   },
 ] as const;
 
@@ -140,7 +175,9 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
       onMouseEnter={() => setInteractionPaused(true)}
       onMouseLeave={() => setInteractionPaused(false)}
       onFocus={() => setInteractionPaused(true)}
-      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setInteractionPaused(false); }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setInteractionPaused(false);
+      }}
       onKeyDown={(event) => {
         if ((event.target as HTMLElement).closest("button, a, input, textarea, select")) return;
         if (event.key === "ArrowRight") go(ar ? index - 1 : index + 1);
@@ -162,7 +199,10 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => { setTouchPaused(false); setUserPaused((value) => !value); }}
+              onClick={() => {
+                setTouchPaused(false);
+                setUserPaused((value) => !value);
+              }}
               aria-pressed={userPaused}
               aria-label={
                 userPaused
@@ -251,7 +291,12 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                   <ul className="mt-6 flex flex-wrap gap-2" aria-label={ar ? "تشمل" : "Includes"}>
                     {service.tags.map(([slug, en, arTag]) => (
                       <li key={slug + en}>
-                        <Link to="/$lang/services/$slug" params={{ lang, slug }} tabIndex={i === index ? 0 : -1} className="inline-flex min-h-11 items-center rounded-full border border-primary/35 bg-background/50 px-3.5 py-1.5 text-sm font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
+                        <Link
+                          to="/$lang/services/$slug"
+                          params={{ lang, slug }}
+                          tabIndex={i === index ? 0 : -1}
+                          className="inline-flex min-h-11 items-center rounded-full border border-primary/35 bg-background/50 px-3.5 py-1.5 text-sm font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                        >
                           {ar ? arTag : en}
                         </Link>
                       </li>
@@ -272,6 +317,8 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                 >
                   <img
                     src={service.image}
+                    srcSet={brandSrcSet(service.image)}
+                    sizes="(max-width: 640px) 96px, (max-width: 1024px) 144px, 176px"
                     alt={ar ? `صورة خدمة ${service.title_ar}` : `${service.title_en} service image`}
                     width={BRAND_IMAGE_DIMS[service.image]?.width ?? 760}
                     height={BRAND_IMAGE_DIMS[service.image]?.height ?? 912}

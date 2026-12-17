@@ -7,18 +7,18 @@ never add/edit/rename files there by hand.
 
 ## Migration apply order (filename order is broken)
 
-| # | File | Notes |
-|---|---|---|
-| 1 | `20261213010009_*.sql` … `20261213011942_*.sql` (5 files) | Base schema, RLS, `private.is_admin/is_editor`. Creates `founders` + `articles.author_id` (removed later). |
-| 2 | `202612130001_review_fixes.sql` | Earlier filename, must run **after** base. Makes `documents` public-read — superseded by #5. Never re-run on live. |
-| 3 | `202612130002_home_review_fixes.sql` | Restores "Three founders…" copy — superseded. Never re-run on live. |
-| 4 | `20261214063136_*.sql`, `20261214063629_*.sql` | Pricing/budget tables, contact columns, message-length trigger. |
-| 5 | `202612150001_live_state_alignment.sql` | Idempotent. `media` public, `documents` private, append-only `audit_logs`, guarded drop of `founders`/`articles.author_id`. |
-| 6 | `202612160001_contact_security_admin_grants.sql` | Encodes former manual `db/contact-security-and-lead-source.sql` + `db/admin-grants.sql`; closes public media-bucket listing. |
-| 7 | `202612160002_admin_email_verified.sql` | Verified-email admin match. Read its owner-lockout check before applying to a DB where it has not run. |
-| 8 | `202612160003_admin_bind_user_id.sql` | Binds `admin_users.user_id` from confirmed auth accounts; drops the user-editable `user_metadata` email branch. Must run after #7. |
-| 9 | `202612160004_grants_site_settings.sql` | Public `site_settings` reads limited to brand/contact/seo/analytics; broad grants narrowed. |
-| 10 | `202612160005_media_brand_columns.sql` | Encodes former manual `db/brand-groups-columns.sql` (`media.brand_*`). Note: `supabase/migrations/README.md` stops at #9 — this table and the root README are the complete order; that file is Lovable-managed and was not hand-edited. |
+| #   | File                                                      | Notes                                                                                                                                                                                                                                   |
+| --- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `20261213010009_*.sql` … `20261213011942_*.sql` (5 files) | Base schema, RLS, `private.is_admin/is_editor`. Creates `founders` + `articles.author_id` (removed later).                                                                                                                              |
+| 2   | `202612130001_review_fixes.sql`                           | Earlier filename, must run **after** base. Makes `documents` public-read — superseded by #5. Never re-run on live.                                                                                                                      |
+| 3   | `202612130002_home_review_fixes.sql`                      | Restores "Three founders…" copy — superseded. Never re-run on live.                                                                                                                                                                     |
+| 4   | `20261214063136_*.sql`, `20261214063629_*.sql`            | Pricing/budget tables, contact columns, message-length trigger.                                                                                                                                                                         |
+| 5   | `202612150001_live_state_alignment.sql`                   | Idempotent. `media` public, `documents` private, append-only `audit_logs`, guarded drop of `founders`/`articles.author_id`.                                                                                                             |
+| 6   | `202612160001_contact_security_admin_grants.sql`          | Encodes former manual `db/contact-security-and-lead-source.sql` + `db/admin-grants.sql`; closes public media-bucket listing.                                                                                                            |
+| 7   | `202612160002_admin_email_verified.sql`                   | Verified-email admin match. Read its owner-lockout check before applying to a DB where it has not run.                                                                                                                                  |
+| 8   | `202612160003_admin_bind_user_id.sql`                     | Binds `admin_users.user_id` from confirmed auth accounts; drops the user-editable `user_metadata` email branch. Must run after #7.                                                                                                      |
+| 9   | `202612160004_grants_site_settings.sql`                   | Public `site_settings` reads limited to brand/contact/seo/analytics; broad grants narrowed.                                                                                                                                             |
+| 10  | `202612160005_media_brand_columns.sql`                    | Encodes former manual `db/brand-groups-columns.sql` (`media.brand_*`). Note: `supabase/migrations/README.md` stops at #9 — this table and the root README are the complete order; that file is Lovable-managed and was not hand-edited. |
 
 A plain `supabase db push` / filename-ordered runner applies #2–#3 **before**
 the base tables exist and fails (or worse, half-applies). Until the squash
@@ -63,18 +63,18 @@ migration history keys on those versions, and rewriting them desyncs live.
 
 ## Manual `db/` files — status (each file now carries this header)
 
-| File | Status | Evidence |
-|---|---|---|
-| `public-media-private-documents-audit-logs.sql` | Superseded by `202612150001` | Diff: identical buckets/policies/audit_logs; migration adds founders drop. |
-| `live-state-drift-2026-12-15.sql` | Partly superseded | Bucket/founders parts in `202612150001`; its 4 redirect rows exist only here. |
-| `contact-message-length.sql` | Superseded by `20261214063629` | Migration drops the checks and adds the length trigger. |
-| `about-us-cleanup.sql` | Partly superseded, now guarded | Section copy + founder media cleanup only here; `author_id`/`founders` statements errored after `202612150001`, now wrapped in existence checks. |
-| `admin-grants.sql` | Encoded in `202612160001` (2026-12-16) | Content-table write grants + `private` execute grants in no migration; admin writes 42501 without it. |
-| `contact-security-and-lead-source.sql` | Encoded in `202612160001` (2026-12-16) | Revoke anon insert + attribution columns (`intent`, `utm_*`, `gclid`, `event_id`…) in no migration. |
-| `brand-groups-columns.sql` | Encoded in `202612160005` (2026-12-16) | `media.brand_*` columns; verified applied live that day. Do not re-run the manual file. |
-| `master-audit-pricing-columns.sql` | **Manual-only** | `pricing_plans.deliverables_*` etc. in no migration, absent from types. |
-| `short-url-redirects.sql` | **Manual-only** (data) | Redirect rows in no migration. |
-| `seed.sql` | Fresh rebuild only | Never re-run on live; overwrites admin edits. |
+| File                                            | Status                                 | Evidence                                                                                                                                         |
+| ----------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `public-media-private-documents-audit-logs.sql` | Superseded by `202612150001`           | Diff: identical buckets/policies/audit_logs; migration adds founders drop.                                                                       |
+| `live-state-drift-2026-12-15.sql`               | Partly superseded                      | Bucket/founders parts in `202612150001`; its 4 redirect rows exist only here.                                                                    |
+| `contact-message-length.sql`                    | Superseded by `20261214063629`         | Migration drops the checks and adds the length trigger.                                                                                          |
+| `about-us-cleanup.sql`                          | Partly superseded, now guarded         | Section copy + founder media cleanup only here; `author_id`/`founders` statements errored after `202612150001`, now wrapped in existence checks. |
+| `admin-grants.sql`                              | Encoded in `202612160001` (2026-12-16) | Content-table write grants + `private` execute grants in no migration; admin writes 42501 without it.                                            |
+| `contact-security-and-lead-source.sql`          | Encoded in `202612160001` (2026-12-16) | Revoke anon insert + attribution columns (`intent`, `utm_*`, `gclid`, `event_id`…) in no migration.                                              |
+| `brand-groups-columns.sql`                      | Encoded in `202612160005` (2026-12-16) | `media.brand_*` columns; verified applied live that day. Do not re-run the manual file.                                                          |
+| `master-audit-pricing-columns.sql`              | **Manual-only**                        | `pricing_plans.deliverables_*` etc. in no migration, absent from types.                                                                          |
+| `short-url-redirects.sql`                       | **Manual-only** (data)                 | Redirect rows in no migration.                                                                                                                   |
+| `seed.sql`                                      | Fresh rebuild only                     | Never re-run on live; overwrites admin edits.                                                                                                    |
 
 Open question for the owner/Lovable session: which remaining manual-only
 files (`master-audit-pricing-columns.sql`, `short-url-redirects.sql`, the

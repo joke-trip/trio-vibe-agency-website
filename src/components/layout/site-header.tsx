@@ -20,14 +20,42 @@ import { Cta } from "@/components/ui/cta";
 // Arabic counted nouns via CLDR plural categories (same pattern as
 // src/lib/url.ts): 1 قطاع، 2 قطاع، 3-10 قطاعات، 11-99 قطاعًا، 100+ قطاع.
 const arPlural = new Intl.PluralRules("ar");
-function countedWord(count: number, ar: boolean, forms: { one: string; two: string; few: string; many: string; other: string; enOne: string; enMany: string }) {
+function countedWord(
+  count: number,
+  ar: boolean,
+  forms: {
+    one: string;
+    two: string;
+    few: string;
+    many: string;
+    other: string;
+    enOne: string;
+    enMany: string;
+  },
+) {
   if (!ar) return count === 1 ? forms.enOne : forms.enMany;
   return forms[arPlural.select(count) as "one" | "two" | "few" | "many" | "other"] ?? forms.other;
 }
 const sectorWord = (n: number, ar: boolean) =>
-  countedWord(n, ar, { one: "قطاع", two: "قطاع", few: "قطاعات", many: "قطاعًا", other: "قطاع", enOne: "sector", enMany: "sectors" });
+  countedWord(n, ar, {
+    one: "قطاع",
+    two: "قطاع",
+    few: "قطاعات",
+    many: "قطاعًا",
+    other: "قطاع",
+    enOne: "sector",
+    enMany: "sectors",
+  });
 const pageWord = (n: number, ar: boolean) =>
-  countedWord(n, ar, { one: "صفحة", two: "صفحة", few: "صفحات", many: "صفحةً", other: "صفحة", enOne: "page", enMany: "pages" });
+  countedWord(n, ar, {
+    one: "صفحة",
+    two: "صفحة",
+    few: "صفحات",
+    many: "صفحةً",
+    other: "صفحة",
+    enOne: "page",
+    enMany: "pages",
+  });
 
 export function SiteHeader({ shell }: { shell: ShellContent }) {
   const { lang } = shell;
@@ -135,7 +163,10 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     const drawer = drawerRef.current;
     const focusables = () =>
       drawer ? [...drawer.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")] : [];
-    const timer = setTimeout(() => focusables()[0]?.focus({ preventScroll: true }), reduced ? 0 : 320);
+    const timer = setTimeout(
+      () => focusables()[0]?.focus({ preventScroll: true }),
+      reduced ? 0 : 320,
+    );
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         close();
@@ -161,7 +192,9 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
     // close control; the Tab trap above remains as a backstop.
     const inerted = [
       ...document.querySelectorAll<HTMLElement>("main, footer, .whatsapp-float"),
-      ...(headerRef.current?.querySelectorAll<HTMLElement>(".skip-link, .hdr-logo, .hdr-lang, .hdr-cta") ?? []),
+      ...(headerRef.current?.querySelectorAll<HTMLElement>(
+        ".skip-link, .hdr-logo, .hdr-lang, .hdr-cta",
+      ) ?? []),
     ].filter((el) => !el.hasAttribute("inert"));
     inerted.forEach((el) => el.setAttribute("inert", ""));
     return () => {
@@ -340,7 +373,10 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         }}
         onMouseLeave={() => {
           dropHoverRef.current = false;
-          if (!dropFocusRef.current) { setDropActive(false); setDropClosed(false); }
+          if (!dropFocusRef.current) {
+            setDropActive(false);
+            setDropClosed(false);
+          }
         }}
         onFocus={(e) => {
           dropFocusRef.current = true;
@@ -352,7 +388,10 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         onBlur={(e) => {
           if (e.currentTarget.contains(e.relatedTarget as Node)) return;
           dropFocusRef.current = false;
-          if (!dropHoverRef.current) { setDropActive(false); setDropClosed(false); }
+          if (!dropHoverRef.current) {
+            setDropActive(false);
+            setDropClosed(false);
+          }
         }}
       >
         {anchor}
@@ -546,8 +585,15 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               const current = rows.indexOf(document.activeElement as HTMLAnchorElement);
               if (e.key === "Home") rows[0]?.focus();
               else if (e.key === "End") rows[rows.length - 1]?.focus();
-              else if (e.key === "ArrowDown") (current < 0 ? rows[0] : rows[current + 1] ?? trigger)?.focus();
-              else (current < 0 ? rows[rows.length - 1] : current === 0 ? trigger : rows[current - 1])?.focus();
+              else if (e.key === "ArrowDown")
+                (current < 0 ? rows[0] : (rows[current + 1] ?? trigger))?.focus();
+              else
+                (current < 0
+                  ? rows[rows.length - 1]
+                  : current === 0
+                    ? trigger
+                    : rows[current - 1]
+                )?.focus();
             }}
           >
             <span
@@ -580,42 +626,42 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               </Cta>
             </span>
             <span className="relative shrink-0 lg:hidden">
-            <button
-              ref={toggleRef}
-              type="button"
-              tabIndex={hydrated ? 0 : -1}
-              aria-hidden={hydrated ? undefined : true}
-              onClick={() => (open ? close() : setOpen(true))}
-              className="hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-primary/50 bg-[#050403] shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_26px_-12px_oklch(72.3%_0.181_48.5/0.8)] transition-[border-color,transform] duration-200 hover:border-primary active:scale-[0.97] lg:hidden"
-              aria-expanded={open}
-              aria-haspopup="dialog"
-              aria-controls="mobile-menu"
-              aria-label={
-                open ? (ar ? "إغلاق القائمة" : "Close menu") : ar ? "فتح القائمة" : "Open menu"
-              }
-            >
-              <span aria-hidden className="hdr-burger-pin" />
-              {open ? (
-                <X aria-hidden className="size-6 text-primary" strokeWidth={2.5} />
-              ) : (
-                <span aria-hidden className="relative block h-4 w-5">
-                  <span className="absolute inset-x-0 top-0 h-[2.5px] rounded-full bg-foreground" />
-                  <span className="absolute end-0 top-[7px] h-[2.5px] w-[68%] rounded-full bg-primary shadow-[0_0_10px_oklch(72.3%_0.181_48.5/0.9)]" />
-                  <span className="absolute bottom-0 end-0 h-[2.5px] w-[84%] rounded-full bg-primary" />
-                </span>
-              )}
-            </button>
-            {!hydrated ? (
-              <label
-                htmlFor="prehydration-menu-toggle"
-                aria-hidden
-                className="prehydration-menu-label absolute inset-0 z-10 cursor-pointer rounded-full transition-transform duration-150 active:scale-[0.97]"
+              <button
+                ref={toggleRef}
+                type="button"
+                tabIndex={hydrated ? 0 : -1}
+                aria-hidden={hydrated ? undefined : true}
+                onClick={() => (open ? close() : setOpen(true))}
+                className="hdr-burger relative grid size-11 shrink-0 place-items-center rounded-full border border-primary/50 bg-[#050403] shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_26px_-12px_oklch(72.3%_0.181_48.5/0.8)] transition-[border-color,transform] duration-200 hover:border-primary active:scale-[0.97] lg:hidden"
+                aria-expanded={open}
+                aria-haspopup="dialog"
+                aria-controls="mobile-menu"
+                aria-label={
+                  open ? (ar ? "إغلاق القائمة" : "Close menu") : ar ? "فتح القائمة" : "Open menu"
+                }
               >
-                <span aria-hidden className="prehydration-menu-close">
-                  <X className="size-6" strokeWidth={2.5} />
-                </span>
-              </label>
-            ) : null}
+                <span aria-hidden className="hdr-burger-pin" />
+                {open ? (
+                  <X aria-hidden className="size-6 text-primary" strokeWidth={2.5} />
+                ) : (
+                  <span aria-hidden className="relative block h-4 w-5">
+                    <span className="absolute inset-x-0 top-0 h-[2.5px] rounded-full bg-foreground" />
+                    <span className="absolute end-0 top-[7px] h-[2.5px] w-[68%] rounded-full bg-primary shadow-[0_0_10px_oklch(72.3%_0.181_48.5/0.9)]" />
+                    <span className="absolute bottom-0 end-0 h-[2.5px] w-[84%] rounded-full bg-primary" />
+                  </span>
+                )}
+              </button>
+              {!hydrated ? (
+                <label
+                  htmlFor="prehydration-menu-toggle"
+                  aria-hidden
+                  className="prehydration-menu-label absolute inset-0 z-10 cursor-pointer rounded-full transition-transform duration-150 active:scale-[0.97]"
+                >
+                  <span aria-hidden className="prehydration-menu-close">
+                    <X className="size-6" strokeWidth={2.5} />
+                  </span>
+                </label>
+              ) : null}
             </span>
           </div>
         </div>
@@ -642,13 +688,13 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               aria-modal="true"
               aria-label={ar ? "تنقل الجوال" : "Mobile navigation"}
               data-lenis-prevent
-              initial={
-                reduced
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: -14 }
-              }
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: -14 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={reduced ? { opacity: 0, pointerEvents: "none" } : { opacity: 0, y: -12, pointerEvents: "none" }}
+              exit={
+                reduced
+                  ? { opacity: 0, pointerEvents: "none" }
+                  : { opacity: 0, y: -12, pointerEvents: "none" }
+              }
               transition={{ duration: reduced ? 0 : 0.3, ease }}
               className="mobile-menu hdr-menu pointer-events-auto fixed inset-0 z-50 flex h-dvh flex-col overflow-y-auto overscroll-contain bg-[#050403] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(6rem+env(safe-area-inset-top))] sm:px-8 lg:hidden"
             >
@@ -662,7 +708,10 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 <span className="min-w-0">
                   {labels.current}: <span className="text-foreground">{currentLabel}</span>
                 </span>
-                <span aria-hidden className="hdr-case-no hdr-case-no-lg ms-auto inline-flex items-baseline gap-1">
+                <span
+                  aria-hidden
+                  className="hdr-case-no hdr-case-no-lg ms-auto inline-flex items-baseline gap-1"
+                >
                   <bdi dir="ltr">{String(links.length).padStart(2, "0")}</bdi>
                   <span>{pageWord(links.length, ar)}</span>
                 </span>
@@ -687,7 +736,10 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                         {caseNo(index)}
                       </span>
                       <span className="min-w-0 flex-1">{link.label}</span>
-                      <ArrowUpRight aria-hidden className={`size-6 shrink-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100 ${isActive(link.href) ? "text-primary-foreground opacity-100" : "text-primary opacity-0"}`} />
+                      <ArrowUpRight
+                        aria-hidden
+                        className={`size-6 shrink-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100 ${isActive(link.href) ? "text-primary-foreground opacity-100" : "text-primary opacity-0"}`}
+                      />
                     </Link>
                   </motion.div>
                 ))}
@@ -707,7 +759,10 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                       href={`https://wa.me/${whatsappDigits}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => { trackEvent("whatsapp_click", { location: "mobile_menu" }); closeMenu(); }}
+                      onClick={() => {
+                        trackEvent("whatsapp_click", { location: "mobile_menu" });
+                        closeMenu();
+                      }}
                       className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#14100c] text-foreground px-4 text-sm font-semibold btn-secondary"
                     >
                       <WhatsAppIcon className="size-5 text-primary" />

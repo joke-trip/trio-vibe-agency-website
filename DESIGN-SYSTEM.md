@@ -6,6 +6,7 @@ The brief wins over any generic skill recommendation (no pink, no Brutalism,
 no gold, no cream/serif template look).
 
 ## Identity tokens (source of truth: `src/styles.css`)
+
 - Background: near-black warm `oklch(14.5% 0.008 45)`; card `oklch(18.5% 0.011 45)`.
 - Primary orange: `oklch(72.3% 0.181 48.5)`; soft `oklch(81.2% 0.135 62)`;
   deep `oklch(58.6% 0.171 39)`. Orange is the only accent. No second hue.
@@ -16,6 +17,7 @@ no gold, no cream/serif template look).
   creative wall. Everything else stays quiet and disciplined.
 
 ## Typography (current, binding — verified against `src/styles.css` 2026-12-15)
+
 - Two families site-wide, self-hosted via Fontsource (no Google Fonts):
   Latin display/body and numerals "Poppins" 400–800 (`--type-display`,
   `--type-body`); Arabic display/body "IBM Plex Sans Arabic (body/UI) + Alexandria (Arabic headings only)" 400–700,
@@ -34,6 +36,7 @@ no gold, no cream/serif template look).
   only where order is real (home sections, process steps).
 
 ## Information architecture (one logic, no mixing)
+
 - Main menu = pages only: Home / Work / Services / Pricing / Contact.
   CTA "Start a project" → `/contact`. Language toggle always visible,
   never inside the mobile menu. Mobile: working hamburger, same links.
@@ -48,6 +51,7 @@ no gold, no cream/serif template look).
 - Footer mirrors the menu + privacy/terms + contact channels.
 
 ## Components & rules
+
 - Work cards: one uniform grid. Every card = visual area (4:3) + category +
   title + result/description, linking to its own case/sector anchor — never
   all to the same page, never another brand's image under a title. Case
@@ -68,6 +72,7 @@ no gold, no cream/serif template look).
   (`scroll-margin-top`).
 
 ## Professional pass (2026-12-13, partner decisions)
+
 - Sectors are first-class: home sector cards (cover + real count + direct
   link, one click), sector strip on /work and sector pages, lightbox with
   captions, other-sector navigation. Counts come from media rows (148).
@@ -87,6 +92,7 @@ no gold, no cream/serif template look).
   drift on hero, marquee pauses on interaction, reduced-motion respected.
 
 ## Coordination pass 2026-12-16 (buttons, menus, type — binding)
+
 - One button family in `src/styles.css`: `.btn-primary`, `.btn-secondary`,
   `.btn-chip`, `.btn-chip-active`, `.btn-icon` (+ `.btn-icon-lg` 48px for
   lightbox controls). Geometry tiers at the call site only: chip/icon
@@ -96,7 +102,7 @@ no gold, no cream/serif template look).
   flat `bg-primary` buttons, no per-component icon-button strings.
 - Semantic tokens: `--gradient-cta`, `--focus-offset: 2px`,
   `--dur-press .16s / --dur-fast .2s / --dur-base .3s / --dur-slow .45s /
-  --dur-menu .24s`, `--radius-input/panel/row`, `--control-h 48px`,
+--dur-menu .24s`, `--radius-input/panel/row`, `--control-h 48px`,
   `--control-h-lg 52px`, `--icon-btn 44px`. New component rules consume
   these; do not restate literal gradients/durations/offsets.
 - Touch floor (44px), cursor affordance, input 16px text and display
@@ -128,6 +134,7 @@ no gold, no cream/serif template look).
   no intersection with headings/body/CTAs during animation, no overflow.
 
 ## Type update 2026-12-15 (supersedes the 2026-12-13 note)
+
 Current shipped type is Poppins (Latin display/body/numerals) + IBM Plex
 Sans Arabic (Arabic display/body). STV remains pending a written
 commercial webfont/self-host licence and must not be redistributed before

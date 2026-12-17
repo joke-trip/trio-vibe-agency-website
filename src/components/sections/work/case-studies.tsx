@@ -1,8 +1,23 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, Fingerprint, Megaphone, MonitorSmartphone, Shapes } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Compass,
+  Fingerprint,
+  Megaphone,
+  MonitorSmartphone,
+  Shapes,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
 import { SectionShell } from "@/components/ui/section-shell";
-import { caseCoverImage, caseStudies, serviceAreas, type CaseStudy, type ServiceAreaId } from "@/lib/case-studies";
+import {
+  caseCoverImage,
+  caseStudies,
+  serviceAreas,
+  type CaseStudy,
+  type ServiceAreaId,
+} from "@/lib/case-studies";
 import { localSrcSet, localThumb } from "@/lib/responsive-image";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 
@@ -18,15 +33,40 @@ type Filter = "all" | ServiceAreaId;
 // Arabic counted nouns via CLDR plural categories (same pattern as
 // src/lib/url.ts): 1 صورة، 2 صورة، 3-10 صور، 11-99 صورةً، 100+ صورة.
 const arPlural = new Intl.PluralRules("ar");
-function countedWord(count: number, ar: boolean, forms: { one: string; two: string; few: string; many: string; other: string; enOne: string; enMany: string }) {
+function countedWord(
+  count: number,
+  ar: boolean,
+  forms: {
+    one: string;
+    two: string;
+    few: string;
+    many: string;
+    other: string;
+    enOne: string;
+    enMany: string;
+  },
+) {
   if (!ar) return count === 1 ? forms.enOne : forms.enMany;
   return forms[arPlural.select(count) as "one" | "two" | "few" | "many" | "other"] ?? forms.other;
 }
 
 const fileWord = (n: number, ar: boolean) =>
-  countedWord(n, ar, { one: "ملف", two: "ملف", few: "ملفات", many: "ملفًا", other: "ملف", enOne: "file", enMany: "files" });
+  countedWord(n, ar, {
+    one: "ملف",
+    two: "ملف",
+    few: "ملفات",
+    many: "ملفًا",
+    other: "ملف",
+    enOne: "file",
+    enMany: "files",
+  });
 
-const areaIcons = { "marketing-strategy": Compass, "branding-design": Shapes, "content-digital": Megaphone, "websites-apps": MonitorSmartphone } as const;
+const areaIcons = {
+  "marketing-strategy": Compass,
+  "branding-design": Shapes,
+  "content-digital": Megaphone,
+  "websites-apps": MonitorSmartphone,
+} as const;
 
 export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string }) {
   const ar = lang === "ar";
@@ -38,7 +78,8 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
   const dragged = useRef(false);
 
   const visible = useMemo(
-    () => (filter === "all" ? caseStudies : caseStudies.filter((c) => c.serviceAreas.includes(filter))),
+    () =>
+      filter === "all" ? caseStudies : caseStudies.filter((c) => c.serviceAreas.includes(filter)),
     [filter],
   );
   const activeIndex = Math.max(
@@ -55,7 +96,8 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
   };
   const applyFilter = (next: Filter) => {
     setFilter(next);
-    const list = next === "all" ? caseStudies : caseStudies.filter((c) => c.serviceAreas.includes(next));
+    const list =
+      next === "all" ? caseStudies : caseStudies.filter((c) => c.serviceAreas.includes(next));
     if (!list.some((c) => c.slug === activeSlug)) setActiveSlug(list[0]!.slug);
   };
 
@@ -126,26 +168,54 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
           if (event.key === "ArrowLeft") step(ar ? 1 : -1);
         }}
       >
-        <div className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4" role="group" aria-label={ar ? "أقسام دراسات الحالة حسب الخدمة" : "Case-study service areas"}>
+        <div
+          className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4"
+          role="group"
+          aria-label={ar ? "أقسام دراسات الحالة حسب الخدمة" : "Case-study service areas"}
+        >
           {serviceAreas.map((area) => {
             const Icon = areaIcons[area.id];
             const count = caseStudies.filter((c) => c.serviceAreas.includes(area.id)).length;
             return (
-              <button key={area.id} type="button" aria-pressed={filter === area.id} onClick={() => applyFilter(filter === area.id ? "all" : area.id)} className={`min-h-11 rounded-2xl border p-3 text-start transition-colors sm:p-4 ${filter === area.id ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/60"}`}>
-                <span className="flex items-center justify-between gap-2"><Icon aria-hidden className="size-5 text-primary" /><span className="inline-flex items-baseline gap-1 text-xs font-bold text-muted-foreground"><bdi dir="ltr">{count}</bdi>{" "}<span>{fileWord(count, ar)}</span></span></span>
-                <span className="mt-2 block font-display font-bold">{ar ? area.title_ar : area.title_en}</span>
-                <span className="mt-1 hidden text-[13px] leading-5 text-muted-foreground sm:block">{ar ? area.body_ar : area.body_en}</span>
+              <button
+                key={area.id}
+                type="button"
+                aria-pressed={filter === area.id}
+                onClick={() => applyFilter(filter === area.id ? "all" : area.id)}
+                className={`min-h-11 rounded-2xl border p-3 text-start transition-colors sm:p-4 ${filter === area.id ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/60"}`}
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <Icon aria-hidden className="size-5 text-primary" />
+                  <span className="inline-flex items-baseline gap-1 text-xs font-bold text-muted-foreground">
+                    <bdi dir="ltr">{count}</bdi> <span>{fileWord(count, ar)}</span>
+                  </span>
+                </span>
+                <span className="mt-2 block font-display font-bold">
+                  {ar ? area.title_ar : area.title_en}
+                </span>
+                <span className="mt-1 hidden text-[13px] leading-5 text-muted-foreground sm:block">
+                  {ar ? area.body_ar : area.body_en}
+                </span>
               </button>
             );
           })}
         </div>
         <p className="mb-3 text-sm leading-6 text-muted-foreground" role="status">
           {activeArea
-            ? ar ? `تعرض الآن ملفات ${activeArea.title_ar}. بعض المشروعات تظهر في أكثر من قسم لأنها جمعت أكثر من خدمة.` : `Showing ${activeArea.title_en} files. Integrated projects can appear in more than one area.`
-            : ar ? "كل الملفات ظاهرة. اختار خدمة عشان نضيّق الدليل على احتياجك." : "All files are visible. Choose a service to narrow the evidence to your need."}
+            ? ar
+              ? `تعرض الآن ملفات ${activeArea.title_ar}. بعض المشروعات تظهر في أكثر من قسم لأنها جمعت أكثر من خدمة.`
+              : `Showing ${activeArea.title_en} files. Integrated projects can appear in more than one area.`
+            : ar
+              ? "كل الملفات ظاهرة. اختار خدمة عشان نضيّق الدليل على احتياجك."
+              : "All files are visible. Choose a service to narrow the evidence to your need."}
         </p>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <button type="button" aria-pressed={filter === "all"} onClick={() => applyFilter("all")} className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors motion-reduce:transition-none ${filter === "all" ? "btn-chip-active" : "btn-chip"}`}>
+          <button
+            type="button"
+            aria-pressed={filter === "all"}
+            onClick={() => applyFilter("all")}
+            className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors motion-reduce:transition-none ${filter === "all" ? "btn-chip-active" : "btn-chip"}`}
+          >
             <bdi>{ar ? "كل الملفات" : "All files"}</bdi>{" "}
             <span className="ms-1.5 inline-flex items-baseline gap-1 text-xs opacity-75">
               <bdi dir="ltr">{caseStudies.length}</bdi>
@@ -211,7 +281,15 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
         >
           <div aria-hidden className="evidence-string case-thread" />
           <span aria-hidden className="case-folder-tab">
-            {ar ? <>ملف قضية <bdi dir="ltr">{fileNo}</bdi></> : <>Case file <bdi dir="ltr">{fileNo}</bdi></>}
+            {ar ? (
+              <>
+                ملف قضية <bdi dir="ltr">{fileNo}</bdi>
+              </>
+            ) : (
+              <>
+                Case file <bdi dir="ltr">{fileNo}</bdi>
+              </>
+            )}
           </span>
           <span aria-hidden className="evidence-stamp case-stamp end-4 top-5 sm:end-8">
             {item.kind === "performance"
@@ -250,7 +328,9 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
               />
               <figcaption className="flex items-center justify-between gap-3 px-1 pt-2.5 text-[13px] font-semibold text-[#3d2c1c]">
                 <bdi className="[unicode-bidi:plaintext]">{item.client}</bdi>
-                <span className="[unicode-bidi:plaintext]">{ar ? item.market_ar : item.market_en}</span>
+                <span className="[unicode-bidi:plaintext]">
+                  {ar ? item.market_ar : item.market_en}
+                </span>
               </figcaption>
             </figure>
 
@@ -268,11 +348,27 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 {ar ? item.summary_ar : item.summary_en}
               </p>
 
-              <div className="mt-4 flex flex-wrap gap-1.5" aria-label={ar ? "خدمات هذا الملف" : "Services in this file"}>
+              <div
+                className="mt-4 flex flex-wrap gap-1.5"
+                aria-label={ar ? "خدمات هذا الملف" : "Services in this file"}
+              >
                 {item.serviceAreas.map((areaId) => {
                   const area = serviceAreas.find((a) => a.id === areaId)!;
                   const Icon = areaIcons[areaId];
-                  return <span key={areaId} className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold ${areaId === item.primaryServiceArea ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}><Icon aria-hidden className="size-3.5" />{ar ? area.title_ar : area.title_en}{areaId === item.primaryServiceArea ? (ar ? " · الأساسية" : " · primary") : ""}</span>;
+                  return (
+                    <span
+                      key={areaId}
+                      className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold ${areaId === item.primaryServiceArea ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}
+                    >
+                      <Icon aria-hidden className="size-3.5" />
+                      {ar ? area.title_ar : area.title_en}
+                      {areaId === item.primaryServiceArea
+                        ? ar
+                          ? " · الأساسية"
+                          : " · primary"
+                        : ""}
+                    </span>
+                  );
                 })}
               </div>
 
@@ -355,7 +451,8 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                 <span className="relative block overflow-hidden">
                   <img
                     src={localThumb(caseCoverImage(c, ar))}
-                    alt="" aria-hidden
+                    alt=""
+                    aria-hidden
                     width={352}
                     height={198}
                     loading="lazy"
@@ -377,8 +474,14 @@ export function CaseStudies({ lang, eyebrow }: { lang: Lang; eyebrow?: string })
                   </span>
                 </span>
                 <span className="block bg-card px-2.5 py-2">
-                  <bdi className="block text-sm font-bold leading-snug [unicode-bidi:plaintext]">{c.client}</bdi>
-                  <span className="mt-0.5 block text-[13px] font-medium leading-snug text-muted-foreground">{ar ? serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_ar : serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_en}</span>
+                  <bdi className="block text-sm font-bold leading-snug [unicode-bidi:plaintext]">
+                    {c.client}
+                  </bdi>
+                  <span className="mt-0.5 block text-[13px] font-medium leading-snug text-muted-foreground">
+                    {ar
+                      ? serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_ar
+                      : serviceAreas.find((a) => a.id === c.primaryServiceArea)?.title_en}
+                  </span>
                 </span>
               </button>
             );

@@ -3,7 +3,13 @@ import type { CaseGalleryImage } from "@/lib/case-studies-detail";
 // Pair derivation for the before/after slider, kept out of the
 // component file so Fast Refresh only sees the component there.
 
-export type BeforeAfterPair = { key: string; label_en: string; label_ar: string; before: CaseGalleryImage; after: CaseGalleryImage };
+export type BeforeAfterPair = {
+  key: string;
+  label_en: string;
+  label_ar: string;
+  before: CaseGalleryImage;
+  after: CaseGalleryImage;
+};
 
 const pairLabels: Record<string, { en: string; ar: string }> = {
   home: { en: "Homepage", ar: "الصفحة الرئيسية" },

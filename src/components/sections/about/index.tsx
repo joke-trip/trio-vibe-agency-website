@@ -1,14 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
-import {
-  BarChart3,
-  Fingerprint,
-  Globe2,
-  Link2,
-  PenTool,
-  Search,
-  Sparkles,
-} from "lucide-react";
+import { BarChart3, Fingerprint, Globe2, Link2, PenTool, Search, Sparkles } from "lucide-react";
 import type { Lang } from "@/lib/content.types";
 import { BrandCharacter } from "@/components/ui/brand-character";
 import { detectiveRoles } from "@/lib/detective-system";
@@ -17,6 +9,8 @@ import { Counter } from "@/components/ui/counter";
 import { Cta } from "@/components/ui/cta";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/reveal";
 import { RouteLink as Link } from "@/components/ui/internal-link";
+
+export { AboutTeaser } from "./teaser";
 
 const copy = {
   ar: {
@@ -54,10 +48,19 @@ const copy = {
     howEyebrow: "كيف نشتغل",
     howTitle: "التحليل أولًا. ثم التنفيذ.",
     steps: [
-      { title: "نجمع الأدلة", body: "نفهم العميل والسوق والمنافس، ونراجع ما عندك قبل ما نقترح أي خطوة." },
-      { title: "نربط الخيوط", body: "نحوّل اللي عرفناه إلى رسالة وعرض واتجاه واضح للهوية والمحتوى." },
+      {
+        title: "نجمع الأدلة",
+        body: "نفهم العميل والسوق والمنافس، ونراجع ما عندك قبل ما نقترح أي خطوة.",
+      },
+      {
+        title: "نربط الخيوط",
+        body: "نحوّل اللي عرفناه إلى رسالة وعرض واتجاه واضح للهوية والمحتوى.",
+      },
       { title: "نصنع ونطلق", body: "ننفذ الهوية والمحتوى والحملات بنظام واحد، من غير شغل متقطع." },
-      { title: "نقيس ونحسّن", body: "نتابع النتيجة، ونوضح ما تغيّر، ونبني الخطوة التالية على دليل لا على انطباع." },
+      {
+        title: "نقيس ونحسّن",
+        body: "نتابع النتيجة، ونوضح ما تغيّر، ونبني الخطوة التالية على دليل لا على انطباع.",
+      },
     ],
     teamEyebrow: "تخصصات الفريق",
     teamTitle: "فريق واحد، تخصصات بتكمل بعضها.",
@@ -68,7 +71,10 @@ const copy = {
       { title: "إعلانات أداء", body: "حملات بهدف واضح واختبار وقياس مستمر." },
       { title: "مواقع وتجربة استخدام", body: "صفحات سريعة وواضحة تحوّل الزيارة إلى تواصل." },
       { title: "فيديو وريلز", body: "سكريبت ومونتاج يبدأ بخطاف واضح ويحافظ على انتباه المشاهد." },
-      { title: "تحليل وتقارير", body: "أرقام مفهومة تقول لك أين تذهب ميزانيتك وما الخطوة التالية." },
+      {
+        title: "تحليل وتقارير",
+        body: "أرقام مفهومة تقول لك أين تذهب ميزانيتك وما الخطوة التالية.",
+      },
     ],
     numbersEyebrow: "أرقامنا",
     numbersTitle: "أرقام لها حالات خلفها.",
@@ -92,7 +98,8 @@ const copy = {
     work: "شوف أعمالنا",
     teaserEyebrow: "08 — من نحن",
     teaserTitle: "كل براند عنده قضية. وإحنا بنحقق فيها.",
-    teaserBody: "نجمع الأدلة، نربط الخيوط، ونحوّل الهوية والمحتوى والإعلان إلى نظام واحد يجيب نتيجة تتقاس.",
+    teaserBody:
+      "نجمع الأدلة، نربط الخيوط، ونحوّل الهوية والمحتوى والإعلان إلى نظام واحد يجيب نتيجة تتقاس.",
     teaserCta: "تعرّف علينا",
   },
   en: {
@@ -114,37 +121,68 @@ const copy = {
       {
         title: "A good product nobody sees",
         clue: "The problem is usually reach and message, not the product itself.",
-        action: "We define the right customer, then build identity and content that reach them in the right place.",
+        action:
+          "We define the right customer, then build identity and content that reach them in the right place.",
       },
       {
         title: "Ads spend, nobody completes",
         clue: "Interest exists, but the offer or next step is not clear enough.",
-        action: "We review targeting, offer and landing page, then test a clearer version before increasing spend.",
+        action:
+          "We review targeting, offer and landing page, then test a clearer version before increasing spend.",
       },
       {
         title: "A polished identity that says little",
         clue: "The look is there, but customers cannot tell why they should choose you.",
-        action: "We connect the look to one memorable message and apply it across content, ads and your website.",
+        action:
+          "We connect the look to one memorable message and apply it across content, ads and your website.",
       },
     ],
     howEyebrow: "How we work",
     howTitle: "Analysis first. Then execution.",
     steps: [
-      { title: "Gather evidence", body: "We understand your customer, market and competitors, and review what you already have before proposing a move." },
-      { title: "Connect the threads", body: "We turn what we learn into a clear message, offer and direction for identity and content." },
-      { title: "Create and launch", body: "Identity, content and campaigns are produced as one system, not disconnected pieces." },
-      { title: "Measure and improve", body: "We track the result, explain what changed, and base the next step on evidence." },
+      {
+        title: "Gather evidence",
+        body: "We understand your customer, market and competitors, and review what you already have before proposing a move.",
+      },
+      {
+        title: "Connect the threads",
+        body: "We turn what we learn into a clear message, offer and direction for identity and content.",
+      },
+      {
+        title: "Create and launch",
+        body: "Identity, content and campaigns are produced as one system, not disconnected pieces.",
+      },
+      {
+        title: "Measure and improve",
+        body: "We track the result, explain what changed, and base the next step on evidence.",
+      },
     ],
     teamEyebrow: "Team specialties",
     teamTitle: "One team. Specialties that complete each other.",
-    teamSub: "Every part of your project has a specialist and clear ownership, from the first clue to the final number.",
+    teamSub:
+      "Every part of your project has a specialist and clear ownership, from the first clue to the final number.",
     specialties: [
-      { title: "Strategy & identity", body: "Positioning, message and a visual identity people remember and teams can apply consistently." },
-      { title: "Content & social media", body: "Ideas, writing and design matched to your audience and platforms." },
-      { title: "Performance advertising", body: "Campaigns with a clear objective, structured testing and ongoing measurement." },
+      {
+        title: "Strategy & identity",
+        body: "Positioning, message and a visual identity people remember and teams can apply consistently.",
+      },
+      {
+        title: "Content & social media",
+        body: "Ideas, writing and design matched to your audience and platforms.",
+      },
+      {
+        title: "Performance advertising",
+        body: "Campaigns with a clear objective, structured testing and ongoing measurement.",
+      },
       { title: "Websites & UX", body: "Fast, clear pages that turn visits into conversations." },
-      { title: "Video & reels", body: "Scripts and editing that open with a clear hook and hold attention." },
-      { title: "Analysis & reporting", body: "Readable numbers that show where budget goes and what happens next." },
+      {
+        title: "Video & reels",
+        body: "Scripts and editing that open with a clear hook and hold attention.",
+      },
+      {
+        title: "Analysis & reporting",
+        body: "Readable numbers that show where budget goes and what happens next.",
+      },
     ],
     numbersEyebrow: "Our numbers",
     numbersTitle: "Numbers with cases behind them.",
@@ -157,9 +195,21 @@ const copy = {
     marketsEyebrow: "Markets",
     marketsTitle: "We work with brands in Egypt, Saudi Arabia and the UAE.",
     markets: [
-      { slug: "egypt", name: "Egypt", body: "Identity, content and campaigns for brands selling in Egypt." },
-      { slug: "saudi-arabia", name: "Saudi Arabia", body: "Messages and content shaped for the Saudi market and its audience." },
-      { slug: "uae", name: "UAE", body: "Identity and campaigns for brands operating in the UAE and the Gulf." },
+      {
+        slug: "egypt",
+        name: "Egypt",
+        body: "Identity, content and campaigns for brands selling in Egypt.",
+      },
+      {
+        slug: "saudi-arabia",
+        name: "Saudi Arabia",
+        body: "Messages and content shaped for the Saudi market and its audience.",
+      },
+      {
+        slug: "uae",
+        name: "UAE",
+        body: "Identity and campaigns for brands operating in the UAE and the Gulf.",
+      },
     ],
     ctaEyebrow: "Your next case",
     ctaTitle: "Tell us where your brand stands. We start with the right evidence.",
@@ -168,7 +218,8 @@ const copy = {
     work: "View our work",
     teaserEyebrow: "08 — About us",
     teaserTitle: "Every brand has a case. We investigate it.",
-    teaserBody: "We gather evidence, connect the threads, and turn identity, content and advertising into one measurable system.",
+    teaserBody:
+      "We gather evidence, connect the threads, and turn identity, content and advertising into one measurable system.",
     teaserCta: "Meet Trio Vibe",
   },
 } as const;
@@ -178,7 +229,12 @@ const stepIcons = [Search, Link2, PenTool, BarChart3];
 function RedThread() {
   const reduced = useReducedMotion();
   return (
-    <svg aria-hidden viewBox="0 0 100 4" preserveAspectRatio="none" className="h-3 w-full text-primary/80">
+    <svg
+      aria-hidden
+      viewBox="0 0 100 4"
+      preserveAspectRatio="none"
+      className="h-3 w-full text-primary/80"
+    >
       <motion.path
         d="M0 2 L100 2"
         stroke="currentColor"
@@ -202,8 +258,14 @@ function SectionHeading({ eyebrow, title, sub }: { eyebrow: string; title: strin
           <span aria-hidden className="eyebrow-line h-px w-10 shrink-0 bg-primary" />
           <p className="eyebrow">{eyebrow}</p>
         </div>
-        <h2 className="max-w-4xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">{title}</h2>
-        {sub ? <p className="mt-3 max-w-2xl text-base leading-[1.85] text-muted-foreground sm:text-lg">{sub}</p> : null}
+        <h2 className="max-w-4xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">
+          {title}
+        </h2>
+        {sub ? (
+          <p className="mt-3 max-w-2xl text-base leading-[1.85] text-muted-foreground sm:text-lg">
+            {sub}
+          </p>
+        ) : null}
       </div>
     </Reveal>
   );
@@ -221,8 +283,10 @@ export function AboutPage({ lang }: { lang: Lang }) {
     const rtl = lang === "ar";
     const last = t.cases.length - 1;
     let next: number | null = null;
-    if (event.key === "ArrowDown" || event.key === (rtl ? "ArrowLeft" : "ArrowRight")) next = index === last ? 0 : index + 1;
-    else if (event.key === "ArrowUp" || event.key === (rtl ? "ArrowRight" : "ArrowLeft")) next = index === 0 ? last : index - 1;
+    if (event.key === "ArrowDown" || event.key === (rtl ? "ArrowLeft" : "ArrowRight"))
+      next = index === last ? 0 : index + 1;
+    else if (event.key === "ArrowUp" || event.key === (rtl ? "ArrowRight" : "ArrowLeft"))
+      next = index === 0 ? last : index - 1;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = last;
     if (next === null) return;
@@ -239,42 +303,80 @@ export function AboutPage({ lang }: { lang: Lang }) {
         <div className="relative grid items-center gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
           <Reveal>
             <p className="eyebrow">{t.eyebrow}</p>
-            <h1 className="page-title mt-4 max-w-3xl font-display font-bold leading-[1.18] rtl:leading-[1.4]">{t.title}</h1>
-            <p className="mt-4 max-w-2xl text-base leading-[1.8] text-muted-foreground sm:text-lg sm:leading-[1.8]">{t.intro}</p>
+            <h1 className="page-title mt-4 max-w-3xl font-display font-bold leading-[1.18] rtl:leading-[1.4]">
+              {t.title}
+            </h1>
+            <p className="mt-4 max-w-2xl text-base leading-[1.8] text-muted-foreground sm:text-lg sm:leading-[1.8]">
+              {t.intro}
+            </p>
             <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
-              <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">{t.start}</Cta>
-              <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">{t.work}</Cta>
+              <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">
+                {t.start}
+              </Cta>
+              <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">
+                {t.work}
+              </Cta>
             </div>
           </Reveal>
           <Reveal delay={0.08} className="relative mx-auto w-full max-w-xl">
             <div className="spotlight relative overflow-hidden rounded-[2rem] border border-primary/25 bg-card/70 p-4 shadow-[0_32px_90px_-42px_rgba(0,0,0,0.95)] backdrop-blur sm:p-8">
-              <span aria-hidden className="absolute end-5 top-5 size-3 rounded-full bg-primary shadow-[0_0_18px_oklch(72.3%_0.181_48.5/0.95)]" />
+              <span
+                aria-hidden
+                className="absolute end-5 top-5 size-3 rounded-full bg-primary shadow-[0_0_18px_oklch(72.3%_0.181_48.5/0.95)]"
+              />
               <BrandCharacter
                 src="https://media.triovibe.agency/site/v2/brand/detective-mobile.webp"
-                tag={t.detectiveTag} tagPlacement="overlay"
+                tag={t.detectiveTag}
+                tagPlacement="overlay"
                 eager
-                className="mx-auto w-[min(52vw,200px)] sm:w-[220px] lg:w-[240px]" imgClassName="mx-auto max-h-[430px] w-auto sm:max-h-[520px]"
+                sizes="(max-width: 640px) min(52vw, 200px), (max-width: 1024px) 220px, 240px"
+                className="mx-auto w-[min(52vw,200px)] sm:w-[220px] lg:w-[240px]"
+                imgClassName="mx-auto max-h-[430px] w-auto sm:max-h-[520px]"
               />
               <RedThread />
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm font-semibold">
-                <span className="inline-flex items-center gap-2 text-primary"><Fingerprint className="size-5" />{t.storyTitle}</span>
-                <span dir="ltr" className="text-muted-foreground">TRIO VIBE</span>
+                <span className="inline-flex items-center gap-2 text-primary">
+                  <Fingerprint className="size-5" />
+                  {t.storyTitle}
+                </span>
+                <span dir="ltr" className="text-muted-foreground">
+                  TRIO VIBE
+                </span>
               </div>
             </div>
-            <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/fingerprint-evidence.webp" className="pointer-events-none absolute -top-5 start-5 z-10 hidden w-16 opacity-95 sm:block lg:w-20" />
+            <BrandCharacter
+              src="https://media.triovibe.agency/site/v2/brand/fingerprint-evidence.webp"
+              sizes="(max-width: 1024px) 64px, 80px"
+              className="pointer-events-none absolute -top-5 start-5 z-10 hidden w-16 opacity-95 sm:block lg:w-20"
+            />
           </Reveal>
         </div>
       </section>
 
       <section className="container-site mt-6 sm:mt-10">
         <div className="grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
-          <SectionHeading eyebrow={lang === "ar" ? "ملف القضية" : "The case file"} title={t.storyTitle} />
+          <SectionHeading
+            eyebrow={lang === "ar" ? "ملف القضية" : "The case file"}
+            title={t.storyTitle}
+          />
           <Stagger className="grid gap-4">
             {t.story.map((paragraph, index) => (
-              <StaggerItem key={paragraph} className="spotlight relative overflow-hidden rounded-3xl border border-border bg-card/60 p-5 sm:p-8">
-                <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.9)]" />
-                <span dir="ltr" className="font-display text-sm font-bold text-primary">0{index + 1}</span>
-                <p className={`mt-4 leading-[1.85] text-muted-foreground ${index === 2 ? "font-display text-2xl font-bold leading-[1.85] text-foreground" : "text-base sm:text-lg"}`}>{paragraph}</p>
+              <StaggerItem
+                key={paragraph}
+                className="spotlight relative overflow-hidden rounded-3xl border border-border bg-card/60 p-5 sm:p-8"
+              >
+                <span
+                  aria-hidden
+                  className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.9)]"
+                />
+                <span dir="ltr" className="font-display text-sm font-bold text-primary">
+                  0{index + 1}
+                </span>
+                <p
+                  className={`mt-4 leading-[1.85] text-muted-foreground ${index === 2 ? "font-display text-2xl font-bold leading-[1.85] text-foreground" : "text-base sm:text-lg"}`}
+                >
+                  {paragraph}
+                </p>
               </StaggerItem>
             ))}
           </Stagger>
@@ -286,13 +388,20 @@ export function AboutPage({ lang }: { lang: Lang }) {
         <div className="relative">
           <RedThread />
           <div className="mt-5 grid gap-4 lg:grid-cols-[0.95fr_1.05fr]">
-            <div className="grid gap-3" role="tablist" aria-orientation="vertical" aria-label={t.evidenceEyebrow}>
+            <div
+              className="grid gap-3"
+              role="tablist"
+              aria-orientation="vertical"
+              aria-label={t.evidenceEyebrow}
+            >
               {t.cases.map((item, index) => {
                 const active = activeCase === index;
                 return (
                   <button
                     key={item.title}
-                    ref={(el) => { caseTabRefs.current[index] = el; }}
+                    ref={(el) => {
+                      caseTabRefs.current[index] = el;
+                    }}
                     id={`about-case-tab-${index}`}
                     type="button"
                     role="tab"
@@ -301,17 +410,32 @@ export function AboutPage({ lang }: { lang: Lang }) {
                     tabIndex={active ? 0 : -1}
                     onKeyDown={(event) => onCaseTabKeyDown(event, index)}
                     onClick={() => setActiveCase(index)}
-                    onPointerEnter={(event) => { if (event.pointerType === "mouse") setActiveCase(index); }}
+                    onPointerEnter={(event) => {
+                      if (event.pointerType === "mouse") setActiveCase(index);
+                    }}
                     className={`group relative min-h-20 overflow-hidden rounded-3xl border p-5 text-start transition-[border-color,background-color,transform] duration-300 motion-reduce:transition-none sm:p-6 ${active ? "border-primary/70 bg-card shadow-[0_24px_60px_-34px_rgba(0,0,0,0.95)]" : "border-border bg-card/45 hover:border-primary/40"}`}
                   >
-                    <span aria-hidden className={`absolute end-5 top-5 size-2.5 rounded-full transition-colors ${active ? "bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.95)]" : "bg-muted-foreground/40"}`} />
-                    <span dir="ltr" className="font-display text-[13px] font-bold text-primary">CASE 0{index + 1}</span>
-                    <span className="mt-2 block pe-8 font-display text-xl font-bold leading-8 sm:text-2xl">{item.title}</span>
+                    <span
+                      aria-hidden
+                      className={`absolute end-5 top-5 size-2.5 rounded-full transition-colors ${active ? "bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.95)]" : "bg-muted-foreground/40"}`}
+                    />
+                    <span dir="ltr" className="font-display text-[13px] font-bold text-primary">
+                      CASE 0{index + 1}
+                    </span>
+                    <span className="mt-2 block pe-8 font-display text-xl font-bold leading-8 sm:text-2xl">
+                      {item.title}
+                    </span>
                   </button>
                 );
               })}
             </div>
-            <div id="about-case-panel" role="tabpanel" aria-labelledby={`about-case-tab-${activeCase}`} tabIndex={0} className="spotlight relative min-h-64 overflow-hidden rounded-[2rem] border border-primary/30 bg-card p-5 sm:p-9">
+            <div
+              id="about-case-panel"
+              role="tabpanel"
+              aria-labelledby={`about-case-tab-${activeCase}`}
+              tabIndex={0}
+              className="spotlight relative min-h-64 overflow-hidden rounded-[2rem] border border-primary/30 bg-card p-5 sm:p-9"
+            >
               <div aria-hidden className="hero-glow" />
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -323,15 +447,25 @@ export function AboutPage({ lang }: { lang: Lang }) {
                   className="relative z-10 pb-16 sm:pb-20"
                 >
                   <Sparkles className="size-8 text-primary" />
-                  <h3 className="mt-6 font-display text-3xl font-bold leading-[1.85]">{current.title}</h3>
-                  <p className="mt-5 text-base leading-[1.85] text-muted-foreground sm:text-lg">{current.clue}</p>
+                  <h3 className="mt-6 font-display text-3xl font-bold leading-[1.85]">
+                    {current.title}
+                  </h3>
+                  <p className="mt-5 text-base leading-[1.85] text-muted-foreground sm:text-lg">
+                    {current.clue}
+                  </p>
                   <div className="mt-7 border-t border-dashed border-primary/40 pt-6">
                     <p className="eyebrow">{lang === "ar" ? "خطوتنا" : "Our move"}</p>
-                    <p className="mt-3 text-lg font-semibold leading-[1.85] text-foreground">{current.action}</p>
+                    <p className="mt-3 text-lg font-semibold leading-[1.85] text-foreground">
+                      {current.action}
+                    </p>
                   </div>
                 </motion.div>
               </AnimatePresence>
-              <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/bullet-target.webp" className="pointer-events-none absolute -bottom-6 end-2 w-20 opacity-55 sm:w-24" />
+              <BrandCharacter
+                src="https://media.triovibe.agency/site/v2/brand/bullet-target.webp"
+                sizes="(max-width: 640px) 80px, 96px"
+                className="pointer-events-none absolute -bottom-6 end-2 w-20 opacity-55 sm:w-24"
+              />
             </div>
           </div>
         </div>
@@ -343,13 +477,21 @@ export function AboutPage({ lang }: { lang: Lang }) {
           {t.steps.map((step, index) => {
             const Icon = stepIcons[index] ?? Search;
             return (
-              <StaggerItem key={step.title} className="spotlight group relative overflow-hidden rounded-3xl border border-border bg-card/60 p-5 transition-colors hover:border-primary/50 sm:p-7">
-                <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.9)]" />
+              <StaggerItem
+                key={step.title}
+                className="spotlight group relative overflow-hidden rounded-3xl border border-border bg-card/60 p-5 transition-colors hover:border-primary/50 sm:p-7"
+              >
+                <span
+                  aria-hidden
+                  className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.9)]"
+                />
                 <div className="flex items-center justify-between gap-4">
                   <span className="grid size-12 place-items-center rounded-2xl border border-primary/35 bg-primary/10 text-primary transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none">
                     <Icon className="size-6" />
                   </span>
-                  <span dir="ltr" className="font-display text-3xl font-bold text-primary/80">0{index + 1}</span>
+                  <span dir="ltr" className="font-display text-3xl font-bold text-primary/80">
+                    0{index + 1}
+                  </span>
                 </div>
                 <h3 className="mt-7 font-display text-2xl font-bold">{step.title}</h3>
                 <p className="mt-3 leading-[1.85] text-muted-foreground">{step.body}</p>
@@ -377,7 +519,14 @@ export function AboutPage({ lang }: { lang: Lang }) {
               className={`spotlight border-border p-5 sm:p-7 lg:p-8 ${index % 2 === 0 ? "border-e" : ""} ${index < 2 ? "border-b lg:border-b-0" : ""} ${index < 3 ? "lg:border-e" : "lg:border-e-0"}`}
             >
               <p className="stat-value font-display font-bold text-primary">
-                <Counter value={stat.value} prefix={stat.prefix} suffix={stat.suffix} minIntegerDigits={stat.digits} delay={index * 0.09} lang={lang} />
+                <Counter
+                  value={stat.value}
+                  prefix={stat.prefix}
+                  suffix={stat.suffix}
+                  minIntegerDigits={stat.digits}
+                  delay={index * 0.09}
+                  lang={lang}
+                />
               </p>
               <p className="mt-3 text-sm font-semibold leading-6">{stat.label}</p>
             </StaggerItem>
@@ -390,8 +539,15 @@ export function AboutPage({ lang }: { lang: Lang }) {
         <Stagger className="grid gap-4 md:grid-cols-3">
           {t.markets.map((market) => (
             <StaggerItem key={market.slug}>
-              <Link to="/$lang/markets/$market" params={{ lang, market: market.slug }} className="spotlight group relative block min-h-32 overflow-hidden rounded-3xl border border-border bg-card/60 p-5 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:min-h-36 sm:p-7">
-                <span aria-hidden className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.9)]" />
+              <Link
+                to="/$lang/markets/$market"
+                params={{ lang, market: market.slug }}
+                className="spotlight group relative block min-h-32 overflow-hidden rounded-3xl border border-border bg-card/60 p-5 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:min-h-36 sm:p-7"
+              >
+                <span
+                  aria-hidden
+                  className="absolute end-5 top-5 size-2.5 rounded-full bg-primary shadow-[0_0_14px_oklch(72.3%_0.181_48.5/0.9)]"
+                />
                 <Globe2 className="size-8 text-primary transition-transform duration-300 group-hover:rotate-12 motion-reduce:transition-none" />
                 <h3 className="mt-5 font-display text-3xl font-bold sm:mt-8">{market.name}</h3>
                 <p className="mt-3 max-w-sm leading-[1.85] text-muted-foreground">{market.body}</p>
@@ -404,47 +560,33 @@ export function AboutPage({ lang }: { lang: Lang }) {
       <section className="container-site mt-6 sm:mt-10">
         <Reveal className="relative overflow-hidden rounded-[2rem] border border-primary/30 bg-card px-5 py-7 text-center sm:px-28 sm:py-12 lg:px-36">
           <div aria-hidden className="hero-glow" />
-          <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/chess-queen.webp" className="pointer-events-none absolute bottom-4 start-4 z-0 hidden w-16 opacity-90 md:block lg:w-20" />
-          <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/briefcase-growth.webp" className="pointer-events-none absolute end-4 top-4 z-0 hidden w-20 opacity-90 md:block lg:w-24" />
+          <BrandCharacter
+            src="https://media.triovibe.agency/site/v2/brand/chess-queen.webp"
+            sizes="(max-width: 1024px) 64px, 80px"
+            className="pointer-events-none absolute bottom-4 start-4 z-0 hidden w-16 opacity-90 md:block lg:w-20"
+          />
+          <BrandCharacter
+            src="https://media.triovibe.agency/site/v2/brand/briefcase-growth.webp"
+            sizes="(max-width: 1024px) 80px, 96px"
+            className="pointer-events-none absolute end-4 top-4 z-0 hidden w-20 opacity-90 md:block lg:w-24"
+          />
           <p className="eyebrow relative z-10">{t.ctaEyebrow}</p>
-          <h2 className="relative z-10 mx-auto mt-4 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.35] rtl:leading-[1.55]">{t.ctaTitle}</h2>
-          <p className="relative z-10 mx-auto mt-5 max-w-2xl leading-[1.85] text-muted-foreground">{t.ctaBody}</p>
+          <h2 className="relative z-10 mx-auto mt-4 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.35] rtl:leading-[1.55]">
+            {t.ctaTitle}
+          </h2>
+          <p className="relative z-10 mx-auto mt-5 max-w-2xl leading-[1.85] text-muted-foreground">
+            {t.ctaBody}
+          </p>
           <div className="relative z-10 mt-8 grid gap-3 sm:flex sm:flex-wrap sm:justify-center">
-            <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">{t.start}</Cta>
-            <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">{t.work}</Cta>
+            <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">
+              {t.start}
+            </Cta>
+            <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">
+              {t.work}
+            </Cta>
           </div>
         </Reveal>
       </section>
     </main>
-  );
-}
-
-export function AboutTeaser({ lang }: { lang: Lang }) {
-  const t = copy[lang];
-  return (
-    <section id="about" className="container-site py-4 sm:py-12 lg:py-16">
-      <Reveal className="spotlight relative overflow-hidden rounded-[2rem] border border-primary/25 bg-card/70 p-5 sm:p-10 lg:p-12">
-        <div aria-hidden className="hero-glow" />
-        <div className="relative grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-          <div>
-            <p className="eyebrow">{t.teaserEyebrow}</p>
-            <h2 className="mt-4 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,2.75rem)] font-bold leading-[1.3] rtl:leading-[1.5]">{t.teaserTitle}</h2>
-            <p className="mt-5 max-w-2xl text-base leading-[1.85] text-muted-foreground sm:text-lg">{t.teaserBody}</p>
-            <div className="mt-7 flex flex-wrap gap-2">
-              {(lang === "ar" ? ["هوية", "محتوى", "إعلان", "قياس"] : ["Identity", "Content", "Advertising", "Measurement"]).map((item) => (
-                <span key={item} className="rounded-full border border-primary/30 bg-black/35 px-4 py-2 text-sm font-semibold text-primary">{item}</span>
-              ))}
-            </div>
-            <div className="mt-8">
-              <Cta href={`/${lang}/about`}>{t.teaserCta}</Cta>
-            </div>
-          </div>
-          <div className="relative mx-auto w-full max-w-sm">
-            <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/detective-casefile.webp" tag={t.detectiveTag} tagPlacement="overlay" className="mx-auto w-[min(62vw,260px)]" />
-            <BrandCharacter src="https://media.triovibe.agency/site/v2/brand/evidence-board.webp" className="pointer-events-none absolute -bottom-2 end-0 w-20 opacity-90 sm:w-24" />
-          </div>
-        </div>
-      </Reveal>
-    </section>
   );
 }

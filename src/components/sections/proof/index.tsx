@@ -99,7 +99,10 @@ export function Proof({
     const el = rowRef.current;
     if (!el) return;
     const rtl = getComputedStyle(el).direction === "rtl";
-    el.scrollBy({ left: dir * (rtl ? -1 : 1) * Math.min(el.clientWidth * 0.85, 480), behavior: "smooth" });
+    el.scrollBy({
+      left: dir * (rtl ? -1 : 1) * Math.min(el.clientWidth * 0.85, 480),
+      behavior: "smooth",
+    });
   };
 
   if (compact) {
@@ -163,7 +166,9 @@ export function Proof({
             />
             <div className="p-5 sm:p-6">
               <p className="eyebrow">{localized(item, "category", lang)}</p>
-              <h3 className="mt-3 font-display text-2xl font-bold sm:text-3xl">{localized(item, "title", lang)}</h3>
+              <h3 className="mt-3 font-display text-2xl font-bold sm:text-3xl">
+                {localized(item, "title", lang)}
+              </h3>
               <p className="mt-3 text-base leading-8 text-muted-foreground [unicode-bidi:plaintext] sm:mt-4">
                 {localized(item, "description", lang)}
               </p>
