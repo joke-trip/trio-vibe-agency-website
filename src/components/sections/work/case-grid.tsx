@@ -161,18 +161,18 @@ export function CaseGrid({
                     className="aspect-[16/10] w-full select-none object-contain object-center"
                   />
                 </span>
-                <span className="flex flex-1 flex-col p-4 sm:p-5">
-                  <span className="block min-h-10 text-[13px] font-bold uppercase leading-5 ltr:tracking-[0.14em] text-muted-foreground [unicode-bidi:plaintext]">
+                <span className="flex flex-1 flex-col p-4 text-start sm:p-5">
+                  <span className="block min-h-10 text-start text-[13px] font-bold uppercase leading-5 ltr:tracking-[0.14em] text-muted-foreground [unicode-bidi:isolate]">
                     {ar ? item.sector_ar : item.sector_en}
                     <span aria-hidden className="mx-1.5 text-primary">
                       ·
                     </span>
                     {ar ? item.market_ar : item.market_en}
                   </span>
-                  <h3 className="type-card-title mt-2 text-foreground [unicode-bidi:plaintext]">
+                  <h3 className="type-card-title mt-2 text-start text-foreground [unicode-bidi:isolate]">
                     <bdi>{item.client}</bdi>
                   </h3>
-                  <span className="mt-2 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-muted-foreground [unicode-bidi:plaintext]">
+                  <span className="mt-2 line-clamp-3 min-h-[4.5rem] text-start text-sm leading-6 text-muted-foreground [unicode-bidi:isolate]">
                     {metric ? (
                       <>
                         <bdi dir="ltr" className="font-display text-base font-black text-primary">
@@ -186,7 +186,7 @@ export function CaseGrid({
                       item.services_en
                     )}
                   </span>
-                  <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-primary">
+                  <span className="mt-auto inline-flex items-center gap-1.5 self-start pt-4 text-start text-sm font-semibold text-primary">
                     {ar ? "افتح الحالة" : "Open the case"}
                     <ArrowUpRight
                       aria-hidden

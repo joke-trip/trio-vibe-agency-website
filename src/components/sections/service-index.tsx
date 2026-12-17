@@ -331,7 +331,7 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <div className="mt-12 space-y-14">
+      <div className="mt-8 space-y-12">
         {GROUPS.map((group, groupIndex) => {
           const visual = GROUP_VISUALS[group.key]!;
           const GroupIcon = visual.icon;
@@ -342,14 +342,14 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
               aria-labelledby={`services-${group.key}-title`}
               className="scroll-mt-28"
             >
-              <div className="flex items-center gap-3 sm:gap-5">
+              <div className="flex items-center gap-3 sm:me-auto sm:max-w-5xl sm:gap-5 sm:rounded-[var(--radius-panel-lg)] sm:border sm:border-[var(--card-border-accent)] sm:bg-[var(--card-bg-soft)] sm:p-5 sm:shadow-[var(--shadow-board)]">
                 <span
                   dir="ltr"
                   className="grid size-12 shrink-0 place-items-center rounded-2xl border border-primary/60 bg-black type-card-title tabular-nums text-primary sm:size-16 sm:text-xl gap-4"
                 >
                   {String(groupIndex + 1).padStart(2, "0")}
                 </span>
-                <div className="min-w-0 flex-1">
+                <div className="order-2 min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <GroupIcon aria-hidden className="size-5 shrink-0 text-primary sm:size-6" />
                     <AnimatedHeading
@@ -358,7 +358,7 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
                       className="type-title min-w-0 flex-1 basis-48 [text-wrap:pretty]"
                     />
                   </div>
-                  <p className="type-body mt-1.5 max-w-2xl text-foreground/80">
+                  <p className="type-body mt-1.5 max-w-4xl text-foreground/80">
                     {ar ? group.intro_ar : group.intro_en}{" "}
                     <span className="whitespace-nowrap font-semibold text-primary">
                       · {group.items.length} {serviceWord(group.items.length, ar)}
@@ -368,14 +368,14 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
                 <img
                   src={visual.image}
                   srcSet={brandSrcSet(visual.image)}
-                  sizes="80px"
+                  sizes="96px"
                   alt=""
                   aria-hidden
-                  width={160}
-                  height={192}
+                  width={192}
+                  height={256}
                   loading="lazy"
                   decoding="async"
-                  className="hidden h-24 w-20 shrink-0 object-contain sm:block"
+                  className="order-1 hidden h-32 w-24 shrink-0 object-contain sm:block"
                 />
               </div>
               <ol className="mt-5 divide-y divide-primary/15 border-y border-primary/25">

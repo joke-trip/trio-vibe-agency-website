@@ -79,21 +79,26 @@ export function DetectiveRoleBadge({ role, lang }: { role: DetectiveRole; lang: 
     <span
       data-brand-tag
       data-tag-placement="badge"
-      className="inline-flex min-h-9 max-w-full items-center gap-2 whitespace-normal rounded-full border border-primary/40 bg-black/70 py-1 pe-3.5 ps-1.5 text-[13px] font-bold leading-[1.45] text-primary backdrop-blur-sm [hyphens:none] [overflow-wrap:normal] [word-break:normal]"
+      className="inline-flex min-h-11 max-w-full items-center gap-2 whitespace-normal rounded-full border border-primary/40 bg-black/70 py-1 pe-3.5 ps-1 text-[13px] font-bold leading-[1.45] text-primary backdrop-blur-sm [hyphens:none] [overflow-wrap:normal] [word-break:normal]"
     >
-      <img
-        src={role.detective}
-        srcSet={brandSrcSet(role.detective)}
-        sizes="28px"
-        alt=""
+      <span
         aria-hidden
-        width={48}
-        height={56}
-        loading="lazy"
-        decoding="async"
-        fetchPriority="low"
-        className="h-8 w-7 shrink-0 object-contain object-bottom"
-      />
+        className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border border-primary/30 bg-black/50"
+      >
+        <img
+          src={role.detective}
+          srcSet={brandSrcSet(role.detective)}
+          sizes="24px"
+          alt=""
+          aria-hidden
+          width={48}
+          height={56}
+          loading="lazy"
+          decoding="async"
+          fetchPriority="low"
+          className="h-7 w-6 object-contain object-bottom"
+        />
+      </span>
       {ar ? role.title_ar : role.title_en}
     </span>
   );

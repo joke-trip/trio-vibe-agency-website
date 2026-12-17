@@ -316,7 +316,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
               <BrandCharacter
                 src="https://media.triovibe.agency/site/v2/brand/detective-mobile.webp"
                 tag={t.detectiveTag}
-                tagPlacement="overlay"
+                tagPlacement="caption"
                 eager
                 sizes="(max-width: 640px) min(52vw, 200px), (max-width: 1024px) 220px, 240px"
                 className="mx-auto w-[min(52vw,200px)] sm:w-[220px] lg:w-[240px]"
