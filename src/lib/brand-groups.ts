@@ -458,3 +458,15 @@ export function brandForMedia(item: Media, sectorSlug: string): BrandGroup | nul
 export function brandsForSector(sectorSlug: string) {
   return BRAND_GROUPS.filter((g) => g.sectorSlug === sectorSlug);
 }
+
+/**
+ * Whether a localised caption next to the logo would repeat a name that
+ * is already legible inside the rendered asset. Mark-cropped and
+ * mark-only assets need the caption; wordmark assets do not, and the
+ * Majaz calligraphy already reads مجاز in Arabic (the English caption
+ * is a transliteration, not a repeat).
+ */
+export function brandCaptionRepeatsLogo(slug: string, lang: "ar" | "en"): boolean {
+  if (slug === "majaz") return lang === "ar";
+  return slug === "rosel" || slug === "coterie" || slug === "weboost";
+}

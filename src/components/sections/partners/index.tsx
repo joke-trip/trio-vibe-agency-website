@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pause, Play } from "lucide-react";
 import type { Lang } from "@/lib/content.types";
-import { BRAND_GROUPS } from "@/lib/brand-groups";
+import { BRAND_GROUPS, brandCaptionRepeatsLogo } from "@/lib/brand-groups";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { AnimatedHeading } from "@/components/ui/motion-extras";
 import { RouteLink as Link } from "@/components/ui/internal-link";
@@ -74,17 +74,16 @@ export function Partners({ lang }: { lang: Lang }) {
       >
         <div
           className={`marquee-track flex w-max items-center ${userPaused || touchPaused || hoverPaused ? "is-paused" : ""}`}
-          style={{ animationDuration: "70s" }}
         >
-          {[0, 1].map((copy) => (
+          {[0, 1, 2].map((copy) => (
             <div
               key={copy}
-              aria-hidden={copy === 1 || undefined}
-              className="flex shrink-0 items-center"
+              aria-hidden={copy > 0 || undefined}
+              className="marquee-group flex shrink-0 items-center"
             >
               {brands.map((brand, brandIndex) => {
                 const index = copy * brands.length + brandIndex;
-                const duplicate = copy === 1;
+                const duplicate = copy > 0;
                 const name = ar ? brand.name_ar : brand.name_en;
                 return (
                   <Link
@@ -99,8 +98,13 @@ export function Partners({ lang }: { lang: Lang }) {
                     className="group me-4 flex min-h-44 w-40 shrink-0 flex-col items-center justify-start gap-2.5 rounded-2xl px-2 py-2.5 transition-colors hover:bg-card/60 focus-visible:bg-card/60 sm:me-6 sm:min-h-48 sm:w-48"
                   >
                     <BrandLogo brand={brand} lang={lang} eager priority={index < 8} />
+                    {/* Caption is the single visible name next to a
+                        mark-only logo; wordmark assets already read as
+                        the name, so their caption stays empty (the
+                        link aria-label still carries the localised
+                        name) instead of printing it twice. */}
                     <span className="flex min-h-[3.75rem] max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
-                      {name}
+                      {brandCaptionRepeatsLogo(brand.slug, lang) ? "" : name}
                     </span>
                   </Link>
                 );

@@ -7,11 +7,11 @@ const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 const css = read("src/styles.css");
 
 describe("iPhone acceptance blockers 2026-12-17", () => {
-  it("logo marquee: no masked viewport, two explicit groups, 3d loop", () => {
+  it("logo marquee: no masked viewport, three explicit groups, 3d loop", () => {
     expect(css).not.toContain("mask-image: linear-gradient(to right, transparent, black 2%");
-    expect(css).toContain("transform: translate3d(-50%, 0, 0)");
+    expect(css).toContain("transform: translate3d(-100%, 0, 0)");
     const partners = read("src/components/sections/partners/index.tsx");
-    expect(partners).toContain("{[0, 1].map((copy)");
+    expect(partners).toContain("{[0, 1, 2].map((copy)");
     expect(partners).toContain("eager priority={index < 8}");
     // Failed logos reveal the fallback name instead of a dark placeholder.
     expect(read("src/routes/__root.tsx")).toContain('includes("/brand-logos/")');

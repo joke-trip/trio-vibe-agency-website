@@ -377,16 +377,21 @@ html[dir="rtl"] .ltr {
   unicode-bidi: isolate;
 }
 
+/* Each partners group animates by its own width: three identical groups
+   side by side, every group travelling exactly one group-width, so the
+   viewport stays covered at every phase and no single animated layer is
+   wider than one group (iOS Safari can blank tiles of a very wide
+   transformed track, which read as side gaps on real devices). */
 @keyframes marquee-ltr {
   from {
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(-100%, 0, 0);
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .marquee-track:hover {
+  .marquee-track:hover .marquee-group {
     animation-play-state: paused;
   }
 }
@@ -684,12 +689,12 @@ section[id] {
   font-weight: 700;
   color: var(--brand-orange-soft);
 }
-.marquee-viewport:focus-within .marquee-track,
-.marquee-viewport:active .marquee-track {
+.marquee-viewport:focus-within .marquee-group,
+.marquee-viewport:active .marquee-group {
   animation-play-state: paused;
 }
 @media (hover: hover) and (pointer: fine) {
-  .marquee-viewport:hover .marquee-track {
+  .marquee-viewport:hover .marquee-group {
     animation-play-state: paused;
   }
 }
@@ -987,11 +992,11 @@ img {
 }
 
 /* --- Home/work/motion pass 2026-12-13 (subagent scope) --- */
-.marquee-track.is-paused {
+.marquee-track.is-paused .marquee-group {
   animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track {
+  .marquee-group {
     animation: none !important;
   }
 }
@@ -1564,9 +1569,11 @@ a {
   min-width: 0;
 }
 .marquee-track {
-  animation: marquee-ltr 38s linear infinite;
   width: max-content;
   max-width: none;
+}
+.marquee-group {
+  animation: marquee-ltr 70s linear infinite;
   backface-visibility: hidden;
 }
 
@@ -4964,20 +4971,20 @@ html.tv-loader-done .loading-screen {
   .hero-detective-figure {
     animation-duration: 6s;
   }
-  .marquee-track {
+  .marquee-group {
     animation-duration: 64s;
   }
   .hdr-tape-track {
     animation-duration: 34s;
   }
 }
-html.tab-hidden .marquee-track,
+html.tab-hidden .marquee-group,
 html.tab-hidden .hdr-tape-track,
 html.tab-hidden .welcome3d * {
   animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track,
+  .marquee-group,
   .hdr-tape-track,
   .welcome3d *,
   .hero-glow,
@@ -5049,6 +5056,12 @@ html.tab-hidden .welcome3d * {
 .partners-viewport::after {
   right: 0;
   background: linear-gradient(to left, #050403, transparent);
+}
+@media (max-width: 640px) {
+  .partners-viewport::before,
+  .partners-viewport::after {
+    width: 0.75rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .partners-viewport {

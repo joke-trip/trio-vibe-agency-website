@@ -4,35 +4,69 @@ import type { Media } from "@/lib/content.types";
 
 // Transparent, colour-unified logo extracted from the brand's own archive
 // artwork, served as WebP from R2 (media.triovibe.agency/site/v2/
-// brand-logos/<slug>.webp): only the mark is visible, in one unified
-// Trio Vibe warm white (#FFF7ED), with no rectangular background. The
-// brand name renders only if the image fails to load, never behind a
-// transparent logo. Admin media overrides keep working for grouping/
-// naming; unknown custom slugs fall back to the name.
-/** Intrinsic logo aspect sizes for width/height attrs (ratios, ~320px assets). */
+// brand-logos/<slug>.webp), in one unified Trio Vibe warm white (#FFF7ED)
+// with no rectangular background.
+//
+// Most extracted assets bake the brand name into the artwork itself, so
+// rendering the whole asset next to a localised caption printed the name
+// twice ("ghost" duplicate names in the partners strip, real-device
+// acceptance 2026-12-17). Where the mark separates cleanly from the baked
+// name, LOGO_MARK_CROP shows only the mark region of the same asset via
+// an SVG viewBox (no redrawn or invented logo) and the localised caption
+// beside it is the single visible name. Wordmark-only assets (Rosel,
+// Coterie, WEBOOST) and the Arabic calligraphy mark (Majaz) keep the
+// full asset; partners/index.tsx suppresses the caption there instead
+// of repeating the name. The name fallback renders only if the image
+// actually fails to load, never behind a transparent logo. Admin media
+// overrides keep working for grouping/naming; unknown custom slugs fall
+// back to the name.
+/** Intrinsic asset sizes in px (verified against the R2 files). */
 const LOGO_DIMS: Record<string, [number, number]> = {
-  "alkhalid-clinic": [512, 399],
-  "anchor-construction": [512, 469],
-  "angy-clinics": [474, 501],
-  baqiyat: [512, 470],
-  "comfort-serve": [512, 259],
-  coterie: [512, 156],
-  "dr-ahmed-gamal": [498, 330],
-  "dr-marwa-el-sayed": [507, 512],
-  "dr-mohamed-hegazy": [512, 273],
-  "dr-nader-dawoud": [500, 512],
-  elharam: [512, 463],
-  "ever-young": [512, 197],
-  geely: [512, 291],
-  "liver-kidney-association": [462, 456],
+  "alkhalid-clinic": [320, 249],
+  "anchor-construction": [320, 293],
+  "angy-clinics": [333, 352],
+  baqiyat: [320, 294],
+  "comfort-serve": [320, 162],
+  coterie: [320, 98],
+  "dr-ahmed-gamal": [320, 212],
+  "dr-marwa-el-sayed": [320, 323],
+  "dr-mohamed-hegazy": [320, 171],
+  "dr-nader-dawoud": [320, 328],
+  elharam: [320, 289],
+  "ever-young": [320, 123],
+  geely: [320, 182],
+  "liver-kidney-association": [320, 316],
   majaz: [378, 309],
-  "marvy-clinic": [341, 512],
-  "monsef-eye-clinic": [512, 136],
-  osg: [338, 512],
-  "pure-cosmetics": [512, 414],
-  rosel: [512, 258],
-  weboost: [512, 93],
-  youth: [512, 237],
+  "marvy-clinic": [234, 352],
+  "monsef-eye-clinic": [320, 85],
+  osg: [232, 352],
+  "pure-cosmetics": [320, 259],
+  rosel: [320, 161],
+  weboost: [320, 58],
+  youth: [320, 148],
+};
+
+/**
+ * Mark-only crop rectangles [x, y, width, height] in asset pixels, taken
+ * from the alpha-channel separation between mark and baked name in each
+ * asset (row/column occupancy gaps). Slugs absent here have no separable
+ * mark: their asset is a wordmark or calligraphy that is the name.
+ */
+const LOGO_MARK_CROP: Record<string, [number, number, number, number]> = {
+  "alkhalid-clinic": [0, 0, 320, 166],
+  "anchor-construction": [0, 0, 320, 199],
+  "angy-clinics": [86, 0, 134, 266],
+  "comfort-serve": [105, 0, 110, 121],
+  "dr-ahmed-gamal": [62, 0, 186, 176],
+  "dr-marwa-el-sayed": [0, 0, 320, 242],
+  "dr-mohamed-hegazy": [106, 0, 106, 118],
+  "ever-young": [0, 0, 66, 123],
+  geely: [0, 0, 320, 114],
+  "marvy-clinic": [0, 0, 234, 258],
+  "monsef-eye-clinic": [0, 0, 106, 85],
+  osg: [0, 0, 232, 290],
+  "pure-cosmetics": [77, 0, 148, 162],
+  youth: [0, 0, 158, 148],
 };
 
 export function BrandLogo({
@@ -58,12 +92,14 @@ export function BrandLogo({
         ? "h-14 w-28 sm:h-16 sm:w-32"
         : "h-24 w-36 sm:h-28 sm:w-44";
   // Optical sizing: a 5.5:1 wordmark and a square emblem in the same box
-  // read at wildly different sizes. The img fills the plate and
-  // object-contain fits it; plate padding per aspect bucket equalises
-  // visual weight (wide marks get vertical room taken away, tall marks
-  // get horizontal room taken away), centred on one unified plate.
-  const [w, h] = LOGO_DIMS[brand.slug] ?? [512, 512];
-  const aspect = w / h;
+  // read at wildly different sizes. The mark fills the plate and
+  // preserveAspectRatio="meet" fits it; plate padding per aspect bucket
+  // equalises visual weight (wide marks get vertical room taken away,
+  // tall marks get horizontal room taken away), centred on one plate.
+  const [w, h] = LOGO_DIMS[brand.slug] ?? [320, 320];
+  const crop = LOGO_MARK_CROP[brand.slug];
+  const [cx, cy, cw, ch] = crop ?? [0, 0, w, h];
+  const aspect = cw / ch;
   const bucket = aspect >= 3.5 ? 0 : aspect >= 2.2 ? 1 : aspect >= 1.4 ? 2 : aspect >= 0.9 ? 3 : 4;
   const pad = {
     xs: ["px-1.5 py-2.5", "px-1.5 py-2", "px-2 py-1.5", "px-4 py-1", "px-5 py-1"],
@@ -85,21 +121,29 @@ export function BrandLogo({
         >
           {name}
         </span>
-      ) : null}
-      <img
-        src={`https://media.triovibe.agency/site/v2/brand-logos/${brand.slug}.webp`}
-        alt={lang === "ar" ? `شعار ${name}` : `${name} logo`}
-        width={w}
-        height={h}
-        loading={eager ? "eager" : "lazy"}
-        decoding="async"
-        fetchPriority={priority ? "high" : "low"}
-        className={`absolute inset-0 h-full w-full object-contain ${pad}`}
-        onError={(event) => {
-          event.currentTarget.style.display = "none";
-          setFailed(true);
-        }}
-      />
+      ) : (
+        <span aria-hidden className={`absolute inset-0 block ${pad}`}>
+          <svg
+            viewBox={`${cx} ${cy} ${cw} ${ch}`}
+            preserveAspectRatio="xMidYMid meet"
+            className="block h-full w-full"
+            focusable="false"
+          >
+            <image
+              href={`https://media.triovibe.agency/site/v2/brand-logos/${brand.slug}.webp`}
+              width={w}
+              height={h}
+              // SVG <image> has no loading/fetchPriority attributes; the
+              // partners strip is below the fold and every logo is a
+              // small WebP, so eager/priority only gate the error
+              // fallback timing, not the request.
+              data-eager={eager || undefined}
+              data-priority={priority || undefined}
+              onError={() => setFailed(true)}
+            />
+          </svg>
+        </span>
+      )}
     </span>
   );
 }

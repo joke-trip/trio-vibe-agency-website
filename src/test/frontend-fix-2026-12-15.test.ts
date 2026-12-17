@@ -22,9 +22,12 @@ describe("frontend fix round 2026-12-15", () => {
     const slug = read("src/routes/$lang.work.case.$slug.tsx");
     expect(slug).toContain("setPlaying(true)");
   });
-  it("partner logos lazy except first strip items, with name fallback", () => {
+  it("partner logos render mark crops via SVG image, with name fallback", () => {
     const logo = read("src/components/ui/brand-logo.tsx");
-    expect(logo).toContain('loading={eager ? "eager":"lazy"}');
+    // SVG <image> has no lazy loading; every strip logo is a small WebP
+    // and loading them all prevents blank plates mid-marquee.
+    expect(logo).toContain("<image");
+    expect(logo).toContain("onError={()=> setFailed(true)}");
     expect(read("src/components/sections/partners/index.tsx")).toContain(
       "eager priority={index < 8}",
     );
