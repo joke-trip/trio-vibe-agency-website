@@ -79,44 +79,16 @@ export function Welcome3D({
   );
   const sheenX = useTransform(px, [0, 1], ["-45%", "45%"]);
   const chips = ar ? ["الهوية", "المحتوى", "النمو"] : ["Identity", "Content", "Growth"];
-  const [interacting, setInteracting] = useState(false);
-  const resumeTimer = useRef<number | undefined>(undefined);
   const pointerDown = useRef(false);
   const paused = userPaused || !inView;
-  // Touch devices: gentle autonomous 3D drift so the scene moves on its
-  // own; a finger drag overrides it via onPointer below.
-  useEffect(() => {
-    if (reduced || paused || interacting || typeof window === "undefined") return;
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const controls = [
-      animate(px, [0.5, 0.62, 0.5, 0.38, 0.5], {
-        duration: 10,
-        repeat: Infinity,
-        ease: "easeInOut",
-      }),
-      animate(py, [0.5, 0.4, 0.54, 0.6, 0.5], {
-        duration: 12,
-        repeat: Infinity,
-        ease: "easeInOut",
-      }),
-    ];
-    return () => controls.forEach((c) => c.stop());
-  }, [reduced, paused, interacting, px, py]);
   const release = () => {
     pointerDown.current = false;
-    // Spring back to centre, then resume the autonomous drift shortly
-    // after — touch must never leave the hologram stuck tilted.
+    // Spring back to centre — touch must never leave the hologram stuck tilted.
     animate(px, 0.5, { type: "spring", stiffness: 90, damping: 14 });
     animate(py, 0.5, { type: "spring", stiffness: 90, damping: 14 });
-    window.clearTimeout(resumeTimer.current);
-    resumeTimer.current = window.setTimeout(() => setInteracting(false), 1400);
   };
   const onPointer = (e: React.PointerEvent) => {
-    if (e.pointerType === "touch") {
-      if (!pointerDown.current) return; // never fight vertical scroll
-      window.clearTimeout(resumeTimer.current);
-      setInteracting(true);
-    }
+    if (e.pointerType === "touch" && !pointerDown.current) return; // never fight vertical scroll
     if (reduced || userPaused || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     if (!Number.isFinite(e.clientX) || !rect.width) return;

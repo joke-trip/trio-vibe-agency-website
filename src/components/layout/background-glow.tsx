@@ -23,11 +23,7 @@ export function BackgroundGlow() {
       { rootMargin: "0px" },
     );
     const scan = () =>
-      document
-        .querySelectorAll(
-          ".evidence-figure,.marquee-track,.welcome3d,.hero-detective-figure,.hdr-tape-track,.hero-glow,.hero-glow-b",
-        )
-        .forEach((el) => io.observe(el));
+      document.querySelectorAll(".marquee-track,.welcome3d").forEach((el) => io.observe(el));
     // Same hydration guard as the root observer: do not mutate SSR
     // classNames until the lazy route tree has hydrated.
     // The MutationObserver below must not scan before that first idle

@@ -33,18 +33,8 @@ export function Hero({
   const [hoverPaused, setHoverPaused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
   // The Welcome pause button stops ALL hero motion, not just the card:
-  // stage rotation, scroll parallax, the detective and the scroll cue.
+  // stage rotation and scroll parallax.
   const [welcomePaused, setWelcomePaused] = useState(false);
-  // The scroll cue is display:none below sm; gate its infinite loop on
-  // the same breakpoint so phones do not run a hidden animation.
-  const [cueVisible, setCueVisible] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia("(min-width: 640px)");
-    const sync = () => setCueVisible(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
   const paused = hoverPaused || userPaused || welcomePaused;
   const still = reduced || welcomePaused;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -279,14 +269,7 @@ export function Hero({
           </ol>
           <motion.a
             href="#proof"
-            {...(reduced || userPaused || welcomePaused || !cueVisible || !inView
-              ? {}
-              : { animate: { y: [0, 8, 0] } })}
-            transition={
-              reduced || userPaused || welcomePaused || !cueVisible || !inView
-                ? { duration: 0 }
-                : { repeat: Infinity, duration: 2 }
-            }
+            transition={{ duration: 0 }}
             className="mt-5 hidden min-h-11 items-center justify-center gap-3 px-4 text-sm uppercase ltr:tracking-[0.14em] text-muted-foreground sm:flex"
           >
             <ArrowDown className="size-4 text-primary" />

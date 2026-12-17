@@ -96,10 +96,10 @@ export function Partners({ lang }: { lang: Lang }) {
                     tabIndex={duplicate ? -1 : undefined}
                     {...(duplicate ? ({ inert: true } as Record<string, unknown>) : {})}
                     aria-label={ar ? `أعمال ${name}` : `${name} work`}
-                    className="group me-4 flex h-44 w-40 shrink-0 flex-col items-center justify-start gap-2.5 rounded-2xl px-2 py-2.5 transition-colors hover:bg-card/60 focus-visible:bg-card/60 sm:me-6 sm:h-48 sm:w-48"
+                    className="group me-4 flex min-h-44 w-40 shrink-0 flex-col items-center justify-start gap-2.5 rounded-2xl px-2 py-2.5 transition-colors hover:bg-card/60 focus-visible:bg-card/60 sm:me-6 sm:min-h-48 sm:w-48"
                   >
                     <BrandLogo brand={brand} lang={lang} eager priority={index < 8} />
-                    <span className="line-clamp-3 flex min-h-[3.75rem] max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
+                    <span className="flex min-h-[3.75rem] max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
                       {name}
                     </span>
                   </Link>

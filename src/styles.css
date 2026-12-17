@@ -67,67 +67,6 @@
   --brand-orange-soft: oklch(81.2% 0.135 62);
   --brand-orange-deep: oklch(58.6% 0.171 39);
   --radius: 0.75rem;
-  --motion-time-1: 38s;
-  --motion-time-2: 0.01ms;
-  --motion-time-3: 0.45s;
-  --motion-time-4: 0.9s;
-  --motion-time-5: 0.8s;
-  --motion-time-6: 7s;
-  --motion-time-7: 5.2s;
-  --motion-time-9: -2.5s;
-  --motion-time-11: 2.6s;
-  --motion-time-12: 2.1s;
-  --motion-time-13: 9s;
-  --motion-time-14: 0.4s;
-  --motion-time-15: 0.5s;
-  --motion-time-16: 1.25s;
-  --motion-time-17: 0.7s;
-  --motion-time-18: 0.95s;
-  --motion-time-19: 0.2s;
-  --motion-time-20: 0.18s;
-  --motion-time-21: 1s;
-  --motion-time-22: 0.3s;
-  --motion-time-23: 0.01ms;
-  --motion-time-24: 0.5s;
-  --motion-time-25: 0.5s;
-  --motion-time-26: 0.5s;
-  --motion-time-27: 0.25s;
-  --motion-time-28: 1.1s;
-  --motion-time-29: 14s;
-  --motion-time-30: 10s;
-  --motion-time-31: 5.5s;
-  --motion-time-32: 1.8s;
-  --motion-time-33: 0s;
-  --motion-time-34: 0.36s;
-  --motion-time-35: 0.54s;
-  --motion-time-36: 0.72s;
-  --motion-time-38: 4.2s;
-  --motion-time-39: 1.4s;
-  --motion-time-40: 3.4s;
-  --motion-time-41: 0.55s;
-  --motion-time-42: 16s;
-  --motion-time-43: 20s;
-  --motion-time-44: 13s;
-  --motion-time-45: 18s;
-  --motion-time-46: 5s;
-  --motion-time-47: 0.38s;
-  --motion-time-48: 0.28s;
-  --motion-time-49: 0.35s;
-  --motion-time-50: 0.6s;
-  --motion-time-51: 0.32s;
-  --motion-time-52: 22s;
-  --motion-time-53: 0.82s;
-  --motion-time-54: 2.2s;
-  --motion-time-55: 3.8s;
-  --motion-time-56: 0.34s;
-  --motion-time-57: 0.75s;
-  --motion-time-58: 0.42s;
-  --motion-time-59: 0.65s;
-  --motion-time-63: 6s;
-  --motion-time-64: 8.5s;
-  --motion-time-65: 12s;
-  --motion-time-68: 4s;
-  --motion-time-69: 0ms;
   /* Semantic type system (2026-12-17): two stacks only. Poppins first
      carries Latin/digits in both languages; Alexandria carries Arabic
      headings/eyebrows, IBM Plex Sans Arabic Arabic body/UI. Roles below
@@ -153,80 +92,6 @@
   --motion-content-reveal: 0.55s;
   --motion-interactive: 0.18s;
   --motion-stagger: 0.06s;
-  --type-tracking-1: 0.16em;
-  --type-tracking-2: 0 !important;
-  --type-tracking-3: 0;
-  --type-tracking-4: 0.18em;
-  --type-tracking-5: 0.3em;
-  --type-tracking-6: 0.02em;
-  --type-tracking-7: 0.32em;
-  --type-tracking-8: 0.42em;
-  --type-tracking-9: 0.14em;
-  --type-tracking-10: 0.08em;
-  --type-tracking-11: -0.015em;
-  --type-leading-1: 1.85;
-  --type-leading-2: 1.4;
-  --type-leading-3: 1.45;
-  --type-leading-4: 1.95;
-  --type-leading-5: 1.42;
-  --type-leading-6: 1.7;
-  --type-leading-7: 1.65;
-  --type-leading-8: 1.8;
-  --type-leading-9: 1;
-  --type-leading-10: 1.5;
-  --type-leading-11: 1.6;
-  --type-leading-12: 1.55;
-  --type-leading-13: 1.3;
-  --type-leading-14: 1.42;
-  --type-leading-16: 1.58;
-  --type-leading-17: 1.52;
-  --type-leading-18: 1.35;
-  --type-leading-20: 1.38;
-  --type-leading-21: 1.15;
-  --type-leading-22: 1.22;
-  --type-weight-1: 500;
-  --type-weight-2: 400;
-  --type-weight-3: 700;
-  --type-weight-4: 600;
-  --type-weight-5: 800;
-  --type-size-2: clamp(1.3rem, 2vw, 1.65rem);
-  --type-size-3: 1.1rem;
-  --type-size-4: 1.0625rem;
-  --type-size-5: 0.85rem;
-  --type-size-8: 17px;
-  --type-size-9: 0.8125rem;
-  --type-size-10: 0.82rem;
-  --type-size-11: 0.5em;
-  --type-size-12: 0.72em;
-  --type-size-13: 0.9rem;
-  --type-size-14: clamp(2.8rem, 6vw, 4.2rem);
-  --type-size-15: 0.8rem;
-  --type-size-16: clamp(1.8rem, 5vw, 2.6rem);
-  --type-size-18: clamp(1.9rem, 9vw, 2.4rem);
-  --type-size-19: 0.45em;
-  --type-size-20: 1rem;
-  --type-size-21: 0.95rem;
-  --type-size-22: 0.92rem;
-  --type-size-23: 0.92em;
-  --type-size-25: clamp(0.8rem, 3vw, 0.95rem);
-  --type-size-27: max(16px, 1em);
-  --type-size-28: 0.8125rem;
-  --type-size-29: 1.45rem;
-  --type-size-30: 1.25rem;
-  --type-size-35: clamp(1.45rem, 9.5vw, 2.3rem);
-  --type-size-37: 1.35rem;
-  --type-size-38: 1.05rem;
-  --type-size-39: clamp(0.95rem, 3vw, 1.15rem);
-  --type-size-41: 1.02rem;
-  --type-size-42: max(13px, 0.8125rem);
-  --type-size-43: max(13px, 0.88rem);
-  --type-size-45: 0.88rem;
-  --type-size-47: clamp(2.1rem, 4.6vw, 3.4rem);
-  --type-size-48: clamp(1.45rem, 2.8vw, 2.3rem);
-  --type-size-49: clamp(1.2rem, 2.4vw, 1.9rem);
-  --type-size-50: 1.125rem;
-  --type-size-51: 0.875rem;
-  --type-size-55: clamp(0.9rem, 4.2vw, 1rem);
   --gradient-orange: linear-gradient(
     100deg,
     var(--brand-orange-soft),
@@ -244,12 +109,6 @@
   --muted-foreground: oklch(89% 0.01 60);
   --ease-premium: var(--ease-out);
   --brand-radius: 1.25rem;
-  --type-size-1: 0.8125rem;
-  --type-size-24: clamp(0.8125rem, 2.6vw, 0.95rem);
-  --type-size-26: 0.8125rem;
-  --type-size-32: 0.8125rem;
-  --type-size-33: 0.8125rem;
-  --type-size-36: 0.8125rem;
   --section-pad: clamp(1.5rem, 4vw, 2.75rem);
   --card-radius: 1rem;
   --card-shadow: 0 18px 42px -30px rgb(0 0 0/0.9);
@@ -474,24 +333,24 @@
 }
 @utility prose-article {
   color: var(--muted-foreground);
-  line-height: var(--type-leading-1);
+  line-height: 1.85;
   & h2 {
     color: var(--foreground);
-    font-size: var(--type-size-2);
-    line-height: var(--type-leading-2);
+    font-size: clamp(1.3rem, 2vw, 1.65rem);
+    line-height: 1.4;
     margin: 2.2rem 0 0.7rem;
-    font-weight: var(--type-weight-3);
+    font-weight: 700;
   }
   & h3 {
     color: var(--foreground);
-    font-size: var(--type-size-3);
-    line-height: var(--type-leading-3);
+    font-size: 1.1rem;
+    line-height: 1.45;
     margin: 1.6rem 0 0.5rem;
   }
   & p {
     margin: 1rem 0;
-    font-size: var(--type-size-4);
-    line-height: var(--type-leading-4);
+    font-size: 1.0625rem;
+    line-height: 1.95;
   }
   & ul,
   & ol {
@@ -500,8 +359,8 @@
   }
   & li {
     margin: 0.5rem 0;
-    font-size: var(--type-size-4);
-    line-height: var(--type-leading-4);
+    font-size: 1.0625rem;
+    line-height: 1.95;
   }
   & a {
     color: var(--primary);
@@ -534,7 +393,7 @@ html[dir="rtl"] .ltr {
 
 /* --- Review fixes: Arabic, mobile, loading, language toggle --- */
 html[dir="rtl"] *:not([dir="ltr"]):not([dir="ltr"] *) {
-  letter-spacing: var(--type-tracking-2);
+  letter-spacing: 0;
 }
 html[dir="rtl"] h1 {
   line-height: 1.32;
@@ -562,7 +421,7 @@ html[dir="rtl"] .filter-scroll {
 .lang-toggle {
   display: inline-flex;
   align-items: center;
-  font-size: var(--type-size-5);
+  font-size: 0.85rem;
   gap: 0.2rem;
 }
 
@@ -602,16 +461,6 @@ body::before {
   }
   to {
     transform: scale(1.12) translate3d(1.5%, 2%, 0);
-    opacity: 1;
-  }
-}
-@keyframes tvHaloPulse {
-  from {
-    transform: scale(0.85);
-    opacity: 0.5;
-  }
-  to {
-    transform: scale(1.15);
     opacity: 1;
   }
 }
@@ -768,11 +617,11 @@ article::after {
 /* mobile type scale: bigger, readable */
 @media (max-width: 768px) {
   body {
-    font-size: var(--type-size-8);
-    line-height: var(--type-leading-7);
+    font-size: 17px;
+    line-height: 1.65;
   }
   html[dir="rtl"] body {
-    line-height: var(--type-leading-8);
+    line-height: 1.8;
   }
 }
 /* touch targets */
@@ -782,7 +631,7 @@ article::after {
 /* --- Mobile type scale pass (390px): Velvet fonts, readable sizes --- */
 @media (max-width: 640px) {
   body {
-    font-size: var(--type-size-8);
+    font-size: 17px;
   }
   .text-muted-foreground {
     color: oklch(88% 0.01 60);
@@ -802,8 +651,8 @@ footer .container-site {
 /* --- Restructure + animation pass (Emil/GSAP principles, Velvet ease) --- */
 .card-lift {
   transition:
-    transform var(--motion-time-3) var(--ease-out),
-    border-color var(--motion-time-3) var(--ease-out);
+    transform var(--dur-slow) var(--ease-out),
+    border-color var(--dur-slow) var(--ease-out);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .card-lift:hover {
@@ -816,7 +665,7 @@ footer .container-site {
   }
 }
 .card-lift img {
-  transition: transform var(--motion-time-17) var(--ease-out);
+  transition: transform var(--motion-page-intro) var(--ease-out);
 }
 section[id] {
   scroll-margin-top: 7.5rem;
@@ -825,14 +674,14 @@ section[id] {
 
 /* --- Professional pass: sectors, menu, lightbox, counters, glow --- */
 .stat-tail {
-  letter-spacing: var(--type-tracking-3);
-  font-size: var(--type-size-11);
-  font-weight: var(--type-weight-3);
+  letter-spacing: 0;
+  font-size: 0.5em;
+  font-weight: 700;
   color: var(--brand-orange-soft);
 }
 .stat-sym {
-  font-size: var(--type-size-12);
-  font-weight: var(--type-weight-3);
+  font-size: 0.72em;
+  font-weight: 700;
   color: var(--brand-orange-soft);
 }
 .marquee-viewport:focus-within .marquee-track,
@@ -854,7 +703,7 @@ section[id] {
 .headline-accent {
   font-family: var(--type-display);
   font-style: normal;
-  font-weight: var(--type-weight-3);
+  font-weight: 700;
   background: var(--gradient-orange);
   background-clip: text;
   -webkit-background-clip: text;
@@ -872,9 +721,9 @@ html[dir="rtl"] .headline-accent {
 .stat-value {
   white-space: nowrap;
   min-height: 1em;
-  font-size: var(--type-size-14);
-  line-height: var(--type-leading-9);
-  font-weight: var(--type-weight-3);
+  font-size: clamp(2.8rem, 6vw, 4.2rem);
+  line-height: 1;
+  font-weight: 700;
 }
 [id] {
   scroll-margin-top: 7.5rem;
@@ -901,8 +750,8 @@ input[type="checkbox"].brand-check {
   place-content: center;
   cursor: pointer;
   transition:
-    background var(--motion-time-19),
-    border-color var(--motion-time-19);
+    background var(--dur-fast),
+    border-color var(--dur-fast);
   flex-shrink: 0;
 }
 input[type="checkbox"].brand-check::before {
@@ -910,7 +759,7 @@ input[type="checkbox"].brand-check::before {
   width: 0.8rem;
   height: 0.8rem;
   transform: scale(0);
-  transition: transform var(--motion-time-20) var(--ease-premium);
+  transition: transform 0.18s var(--ease-premium);
   background: var(--primary-foreground);
   clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
 }
@@ -944,10 +793,10 @@ textarea {
 }
 .pending-brand .wordmark {
   font-family: var(--type-display);
-  font-size: var(--type-size-16);
-  font-weight: var(--type-weight-3);
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  font-weight: 700;
   color: var(--primary);
-  letter-spacing: var(--type-tracking-6);
+  letter-spacing: 0.02em;
 }
 .pending-bar {
   width: min(240px, 56vw);
@@ -962,7 +811,7 @@ textarea {
   width: 40%;
   border-radius: 99px;
   background: var(--gradient-orange);
-  animation: pending-slide var(--motion-time-21) ease-in-out infinite alternate;
+  animation: pending-slide 1s ease-in-out infinite alternate;
 }
 @keyframes pending-slide {
   from {
@@ -991,11 +840,11 @@ textarea {
 }
 @media (max-width: 640px) {
   .stat-value {
-    font-size: var(--type-size-18);
+    font-size: clamp(1.9rem, 9vw, 2.4rem);
     white-space: nowrap;
   }
   .stat-tail {
-    font-size: var(--type-size-19);
+    font-size: 0.45em;
   }
   section {
     scroll-margin-top: 7.5rem;
@@ -1005,7 +854,7 @@ textarea {
     padding-block: 0;
   }
   .card-lift p {
-    line-height: var(--type-leading-6);
+    line-height: 1.7;
   }
 }
 
@@ -1019,8 +868,8 @@ textarea {
     padding: 0.8rem;
   }
   #work .card-lift h3 {
-    font-size: var(--type-size-20);
-    line-height: var(--type-leading-10);
+    font-size: var(--type-body-size);
+    line-height: 1.5;
   }
   #sectors .grid {
     gap: 0.6rem;
@@ -1063,26 +912,26 @@ textarea {
     min-height: 44px;
   }
   #capabilities p {
-    font-size: var(--type-size-13);
-    line-height: var(--type-leading-7);
+    font-size: 0.9rem;
+    line-height: 1.65;
   }
   #team .grid {
     grid-template-columns: repeat(3, 1fr);
     gap: 0.6rem;
   }
   #team h3 {
-    font-size: var(--type-size-21);
+    font-size: 0.95rem;
   }
   #team p {
-    font-size: var(--type-size-15);
-    line-height: var(--type-leading-12);
+    font-size: 0.8rem;
+    line-height: 1.55;
   }
   #process .grid {
     padding-block: 0.8rem;
   }
   #process p {
-    font-size: var(--type-size-22);
-    line-height: var(--type-leading-7);
+    font-size: 0.92rem;
+    line-height: 1.65;
   }
   .pricing-teaser article ul {
     display: none !important;
@@ -1105,7 +954,7 @@ textarea {
   max-width: 72ch;
 }
 html[dir="rtl"] .prose-article h2 {
-  line-height: var(--type-leading-11);
+  line-height: 1.6;
 }
 .prose-article ul {
   list-style: disc;
@@ -1130,9 +979,9 @@ img {
   *,
   *::before,
   *::after {
-    animation-duration: var(--motion-time-23) !important;
+    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: var(--motion-time-23) !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }
@@ -1168,7 +1017,7 @@ img {
 .prose-article code {
   direction: ltr;
   unicode-bidi: isolate;
-  font-size: var(--type-size-23);
+  font-size: 0.92em;
 }
 .prose-article li::marker {
   color: var(--primary);
@@ -1180,8 +1029,8 @@ img {
 /* Home length (mobile): summaries stay summaries */
 @media (max-width: 640px) {
   #work .card-lift p {
-    font-size: var(--type-size-5);
-    line-height: var(--type-leading-11);
+    font-size: 0.85rem;
+    line-height: 1.6;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -1212,8 +1061,8 @@ img {
     gap: 0.35rem 0.75rem;
   }
   #capabilities ul a {
-    font-size: var(--type-size-22);
-    line-height: var(--type-leading-10);
+    font-size: 0.92rem;
+    line-height: 1.5;
   }
   #capabilities ul a svg {
     display: none;
@@ -1247,7 +1096,7 @@ img {
     oklch(58.6% 0.171 39/0.16) 42%,
     transparent 68%
   );
-  animation: tvLoaderHalo var(--motion-time-24) var(--ease-smooth) both;
+  animation: tvLoaderHalo 0.5s var(--ease-smooth) both;
 }
 .loading-screen .loading-inner {
   position: relative;
@@ -1266,22 +1115,22 @@ img {
   pointer-events: none;
   background: linear-gradient(90deg, transparent, oklch(88% 0.12 70/0.95) 50%, transparent);
   box-shadow: 0 0 26px 4px oklch(72.3% 0.181 48.5/0.75);
-  animation: tvLoaderFlare var(--motion-time-25) var(--ease-smooth) both;
+  animation: tvLoaderFlare 0.5s var(--ease-smooth) both;
 }
 .loading-screen .loading-pct {
   position: static;
   transform: none;
   direction: ltr;
   font-family: var(--type-display);
-  font-size: var(--type-size-10);
-  font-weight: var(--type-weight-4);
-  letter-spacing: var(--type-tracking-7);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
   text-indent: 0.32em;
   color: var(--brand-orange-soft);
   font-variant-numeric: tabular-nums;
   min-height: 1em;
   counter-reset: tvpct var(--tv-pct, 0);
-  animation: tvPctCount var(--motion-time-15) var(--ease-count) both;
+  animation: tvPctCount 0.5s var(--ease-count) both;
 }
 .loading-screen .loading-pct::after {
   content: counter(tvpct) "%";
@@ -1315,7 +1164,7 @@ img {
   border-radius: 99px;
   background: var(--gradient-orange);
   transform-origin: left center;
-  animation: loading-fill var(--motion-time-15) var(--ease-count) both;
+  animation: loading-fill 0.5s var(--ease-count) both;
 }
 
 @keyframes tvLoaderHalo {
@@ -1371,7 +1220,7 @@ img {
   height: auto;
   object-fit: contain;
   filter: drop-shadow(0 0 14px oklch(72.3% 0.181 48.5/0.4));
-  animation: tvPendingPulse var(--motion-time-28) ease-in-out infinite alternate;
+  animation: tvPendingPulse 1.1s ease-in-out infinite alternate;
 }
 @keyframes tvPendingPulse {
   from {
@@ -1437,7 +1286,6 @@ html[dir="rtl"] .loading-screen .loading-bar i {
   --ring-z: -30px;
   width: min(430px, 92%);
   aspect-ratio: 1;
-  animation: tvRingSpin var(--motion-time-29) linear infinite;
 }
 .welcome3d-ring-b {
   --ring-y: -54%;
@@ -1446,21 +1294,10 @@ html[dir="rtl"] .loading-screen .loading-bar i {
   aspect-ratio: 1;
   border-style: dashed;
   border-color: oklch(81.2% 0.135 62/0.45);
-  animation: tvRingSpin var(--motion-time-30) linear infinite reverse;
 }
 /* One transform for centring + tilt + spin: a separate `rotate`
    property would spin the box before the centring translate and the
    ring centre would orbit off-screen. Per-ring --ring-* vars above. */
-@keyframes tvRingSpin {
-  from {
-    transform: translate(-50%, var(--ring-y, -50%)) rotateX(var(--ring-tilt, 68deg))
-      translateZ(var(--ring-z, 0px)) rotate(0deg);
-  }
-  to {
-    transform: translate(-50%, var(--ring-y, -50%)) rotateX(var(--ring-tilt, 68deg))
-      translateZ(var(--ring-z, 0px)) rotate(360deg);
-  }
-}
 .welcome3d-orbit {
   --ring-y: -54%;
   --ring-z: 30px;
@@ -1472,7 +1309,6 @@ html[dir="rtl"] .loading-screen .loading-bar i {
   border-radius: 50%;
   transform: translate(-50%, var(--ring-y)) rotateX(var(--ring-tilt, 68deg))
     translateZ(var(--ring-z));
-  animation: tvRingSpin var(--motion-time-6) linear infinite;
   pointer-events: none;
 }
 .welcome3d-orbit i {
@@ -1490,9 +1326,9 @@ html[dir="rtl"] .loading-screen .loading-bar i {
   position: relative;
   z-index: 1;
   font-family: var(--type-display);
-  font-size: var(--type-size-24);
-  font-weight: var(--type-weight-3);
-  letter-spacing: var(--type-tracking-8);
+  font-size: clamp(0.8125rem, 2.6vw, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.42em;
   text-indent: 0.42em;
   color: var(--brand-orange-soft);
   animation: none !important;
@@ -1512,7 +1348,7 @@ html[dir="rtl"] .loading-screen .loading-bar i {
   position: relative;
   z-index: 1;
   margin-top: 0.7rem;
-  font-size: var(--type-size-25);
+  font-size: clamp(0.8rem, 3vw, 0.95rem);
   color: oklch(88% 0.01 60);
 }
 .welcome3d-chart {
@@ -1524,7 +1360,6 @@ html[dir="rtl"] .loading-screen .loading-bar i {
   gap: 7px;
   height: 34px;
   margin-top: 0.9rem;
-  animation: tvChartPulse 3.2s ease-in-out infinite alternate;
   transform-origin: 50% 100%;
 }
 .welcome3d-chart i {
@@ -1537,39 +1372,29 @@ html[dir="rtl"] .loading-screen .loading-bar i {
 }
 .welcome3d-chart i:nth-child(1) {
   height: 34%;
-  animation-delay: var(--motion-time-33);
+  animation-delay: 0s;
 }
 .welcome3d-chart i:nth-child(2) {
   height: 52%;
-  animation-delay: var(--motion-time-20);
+  animation-delay: 0.18s;
 }
 .welcome3d-chart i:nth-child(3) {
   height: 46%;
-  animation-delay: var(--motion-time-34);
+  animation-delay: 0.36s;
 }
 .welcome3d-chart i:nth-child(4) {
   height: 74%;
-  animation-delay: var(--motion-time-35);
+  animation-delay: 0.54s;
 }
 .welcome3d-chart i:nth-child(5) {
   height: 100%;
-  animation-delay: var(--motion-time-36);
+  animation-delay: 0.72s;
 }
-@keyframes tvChartPulse {
-  from {
-    transform: scaleY(0.72);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
 .welcome3d-dot {
   position: absolute;
   border-radius: 50%;
   background: var(--brand-orange-soft);
   box-shadow: 0 0 16px 4px oklch(72.3% 0.181 48.5/0.75);
-  animation: tvChipBob var(--motion-time-40) ease-in-out infinite alternate;
 }
 .welcome3d-dot-a {
   width: 9px;
@@ -1584,7 +1409,7 @@ html[dir="rtl"] .loading-screen .loading-bar i {
   bottom: 20%;
   left: 8%;
   transform: translateZ(90px);
-  animation-delay: var(--motion-time-26);
+  animation-delay: 0.5s;
 }
 .welcome3d-dot-c {
   width: 7px;
@@ -1592,7 +1417,7 @@ html[dir="rtl"] .loading-screen .loading-bar i {
   top: 30%;
   right: 10%;
   transform: translateZ(70px);
-  animation-delay: var(--motion-time-21);
+  animation-delay: 1s;
 }
 @media (max-width: 640px) {
   .welcome3d-chart {
@@ -1613,7 +1438,7 @@ html[dir="rtl"] .loading-screen .loading-bar i {
   grid-row: 1;
 }
 .stat-counter.is-landed .stat-live {
-  animation: tvStatLand var(--motion-time-41) var(--ease-smooth) both;
+  animation: tvStatLand var(--motion-content-reveal) var(--ease-smooth) both;
 }
 .stat-bar {
   grid-row: 2;
@@ -1676,7 +1501,7 @@ html[dir="rtl"] .stat-bar i {
   border: 1px solid oklch(72.3% 0.181 48.5/0.4);
   background: linear-gradient(150deg, oklch(22% 0.03 48/0.92), oklch(13% 0.012 45/0.94) 60%);
   overflow: hidden;
-  animation: tvWelcomeFloat var(--motion-time-31) ease-in-out infinite alternate;
+  animation: tvWelcomeFloat 5.5s ease-in-out infinite alternate;
   box-shadow:
     0 34px 70px -28px rgba(0, 0, 0, 0.85),
     0 0 0 1px oklch(72.3% 0.181 48.5/0.22),
@@ -1705,7 +1530,7 @@ html {
 input,
 textarea,
 select {
-  font-size: var(--type-size-27);
+  font-size: max(16px, 1em);
 }
 h1,
 h2,
@@ -1739,7 +1564,7 @@ a {
   min-width: 0;
 }
 .marquee-track {
-  animation: marquee-ltr var(--motion-time-1) linear infinite;
+  animation: marquee-ltr 38s linear infinite;
   width: max-content;
   max-width: none;
   backface-visibility: hidden;
@@ -1753,7 +1578,7 @@ a {
     min-height: 3rem;
     padding-top: 0.3rem;
     padding-bottom: 0.3rem;
-    font-size: var(--type-size-29);
+    font-size: 1.45rem;
   }
   .mobile-menu .menu-sectors {
     padding-top: 0.55rem;
@@ -1769,7 +1594,7 @@ a {
   }
   .mobile-menu > div:first-of-type a {
     min-height: 2.75rem;
-    font-size: var(--type-size-30);
+    font-size: var(--type-card-title-size);
   }
   .mobile-menu .menu-sectors .eyebrow {
     display: none;
@@ -1838,32 +1663,23 @@ html[dir="rtl"] .evidence-string {
   border: 2px solid oklch(72.3% 0.181 48.5/0.75);
   border-radius: 0.35rem;
   color: oklch(81.2% 0.135 62);
-  font-size: var(--type-size-26);
-  font-weight: var(--type-weight-5);
-  letter-spacing: var(--type-tracking-9);
+  font-size: var(--type-caption-size);
+  font-weight: 800;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   transform: rotate(7deg);
   opacity: 0.9;
 }
 html[dir="rtl"] .evidence-stamp {
-  letter-spacing: var(--type-tracking-3);
+  letter-spacing: 0;
   transform: rotate(-7deg);
 }
 .evidence-figure {
   filter: drop-shadow(0 24px 34px rgb(0 0 0/0.65))
     drop-shadow(0 0 26px oklch(72.3% 0.181 48.5/0.28));
-  animation: tvEvidenceFloat var(--motion-time-46) ease-in-out infinite alternate;
 }
 .service-slide:not(.is-active-slide) .evidence-figure {
   animation-play-state: paused;
-}
-@keyframes tvEvidenceFloat {
-  from {
-    transform: translateY(-5px) rotate(-0.6deg);
-  }
-  to {
-    transform: translateY(7px) rotate(0.6deg);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .evidence-figure {
@@ -1876,10 +1692,10 @@ html[dir="rtl"] .evidence-stamp {
    (selecting a file); the stamp lands like a real stamp, the red thread
    draws across, metrics stagger in. Reduced motion is handled globally. */
 .case-board {
-  animation: caseFileIn var(--motion-time-26) var(--ease-out) both;
+  animation: caseFileIn 0.5s var(--ease-out) both;
 }
 .work-card-in {
-  animation: caseFileIn var(--motion-time-26) var(--ease-out) both;
+  animation: caseFileIn 0.5s var(--ease-out) both;
   animation-delay: var(--work-delay, 0ms);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1899,7 +1715,7 @@ html[dir="rtl"] .evidence-stamp {
 }
 .case-thread {
   transform-origin: 0 50%;
-  animation: caseThread var(--motion-time-17) var(--ease-out) both;
+  animation: caseThread var(--motion-page-intro) var(--ease-out) both;
 }
 html[dir="rtl"] .case-thread {
   transform-origin: 100% 50%;
@@ -1922,12 +1738,12 @@ html[dir="rtl"] .case-thread {
   border-radius: 0 0 0.8rem 0.8rem;
   background: linear-gradient(180deg, #f3e3c2, #e4c88f);
   color: #3d2c1c;
-  font-size: var(--type-size-9);
-  font-weight: var(--type-weight-5);
+  font-size: var(--type-caption-size);
+  font-weight: 800;
   box-shadow: 0 10px 22px -12px rgb(0 0 0/0.8);
 }
 .case-stamp {
-  animation: caseStamp var(--motion-time-47) var(--ease-out) var(--motion-time-48) both;
+  animation: caseStamp 0.38s var(--ease-out) 0.28s both;
 }
 @keyframes caseStamp {
   from {
@@ -1947,7 +1763,7 @@ html[dir="rtl"] .case-thread {
   box-shadow:
     0 34px 60px -28px rgb(0 0 0/0.9),
     0 0 0 1px rgb(0 0 0/0.35);
-  transition: transform var(--motion-time-49) var(--ease-out);
+  transition: transform 0.35s var(--ease-out);
   will-change: transform;
 }
 .case-tape {
@@ -1968,7 +1784,7 @@ html[dir="rtl"] .case-thread {
   pointer-events: none;
 }
 .case-metric {
-  animation: caseMetricIn var(--motion-time-26) var(--ease-out) both;
+  animation: caseMetricIn 0.5s var(--ease-out) both;
 }
 @keyframes caseMetricIn {
   from {
@@ -1992,7 +1808,7 @@ html[dir="rtl"] .case-thread {
   height: 100%;
   background: linear-gradient(90deg, oklch(58.6% 0.171 39), var(--primary));
   transform-origin: 0 50%;
-  transition: transform var(--motion-time-26) var(--ease-out);
+  transition: transform 0.5s var(--ease-out);
 }
 html[dir="rtl"] .case-progress span {
   transform-origin: 100% 50%;
@@ -2012,7 +1828,7 @@ html[dir="rtl"] .case-progress span {
   }
 }
 .case-tab img {
-  transition: transform var(--motion-time-3) var(--ease-out);
+  transition: transform var(--dur-slow) var(--ease-out);
 }
 @media (prefers-reduced-motion: reduce) {
   .case-board,
@@ -2112,8 +1928,8 @@ html[dir="rtl"] .case-progress span {
   transform: scaleX(0);
   transform-origin: 50% 50%;
   transition:
-    transform var(--motion-time-50) var(--ease-out),
-    opacity var(--motion-time-14) var(--ease-out);
+    transform 0.6s var(--ease-out),
+    opacity 0.4s var(--ease-out);
   height: 1px;
   opacity: 0.5;
   box-shadow: none;
@@ -2195,7 +2011,7 @@ html[dir="rtl"] .case-progress span {
   box-shadow:
     inset 0 1px 0 oklch(100% 0 0/0.12),
     0 18px 40px -22px rgb(0 0 0/0.85);
-  transition: transform var(--motion-time-26) var(--ease-out);
+  transition: transform 0.5s var(--ease-out);
 }
 .site-header.is-shrunk .hdr-nav {
   transform: none;
@@ -2215,8 +2031,8 @@ html[dir="rtl"] .case-progress span {
   opacity: 0;
   transform: scale(0.82);
   transition:
-    opacity var(--motion-time-22) var(--ease-out),
-    transform var(--motion-time-49) var(--ease-out);
+    opacity var(--dur-base) var(--ease-out),
+    transform 0.35s var(--ease-out);
 }
 .hdr-link:focus-visible::before,
 .hdr-link.is-active::before {
@@ -2231,21 +2047,21 @@ html[dir="rtl"] .case-progress span {
 }
 .hdr-case-no {
   font-family: var(--type-display);
-  font-weight: var(--type-weight-3);
-  line-height: var(--type-leading-9);
-  letter-spacing: var(--type-tracking-10);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
   transform: translateY(-0.42em);
   font-size: 13px;
   color: var(--brand-orange-soft);
 }
 .hdr-case-no-lg {
-  font-size: var(--type-size-32);
+  font-size: var(--type-caption-size);
   transform: none;
   color: var(--brand-orange-soft);
 }
 .hdr-case-no-menu {
-  font-size: var(--type-size-15);
+  font-size: 0.8rem;
   transform: none;
 }
 .hdr-link.is-active .hdr-case-no {
@@ -2283,8 +2099,8 @@ html[dir="rtl"] .case-progress span {
     0 2px 6px rgb(0 0 0/0.65),
     0 0 12px rgb(249 115 22/0.7);
   transition:
-    transform var(--motion-time-26) var(--ease-out),
-    opacity var(--motion-time-22) var(--ease-out);
+    transform 0.5s var(--ease-out),
+    opacity var(--dur-base) var(--ease-out);
   will-change: transform;
 }
 
@@ -2461,7 +2277,7 @@ input[type="search"]::-webkit-search-decoration {
     var(--brand-orange-deep)
   );
   box-shadow: 0 0 8px rgb(249 115 22/0.55);
-  transition: transform var(--motion-time-22) var(--ease-out);
+  transition: transform var(--dur-base) var(--ease-out);
 }
 .hdr-drop-row:focus-visible .hdr-drop-dot {
   transform: scale(1.45);
@@ -2538,17 +2354,17 @@ html[dir="rtl"] .hdr-tape-track {
     min-height: 3rem;
     padding-top: 0.3rem;
     padding-bottom: 0.3rem;
-    font-size: var(--type-size-29);
+    font-size: 1.45rem;
   }
   .hdr-tape-track {
     padding: 0.3rem 0;
-    font-size: var(--type-size-33);
+    font-size: var(--type-caption-size);
   }
 }
 @media (max-height: 700px) {
   .hdr-menu .hdr-menu-link {
     min-height: 2.75rem;
-    font-size: var(--type-size-30);
+    font-size: var(--type-card-title-size);
   }
   .hdr-tape {
     display: none;
@@ -2594,7 +2410,7 @@ h4 {
 }
 @media (max-width: 640px) {
   .lang-toggle {
-    font-size: var(--type-size-10);
+    font-size: 0.82rem;
   }
   .lang-toggle a {
     padding-inline: 0.55rem;
@@ -2604,7 +2420,7 @@ h4 {
   }
   .welcome3d-chip {
     backdrop-filter: none;
-    font-size: var(--type-size-33);
+    font-size: var(--type-caption-size);
     padding: 0.32rem 0.6rem;
   }
 }
@@ -2614,7 +2430,7 @@ h4 {
    shipped until a written commercial webfont/self-host licence is
    obtained, so no unlicensed font files are redistributed. */
 html[dir="rtl"] body {
-  line-height: var(--type-leading-1);
+  line-height: 1.85;
   font-family: var(--type-ar-body);
 }
 html[dir="rtl"] :where(.font-display) {
@@ -2629,7 +2445,7 @@ html[dir="rtl"] :where(.font-display) {
 .stat-num {
   font-family: var(--type-display);
   font-variant-numeric: tabular-nums lining-nums;
-  letter-spacing: var(--type-tracking-3);
+  letter-spacing: 0;
   white-space: nowrap;
   unicode-bidi: isolate;
 }
@@ -2661,7 +2477,7 @@ html[dir="rtl"] :where(.font-display) {
   /* Slightly smaller inline numerals on phones so a count never dwarfs
      the Arabic word beside it. */
   html[dir="rtl"] .bidi-num:not(.stat-num) {
-    font-size: var(--type-size-23);
+    font-size: 0.92em;
   }
 }
 
@@ -2743,13 +2559,13 @@ button {
 }
 @media (max-width: 420px) {
   .stat-value {
-    font-size: var(--type-size-35);
+    font-size: clamp(1.45rem, 9.5vw, 2.3rem);
   }
   .hdr-logo {
     width: 6.5rem !important;
   }
   .welcome3d-chip {
-    font-size: var(--type-size-36);
+    font-size: var(--type-caption-size);
     padding: 0.28rem 0.55rem;
   }
 }
@@ -2770,7 +2586,7 @@ button {
     width: 5rem;
   }
   .stat-value {
-    font-size: var(--type-size-37);
+    font-size: 1.35rem;
   }
 }
 h1,
@@ -2853,7 +2669,7 @@ html[dir="rtl"] .hero-stage-bar {
   filter: drop-shadow(0 0 26px oklch(72.3% 0.181 48.5/0.95));
 }
 .welcome3d[data-stage="1"] .welcome3d-sheen {
-  animation-duration: var(--motion-time-54);
+  animation-duration: 2.2s;
 }
 .welcome3d[data-stage="2"] .welcome3d-chart i {
   box-shadow: 0 0 22px oklch(72.3% 0.181 48.5/0.95);
@@ -2905,7 +2721,7 @@ html[dir="rtl"] .hero-stage-bar {
 .hero-cta {
   min-height: 3.5rem;
   padding-inline: 1.9rem;
-  font-size: var(--type-size-20);
+  font-size: var(--type-body-size);
 }
 .lang-globe {
   display: grid;
@@ -2946,7 +2762,7 @@ html[dir="rtl"] .hero-stage-bar {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255/0.45),
     0 0 22px -4px oklch(72.3% 0.181 48.5/0.95);
-  transition: transform var(--motion-time-49) var(--ease-out);
+  transition: transform 0.35s var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .whatsapp-float:hover .whatsapp-disc {
@@ -2964,16 +2780,6 @@ html[dir="rtl"] .hero-stage-bar {
   box-shadow:
     0 0 0 2px oklch(81.2% 0.135 62),
     0 0 10px oklch(72.3% 0.181 48.5/0.9);
-  animation: tvOnlinePulse var(--motion-time-54) ease-in-out infinite;
-}
-@keyframes tvOnlinePulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.25);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .whatsapp-online {
@@ -2997,7 +2803,7 @@ html[dir="rtl"] .hero-stage-bar {
    Buttons: one family site-wide matching the hero CTAs — primary
    gradient + red evidence pin + sheen, secondary glass, chips. */
 .hero-detective-enter {
-  animation: tvDetectiveIn var(--motion-time-4) var(--ease-out) var(--motion-time-49) both;
+  animation: tvDetectiveIn 0.9s var(--ease-out) 0.35s both;
 }
 @keyframes tvDetectiveIn {
   from {
@@ -3010,7 +2816,6 @@ html[dir="rtl"] .hero-stage-bar {
   }
 }
 .hero-detective-figure {
-  animation: tvDetectiveFloat var(--motion-time-55) ease-in-out infinite alternate;
 }
 
 .hero-detective-flash {
@@ -3034,7 +2839,7 @@ html[dir="rtl"] .hero-stage-bar {
   clip-path: polygon(50% 0, 58% 38%, 100% 50%, 58% 62%, 50% 100%, 42% 62%, 0 50%, 42% 38%);
 }
 .hero-detective-flash-tap {
-  animation: tvMuzzleTap var(--motion-time-56) var(--ease-smooth) both;
+  animation: tvMuzzleTap 0.34s var(--ease-smooth) both;
 }
 @keyframes tvMuzzleTap {
   0% {
@@ -3061,7 +2866,7 @@ html[dir="rtl"] .hero-stage-bar {
   background: linear-gradient(90deg, oklch(72.3% 0.181 48.5/0.9), oklch(72.3% 0.181 48.5/0.25));
 }
 .hero-detective-thread-tap {
-  animation: tvThreadTap var(--motion-time-57) var(--ease-smooth) both;
+  animation: tvThreadTap 0.75s var(--ease-smooth) both;
 }
 @keyframes tvThreadTap {
   0% {
@@ -3102,7 +2907,7 @@ html[dir="rtl"] .hero-stage-bar {
   position: absolute;
   inset-inline-start: 0;
   top: 0;
-  animation: tvBulletTap var(--motion-time-58) var(--ease-out) both;
+  animation: tvBulletTap 0.42s var(--ease-out) both;
 }
 @keyframes tvBulletTap {
   0% {
@@ -3132,7 +2937,7 @@ html[dir="rtl"] .hero-stage-bar {
   inset: 0;
   border: 2px solid oklch(88% 0.12 70/0.95);
   border-radius: 50%;
-  animation: tvImpact var(--motion-time-41) var(--ease-out) both;
+  animation: tvImpact var(--motion-content-reveal) var(--ease-out) both;
 }
 @keyframes tvImpact {
   0% {
@@ -3326,7 +3131,7 @@ html[dir="rtl"] .hero-stage-bar {
     inset-inline-end: 1rem;
     bottom: 1rem;
     padding-inline-end: 1.1rem;
-    font-size: var(--type-size-5);
+    font-size: 0.85rem;
     width: 52px;
     height: 52px;
     min-height: 52px;
@@ -3377,9 +3182,9 @@ html[dir="rtl"] .hero-stage-bar {
    diagnostic CTA and one proof line land in the first screen. --- */
 .welcome3d-kicker-ar {
   font-family: var(--type-ar-display);
-  letter-spacing: var(--type-tracking-3);
+  letter-spacing: 0;
   text-indent: 0;
-  font-size: var(--type-size-39);
+  font-size: clamp(0.95rem, 3vw, 1.15rem);
 }
 @media (max-width: 640px) {
   /* Home rhythm on phones: 1.5rem per section edge (~48px between
@@ -3406,7 +3211,7 @@ html[dir="rtl"] .hero-stage-bar {
   }
   .hdr-cta {
     padding-inline: 1rem;
-    font-size: var(--type-size-5);
+    font-size: 0.85rem;
   }
   .hdr-cta > span:last-child {
     display: none;
@@ -3455,14 +3260,14 @@ a.will-change-transform:focus-visible,
     display: none;
   }
   .welcome3d-orbit {
-    animation-duration: var(--motion-time-42);
+    animation-duration: 16s;
   }
   .welcome3d-sheen {
-    animation-duration: var(--motion-time-13);
+    animation-duration: 9s;
   }
   .evidence-figure,
   .hero-detective-figure {
-    animation-duration: var(--motion-time-6);
+    animation-duration: 7s;
   }
   .whatsapp-online {
     animation: none;
@@ -3487,10 +3292,10 @@ a.will-change-transform:focus-visible,
   z-index: 100;
   padding: 0.65rem 1.1rem;
   border-radius: 999px;
-  font-weight: var(--type-weight-3);
+  font-weight: 700;
   background: var(--primary);
   color: var(--primary-foreground, #1a0e04);
-  transition: top var(--motion-time-19) ease;
+  transition: top var(--dur-fast) ease;
 }
 .skip-link:focus,
 .skip-link:focus-visible {
@@ -3519,16 +3324,16 @@ a.will-change-transform:focus-visible,
   animation-play-state: paused !important;
 }
 #top .hero-sub {
-  font-size: var(--type-size-41);
-  line-height: var(--type-leading-7);
+  font-size: 1.02rem;
+  line-height: 1.65;
 }
 #top .hero-note {
-  font-size: var(--type-size-22);
-  line-height: var(--type-leading-11);
+  font-size: 0.92rem;
+  line-height: 1.6;
 }
 #top .hero-proof {
-  font-size: var(--type-size-21);
-  line-height: var(--type-leading-12);
+  font-size: 0.95rem;
+  line-height: 1.55;
 }
 
 @media (max-width: 640px) {
@@ -3543,22 +3348,22 @@ a.will-change-transform:focus-visible,
     margin-top: 0.35rem;
   }
   .hero-main .welcome3d-kicker {
-    font-size: var(--type-size-26);
+    font-size: var(--type-caption-size);
   }
   .hero-main .welcome3d-kicker-ar {
-    font-size: var(--type-size-22);
+    font-size: 0.92rem;
   }
   .hero-main .welcome3d-tag {
     margin-top: 0.3rem;
-    font-size: var(--type-size-9);
-    line-height: var(--type-leading-3);
+    font-size: var(--type-caption-size);
+    line-height: 1.45;
   }
   .hero-main .welcome3d-chart {
     height: 12px;
     margin-top: 0.4rem;
   }
   .hero-main .welcome3d-chip {
-    font-size: var(--type-size-33);
+    font-size: var(--type-caption-size);
     padding: 0.28rem 0.55rem;
     z-index: 6;
   }
@@ -3585,24 +3390,24 @@ a.will-change-transform:focus-visible,
   }
   /* Eyebrow never below 12px on phones, either language. */
   #top .hero-sub {
-    font-size: var(--type-size-22);
-    line-height: var(--type-leading-16);
+    font-size: 0.92rem;
+    line-height: 1.58;
     margin-top: 0.5rem;
   }
   #top .hero-note {
-    font-size: var(--type-size-5);
-    line-height: var(--type-leading-17);
+    font-size: 0.85rem;
+    line-height: 1.52;
     margin-top: 0.65rem;
   }
   #top .hero-proof {
-    font-size: var(--type-size-45);
-    line-height: var(--type-leading-10);
+    font-size: 0.88rem;
+    line-height: 1.5;
     margin-top: 0.5rem;
   }
   .hero-cta {
     padding-inline: 0.7rem;
-    font-size: var(--type-size-22);
-    line-height: var(--type-leading-18);
+    font-size: 0.92rem;
+    line-height: 1.35;
     min-height: 52px;
   }
 }
@@ -3656,14 +3461,14 @@ a.will-change-transform:focus-visible,
     margin-top: 0.4rem;
   }
   .hero-main .welcome3d-kicker {
-    font-size: var(--type-size-5);
+    font-size: 0.85rem;
   }
   .hero-main .welcome3d-kicker-ar {
-    font-size: var(--type-size-38);
+    font-size: 1.05rem;
   }
   .hero-main .welcome3d-tag {
     margin-top: 0.45rem;
-    font-size: var(--type-size-21);
+    font-size: 0.95rem;
   }
   .hero-main .welcome3d-chart {
     height: 18px;
@@ -3785,18 +3590,18 @@ a.will-change-transform:focus-visible,
   }
   html[dir="rtl"] h1 {
     line-height: 1.32;
-    letter-spacing: var(--type-tracking-3);
+    letter-spacing: 0;
     padding-block: 0.04em;
   }
   html[dir="rtl"] h2 {
     line-height: 1.42;
-    letter-spacing: var(--type-tracking-3);
+    letter-spacing: 0;
     padding-block: 0.04em;
   }
   html[dir="rtl"] h3,
   html[dir="rtl"] h4 {
     line-height: 1.45;
-    letter-spacing: var(--type-tracking-3);
+    letter-spacing: 0;
     padding-block: 0.03em;
   }
   p,
@@ -3806,12 +3611,12 @@ a.will-change-transform:focus-visible,
   }
   html[dir="rtl"] p,
   html[dir="rtl"] li {
-    line-height: var(--type-leading-1);
+    line-height: 1.85;
   }
   @media (max-width: 300px) {
     p,
     li {
-      font-size: var(--type-size-21);
+      font-size: 0.95rem;
     }
   }
   bdi {
@@ -3877,17 +3682,6 @@ a.will-change-transform:focus-visible,
     150% 150%,
     150% 150%,
     150% 150%;
-  animation: tvHeroBgDrift var(--motion-time-29) ease-in-out infinite alternate;
-}
-@keyframes tvHeroBgDrift {
-  from {
-    transform: translate3d(-2%, -1%, 0) scale(1);
-    opacity: 0.75;
-  }
-  to {
-    transform: translate3d(2%, 1%, 0) scale(1.06);
-    opacity: 1;
-  }
 }
 #top .container-site {
   position: relative;
@@ -3946,7 +3740,7 @@ a.will-change-transform:focus-visible,
   display: block;
 }
 #top .hero-main .welcome3d-chart i {
-  animation-duration: var(--motion-time-32);
+  animation-duration: 1.8s;
   width: 20px;
   border-radius: 6px 6px 2px 2px;
   opacity: 0.92;
@@ -3959,29 +3753,13 @@ a.will-change-transform:focus-visible,
     translate: 0 8px;
   }
 }
-@keyframes tvChipBob {
-  from {
-    translate: 0 -4px;
-  }
-  to {
-    translate: 0 4px;
-  }
-}
-@keyframes tvDetectiveFloat {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-7px);
-  }
-}
 #top .hero-detective-figure {
-  animation-duration: var(--motion-time-55);
+  animation-duration: 3.8s;
 }
 /* Chips straddle the card corners, inside the reserved padding. */
 @media (min-width: 641px) {
   #top .hero-main .welcome3d-chip {
-    font-size: var(--type-size-5);
+    font-size: 0.85rem;
     padding: 0.5rem 0.95rem;
   }
 }
@@ -4004,8 +3782,8 @@ a.will-change-transform:focus-visible,
 #top .hero-cta {
   min-height: 3.5rem;
   padding-inline: clamp(0.9rem, 4vw, 1.9rem);
-  font-size: var(--type-size-55);
-  line-height: var(--type-leading-13);
+  font-size: clamp(0.9rem, 4.2vw, 1rem);
+  line-height: 1.3;
   text-wrap: balance;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4108,7 +3886,7 @@ footer a {
 }
 @media (max-height: 900px) {
   .mobile-menu .menu-sectors a {
-    font-size: var(--type-size-15);
+    font-size: 0.8rem;
     padding: 0.25rem 0.75rem;
     min-height: 2.75rem;
   }
@@ -4116,7 +3894,7 @@ footer a {
 /* Arabic article line-height stays <=1.9. */
 .prose-article p,
 .prose-article li {
-  line-height: var(--type-leading-1);
+  line-height: 1.85;
 }
 /* About specialties in two phone columns: stack each card's art over its
    text so the half-width card stays readable. */
@@ -4127,12 +3905,12 @@ footer a {
     gap: 0.5rem;
   }
   .about-specialties h3 {
-    font-size: var(--type-size-38);
-    line-height: var(--type-leading-3);
+    font-size: 1.05rem;
+    line-height: 1.45;
   }
   .about-specialties p {
-    font-size: var(--type-size-5);
-    line-height: var(--type-leading-6);
+    font-size: 0.85rem;
+    line-height: 1.7;
   }
 }
 /* Calmer hero infinites on phones: identity motion (card float, chips,
@@ -4142,18 +3920,18 @@ footer a {
   #top .hero-glow-b {
     width: 72vw;
     height: 72vw;
-    animation-duration: var(--motion-time-65);
+    animation-duration: 12s;
     animation: none;
     opacity: 0.5;
   }
   #top .welcome3d-sheen {
-    animation-duration: var(--motion-time-65);
+    animation-duration: 12s;
   }
   #top .welcome3d-chart i {
-    animation-duration: var(--motion-time-68);
+    animation-duration: 4s;
   }
   #top .welcome3d-chip {
-    animation-duration: var(--motion-time-63);
+    animation-duration: 6s;
   }
   #top .welcome3d-kicker {
     animation: none;
@@ -4175,13 +3953,13 @@ footer a {
   padding: 0.42rem 0.85rem;
   border-radius: 99px;
   white-space: nowrap;
-  font-size: var(--type-size-15);
-  font-weight: var(--type-weight-3);
+  font-size: 0.8rem;
+  font-weight: 700;
   box-shadow: 0 14px 30px -12px oklch(58.6% 0.171 39/0.8);
   transition:
-    opacity var(--motion-time-26) var(--ease-out),
-    border-color var(--motion-time-26) var(--ease-out),
-    background-color var(--motion-time-26) var(--ease-out);
+    opacity 0.5s var(--ease-out),
+    border-color 0.5s var(--ease-out),
+    background-color 0.5s var(--ease-out);
   color: #fff;
   background: oklch(16% 0.02 48/0.92);
   border: 1px solid oklch(81.2% 0.135 62/0.65);
@@ -4207,8 +3985,8 @@ footer a {
   opacity: 0.85;
 }
 .service-card {
-  animation: serviceCardIn var(--motion-time-59) var(--ease-out) both;
-  animation-delay: var(--service-delay, var(--motion-time-69));
+  animation: serviceCardIn var(--motion-section-heading) var(--ease-out) both;
+  animation-delay: var(--service-delay, 0ms);
 }
 @keyframes serviceCardIn {
   from {
@@ -4228,7 +4006,7 @@ footer a {
     padding-block: 0.65rem;
   }
   .hero-sub {
-    line-height: var(--type-leading-12);
+    line-height: 1.55;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4295,13 +4073,13 @@ body {
 .welcome3d-chip-1 {
   top: 16%;
   transform: translateZ(105px);
-  animation-delay: var(--motion-time-17);
+  animation-delay: var(--motion-page-intro);
   inset-inline-end: 2.5%;
 }
 .welcome3d-chip-2 {
   bottom: 13%;
   transform: translateZ(130px);
-  animation-delay: var(--motion-time-39);
+  animation-delay: 1.4s;
   inset-inline-end: 3.5%;
 }
 /* Logo raster tagline is faint: crop its strip, show crisp real text. */
@@ -4415,19 +4193,9 @@ html[dir="rtl"] h4 {
   width: min(320px, 86%);
   aspect-ratio: 3328/891;
   margin: 0.9rem auto 0;
-  animation: welcomeLogoFloat 6s ease-in-out infinite;
-}
-@keyframes welcomeLogoFloat {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
 }
 #top .hero-main .welcome3d-tag {
-  line-height: var(--type-leading-3);
+  line-height: 1.45;
   white-space: nowrap;
   margin-top: 1rem;
   font-size: 0.92rem;
@@ -4442,7 +4210,7 @@ html[dir="rtl"] h4 {
 #top .hero-main .welcome3d-ring-b {
   display: block;
   width: min(500px, 84%);
-  animation-duration: var(--motion-time-65);
+  animation-duration: 12s;
   opacity: 0.22;
   --ring-y: -50%;
   --ring-tilt: 72deg;
@@ -4450,7 +4218,7 @@ html[dir="rtl"] h4 {
 }
 #top .hero-main .welcome3d-orbit {
   width: min(680px, 110%);
-  animation-duration: var(--motion-time-13);
+  animation-duration: 9s;
   opacity: 0.45;
   --ring-y: -50%;
   --ring-tilt: 72deg;
@@ -4462,7 +4230,7 @@ html[dir="rtl"] h4 {
   opacity: 0.55;
 }
 #top .hero-main .welcome3d-sheen {
-  animation-duration: var(--motion-time-7);
+  animation-duration: 5.2s;
   opacity: 0.32;
 }
 @media (min-width: 641px) {
@@ -4536,8 +4304,8 @@ html[dir="rtl"] h4 {
 }
 body {
   font-family: var(--type-body);
-  font-size: var(--type-size-4);
-  line-height: var(--type-leading-6);
+  font-size: 1.0625rem;
+  line-height: 1.7;
   min-width: 0;
   font-variant-numeric: tabular-nums lining-nums;
   background: #050403;
@@ -4568,8 +4336,8 @@ body {
   transform: translate3d(var(--hdr-glow-x, 50vw), var(--hdr-glow-y, -160px), 0)
     translate(-50%, -50%);
   transition:
-    transform var(--motion-time-3) var(--ease-out),
-    opacity var(--motion-time-14) var(--ease-out);
+    transform var(--dur-slow) var(--ease-out),
+    opacity 0.4s var(--ease-out);
   width: 300px;
   height: 300px;
   background: radial-gradient(circle, oklch(72.3% 0.181 48.5/0.16) 0%, transparent 68%);
@@ -4594,8 +4362,8 @@ body {
   opacity: 0;
   transform: scale(0.4);
   transition:
-    opacity var(--motion-time-22) var(--ease-out),
-    transform var(--motion-time-22) var(--ease-out);
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
   background: var(--primary);
   box-shadow: 0 0 8px oklch(72.3% 0.181 48.5/0.7);
 }
@@ -4629,7 +4397,7 @@ body {
   box-shadow:
     0 2px 6px rgb(0 0 0/0.65),
     0 0 10px rgb(249 115 22/0.55);
-  transition: transform var(--motion-time-22) var(--ease-out);
+  transition: transform var(--dur-base) var(--ease-out);
   width: 0.5rem;
   height: 0.5rem;
 }
@@ -4663,8 +4431,8 @@ body {
   pointer-events: none;
   transform-origin: 0 50%;
   transition:
-    transform var(--motion-time-26) var(--ease-out),
-    opacity var(--motion-time-22) var(--ease-out);
+    transform 0.5s var(--ease-out),
+    opacity var(--dur-base) var(--ease-out);
   will-change: transform;
   background: linear-gradient(90deg, var(--brand-orange-deep), var(--primary));
   box-shadow: 0 0 8px oklch(72.3% 0.181 48.5/0.55);
@@ -4788,16 +4556,7 @@ body {
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 55%);
   mask-image: linear-gradient(180deg, transparent, #000 55%);
   opacity: 0.5;
-  animation: tvHoloFloor 9s linear infinite;
   will-change: transform;
-}
-@keyframes tvHoloFloor {
-  from {
-    transform: rotateX(68deg) translateY(0);
-  }
-  to {
-    transform: rotateX(68deg) translateY(56px);
-  }
 }
 .tv-holo-ring {
   position: absolute;
@@ -4811,7 +4570,6 @@ body {
 .tv-holo-ring-a {
   width: min(110vmin, 980px);
   aspect-ratio: 1;
-  animation: tvRingSpin 46s linear infinite;
   opacity: 0.55;
 }
 .tv-holo-ring-b {
@@ -4830,7 +4588,6 @@ body {
   aspect-ratio: 1;
   border-radius: 50%;
   transform: translate(-50%, -50%) rotateX(68deg);
-  animation: tvRingSpin 26s linear infinite;
   pointer-events: none;
   opacity: 0.8;
 }
@@ -4854,7 +4611,7 @@ body {
     oklch(81.2% 0.135 62/0.05) 50%,
     transparent 58%
   );
-  animation: tvHoloSheen 14s ease-in-out infinite alternate;
+  animation: tvHoloSheen 20s ease-in-out infinite alternate;
 }
 @keyframes tvHoloSheen {
   from {
@@ -4874,7 +4631,6 @@ body {
   pointer-events: none;
   background: var(--brand-orange-soft);
   box-shadow: 0 0 14px 3px oklch(72.3% 0.181 48.5/0.65);
-  animation: tvHoloFloat 7s ease-in-out infinite alternate;
 }
 .tv-holo-dot-a {
   top: 22%;
@@ -4889,16 +4645,6 @@ body {
   bottom: 20%;
   inset-inline-start: 36%;
   animation: none;
-}
-@keyframes tvHoloFloat {
-  from {
-    transform: translateY(-8px);
-    opacity: 0.45;
-  }
-  to {
-    transform: translateY(8px);
-    opacity: 0.95;
-  }
 }
 @media (max-width: 640px) {
   .tv-holo-ring-b,
@@ -4945,7 +4691,6 @@ html.tab-hidden .tv-bg * {
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(circle, oklch(72.3% 0.181 48.5/0.22) 0%, transparent 68%);
-  animation: tvHaloPulse var(--motion-time-7) ease-in-out infinite alternate;
   will-change: transform, opacity;
   width: 46vw;
   height: 46vw;
@@ -4955,7 +4700,7 @@ html.tab-hidden .tv-bg * {
 }
 .hero-glow-b {
   inset: -35% auto auto -18%;
-  animation-delay: var(--motion-time-9);
+  animation-delay: -2.5s;
   background: radial-gradient(circle, oklch(58.6% 0.171 39/0.18) 0%, transparent 68%);
   animation-duration: 26s;
   width: 36vw;
@@ -4966,14 +4711,12 @@ html.tab-hidden .tv-bg * {
 }
 #top .hero-glow {
   display: block;
-  animation: tvHaloPulse var(--motion-time-63) ease-in-out infinite alternate;
   width: min(46vw, 480px);
   height: min(46vw, 480px);
 }
 #top .hero-glow-b {
   display: block;
   opacity: 0.65;
-  animation: tvHaloPulse var(--motion-time-64) ease-in-out var(--motion-time-9) infinite alternate;
   width: min(36vw, 380px);
   height: min(36vw, 380px);
 }
@@ -5025,7 +4768,7 @@ html.tab-hidden .tv-bg * {
 }
 #top .hero-main .welcome3d-ring-a {
   width: min(640px, 106%);
-  animation-duration: var(--motion-time-42);
+  animation-duration: 16s;
   --ring-y: -50%;
   --ring-tilt: 72deg;
   --ring-z: -70px;
@@ -5256,8 +4999,8 @@ html.tab-hidden .welcome3d * {
   white-space: nowrap;
   z-index: 40;
   transition:
-    opacity var(--motion-time-22),
-    transform var(--motion-time-22);
+    opacity var(--dur-base),
+    transform var(--dur-base);
   max-width: calc(100dvw - 2rem);
   width: 48px !important;
   height: 48px !important;
@@ -5337,8 +5080,8 @@ html.tab-hidden .welcome3d * {
   box-shadow: inset 0 1px 0 oklch(100% 0 0/0.06);
   background: linear-gradient(
     155deg,
-    oklch(100% 0 0/0.14),
-    oklch(100% 0 0/0.05) 55%,
+    oklch(100% 0 0/0.08),
+    oklch(100% 0 0/0.04) 55%,
     oklch(72.3% 0.181 48.5/0.1)
   );
   border-color: oklch(100% 0 0/0.16);

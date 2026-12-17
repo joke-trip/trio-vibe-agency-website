@@ -1,0 +1,30 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const css = readFileSync("src/styles.css", "utf8");
+const brandLogo = readFileSync("src/components/ui/brand-logo.tsx", "utf8");
+const partners = readFileSync("src/components/sections/partners/index.tsx", "utf8");
+
+describe("cleanup round 2026-12-17", () => {
+  it("has no numbered legacy type/motion tokens", () => {
+    expect(css).not.toMatch(/--(?:type-(?:size|leading|tracking|weight)|motion-time)-\d+/);
+  });
+
+  it("keeps only the budgeted infinite animations", () => {
+    const infinite = [...css.matchAll(/animation:\s*([a-zA-Z-]+)[^;]*infinite/g)].map((m) => m[1]);
+    expect(new Set(infinite)).toEqual(
+      new Set(["pending-slide", "tvPendingPulse", "tvWelcomeFloat", "marquee-ltr", "tvHoloSheen"]),
+    );
+  });
+
+  it("renders the logo name fallback only after an image error", () => {
+    expect(brandLogo).toContain("const [failed, setFailed] = useState(false)");
+    expect(brandLogo).toContain("{failed ? (");
+    expect(brandLogo).toContain("setFailed(true)");
+  });
+
+  it("never clamps partner names", () => {
+    expect(partners).not.toContain("line-clamp");
+    expect(partners).toContain("min-h-44");
+  });
+});

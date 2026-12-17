@@ -58,4 +58,4 @@ Keyframes: 55
 - tvRevealUp
 - serviceCardIn
 
-Rules: transform/opacity only for animated properties; box-shadow/backdrop-filter are static states, never transitioned. Offscreen ambient animation is paused by Reveal/IntersectionObserver patterns and the global reduced-motion fallback at the end of styles.css. Durations/easing resolve through --motion-time-* / --ease-* tokens and src/lib/motion.ts.
+Rules: transform/opacity only for animated properties; box-shadow/backdrop-filter are static states, never transitioned. Offscreen ambient animation is paused by Reveal/IntersectionObserver patterns and the global reduced-motion fallback at the end of styles.css. Durations/easing resolve through the semantic --motion-* / --dur-* / --ease-* tokens and src/lib/motion.ts; numbered legacy tokens were removed 2026-12-17.

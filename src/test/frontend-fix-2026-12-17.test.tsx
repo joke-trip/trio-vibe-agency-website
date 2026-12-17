@@ -135,9 +135,9 @@ describe("wiring that needs a real browser (source assertions)", () => {
     expect(header).toContain('"ArrowDown","ArrowUp","Home","End"');
   });
 
-  it("ambient hero glows are observed element-by-element and paused offscreen", () => {
+  it("remaining ambient motion is observed element-by-element and paused offscreen", () => {
     const glow = read("components/layout/background-glow.tsx");
-    expect(glow).toContain(".hero-glow,.hero-glow-b");
+    expect(glow).toContain(".marquee-track,.welcome3d");
     const styles = read("styles.css");
     expect(styles).toContain('[data-anim-offscreen="true"]');
   });
