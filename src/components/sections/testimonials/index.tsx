@@ -353,7 +353,8 @@ export function Testimonials({ lang }: { lang: Lang }) {
       aria-label={ar ? "شهادات العملاء" : "Client testimonials"}
       className="container-site section-rhythm-compact"
       onPointerDown={(event) => {
-        if (event.pointerType === "touch") setUserPaused(true);
+        if (event.pointerType === "touch" && !(event.target as HTMLElement).closest("button, a"))
+          setUserPaused(true);
       }}
       onPointerEnter={(event) => {
         if (event.pointerType !== "touch") setInteractionPaused(true);
@@ -538,8 +539,11 @@ export function Testimonials({ lang }: { lang: Lang }) {
             </span>
             <button
               type="button"
-              onClick={() => setUserPaused((value) => !value)}
-              aria-pressed={paused}
+              onClick={() => {
+                setInteractionPaused(false);
+                setUserPaused((value) => !value);
+              }}
+              aria-pressed={userPaused}
               aria-label={
                 userPaused
                   ? ar
@@ -551,7 +555,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
               }
               className={controlClass}
             >
-              {paused ? <Play className="size-5" /> : <Pause className="size-5" />}
+              {userPaused ? <Play className="size-5" /> : <Pause className="size-5" />}
             </button>
             <button
               type="button"

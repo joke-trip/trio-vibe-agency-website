@@ -275,7 +275,7 @@ function ArticleRoute() {
       </nav>
       <article>
         <header className="mt-12 max-w-5xl">
-          <p className="eyebrow">{categoryLabel}</p>
+          <p className="tag-outline min-h-9 px-4">{categoryLabel}</p>
           <h1 className="type-display mt-5">{localized(article, "title", lang)}</h1>
           <p className="mt-7 max-w-3xl text-lg leading-8 text-muted-foreground">
             {localized(article, "excerpt", lang)}

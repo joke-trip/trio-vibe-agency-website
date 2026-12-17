@@ -12,7 +12,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
   const markets = ar ? contact.markets_ar : contact.markets_en;
   return (
     <footer className="border-t border-border py-6 sm:py-12">
-      <div className="container-site grid grid-cols-2 gap-4 sm:gap-10 lg:grid-cols-[1.4fr_0.7fr_0.9fr_0.8fr_0.9fr]">
+      <div className="container-site grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-10 lg:grid-cols-[1.4fr_0.7fr_0.9fr_0.8fr_0.9fr]">
         <div className="col-span-2 sm:col-span-1">
           <img
             src={LOGO_DATA_URI}
@@ -75,7 +75,7 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
             ))}
           </div>
         </nav>
-        <nav aria-label={ar ? "الأسواق" : "Markets"}>
+        <nav aria-label={ar ? "الأسواق" : "Markets"} className="col-span-2 sm:col-span-1">
           <p className="eyebrow mb-4">{ar ? "الأسواق" : "Markets"}</p>
           <div className="grid gap-2 text-sm text-muted-foreground">
             <Link
@@ -101,44 +101,48 @@ export function SiteFooter({ shell }: { shell: ShellContent }) {
             </Link>
           </div>
         </nav>
-        <div>
-          <p className="eyebrow mb-4">{ar ? "تواصل" : "Contact"}</p>
-          <div className="grid gap-2 text-sm text-muted-foreground">
-            {contact.email ? (
-              <a className={linkClass} href={`mailto:${contact.email}`}>
-                <bdi dir="ltr">{contact.email}</bdi>
-              </a>
-            ) : null}
-            {contact.whatsapp ? (
-              <a
-                className={linkClass}
-                href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackEvent("whatsapp_click", { location: "footer" })}
-              >
-                <bdi dir="ltr">{contact.phone_display}</bdi>
-              </a>
-            ) : null}
-            {contact.instagram_url ? (
-              <a
-                className={linkClass}
-                href={contact.instagram_url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <bdi dir="ltr">{contact.instagram_handle}</bdi>
-              </a>
-            ) : null}
+        <div className="col-span-2 grid grid-cols-2 gap-x-4 sm:col-span-1 sm:block">
+          <div>
+            <p className="eyebrow mb-4">{ar ? "تواصل" : "Contact"}</p>
+            <div className="grid gap-2 text-sm text-muted-foreground">
+              {contact.email ? (
+                <a className={linkClass} href={`mailto:${contact.email}`}>
+                  <bdi dir="ltr">{contact.email}</bdi>
+                </a>
+              ) : null}
+              {contact.whatsapp ? (
+                <a
+                  className={linkClass}
+                  href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent("whatsapp_click", { location: "footer" })}
+                >
+                  <bdi dir="ltr">{contact.phone_display}</bdi>
+                </a>
+              ) : null}
+              {contact.instagram_url ? (
+                <a
+                  className={linkClass}
+                  href={contact.instagram_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <bdi dir="ltr">{contact.instagram_handle}</bdi>
+                </a>
+              ) : null}
+            </div>
           </div>
-          <p className="eyebrow mb-4 mt-8">{ar ? "قانوني" : "Legal"}</p>
-          <div className="grid gap-2 text-sm text-muted-foreground">
-            <Link className={linkClass} to="/$lang/privacy" params={{ lang }}>
-              {ar ? "سياسة الخصوصية" : "Privacy policy"}
-            </Link>
-            <Link className={linkClass} to="/$lang/terms" params={{ lang }}>
-              {ar ? "الشروط والأحكام" : "Terms"}
-            </Link>
+          <div>
+            <p className="eyebrow mb-4 sm:mt-8">{ar ? "قانوني" : "Legal"}</p>
+            <div className="grid gap-2 text-sm text-muted-foreground">
+              <Link className={linkClass} to="/$lang/privacy" params={{ lang }}>
+                {ar ? "سياسة الخصوصية" : "Privacy policy"}
+              </Link>
+              <Link className={linkClass} to="/$lang/terms" params={{ lang }}>
+                {ar ? "الشروط والأحكام" : "Terms"}
+              </Link>
+            </div>
           </div>
         </div>
       </div>

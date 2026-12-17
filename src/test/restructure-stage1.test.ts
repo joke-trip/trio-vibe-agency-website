@@ -37,6 +37,6 @@ describe("stage 1 SEO/contact guards", () => {
   });
   it("defines every short menu redirect", () => {
     expect(SHORT_REDIRECTS["/contact"]).toBe("/en/contact");
-    expect(Object.keys(SHORT_REDIRECTS)).toHaveLength(17);
+    expect(Object.keys(SHORT_REDIRECTS)).toHaveLength(19);
   });
 });

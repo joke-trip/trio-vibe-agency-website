@@ -126,7 +126,7 @@ export function MediaImage({
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : "low"}
           decoding="async"
-          className={`h-full w-full ${fitContain ? `object-contain object-center ${textSafe ? "p-2 sm:p-3" : ""}` : "object-cover"} ${imageClassName}`}
+          className={`h-full w-full ${fitContain ? `object-contain object-center ${textSafe ? "p-1 sm:p-2" : ""}` : "object-cover"} ${imageClassName}`}
           style={{ objectPosition }}
           ref={(node) => {
             if (node?.complete && node.naturalWidth === 0) setFailed(true);

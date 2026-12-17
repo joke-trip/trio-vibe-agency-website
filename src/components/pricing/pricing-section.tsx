@@ -303,17 +303,17 @@ export function PricingSection({
           ? "حسابات الإعلانات والصفحات والموقع تبقى باسمك، ونعمل من خلال الصلاحيات التي تمنحها. ميزانية الإعلانات منفصلة عن أتعابنا."
           : "Ad accounts, pages and your website stay in your name; we work through the access you grant. Ad spend is separate from our fee."}
       </p>
-      <div className="mt-4 flex flex-wrap gap-2.5">
+      <div className="mt-4 grid gap-3 sm:flex sm:flex-wrap">
         <SmartLink
           href={contactHref(lang, { intent: "diagnostic" })}
           onClick={() => trackEvent("diagnostic_click", { location: "pricing_top" })}
-          className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-primary"
+          className="inline-flex min-h-[52px] w-full items-center justify-center rounded-full px-7 font-semibold btn-primary sm:w-auto"
         >
           {ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}
         </SmartLink>
         <a
           href="#pricing-plans"
-          className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-secondary"
+          className="inline-flex min-h-[52px] w-full items-center justify-center rounded-full px-7 font-semibold btn-secondary sm:w-auto"
         >
           {ar ? "شوف الباقات" : "See the plans"}
         </a>
@@ -327,7 +327,7 @@ export function PricingSection({
         id="pricing-plans"
         ref={plansRef}
         onScroll={onPlansScroll}
-        className="-mx-4 mt-4 flex snap-x snap-mandatory overflow-x-auto scroll-px-4 px-4 pb-2 pt-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0 gap-4"
+        className="-mx-4 mt-4 flex snap-x snap-mandatory items-start overflow-x-auto scroll-px-[11vw] px-[11vw] pb-2 pt-4 md:mx-0 md:grid md:grid-cols-3 md:items-stretch md:overflow-visible md:px-0 md:pb-0 gap-4"
       >
         {plans.map((p, planCardIndex) => {
           const most = p.most_chosen ?? p.slug === "growth";
@@ -348,10 +348,10 @@ export function PricingSection({
               as="article"
               key={p.slug}
               delay={planCardIndex * 0.06}
-              className={`card-lift relative flex w-[80vw] max-w-sm shrink-0 snap-start scroll-mt-32 flex-col md:w-auto md:max-w-none card-pad ${most ? "card-accent shadow-featured" : "card-surface"}`}
+              className={`card-lift relative flex w-[78vw] max-w-sm shrink-0 snap-center scroll-mt-32 flex-col md:w-auto md:max-w-none card-pad ${most ? "card-accent shadow-featured" : "card-surface"}`}
             >
               {most ? (
-                <span className="absolute -top-3.5 start-5 rounded-full bg-[linear-gradient(120deg,oklch(81.2%_0.135_62),oklch(72.3%_0.181_48.5))] px-3 py-1 text-[13px] font-bold text-primary-foreground shadow-card">
+                <span className="badge-solid absolute -top-3.5 start-5 min-h-8 bg-[linear-gradient(120deg,oklch(81.2%_0.135_62),oklch(72.3%_0.181_48.5))] shadow-card">
                   {ar ? "موصى بها" : "Recommended"}
                 </span>
               ) : null}
@@ -478,7 +478,7 @@ export function PricingSection({
                   </div>
                 );
               })()}
-              <div className="mt-auto pt-6">
+              <div className="mt-auto pt-5">
                 <SmartLink
                   onClick={() => trackEvent("pricing_plan_click", { plan: p.slug })}
                   href={contactHref(lang, {
@@ -497,7 +497,7 @@ export function PricingSection({
                           ")"
                         : ""),
                   })}
-                  className={`inline-flex min-h-12 w-full items-center justify-center rounded-full px-6 font-semibold ${most ? "btn-primary" : "btn-secondary"}`}
+                  className={`inline-flex min-h-[52px] w-full items-center justify-center rounded-full px-7 font-semibold ${most ? "btn-primary" : "btn-secondary"}`}
                 >
                   {ar ? `اطلب عرض لباقة ${p.name_ar}` : `Request a ${p.name_en} proposal`}
                 </SmartLink>
@@ -513,7 +513,7 @@ export function PricingSection({
       </p>
       {/* Swipe progress for the mobile card row; the grid needs none. */}
       <div
-        className="mt-1 flex items-center justify-center gap-1 md:hidden"
+        className="relative mt-1 flex items-center justify-center gap-1 md:hidden"
         role="group"
         aria-label={ar ? "تقدم باقات الأسعار" : "Pricing plans progress"}
       >
@@ -534,7 +534,7 @@ export function PricingSection({
         <span
           aria-hidden
           dir="ltr"
-          className="ms-1 text-xs font-bold tabular-nums text-muted-foreground"
+          className="absolute end-0 text-xs font-bold tabular-nums text-muted-foreground"
         >
           {planIndex + 1} / {plans.length}
         </span>

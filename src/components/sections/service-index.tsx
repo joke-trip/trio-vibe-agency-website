@@ -342,16 +342,18 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
               aria-labelledby={`services-${group.key}-title`}
               className="scroll-mt-28"
             >
-              <div className="flex items-center gap-3 sm:me-auto sm:max-w-5xl sm:gap-5 sm:rounded-[var(--radius-panel-lg)] sm:border sm:border-[var(--card-border-accent)] sm:bg-[var(--card-bg-soft)] sm:p-5 sm:shadow-[var(--shadow-board)]">
+              <div className="flex items-start gap-3 sm:me-auto sm:max-w-5xl sm:gap-5 sm:rounded-[var(--radius-panel-lg)] sm:border sm:border-[var(--card-border-accent)] sm:bg-[var(--card-bg-soft)] sm:p-5 sm:shadow-[var(--shadow-board)]">
                 <span
                   dir="ltr"
-                  className="grid size-12 shrink-0 place-items-center rounded-2xl border border-primary/60 bg-black type-card-title tabular-nums text-primary sm:size-16 sm:text-xl gap-4"
+                  className="grid size-12 shrink-0 place-items-center self-start rounded-2xl border border-primary/60 bg-black type-card-title tabular-nums text-primary sm:size-16 sm:text-xl gap-4"
                 >
                   {String(groupIndex + 1).padStart(2, "0")}
                 </span>
                 <div className="order-2 min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <GroupIcon aria-hidden className="size-5 shrink-0 text-primary sm:size-6" />
+                  <div className="flex items-start gap-x-3 gap-y-1">
+                    <span className="mt-1 grid size-9 shrink-0 place-items-center rounded-full border border-primary/30 bg-black/40">
+                      <GroupIcon aria-hidden className="size-5 text-primary" />
+                    </span>
                     <AnimatedHeading
                       id={`services-${group.key}-title`}
                       text={ar ? group.name_ar : group.name_en}
@@ -378,13 +380,13 @@ export function ServiceIndex({ lang }: { lang: Lang }) {
                   className="order-1 hidden h-32 w-24 shrink-0 object-contain sm:block"
                 />
               </div>
-              <ol className="mt-5 divide-y divide-primary/15 border-y border-primary/25">
+              <ol className="mt-5 grid gap-2">
                 {group.items.map((item, itemIndex) => (
                   <Reveal as="li" key={item.slug} delay={Math.min(itemIndex % 4, 3) * 0.06}>
                     <Link
                       to="/$lang/services/$slug"
                       params={{ lang, slug: item.slug }}
-                      className="group grid min-h-11 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-xl px-2 py-3 transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:grid-cols-[auto_minmax(0,4fr)_minmax(0,6fr)_auto] sm:gap-x-5"
+                      className="group row-surface-soft grid min-h-11 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-3 py-3 transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:grid-cols-[auto_minmax(0,4fr)_minmax(0,6fr)_auto] sm:gap-x-5"
                     >
                       <span
                         aria-hidden

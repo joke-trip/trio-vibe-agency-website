@@ -146,7 +146,7 @@ describe("wiring that needs a real browser (source assertions)", () => {
     const form = read("components/sections/contact/contact-form.tsx");
     expect(form).toContain("[unicode-bidi:plaintext]");
     expect(form).toContain("const oneOfTag =(<bdi");
-    expect(form).toContain('className="min-h-11 scroll-mt-32"');
+    expect(form).toContain('className="scroll-mt-32 empty:hidden"');
     expect(form).toContain("bannerRef.current?.scrollIntoView");
     expect(form).toContain("onBlur={validateFieldOnBlur}");
   });
@@ -163,7 +163,7 @@ describe("wiring that needs a real browser (source assertions)", () => {
 
   it("sector covers are text-safe (contain) so artwork words are not cropped", () => {
     const sectors = read("components/sections/sectors/index.tsx");
-    expect(sectors).toContain('textSafe className="aspect-[16/10]!');
+    expect(sectors).toContain('textSafe className="aspect-[4/3]!');
   });
 
   it("article TOC jumps go through Lenis, not native smooth scroll", () => {

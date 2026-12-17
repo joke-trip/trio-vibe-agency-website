@@ -256,7 +256,7 @@ function SectionHeading({ eyebrow, title, sub }: { eyebrow: string; title: strin
     <div className="mb-7 md:mb-10">
       <div className="mb-3 flex items-center gap-4">
         <span aria-hidden className="eyebrow-line h-px w-10 shrink-0 bg-primary" />
-        <p className="eyebrow">{eyebrow}</p>
+        <p className="tag-outline min-h-9 px-4">{eyebrow}</p>
       </div>
       <AnimatedHeading text={title} className="type-title max-w-4xl" />
       {sub ? <p className="type-lead mt-3 max-w-2xl text-muted-foreground">{sub}</p> : null}
@@ -295,7 +295,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
         <div aria-hidden className="hero-glow" />
         <div className="relative grid items-center gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
           <Reveal>
-            <p className="eyebrow">{t.eyebrow}</p>
+            <p className="tag-outline min-h-9 px-4">{t.eyebrow}</p>
             <h1 className="type-display mt-4 max-w-3xl">{t.title}</h1>
             <p className="type-lead mt-4 max-w-2xl text-muted-foreground">{t.intro}</p>
             <div className="mt-6 grid sm:flex sm:flex-wrap gap-4">
@@ -486,7 +486,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
 
       <section className="container-site section-rhythm-compact">
         <SectionHeading eyebrow={t.teamEyebrow} title={t.teamTitle} sub={t.teamSub} />
-        <div className="grid-cards about-specialties grid grid-cols-2 gap-2 sm: xl:grid-cols-4">
+        <div className="grid-cards about-specialties grid grid-cols-2 items-stretch gap-3 xl:grid-cols-4">
           {detectiveRoles.map((role) => (
             <DetectiveRoleCard key={role.id} role={role} lang={lang} compact />
           ))}

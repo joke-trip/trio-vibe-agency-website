@@ -86,7 +86,7 @@ export function Sectors({
     >
       <Stagger className="flex snap-x snap-mandatory overflow-x-auto scroll-px-4 px-1 pb-3 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 gap-4">
         {sectors.map((sector) => (
-          <StaggerItem key={sector.id} className="w-40 shrink-0 snap-start sm:w-auto">
+          <StaggerItem key={sector.id} className="w-44 shrink-0 snap-start sm:w-auto">
             <Link
               to="/$lang/work/$sector"
               params={{ lang, sector: sector.slug }}
@@ -98,7 +98,7 @@ export function Sectors({
                     media={covers[sector.id]}
                     lang={lang}
                     textSafe
-                    className="aspect-[16/10]! border-b border-border"
+                    className="aspect-[4/3]! border-b border-border"
                     sizes="(max-width: 640px) 50vw, 25vw"
                   />
                   <span className="absolute bottom-2.5 start-2.5 rounded-full bg-black/65 px-2.5 py-1 text-[13px] font-semibold text-white backdrop-blur-sm">
@@ -109,7 +109,7 @@ export function Sectors({
                   </span>
                 </div>
               ) : (
-                <div className="relative grid aspect-[16/10] place-items-center border-b border-border bg-[radial-gradient(circle_at_50%_40%,oklch(72.3%_0.181_48.5/0.28),transparent_65%)] gap-4">
+                <div className="relative grid aspect-[4/3] place-items-center border-b border-border bg-[radial-gradient(circle_at_50%_40%,oklch(72.3%_0.181_48.5/0.28),transparent_65%)] gap-4">
                   <span className="type-card-title text-primary">
                     <bdi dir="ltr" className="bidi-num">
                       {counts[sector.id] ?? 0}
@@ -124,10 +124,12 @@ export function Sectors({
                 </div>
               )}
               <div className="flex flex-1 items-start justify-between gap-2 p-3 sm:p-4">
-                <h3 className="type-card-title min-h-[3.5rem] sm:min-h-0">
+                <h3 className="type-card-title min-h-[3.5rem] min-w-0 flex-1 break-words sm:min-h-0">
                   <bdi>{localized(sector, "name", lang)}</bdi>
                 </h3>
-                <ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
+                <span className="grid size-9 shrink-0 place-items-center rounded-full border border-primary/30 bg-black/35">
+                  <ArrowUpRight className="size-4 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
+                </span>
               </div>
             </Link>
           </StaggerItem>

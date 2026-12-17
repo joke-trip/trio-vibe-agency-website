@@ -782,7 +782,7 @@ export function ContactForm({
       ? `${input} border-red-400 ring-1 ring-red-400/70 focus:border-red-400`
       : input;
   const groupCls = (field: string) =>
-    `scroll-mt-40 rounded-2xl border p-4 ${fieldErrors[field] ? "border-red-400 ring-1 ring-red-400/70" : "border-border/60"}`;
+    `scroll-mt-40 rounded-2xl border p-3 sm:p-4 ${fieldErrors[field] ? "border-red-400 ring-1 ring-red-400/70" : "border-border/60"}`;
   const labelClass = "type-body mb-2 block font-semibold [unicode-bidi:plaintext]";
   const req = (
     <span aria-hidden className="text-primary">
@@ -882,7 +882,7 @@ export function ContactForm({
   // Closed steps are display:none — actually folded, not just transparent
   // or clipped — while staying mounted so entered values never reset.
   const stepWrap = (n: number) => (openStep === n ? "grid" : "hidden");
-  const stepBody = "grid gap-4 card-surface/40 p-4 sm:p-5";
+  const stepBody = "grid gap-4 card-surface/40 p-3 sm:p-5";
 
   const popMessage = popout ? buildMessage(popout.brief) : "";
   // Capability ids pre-checked from the calculator's service choice.
@@ -997,7 +997,7 @@ export function ContactForm({
           </div>
         </div>
         {/* Reserved slot: the summary error never pushes the steps down. */}
-        <div ref={bannerRef} aria-live="polite" className="min-h-11 scroll-mt-32">
+        <div ref={bannerRef} aria-live="polite" className="scroll-mt-32 empty:hidden">
           {state === "error" && message ? (
             <p
               role="alert"

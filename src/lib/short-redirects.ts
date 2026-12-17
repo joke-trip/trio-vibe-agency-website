@@ -14,6 +14,8 @@ export const SHORT_REDIRECTS: Record<string, string> = {
   "/en/marketing-agency-saudi-arabia": "/en/markets/saudi-arabia",
   "/ar/marketing-agency-uae": "/ar/markets/uae",
   "/en/marketing-agency-uae": "/en/markets/uae",
+  "/ar/insights/online-booking-vs-platform": "/ar/insights/online-booking-ordering-own-or-platform",
+  "/en/insights/online-booking-vs-platform": "/en/insights/online-booking-ordering-own-or-platform",
   "/ar/insights/marketing-strategy": "/ar/insights/category/e-marketing-tips",
   "/en/insights/marketing-strategy": "/en/insights/category/e-marketing-tips",
   "/insights/marketing-strategy": "/ar/insights/category/e-marketing-tips",

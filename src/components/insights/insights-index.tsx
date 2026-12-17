@@ -46,7 +46,9 @@ export function InsightsIndex({
     <main className="container-site pb-12 pt-[6.5rem] md:pt-28">
       <div className="grid items-center lg:grid-cols-[1.15fr_0.85fr] lg:gap-6">
         <div>
-          <p className="eyebrow">{ar ? "Trio Vibe / المقالات" : "Trio Vibe / Articles"}</p>
+          <p className="tag-outline min-h-9 px-4">
+            {ar ? "Trio Vibe / المقالات" : "Trio Vibe / Articles"}
+          </p>
           <h1 className="type-display mt-3 max-w-5xl">
             {categoryPage && categoryTitle
               ? ar

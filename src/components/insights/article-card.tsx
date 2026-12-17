@@ -83,7 +83,7 @@ export function ArticleCard({
             height={675}
             loading="lazy"
             decoding="async"
-            className="h-full w-full bg-[radial-gradient(circle_at_50%_35%,oklch(72.3%_0.181_48.5/0.22),transparent_62%)] object-contain object-center p-4 sm:p-6"
+            className="h-full w-full bg-[radial-gradient(circle_at_50%_35%,oklch(72.3%_0.181_48.5/0.22),transparent_62%)] object-contain object-center p-1 sm:p-2"
           />
         </div>
       ) : cover ? (
@@ -106,7 +106,7 @@ export function ArticleCard({
       </span>
       <div className="card-pad md:p-8">
         <div className="flex flex-wrap gap-3 text-sm uppercase tracking-[0.12em] rtl:tracking-normal rtl:normal-case text-primary">
-          <span className="[unicode-bidi:plaintext]">{categoryLabel}</span>
+          <span className="tag-outline min-h-8 [unicode-bidi:plaintext]">{categoryLabel}</span>
           <span className="text-muted-foreground">
             <bdi>{readingTimeLabel(minutes, lang)}</bdi>
           </span>

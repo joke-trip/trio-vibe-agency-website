@@ -1,5 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Plus } from "lucide-react";
 import { getHomeContent } from "@/lib/home.functions";
 import { pageHead, breadcrumbJsonLd } from "@/components/seo/meta";
 import { Cta } from "@/components/ui/cta";
@@ -66,18 +66,13 @@ function ServicesRoute() {
             ? "تسويق واستراتيجية، علامة وتصميم، محتوى وتسويق رقمي، ومواقع وتطبيقات — فريق واحد مسؤول عن النتيجة في مصر والسعودية والإمارات."
             : "Marketing & strategy, branding & design, content & digital marketing, and websites & apps — one team accountable for the result in Egypt, Saudi Arabia and the UAE."}
         </p>
-        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Cta href={contactHref(lang, { intent: "diagnostic" })}>
+        <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap sm:items-center">
+          <Cta href={contactHref(lang, { intent: "diagnostic" })} className="w-full sm:w-auto">
             {ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}
           </Cta>
-          <Link
-            to="/$lang/work"
-            params={{ lang }}
-            className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
+          <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">
             {ar ? "شوف الشغل" : "See the work"}
-            <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
-          </Link>
+          </Cta>
         </div>
       </div>
       <ServiceIndex lang={lang} />
@@ -86,7 +81,7 @@ function ServicesRoute() {
           text={ar ? "أسئلة قبل ما تبدأ" : "Questions before you start"}
           className="type-title"
         />
-        <div className="mt-4">
+        <div className="mt-4 grid gap-3">
           {[
             [
               ar ? "هل أقدر أطلب خدمة واحدة بس؟" : "Can I order a single service?",
@@ -113,11 +108,14 @@ function ServicesRoute() {
                 : "Yes — Egypt, Saudi Arabia and the UAE, adapting language, offers and proof per market.",
             ],
           ].map(([q, a]) => (
-            <details key={q} className="border-b border-primary/15 py-4">
-              <summary className="flex min-h-11 cursor-pointer items-center font-semibold hover:text-primary">
-                {q}
+            <details key={q} className="group card-surface-soft px-4 py-2 sm:px-5">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-semibold hover:text-primary [&::-webkit-details-marker]:hidden">
+                <span>{q}</span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full border border-primary/30 text-primary transition-transform group-open:rotate-45">
+                  <Plus aria-hidden className="size-4" />
+                </span>
               </summary>
-              <p className="mt-2 max-w-3xl leading-7 text-foreground/80">{a}</p>
+              <p className="max-w-3xl pb-3 leading-7 text-foreground/80">{a}</p>
             </details>
           ))}
         </div>

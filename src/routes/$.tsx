@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound, redirect, useRouterState } from "@tanstack/react-router";
 import { getRedirect } from "@/lib/seo.functions";
+import { LOGO_DATA_URI } from "@/lib/logo-data";
 
 // Catch-all: known legacy paths redirect, everything else is a real 404.
 // The notFoundComponent lives here (not only on the root) so this 404
@@ -14,14 +15,21 @@ function NotFoundComponent() {
       <a href="#main-content" className="skip-link">
         {ar ? "تخطَّ إلى المحتوى" : "Skip to content"}
       </a>
-      <header className="border-b border-border">
-        <div className="container-site flex min-h-16 flex-col justify-center gap-1 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+      <header className="px-3 pt-3 sm:px-5 sm:pt-4">
+        <div className="mx-auto flex min-h-16 w-full max-w-7xl flex-col justify-center gap-1 rounded-[2rem] border border-primary/30 bg-black/70 px-4 py-3 shadow-card backdrop-blur-md sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:rounded-full sm:px-5">
           <Link
             to="/$lang"
             params={{ lang }}
-            className="flex min-h-11 items-center type-card-title text-primary"
+            className="flex min-h-11 items-center"
+            aria-label="Trio Vibe"
           >
-            Trio Vibe
+            <img
+              src={LOGO_DATA_URI}
+              alt="Trio Vibe"
+              width={160}
+              height={43}
+              className="h-9 w-auto object-contain"
+            />
           </Link>
           <nav
             aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}

@@ -35,10 +35,20 @@ function ChromeLinks({ lang }: { lang: "en" | "ar" }) {
   ];
   return (
     <>
-      <header className="border-b border-border">
-        <div className="container-site flex min-h-16 flex-col justify-center gap-1 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
-          <SmartLink href={`/${lang}`} className="type-card-title text-primary">
-            Trio Vibe
+      <header className="px-3 pt-3 sm:px-5 sm:pt-4">
+        <div className="mx-auto flex min-h-16 w-full max-w-7xl flex-col justify-center gap-1 rounded-[2rem] border border-primary/30 bg-black/70 px-4 py-3 shadow-card backdrop-blur-md sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:rounded-full sm:px-5">
+          <SmartLink
+            href={`/${lang}`}
+            className="flex min-h-11 items-center"
+            aria-label="Trio Vibe"
+          >
+            <img
+              src={LOGO_DATA_URI}
+              alt="Trio Vibe"
+              width={160}
+              height={43}
+              className="h-9 w-auto object-contain"
+            />
           </SmartLink>
           <nav
             aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}

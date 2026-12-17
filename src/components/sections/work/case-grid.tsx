@@ -57,13 +57,13 @@ export function CaseGrid({
   const filtering = filter !== "all";
 
   const chipClass = (active: boolean) =>
-    `inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm leading-[1.65] ${active ? "btn-chip-active" : "btn-chip"}`;
+    `inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-center text-sm leading-[1.65] ${active ? "btn-chip-active" : "btn-chip"}`;
 
   return (
     <div>
       {/* The one filter: service area, active state + count per chip. */}
       <div
-        className="flex flex-wrap gap-2"
+        className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
         role="group"
         aria-label={ar ? "فلترة دراسات الحالة حسب الخدمة" : "Filter case studies by service"}
       >
@@ -131,7 +131,7 @@ export function CaseGrid({
       </div>
 
       {/* One grid, every matching case visible — no carousel, no drawer. */}
-      <ul className="grid-cards mt-5 grid grid-cols-1 sm:grid-cols-2 sm: lg:grid-cols-3">
+      <ul className="grid-cards mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((item, index) => {
           const metric = cardMetric(item, ar);
           return (
@@ -146,7 +146,7 @@ export function CaseGrid({
                 params={{ lang, slug: item.slug }}
                 className="card-lift group flex h-full flex-col overflow-hidden card-accent bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
-                <span className="block overflow-hidden bg-black">
+                <span className="block overflow-hidden bg-[radial-gradient(120%_120%_at_50%_0%,oklch(26%_0.02_45),oklch(16%_0.01_45))] p-1">
                   <img
                     src={localThumb(caseCoverImage(item, ar))}
                     srcSet={localSrcSet(caseCoverImage(item, ar))}
@@ -162,7 +162,7 @@ export function CaseGrid({
                   />
                 </span>
                 <span className="flex flex-1 flex-col p-4 text-start sm:p-5">
-                  <span className="block min-h-10 text-start text-[13px] font-bold uppercase leading-5 ltr:tracking-[0.14em] text-muted-foreground [unicode-bidi:isolate]">
+                  <span className="block min-h-5 text-start text-[13px] font-bold uppercase leading-5 ltr:tracking-[0.14em] text-muted-foreground [unicode-bidi:isolate]">
                     {ar ? item.sector_ar : item.sector_en}
                     <span aria-hidden className="mx-1.5 text-primary">
                       ·
@@ -172,7 +172,7 @@ export function CaseGrid({
                   <h3 className="type-card-title mt-2 text-start text-foreground [unicode-bidi:isolate]">
                     <bdi>{item.client}</bdi>
                   </h3>
-                  <span className="mt-2 line-clamp-3 min-h-[4.5rem] text-start text-sm leading-6 text-muted-foreground [unicode-bidi:isolate]">
+                  <span className="mt-2 line-clamp-3 min-h-12 text-start text-sm leading-6 text-muted-foreground [unicode-bidi:isolate]">
                     {metric ? (
                       <>
                         <bdi dir="ltr" className="font-display text-base font-black text-primary">

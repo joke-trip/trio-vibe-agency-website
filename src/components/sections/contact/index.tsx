@@ -82,7 +82,7 @@ export function Contact({
             </div>
           </a>
           <div className="row-surface-soft p-4">
-            <p className="eyebrow">{ar ? "من نحن" : "About us"}</p>
+            <p className="tag-outline min-h-9 px-4">{ar ? "من نحن" : "About us"}</p>
             <p className="type-card-title mt-4">
               {ar
                 ? "كل براند عنده قضية، وإحنا بنحقق فيها."

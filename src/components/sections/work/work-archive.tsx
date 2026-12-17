@@ -243,13 +243,13 @@ export function WorkArchive({
     searching && content && visibleItems.length === 0 && visibleLogos.length === 0;
 
   const chipClass = (active: boolean) =>
-    `inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm leading-[1.65] ${active ? "btn-chip-active" : "btn-chip"}`;
+    `inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-center text-sm leading-[1.65] ${active ? "btn-chip-active" : "btn-chip"}`;
 
   return (
     <div>
       {/* The one filter: sector, with its image count on each chip. */}
       <div
-        className="flex flex-wrap gap-2"
+        className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
         role="group"
         aria-label={ar ? "فلترة الأرشيف حسب القطاع" : "Filter the archive by sector"}
       >
@@ -398,10 +398,10 @@ export function WorkArchive({
                       altFallback={caption(item, index)}
                       ratio="classic"
                       contain
-                      className="bg-black"
+                      className="bg-[radial-gradient(120%_120%_at_50%_0%,oklch(26%_0.02_45),oklch(16%_0.01_45))] p-1"
                       sizes="(max-width: 640px) 50vw, 33vw"
                     />
-                    <span className="line-clamp-2 block px-3 py-2.5 text-sm font-medium leading-6 text-foreground sm:px-4">
+                    <span className="line-clamp-2 block min-h-[3.75rem] px-3 py-2.5 text-sm font-medium leading-6 text-foreground sm:px-4">
                       {caption(item, index)}
                     </span>
                   </button>
@@ -455,7 +455,7 @@ export function WorkArchive({
                   key={logo.src}
                   className="card-lift row-surface bg-black p-3 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
-                  <span className="flex h-16 items-center justify-center rounded-lg bg-[#f4f4f5] p-2 sm:h-20">
+                  <span className="flex h-20 items-center justify-center rounded-lg bg-[#f4f4f5] p-3">
                     <img
                       src={logo.src}
                       alt={ar ? logo.alt_ar : logo.alt_en}
@@ -464,10 +464,10 @@ export function WorkArchive({
                       loading="lazy"
                       decoding="async"
                       fetchPriority="low"
-                      className="max-h-full w-auto max-w-full object-contain"
+                      className="max-h-12 w-auto max-w-[82%] object-contain"
                     />
                   </span>
-                  <span className="mt-2 block text-sm font-semibold leading-snug text-foreground">
+                  <span className="mt-2 block min-h-10 text-sm font-semibold leading-snug text-foreground">
                     <bdi>{name}</bdi>
                   </span>
                   {logoSector ? (

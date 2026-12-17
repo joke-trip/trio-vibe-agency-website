@@ -14,11 +14,11 @@ describe("remaining visual mess fixes 2026-12-17", () => {
   });
 
   it("centres the Insights role avatar inside a medallion", () => {
-    expect(detectiveRole).toContain("min-h-11");
+    expect(detectiveRole).toContain("min-h-12");
     expect(detectiveRole).toContain(
-      "grid size-9 shrink-0 place-items-center overflow-hidden rounded-full",
+      "grid size-10 shrink-0 place-items-center overflow-hidden rounded-full",
     );
-    expect(detectiveRole).toContain('className="h-7 w-6 object-contain object-bottom"');
+    expect(detectiveRole).toContain('className="h-9 w-8 object-contain object-bottom"');
   });
 
   it("bounds the Services group character in a card-system panel", () => {

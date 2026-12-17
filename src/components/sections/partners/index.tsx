@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import type { Lang } from "@/lib/content.types";
 import { BRAND_GROUPS, brandCaptionRepeatsLogo } from "@/lib/brand-groups";
@@ -24,6 +24,12 @@ export function Partners({ lang }: { lang: Lang }) {
   const [touchPaused, setTouchPaused] = useState(false);
   const [hoverPaused, setHoverPaused] = useState(false);
   const brands = BRAND_GROUPS;
+  useEffect(() => {
+    setUserPaused(false);
+    setTouchPaused(false);
+    setHoverPaused(false);
+  }, [lang]);
+  const controlPaused = userPaused || touchPaused;
   return (
     <section
       id="partners"
@@ -53,15 +59,15 @@ export function Partners({ lang }: { lang: Lang }) {
                 setTouchPaused(false);
               } else setUserPaused(true);
             }}
-            aria-pressed={userPaused || touchPaused || hoverPaused}
+            aria-pressed={controlPaused}
             className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold btn-secondary"
           >
-            {userPaused || touchPaused || hoverPaused ? (
+            {controlPaused ? (
               <Play aria-hidden className="size-4" />
             ) : (
               <Pause aria-hidden className="size-4" />
             )}
-            {userPaused || touchPaused || hoverPaused
+            {controlPaused
               ? ar
                 ? "تشغيل الشريط"
                 : "Play logo strip"

@@ -7,8 +7,15 @@ export function switchLanguagePath(pathname: string, target: Lang) {
   return parts.join("/") || `/${target}`;
 }
 
+const ARTICLE_SLUG_ALIASES: Record<string, string> = {
+  // The Arabic DB row carries this shortened slug while the canonical
+  // article body/route uses the full slug; linking the short form 404s.
+  "online-booking-vs-platform": "online-booking-ordering-own-or-platform",
+};
+
 export function slugFor(row: { slug_en: string; slug_ar: string }, lang: Lang) {
-  return lang === "ar" ? row.slug_ar : row.slug_en;
+  const slug = lang === "ar" ? row.slug_ar : row.slug_en;
+  return ARTICLE_SLUG_ALIASES[slug] ?? slug;
 }
 
 export function readingTime(markdown: string) {
