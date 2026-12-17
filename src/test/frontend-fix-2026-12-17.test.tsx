@@ -56,12 +56,11 @@ describe("Lightbox zoom controls and RTL arrows", () => {
   }));
 
   it("clips the zoomed image inside the figure and keeps controls above it", () => {
-    const { container } = render(
-      <Lightbox items={items} index={0} lang="ar" onClose={vi.fn()} onIndex={vi.fn()} />,
-    );
+    render(<Lightbox items={items} index={0} lang="ar" onClose={vi.fn()} onIndex={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "تكبير الصورة" }));
     fireEvent.click(screen.getByRole("button", { name: "تكبير الصورة" }));
-    const figure = container.querySelector("figure");
+    // Portaled to <body> so the fixed header can never paint over it.
+    const figure = document.body.querySelector("[data-lightbox] figure");
     expect(figure?.className).toContain("overflow-hidden");
     for (const name of [
       "إغلاق",

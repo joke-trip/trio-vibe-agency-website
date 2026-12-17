@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Lang } from "@/lib/content.types";
 
 // Accessible image lightbox: Esc/backdrop close, arrow + swipe navigation,
@@ -277,7 +278,13 @@ export function Lightbox({
   const itemSrc = item ? (ar && item.src_ar ? item.src_ar : item.src) : "";
   const useSrcSets = !(ar && item?.src_ar);
 
-  return (
+  // Portal to <body>: rendered in place, the dialog sat inside the
+  // page's stacking contexts (reveal transforms, z-[1] content wrapper)
+  // and the fixed site header painted over its top bar on iPhone —
+  // counter over the logo, close X over the menu button. At body level
+  // with z-[120] the viewer is unambiguously above the header (z-50).
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <AnimatePresence>
       {open && item ? (
         <motion.div
@@ -289,7 +296,7 @@ export function Lightbox({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: reduced ? 0 : 0.25 }}
-          className="fixed inset-0 z-[95] flex flex-col bg-black/92 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] backdrop-blur-md sm:p-8"
+          className="fixed inset-0 z-[120] flex flex-col bg-black/92 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] backdrop-blur-md sm:p-8"
           onClick={onClose}
           onTouchStart={(e) => {
             touchX.current = e.touches[0]?.clientX ?? null;
@@ -417,6 +424,7 @@ export function Lightbox({
           </div>
         </motion.div>
       ) : null}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

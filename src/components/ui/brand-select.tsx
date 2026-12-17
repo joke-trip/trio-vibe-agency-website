@@ -7,6 +7,9 @@ export type BrandOption = { value: string; label: string; hint?: string };
 // Fully custom brand dropdown — never the native <select> popup, which
 // breaks the identity. Keyboard: arrows/enter/esc/home/end, type-ahead by
 // first letter, focus returns to the trigger, 44px targets, RTL aware.
+// On phones the list opens in flow (max-sm:static) instead of overlaying
+// the next field's label — the calculator fields stack vertically there,
+// so an absolute list hid the following label while choosing.
 export function BrandSelect({
   value,
   onChange,
@@ -156,7 +159,7 @@ export function BrandSelect({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, pointerEvents: "none" as const }}
             transition={{ duration: reduced ? 0.01 : 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-x-0 top-full z-30 mt-2 max-h-72 min-w-[16rem] max-w-[calc(100vw-2rem)] origin-top overflow-y-auto rounded-xl border border-primary/25 bg-[#171310] p-1.5 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.85)]"
+            className="absolute inset-x-0 top-full z-30 mt-2 max-h-72 min-w-[16rem] max-w-[calc(100vw-2rem)] origin-top overflow-y-auto rounded-xl border border-primary/25 bg-[#171310] p-1.5 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.85)] max-sm:static max-sm:min-w-0 max-sm:max-w-full"
           >
             {options.map((option, i) => (
               <li
