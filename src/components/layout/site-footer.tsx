@@ -1,158 +1,221 @@
+import { ArrowUpRight, Instagram, Mail } from "lucide-react";
 import { localized, type ShellContent } from "@/lib/content.types";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
 import { trackEvent } from "@/lib/analytics";
 import { RouteLink as Link } from "@/components/ui/internal-link";
+import { WhatsAppIcon } from "@/components/ui/brand-select";
 
+// Compact professional sign-off: brand + one clear CTA, balanced
+// navigation/services/contact columns, sectors and markets compressed
+// into one inline SEO strip, legal in the bottom bar. Footer is static
+// by design (no reveal/ambient motion); black/orange only.
 const linkClass =
-  "flex min-h-11 min-w-11 items-center transition-colors duration-200 hover:text-primary";
+  "flex min-h-8 items-center text-sm text-muted-foreground transition-colors duration-200 hover:text-primary lg:min-h-8";
+const headingClass = "eyebrow mb-2 lg:mb-3";
+const stripLinkClass =
+  "inline-flex min-h-6 items-center text-[0.8125rem] leading-4 text-muted-foreground transition-colors duration-200 hover:text-primary";
+const contactClass =
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-primary/45 bg-white/[0.04] px-2 text-[0.8125rem] transition-colors duration-200 hover:border-primary/85 hover:text-primary sm:text-sm md:min-h-10 md:justify-start md:rounded-none md:border-0 md:bg-transparent md:px-0";
+
+const SERVICE_GROUPS = [
+  { key: "strategy", ar: "التسويق والاستراتيجية", en: "Marketing & Strategy" },
+  { key: "brand", ar: "العلامة والتصميم", en: "Branding & Design" },
+  { key: "content", ar: "المحتوى والتسويق الرقمي", en: "Content & Digital Marketing" },
+  { key: "web", ar: "المواقع والمتاجر", en: "Websites & Stores" },
+] as const;
+
+const MARKETS = [
+  { slug: "egypt", ar: "وكالة تسويق في مصر", en: "Marketing agency in Egypt" },
+  { slug: "saudi-arabia", ar: "وكالة تسويق في السعودية", en: "Marketing agency in Saudi Arabia" },
+  { slug: "uae", ar: "وكالة تسويق في الإمارات", en: "Marketing agency in the UAE" },
+] as const;
 
 export function SiteFooter({ shell }: { shell: ShellContent }) {
   const { lang, contact } = shell;
   const ar = lang === "ar";
-  const markets = ar ? contact.markets_ar : contact.markets_en;
   return (
-    <footer className="border-t border-border py-6 sm:py-12">
-      <div className="container-site grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-10 lg:grid-cols-[1.4fr_0.7fr_0.9fr_0.8fr_0.9fr]">
-        <div className="col-span-2 sm:col-span-1">
-          <img
-            src={LOGO_DATA_URI}
-            alt="Trio Vibe"
-            className="h-auto w-44 object-contain"
-            width="3328"
-            height="891"
-            loading="lazy"
-          />
-          <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">
-            {ar ? "هوية ومحتوى وحملات، بفريق واحد." : "Identity, content and campaigns. One team."}
-          </p>
-          <p className="mt-4 flex flex-wrap items-baseline gap-x-1.5 text-sm text-[oklch(81.2%_0.135_62)]">
-            {markets.map((market, index) => (
-              <span key={market} className="inline-flex items-baseline gap-x-1.5">
-                {index > 0 ? <span aria-hidden>·</span> : null}
-                <bdi>{market}</bdi>
-              </span>
-            ))}
-          </p>
-        </div>
-        <nav aria-label={ar ? "استكشف" : "Explore"}>
-          <p className="eyebrow mb-4">{ar ? "استكشف" : "Explore"}</p>
-          <div className="grid gap-2 text-sm text-muted-foreground">
-            <Link className={linkClass} to="/$lang" params={{ lang }}>
-              {ar ? "الرئيسية" : "Home"}
-            </Link>
-            <Link className={linkClass} to="/$lang/work" params={{ lang }}>
-              {ar ? "معرض الأعمال" : "Portfolio"}
-            </Link>
-            <Link className={linkClass} to="/$lang/services" params={{ lang }}>
-              {ar ? "الخدمات" : "Services"}
-            </Link>
-            <Link className={linkClass} to="/$lang/about" params={{ lang }}>
-              {ar ? "من نحن" : "About us"}
-            </Link>
-            <Link className={linkClass} to="/$lang/pricing" params={{ lang }}>
-              {ar ? "الأسعار" : "Pricing"}
-            </Link>
-            <Link className={linkClass} to="/$lang/insights" params={{ lang }}>
-              {ar ? "المقالات" : "Articles"}
-            </Link>
-            <Link className={linkClass} to="/$lang/contact" params={{ lang }}>
-              {ar ? "تواصل" : "Contact"}
-            </Link>
-          </div>
-        </nav>
-        <nav aria-label={ar ? "القطاعات" : "Sectors"}>
-          <p className="eyebrow mb-4">{ar ? "القطاعات" : "Sectors"}</p>
-          <div className="grid gap-2 text-sm text-muted-foreground">
-            {shell.sectors?.map((sector) => (
+    <footer className="relative overflow-hidden border-t border-primary/25 bg-[radial-gradient(60rem_18rem_at_85%_-6rem,oklch(72.3%_0.181_48.5/0.14),transparent_65%)]">
+      <div className="container-site pt-8 sm:pt-9 lg:pt-9">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-5 md:grid-cols-12 md:gap-x-8 lg:gap-y-0">
+          <div className="col-span-2 md:col-span-4">
+            <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-4 md:block">
               <Link
-                key={sector.slug}
-                className={linkClass}
-                to="/$lang/work/$sector"
-                params={{ lang, sector: sector.slug }}
+                to="/$lang"
+                params={{ lang }}
+                aria-label={ar ? "Trio Vibe — الرئيسية" : "Trio Vibe — Home"}
+                className="inline-flex min-h-11 items-center"
               >
-                <bdi>{localized(sector, "name", lang)}</bdi>
+                <img
+                  src={LOGO_DATA_URI}
+                  alt="Trio Vibe"
+                  className="h-auto w-28 object-contain sm:w-36"
+                  width="3328"
+                  height="891"
+                  loading="lazy"
+                />
               </Link>
-            ))}
+              <Link
+                to="/$lang/contact"
+                params={{ lang }}
+                className="btn-primary inline-flex min-h-11 items-center justify-center gap-2 px-3.5 sm:px-4 md:mt-4"
+              >
+                {ar ? "ابدأ مشروعك" : "Start a project"}
+                <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
+              </Link>
+            </div>
+            <p className="mt-2.5 max-w-xs text-sm leading-5 text-muted-foreground md:mt-3">
+              {ar
+                ? "هوية ومحتوى وحملات، بفريق واحد."
+                : "Identity, content and campaigns. One team."}
+            </p>
           </div>
-        </nav>
-        <nav aria-label={ar ? "الأسواق" : "Markets"} className="col-span-2 sm:col-span-1">
-          <p className="eyebrow mb-4">{ar ? "الأسواق" : "Markets"}</p>
-          <div className="grid gap-2 text-sm text-muted-foreground">
-            <Link
-              className={linkClass}
-              to="/$lang/markets/$market"
-              params={{ lang, market: "egypt" }}
-            >
-              {ar ? "وكالة تسويق في مصر" : "Marketing agency in Egypt"}
-            </Link>
-            <Link
-              className={linkClass}
-              to="/$lang/markets/$market"
-              params={{ lang, market: "saudi-arabia" }}
-            >
-              {ar ? "وكالة تسويق في السعودية" : "Marketing agency in Saudi Arabia"}
-            </Link>
-            <Link
-              className={linkClass}
-              to="/$lang/markets/$market"
-              params={{ lang, market: "uae" }}
-            >
-              {ar ? "وكالة تسويق في الإمارات" : "Marketing agency in the UAE"}
-            </Link>
-          </div>
-        </nav>
-        <div className="col-span-2 grid grid-cols-2 gap-x-4 sm:col-span-1 sm:block">
-          <div>
-            <p className="eyebrow mb-4">{ar ? "تواصل" : "Contact"}</p>
-            <div className="grid gap-2 text-sm text-muted-foreground">
-              {contact.email ? (
-                <a className={linkClass} href={`mailto:${contact.email}`}>
-                  <bdi dir="ltr">{contact.email}</bdi>
-                </a>
-              ) : null}
+
+          <nav aria-label={ar ? "استكشف" : "Explore"} className="md:col-span-2">
+            <p className={headingClass}>{ar ? "استكشف" : "Explore"}</p>
+            <div className="grid">
+              <Link className={linkClass} to="/$lang/work" params={{ lang }}>
+                {ar ? "معرض الأعمال" : "Portfolio"}
+              </Link>
+              <Link className={linkClass} to="/$lang/services" params={{ lang }}>
+                {ar ? "الخدمات" : "Services"}
+              </Link>
+              <Link className={linkClass} to="/$lang/about" params={{ lang }}>
+                {ar ? "من نحن" : "About us"}
+              </Link>
+              <Link className={linkClass} to="/$lang/pricing" params={{ lang }}>
+                {ar ? "الأسعار" : "Pricing"}
+              </Link>
+              <Link className={linkClass} to="/$lang/insights" params={{ lang }}>
+                {ar ? "المقالات" : "Articles"}
+              </Link>
+            </div>
+          </nav>
+
+          <nav aria-label={ar ? "الخدمات" : "Services"} className="md:col-span-3">
+            <p className={headingClass}>{ar ? "الخدمات" : "Services"}</p>
+            <div className="grid">
+              {SERVICE_GROUPS.map((group) => (
+                <Link
+                  key={group.key}
+                  className={linkClass}
+                  to="/$lang/services"
+                  params={{ lang }}
+                  hash={`services-${group.key}`}
+                >
+                  {ar ? group.ar : group.en}
+                </Link>
+              ))}
+            </div>
+          </nav>
+
+          <div className="col-span-2 md:col-span-3">
+            <p className={headingClass}>{ar ? "تواصل" : "Contact"}</p>
+            <div className="grid grid-cols-3 gap-2 md:grid-cols-1 md:gap-1">
               {contact.whatsapp ? (
                 <a
-                  className={linkClass}
+                  className={contactClass}
                   href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackEvent("whatsapp_click", { location: "footer" })}
                 >
-                  <bdi dir="ltr">{contact.phone_display}</bdi>
+                  <WhatsAppIcon className="size-[1.125rem] shrink-0 text-primary md:size-5" />
+                  <span className="font-semibold text-foreground">
+                    {ar ? "واتساب" : "WhatsApp"}
+                  </span>
+                  <bdi dir="ltr" className="hidden text-muted-foreground xl:inline">
+                    {contact.phone_display}
+                  </bdi>
+                </a>
+              ) : null}
+              {contact.email ? (
+                <a className={contactClass} href={`mailto:${contact.email}`}>
+                  <Mail aria-hidden className="size-[1.125rem] shrink-0 text-primary md:size-5" />
+                  <span className="font-semibold text-foreground">{ar ? "البريد" : "Email"}</span>
+                  <bdi dir="ltr" className="hidden text-muted-foreground xl:inline">
+                    {contact.email}
+                  </bdi>
                 </a>
               ) : null}
               {contact.instagram_url ? (
                 <a
-                  className={linkClass}
+                  className={contactClass}
                   href={contact.instagram_url}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <bdi dir="ltr">{contact.instagram_handle}</bdi>
+                  <Instagram
+                    aria-hidden
+                    className="size-[1.125rem] shrink-0 text-primary md:size-5"
+                  />
+                  <span className="font-semibold text-foreground">
+                    {ar ? "إنستجرام" : "Instagram"}
+                  </span>
+                  <bdi dir="ltr" className="hidden text-muted-foreground xl:inline">
+                    {contact.instagram_handle}
+                  </bdi>
                 </a>
               ) : null}
             </div>
           </div>
-          <div>
-            <p className="eyebrow mb-4 sm:mt-8">{ar ? "قانوني" : "Legal"}</p>
-            <div className="grid gap-2 text-sm text-muted-foreground">
-              <Link className={linkClass} to="/$lang/privacy" params={{ lang }}>
-                {ar ? "سياسة الخصوصية" : "Privacy policy"}
-              </Link>
-              <Link className={linkClass} to="/$lang/terms" params={{ lang }}>
-                {ar ? "الشروط والأحكام" : "Terms"}
-              </Link>
-            </div>
-          </div>
         </div>
-      </div>
-      <div className="container-site mt-8 flex sm:mt-12 flex-wrap justify-between gap-3 border-t border-border pt-6 text-sm text-muted-foreground">
-        <span dir="ltr" className="inline-flex items-baseline gap-1.5">
-          <span aria-hidden>©</span>
-          <bdi>{new Date().getFullYear()}</bdi>
-          <bdi>Trio Vibe</bdi>
-        </span>
-        <span>{ar ? shell.brand.tagline_ar : shell.brand.tagline_en}</span>
+
+        <div className="mt-5 grid gap-x-10 gap-y-0.5 border-y border-border py-2.5 lg:mt-6 lg:grid-cols-[1.55fr_1fr]">
+          <nav
+            aria-label={ar ? "القطاعات" : "Sectors"}
+            className="flex flex-wrap items-center gap-x-3"
+          >
+            <span className="me-2 text-[0.8125rem] font-bold text-orange-soft">
+              {ar ? "القطاعات" : "Sectors"}
+            </span>
+            {shell.sectors?.map((sector) => (
+              <span key={sector.slug} className="inline-flex items-center">
+                <Link
+                  className={stripLinkClass}
+                  to="/$lang/work/$sector"
+                  params={{ lang, sector: sector.slug }}
+                >
+                  <bdi>{localized(sector, "name", lang)}</bdi>
+                </Link>
+              </span>
+            ))}
+          </nav>
+          <nav
+            aria-label={ar ? "الأسواق" : "Markets"}
+            className="flex flex-wrap items-center gap-x-3"
+          >
+            <span className="me-2 text-[0.8125rem] font-bold text-orange-soft">
+              {ar ? "الأسواق" : "Markets"}
+            </span>
+            {MARKETS.map((market) => (
+              <span key={market.slug} className="inline-flex items-center">
+                <Link
+                  className={stripLinkClass}
+                  to="/$lang/markets/$market"
+                  params={{ lang, market: market.slug }}
+                >
+                  {ar ? market.ar : market.en}
+                </Link>
+              </span>
+            ))}
+          </nav>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2.5 text-[0.8125rem] text-muted-foreground">
+          <span dir="ltr" className="inline-flex min-h-8 items-center gap-1.5">
+            <span aria-hidden>©</span>
+            <bdi>{new Date().getFullYear()}</bdi>
+            <bdi>Trio Vibe</bdi>
+          </span>
+          <nav aria-label={ar ? "قانوني" : "Legal"} className="flex items-center gap-5">
+            <Link className={stripLinkClass} to="/$lang/privacy" params={{ lang }}>
+              {ar ? "سياسة الخصوصية" : "Privacy policy"}
+            </Link>
+            <Link className={stripLinkClass} to="/$lang/terms" params={{ lang }}>
+              {ar ? "الشروط والأحكام" : "Terms"}
+            </Link>
+          </nav>
+        </div>
       </div>
     </footer>
   );

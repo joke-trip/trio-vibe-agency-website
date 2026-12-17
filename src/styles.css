@@ -5119,11 +5119,8 @@ html.tab-hidden .welcome3d * {
 .whatsapp-float.is-hidden .whatsapp-online {
   animation-play-state: paused;
 }
-@media (max-width: 640px) {
-  footer {
-    padding-bottom: 6rem;
-  }
-}
+/* No mobile footer clearance: the WhatsApp float hides itself while
+   the footer is in view, so the old 6rem bottom pad only added void. */
 
 /* Partners strip: LTR track (never empties in RTL) of floating
    transparent glass cards. The owner rejected the contiguous dark-tile
