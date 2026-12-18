@@ -5961,3 +5961,616 @@ html.tab-hidden .sector-wall-group {
     transform: none !important;
   }
 }
+
+/* =====================================================================
+   BELOW-HERO REDESIGN (2026-12-19, stack-rebuild-preview)
+   Owner complaints: crowded, not impressive, style not unified,
+   colours must fit the black/orange identity, section titles and
+   subtitles need one readable treatment, sliders organised.
+   Scope: every rule below is prefixed `.home-page > :not(#top)` —
+   the hero is `section#top`, a direct child of `main.home-page`
+   (src/components/sections/hero/index.tsx), so the hero itself is
+   untouched and only sections after it (proof cluster, situations,
+   services, pricing, process, about, downloads, guidance, articles,
+   final CTA) are restyled. This block is appended last and overrides
+   earlier rules; existing tokens (--primary, --card, --ease-out, the
+   type stacks) are reused, nothing new is invented. What it removes:
+   the detective board dot-grid, beige/cream polaroid + folder-tab
+   surfaces, rotated stamps, pins/string/tape clutter and the many
+   competing chip/card surfaces — replaced by one dark warm glass
+   card family, one pill family and generous section rhythm.
+   ===================================================================== */
+
+.home-page > :not(#top) {
+  /* Local below-hero tokens, derived from the global brand tokens. */
+  --bh-section-pad: clamp(4rem, 9vw, 7.5rem);
+  --bh-section-pad-compact: clamp(2.75rem, 6vw, 4.5rem);
+  --bh-head-gap: clamp(2rem, 4.5vw, 3rem);
+  --bh-hairline: oklch(100% 0 0 / 0.08);
+  --bh-border: oklch(100% 0 0 / 0.09);
+  --bh-border-accent: oklch(72.3% 0.181 48.5 / 0.32);
+  --bh-card-bg:
+    linear-gradient(
+      155deg,
+      oklch(100% 0 0 / 0.05),
+      oklch(100% 0 0 / 0.018) 42%,
+      oklch(72.3% 0.181 48.5 / 0.03)
+    ),
+    color-mix(in oklab, var(--card) 92%, transparent);
+  --bh-card-bg-soft:
+    linear-gradient(
+      155deg,
+      oklch(100% 0 0 / 0.04),
+      oklch(100% 0 0 / 0.014) 42%,
+      oklch(72.3% 0.181 48.5 / 0.024)
+    ),
+    color-mix(in oklab, var(--card) 62%, transparent);
+  --bh-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.05), 0 24px 48px -32px rgb(0 0 0 / 0.9);
+  --bh-shadow-hover:
+    inset 0 1px 0 oklch(100% 0 0 / 0.07), 0 28px 56px -28px rgb(0 0 0 / 0.95),
+    0 18px 44px -18px oklch(72.3% 0.181 48.5 / 0.35);
+  --bh-radius-card: 1.25rem; /* 20px */
+  --bh-radius-panel: 1.5rem; /* 24px, large tier of the same family */
+  --bh-radius-row: 1rem;
+  --bh-muted: oklch(84% 0.012 60); /* >7:1 on the near-black ground */
+  --bh-dur: 0.35s;
+}
+
+/* --- 2. Section rhythm: generous, consistent vertical padding ------ */
+.home-page > :not(#top).section-rhythm,
+.home-page > :not(#top) .section-rhythm {
+  padding-block: var(--bh-section-pad);
+}
+.home-page > :not(#top).section-rhythm-compact,
+.home-page > :not(#top) .section-rhythm-compact {
+  padding-block: var(--bh-section-pad-compact);
+}
+.home-page > :not(#top) .section-head {
+  margin-bottom: var(--bh-head-gap);
+}
+/* The eyebrow row inside SectionShell carried its own mb-3/md:mb-5;
+   the title margin below now owns that gap, one value everywhere. */
+.home-page > :not(#top) .section-head div:has(> .eyebrow-line) {
+  margin-bottom: 0;
+}
+
+/* Proof cluster: no boxed slab — transparent ground, one faint warm
+   glow at the top, hairline dividers between the inner sections. */
+.home-page > .proof-cluster {
+  background: radial-gradient(80% 36% at 50% 0%, oklch(72.3% 0.181 48.5 / 0.045), transparent 70%);
+  border-block: 1px solid var(--bh-hairline);
+}
+.home-page > .proof-cluster > section + section:not(#partners) {
+  border-top: 1px solid var(--bh-hairline);
+}
+
+/* --- 3. Titles / subtitles: one treatment below the hero ---------- */
+.home-page > :not(#top) .eyebrow {
+  margin-block: 0;
+  color: var(--brand-orange-soft);
+  font-family: var(--font-heading);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+html[dir="rtl"] .home-page > :not(#top) .eyebrow {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+.home-page > :not(#top) .eyebrow-line {
+  width: 2.5rem;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), oklch(72.3% 0.181 48.5 / 0.25));
+}
+html[dir="rtl"] .home-page > :not(#top) .eyebrow-line {
+  background: linear-gradient(270deg, var(--primary), oklch(72.3% 0.181 48.5 / 0.25));
+}
+.home-page > :not(#top) .proof-eyebrow {
+  margin-bottom: 1.25rem;
+}
+.home-page > :not(#top) #partners .type-card-title {
+  margin-top: 0.5rem;
+}
+
+.home-page > :not(#top) .type-title {
+  margin-top: 0.875rem;
+  color: var(--foreground);
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 4.2vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+html[dir="rtl"] .home-page > :not(#top) .type-title {
+  font-size: calc(clamp(1.75rem, 4.2vw, 2.75rem) * 0.94);
+  line-height: 1.42;
+  letter-spacing: 0;
+}
+/* Process step numbers/titles share a baseline grid; no head margin. */
+.home-page > #process .type-title {
+  margin-top: 0;
+}
+.home-page > :not(#top) .type-card-title {
+  color: var(--foreground);
+}
+.home-page > :not(#top) .type-lead {
+  margin-top: 1.125rem;
+  max-width: 65ch;
+  color: var(--bh-muted);
+  font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
+  line-height: 1.65;
+}
+html[dir="rtl"] .home-page > :not(#top) .type-lead {
+  line-height: 1.8;
+}
+/* Situations lead sits in the second head column; the grid gap owns
+   its spacing so it stays aligned with the title. */
+.home-page > :not(#top)[aria-labelledby="home-situations-title"] .type-lead {
+  margin-top: 0;
+}
+
+/* --- 4. One card family -------------------------------------------- */
+.home-page
+  > :not(#top)
+  :is(
+    .card-surface,
+    .card-accent,
+    .card-surface-soft,
+    .card-accent-soft,
+    .card-surface-inset,
+    .tile-surface
+  ) {
+  border: 1px solid var(--bh-border);
+  border-radius: var(--bh-radius-card);
+  background: var(--bh-card-bg);
+  box-shadow: var(--bh-shadow);
+}
+.home-page
+  > :not(#top)
+  :is(.card-surface-soft, .card-accent-soft, .card-surface-inset, .tile-surface) {
+  background: var(--bh-card-bg-soft);
+}
+.home-page > :not(#top) :is(.card-accent, .card-accent-soft) {
+  border-color: var(--bh-border-accent);
+}
+.home-page
+  > :not(#top)
+  :is(.panel-surface, .panel-surface-soft, .panel-accent, .panel-accent-soft) {
+  border: 1px solid var(--bh-border);
+  border-radius: var(--bh-radius-panel);
+  background: var(--bh-card-bg);
+  box-shadow: var(--bh-shadow);
+}
+.home-page > :not(#top) :is(.panel-surface-soft, .panel-accent-soft) {
+  background: var(--bh-card-bg-soft);
+}
+.home-page > :not(#top) :is(.panel-accent, .panel-accent-soft) {
+  border-color: var(--bh-border-accent);
+}
+.home-page > :not(#top) :is(.row-surface, .row-surface-soft) {
+  border: 1px solid var(--bh-border);
+  border-radius: var(--bh-radius-row);
+  background: var(--bh-card-bg-soft);
+  box-shadow: none;
+}
+.home-page > :not(#top) .card-pad {
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+}
+.home-page > :not(#top) #testimonials .card-surface-soft,
+.home-page > #process .card-surface-soft {
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+}
+/* Final CTA panel: more air than the old py-5 on phones. */
+.home-page > #start .panel-accent {
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+}
+/* Downloads compact card (no semantic class at the call site). */
+.home-page > :is(section).section-rhythm > .rounded-2xl {
+  border: 1px solid var(--bh-border-accent);
+  border-radius: var(--bh-radius-card);
+  background: var(--bh-card-bg);
+  box-shadow: var(--bh-shadow);
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+/* Interactive cards only: one hover response (lift -4px + orange
+   border glow), fine pointers, motion-safe. Static cards stay put. */
+.home-page
+  > :not(#top)
+  :is(a, button):is(
+    .card-surface,
+    .card-accent,
+    .card-surface-soft,
+    .card-accent-soft,
+    .row-surface,
+    .row-surface-soft
+  ),
+.home-page > :not(#top) .card-lift {
+  transition:
+    transform var(--bh-dur) var(--ease-out),
+    border-color var(--bh-dur) var(--ease-out),
+    box-shadow var(--bh-dur) var(--ease-out);
+}
+/* A settled reveal card keeps the hover transition (reveal itself
+   already finished); while revealing, the reveal timing governs. */
+.home-page > :not(#top) .reveal-anim[data-tv-motion="settled"].card-lift {
+  transition:
+    transform var(--bh-dur) var(--ease-out),
+    border-color var(--bh-dur) var(--ease-out),
+    box-shadow var(--bh-dur) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .home-page
+    > :not(#top)
+    :is(a, button):is(
+      .card-surface,
+      .card-accent,
+      .card-surface-soft,
+      .card-accent-soft,
+      .row-surface,
+      .row-surface-soft
+    ):hover,
+  .home-page > :not(#top) .card-lift:hover {
+    transform: translateY(-4px);
+    border-color: oklch(72.3% 0.181 48.5 / 0.55);
+    box-shadow: var(--bh-shadow-hover);
+  }
+  .home-page > :not(#top) .card-lift:hover img {
+    transform: scale(1.03);
+  }
+}
+/* Spotlight glow joins the same quiet orange, no white wash. */
+.home-page > :not(#top) .spotlight::after {
+  background: radial-gradient(
+    320px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+    oklch(72.3% 0.181 48.5 / 0.1),
+    transparent 65%
+  );
+}
+
+/* --- 1 + 5. Black/orange only; declutter the detective board -------
+   The evidence board (services slider, case studies, situations)
+   becomes a clean dark panel: dot-grid texture and brown gradient
+   gone, one faint orange glow, same family surface as every card. */
+.home-page > :not(#top) .evidence-board {
+  border: 1px solid var(--bh-border);
+  border-radius: var(--bh-radius-panel);
+  background:
+    radial-gradient(70% 90% at 88% 0%, oklch(72.3% 0.181 48.5 / 0.07), transparent 55%),
+    var(--bh-card-bg);
+  box-shadow: var(--bh-shadow);
+}
+/* Pure decoration with no text (all aria-hidden): string, pins, tape. */
+.home-page > :not(#top) :is(.evidence-string, .evidence-pin, .case-tape) {
+  display: none;
+}
+/* Stamps carry real words, so they stay — un-rotated, quiet pills. */
+.home-page > :not(#top) .evidence-stamp {
+  transform: none;
+  border: 1px solid var(--bh-border-accent);
+  border-radius: 999px;
+  background: oklch(72.3% 0.181 48.5 / 0.07);
+  color: var(--brand-orange-soft);
+  padding: 0.3rem 0.8rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  opacity: 0.9;
+  box-shadow: none;
+}
+html[dir="rtl"] .home-page > :not(#top) .evidence-stamp {
+  transform: none;
+  letter-spacing: 0;
+}
+/* Beige folder tab -> the same quiet orange pill. */
+.home-page > :not(#top) .case-folder-tab {
+  top: 1.125rem;
+  inset-inline-start: 1.5rem;
+  border: 1px solid var(--bh-border-accent);
+  border-radius: 999px;
+  background: oklch(72.3% 0.181 48.5 / 0.07);
+  color: var(--brand-orange-soft);
+  padding: 0.3rem 0.8rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: none;
+}
+/* Cream polaroid -> dark warm frame; caption re-coloured for it
+   (the call site sets dark-brown text for the old cream). */
+.home-page > :not(#top) .case-photo {
+  transform: none;
+  border: 1px solid var(--bh-border);
+  border-radius: var(--bh-radius-row);
+  background: var(--bh-card-bg-soft);
+  padding: 0.75rem 0.75rem 0.5rem;
+  box-shadow: var(--bh-shadow);
+}
+.home-page > :not(#top) .case-photo img {
+  border-radius: 0.75rem;
+}
+.home-page > :not(#top) .case-photo figcaption {
+  color: var(--bh-muted);
+  padding-top: 0.75rem;
+}
+.home-page > :not(#top) .evidence-figure {
+  filter: drop-shadow(0 18px 28px rgb(0 0 0 / 0.55));
+}
+/* Situations copy was indented to clear the pin; the pin is gone. */
+.home-page > :not(#top)[aria-labelledby="home-situations-title"] .ps-8 {
+  padding-inline-start: 0;
+}
+/* Competing inner borders become one hairline. */
+.home-page > :not(#top) .case-dossier dl,
+.home-page > :not(#top) .case-dossier article p.border-y {
+  border-block: 1px solid var(--bh-hairline);
+}
+.home-page > :not(#top) .card-surface .border-t {
+  border-top-color: var(--bh-hairline);
+}
+.home-page > :not(#top) [class*="divide-"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--bh-hairline);
+}
+/* Case drawer tabs + service-area filter tiles join the card family;
+   border colour stays with the call site so the active file/area
+   keeps its orange edge. */
+.home-page > :not(#top) .case-tab {
+  border-radius: var(--bh-radius-row);
+  background: var(--bh-card-bg-soft);
+  box-shadow: var(--bh-shadow);
+}
+.home-page > :not(#top) .case-dossier button.rounded-2xl {
+  border-radius: var(--bh-radius-card);
+  box-shadow: var(--bh-shadow);
+}
+.home-page > :not(#top) .case-dossier button.rounded-2xl:not([aria-pressed="true"]) {
+  background: var(--bh-card-bg-soft);
+}
+/* Testimonial logo plate: the one deliberate light surface left —
+   several client marks are dark artwork that would vanish on black.
+   Hue neutralised to warm ivory, same radius/border as the family. */
+.home-page > :not(#top) #testimonials [class*="bg-[#f5efe6]"] {
+  background: linear-gradient(160deg, #faf7f2, #ece5da);
+  border: 1px solid oklch(100% 0 0 / 0.14);
+  border-radius: 0.875rem;
+  box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.5);
+}
+
+/* Results strip, partners strip, sector wall: same family. */
+.home-page > :not(#top) .results-strip {
+  border: 1px solid var(--bh-border);
+  border-radius: var(--bh-radius-panel);
+  background:
+    radial-gradient(60% 130% at 50% 0%, oklch(72.3% 0.181 48.5 / 0.05), transparent 100%),
+    var(--bh-card-bg-soft);
+  box-shadow: var(--bh-shadow);
+  padding: clamp(2rem, 4vw, 2.75rem) clamp(1rem, 4vw, 2rem);
+}
+.home-page > :not(#top) .partners-viewport {
+  background: radial-gradient(60% 120% at 50% 0%, oklch(72.3% 0.181 48.5 / 0.05), transparent 100%);
+  border-block: 1px solid var(--bh-hairline);
+}
+.home-page > :not(#top) .partner-card {
+  border: 1px solid var(--bh-border);
+  border-radius: var(--bh-radius-card);
+  background: var(--bh-card-bg-soft);
+  box-shadow: var(--bh-shadow);
+  transition:
+    transform var(--bh-dur) var(--ease-out),
+    border-color var(--bh-dur) var(--ease-out),
+    box-shadow var(--bh-dur) var(--ease-out);
+}
+.home-page > :not(#top) .sector-wall-card {
+  border: 1px solid var(--bh-border);
+  border-radius: var(--bh-radius-card);
+  box-shadow: var(--bh-shadow);
+  transition:
+    border-color var(--bh-dur) var(--ease-out),
+    box-shadow var(--bh-dur) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .home-page > :not(#top) .partner-card:hover {
+    transform: translateY(-4px);
+    border-color: oklch(72.3% 0.181 48.5 / 0.5);
+    box-shadow: var(--bh-shadow-hover);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-page > :not(#top) .sector-wall-card:hover {
+    border-color: oklch(72.3% 0.181 48.5 / 0.55);
+    box-shadow: var(--bh-shadow-hover);
+  }
+}
+
+/* --- 4 (cont). One pill family: chips, tags, badges ----------------
+   Inactive chips go quiet (neutral border, no blur, no shadow) so
+   the one active orange pill is the only loud element in a row. */
+.home-page > :not(#top) .btn-chip {
+  min-height: 2.75rem;
+  padding-inline: 1.125rem;
+  border: 1px solid var(--bh-border);
+  background: oklch(100% 0 0 / 0.03);
+  color: var(--bh-muted);
+  font-size: 0.875rem;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.home-page > :not(#top) .btn-chip-active {
+  min-height: 2.75rem;
+  padding-inline: 1.125rem;
+  font-size: 0.875rem;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 12px 28px -14px oklch(72.3% 0.181 48.5 / 0.7);
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-page > :not(#top) .btn-chip:hover {
+    border-color: oklch(72.3% 0.181 48.5 / 0.6);
+    color: var(--foreground);
+    box-shadow: none;
+  }
+}
+.home-page > :not(#top) .tag-outline {
+  border: 1px solid var(--bh-border-accent);
+  border-radius: 999px;
+  background: oklch(72.3% 0.181 48.5 / 0.06);
+  color: var(--brand-orange-soft);
+  padding: 0.375rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.home-page > :not(#top) .badge-solid {
+  border-radius: 999px;
+  background: var(--gradient-cta);
+  color: var(--primary-foreground);
+  padding: 0.375rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  box-shadow: none;
+}
+/* Inline pill tags at call sites (service tags, case service areas,
+   about keywords) read as the same quiet pill. */
+.home-page > #service-files li a.rounded-full,
+.home-page > :not(#top) .case-dossier article span.rounded-full,
+.home-page > #about span.rounded-full {
+  border: 1px solid var(--bh-border);
+  background: oklch(100% 0 0 / 0.03);
+  color: var(--bh-muted);
+  padding: 0.375rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.home-page > #service-files li a.rounded-full {
+  min-height: 2.75rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-page > #service-files li a.rounded-full:hover {
+    border-color: oklch(72.3% 0.181 48.5 / 0.6);
+    color: var(--brand-orange-soft);
+  }
+}
+
+/* Buttons keep the existing family; shadows/blur quietened so cards
+   and CTAs stop competing. Slider arrows: one 44px circle style. */
+.home-page > :not(#top) .btn-primary {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 14px 32px -14px oklch(72.3% 0.181 48.5 / 0.55);
+}
+.home-page > :not(#top) .btn-secondary {
+  border: 1px solid oklch(72.3% 0.181 48.5 / 0.4);
+  background: oklch(100% 0 0 / 0.03);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-page > :not(#top) .btn-secondary:hover {
+    border-color: oklch(72.3% 0.181 48.5 / 0.75);
+    box-shadow: 0 0 24px -10px oklch(72.3% 0.181 48.5 / 0.6);
+  }
+}
+.home-page > :not(#top) .btn-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid oklch(72.3% 0.181 48.5 / 0.35);
+  border-radius: 999px;
+  background: rgb(5 4 3 / 0.55);
+  color: var(--brand-orange-soft);
+  box-shadow: none;
+  transition:
+    transform var(--bh-dur) var(--ease-out),
+    border-color var(--bh-dur) var(--ease-out),
+    background-color var(--bh-dur) var(--ease-out),
+    color var(--bh-dur) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .home-page > :not(#top) .btn-icon:hover {
+    transform: translateY(-1px);
+    border-color: var(--primary);
+    background: oklch(72.3% 0.181 48.5 / 0.12);
+    color: var(--primary);
+    box-shadow: none;
+  }
+}
+.home-page > :not(#top) .btn-icon:active {
+  transform: scale(0.97);
+}
+.home-page > :not(#top) .btn-icon:disabled {
+  opacity: 0.4;
+  transform: none;
+}
+
+/* --- 5 (cont). Grid air: 20-24px gaps ------------------------------ */
+.home-page > :not(#top) .grid-cards:not(.panel-surface-soft) {
+  gap: 1.25rem;
+}
+@media (min-width: 640px) {
+  .home-page > :not(#top) .grid-cards:not(.panel-surface-soft) {
+    gap: 1.5rem;
+  }
+}
+.home-page > :not(#top) #pricing-plans {
+  gap: 1.25rem;
+}
+@media (min-width: 768px) {
+  .home-page > :not(#top) #pricing-plans {
+    gap: 1.5rem;
+  }
+}
+.home-page > :not(#top) .case-drawer {
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding-bottom: 0.25rem;
+}
+.home-page > :is(section)[aria-label]:not(#top) .snap-x {
+  gap: 1.25rem;
+}
+
+/* --- 6. Motion harmony: one easing, consistent reveal -------------- */
+.home-page > :not(#top) :is(.btn-primary, .btn-secondary, .btn-chip, .btn-chip-active, .btn-icon) {
+  transition-timing-function: var(--ease-out);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-page > :not(#top) .reveal-anim[data-tv-motion="shown"] {
+    transition:
+      opacity var(--motion-content-reveal) var(--ease-out) var(--tv-reveal-delay, 0s),
+      transform var(--motion-content-reveal) var(--ease-out) var(--tv-reveal-delay, 0s);
+  }
+  .home-page > :not(#top) .case-board {
+    animation-duration: var(--motion-content-reveal);
+  }
+  .home-page > :not(#top) .case-stamp {
+    animation-duration: 0.45s;
+    animation-delay: 0.15s;
+  }
+  .home-page > :not(#top) .case-metric {
+    animation-duration: var(--motion-content-reveal);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-page
+    > :not(#top)
+    :is(a, button):is(
+      .card-surface,
+      .card-accent,
+      .card-surface-soft,
+      .card-accent-soft,
+      .row-surface,
+      .row-surface-soft
+    ),
+  .home-page > :not(#top) :is(.card-lift, .partner-card, .sector-wall-card, .btn-icon) {
+    transition: none;
+  }
+  .home-page > :not(#top) :is(.card-lift, .partner-card, .btn-icon):hover {
+    transform: none;
+  }
+  .home-page > :not(#top) :is(.case-board, .case-stamp, .case-metric, .evidence-figure) {
+    animation: none !important;
+  }
+}

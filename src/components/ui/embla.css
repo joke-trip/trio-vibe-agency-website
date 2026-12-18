@@ -64,3 +64,94 @@
     transition: none;
   }
 }
+
+/* --- Below-hero slider organisation (2026-12-19) --------------------
+   Same scope as the redesign block at the end of styles.css: the hero
+   is section#top inside main.home-page, so `.home-page > :not(#top)`
+   covers only the sliders below it (partners, testimonials, sectors,
+   services). One slide gap, one dot/progress treatment, one easing;
+   arrows are the shared .btn-icon family in styles.css. */
+
+.embla-height-anim {
+  transition: height 0.5s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* Slide air: testimonials carry their gap as inline-end padding,
+   partner/sector cards as inline-end margin — one value for all. */
+.home-page > :not(#top) #testimonials .embla-slide {
+  padding-inline-end: 1rem;
+}
+.home-page > :not(#top) :is(.partner-card, .sector-wall-card) {
+  margin-inline-end: 1rem;
+}
+@media (min-width: 640px) {
+  .home-page > :not(#top) #testimonials .embla-slide {
+    padding-inline-end: 1.25rem;
+  }
+  .home-page > :not(#top) :is(.partner-card, .sector-wall-card) {
+    margin-inline-end: 1.25rem;
+  }
+}
+
+/* Services slide: roomier panel padding, bottom lane kept clear for
+   the progress segments. */
+.home-page > #service-files .service-slide {
+  padding-inline: clamp(1.5rem, 6vw, 3.5rem);
+  padding-top: clamp(2.5rem, 6vw, 3.5rem);
+  padding-bottom: 4.5rem;
+}
+
+/* Dots / progress segments (services, testimonials, pricing): one
+   4px pill track, orange only on the current segment. The buttons
+   keep their 44px hit area from the call sites. */
+.home-page > :is(#service-files, #pricing) button > span[class*="rounded-full"],
+.home-page > :not(#top) #testimonials button > span[class*="rounded-full"] {
+  height: 0.25rem;
+  border-radius: 999px;
+  background: oklch(100% 0 0 / 0.16);
+  box-shadow: none;
+  transition:
+    background-color 0.35s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    width 0.35s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+.home-page
+  > :is(#service-files, #pricing)
+  button[aria-current="true"]
+  > span[class*="rounded-full"],
+.home-page > :not(#top) #testimonials button[aria-current="true"] > span[class*="rounded-full"],
+.home-page > :is(#service-files, #pricing) button > span[class*="rounded-full"].bg-primary,
+.home-page > :not(#top) #testimonials button > span[class*="rounded-full"].bg-primary {
+  background: var(--primary);
+  box-shadow: 0 0 12px -2px oklch(72.3% 0.181 48.5 / 0.7);
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-page
+    > :is(#service-files, #pricing)
+    button:hover
+    > span[class*="rounded-full"]:not(.bg-primary),
+  .home-page
+    > :not(#top)
+    #testimonials
+    button:hover
+    > span[class*="rounded-full"]:not(.bg-primary) {
+    background: oklch(100% 0 0 / 0.32);
+  }
+}
+
+/* Case-study progress bar joins the same track treatment. */
+.home-page > :not(#top) .case-progress {
+  height: 3px;
+  background: oklch(100% 0 0 / 0.1);
+}
+.home-page > :not(#top) .case-progress span {
+  background: linear-gradient(90deg, var(--brand-orange-deep), var(--primary));
+  transition: transform 0.5s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page > :is(#service-files, #pricing) button > span[class*="rounded-full"],
+  .home-page > :not(#top) #testimonials button > span[class*="rounded-full"],
+  .home-page > :not(#top) .case-progress span {
+    transition: none;
+  }
+}

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import AutoScroll from "embla-carousel-auto-scroll";
 import type { Lang } from "@/lib/content.types";
@@ -7,17 +6,20 @@ import { BRAND_GROUPS, brandCaptionRepeatsLogo } from "@/lib/brand-groups";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { AnimatedHeading } from "@/components/ui/motion-extras";
 import { RouteLink as Link } from "@/components/ui/internal-link";
-import { usePluginPlayback, usePrefersReducedMotion } from "@/components/ui/embla-slider";
+import {
+  SLIDER_MOTION,
+  usePluginPlayback,
+  usePrefersReducedMotion,
+} from "@/components/ui/embla-slider";
 
 // Moving partners slider: every company from the work archive with its
 // transparent, colour-unified logo, linking to that company's section on
 // its sector page. Embla Carousel with the AutoScroll plugin (looping,
 // drag-free) replaces the old CSS marquee; the track stays LTR in both
-// languages so the row never empties inside the RTL page. Pauses on
-// hover, touch and keyboard focus, offscreen, and from a small icon-only
-// pause/play button integrated into the section head (hover alone is
-// undiscoverable, and touch has no hover at all; the owner rejected a
-// large text button eating a layout row). Each brand floats on its own
+// languages so the row never empties inside the RTL page. No visible
+// pause/play button (owner, 2026-12-19): it pauses only invisibly —
+// hover, keyboard focus, touch (resuming when the touch ends),
+// offscreen and prefers-reduced-motion. Each brand floats on its own
 // transparent glass card with breathing room between cards; the owner
 // explicitly prefers that professional look over a literal zero-gap
 // strip of dark contiguous tiles. No mask, backdrop-filter or solid
@@ -26,7 +28,6 @@ import { usePluginPlayback, usePrefersReducedMotion } from "@/components/ui/embl
 // drag/swipe/keyboard navigable.
 export function Partners({ lang }: { lang: Lang }) {
   const ar = lang === "ar";
-  const [userPaused, setUserPaused] = useState(false);
   const [touchPaused, setTouchPaused] = useState(false);
   const [hoverPaused, setHoverPaused] = useState(false);
   const [started, setStarted] = useState(false);
@@ -52,9 +53,9 @@ export function Partners({ lang }: { lang: Lang }) {
   const plugins = useMemo(
     () => [
       AutoScroll({
-        // ~48-59px/s, matching the old 70-72s-per-set marquee pace
-        // (AutoScroll speed is px per animation frame).
-        speed: 0.8,
+        // Shared marquee pace (SLIDER_MOTION in embla-slider.tsx):
+        // 0.75px/frame ≈ 45px/s, same as the sectors rows.
+        speed: SLIDER_MOTION.autoScrollSpeed,
         startDelay: 0,
         playOnInit: false,
         stopOnInteraction: false,
@@ -74,7 +75,6 @@ export function Partners({ lang }: { lang: Lang }) {
   );
 
   useEffect(() => {
-    setUserPaused(false);
     setTouchPaused(false);
     setHoverPaused(false);
     setStarted(false);
@@ -100,7 +100,7 @@ export function Partners({ lang }: { lang: Lang }) {
     observer.observe(el);
     return () => observer.disconnect();
   }, [lang]);
-  const controlPaused = userPaused || touchPaused || hoverPaused;
+  const controlPaused = touchPaused || hoverPaused;
   usePluginPlayback(emblaApi, "autoScroll", started && onScreen && !controlPaused && !reduced);
   return (
     <section
@@ -121,33 +121,6 @@ export function Partners({ lang }: { lang: Lang }) {
               }
             />
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              if (controlPaused) {
-                setUserPaused(false);
-                setTouchPaused(false);
-                setHoverPaused(false);
-              } else setUserPaused(true);
-            }}
-            aria-pressed={controlPaused}
-            aria-label={
-              controlPaused
-                ? ar
-                  ? "تشغيل الشريط"
-                  : "Play logo strip"
-                : ar
-                  ? "إيقاف الشريط"
-                  : "Pause logo strip"
-            }
-            className="grid size-11 shrink-0 place-items-center rounded-full btn-secondary"
-          >
-            {controlPaused ? (
-              <Play aria-hidden className="size-4" />
-            ) : (
-              <Pause aria-hidden className="size-4" />
-            )}
-          </button>
         </div>
       </div>
       <div
@@ -162,6 +135,8 @@ export function Partners({ lang }: { lang: Lang }) {
           if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverPaused(false);
         }}
         onTouchStart={() => setTouchPaused(true)}
+        onTouchEnd={() => setTouchPaused(false)}
+        onTouchCancel={() => setTouchPaused(false)}
       >
         <div className="embla-container items-stretch">
           {[0, 1, 2].map((copy) =>

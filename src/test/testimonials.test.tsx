@@ -145,7 +145,10 @@ describe("client testimonials carousel", () => {
   it("shows English names and controls", () => {
     render(<Testimonials lang="en" />);
     expect(screen.getByText("Mahmoud Osama")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Pause testimonials" })).toBeInTheDocument();
+    // No visible pause/play button (owner, 2026-12-19); arrows remain.
+    expect(screen.queryByRole("button", { name: "Pause testimonials" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Play testimonials" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Previous testimonial" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next testimonial" })).toBeInTheDocument();
   });
 });

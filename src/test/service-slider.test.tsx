@@ -54,6 +54,10 @@ describe("service case-files slider", () => {
     ]) {
       expect(screen.getByRole("heading", { name: title, hidden: true })).toBeInTheDocument();
     }
-    expect(screen.getByRole("button", { name: "Pause slider" })).toBeInTheDocument();
+    // No visible pause/play button (owner, 2026-12-19); arrows remain.
+    expect(screen.queryByRole("button", { name: "Pause slider" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Play slider" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Previous service" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next service" })).toBeInTheDocument();
   });
 });

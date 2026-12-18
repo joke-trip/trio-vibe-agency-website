@@ -9,6 +9,29 @@ import "./embla.css";
 
 export type EmblaApi = NonNullable<ReturnType<typeof useEmblaCarousel>[1]>;
 
+/**
+ * One slider-motion family for every Embla slider (2026-12-19):
+ *  - slideDuration 28 (~560ms; Embla's duration is a frame-ish scale,
+ *    25 ≈ 500ms) for every snap-advancing slider, so services and
+ *    testimonials glide with the same feel. Embla's easing is its
+ *    built-in scroll physics — there is no per-slider easing option —
+ *    so sharing the duration is what unifies the easing feel.
+ *  - Autoplay delays: services a fixed 7000ms; testimonials stay
+ *    length-based (reading time) clamped to 6000–9000ms.
+ *  - autoScrollSpeed 0.75 px/frame (~45px/s) for both marquee rows
+ *    (partners and sectors), travelling at one pace.
+ * No visible pause/play controls anywhere (owner, 2026-12-19): the
+ * only pause sources are invisible and self-resuming — hover, focus,
+ * touch/drag, offscreen, tab-hidden and prefers-reduced-motion.
+ */
+export const SLIDER_MOTION = {
+  slideDuration: 28,
+  serviceAutoplayDelayMs: 7000,
+  testimonialDelayMinMs: 6000,
+  testimonialDelayMaxMs: 9000,
+  autoScrollSpeed: 0.75,
+} as const;
+
 /** Live prefers-reduced-motion. Starts false (matches SSR), then
  *  resolves on mount and tracks OS-level changes. */
 export function usePrefersReducedMotion(): boolean {
@@ -75,12 +98,13 @@ type PlayablePlugin = {
  *
  * The plugins are created with playOnInit/stopOnInteraction/
  * stopOnMouseEnter/stopOnFocusIn all false, because each slider
- * already owns its pause sources (hover, focus, touch latch, pause
- * button, offscreen, reduced motion) and folds them into one
- * `shouldPlay`. Two plugin behaviours still need guarding:
+ * already owns its pause sources (hover, focus, touch/drag,
+ * offscreen, reduced motion — no visible pause button) and folds
+ * them into one `shouldPlay`. Two plugin behaviours still need
+ * guarding:
  *  - pointerDown stops the plugin mid-drag and pointerUp resumes it
  *    on its own; the guard below re-stops it when a pause source
- *    (e.g. the touch latch) says it must stay stopped, and the
+ *    (e.g. hover/focus) says it must stay stopped, and the
  *    pointerUp sync restarts it after an ordinary mouse drag.
  *  - AutoScroll resumes after settle following a drag; same guard.
  */

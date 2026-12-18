@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
@@ -7,6 +7,7 @@ import { BRAND_IMAGE_DIMS, brandSrcSet } from "@/components/ui/brand-image-dims"
 import { RouteLink as Link } from "@/components/ui/internal-link";
 import { AnimatedHeading } from "@/components/ui/motion-extras";
 import {
+  SLIDER_MOTION,
   useOnScreen,
   usePluginPlayback,
   usePrefersReducedMotion,
@@ -16,10 +17,11 @@ import {
 // "Case files" service slider: four service areas pinned to an evidence board,
 // tied together by the brand's orange thread. Embla Carousel (looping, RTL in
 // Arabic) with the Autoplay plugin advancing every 7s — slow enough that a
-// slide can actually be read in Arabic. Pauses on hover/focus/touch and
-// offscreen, supports mouse + touch drag and keyboard arrows, and never
-// auto-plays under prefers-reduced-motion.
-const SLIDE_MS = 7000;
+// slide can actually be read in Arabic. No visible pause/play button
+// (owner, 2026-12-19): pauses only invisibly on hover/focus/touch-drag
+// (resuming, with a fresh delay, when the touch ends) and offscreen;
+// supports mouse + touch drag and keyboard arrows, and never auto-plays
+// under prefers-reduced-motion. Motion values: SLIDER_MOTION.
 const SERVICES = [
   {
     id: "marketing-strategy",
@@ -96,10 +98,9 @@ const SERVICES = [
 
 export function ServiceSlider({ lang }: { lang: Lang }) {
   const ar = lang === "ar";
-  const [userPaused, setUserPaused] = useState(false);
   const [interactionPaused, setInteractionPaused] = useState(false);
   const [touchPaused, setTouchPaused] = useState(false);
-  const paused = userPaused || interactionPaused || touchPaused;
+  const paused = interactionPaused || touchPaused;
   const rootRef = useRef<HTMLElement>(null);
   const onScreen = useOnScreen(rootRef, { rootMargin: "80px 0px", initial: true });
   const reduced = usePrefersReducedMotion();
@@ -109,22 +110,22 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
       loop: true,
       align: "start" as const,
       direction: ar ? ("rtl" as const) : ("ltr" as const),
-      // Embla duration is a frame-ish scale (25 ≈ 500ms); instant
+      // Shared slide duration 28 ≈ 560ms (SLIDER_MOTION); instant
       // jumps under reduced motion.
-      duration: reduced ? 0 : 28,
+      duration: reduced ? 0 : SLIDER_MOTION.slideDuration,
       // Focus stays where the visitor put it; arrows/dots/drag move
       // the slider, tabbing through a slide's links must not.
       watchFocus: false,
     }),
     [ar, reduced],
   );
-  // Pause sources are owned here (hover/focus/touch latch/button/
-  // offscreen/reduced motion), so the plugin's own stop triggers stay
+  // Pause sources are owned here (hover/focus/touch-drag/offscreen/
+  // reduced motion), so the plugin's own stop triggers stay
   // off and usePluginPlayback folds them into one shouldPlay.
   const plugins = useMemo(
     () => [
       Autoplay({
-        delay: SLIDE_MS,
+        delay: SLIDER_MOTION.serviceAutoplayDelayMs,
         playOnInit: false,
         stopOnInteraction: false,
         stopOnMouseEnter: false,
@@ -144,7 +145,6 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
   // component stays mounted across a language switch, so state would
   // otherwise keep the previous slide.
   useEffect(() => {
-    setUserPaused(false);
     setInteractionPaused(false);
     setTouchPaused(false);
     apiRef.current?.scrollTo(0, true);
@@ -193,26 +193,6 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                setTouchPaused(false);
-                setUserPaused((value) => !value);
-              }}
-              aria-pressed={paused}
-              aria-label={
-                userPaused
-                  ? ar
-                    ? "تشغيل السلايدر"
-                    : "Play slider"
-                  : ar
-                    ? "إيقاف السلايدر"
-                    : "Pause slider"
-              }
-              className="btn-icon"
-            >
-              {paused ? <Play className="size-5" /> : <Pause className="size-5" />}
-            </button>
-            <button
-              type="button"
               onClick={() => emblaApi?.scrollPrev()}
               aria-label={ar ? "الخدمة السابقة" : "Previous service"}
               className="btn-icon"
@@ -237,9 +217,16 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
             dir={ar ? "rtl" : "ltr"}
             className="embla-viewport"
             onPointerDownCapture={(event) => {
-              // First touch stops autoplay for good (until Play): the
-              // slide must not move away while it is being read.
+              // Touch pauses autoplay while the finger is down/dragging
+              // so the slide cannot move away mid-read; it resumes
+              // (fresh 7s delay) when the touch ends.
               if (event.pointerType === "touch") setTouchPaused(true);
+            }}
+            onPointerUpCapture={(event) => {
+              if (event.pointerType === "touch") setTouchPaused(false);
+            }}
+            onPointerCancelCapture={(event) => {
+              if (event.pointerType === "touch") setTouchPaused(false);
             }}
           >
             <div className="embla-container">

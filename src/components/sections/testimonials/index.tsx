@@ -1,10 +1,11 @@
-import { ArrowLeft, ArrowRight, Pause, Play, Quote } from "lucide-react";
+import { ArrowLeft, ArrowRight, Quote } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import type { Lang } from "@/lib/content.types";
 import { AnimatedHeading } from "@/components/ui/motion-extras";
 import {
+  SLIDER_MOTION,
   useOnScreen,
   usePluginPlayback,
   usePrefersReducedMotion,
@@ -194,19 +195,26 @@ export const TESTIMONIALS = [
 ] as const;
 
 // Reading time follows the longest visible quote instead of one fixed
-// pace: ~380ms per word, floored so short quotes still register and
-// capped so a long one never stalls the carousel.
+// pace: ~380ms per word, clamped to the shared testimonial family
+// (SLIDER_MOTION: 6000–9000ms) so short quotes still register and a
+// long one never stalls the carousel.
 function testimonialDelayMs(quote: string): number {
   const words = quote.trim().split(/\s+/).filter(Boolean).length;
-  return Math.min(20000, Math.max(7000, words * 380));
+  return Math.min(
+    SLIDER_MOTION.testimonialDelayMaxMs,
+    Math.max(SLIDER_MOTION.testimonialDelayMinMs, words * 380),
+  );
 }
 
 export function Testimonials({ lang }: { lang: Lang }) {
   const ar = lang === "ar";
-  const [userPaused, setUserPaused] = useState(false);
   const [expanded, setExpanded] = useState<number | null>(null);
   const [interactionPaused, setInteractionPaused] = useState(false);
-  const paused = userPaused || interactionPaused || expanded !== null;
+  const [dragPaused, setDragPaused] = useState(false);
+  // No visible pause/play button (owner, 2026-12-19): autoplay pauses
+  // only invisibly — hover/focus, pointer drag (resuming when the
+  // pointer lifts), an expanded quote, offscreen, reduced motion.
+  const paused = interactionPaused || dragPaused || expanded !== null;
   const rootRef = useRef<HTMLElement>(null);
   const onScreen = useOnScreen(rootRef, { rootMargin: "80px 0px", initial: true });
   const reduced = usePrefersReducedMotion();
@@ -243,7 +251,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
       direction: ar ? ("rtl" as const) : ("ltr" as const),
       containScroll: "trimSnaps" as const,
       slidesToScroll: 1,
-      duration: reduced ? 0 : 28,
+      duration: reduced ? 0 : SLIDER_MOTION.slideDuration,
       watchFocus: false,
     }),
     [ar, reduced],
@@ -279,7 +287,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
   apiRef.current = emblaApi;
   useEffect(() => {
     setExpanded(null);
-    setUserPaused(false);
+    setDragPaused(false);
     setInteractionPaused(false);
     apiRef.current?.scrollTo(0, true);
   }, [lang]);
@@ -335,20 +343,17 @@ export function Testimonials({ lang }: { lang: Lang }) {
     return () => window.removeEventListener("resize", measure);
   }, [ar, perView, expanded]);
 
-  // A real horizontal drag latches the pause; a vertical scroll that
-  // merely starts on the section must not cancel the visitor's Play.
-  // Embla owns the drag itself (and suppresses the click after one);
-  // this only watches travel distance to latch the pause.
-  const dragStartX = useRef<number | null>(null);
-  const onPointerDownCapture = (event: React.PointerEvent<HTMLDivElement>) => {
-    dragStartX.current = event.clientX;
-    const onUp = (up: PointerEvent) => {
+  // Pointer down/drag pauses autoplay only while the pointer is down;
+  // lifting (or a vertical scroll cancelling the pointer) resumes it
+  // with a fresh delay — there is no latch and no Play button to undo
+  // one. Embla owns the drag itself (and suppresses the click after
+  // one); this only tracks the pointer's lifetime.
+  const onPointerDownCapture = () => {
+    setDragPaused(true);
+    const onUp = () => {
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
-      if (dragStartX.current !== null && Math.abs(up.clientX - dragStartX.current) > 6) {
-        setUserPaused(true);
-      }
-      dragStartX.current = null;
+      setDragPaused(false);
     };
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
@@ -530,31 +535,6 @@ export function Testimonials({ lang }: { lang: Lang }) {
                 ? `${String(index + 1).padStart(2, "0")}–${String(lastVisible).padStart(2, "0")} / ${TESTIMONIALS.length}`
                 : `${String(index + 1).padStart(2, "0")} / ${TESTIMONIALS.length}`}
             </span>
-            <button
-              type="button"
-              onClick={() => {
-                if (paused) {
-                  setUserPaused(false);
-                  setInteractionPaused(false);
-                  setExpanded(null);
-                } else {
-                  setUserPaused(true);
-                }
-              }}
-              aria-pressed={paused}
-              aria-label={
-                paused
-                  ? ar
-                    ? "تشغيل شهادات العملاء"
-                    : "Play testimonials"
-                  : ar
-                    ? "إيقاف شهادات العملاء"
-                    : "Pause testimonials"
-              }
-              className={controlClass}
-            >
-              {paused ? <Play className="size-5" /> : <Pause className="size-5" />}
-            </button>
             <button
               type="button"
               onClick={() => {

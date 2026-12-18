@@ -1,5 +1,5 @@
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { ArrowDown, Pause, Play } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ContactSettings, Lang, Media } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
@@ -30,16 +30,14 @@ export function Hero({
   const reduced = useReducedMotion();
   const inView = useInView(ref, { amount: 0.25 });
   const [stage, setStage] = useState(0);
+  // No visible pause control (owner, 2026-12-19): stage rotation
+  // pauses only invisibly — hover/focus on the stages, offscreen,
+  // tab-hidden (ambient CSS) and prefers-reduced-motion.
   const [hoverPaused, setHoverPaused] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
-  // The Welcome pause button stops ALL hero motion, not just the card:
-  // stage rotation and scroll parallax.
-  const [welcomePaused, setWelcomePaused] = useState(false);
-  const paused = hoverPaused || userPaused || welcomePaused;
-  const still = reduced || welcomePaused;
+  const paused = hoverPaused;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 26]);
-  const cardOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 1, still ? 1 : 0.88]);
+  const y = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 26]);
+  const cardOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 1, reduced ? 1 : 0.88]);
   const lines = localized(section, "headline", lang)
     .split(". ")
     .map((line, index, all) => (index < all.length - 1 ? `${line}.` : line));
@@ -77,12 +75,7 @@ export function Hero({
   }, [reduced, paused, inView, stage, stages.length]);
 
   return (
-    <section
-      ref={ref}
-      id="top"
-      data-hero-paused={welcomePaused ? "true" : undefined}
-      className="relative overflow-x-clip pb-4 sm:pb-8 lg:pb-10"
-    >
+    <section ref={ref} id="top" className="relative overflow-x-clip pb-4 sm:pb-8 lg:pb-10">
       <div aria-hidden className="hero-glow" />
       <div aria-hidden className="hero-glow hero-glow-b" />
       <div className="container-site">
@@ -95,13 +88,8 @@ export function Hero({
           className="hero-main group relative mx-auto w-full"
         >
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
-          <Welcome3D
-            lang={lang}
-            stage={stage}
-            paused={welcomePaused}
-            onPausedChange={setWelcomePaused}
-          />
-          <HeroDetective lang={lang} progress={scrollYProgress} paused={welcomePaused} />
+          <Welcome3D lang={lang} stage={stage} />
+          <HeroDetective lang={lang} progress={scrollYProgress} />
         </motion.div>
 
         {/* Then the agency section: headline, CTAs and the lit stages. */}
@@ -188,27 +176,6 @@ export function Hero({
             <p className="text-sm font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
               {lang === "en" ? "How we work" : "كيف نعمل"}
             </p>
-            <button
-              type="button"
-              aria-pressed={userPaused}
-              aria-label={
-                userPaused
-                  ? lang === "en"
-                    ? "Play stage rotation"
-                    : "تشغيل تدوير المراحل"
-                  : lang === "en"
-                    ? "Pause stage rotation"
-                    : "إيقاف تدوير المراحل"
-              }
-              onClick={() => setUserPaused((v) => !v)}
-              className="btn-icon shrink-0"
-            >
-              {userPaused ? (
-                <Play aria-hidden className="size-5" />
-              ) : (
-                <Pause aria-hidden className="size-5" />
-              )}
-            </button>
           </div>
           <ol
             className="hero-fade mx-auto mt-1 grid max-w-2xl grid-cols-3 gap-2 text-start sm:gap-3"

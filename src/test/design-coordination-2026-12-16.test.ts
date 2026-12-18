@@ -117,9 +117,17 @@ describe("component coordination", () => {
     expect(select).toContain('aria-labelledby":`${labelId}${listId}-value`');
   });
 
-  it("service slider pause exposes aria-pressed", () => {
+  it("service slider has no pause button; invisible pause sources remain", () => {
+    // Owner (2026-12-19): visible pause/play buttons are useless and
+    // removed everywhere; hover/focus/touch-drag/offscreen/reduced
+    // motion still pause invisibly and self-resume, arrows/dots stay.
     const slider = read("src/components/sections/service-slider.tsx");
-    expect(slider).toContain("aria-pressed={paused}");
+    expect(slider).not.toContain("Pause slider");
+    expect(slider).not.toContain("userPaused");
+    expect(slider).toContain("onMouseEnter={()=> setInteractionPaused(true)}");
+    expect(slider).toContain("onPointerUpCapture");
+    expect(slider).toContain("SLIDER_MOTION.slideDuration");
+    expect(slider).toContain("SLIDER_MOTION.serviceAutoplayDelayMs");
   });
 
   it("no decorative red utilities remain in components", () => {

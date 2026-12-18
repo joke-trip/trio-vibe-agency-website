@@ -18,13 +18,19 @@ describe("sectors portrait wall 2026-12-17", () => {
     expect(home).not.toContain("const sectorWall: never[] = []");
   });
 
-  it("renders two opposite full-bleed portrait rows with one pause", () => {
+  it("renders two opposite full-bleed portrait rows with no pause button", () => {
     expect(sectors).toContain('sector-wall-row-${rowIndex === 0 ? "forward" : "reverse"}');
     expect(sectors).toContain('aspectRatio="3 / 4"');
     expect(sectors).toContain("eager");
     expect(sectors).not.toContain("textSafe");
     expect(sectors).not.toContain("card-surface");
-    expect(sectors).toContain("aria-pressed={userPaused || touchPaused || hoverPaused}");
+    // No visible pause/play button (owner, 2026-12-19); invisible
+    // hover/focus/touch pause remains and touch resumes on release.
+    expect(sectors).not.toContain("Pause sectors");
+    expect(sectors).not.toContain("userPaused");
+    expect(sectors).not.toContain("aria-pressed");
+    expect(sectors).toContain("onTouchEnd={() => setTouchPaused(false)}");
+    expect(sectors).toContain("speed: SLIDER_MOTION.autoScrollSpeed");
     expect(sectors).toContain("inert: true");
     // Embla AutoScroll loops replace the CSS keyframe rows: row 0
     // forward, row 1 backward, drag-free, duplicates inert.
@@ -34,7 +40,9 @@ describe("sectors portrait wall 2026-12-17", () => {
     expect(sectors).toContain("dragFree: true");
     expect(sectors).not.toContain("sector-wall-group");
     const wallCss = css.split("/* Sectors wall:")[1]!;
-    expect(wallCss).not.toContain("backdrop-filter:");
+    // No live backdrop blur in the wall (explicit `none` resets from the
+    // below-hero redesign are fine and keep iOS paint cheap).
+    expect(wallCss).not.toMatch(/backdrop-filter:\s*blur/);
     expect(wallCss).not.toContain("mask-image:");
     // Reduced motion: no autoscroll (JS) and the viewport stays
     // overflow-hidden instead of the legacy manual-scroll fallback.

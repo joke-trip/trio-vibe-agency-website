@@ -21,14 +21,40 @@ describe("expanded visual mess fixes 2026-12-17", () => {
     );
   });
 
-  it("pause controls reflect effective state and Play clears every source", () => {
+  it("no visible pause/play buttons anywhere; invisible sources self-resume", () => {
+    // Owner (2026-12-19): pause/play buttons removed from hero,
+    // welcome scene, partners, sectors, testimonials and the service
+    // slider. Hover/focus/touch-drag/offscreen/reduced-motion pause
+    // stays, and every source resumes on its own (no latch, no
+    // userPaused button state).
     const testimonials = read("src/components/sections/testimonials/index.tsx");
     const partners = read("src/components/sections/partners/index.tsx");
-    expect(testimonials).toContain("aria-pressed={paused}");
+    const hero = read("src/components/sections/hero/index.tsx");
+    const welcome = read("src/components/ui/welcome-3d.tsx");
+    const sectors = read("src/components/sections/sectors/index.tsx");
+    const slider = read("src/components/sections/service-slider.tsx");
+    for (const source of [testimonials, partners, hero, welcome, sectors, slider]) {
+      expect(source).not.toContain("userPaused");
+      expect(source).not.toContain("welcomePaused");
+      expect(source).not.toMatch(/<Pause|<Play/);
+    }
+    expect(hero).not.toContain("Pause stage rotation");
+    expect(welcome).not.toContain("Pause welcome animation");
+    expect(testimonials).not.toContain("Pause testimonials");
     expect(testimonials).toContain("setExpanded(null)");
-    expect(partners).toContain("const controlPaused = userPaused || touchPaused || hoverPaused");
+    expect(testimonials).toContain("dragPaused");
+    expect(partners).toContain("const controlPaused = touchPaused || hoverPaused");
     expect(partners).toContain("IntersectionObserver");
     expect(partners).toContain("key={lang}");
+    // One shared slider-motion family (embla-slider.tsx SLIDER_MOTION).
+    const embla = read("src/components/ui/embla-slider.tsx");
+    expect(embla).toContain("slideDuration: 28");
+    expect(embla).toContain("serviceAutoplayDelayMs: 7000");
+    expect(embla).toContain("testimonialDelayMinMs: 6000");
+    expect(embla).toContain("testimonialDelayMaxMs: 9000");
+    expect(embla).toContain("autoScrollSpeed: 0.75");
+    expect(testimonials).toContain("SLIDER_MOTION.slideDuration");
+    expect(slider).toContain("SLIDER_MOTION.slideDuration");
   });
 
   it("sector title gets full footer width and pricing badge is in flow", () => {

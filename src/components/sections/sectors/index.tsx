@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Pause, Play } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import AutoScroll from "embla-carousel-auto-scroll";
-import { usePluginPlayback, usePrefersReducedMotion } from "@/components/ui/embla-slider";
+import {
+  SLIDER_MOTION,
+  usePluginPlayback,
+  usePrefersReducedMotion,
+} from "@/components/ui/embla-slider";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 import type { Lang, Media } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
@@ -77,14 +81,15 @@ export function Sectors({
 }) {
   const ar = lang === "ar";
   const total = sectors.reduce((sum, sector) => sum + (counts[sector.id] ?? 0), 0);
-  const [userPaused, setUserPaused] = useState(false);
+  // No visible pause/play button (owner, 2026-12-19): rows pause only
+  // invisibly — hover, focus, touch (resuming when the touch ends),
+  // offscreen and prefers-reduced-motion.
   const [touchPaused, setTouchPaused] = useState(false);
   const [hoverPaused, setHoverPaused] = useState(false);
   const [inView, setInView] = useState(false);
   const wallRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setUserPaused(false);
     setTouchPaused(false);
     setHoverPaused(false);
   }, [lang]);
@@ -101,7 +106,7 @@ export function Sectors({
     return () => observer.disconnect();
   }, []);
 
-  const paused = userPaused || touchPaused || hoverPaused || !inView;
+  const paused = touchPaused || hoverPaused || !inView;
   const reduced = usePrefersReducedMotion();
 
   // Cards stay grouped by sector (and, from the server selection, by
@@ -144,33 +149,6 @@ export function Sectors({
           ? `${total} ${imageWord(total, ar)} من أعمالنا الفعلية في ${sectors.length} ${sectorWord(sectors.length, ar)}. اختار قطاعك وشوف الأعمال مباشرة.`
           : `${total} ${imageWord(total, ar)} of our actual work across ${sectors.length} ${sectorWord(sectors.length, ar)}. Pick yours and see the work directly.`
       }
-      action={
-        <button
-          type="button"
-          onClick={() => {
-            if (userPaused || touchPaused || hoverPaused) {
-              setUserPaused(false);
-              setTouchPaused(false);
-              setHoverPaused(false);
-            } else setUserPaused(true);
-          }}
-          aria-pressed={userPaused || touchPaused || hoverPaused}
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold btn-secondary"
-        >
-          {userPaused || touchPaused || hoverPaused ? (
-            <Play aria-hidden className="size-4" />
-          ) : (
-            <Pause aria-hidden className="size-4" />
-          )}
-          {userPaused || touchPaused || hoverPaused
-            ? ar
-              ? "تشغيل القطاعات"
-              : "Play sectors"
-            : ar
-              ? "إيقاف القطاعات"
-              : "Pause sectors"}
-        </button>
-      }
     >
       <div
         ref={wallRef}
@@ -182,6 +160,8 @@ export function Sectors({
           if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverPaused(false);
         }}
         onTouchStart={() => setTouchPaused(true)}
+        onTouchEnd={() => setTouchPaused(false)}
+        onTouchCancel={() => setTouchPaused(false)}
       >
         {rowCards.map((cards, rowIndex) =>
           cards.length ? (
@@ -254,9 +234,9 @@ function SectorRow({
     () => [
       AutoScroll({
         direction: rowIndex === 0 ? ("forward" as const) : ("backward" as const),
-        // ~44-47px/s, matching the old 88s mobile / 132s desktop
-        // per-group keyframe pace (speed is px per animation frame).
-        speed: 0.75,
+        // Shared marquee pace (SLIDER_MOTION in embla-slider.tsx):
+        // 0.75px/frame ≈ 45px/s, same as the partners strip.
+        speed: SLIDER_MOTION.autoScrollSpeed,
         startDelay: 0,
         playOnInit: false,
         stopOnInteraction: false,
