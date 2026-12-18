@@ -13,6 +13,14 @@
  *                       animations per viewport, no reading text.
  * Static by rule: article body, prices, forms/errors, footer, tables.
  * One easing everywhere; reduced motion and no-JS show everything.
+ *
+ * Engine (2026-12-19 harmonization): Reveal/AnimatedHeading keep this
+ * API and these semantics. Their trigger is IntersectionObserver until
+ * the idle-loaded GSAP ScrollTrigger engine (src/lib/gsap.ts) takes
+ * over the still-armed elements with equivalent once-only starts;
+ * decorative parallax (category 5 only) is GSAP scrub. The CSS mirror
+ * of these tokens lives in the :root block of src/styles.css
+ * (--motion-*, --ease-out, --dur-*); keep the two in sync.
  */
 export const MOTION = {
   duration: {
@@ -34,5 +42,22 @@ export const MOTION = {
   distance: { contentReveal: 16 },
   ease: {
     out: [0.16, 1, 0.3, 1] as const,
+    // Same curve as a CSS timing function (--ease-out in styles.css)
+    // and as the GSAP CustomEase registered by src/lib/gsap.ts.
+    css: "cubic-bezier(0.16, 1, 0.3, 1)",
+    gsap: "tv-out",
   },
+  // ScrollTrigger starts mirror the IntersectionObserver thresholds
+  // they replace: reveal fires when 15% of the element is above the
+  // 92%-of-viewport line, a heading when 20% is above the fold line.
+  trigger: {
+    revealViewport: 0.92,
+    revealFraction: 0.15,
+    headingViewport: 1,
+    headingFraction: 0.2,
+  },
+  // Decorative parallax only (category 5): total vertical travel of a
+  // glow layer across its section's pass through the viewport, and the
+  // scrub catch-up. Reading text and cards never scrub.
+  parallax: { glowTravel: 48, scrub: 0.6 },
 } as const;

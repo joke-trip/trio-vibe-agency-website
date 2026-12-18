@@ -19,6 +19,11 @@ import type Lenis from "lenis";
 // stopLenisInertia() at both navigation boundaries (onBeforeLoad and
 // onRendered) so no Lenis animation ever carries across a navigation.
 // TOC jumps bypass the router entirely, so they are unaffected.
+//
+// Driving the instance (rAF, then the GSAP ticker +
+// ScrollTrigger.update once the GSAP engine idle-loads) lives in
+// driveLenis() in src/lib/gsap.ts; this module stays the registry +
+// navigation safeguards, and neither imports gsap or lenis statically.
 let lenis: Lenis | null = null;
 
 export function registerLenis(instance: Lenis | null) {

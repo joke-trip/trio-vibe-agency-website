@@ -1,7 +1,15 @@
 import { ArrowLeft, ArrowRight, Pause, Play, Quote } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
+import Autoplay from "embla-carousel-autoplay";
 import type { Lang } from "@/lib/content.types";
 import { AnimatedHeading } from "@/components/ui/motion-extras";
+import {
+  useOnScreen,
+  usePluginPlayback,
+  usePrefersReducedMotion,
+  useSelectedSnap,
+} from "@/components/ui/embla-slider";
 
 // Twelve client testimonials transferred from the owner's previous agency
 // site (ogagencye.com) with permission, Arabic and English as published
@@ -195,20 +203,15 @@ function testimonialDelayMs(quote: string): number {
 
 export function Testimonials({ lang }: { lang: Lang }) {
   const ar = lang === "ar";
-  const [index, setIndex] = useState(0);
   const [userPaused, setUserPaused] = useState(false);
   const [expanded, setExpanded] = useState<number | null>(null);
   const [interactionPaused, setInteractionPaused] = useState(false);
   const paused = userPaused || interactionPaused || expanded !== null;
-  const dragXRef = useRef(0);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [dragging, setDragging] = useState(false);
-  const startX = useRef(0);
-  const moved = useRef(false);
   const rootRef = useRef<HTMLElement>(null);
-  const [onScreen, setOnScreen] = useState(true);
+  const onScreen = useOnScreen(rootRef, { rootMargin: "80px 0px", initial: true });
+  const reduced = usePrefersReducedMotion();
   // One testimony on mobile (carousel), two from lg, three from xl. The
-  // track height follows the tallest *visible* testimony instead of a
+  // viewport height follows the tallest *visible* testimony instead of a
   // fixed min-height, so short quotes no longer leave a tall empty card.
   const [perView, setPerView] = useState(1);
   const [trackHeight, setTrackHeight] = useState<number | undefined>(undefined);
@@ -229,14 +232,56 @@ export function Testimonials({ lang }: { lang: Lang }) {
     return () => queries.forEach((q) => q.removeEventListener("change", update));
   }, []);
 
+  // Embla, non-looping with trimmed snaps: the last snap aligns the
+  // final testimonial with the end edge (index maxIndex), and the
+  // arrows/autoplay wrap back to the first, as before. Direction
+  // follows the language so Arabic drags/scrolls right-to-left.
+  const options = useMemo(
+    () => ({
+      loop: false,
+      align: "start" as const,
+      direction: ar ? ("rtl" as const) : ("ltr" as const),
+      containScroll: "trimSnaps" as const,
+      slidesToScroll: 1,
+      duration: reduced ? 0 : 28,
+      watchFocus: false,
+    }),
+    [ar, reduced],
+  );
+  // Reading time follows the longest visible quote: the Autoplay
+  // plugin accepts a per-snap delay array, recomputed when the
+  // language or the visible count changes. Pause sources are owned
+  // here, so the plugin's own stop triggers stay off.
+  const plugins = useMemo(
+    () => [
+      Autoplay({
+        delay: (scrollSnaps: number[]) =>
+          scrollSnaps.map((_, snap) =>
+            Math.max(
+              ...TESTIMONIALS.slice(snap, snap + perView).map((item) =>
+                testimonialDelayMs(ar ? item.quote_ar : item.quote_en),
+              ),
+            ),
+          ),
+        playOnInit: false,
+        stopOnInteraction: false,
+        stopOnMouseEnter: false,
+        stopOnFocusIn: false,
+      }),
+    ],
+    [ar, perView],
+  );
+  const [emblaRef, emblaApi] = useEmblaCarousel(options, plugins);
+  const index = useSelectedSnap(emblaApi);
+  usePluginPlayback(emblaApi, "autoplay", !paused && onScreen && !reduced);
+
+  const apiRef = useRef(emblaApi);
+  apiRef.current = emblaApi;
   useEffect(() => {
-    setIndex((i) => Math.min(i, maxIndex));
-  }, [maxIndex]);
-  useEffect(() => {
-    setIndex(0);
     setExpanded(null);
     setUserPaused(false);
     setInteractionPaused(false);
+    apiRef.current?.scrollTo(0, true);
   }, [lang]);
 
   useEffect(() => {
@@ -254,21 +299,25 @@ export function Testimonials({ lang }: { lang: Lang }) {
       observer?.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [index, perView, expanded]);
+  }, [ar, index, perView, expanded]);
 
+  const wrapIndex = useCallback(
+    (next: number) => ((next % (maxIndex + 1)) + maxIndex + 1) % (maxIndex + 1),
+    [maxIndex],
+  );
   const go = useCallback(
     (next: number) => {
       setExpanded(null);
-      setIndex(((next % (maxIndex + 1)) + maxIndex + 1) % (maxIndex + 1));
+      emblaApi?.scrollTo(wrapIndex(next));
     },
-    [maxIndex],
+    [emblaApi, wrapIndex],
   );
   const goTo = useCallback(
     (next: number) => {
       setExpanded(null);
-      setIndex(Math.min(Math.max(next, 0), maxIndex));
+      emblaApi?.scrollTo(Math.min(Math.max(next, 0), maxIndex));
     },
-    [maxIndex],
+    [emblaApi, maxIndex],
   );
   // A quote gets a Read-full button when it is actually clamped at
   // this width/language (measured), with a length fallback for the
@@ -286,63 +335,23 @@ export function Testimonials({ lang }: { lang: Lang }) {
     return () => window.removeEventListener("resize", measure);
   }, [ar, perView, expanded]);
 
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setOnScreen(Boolean(entry?.isIntersecting)),
-      { rootMargin: "80px 0px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (paused || dragging || !onScreen) return;
-    const visible = TESTIMONIALS.slice(index, index + perView);
-    const delay = Math.max(
-      ...visible.map((item) => testimonialDelayMs(ar ? item.quote_ar : item.quote_en)),
-    );
-    const timer = window.setInterval(() => {
-      if (!document.hidden) go(index + 1);
-    }, delay);
-    return () => window.clearInterval(timer);
-  }, [ar, dragging, go, index, onScreen, paused, perView]);
-
-  const baseTransform = `translateX(${(-index * 100) / perView}%)`;
-  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    startX.current = event.clientX;
-    moved.current = false;
-    dragXRef.current = 0;
-    setDragging(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return;
-    const dx = event.clientX - startX.current;
-    if (Math.abs(dx) > 6) moved.current = true;
-    dragXRef.current = dx;
-    // Write the transform directly: state here would re-render the whole
-    // carousel on every pointermove frame.
-    if (trackRef.current) {
-      trackRef.current.style.transform = `translateX(calc(${(-index * 100) / perView}% + ${dx}px))`;
-    }
-  };
-  const endDrag = () => {
-    if (!dragging) return;
-    const dragX = dragXRef.current;
-    // In RTL the next testimony sits to the left, so a rightward drag advances.
-    const advance = ar ? dragX > 48 : dragX < -48;
-    const back = ar ? dragX < -48 : dragX > 48;
-    if (advance) go(index + 1);
-    else if (back) go(index - 1);
-    // A real horizontal drag latches the pause; a vertical scroll that
-    // merely starts on the section must not cancel the visitor's Play.
-    if (moved.current) setUserPaused(true);
-    dragXRef.current = 0;
-    if (trackRef.current) trackRef.current.style.transform = baseTransform;
-    setDragging(false);
+  // A real horizontal drag latches the pause; a vertical scroll that
+  // merely starts on the section must not cancel the visitor's Play.
+  // Embla owns the drag itself (and suppresses the click after one);
+  // this only watches travel distance to latch the pause.
+  const dragStartX = useRef<number | null>(null);
+  const onPointerDownCapture = (event: React.PointerEvent<HTMLDivElement>) => {
+    dragStartX.current = event.clientX;
+    const onUp = (up: PointerEvent) => {
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      if (dragStartX.current !== null && Math.abs(up.clientX - dragStartX.current) > 6) {
+        setUserPaused(true);
+      }
+      dragStartX.current = null;
+    };
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
   };
 
   const controlClass = "btn-icon shrink-0";
@@ -383,31 +392,16 @@ export function Testimonials({ lang }: { lang: Lang }) {
         </div>
 
         <div
-          className="relative mt-4 min-h-[19rem] select-none overflow-hidden sm:min-h-[18rem] lg:min-h-[20rem]"
-          style={{
-            touchAction: "pan-y",
-            cursor: dragging ? "grabbing" : "grab",
-            height: trackHeight,
-          }}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-          onClickCapture={(event) => {
-            if (moved.current) {
-              event.preventDefault();
-              event.stopPropagation();
-              moved.current = false;
-            }
-          }}
+          ref={emblaRef}
+          dir={ar ? "rtl" : "ltr"}
+          className="embla-viewport embla-height-anim relative mt-4 min-h-[19rem] select-none sm:min-h-[18rem] lg:min-h-[20rem]"
+          style={{ height: trackHeight }}
+          onPointerDownCapture={onPointerDownCapture}
         >
-          <div
-            ref={trackRef}
-            data-testid="testimonials-track"
-            className={`flex w-full items-stretch ${dragging ? "" : "transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"} motion-reduce:transition-none`}
-            dir="ltr"
-            style={{ transform: baseTransform }}
-          >
+          {/* items-start, not stretch: each figure keeps its own
+              content height so the measured tallest-visible height
+              above is real, not the tallest of all twelve. */}
+          <div data-testid="testimonials-track" className="embla-container items-start">
             {TESTIMONIALS.map((item, i) => {
               const visible = i >= index && i < index + perView;
               return (
@@ -426,9 +420,9 @@ export function Testimonials({ lang }: { lang: Lang }) {
                   }
                   aria-hidden={!visible}
                   {...(!visible ? ({ inert: true } as Record<string, unknown>) : {})}
-                  className="w-full shrink-0 pe-2 sm:pe-3 lg:w-1/2 xl:w-1/3"
+                  className="embla-slide w-full pe-2 sm:pe-3 lg:w-1/2 xl:w-1/3"
                 >
-                  <div className="flex h-full flex-col card-surface-soft p-4 shadow-card sm:p-5">
+                  <div className="flex h-full min-h-[19rem] flex-col card-surface-soft p-4 shadow-card sm:min-h-[18rem] sm:p-5 lg:min-h-[20rem]">
                     <figcaption className="flex items-center gap-3">
                       <span
                         className={`grid h-14 w-20 shrink-0 place-items-center overflow-hidden rounded-[14px] ring-1 ring-white/15 ${
@@ -567,9 +561,8 @@ export function Testimonials({ lang }: { lang: Lang }) {
                 go(index - 1);
                 setAnnouncement(
                   ar
-                    ? TESTIMONIALS[(index - 1 + TESTIMONIALS.length) % TESTIMONIALS.length]!.name_ar
-                    : TESTIMONIALS[(index - 1 + TESTIMONIALS.length) % TESTIMONIALS.length]!
-                        .name_en,
+                    ? TESTIMONIALS[wrapIndex(index - 1)]!.name_ar
+                    : TESTIMONIALS[wrapIndex(index - 1)]!.name_en,
                 );
               }}
               aria-label={ar ? "الشهادة السابقة" : "Previous testimonial"}
@@ -583,8 +576,8 @@ export function Testimonials({ lang }: { lang: Lang }) {
                 go(index + 1);
                 setAnnouncement(
                   ar
-                    ? TESTIMONIALS[(index + 1) % TESTIMONIALS.length]!.name_ar
-                    : TESTIMONIALS[(index + 1) % TESTIMONIALS.length]!.name_en,
+                    ? TESTIMONIALS[wrapIndex(index + 1)]!.name_ar
+                    : TESTIMONIALS[wrapIndex(index + 1)]!.name_en,
                 );
               }}
               aria-label={ar ? "الشهادة التالية" : "Next testimonial"}

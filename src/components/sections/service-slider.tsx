@@ -1,15 +1,24 @@
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
+import Autoplay from "embla-carousel-autoplay";
 import type { Lang } from "@/lib/content.types";
 import { BRAND_IMAGE_DIMS, brandSrcSet } from "@/components/ui/brand-image-dims";
 import { RouteLink as Link } from "@/components/ui/internal-link";
 import { AnimatedHeading } from "@/components/ui/motion-extras";
+import {
+  useOnScreen,
+  usePluginPlayback,
+  usePrefersReducedMotion,
+  useSelectedSnap,
+} from "@/components/ui/embla-slider";
 
 // "Case files" service slider: four service areas pinned to an evidence board,
-// tied together by the brand's orange thread. Auto-advances gently every 4.5s
-// (slower than the old pace so a slide can actually be read in Arabic),
-// pauses on hover/focus/touch, supports mouse + touch drag and keyboard
-// arrows, and never auto-plays under prefers-reduced-motion.
+// tied together by the brand's orange thread. Embla Carousel (looping, RTL in
+// Arabic) with the Autoplay plugin advancing every 7s — slow enough that a
+// slide can actually be read in Arabic. Pauses on hover/focus/touch and
+// offscreen, supports mouse + touch drag and keyboard arrows, and never
+// auto-plays under prefers-reduced-motion.
 const SLIDE_MS = 7000;
 const SERVICES = [
   {
@@ -87,84 +96,59 @@ const SERVICES = [
 
 export function ServiceSlider({ lang }: { lang: Lang }) {
   const ar = lang === "ar";
-  const [index, setIndex] = useState(0);
   const [userPaused, setUserPaused] = useState(false);
   const [interactionPaused, setInteractionPaused] = useState(false);
   const [touchPaused, setTouchPaused] = useState(false);
   const paused = userPaused || interactionPaused || touchPaused;
-  const [dragX, setDragX] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const startX = useRef(0);
-  const moved = useRef(false);
-  const reducedRef = useRef(false);
   const rootRef = useRef<HTMLElement>(null);
-  const [onScreen, setOnScreen] = useState(true);
+  const onScreen = useOnScreen(rootRef, { rootMargin: "80px 0px", initial: true });
+  const reduced = usePrefersReducedMotion();
 
-  const go = useCallback((next: number) => {
-    setIndex(((next % SERVICES.length) + SERVICES.length) % SERVICES.length);
-  }, []);
+  const options = useMemo(
+    () => ({
+      loop: true,
+      align: "start" as const,
+      direction: ar ? ("rtl" as const) : ("ltr" as const),
+      // Embla duration is a frame-ish scale (25 ≈ 500ms); instant
+      // jumps under reduced motion.
+      duration: reduced ? 0 : 28,
+      // Focus stays where the visitor put it; arrows/dots/drag move
+      // the slider, tabbing through a slide's links must not.
+      watchFocus: false,
+    }),
+    [ar, reduced],
+  );
+  // Pause sources are owned here (hover/focus/touch latch/button/
+  // offscreen/reduced motion), so the plugin's own stop triggers stay
+  // off and usePluginPlayback folds them into one shouldPlay.
+  const plugins = useMemo(
+    () => [
+      Autoplay({
+        delay: SLIDE_MS,
+        playOnInit: false,
+        stopOnInteraction: false,
+        stopOnMouseEnter: false,
+        stopOnFocusIn: false,
+      }),
+    ],
+    [],
+  );
+  const [emblaRef, emblaApi] = useEmblaCarousel(options, plugins);
+  const index = useSelectedSnap(emblaApi);
+  usePluginPlayback(emblaApi, "autoplay", !paused && onScreen && !reduced);
 
+  const apiRef = useRef(emblaApi);
+  apiRef.current = emblaApi;
   // Entering the page or switching language always starts on the first
   // card, instantly (no backward sweep through the other slides). The
   // component stays mounted across a language switch, so state would
   // otherwise keep the previous slide.
-  const [resetting, setResetting] = useState(false);
   useEffect(() => {
-    setResetting(true);
-    setIndex(0);
-    setDragX(0);
-    setDragging(false);
     setUserPaused(false);
     setInteractionPaused(false);
     setTouchPaused(false);
-    const frame = requestAnimationFrame(() => setResetting(false));
-    return () => cancelAnimationFrame(frame);
+    apiRef.current?.scrollTo(0, true);
   }, [lang]);
-
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setOnScreen(Boolean(entry?.isIntersecting)),
-      { rootMargin: "80px 0px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  useEffect(() => {
-    reducedRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedRef.current || paused || dragging || !onScreen) return;
-    const timer = window.setInterval(() => {
-      if (!document.hidden) go(index + 1);
-    }, SLIDE_MS);
-    return () => window.clearInterval(timer);
-  }, [dragging, go, index, onScreen, paused]);
-
-  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    // First touch stops autoplay for good (until Play): the slide
-    // must not move away while it is being read.
-    if (event.pointerType === "touch") setTouchPaused(true);
-    startX.current = event.clientX;
-    moved.current = false;
-    setDragging(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return;
-    const dx = event.clientX - startX.current;
-    if (Math.abs(dx) > 6) moved.current = true;
-    setDragX(dx);
-  };
-  const endDrag = () => {
-    if (!dragging) return;
-    // In RTL the next slide sits to the left, so a rightward drag advances.
-    const advance = ar ? dragX > 48 : dragX < -48;
-    const back = ar ? dragX < -48 : dragX > 48;
-    if (advance) go(index + 1);
-    else if (back) go(index - 1);
-    setDragX(0);
-    setDragging(false);
-  };
 
   return (
     <section
@@ -181,8 +165,14 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
       }}
       onKeyDown={(event) => {
         if ((event.target as HTMLElement).closest("button, a, input, textarea, select")) return;
-        if (event.key === "ArrowRight") go(ar ? index - 1 : index + 1);
-        if (event.key === "ArrowLeft") go(ar ? index + 1 : index - 1);
+        if (event.key === "ArrowRight") {
+          if (ar) emblaApi?.scrollPrev();
+          else emblaApi?.scrollNext();
+        }
+        if (event.key === "ArrowLeft") {
+          if (ar) emblaApi?.scrollNext();
+          else emblaApi?.scrollPrev();
+        }
       }}
     >
       <div className="container-site">
@@ -223,7 +213,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
             </button>
             <button
               type="button"
-              onClick={() => go(index - 1)}
+              onClick={() => emblaApi?.scrollPrev()}
               aria-label={ar ? "الخدمة السابقة" : "Previous service"}
               className="btn-icon"
             >
@@ -231,7 +221,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
             </button>
             <button
               type="button"
-              onClick={() => go(index + 1)}
+              onClick={() => emblaApi?.scrollNext()}
               aria-label={ar ? "الخدمة التالية" : "Next service"}
               className="btn-icon"
             >
@@ -240,97 +230,92 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
           </div>
         </div>
 
-        <div
-          className="evidence-board relative mt-5 overflow-hidden rounded-3xl border border-border"
-          style={{ touchAction: "pan-y", cursor: dragging ? "grabbing" : "grab" }}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-          onClickCapture={(event) => {
-            if (moved.current) {
-              event.preventDefault();
-              event.stopPropagation();
-              moved.current = false;
-            }
-          }}
-        >
+        <div className="evidence-board relative mt-5 overflow-hidden rounded-3xl border border-border">
           <div aria-hidden className="evidence-string" />
           <div
-            className={`flex w-full ${dragging || resetting ? "" : "transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"} motion-reduce:transition-none`}
-            dir="ltr"
-            style={{ transform: `translateX(calc(${-index * 100}% + ${dragX}px))` }}
+            ref={emblaRef}
+            dir={ar ? "rtl" : "ltr"}
+            className="embla-viewport"
+            onPointerDownCapture={(event) => {
+              // First touch stops autoplay for good (until Play): the
+              // slide must not move away while it is being read.
+              if (event.pointerType === "touch") setTouchPaused(true);
+            }}
           >
-            {SERVICES.map((service, i) => (
-              <div
-                key={service.id}
-                role="group"
-                dir={ar ? "rtl" : "ltr"}
-                aria-roledescription="slide"
-                aria-label={
-                  ar
-                    ? `${i + 1} من ${SERVICES.length}: ${service.title_ar}`
-                    : `${i + 1} of ${SERVICES.length}: ${service.title_en}`
-                }
-                aria-hidden={i !== index}
-                {...(i !== index ? ({ inert: true } as Record<string, unknown>) : {})}
-                className={`service-slide ${i === index ? "is-active-slide " : ""}relative grid min-h-[21rem] w-full shrink-0 items-center gap-2 px-5 pb-14 pt-8 sm:min-h-[20rem] sm:px-10 lg:min-h-[23rem] lg:grid-cols-[1.1fr_0.9fr] lg:px-14`}
-              >
-                <span aria-hidden className="evidence-pin start-8 top-6" />
-                <span aria-hidden className="evidence-stamp end-5 top-6 sm:end-10">
-                  {ar ? "دليل" : "Evidence"}
-                </span>
-                <div className="relative z-10">
-                  <p className="text-[13px] font-bold uppercase ltr:tracking-[0.18em] text-[oklch(81.2%_0.135_62)]">
-                    {ar
-                      ? `ملف قضية ${String(i + 1).padStart(2, "0")}`
-                      : `Case file ${String(i + 1).padStart(2, "0")}`}
-                  </p>
-                  <h3 className="mt-4 type-title">{ar ? service.title_ar : service.title_en}</h3>
-                  <p className="mt-3 max-w-xl text-base leading-7 text-muted-foreground">
-                    {ar ? service.body_ar : service.body_en}
-                  </p>
-                  <ul className="mt-6 flex flex-wrap gap-2" aria-label={ar ? "تشمل" : "Includes"}>
-                    {service.tags.map(([slug, en, arTag]) => (
-                      <li key={slug + en}>
-                        <Link
-                          to="/$lang/services/$slug"
-                          params={{ lang, slug }}
-                          tabIndex={i === index ? 0 : -1}
-                          className="inline-flex min-h-11 items-center rounded-full border border-primary/35 bg-background/50 px-3.5 py-1.5 text-sm font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
-                        >
-                          {ar ? arTag : en}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link
-                    to="/$lang/services/$slug"
-                    params={{ lang, slug: service.href }}
-                    tabIndex={i === index ? 0 : -1}
-                    className="mt-8 inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary"
-                  >
-                    {ar ? "افتح هذا الملف" : "Open this file"}
-                  </Link>
-                </div>
+            <div className="embla-container">
+              {SERVICES.map((service, i) => (
                 <div
-                  aria-hidden
-                  className="pointer-events-none absolute bottom-14 end-2 w-24 opacity-35 sm:relative sm:bottom-auto sm:end-auto sm:mx-auto sm:w-full sm:max-w-sm sm:opacity-100"
+                  key={service.id}
+                  role="group"
+                  dir={ar ? "rtl" : "ltr"}
+                  aria-roledescription="slide"
+                  aria-label={
+                    ar
+                      ? `${i + 1} من ${SERVICES.length}: ${service.title_ar}`
+                      : `${i + 1} of ${SERVICES.length}: ${service.title_en}`
+                  }
+                  aria-hidden={i !== index}
+                  {...(i !== index ? ({ inert: true } as Record<string, unknown>) : {})}
+                  className={`service-slide embla-slide-full ${i === index ? "is-active-slide " : ""}relative grid min-h-[21rem] items-center gap-2 px-5 pb-14 pt-8 sm:min-h-[20rem] sm:px-10 lg:min-h-[23rem] lg:grid-cols-[1.1fr_0.9fr] lg:px-14`}
                 >
-                  <img
-                    src={service.image}
-                    srcSet={brandSrcSet(service.image)}
-                    sizes="(max-width: 640px) 96px, (max-width: 1024px) 144px, 176px"
-                    alt={ar ? `صورة خدمة ${service.title_ar}` : `${service.title_en} service image`}
-                    width={BRAND_IMAGE_DIMS[service.image]?.width ?? 760}
-                    height={BRAND_IMAGE_DIMS[service.image]?.height ?? 912}
-                    loading="lazy"
-                    draggable={false}
-                    className="evidence-figure mx-auto max-h-32 w-auto select-none object-contain sm:max-h-56 lg:max-h-64"
-                  />
+                  <span aria-hidden className="evidence-pin start-8 top-6" />
+                  <span aria-hidden className="evidence-stamp end-5 top-6 sm:end-10">
+                    {ar ? "دليل" : "Evidence"}
+                  </span>
+                  <div className="relative z-10">
+                    <p className="text-[13px] font-bold uppercase ltr:tracking-[0.18em] text-[oklch(81.2%_0.135_62)]">
+                      {ar
+                        ? `ملف قضية ${String(i + 1).padStart(2, "0")}`
+                        : `Case file ${String(i + 1).padStart(2, "0")}`}
+                    </p>
+                    <h3 className="mt-4 type-title">{ar ? service.title_ar : service.title_en}</h3>
+                    <p className="mt-3 max-w-xl text-base leading-7 text-muted-foreground">
+                      {ar ? service.body_ar : service.body_en}
+                    </p>
+                    <ul className="mt-6 flex flex-wrap gap-2" aria-label={ar ? "تشمل" : "Includes"}>
+                      {service.tags.map(([slug, en, arTag]) => (
+                        <li key={slug + en}>
+                          <Link
+                            to="/$lang/services/$slug"
+                            params={{ lang, slug }}
+                            tabIndex={i === index ? 0 : -1}
+                            className="inline-flex min-h-11 items-center rounded-full border border-primary/35 bg-background/50 px-3.5 py-1.5 text-sm font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                          >
+                            {ar ? arTag : en}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    <Link
+                      to="/$lang/services/$slug"
+                      params={{ lang, slug: service.href }}
+                      tabIndex={i === index ? 0 : -1}
+                      className="mt-8 inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary"
+                    >
+                      {ar ? "افتح هذا الملف" : "Open this file"}
+                    </Link>
+                  </div>
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute bottom-14 end-2 w-24 opacity-35 sm:relative sm:bottom-auto sm:end-auto sm:mx-auto sm:w-full sm:max-w-sm sm:opacity-100"
+                  >
+                    <img
+                      src={service.image}
+                      srcSet={brandSrcSet(service.image)}
+                      sizes="(max-width: 640px) 96px, (max-width: 1024px) 144px, 176px"
+                      alt={
+                        ar ? `صورة خدمة ${service.title_ar}` : `${service.title_en} service image`
+                      }
+                      width={BRAND_IMAGE_DIMS[service.image]?.width ?? 760}
+                      height={BRAND_IMAGE_DIMS[service.image]?.height ?? 912}
+                      loading="lazy"
+                      draggable={false}
+                      className="evidence-figure mx-auto max-h-32 w-auto select-none object-contain sm:max-h-56 lg:max-h-64"
+                    />
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
           <div className="absolute inset-x-5 bottom-5 z-10 flex items-center gap-2 sm:inset-x-10 lg:inset-x-14">
@@ -338,7 +323,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
               <button
                 key={service.id}
                 type="button"
-                onClick={() => go(i)}
+                onClick={() => emblaApi?.scrollTo(i)}
                 aria-label={ar ? `اذهب إلى ${service.title_ar}` : `Go to ${service.title_en}`}
                 aria-current={i === index}
                 className="group grid min-h-11 flex-1 place-items-center gap-4"

@@ -1,7 +1,64 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TESTIMONIALS, Testimonials } from "@/components/sections/testimonials";
+
+// jsdom has no layout, so every offset is 0 and Embla's trimmed snaps
+// collapse to a single snap — the carousel could never advance in a
+// test. Give the viewport/container/slides the geometry a 900px-wide,
+// one-per-view layout would have (Embla measures offsetLeft/Width;
+// RTL slides overflow to the left, LTR to the right) so snap
+// behaviour is exercised for real.
+const VIEW_W = 900;
+const offsetDescriptors = new Map<string, PropertyDescriptor | undefined>();
+
+beforeEach(() => {
+  const size = (el: HTMLElement) => {
+    const rtl = el.closest('[dir="rtl"]') !== null;
+    if (el.classList.contains("embla-viewport") || el.classList.contains("embla-container")) {
+      return { left: 0, width: VIEW_W };
+    }
+    if (el.classList.contains("embla-slide")) {
+      const index = [...(el.parentElement?.children ?? [])].indexOf(el);
+      return { left: rtl ? -index * VIEW_W : index * VIEW_W, width: VIEW_W };
+    }
+    return { left: 0, width: 0 };
+  };
+  const define = (prop: string, get: (el: HTMLElement) => number) => {
+    offsetDescriptors.set(prop, Object.getOwnPropertyDescriptor(HTMLElement.prototype, prop));
+    Object.defineProperty(HTMLElement.prototype, prop, {
+      configurable: true,
+      get() {
+        return get(this as HTMLElement);
+      },
+    });
+  };
+  define("offsetWidth", (el) => size(el).width);
+  define("offsetLeft", (el) => size(el).left);
+  define("offsetHeight", () => 320);
+  define("offsetTop", () => 0);
+  // jsdom reports "" for unset margins; Embla parseFloats the end
+  // margin for its edge gap and NaN would poison every snap.
+  const original = window.getComputedStyle.bind(window);
+  vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) => {
+    const style = original(el, pseudo ?? undefined);
+    const getPropertyValue = style.getPropertyValue.bind(style);
+    style.getPropertyValue = (prop: string) => {
+      const value = getPropertyValue(prop);
+      return value === "" && prop.startsWith("margin-") ? "0px" : value;
+    };
+    return style;
+  });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  for (const [prop, descriptor] of offsetDescriptors) {
+    if (descriptor) Object.defineProperty(HTMLElement.prototype, prop, descriptor);
+    else Reflect.deleteProperty(HTMLElement.prototype, prop);
+  }
+  offsetDescriptors.clear();
+});
 
 describe("client testimonials carousel", () => {
   it("carries all twelve testimonials in Arabic and English, adapted to Trio Vibe", () => {
@@ -73,10 +130,12 @@ describe("client testimonials carousel", () => {
 
   it("advances with the next button in Arabic", () => {
     render(<Testimonials lang="ar" />);
-    const track = screen.getByTestId("testimonials-track");
-    expect(track.style.transform).toContain("0%");
+    // Embla owns the track transform now; assert the visible slide,
+    // progress dot and counter instead of transform internals.
+    expect(screen.getByTestId("testimonials-track")).toBeInTheDocument();
+    expect(screen.getByText("01 / 12")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "الشهادة التالية" }));
-    expect(track.style.transform).toContain("-100%");
+    expect(screen.getByText("02 / 12")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "اذهب إلى شهادة مينا لويس" })).toHaveAttribute(
       "aria-current",
       "true",

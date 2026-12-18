@@ -1,0 +1,66 @@
+/* Embla Carousel scaffolding for the home sliders (service case files,
+   testimonials, partners logo strip, sectors wall). Kept out of
+   styles.css: the legacy marquee/sector-wall keyframes there are no
+   longer what moves these rows — Embla transforms the container — so
+   the few rules below only set up the viewport/container/slide boxes
+   Embla expects and neutralise the old reduced-motion fallbacks that
+   assumed a CSS-animated track. Brand colours come from the existing
+   tokens/classes on the slides themselves; nothing new is invented. */
+
+.embla-viewport {
+  overflow: hidden;
+  cursor: grab;
+}
+
+.embla-viewport:active {
+  cursor: grabbing;
+}
+
+.embla-container {
+  display: flex;
+  /* Horizontal drags belong to Embla; vertical page scroll and
+     pinch-zoom stay with the browser (Embla v8 expects this). */
+  touch-action: pan-y pinch-zoom;
+}
+
+.embla-slide {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.embla-slide-full {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+/* Native image drag would fight Embla's pointer drag. */
+.embla-container img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Testimonials: the viewport height follows the tallest visible card;
+   ease between heights instead of jumping on select. */
+.embla-height-anim {
+  transition: height 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Legacy reduced-motion fallbacks in styles.css turned these viewports
+   into manually scrollable rows and hid the duplicate marquee groups,
+   because the CSS animation stopped. Under Embla there is no CSS
+   animation to stop: autoscroll/autoplay are disabled in JS and the
+   row stays drag/swipe/keyboard navigable, so the viewport must stay
+   overflow-hidden with no inline padding offset. The doubled class
+   selectors outrank the single-class legacy rules in styles.css. */
+@media (prefers-reduced-motion: reduce) {
+  .partners-viewport.embla-viewport,
+  .sector-wall-row.embla-viewport {
+    overflow: hidden;
+    padding-inline: 0;
+    scroll-snap-type: none;
+  }
+
+  .embla-height-anim {
+    transition: none;
+  }
+}

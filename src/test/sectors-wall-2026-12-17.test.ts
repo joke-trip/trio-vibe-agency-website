@@ -6,6 +6,7 @@ const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 const sectors = read("src/components/sections/sectors/index.tsx");
 const home = read("src/lib/home.functions.ts");
 const css = read("src/styles.css");
+const emblaCss = read("src/components/ui/embla.css");
 
 describe("sectors portrait wall 2026-12-17", () => {
   it("loads a bounded company-grouped wall instead of one cover", () => {
@@ -25,12 +26,20 @@ describe("sectors portrait wall 2026-12-17", () => {
     expect(sectors).not.toContain("card-surface");
     expect(sectors).toContain("aria-pressed={userPaused || touchPaused || hoverPaused}");
     expect(sectors).toContain("inert: true");
-    expect(css).toContain("@keyframes sector-wall-forward");
-    expect(css).toContain("@keyframes sector-wall-reverse");
+    // Embla AutoScroll loops replace the CSS keyframe rows: row 0
+    // forward, row 1 backward, drag-free, duplicates inert.
+    expect(sectors).toContain("AutoScroll");
+    expect(sectors).toContain('rowIndex === 0 ? ("forward" as const) : ("backward" as const)');
+    expect(sectors).toContain("loop: true");
+    expect(sectors).toContain("dragFree: true");
+    expect(sectors).not.toContain("sector-wall-group");
     const wallCss = css.split("/* Sectors wall:")[1]!;
     expect(wallCss).not.toContain("backdrop-filter:");
     expect(wallCss).not.toContain("mask-image:");
-    expect(wallCss).toContain("prefers-reduced-motion: reduce");
+    // Reduced motion: no autoscroll (JS) and the viewport stays
+    // overflow-hidden instead of the legacy manual-scroll fallback.
+    expect(emblaCss).toContain(".sector-wall-row.embla-viewport");
+    expect(emblaCss).toContain("prefers-reduced-motion: reduce");
   });
 
   it("pins the LTR track inside the RTL page so rows wrap forever", () => {

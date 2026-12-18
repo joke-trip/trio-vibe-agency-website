@@ -104,7 +104,7 @@
      it beat the old late :root block. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-count: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: var(--ease-out);
   --dur-fade: 0.55s;
   --muted-foreground: oklch(89% 0.01 60);
   --ease-premium: var(--ease-out);
@@ -153,6 +153,81 @@
   --card-pad: 1.25rem;
   --panel-pad: 1.5rem;
   --grid-gap: 1rem;
+  /* --- Design-system harmonization (2026-12-19) ---------------------
+     One token source per scale; existing semantic tokens above keep
+     their values and now resolve through these scales where noted.
+     JS mirror: src/lib/motion.ts (MOTION) — keep motion values in
+     sync across the two files. Brand black/orange only; type stacks
+     unchanged (Alexandria AR headings, IBM Plex Sans Arabic body,
+     Poppins Latin/digits). */
+
+  /* Spacing scale: 4px base, mirrors the Tailwind spacing utilities
+     components already use (mb-3 = --space-3, gap-4 = --space-4 …),
+     so CSS rules and utilities draw from one ladder. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Radii: the one monotonic scale (8/10/12/16/20/28 + pill), same
+     values the @theme block exposes to rounded-* utilities. Semantic
+     roles above map onto it: --radius-row = lg, --radius-tile /
+     --radius-input = xl, --radius-card / --radius-panel /
+     --brand-radius = 2xl, --radius-panel-lg = 3xl. */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 16px);
+  --radius-pill: 999px;
+
+  /* Type leading per role (sizes are the --type-*-size tokens above;
+     RTL leading overrides stay in the utilities layer). */
+  --type-display-leading: 1.12;
+  --type-title-leading: 1.2;
+  --type-card-title-leading: 1.3;
+  --type-lead-leading: 1.65;
+  --type-body-leading: 1.65;
+  --type-caption-leading: 1.5;
+
+  /* Motion: ONE easing family — --ease-out = MOTION.ease.out =
+     GSAP "tv-out" CustomEase. --ease-premium/--ease-smooth are
+     aliases of it, never a second curve. Deliberate
+     exceptions, not UI motion: --ease-count (counter/loader
+     progress, symmetric by nature) and ease-in-out/linear ambient
+     loops (float, pulse, marquee). Duration ladder: --dur-press
+     0.16 / --motion-interactive 0.18 / --dur-fast 0.2 / --dur-menu
+     0.24 / --dur-base 0.3 / --dur-slow 0.45 / --motion-carousel 0.5
+     / --motion-content-reveal 0.55 / --motion-section-heading 0.65 /
+     --motion-page-intro 0.7 / --motion-ambient 5.5. */
+  --motion-menu: 0.24s;
+  --motion-carousel: 0.5s;
+  --motion-ambient: 5.5s;
+  --motion-stagger-heading: 0.045s;
+  --motion-stagger-cap: 0.18s;
+  --motion-distance-reveal: 16px;
+  --motion-parallax-glow: 48px;
+
+  /* Section rhythm: --section-pad (standard) and
+     --section-pad-compact (0.55×) above; head gap and container
+     geometry join them here so section-shell, container-site and
+     anchor clearance share one rhythm. --header-clearance is the
+     scroll-margin every anchored section/id lands with. */
+  --section-head-gap-md: 1.75rem;
+  --container-max: 80rem;
+  --container-gutter: 2.5rem;
+  --header-clearance: 7.5rem;
+  /* Hero top spacing, values pinned by the measured hero fold —
+     tokenized only, never retuned here (see #top rules below). */
+  --hero-pad-top: calc(7.75rem + env(safe-area-inset-top));
+  --hero-pad-top-wide: calc(6.75rem + env(safe-area-inset-top));
 }
 
 @layer base {
@@ -231,7 +306,7 @@
   font-family: var(--type-body);
 }
 @utility container-site {
-  width: min(100% - 2.5rem, 80rem);
+  width: min(100% - var(--container-gutter), var(--container-max));
   margin-inline: auto;
 }
 @utility eyebrow {
@@ -247,21 +322,21 @@
   font-family: var(--font-heading);
   font-size: var(--type-display-size);
   font-weight: 700;
-  line-height: 1.12;
+  line-height: var(--type-display-leading);
   text-wrap: balance;
 }
 @utility type-title {
   font-family: var(--font-heading);
   font-size: var(--type-title-size);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: var(--type-title-leading);
   text-wrap: balance;
 }
 @utility type-card-title {
   font-family: var(--font-heading);
   font-size: var(--type-card-title-size);
   font-weight: 700;
-  line-height: 1.3;
+  line-height: var(--type-card-title-leading);
   text-wrap: balance;
 }
 @utility type-list-title {
@@ -275,13 +350,13 @@
   font-family: var(--font-body);
   font-size: var(--type-lead-size);
   font-weight: 400;
-  line-height: 1.65;
+  line-height: var(--type-lead-leading);
 }
 @utility type-body {
   font-family: var(--font-body);
   font-size: var(--type-body-size);
   font-weight: 400;
-  line-height: 1.65;
+  line-height: var(--type-body-leading);
 }
 @utility type-body-sm {
   font-family: var(--font-body);
@@ -293,7 +368,7 @@
   font-family: var(--font-body);
   font-size: var(--type-caption-size);
   font-weight: 500;
-  line-height: 1.5;
+  line-height: var(--type-caption-leading);
 }
 @utility type-button-label {
   font-family: var(--font-body);
@@ -351,7 +426,7 @@
 @utility section-head {
   margin-bottom: var(--section-head-gap);
   @media (min-width: 768px) {
-    margin-bottom: 1.75rem;
+    margin-bottom: var(--section-head-gap-md);
   }
 }
 @utility card-surface {
@@ -727,7 +802,7 @@ footer .container-site {
   transform: scale(0.99);
 }
 section[id] {
-  scroll-margin-top: 7.5rem;
+  scroll-margin-top: var(--header-clearance);
 }
 /* Lucide identity: one stroke weight everywhere, brand color via currentColor */
 
@@ -785,7 +860,7 @@ html[dir="rtl"] .headline-accent {
   font-weight: 700;
 }
 [id] {
-  scroll-margin-top: 7.5rem;
+  scroll-margin-top: var(--header-clearance);
 }
 /* image mask reveal */
 /* cinematic loader */
@@ -897,7 +972,7 @@ textarea {
     font-size: 0.45em;
   }
   section {
-    scroll-margin-top: 7.5rem;
+    scroll-margin-top: var(--header-clearance);
     padding-block: 1.25rem;
   }
   .container-site section {
@@ -2621,7 +2696,7 @@ h4,
 }
 @keyframes tvHeroLine {
   from {
-    transform: translateY(16px);
+    transform: translateY(var(--motion-distance-reveal));
     opacity: 0.35;
   }
   to {
@@ -2634,7 +2709,7 @@ h4,
 }
 @keyframes tvHeroFade {
   from {
-    transform: translateY(16px);
+    transform: translateY(var(--motion-distance-reveal));
     opacity: 0.35;
   }
   to {
@@ -3652,12 +3727,12 @@ a.will-change-transform:focus-visible,
 }
 .home-page #top,
 #top {
-  padding-top: calc(7.75rem + env(safe-area-inset-top));
+  padding-top: var(--hero-pad-top);
 }
 @media (min-width: 641px) {
   .home-page #top,
   #top {
-    padding-top: calc(6.75rem + env(safe-area-inset-top));
+    padding-top: var(--hero-pad-top-wide);
   }
 }
 /* Living orange background inside the hero, every width. */
@@ -3834,7 +3909,7 @@ html[dir="rtl"] .eyebrow-line {
 @media (prefers-reduced-motion: no-preference) {
   .reveal-anim[data-tv-motion="armed"] {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(var(--motion-distance-reveal));
   }
   .reveal-anim[data-tv-motion="shown"] {
     opacity: 1;
@@ -3844,16 +3919,16 @@ html[dir="rtl"] .eyebrow-line {
       transform var(--motion-content-reveal) var(--ease-out) var(--tv-reveal-delay, 0s);
   }
   .stagger-anim > .stagger-item[data-tv-motion="shown"]:nth-child(2) {
-    --tv-reveal-delay: 0.06s;
+    --tv-reveal-delay: var(--motion-stagger);
   }
   .stagger-anim > .stagger-item[data-tv-motion="shown"]:nth-child(3) {
-    --tv-reveal-delay: 0.12s;
+    --tv-reveal-delay: calc(var(--motion-stagger) * 2);
   }
   .stagger-anim > .stagger-item[data-tv-motion="shown"]:nth-child(4) {
-    --tv-reveal-delay: 0.18s;
+    --tv-reveal-delay: var(--motion-stagger-cap);
   }
   .stagger-anim > .stagger-item[data-tv-motion="shown"]:nth-child(n + 5) {
-    --tv-reveal-delay: 0.18s;
+    --tv-reveal-delay: var(--motion-stagger-cap);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -3869,6 +3944,42 @@ html[dir="rtl"] .eyebrow-line {
     transform: none !important;
     transition: none !important;
   }
+}
+
+/* Decorative parallax (motion category 5, GSAP ScrollTrigger scrub —
+   src/lib/gsap.ts): the engine writes --tv-parallax-y on .hero-glow
+   and [data-tv-parallax] layers only; standalone translate composes
+   with keyframe transforms and rests at 0 with no JS, under reduced
+   motion, or while the hero pause control is engaged. Reading text
+   and cards never carry this attribute and never scrub. */
+[data-tv-parallax] {
+  translate: 0 var(--tv-parallax-y, 0px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-glow,
+  [data-tv-parallax] {
+    translate: none !important;
+  }
+}
+
+/* Lenis (desktop fine-pointer only, idle-loaded): while it drives
+   the scroller, native smooth scrolling must not fight its wheel
+   animation or the router's instant scroll restoration — Lenis
+   itself provides the smoothing, and programmatic jumps route
+   through it (src/lib/smooth-scroll.ts). Touch and reduced-motion
+   visitors never get the .lenis class and keep native behaviour. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis {
+  scroll-behavior: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 /* Ambient glow/drift pauses while the tab is hidden (hero sets the class). */
@@ -4002,7 +4113,7 @@ footer a {
 section[id],
 article[id],
 [id] {
-  scroll-margin-top: 7.5rem;
+  scroll-margin-top: var(--header-clearance);
 }
 button,
 a {
@@ -4709,6 +4820,7 @@ html.tab-hidden .tv-bg * {
   inset: auto -10% 0 auto;
   border-radius: 50%;
   pointer-events: none;
+  translate: 0 var(--tv-parallax-y, 0px);
   background: radial-gradient(circle, oklch(72.3% 0.181 48.5/0.22) 0%, transparent 68%);
   will-change: transform, opacity;
   width: 46vw;
@@ -4914,7 +5026,7 @@ small {
   clip-path: none;
   will-change: transform, opacity;
   filter: none;
-  animation: tvLogoReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tvLogoReveal 0.5s var(--ease-out) both;
 }
 .loading-screen,
 .loading-screen * {
@@ -4940,7 +5052,7 @@ html.tv-loader-done .loading-screen {
   background: radial-gradient(circle at 50% 42%, #20150c 0%, #0a0705 58%, #050403 100%);
   /* Same timing as the critical inline shell CSS: when this stylesheet
      arrives after first paint it must not restart/extend the intro. */
-  animation: tvLoaderOut 0.15s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+  animation: tvLoaderOut 0.15s var(--ease-out) 0.3s forwards;
 }
 .stat-num {
   background: var(--gradient-orange);
@@ -5418,14 +5530,14 @@ textarea:focus-visible,
 #sectors,
 #partners,
 #testimonials {
-  scroll-margin-top: 7.5rem;
+  scroll-margin-top: var(--header-clearance);
 }
 
 /* Organization pass (2026-12-15): one presentation system across sections.
    Cards, scrollers and section headers share radius, border, shadow and
    spacing rhythm on mobile and desktop; content and identity unchanged. */
 .section-shell {
-  scroll-margin-top: 7.5rem;
+  scroll-margin-top: var(--header-clearance);
 }
 .section-shell h2,
 .home-page h2 {

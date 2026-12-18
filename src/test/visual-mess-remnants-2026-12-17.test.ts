@@ -45,7 +45,10 @@ describe("visual mess remnants 2026-12-17", () => {
   it("testimonial touch scroll does not latch pause; header active is exact", () => {
     const testimonials = read("src/components/sections/testimonials/index.tsx");
     expect(testimonials).not.toContain('event.pointerType === "touch"');
-    expect(testimonials).toContain("if (moved.current) setUserPaused(true)");
+    // Embla owns the drag; the pause latch keys off horizontal
+    // travel distance, so a vertical touch scroll still cannot latch.
+    expect(testimonials).toContain("Math.abs(up.clientX - dragStartX.current) > 6");
+    expect(testimonials).toContain("setUserPaused(true)");
     const header = read("src/components/layout/site-header.tsx");
     expect(header.match(/activeOptions=\{\{ exact: true \}\}/g)).toHaveLength(2);
   });

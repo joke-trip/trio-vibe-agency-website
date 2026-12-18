@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { MOTION } from "@/lib/motion";
+import { registerScrollReveal } from "@/lib/gsap";
 
 // Content reveal (motion category 3): cards/groups rise 16px once when
 // 15% enters, 0.55s, one easing, 60ms stagger. Never scrub: scrolling
@@ -7,6 +8,11 @@ import { MOTION } from "@/lib/motion";
 // complete. SSR/no-JS/reduced-motion render fully visible — the hidden
 // "armed" state is only applied after hydration, only to elements still
 // below the viewport, so nothing on screen can flash or stay hidden.
+// Trigger engine: IntersectionObserver from arming until the
+// idle-loaded GSAP ScrollTrigger engine takes over still-armed
+// elements (src/lib/gsap.ts) with the equivalent once-only start;
+// the CSS transition below animates either way, so there is exactly
+// one animation per element, never a double reveal.
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function useContentReveal<T extends HTMLElement>(delay: number) {
@@ -56,7 +62,20 @@ function useContentReveal<T extends HTMLElement>(delay: number) {
     if (io) io.observe(el);
     else show();
     window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    const unregister = done
+      ? () => undefined
+      : registerScrollReveal({
+          el,
+          show,
+          viewportFactor: MOTION.trigger.revealViewport,
+          fraction: MOTION.trigger.revealFraction,
+          onTakeover: () => {
+            io?.disconnect();
+            window.removeEventListener("scroll", onScroll, true);
+          },
+        });
     return () => {
+      unregister();
       io?.disconnect();
       window.removeEventListener("scroll", onScroll, true);
     };

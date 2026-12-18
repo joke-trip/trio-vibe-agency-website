@@ -36,3 +36,19 @@ bucket_name = "trio-vibe-documents"
 [observability]
 enabled = true
 head_sampling_rate = 1
+
+# Preview deployments (side branches): mirror production vars/bindings so
+# branch previews serve the same media; dashboard secrets are not inherited.
+[previews.vars]
+MEDIA_BASE_URL = "https://media.triovibe.agency"
+
+[previews.version_metadata]
+binding = "CF_VERSION_METADATA"
+
+[[previews.r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "trio-vibe-media"
+
+[[previews.r2_buckets]]
+binding = "DOCUMENTS_BUCKET"
+bucket_name = "trio-vibe-documents"

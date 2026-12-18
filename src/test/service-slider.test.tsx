@@ -15,10 +15,14 @@ describe("service case-files slider", () => {
     ]) {
       expect(screen.getByRole("heading", { name: title, hidden: true })).toBeInTheDocument();
     }
-    const track = container.querySelector(".evidence-board > div:nth-child(2)") as HTMLElement;
-    expect(track.style.transform).toContain("0%");
+    // Embla owns the track transform now; assert the visible slide
+    // and progress state instead of pixel/percentage internals.
+    const slides = container.querySelectorAll(".service-slide");
+    expect(slides[0]).toHaveClass("is-active-slide");
+    expect(slides[0]).not.toHaveAttribute("aria-hidden", "true");
     fireEvent.click(screen.getByRole("button", { name: "الخدمة التالية" }));
-    expect(track.style.transform).toContain("-100%");
+    expect(slides[1]).toHaveClass("is-active-slide");
+    expect(slides[0]).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByRole("button", { name: "اذهب إلى العلامة والتصميم" })).toHaveAttribute(
       "aria-current",
       "true",
@@ -29,10 +33,10 @@ describe("service case-files slider", () => {
     const { container, rerender } = render(<ServiceSlider lang="ar" />);
     fireEvent.click(screen.getByRole("button", { name: "الخدمة التالية" }));
     fireEvent.click(screen.getByRole("button", { name: "الخدمة التالية" }));
-    const track = container.querySelector(".evidence-board > div:nth-child(2)") as HTMLElement;
-    expect(track.style.transform).toContain("-200%");
+    const slides = container.querySelectorAll(".service-slide");
+    expect(slides[2]).toHaveClass("is-active-slide");
     rerender(<ServiceSlider lang="en" />);
-    expect(track.style.transform).toContain("0%");
+    expect(slides[0]).toHaveClass("is-active-slide");
     expect(screen.getByRole("button", { name: "Go to Marketing & Strategy" })).toHaveAttribute(
       "aria-current",
       "true",
