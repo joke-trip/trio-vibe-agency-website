@@ -6570,3 +6570,85 @@ html[dir="rtl"] .home-page > :not(#top) .evidence-stamp {
     animation: none !important;
   }
 }
+
+/* Mobile menu redesign (2026-12-19): gang-luxury, compact, transform/opacity
+   only. Scoped to .hdr-menu / pre-hydration panel (both lg:hidden), so the
+   desktop header is untouched. No blur stacks, no animated layout props. */
+.hdr-menu {
+  background:
+    radial-gradient(circle at 85% -5%, oklch(72.3% 0.181 48.5/0.14), transparent 42%),
+    radial-gradient(circle at 0% 100%, oklch(72.3% 0.181 48.5/0.07), transparent 45%), #050403 !important;
+}
+.hdr-menu-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--primary);
+}
+html[dir="rtl"] .hdr-menu-eyebrow { letter-spacing: 0.02em; }
+.hdr-menu-eyebrow-dot {
+  width: 5px; height: 5px; border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 8px oklch(72.3% 0.181 48.5/0.8);
+}
+.hdr-menu-welcome {
+  margin: 0.35rem 0 1rem;
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--foreground);
+}
+.hdr-menu .hdr-menu-links::before { display: none; }
+.hdr-menu .hdr-menu-link {
+  min-height: 52px;
+  padding-block: 0.45rem;
+  border-bottom: 1px solid rgb(255 255 255/0.07);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transition: color 0.18s ease;
+}
+.hdr-menu .hdr-menu-link:active { color: var(--primary); }
+.hdr-menu .hdr-menu-link.is-active {
+  color: var(--primary);
+  background: linear-gradient(90deg, oklch(72.3% 0.181 48.5/0.13), transparent 72%);
+  border-bottom-color: oklch(72.3% 0.181 48.5/0.35);
+  box-shadow: none;
+}
+html[dir="rtl"] .hdr-menu .hdr-menu-link.is-active {
+  background: linear-gradient(-90deg, oklch(72.3% 0.181 48.5/0.13), transparent 72%);
+}
+.hdr-menu-dot {
+  width: 6px; height: 6px; flex-shrink: 0; border-radius: 999px;
+  background: rgb(255 255 255/0.22);
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+.hdr-menu .hdr-menu-link.is-active .hdr-menu-dot {
+  background: var(--primary);
+  transform: scale(1.35);
+  box-shadow: 0 0 10px oklch(72.3% 0.181 48.5/0.8);
+}
+.hdr-menu-contact {
+  border: 1px solid oklch(72.3% 0.181 48.5/0.35);
+  background: rgb(255 255 255/0.03);
+  color: var(--foreground);
+  transition: border-color 0.18s ease;
+}
+.hdr-menu-contact:active { border-color: var(--primary); }
+@media (max-height: 700px) {
+  .hdr-menu-welcome { font-size: 1.15rem; margin-bottom: 0.6rem; }
+  .hdr-menu .hdr-menu-link { min-height: 46px; font-size: 1.05rem; }
+}
+.prehydration-menu a[aria-current="page"] {
+  color: var(--primary);
+  background: transparent;
+  border-radius: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hdr-menu-dot, .hdr-menu .hdr-menu-link, .hdr-menu-contact { transition: none; }
+}

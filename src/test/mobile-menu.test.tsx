@@ -132,13 +132,17 @@ describe("mobile menu", () => {
     expect(document.body.style.overflow).toBe("");
   });
 
-  it("closes from a sector chip inside the drawer", () => {
+  it("has no detective remnants or sector chips, and closes from a contact action", () => {
     installMatchMedia();
     render(<SiteHeader shell={shell} />);
     const burger = screen.getByRole("button", { name: "فتح القائمة" });
     fireEvent.click(burger);
     const drawer = document.getElementById("mobile-menu")!;
-    fireEvent.click(within(drawer).getByRole("link", { name: /عيادات/ }));
+    expect(drawer.textContent).not.toContain("ملفات القضايا");
+    expect(drawer.textContent).not.toContain("أدلة");
+    expect(within(drawer).queryByRole("link", { name: /عيادات/ })).toBeNull();
+    expect(within(drawer).getByText("أهلًا بيك في العصابة")).toBeTruthy();
+    fireEvent.click(within(drawer).getByRole("link", { name: /واتساب/ }));
     expect(burger).toHaveAttribute("aria-expanded", "false");
     expect(document.body.style.overflow).toBe("");
   });
