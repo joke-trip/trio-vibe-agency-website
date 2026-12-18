@@ -109,7 +109,7 @@
   --muted-foreground: oklch(89% 0.01 60);
   --ease-premium: var(--ease-out);
   --brand-radius: 1.25rem;
-  --section-pad: clamp(1.5rem, 4vw, 2.75rem);
+  --section-pad: clamp(1.25rem, 3.5vw, 2.25rem);
   --card-radius: 1rem;
   --card-shadow: 0 18px 42px -30px rgb(0 0 0/0.9);
   --header-offset: calc(7rem + env(safe-area-inset-top));
@@ -150,7 +150,7 @@
   --shadow-card: 0 18px 42px -30px rgb(0 0 0 / 0.9);
   --shadow-featured: 0 24px 54px -28px oklch(72.3% 0.181 48.5 / 0.38);
   --shadow-board: 0 32px 90px -42px rgb(0 0 0 / 0.95);
-  --card-pad: 1.25rem;
+  --card-pad: 1.1rem;
   --panel-pad: 1.5rem;
   --grid-gap: 1rem;
   /* --- Design-system harmonization (2026-12-19) ---------------------
@@ -394,7 +394,7 @@
     line-height: 1.45;
   }
   html[dir="rtl"] .type-lead {
-    line-height: 1.8;
+    line-height: 1.65;
   }
   html[dir="rtl"] .type-body {
     line-height: 1.85;
@@ -1009,7 +1009,6 @@ textarea {
   .pricing-teaser article {
     padding: 1.1rem !important;
   }
-  .pricing-teaser article ul,
   .pricing-teaser article .plan-who {
     display: none;
   }
@@ -1057,9 +1056,6 @@ textarea {
   #process p {
     font-size: 0.92rem;
     line-height: 1.65;
-  }
-  .pricing-teaser article ul {
-    display: none !important;
   }
   .pricing-teaser .grid {
     gap: 0.8rem !important;

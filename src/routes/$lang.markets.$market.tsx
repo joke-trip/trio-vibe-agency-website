@@ -97,7 +97,7 @@ function MarketRoute() {
     ? "أريد تشخيص تسويقي: مراجعة وضعي الحالي والرد بنقطة البداية وأول إصلاح."
     : "I would like a marketing diagnostic: a review of my current picture, with the starting point and first fix.";
   return (
-    <main className="container-site pb-20 page-top">
+    <main className="container-site pb-12 page-top">
       <nav aria-label={ar ? "مسار التنقل" : "Breadcrumb"} className="text-sm text-muted-foreground">
         <Link
           className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-primary"

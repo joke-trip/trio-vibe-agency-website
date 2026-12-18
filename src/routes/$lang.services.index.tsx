@@ -51,7 +51,7 @@ function ServicesRoute() {
   const { lang } = content;
   const ar = lang === "ar";
   return (
-    <main className="container-site pb-20 page-top">
+    <main className="container-site pb-12 page-top">
       <div>
         <p className="eyebrow">
           <bdi dir="ltr" className="tabular-nums">
@@ -66,17 +66,17 @@ function ServicesRoute() {
             ? "تسويق واستراتيجية، علامة وتصميم، محتوى وتسويق رقمي، ومواقع وتطبيقات — فريق واحد مسؤول عن النتيجة في مصر والسعودية والإمارات."
             : "Marketing & strategy, branding & design, content & digital marketing, and websites & apps — one team accountable for the result in Egypt, Saudi Arabia and the UAE."}
         </p>
-        <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap sm:items-center">
-          <Cta href={contactHref(lang, { intent: "diagnostic" })} className="w-full sm:w-auto">
+        <div className="mt-6 flex flex-wrap gap-2.5 sm:items-center">
+          <Cta href={contactHref(lang, { intent: "diagnostic" })} className="min-w-0 flex-1 px-4 sm:flex-none sm:px-7">
             {ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}
           </Cta>
-          <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">
+          <Cta href={`/${lang}/work`} secondary className="min-w-0 flex-1 px-4 sm:flex-none sm:px-7">
             {ar ? "شوف الشغل" : "See the work"}
           </Cta>
         </div>
       </div>
       <ServiceIndex lang={lang} />
-      <section aria-label={ar ? "أسئلة شائعة" : "FAQ"} className="mt-16">
+      <section aria-label={ar ? "أسئلة شائعة" : "FAQ"} className="mt-10">
         <AnimatedHeading
           text={ar ? "أسئلة قبل ما تبدأ" : "Questions before you start"}
           className="type-title"

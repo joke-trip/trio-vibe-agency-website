@@ -58,13 +58,19 @@ const defaultPlans: Plan[] = [
     // Partner must never read narrower than Growth: it lists Growth's
     // outputs first, then what it adds on top.
     features_en: [
-      "Everything in Growth: social media management, content creation, paid advertising & media buying",
+      "Everything in Growth",
+      "Social media management",
+      "Content creation",
+      "Paid advertising & media buying",
       "Branding & marketing strategy",
       "Creative strategy",
       "Video editing & reels",
     ],
     features_ar: [
-      "كل ما في باقة النمو: إدارة السوشيال ميديا وصناعة المحتوى والإعلانات المدفوعة وشراء الإعلانات",
+      "كل ما في باقة النمو",
+      "إدارة السوشيال ميديا",
+      "صناعة المحتوى",
+      "الإعلانات المدفوعة وشراء الإعلانات",
       "استراتيجية العلامة والتسويق",
       "استراتيجية المحتوى الإعلاني",
       "مونتاج الفيديو والريلز",

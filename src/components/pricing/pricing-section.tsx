@@ -303,34 +303,34 @@ export function PricingSection({
       />
       <p className="type-lead mt-3 max-w-2xl text-muted-foreground">
         {ar
-          ? "حسابات الإعلانات والصفحات والموقع تبقى باسمك، ونعمل من خلال الصلاحيات التي تمنحها. ميزانية الإعلانات منفصلة عن أتعابنا."
-          : "Ad accounts, pages and your website stay in your name; we work through the access you grant. Ad spend is separate from our fee."}
+          ? "حساباتك وصفحاتك وموقعك باسمك، وميزانية الإعلانات منفصلة عن أتعابنا."
+          : "Your accounts, pages and website stay in your name; ad spend is separate from our fee."}
       </p>
-      <div className="mt-4 grid gap-3 sm:flex sm:flex-wrap">
+      <div className="mt-4 flex flex-wrap gap-2.5">
         <SmartLink
           href={contactHref(lang, { intent: "diagnostic" })}
           onClick={() => trackEvent("diagnostic_click", { location: "pricing_top" })}
-          className="inline-flex min-h-[52px] w-full items-center justify-center rounded-full px-7 font-semibold btn-primary sm:w-auto"
+          className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full px-5 text-sm font-semibold btn-primary sm:flex-none sm:px-7 sm:text-base"
         >
           {ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}
         </SmartLink>
         <a
           href="#pricing-plans"
-          className="inline-flex min-h-[52px] w-full items-center justify-center rounded-full px-7 font-semibold btn-secondary sm:w-auto"
+          className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full px-5 text-sm font-semibold btn-secondary sm:flex-none sm:px-7 sm:text-base"
         >
           {ar ? "شوف الباقات" : "See the plans"}
         </a>
       </div>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
+      <p className="mt-2.5 text-[13px] leading-5 text-muted-foreground/80">
         {ar
-          ? "الأسعار المعروضة بالدولار الأمريكي لأغراض المقارنة. العرض النهائي يُصدر كتابةً بعملة سوقك — الجنيه المصري أو الريال السعودي أو الدرهم الإماراتي — مع توضيح أي ضرائب أو رسوم قبل بدء العمل، وميزانية الإعلانات منفصلة عن أتعاب الوكالة."
-          : "Prices shown are in US dollars for comparison. Your final proposal is issued in writing in your market currency — Egyptian pounds, Saudi riyals or UAE dirhams — with any taxes or fees stated before work starts, and ad spend stays separate from our agency fee."}
+          ? "الأسعار بالدولار للمقارنة، والعرض النهائي بعملة سوقك كتابةً مع توضيح أي رسوم قبل البدء."
+          : "Prices in USD for comparison; your final proposal is in your market currency, in writing, with any fees stated before we start."}
       </p>
       <div
         id="pricing-plans"
         ref={plansRef}
         onScroll={onPlansScroll}
-        className="-mx-4 mt-4 flex snap-x snap-mandatory items-start overflow-x-auto scroll-px-[11vw] px-[11vw] pb-2 pt-4 md:mx-0 md:grid md:grid-cols-3 md:items-stretch md:overflow-visible md:px-0 md:pb-0 gap-4"
+        className="-mx-4 mt-4 flex snap-x snap-mandatory items-stretch overflow-x-auto scroll-px-[11vw] px-[11vw] pb-2 pt-4 md:mx-0 md:grid md:grid-cols-3 md:items-stretch md:overflow-visible md:px-0 md:pb-0 gap-4"
       >
         {plans.map((p, planCardIndex) => {
           const most = p.most_chosen ?? p.slug === "growth";
@@ -343,15 +343,15 @@ export function PricingSection({
           const includes =
             p.slug === "partner" && !features.some((f) => /growth|النمو/i.test(f))
               ? ar
-                ? "كل ما في باقة النمو: نظام المحتوى الشهري وإدارة السوشيال ميديا والحملات المدفوعة وشراء الإعلانات والمراجعة الشهرية"
-                : "Everything in Growth: the monthly content system, social media management, paid campaigns & media buying, and the monthly review"
+                ? "كل ما في باقة النمو"
+                : "Everything in Growth"
               : null;
           return (
             <Reveal
               as="article"
               key={p.slug}
               delay={planCardIndex * 0.06}
-              className={`card-lift relative flex w-[78vw] max-w-sm shrink-0 snap-center scroll-mt-32 flex-col md:w-auto md:max-w-none card-pad ${most ? "card-accent shadow-featured" : "card-surface"}`}
+              className={`card-lift relative flex h-full w-[78vw] max-w-sm shrink-0 snap-center scroll-mt-32 flex-col md:w-auto md:max-w-none card-pad ${most ? "card-accent shadow-featured" : "card-surface"}`}
             >
               {/* Badge lives in flow in a row reserved on every card:
                   as an absolute tab it was clipped by the carousel
@@ -371,7 +371,7 @@ export function PricingSection({
               <p className="mt-2 text-base leading-7 text-muted-foreground">
                 {ar ? p.promise_ar : p.promise_en}
               </p>
-              <p className="mt-4 text-xl font-bold text-[oklch(81.2%_0.135_62)]">
+              <p className="mt-3 text-2xl font-extrabold tracking-tight sm:text-[28px] text-[oklch(81.2%_0.135_62)]">
                 {PLAN_RANGES[p.slug] ? (
                   <span className="bidi-num">
                     ${fmt(PLAN_RANGES[p.slug]!.min)}–${fmt(PLAN_RANGES[p.slug]!.max)}
@@ -403,26 +403,27 @@ export function PricingSection({
                 // Launch outputs are single-sourced (LAUNCH_OUTPUTS) so the
                 // home teaser and this page can never diverge, whatever
                 // feature text was saved for the plan.
-                return teaser ? (
-                  /* One outputs line on the home teaser instead of the full
-                   feature list (which lives on the pricing page) — the same
-                   real items, condensed, no quantities invented. */
-                  <p className="plan-outputs mt-4 text-sm leading-6 text-muted-foreground">
-                    <strong className="text-foreground">{ar ? "المخرجات: " : "Outputs: "}</strong>
-                    {[...(includes ? [includes] : []), ...features].join(" · ")}
-                  </p>
-                ) : (
-                  <ul className="mt-4 space-y-2">
-                    {[...(includes ? [includes] : []), ...features].map((f) => (
-                      <li key={f} className="flex items-start gap-2">
-                        <Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" />
+                const chipItems = [...(includes ? [includes] : []), ...features].flatMap((f) =>
+                  f
+                    .split(" · ")
+                    .map((part) => part.trim())
+                    .filter(Boolean),
+                );
+                return (
+                  <ul className="plan-chips mt-4 flex flex-wrap gap-1.5" aria-label={ar ? "المخرجات" : "Deliverables"}>
+                    {chipItems.map((f) => (
+                      <li
+                        key={f}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[13px] leading-5 text-foreground/90"
+                      >
+                        <Check aria-hidden className="size-3.5 shrink-0 text-primary" />
                         <span>{f}</span>
                       </li>
                     ))}
                   </ul>
                 );
               })()}
-              <p className="plan-who mt-4 text-base leading-7 text-muted-foreground">
+              <p className="plan-who mt-3 text-sm leading-6 text-muted-foreground">
                 {ar ? p.who_ar : p.who_en}
               </p>
               {(() => {
@@ -453,37 +454,38 @@ export function PricingSection({
                   (ar ? p.duration_ar : p.duration_en) ||
                   (detail ? (ar ? detail.duration_ar : detail.duration_en) : "");
                 return (
-                  <div className="mt-4 space-y-3 border-t border-border pt-4 text-sm leading-6 text-muted-foreground">
+                  <dl className="mt-4 space-y-2 border-t border-border pt-3.5 text-[13px] leading-5 text-muted-foreground">
                     {!teaser && deliverables.length ? (
-                      <div>
-                        <p className="font-semibold text-foreground">
-                          {ar ? "المخرجات" : "Deliverables"}
-                        </p>
-                        <ul className="mt-1.5 space-y-1.5">
-                          {deliverables.map((d) => (
-                            <li key={d} className="flex items-start gap-2">
-                              <Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" />
-                              <span>{d}</span>
-                            </li>
-                          ))}
-                        </ul>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <dt className="sr-only">{ar ? "المخرجات" : "Deliverables"}</dt>
+                        {deliverables.map((d) => (
+                          <dd
+                            key={d}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-foreground/90"
+                          >
+                            <Check aria-hidden className="size-3.5 shrink-0 text-primary" />
+                            {d}
+                          </dd>
+                        ))}
                       </div>
                     ) : null}
                     {duration ? (
-                      <p>
-                        <strong className="text-foreground">{ar ? "المدة: " : "Duration: "}</strong>
-                        {duration}
-                      </p>
+                      <div className="flex items-baseline gap-2">
+                        <dt className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 text-xs font-semibold text-primary">
+                          {ar ? "المدة" : "Duration"}
+                        </dt>
+                        <dd>{duration}</dd>
+                      </div>
                     ) : null}
                     {excluded ? (
-                      <p>
-                        <strong className="text-foreground">
-                          {ar ? "غير مشمول: " : "Not included: "}
-                        </strong>
-                        {excluded}
-                      </p>
+                      <div className="flex items-baseline gap-2">
+                        <dt className="shrink-0 rounded-md bg-white/[0.06] px-1.5 py-0.5 text-xs font-semibold text-foreground/80">
+                          {ar ? "غير مشمول" : "Not included"}
+                        </dt>
+                        <dd>{excluded}</dd>
+                      </div>
                     ) : null}
-                  </div>
+                  </dl>
                 );
               })()}
               <div className="mt-auto pt-5">
@@ -514,10 +516,10 @@ export function PricingSection({
           );
         })}
       </div>
-      <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
+      <p className="mt-3 text-[13px] leading-5 text-muted-foreground/80">
         {ar
-          ? "النطاقات بتتداخل لأن حجم الشغل مختلف: الانطلاق مشروع مرة واحدة، والنمو شغل شهري، والشريك يشمل كل ما في النمو وفوقه مسؤولية أوسع عن الهوية والمحتوى والأداء. الرقم داخل النطاق يتحرك حسب الخدمة والسوق وحجم العمل."
-          : "The ranges overlap because the scope differs: Launch is a one-time project, Growth is monthly work, and Partner includes everything in Growth plus wider accountability for identity, content and performance. Where you land inside a range moves with service, market and scope."}
+          ? "النطاقات تتداخل لاختلاف حجم العمل، والرقم النهائي يثبت كتابةً في العرض."
+          : "Ranges overlap because scope differs; the final figure is fixed in writing in the proposal."}
       </p>
       {/* Swipe progress for the mobile card row; the grid needs none. */}
       <div
@@ -559,8 +561,8 @@ export function PricingSection({
         </p>
       )}
       {teaser ? (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 card-accent card-pad">
-          <p className="max-w-xl text-base leading-7 text-muted-foreground">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 card-accent px-5 py-4">
+          <p className="text-sm font-medium leading-6 text-foreground/90 sm:text-base">
             {ar
               ? "احسب نطاقك التقديري في صفحة الأسعار."
               : "Estimate your range on the pricing page."}
@@ -568,7 +570,7 @@ export function PricingSection({
           <Link
             to="/$lang/pricing"
             params={{ lang }}
-            className="inline-flex min-h-12 items-center rounded-full px-6 py-3 font-semibold btn-primary"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full px-5 py-2.5 text-sm font-semibold btn-primary"
           >
             {ar ? "احسب ميزانيتك" : "Estimate my budget"}
           </Link>

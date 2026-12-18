@@ -475,7 +475,7 @@ function ServiceRoute() {
           </section>
         ) : null;
       })()}
-      <section className="mt-16">
+      <section className="mt-10">
         <h2 className="type-title">
           {lang === "en" ? "Analysis first. Execution second." : "التحليل أولًا. التنفيذ ثانيًا."}
         </h2>
@@ -494,7 +494,7 @@ function ServiceRoute() {
           ))}
         </div>
       </section>
-      <section className="mt-16">
+      <section className="mt-10">
         <h2 className="type-title">
           {lang === "en" ? "Related sector work" : "أعمال قطاعات مرتبطة"}
         </h2>
@@ -507,7 +507,7 @@ function ServiceRoute() {
         </div>
       </section>
       {articles.length ? (
-        <section className="mt-16">
+        <section className="mt-10">
           <h2 className="type-title">{lang === "en" ? "Related articles" : "مقالات مرتبطة"}</h2>
           <div className="grid-cards mt-7 grid md:grid-cols-2">
             {articles.map((article) => (
@@ -524,7 +524,7 @@ function ServiceRoute() {
         </section>
       ) : null}
       {faqs.length ? (
-        <section className="mt-16">
+        <section className="mt-10">
           <h2 className="type-title">{lang === "ar" ? "الأسئلة الشائعة" : "FAQ"}</h2>
           <div className="mt-8">
             {faqs.map((faq) => (
