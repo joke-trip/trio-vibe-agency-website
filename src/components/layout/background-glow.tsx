@@ -1,24 +1,16 @@
 import { useEffect } from "react";
 import { armAfterHydration } from "@/lib/arm-after-hydration";
-import { FIRE_BG_DESKTOP, FIRE_BG_MOBILE } from "./fire-background-image";
+import { CITY_BG_DESKTOP, CITY_BG_MOBILE } from "./city-background-image";
 
 /**
- * Restrained fire ambience (owner choice 2026-12-19, third round):
- * the photorealistic fire image, heavily darkened/desaturated and
- * masked to the bottom edge in styles.css, with sparse slow embers
- * and faint smoke — fire as suggestion, not subject; the trio and
- * content stay the lead (frontend-design restraint, impeccable
- * quieter, choreograph decoration role).
- * Composite-only transform/opacity animation per the animate and
- * animation-performance skills; reduced-motion / tab-hidden /
- * pinch-zoom pause live in styles.css.
+ * City-night background (owner choice 2026-12-19, option 2): the
+ * exact chosen artwork — black skyline, orange windows, smoky sky —
+ * fixed site-wide as decoration; content stays the lead
+ * (frontend-design restraint, choreograph decoration role).
+ * Composite-only slow drift + fog movement per animate and
+ * animation-performance; reduced-motion / tab-hidden / pinch-zoom
+ * pause live in styles.css, zoom never hides the background.
  */
-const EMBERS = [
-  [8, 5, 26, 4, 18], [18, 4, 32, 14, -14], [29, 6, 24, 8, 22],
-  [41, 4, 34, 20, -18], [52, 5, 28, 2, 16], [63, 4, 36, 16, -12],
-  [74, 6, 25, 10, 20], [85, 4, 31, 22, -16], [93, 5, 27, 6, 14],
-  [14, 3, 38, 26, -10], [47, 3, 40, 30, 12], [80, 3, 37, 28, -12],
-] as const;
 export function BackgroundGlow() {
   // Pause infinite decorative animations while their element is off
   // screen (evidence figures, marquees, hero scene): identity motion
@@ -69,27 +61,10 @@ export function BackgroundGlow() {
   return (
     <div aria-hidden className="tv-bg">
       <picture>
-        <source media="(max-width: 640px)" srcSet={FIRE_BG_MOBILE} />
-        <img className="tv-fire-img" src={FIRE_BG_DESKTOP} alt="" fetchPriority="low" />
+        <source media="(max-width: 640px)" srcSet={CITY_BG_MOBILE} />
+        <img className="tv-city-img" src={CITY_BG_DESKTOP} alt="" fetchPriority="low" />
       </picture>
-      <span className="tv-fire-flicker" />
-      <span className="tv-ember-haze" />
-      {EMBERS.map(([left, size, dur, delay, drift], i) => (
-        <span
-          key={i}
-          className="tv-ember"
-          style={
-            {
-              left: `${left}%`,
-              width: size,
-              height: size,
-              animationDuration: `${dur}s`,
-              animationDelay: `${-delay}s`,
-              "--ember-drift": `${drift}px`,
-            } as React.CSSProperties
-          }
-        />
-      ))}
+      <span className="tv-city-fog" />
     </div>
   );
 }

@@ -114,15 +114,15 @@ describe("pinch-zoom guard 2026-12-16", () => {
   });
 });
 
-describe("real-fire background 2026-12-19", () => {
+describe("city-night background 2026-12-19", () => {
   it("is pure CSS transform/opacity with reduced-motion and tab-hidden pause", () => {
     const comp = read("src/components/layout/background-glow.tsx");
     expect(comp).not.toContain("motion/react");
-    expect(comp).toContain("tv-ember");
-    expect(comp).toContain("tv-fire-img");
+    expect(comp).toContain("tv-city-fog");
+    expect(comp).toContain("tv-city-img");
     expect(comp).not.toContain("tv-holo-");
     const css = read("src/styles.css");
-    expect(css).toContain("@keyframes tvEmberRise");
+    expect(css).toContain("@keyframes tvCityFog");
     expect(css).not.toContain(".tv-holo-");
     expect(css).not.toContain(".tv-bg-glow");
     expect(css).toContain(".tv-bg *{animation:none !important;}");

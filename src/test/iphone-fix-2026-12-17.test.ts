@@ -38,6 +38,6 @@ describe("iPhone review fixes 2026-12-17", () => {
     const css = read("../styles.css");
     expect(css).toContain(".tv-bg::after");
     expect(css).not.toContain(".tv-holo-");
-    expect(css).toContain("ellipse 110% 85% at 50% 40%");
+    expect(css).toContain("ellipse 110% 85% at 50% 38%");
   });
 });

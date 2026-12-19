@@ -4313,28 +4313,22 @@ body {
   }
 }
 
-/* Restrained fire ambience (owner choice 2026-12-19, third round):
-   the photorealistic fire image stays, but as a suggestion, not the
-   subject — heavily darkened, desaturated and masked to the bottom
-   edge so only a warm glow, faint smoke and sparse embers read
-   behind the content. Premium movie-poster ambience per
-   frontend-design (spend boldness in one place: the trio/hero),
-   impeccable quieter (reduce saturation, weight, motion; drama
-   reduced, POV intact) and choreograph (background = decoration,
-   fades only; content is the lead). Composite-only
-   transform/opacity per animate + animation-performance;
-   reduced-motion / tab-hidden / pinch-zoom pause below. */
+/* City-night background (owner choice 2026-12-19, option 2): the
+   exact chosen artwork fixed site-wide — black skyline, orange
+   windows, smoky sky. Background = decoration, content is the lead
+   (frontend-design restraint, choreograph); composite-only slow
+   drift + fog per animate + animation-performance. No seams: one
+   fixed layer behind every section. Reduced-motion / tab-hidden /
+   pinch-zoom pause below; zoom never hides the background. */
 .tv-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background:
-    radial-gradient(120% 70% at 50% 115%, rgb(124 45 18 / 0.16) 0%, transparent 60%),
-    #050403;
+  background: #050403;
 }
-.tv-fire-img {
+.tv-city-img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -4342,32 +4336,16 @@ body {
   object-fit: cover;
   object-position: 50% 100%;
   transform-origin: 50% 100%;
-  opacity: 0.34;
-  filter: saturate(0.72) brightness(0.66) contrast(1.04);
-  -webkit-mask-image: linear-gradient(180deg, transparent 46%, rgb(0 0 0 / 0.35) 68%, rgb(0 0 0 / 0.85) 88%, #000 100%);
-  mask-image: linear-gradient(180deg, transparent 46%, rgb(0 0 0 / 0.35) 68%, rgb(0 0 0 / 0.85) 88%, #000 100%);
-  animation: tvFireDrift 44s ease-in-out infinite alternate;
+  opacity: 0.82;
+  filter: saturate(0.92) brightness(0.82) contrast(1.03);
+  animation: tvCityDrift 52s ease-in-out infinite alternate;
   will-change: transform;
 }
-@keyframes tvFireDrift {
-  from { transform: scale(1.03) translate3d(-0.35%, 0, 0); }
-  to { transform: scale(1.07) translate3d(0.35%, -0.6%, 0); }
+@keyframes tvCityDrift {
+  from { transform: scale(1.02) translate3d(-0.3%, 0, 0); }
+  to { transform: scale(1.05) translate3d(0.3%, -0.5%, 0); }
 }
-/* Barely-there breathing of warm light from the bottom edge. */
-.tv-fire-flicker {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    radial-gradient(85% 38% at 50% 112%, rgb(249 115 22 / 0.13) 0%, rgb(194 65 12 / 0.05) 48%, transparent 72%);
-  animation: tvFireFlicker 7s ease-in-out infinite alternate;
-}
-@keyframes tvFireFlicker {
-  from { opacity: 0.55; }
-  to { opacity: 1; }
-}
-/* Reading scrim + cinematic vignette: content stays perfectly legible. */
+/* Reading scrim + cinematic vignette: content stays legible over sky. */
 .tv-bg::after {
   content: "";
   position: absolute;
@@ -4375,54 +4353,32 @@ body {
   z-index: 2;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 110% 85% at 50% 40%, transparent 52%, rgb(5 4 3 / 0.42) 100%),
-    linear-gradient(180deg, rgb(5 4 3 / 0.62) 0%, rgb(5 4 3 / 0.34) 34%, rgb(5 4 3 / 0.12) 62%, rgb(5 4 3 / 0.28) 100%);
+    radial-gradient(ellipse 110% 85% at 50% 38%, transparent 50%, rgb(5 4 3 / 0.45) 100%),
+    linear-gradient(180deg, rgb(5 4 3 / 0.58) 0%, rgb(5 4 3 / 0.34) 36%, rgb(5 4 3 / 0.14) 64%, rgb(5 4 3 / 0.3) 100%);
 }
-.tv-ember-haze {
+.tv-city-fog {
   position: absolute;
   z-index: 3;
-  left: -10%;
-  right: -10%;
-  bottom: -8%;
-  height: 44%;
+  left: -12%;
+  right: -12%;
+  bottom: -6%;
+  height: 42%;
   pointer-events: none;
   background:
-    radial-gradient(40% 85% at 26% 100%, rgb(214 180 160 / 0.07) 0%, transparent 72%),
-    radial-gradient(44% 95% at 58% 100%, rgb(180 150 135 / 0.05) 0%, transparent 72%),
-    radial-gradient(40% 85% at 84% 100%, rgb(214 180 160 / 0.07) 0%, transparent 72%);
-  animation: tvEmberHaze 19s ease-in-out infinite alternate;
+    radial-gradient(42% 85% at 26% 100%, rgb(214 180 160 / 0.08) 0%, transparent 72%),
+    radial-gradient(46% 95% at 58% 100%, rgb(180 150 135 / 0.06) 0%, transparent 72%),
+    radial-gradient(42% 85% at 84% 100%, rgb(214 180 160 / 0.08) 0%, transparent 72%);
+  animation: tvCityFog 23s ease-in-out infinite alternate;
 }
-@keyframes tvEmberHaze {
-  from { transform: translate3d(-1%, 0, 0) scale(1); opacity: 0.65; }
-  to { transform: translate3d(1%, -2%, 0) scale(1.03); opacity: 1; }
-}
-.tv-ember {
-  position: absolute;
-  z-index: 4;
-  bottom: 4%;
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(circle, rgb(255 237 213 / 0.95) 0%, rgb(253 186 116 / 0.8) 34%, rgb(249 115 22 / 0.45) 58%, transparent 78%);
-  box-shadow: 0 0 6px 1px rgb(249 115 22 / 0.32);
-  opacity: 0;
-  animation-name: tvEmberRise;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  will-change: transform, opacity;
-}
-@keyframes tvEmberRise {
-  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0; }
-  10% { opacity: 0.75; }
-  55% { opacity: 0.42; }
-  100% { transform: translate3d(var(--ember-drift, 16px), -62vh, 0) scale(0.5); opacity: 0; }
+@keyframes tvCityFog {
+  from { transform: translate3d(-1.2%, 0, 0) scale(1); opacity: 0.6; }
+  to { transform: translate3d(1.2%, -2%, 0) scale(1.03); opacity: 1; }
 }
 @media (max-width: 640px) {
-  .tv-fire-img { opacity: 0.3; }
-  .tv-ember:nth-child(n + 10) { display: none; }
+  .tv-city-img { opacity: 0.78; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tv-bg * { animation: none !important; }
-  .tv-ember { opacity: 0.55; bottom: 14%; }
 }
 html.tab-hidden .tv-bg * {
   animation-play-state: paused;
