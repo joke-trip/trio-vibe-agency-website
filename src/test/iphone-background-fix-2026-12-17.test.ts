@@ -8,8 +8,8 @@ const home = readFileSync("src/lib/home.functions.ts", "utf8");
 describe("iPhone background/header/partners fix 2026-12-17", () => {
   it("fixed atmosphere is a city-night image on black, never a solid disc", () => {
     const bg = css.match(/\.tv-bg \{([^}]*)\}/)?.[1] ?? "";
-    expect(bg).toContain("#050403;");
-    expect(css).toContain("opacity: 0.82;");
+    expect(bg).toContain("#050403 0%");
+    expect(css).toContain("opacity: 0.9;");
     expect(css).toContain(".tv-city-img {");
     expect(css).toContain("object-position: 50% 100%;");
     expect(bg).not.toContain("contain: strict");
@@ -27,8 +27,8 @@ describe("iPhone background/header/partners fix 2026-12-17", () => {
     expect(css).toContain("@keyframes tvCityFog");
     expect(css).not.toContain(".tv-bg::before");
     const scrim = css.match(/\.tv-bg::after \{([^}]*)\}/)?.[1] ?? "";
-    expect(scrim).toContain("rgb(5 4 3 / 0.58) 0%");
-    expect(scrim).toContain("rgb(5 4 3 / 0.45) 100%");
+    expect(scrim).toContain("rgb(5 4 3 / 0.52) 0%");
+    expect(scrim).toContain("rgb(5 4 3 / 0.42) 100%");
   });
 
   it("header blur samples the page and no slab sits behind the logo", () => {

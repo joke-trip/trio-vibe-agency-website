@@ -4313,69 +4313,131 @@ body {
   }
 }
 
-/* City-night background (owner choice 2026-12-19, option 2): the
-   exact chosen artwork fixed site-wide — black skyline, orange
-   windows, smoky sky. Background = decoration, content is the lead
-   (frontend-design restraint, choreograph); composite-only slow
-   drift + fog per animate + animation-performance. No seams: one
-   fixed layer behind every section. Reduced-motion / tab-hidden /
-   pinch-zoom pause below; zoom never hides the background. */
+/* City-night background — professional 3D gradient fade
+   (owner refinement 2026-12-19): layered depth, lower half of the
+   city visible, upper half dissolves gradually into black.
+   Layers back→front: horizon glow (windows breathing), far skyline
+   (slowest parallax, most faded), near skyline (faster, clearest at
+   the bottom edge), fog rolling across the fade boundary, then the
+   reading scrim/vignette. Masks + transform/opacity only
+   (animate, animation-performance); one parallel depth gesture
+   (choreograph); background stays decoration, content is the lead
+   (frontend-design, impeccable/quieter). No seams: one fixed layer.
+   Reduced-motion / tab-hidden / pinch-zoom pause below; zoom never
+   hides the background. */
 .tv-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background: #050403;
+  background:
+    linear-gradient(180deg, #050403 0%, #070504 55%, #0a0605 100%);
+}
+/* Horizon glow: warm light the city sits in; breathes like lit windows. */
+.tv-city-glow {
+  position: absolute;
+  z-index: 0;
+  left: -10%;
+  right: -10%;
+  bottom: -18%;
+  height: 62%;
+  background:
+    radial-gradient(58% 72% at 50% 100%, rgb(249 115 22 / 0.22) 0%, rgb(194 65 12 / 0.1) 46%, transparent 74%),
+    radial-gradient(34% 52% at 18% 100%, rgb(249 115 22 / 0.1) 0%, transparent 70%),
+    radial-gradient(34% 52% at 82% 100%, rgb(249 115 22 / 0.1) 0%, transparent 70%);
+  animation: tvCityGlow 9s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+@keyframes tvCityGlow {
+  from { opacity: 0.72; }
+  to { opacity: 1; }
 }
 .tv-city-img {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
+  height: 112%;
   object-fit: cover;
   object-position: 50% 100%;
   transform-origin: 50% 100%;
-  opacity: 0.82;
-  filter: saturate(0.92) brightness(0.82) contrast(1.03);
-  animation: tvCityDrift 52s ease-in-out infinite alternate;
   will-change: transform;
 }
-@keyframes tvCityDrift {
-  from { transform: scale(1.02) translate3d(-0.3%, 0, 0); }
-  to { transform: scale(1.05) translate3d(0.3%, -0.5%, 0); }
+/* Far skyline: higher, smaller, heavily faded — depth behind depth. */
+.tv-city-far {
+  z-index: 1;
+  opacity: 0.34;
+  filter: saturate(0.8) brightness(0.62) contrast(1.02);
+  -webkit-mask-image: linear-gradient(180deg, transparent 8%, rgb(0 0 0 / 0.25) 34%, rgb(0 0 0 / 0.75) 58%, #000 82%);
+  mask-image: linear-gradient(180deg, transparent 8%, rgb(0 0 0 / 0.25) 34%, rgb(0 0 0 / 0.75) 58%, #000 82%);
+  transform: translate3d(0, calc(var(--tv-scroll, 0px) * -0.018), 0) scale(1.06);
+  animation: tvCityDrift 64s ease-in-out infinite alternate;
 }
-/* Reading scrim + cinematic vignette: content stays legible over sky. */
+/* Near skyline: the readable city. Lower half present, upper half
+   melts into black across a long eased gradient — no hard edge. */
+.tv-city-near {
+  z-index: 2;
+  opacity: 0.9;
+  filter: saturate(0.95) brightness(0.88) contrast(1.04);
+  -webkit-mask-image: linear-gradient(180deg, transparent 26%, rgb(0 0 0 / 0.12) 42%, rgb(0 0 0 / 0.45) 56%, rgb(0 0 0 / 0.82) 70%, #000 86%);
+  mask-image: linear-gradient(180deg, transparent 26%, rgb(0 0 0 / 0.12) 42%, rgb(0 0 0 / 0.45) 56%, rgb(0 0 0 / 0.82) 70%, #000 86%);
+  transform: translate3d(0, calc(var(--tv-scroll, 0px) * -0.045), 0) scale(1.03);
+  animation: tvCityDriftNear 52s ease-in-out infinite alternate;
+}
+@keyframes tvCityDrift {
+  from { translate: -0.35% 0; }
+  to { translate: 0.35% -0.4%; }
+}
+@keyframes tvCityDriftNear {
+  from { translate: 0.3% 0; }
+  to { translate: -0.3% -0.55%; }
+}
+/* Fog rolling exactly across the fade boundary, stitching city to sky. */
+.tv-city-fog {
+  position: absolute;
+  z-index: 3;
+  left: -14%;
+  right: -14%;
+  bottom: 16%;
+  height: 46%;
+  pointer-events: none;
+  background:
+    radial-gradient(44% 80% at 24% 62%, rgb(222 186 164 / 0.11) 0%, transparent 72%),
+    radial-gradient(48% 90% at 56% 58%, rgb(196 164 146 / 0.09) 0%, transparent 72%),
+    radial-gradient(44% 80% at 84% 62%, rgb(222 186 164 / 0.11) 0%, transparent 72%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 42%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 42%, #000 72%, transparent 100%);
+  transform: translate3d(0, calc(var(--tv-scroll, 0px) * -0.03), 0);
+  animation: tvCityFog 26s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+@keyframes tvCityFog {
+  from { translate: -1.4% 0; opacity: 0.62; }
+  to { translate: 1.4% -2.4%; opacity: 1; }
+}
+/* Reading scrim + cinematic vignette above the scene. */
 .tv-bg::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 4;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 110% 85% at 50% 38%, transparent 50%, rgb(5 4 3 / 0.45) 100%),
-    linear-gradient(180deg, rgb(5 4 3 / 0.58) 0%, rgb(5 4 3 / 0.34) 36%, rgb(5 4 3 / 0.14) 64%, rgb(5 4 3 / 0.3) 100%);
-}
-.tv-city-fog {
-  position: absolute;
-  z-index: 3;
-  left: -12%;
-  right: -12%;
-  bottom: -6%;
-  height: 42%;
-  pointer-events: none;
-  background:
-    radial-gradient(42% 85% at 26% 100%, rgb(214 180 160 / 0.08) 0%, transparent 72%),
-    radial-gradient(46% 95% at 58% 100%, rgb(180 150 135 / 0.06) 0%, transparent 72%),
-    radial-gradient(42% 85% at 84% 100%, rgb(214 180 160 / 0.08) 0%, transparent 72%);
-  animation: tvCityFog 23s ease-in-out infinite alternate;
-}
-@keyframes tvCityFog {
-  from { transform: translate3d(-1.2%, 0, 0) scale(1); opacity: 0.6; }
-  to { transform: translate3d(1.2%, -2%, 0) scale(1.03); opacity: 1; }
+    radial-gradient(ellipse 112% 86% at 50% 36%, transparent 52%, rgb(5 4 3 / 0.42) 100%),
+    linear-gradient(180deg, rgb(5 4 3 / 0.52) 0%, rgb(5 4 3 / 0.26) 34%, rgb(5 4 3 / 0.05) 62%, rgb(5 4 3 / 0.22) 100%);
 }
 @media (max-width: 640px) {
-  .tv-city-img { opacity: 0.78; }
+  .tv-city-far {
+    opacity: 0.3;
+    transform: translate3d(0, calc(var(--tv-scroll, 0px) * -0.018), 0) scale(1.22);
+  }
+  .tv-city-near {
+    opacity: 0.88;
+    transform: translate3d(0, calc(var(--tv-scroll, 0px) * -0.045), 0) scale(1.2);
+    -webkit-mask-image: linear-gradient(180deg, transparent 34%, rgb(0 0 0 / 0.14) 50%, rgb(0 0 0 / 0.5) 64%, rgb(0 0 0 / 0.85) 78%, #000 92%);
+    mask-image: linear-gradient(180deg, transparent 34%, rgb(0 0 0 / 0.14) 50%, rgb(0 0 0 / 0.5) 64%, rgb(0 0 0 / 0.85) 78%, #000 92%);
+  }
+  .tv-city-fog { bottom: 10%; height: 40%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tv-bg * { animation: none !important; }

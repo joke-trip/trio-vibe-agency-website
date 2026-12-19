@@ -22,6 +22,10 @@ describe("cleanup round 2026-12-17", () => {
         // image drift + fog movement.
         "tvCityDrift",
         "tvCityFog",
+        // Owner-requested 3D gradient fade (2026-12-19): near-layer
+        // drift + horizon glow breathing for layered depth.
+        "tvCityDriftNear",
+        "tvCityGlow",
         "sector-wall-forward",
         // Owner-requested hero gang scene (2026-12-19): trio float,
         // cigar smoke and ember pulse replace the detective shot.

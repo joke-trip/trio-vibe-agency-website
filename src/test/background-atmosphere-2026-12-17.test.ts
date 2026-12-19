@@ -14,6 +14,13 @@ describe("city-night background 2026-12-19", () => {
     expect(comp).toContain("tv-city-img");
     expect(comp).toContain("CITY_BG_MOBILE");
     expect(css).toContain("@keyframes tvCityDrift");
+    // 3D gradient fade: layered depth, upper half dissolves to black.
+    expect(comp).toContain("tv-city-far");
+    expect(comp).toContain("tv-city-near");
+    expect(comp).toContain("tv-city-glow");
+    expect(css).toContain("mask-image: linear-gradient(180deg, transparent 26%");
+    expect(css).toContain("@keyframes tvCityGlow");
+    expect(css).toContain("--tv-scroll");
     expect(css).not.toContain("tv-fire");
     expect(css).not.toContain(".tv-ember");
     // Old hologram stack deleted, not hidden.

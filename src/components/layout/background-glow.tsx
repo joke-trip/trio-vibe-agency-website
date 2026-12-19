@@ -3,13 +3,18 @@ import { armAfterHydration } from "@/lib/arm-after-hydration";
 import { CITY_BG_DESKTOP, CITY_BG_MOBILE } from "./city-background-image";
 
 /**
- * City-night background (owner choice 2026-12-19, option 2): the
- * exact chosen artwork — black skyline, orange windows, smoky sky —
- * fixed site-wide as decoration; content stays the lead
- * (frontend-design restraint, choreograph decoration role).
- * Composite-only slow drift + fog movement per animate and
- * animation-performance; reduced-motion / tab-hidden / pinch-zoom
- * pause live in styles.css, zoom never hides the background.
+ * City-night background (owner choice 2026-12-19, option 2) refined
+ * to a professional 3D gradient fade: layered depth — horizon glow,
+ * far skyline, near skyline, rolling fog at the fade boundary. The
+ * lower half of the city stays visible while the upper half dissolves
+ * gradually into black via gradient masks. Skills applied:
+ * frontend-design (background = decoration, content is the lead),
+ * impeccable/quieter (drama reduced, identity kept), choreograph
+ * (one depth gesture, layers move in parallel at different rates),
+ * animate + animation-performance (transform/opacity/mask only,
+ * reduced-motion + tab-hidden + pinch-zoom pause, zoom never hides).
+ * Scroll parallax: one rAF-throttled listener writes --tv-scroll;
+ * far layer travels slowest, fog mid, near layer fastest.
  */
 export function BackgroundGlow() {
   // Pause infinite decorative animations while their element is off
@@ -58,11 +63,36 @@ export function BackgroundGlow() {
       mo.disconnect();
     };
   }, []);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = document.documentElement;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const y = Math.min(window.scrollY, window.innerHeight * 1.5);
+      root.style.setProperty("--tv-scroll", `${y.toFixed(1)}px`);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+      root.style.removeProperty("--tv-scroll");
+    };
+  }, []);
   return (
     <div aria-hidden className="tv-bg">
+      <span className="tv-city-glow" />
       <picture>
         <source media="(max-width: 640px)" srcSet={CITY_BG_MOBILE} />
-        <img className="tv-city-img" src={CITY_BG_DESKTOP} alt="" fetchPriority="low" />
+        <img className="tv-city-img tv-city-far" src={CITY_BG_DESKTOP} alt="" fetchPriority="low" />
+      </picture>
+      <picture>
+        <source media="(max-width: 640px)" srcSet={CITY_BG_MOBILE} />
+        <img className="tv-city-img tv-city-near" src={CITY_BG_DESKTOP} alt="" fetchPriority="low" />
       </picture>
       <span className="tv-city-fog" />
     </div>
