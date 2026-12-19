@@ -85,6 +85,7 @@ export function BackgroundGlow() {
   }, []);
   return (
     <div aria-hidden className="tv-bg">
+      <span className="tv-city-moon" />
       <span className="tv-city-glow" />
       <picture>
         <source media="(max-width: 640px)" srcSet={CITY_BG_MOBILE} />
@@ -94,7 +95,9 @@ export function BackgroundGlow() {
         <source media="(max-width: 640px)" srcSet={CITY_BG_MOBILE} />
         <img className="tv-city-img tv-city-near" src={CITY_BG_DESKTOP} alt="" fetchPriority="low" />
       </picture>
+      <span className="tv-city-twinkle" />
       <span className="tv-city-fog" />
+      <span className="tv-city-reflection" />
     </div>
   );
 }

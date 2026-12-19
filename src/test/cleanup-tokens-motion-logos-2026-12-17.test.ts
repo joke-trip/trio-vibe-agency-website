@@ -26,6 +26,11 @@ describe("cleanup round 2026-12-17", () => {
         // drift + horizon glow breathing for layered depth.
         "tvCityDriftNear",
         "tvCityGlow",
+        // Creative polish (2026-12-19): moon breathing, window
+        // twinkle, wet-street reflection — opacity/transform only.
+        "tvCityMoon",
+        "tvCityTwinkle",
+        "tvCityReflection",
         "sector-wall-forward",
         // Owner-requested hero gang scene (2026-12-19): trio float,
         // cigar smoke and ember pulse replace the detective shot.

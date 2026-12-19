@@ -2720,169 +2720,10 @@ html[dir="rtl"] .hero-stage-bar {
     transform: translateY(0);
   }
 }
-.hero-detective-figure {
-}
-
-.hero-detective-flash {
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  left: 101%;
-  top: 29.6%;
-  width: 27%;
-}
-.hero-detective-flash-star {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(
-    circle,
-    #fff7e0 0 14%,
-    oklch(88% 0.12 70) 34%,
-    oklch(72.3% 0.181 48.5/0.8) 55%,
-    transparent 72%
-  );
-  clip-path: polygon(50% 0, 58% 38%, 100% 50%, 58% 62%, 50% 100%, 42% 62%, 0 50%, 42% 38%);
-}
-.hero-detective-flash-tap {
-  animation: tvMuzzleTap 0.34s var(--ease-smooth) both;
-}
-@keyframes tvMuzzleTap {
-  0% {
-    opacity: 0;
-    scale: 0.4;
-  }
-  22% {
-    opacity: 1;
-    scale: 1.15;
-  }
-  100% {
-    opacity: 0;
-    scale: 0.65;
-  }
-}
-.hero-detective-thread {
-  left: 101%;
-  top: 29.6%;
-  width: 84%;
-  height: 2px;
-  rotate: -28deg;
-  transform-origin: left center;
-  border-radius: 99px;
-  background: linear-gradient(90deg, oklch(72.3% 0.181 48.5/0.9), oklch(72.3% 0.181 48.5/0.25));
-}
-.hero-detective-thread-tap {
-  animation: tvThreadTap 0.75s var(--ease-smooth) both;
-}
-@keyframes tvThreadTap {
-  0% {
-    transform: scaleX(0);
-    opacity: 0;
-  }
-  35% {
-    transform: scaleX(1);
-    opacity: 0.65;
-  }
-  75% {
-    opacity: 0.65;
-  }
-  100% {
-    transform: scaleX(1);
-    opacity: 0;
-  }
-}
-.hero-detective-bullet-track {
-  left: 101%;
-  top: calc(29.6% - 2px);
-  width: 84%;
-  height: 4px;
-  rotate: -28deg;
-  transform-origin: left center;
-}
-.hero-detective-bullet {
-  transform-origin: left center;
-  display: block;
-  width: 22%;
-  height: 4px;
-  border-radius: 99px;
-  background: linear-gradient(90deg, transparent, oklch(88% 0.12 70));
-  box-shadow: 0 0 12px 2px oklch(72.3% 0.181 48.5/0.8);
-}
-.hero-detective-bullet-tap {
-  inset: 0;
-  position: absolute;
-  inset-inline-start: 0;
-  top: 0;
-  animation: tvBulletTap 0.42s var(--ease-out) both;
-}
-@keyframes tvBulletTap {
-  0% {
-    transform: translateX(0);
-    opacity: 0;
-  }
-  18% {
-    opacity: 1;
-  }
-  82% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(355%);
-    opacity: 0;
-  }
-}
-.hero-detective-target {
-  aspect-ratio: 1;
-  translate: -50% 0;
-  left: 155%;
-  top: -10%;
-  width: 36%;
-}
-.hero-detective-impact {
-  position: absolute;
-  inset: 0;
-  border: 2px solid oklch(88% 0.12 70/0.95);
-  border-radius: 50%;
-  animation: tvImpact var(--motion-content-reveal) var(--ease-out) both;
-}
-@keyframes tvImpact {
-  0% {
-    transform: scale(0.55);
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.65);
-    opacity: 0;
-  }
-}
-@media (min-width: 1024px) {
-  .hero-detective-flash {
-    width: 16%;
-  }
-  .hero-detective-thread {
-    width: 23%;
-    rotate: 0deg;
-  }
-  .hero-detective-bullet-track {
-    width: 23%;
-    rotate: 0deg;
-  }
-  .hero-detective-target {
-    left: 123%;
-    top: 22%;
-    width: 21%;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .hero-detective-enter,
-  .hero-detective-figure {
+  .hero-detective-enter {
     animation: none !important;
   }
-  .hero-detective-flash-tap,
-  .hero-detective-bullet-tap,
-  .hero-detective-thread-tap,
   .hero-detective-impact {
     animation: none !important;
     opacity: 0 !important;
@@ -4350,8 +4191,8 @@ body {
   will-change: opacity;
 }
 @keyframes tvCityGlow {
-  from { opacity: 0.72; }
-  to { opacity: 1; }
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
 }
 .tv-city-img {
   position: absolute;
@@ -4414,6 +4255,65 @@ body {
 @keyframes tvCityFog {
   from { translate: -1.4% 0; opacity: 0.62; }
   to { translate: 1.4% -2.4%; opacity: 1; }
+}
+/* Creative polish 2026-12-19 (skills: frontend-design one bold
+   accent, impeccable delight restrained, choreograph parallel
+   layers, animation-performance transform/opacity only):
+   a low orange moon the gang city sits under, sparse window
+   twinkle, and a wet-street reflection shimmer at the bottom. */
+.tv-city-moon {
+  position: absolute;
+  z-index: 0;
+  top: 7%;
+  inset-inline-end: 9%;
+  width: clamp(54px, 7vw, 96px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, rgb(255 214 170 / 0.95), rgb(249 115 22 / 0.55) 52%, rgb(194 65 12 / 0.12) 78%, transparent 80%);
+  box-shadow: 0 0 60px 18px rgb(249 115 22 / 0.18);
+  opacity: 0.5;
+  animation: tvCityMoon 11s ease-in-out infinite alternate;
+}
+@keyframes tvCityMoon {
+  from { opacity: 0.42; transform: translate3d(0, 0, 0); }
+  to { opacity: 0.58; transform: translate3d(0, -6px, 0); }
+}
+.tv-city-twinkle {
+  position: absolute;
+  z-index: 3;
+  inset: 38% 0 0;
+  background-image:
+    radial-gradient(2px 2px at 12% 72%, rgb(255 190 120 / 0.9), transparent 70%),
+    radial-gradient(2px 2px at 28% 84%, rgb(255 170 90 / 0.8), transparent 70%),
+    radial-gradient(2px 2px at 47% 68%, rgb(255 200 140 / 0.9), transparent 70%),
+    radial-gradient(2px 2px at 63% 88%, rgb(255 170 90 / 0.8), transparent 70%),
+    radial-gradient(2px 2px at 78% 74%, rgb(255 190 120 / 0.9), transparent 70%),
+    radial-gradient(2px 2px at 90% 86%, rgb(255 180 100 / 0.8), transparent 70%);
+  animation: tvCityTwinkle 5.5s ease-in-out infinite alternate;
+}
+@keyframes tvCityTwinkle {
+  from { opacity: 0.25; }
+  to { opacity: 0.75; }
+}
+.tv-city-reflection {
+  position: absolute;
+  z-index: 3;
+  left: -6%;
+  right: -6%;
+  bottom: 0;
+  height: 15%;
+  background: linear-gradient(180deg, transparent, rgb(249 115 22 / 0.1) 55%, rgb(249 115 22 / 0.16));
+  -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 2px, transparent 2px 7px);
+  mask-image: repeating-linear-gradient(180deg, #000 0 2px, transparent 2px 7px);
+  animation: tvCityReflection 7s ease-in-out infinite alternate;
+}
+@keyframes tvCityReflection {
+  from { opacity: 0.45; transform: translate3d(-0.4%, 0, 0); }
+  to { opacity: 0.8; transform: translate3d(0.4%, 0, 0); }
+}
+/* Scroll-linked warmth: city lights deepen as you descend. */
+.tv-city-glow {
+  opacity: calc(0.82 + min(var(--tv-scroll, 0px) / 2400px, 0.18));
 }
 /* Reading scrim + cinematic vignette above the scene. */
 .tv-bg::after {
