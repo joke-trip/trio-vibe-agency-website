@@ -110,24 +110,61 @@ export function HeroDetective({
             decoding="async"
             className="hero-trio-figure pointer-events-none h-auto w-full"
           />
-          {CIGARS.map((cigar) => (
+          {CIGARS.map((cigar, ci) => (
             <span
               key={cigar.left}
               aria-hidden
               className="hero-trio-smoke pointer-events-none absolute"
               style={{ left: cigar.left, top: cigar.top }}
             >
-              <i style={{ animationDelay: cigar.delay }} />
-              <i style={{ animationDelay: `calc(${cigar.delay} + 1.5s)` }} />
-              <i style={{ animationDelay: `calc(${cigar.delay} + 3s)` }} />
-              <b className="hero-trio-ember" />
+              {/* Realistic wisps: tapered S-curve strokes, wave-warped and
+                  blurred (the After Effects stroke+wave+blur recipe in SVG),
+                  drawn/dissipated by dash offset — not oval blobs. */}
+              <svg viewBox="0 0 60 150" className="hero-trio-wisps" focusable="false">
+                <defs>
+                  <linearGradient id={`tv-smoke-${ci}`} x1="0" y1="1" x2="0" y2="0">
+                    <stop offset="0%" stopColor="rgb(240 234 226)" stopOpacity="0.85" />
+                    <stop offset="45%" stopColor="rgb(226 218 208)" stopOpacity="0.45" />
+                    <stop offset="100%" stopColor="rgb(214 206 196)" stopOpacity="0" />
+                  </linearGradient>
+                  <filter id={`tv-smoke-blur-${ci}`} x="-60%" y="-20%" width="220%" height="140%">
+                    <feGaussianBlur stdDeviation="2.6" />
+                  </filter>
+                </defs>
+                <g
+                  fill="none"
+                  stroke={`url(#tv-smoke-${ci})`}
+                  strokeLinecap="round"
+                  filter={`url(#tv-smoke-blur-${ci})`}
+                >
+                  <path
+                    className="hero-trio-wisp"
+                    style={{ animationDelay: cigar.delay }}
+                    strokeWidth="5.5"
+                    d="M30 148 C 26 128, 36 116, 30 96 C 24 76, 38 64, 31 42 C 26 26, 34 14, 30 2"
+                  />
+                  <path
+                    className="hero-trio-wisp hero-trio-wisp-b"
+                    style={{ animationDelay: `calc(${cigar.delay} + 2.1s)` }}
+                    strokeWidth="3.8"
+                    d="M30 148 C 34 130, 24 118, 31 98 C 37 80, 25 66, 32 46 C 36 32, 28 18, 33 4"
+                  />
+                  <path
+                    className="hero-trio-wisp hero-trio-wisp-c"
+                    style={{ animationDelay: `calc(${cigar.delay} + 4.2s)` }}
+                    strokeWidth="2.6"
+                    d="M30 148 C 28 134, 33 122, 29 104 C 25 86, 35 72, 30 52 C 27 38, 32 24, 29 8"
+                  />
+                </g>
+              </svg>
+              <b className="hero-trio-ember" style={{ animationDelay: cigar.delay }} />
             </span>
           ))}
         </span>
       </span>
       <span
         aria-hidden
-        className="hero-detective-label hero-trio-label absolute block whitespace-nowrap rounded-md border border-primary/50 bg-black/75 px-2.5 py-1 text-xs font-bold text-primary backdrop-blur-sm"
+        className="hero-detective-label hero-trio-label absolute block whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold text-primary"
       >
         {ar ? "ملف العصابة: نموّك" : "The gang file: your growth"}
       </span>

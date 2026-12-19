@@ -6169,96 +6169,137 @@ html[dir="rtl"] .hdr-menu .hdr-menu-link.is-active {
 .hero-trio-label {
   left: 50%;
   transform: translateX(-50%);
-  bottom: -0.85rem;
+  /* Sits inside the trio fade zone, bridging artwork and city so the
+     discontinuity reads as intentional layering (owner 2026-12-19). */
+  bottom: calc(var(--trio-w) * 0.045);
   width: max-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid rgb(255 138 42 / 0.45);
+  background: linear-gradient(180deg, rgb(28 18 12 / 0.72), rgb(8 6 5 / 0.78));
+  box-shadow:
+    inset 0 1px 0 rgb(255 190 120 / 0.22),
+    0 10px 28px rgb(0 0 0 / 0.55),
+    0 0 22px rgb(255 122 26 / 0.16);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+  backdrop-filter: blur(10px) saturate(1.3);
+  letter-spacing: 0.01em;
 }
-/* Cigar smoke: soft wisps rising from each tip. The emitter box is a
-   percentage point inside the artwork; wisps scale with the artwork
-   because their size is a % of the scene via container-relative units
-   fallback: fixed % of emitter width is tiny, so size off --trio-w. */
+.hero-trio-label::before {
+  content: "";
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6e8 0%, #ffb35c 45%, #ff6a00 100%);
+  box-shadow: 0 0 8px 2px rgb(255 122 26 / 0.65);
+}
+/* Cigar smoke: thin curling ribbons (tapered S-curve SVG strokes,
+   wave-warped + gaussian blur), rising and dissipating via dash
+   offset + sway. Emitter is a percentage point in the artwork. */
 .hero-trio-smoke {
   width: 0;
   height: 0;
 }
-.hero-trio-smoke i {
+.hero-trio-wisps {
   position: absolute;
   left: 0;
   bottom: 0;
-  width: calc(var(--trio-w) * 0.075);
-  aspect-ratio: 0.62;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at 50% 60%,
-    rgb(238 232 224 / 0.62),
-    rgb(212 202 192 / 0.3) 55%,
-    transparent 72%
-  );
+  width: calc(var(--trio-w) * 0.17);
+  height: calc(var(--trio-w) * 0.42);
+  translate: -50% 2%;
+  overflow: visible;
+  opacity: 1;
+}
+.hero-trio-wisp {
+  stroke-dasharray: 90 130;
+  stroke-dashoffset: 90;
   opacity: 0;
-  animation: tvCigarSmoke 4.5s ease-out infinite;
-  will-change: transform, opacity;
+  transform-origin: 30px 148px;
+  animation: tvCigarSmoke 6.3s ease-in-out infinite;
+  will-change: transform, opacity, stroke-dashoffset;
+}
+.hero-trio-wisp-b {
+  animation-duration: 7.4s;
+}
+.hero-trio-wisp-c {
+  animation-duration: 5.6s;
 }
 @keyframes tvCigarSmoke {
   0% {
-    transform: translate(0, 0) scale(0.35) rotate(0deg);
+    stroke-dashoffset: 90;
     opacity: 0;
+    transform: translate(0, 0) rotate(0deg) scaleY(0.92);
   }
-  18% {
-    opacity: 0.9;
+  22% {
+    opacity: 0.95;
   }
   55% {
-    opacity: 0.45;
+    opacity: 0.62;
+    transform: translate(2px, -4px) rotate(2.2deg) scaleY(1);
   }
   100% {
-    transform: translate(calc(var(--trio-w) * 0.045), calc(var(--trio-w) * -0.42)) scale(1.9)
-      rotate(14deg);
+    stroke-dashoffset: -130;
     opacity: 0;
+    transform: translate(6px, -10px) rotate(4.5deg) scaleY(1.06);
   }
 }
+/* Ember: white-hot core, orange body, grey ash ring, irregular
+   flicker synced to the smoke cycle of the same cigar. */
 .hero-trio-ember {
   position: absolute;
   left: 0;
   top: 0;
-  width: calc(var(--trio-w) * 0.016);
+  width: calc(var(--trio-w) * 0.017);
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
-  background: oklch(78% 0.17 55);
-  box-shadow: 0 0 8px 2px oklch(72.3% 0.181 48.5 / 0.75);
-  opacity: 0.55;
-  animation: tvEmberPulse 2.6s ease-in-out infinite alternate;
+  background:
+    radial-gradient(circle at 50% 50%, #fffbef 0%, #ffe9b8 22%, transparent 42%),
+    radial-gradient(circle at 50% 50%, #ffb35c 0%, #ff7a1a 42%, #c33d00 68%, transparent 78%),
+    radial-gradient(circle at 50% 50%, rgb(190 182 172 / 0.9) 62%, rgb(120 112 104 / 0.55) 78%, transparent 92%);
+  box-shadow:
+    0 0 6px 1px rgb(255 150 50 / 0.8),
+    0 0 16px 5px rgb(255 106 0 / 0.38);
+  opacity: 0.85;
+  animation: tvEmberPulse 6.3s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 @keyframes tvEmberPulse {
-  from {
-    opacity: 0.35;
-    scale: 0.8;
-  }
-  to {
-    opacity: 0.8;
-    scale: 1.15;
-  }
+  0%, 100% { opacity: 0.62; scale: 0.88; }
+  18% { opacity: 1; scale: 1.18; }
+  26% { opacity: 0.78; scale: 1; }
+  41% { opacity: 0.95; scale: 1.1; }
+  57% { opacity: 0.7; scale: 0.94; }
+  73% { opacity: 0.9; scale: 1.06; }
+  86% { opacity: 0.66; scale: 0.9; }
 }
-/* Tap/hover puff: embers flare, smoke thickens briefly. */
+/* Tap/hover puff: embers flare white-hot, smoke thickens briefly. */
 .hero-trio-burst .hero-trio-ember {
   opacity: 1;
-  scale: 1.7;
-  box-shadow: 0 0 14px 4px oklch(72.3% 0.181 48.5 / 0.95);
+  scale: 1.55;
+  box-shadow:
+    0 0 10px 3px rgb(255 190 90 / 0.95),
+    0 0 26px 9px rgb(255 106 0 / 0.55);
 }
-.hero-trio-burst .hero-trio-smoke i {
-  animation-duration: 2.4s;
+.hero-trio-burst .hero-trio-wisps {
+  opacity: 1;
 }
-html.tab-hidden .hero-trio-smoke i,
+.hero-trio-burst .hero-trio-wisp {
+  animation-duration: 3.4s;
+}
+html.tab-hidden .hero-trio-wisp,
 html.tab-hidden .hero-trio-ember,
 html.tab-hidden .hero-trio-figure {
   animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-trio-figure,
-  .hero-trio-smoke i,
+  .hero-trio-wisp,
   .hero-trio-ember {
     animation: none !important;
   }
-  .hero-trio-smoke i {
+  .hero-trio-wisps {
     opacity: 0 !important;
   }
 }
