@@ -85,7 +85,6 @@ export function Hero({
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           className="hero-main group relative mx-auto w-full"
         >
-          <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
           <Welcome3D lang={lang} stage={stage} />
           <HeroDetective lang={lang} progress={scrollYProgress} />
         </motion.div>

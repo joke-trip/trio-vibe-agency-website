@@ -143,7 +143,7 @@ export function HomePage({ content }: { content: HomeContent }) {
             ? "Proof: results, brands, cases, testimonials and sectors"
             : "الإثبات: النتائج والعلامات ودراسات الحالة وآراء العملاء والقطاعات"
         }
-        className="proof-cluster border-y border-border/60 bg-card/20"
+        className="proof-cluster"
       >
         {section("proof") ? (
           <Proof

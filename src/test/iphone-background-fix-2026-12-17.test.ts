@@ -8,13 +8,13 @@ const home = readFileSync("src/lib/home.functions.ts", "utf8");
 describe("iPhone background/header/partners fix 2026-12-17", () => {
   it("fixed atmosphere is a light distributed glow, never a solid disc", () => {
     const bg = css.match(/\.tv-bg \{([^}]*)\}/)?.[1] ?? "";
-    expect(bg).toContain("rgb(249 115 22 / 0.16) 0%, transparent 60%");
-    expect(bg).toContain("rgb(194 65 12 / 0.07) 0%, transparent 100%");
+    expect(bg).toContain("rgb(249 115 22 / 0.42) 0%");
+    expect(bg).toContain("rgb(194 65 12 / 0.18) 38%, transparent 68%");
     expect(bg).not.toContain("contain: strict");
     expect(bg).not.toContain("100lvh");
     expect(bg).not.toContain("100vw");
     // Critical first-paint copy matches, so no disc before main CSS.
-    expect(root).toContain("rgba(249,115,22,.16) 0%,transparent 60%");
+    expect(root).toContain("rgba(249,115,22,.42) 0%");
     expect(root).not.toContain("contain:strict");
     // Dead body pseudos under the opaque layer stay deleted.
     expect(css).not.toMatch(/^body::before \{/m);
@@ -25,7 +25,7 @@ describe("iPhone background/header/partners fix 2026-12-17", () => {
     expect(css).toContain("@keyframes tvEmberRise");
     expect(css).not.toContain(".tv-bg::before");
     const scrim = css.match(/\.tv-bg::after \{([^}]*)\}/)?.[1] ?? "";
-    expect(scrim).toContain("rgb(5 4 3 / 0.28) 0%");
+    expect(scrim).toContain("rgb(5 4 3 / 0.22) 0%");
     expect(scrim).toContain("transparent 100%");
   });
 

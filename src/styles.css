@@ -4314,8 +4314,9 @@ body {
 }
 
 /* Unified ember-fire background (owner choice 2026-12-19): one
-   fixed layer site-wide — deep black, warm bottom glow, slow smoke
-   haze, few rising embers. Transform/opacity only, no blur stacks,
+   fixed layer site-wide — deep black, strong warm fire glow along
+   the bottom, visible smoke haze, many bright rising embers with
+   halos and trails. Transform/opacity only, no blur stacks,
    no dot grid / orbit rings / holo floor / sheen. */
 .tv-bg {
   position: fixed;
@@ -4324,71 +4325,96 @@ body {
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(120% 55% at 50% 108%, rgb(249 115 22 / 0.16) 0%, transparent 60%),
-    radial-gradient(70% 40% at 85% -5%, rgb(194 65 12 / 0.07) 0%, transparent 100%),
-    linear-gradient(180deg, #070403 0%, #050403 55%, #0a0503 100%);
+    radial-gradient(130% 62% at 50% 112%, rgb(249 115 22 / 0.42) 0%, rgb(194 65 12 / 0.18) 38%, transparent 68%),
+    radial-gradient(55% 34% at 12% 104%, rgb(253 186 116 / 0.2) 0%, transparent 70%),
+    radial-gradient(55% 34% at 88% 104%, rgb(253 186 116 / 0.2) 0%, transparent 70%),
+    radial-gradient(70% 40% at 85% -5%, rgb(194 65 12 / 0.1) 0%, transparent 100%),
+    linear-gradient(180deg, #070403 0%, #050403 52%, #140802 100%);
 }
+/* Reading scrim sits UNDER the embers/haze so it can never dim them. */
 .tv-bg::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 0;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 95% 80% at 50% 46%,
-    rgb(5 4 3 / 0.28) 0%,
-    rgb(5 4 3 / 0.12) 55%,
+    ellipse 95% 80% at 50% 42%,
+    rgb(5 4 3 / 0.22) 0%,
+    rgb(5 4 3 / 0.08) 55%,
     transparent 100%
   );
 }
 .tv-ember-haze {
   position: absolute;
+  z-index: 1;
   left: -10%;
   right: -10%;
-  bottom: -12%;
-  height: 38%;
+  bottom: -10%;
+  height: 46%;
   pointer-events: none;
   background:
-    radial-gradient(45% 90% at 25% 100%, rgb(249 115 22 / 0.13) 0%, transparent 70%),
-    radial-gradient(50% 100% at 70% 100%, rgb(253 186 116 / 0.08) 0%, transparent 70%);
-  animation: tvEmberHaze 14s ease-in-out infinite alternate;
+    radial-gradient(42% 95% at 18% 100%, rgb(249 115 22 / 0.34) 0%, transparent 72%),
+    radial-gradient(48% 105% at 52% 100%, rgb(253 186 116 / 0.22) 0%, transparent 72%),
+    radial-gradient(42% 95% at 84% 100%, rgb(249 115 22 / 0.34) 0%, transparent 72%),
+    radial-gradient(30% 70% at 8% 88%, rgb(214 180 160 / 0.13) 0%, transparent 75%),
+    radial-gradient(30% 70% at 94% 88%, rgb(214 180 160 / 0.13) 0%, transparent 75%);
+  animation: tvEmberHaze 11s ease-in-out infinite alternate;
 }
 @keyframes tvEmberHaze {
-  from { transform: translate3d(-1.5%, 0, 0); opacity: 0.75; }
-  to { transform: translate3d(1.5%, -2%, 0); opacity: 1; }
+  from { transform: translate3d(-1.5%, 0, 0) scale(1); opacity: 0.85; }
+  to { transform: translate3d(1.5%, -2.5%, 0) scale(1.04); opacity: 1; }
 }
 .tv-ember {
   position: absolute;
-  bottom: -2%;
+  z-index: 2;
+  bottom: -3%;
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(circle, rgb(254 215 170 / 0.95) 0%, rgb(249 115 22 / 0.85) 45%, transparent 72%);
-  box-shadow: 0 0 10px 2px rgb(249 115 22 / 0.35);
+  background: radial-gradient(circle, rgb(255 237 213 / 1) 0%, rgb(253 186 116 / 0.98) 22%, rgb(249 115 22 / 0.9) 42%, rgb(234 88 12 / 0.35) 62%, transparent 75%);
+  box-shadow: 0 0 18px 5px rgb(249 115 22 / 0.55), 0 0 42px 12px rgb(234 88 12 / 0.28);
   opacity: 0;
   animation-name: tvEmberRise;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   will-change: transform, opacity;
 }
+/* Ember trail: short glowing streak under each ember. */
+.tv-ember::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 70%;
+  width: 2px;
+  height: 15px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(253 186 116 / 0.45), transparent);
+}
 @keyframes tvEmberRise {
   0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0; }
-  8% { opacity: 0.9; }
-  55% { opacity: 0.55; }
-  100% { transform: translate3d(var(--ember-drift, 20px), -92vh, 0) scale(0.55); opacity: 0; }
+  6% { opacity: 1; }
+  22% { opacity: 0.72; }
+  34% { opacity: 1; }
+  55% { opacity: 0.8; }
+  68% { opacity: 0.95; }
+  85% { opacity: 0.55; }
+  100% { transform: translate3d(var(--ember-drift, 20px), -94vh, 0) scale(0.6); opacity: 0; }
 }
 @media (max-width: 640px) {
   .tv-bg::after {
     background: radial-gradient(
-      ellipse 124% 92% at 50% 46%,
-      rgb(5 4 3 / 0.32) 0%,
-      rgb(5 4 3 / 0.14) 58%,
+      ellipse 124% 92% at 50% 42%,
+      rgb(5 4 3 / 0.24) 0%,
+      rgb(5 4 3 / 0.1) 58%,
       transparent 100%
     );
   }
-  .tv-ember:nth-child(n + 10) { display: none; }
+  .tv-ember:nth-child(n + 22) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tv-bg * { animation: none !important; }
-  .tv-ember { opacity: 0.35; }
+  .tv-ember { opacity: 0.8; bottom: 18%; }
 }
 html.tab-hidden .tv-bg * {
   animation-play-state: paused;
@@ -5025,7 +5051,7 @@ textarea:focus-visible,
 /* Final CTA panel stays near-black for contrast on iPhone. */
 .home-page .proof-cluster {
   border-radius: 0;
-  background: rgb(5 4 3 / 0.28);
+  background: transparent;
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .hdr-bar {
@@ -5486,14 +5512,15 @@ html.tab-hidden .sector-wall-group {
   margin-bottom: 0;
 }
 
-/* Proof cluster: no boxed slab — transparent ground, one faint warm
-   glow at the top, hairline dividers between the inner sections. */
+/* Proof cluster: fully transparent ground so the unified ember
+   background flows through with no band, tint step or divider seam
+   at the cluster or inner-section boundaries. */
 .home-page > .proof-cluster {
-  background: radial-gradient(80% 36% at 50% 0%, oklch(72.3% 0.181 48.5 / 0.045), transparent 70%);
-  border-block: 1px solid var(--bh-hairline);
+  background: transparent;
+  border-block: none;
 }
 .home-page > .proof-cluster > section + section:not(#partners) {
-  border-top: 1px solid var(--bh-hairline);
+  border-top: none;
 }
 
 /* --- 3. Titles / subtitles: one treatment below the hero ---------- */
