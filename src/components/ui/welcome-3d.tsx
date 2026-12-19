@@ -13,8 +13,8 @@ import { LOGO_DATA_URI } from "@/lib/logo-data";
 
 /**
  * Animated 3D welcome scene replacing the static hero image: layered glass
- * card with the real TRIOVIBE logo, orbiting orange rings, floating service
- * chips and a rising growth chart. Pointer (mouse + touch drag) tilts the
+ * clean glass card with the real TRIOVIBE logo and floating service chips
+ * (old orbit rings/dots/chart removed 2026-12-19, Proposal 2 hero merge). Pointer (mouse + touch drag) tilts the
  * scene, page scroll adds rotation/parallax, and it floats on its own so
  * mobile feels alive without input. Transform/opacity only; fully static
  * for reduced motion.
@@ -96,12 +96,6 @@ export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
           className="welcome3d-scroll"
           style={reduced ? {} : { rotateZ: scrollRotate, y: layerY, transformStyle: "preserve-3d" }}
         >
-          <span aria-hidden className="welcome3d-floor" />
-          <span aria-hidden className="welcome3d-ring welcome3d-ring-a" />
-          <span aria-hidden className="welcome3d-ring welcome3d-ring-b" />
-          <span aria-hidden className="welcome3d-orbit">
-            <i />
-          </span>
           <div className="welcome3d-card" dir="ltr">
             <p
               className={`welcome3d-kicker${ar ? " welcome3d-kicker-ar" : ""}`}
@@ -130,13 +124,6 @@ export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
                 ? "هوية · محتوى · نمو يقاس بالأرقام"
                 : "Identity · Content · Growth you can measure"}
             </p>
-            <span aria-hidden className="welcome3d-chart">
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-            </span>
             {/* Sheen sits behind the card content (z-index in styles.css)
                 so it never washes over the inner logo. */}
             <motion.span
@@ -161,9 +148,6 @@ export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
               {chip}
             </span>
           ))}
-          <span aria-hidden className="welcome3d-dot welcome3d-dot-a" />
-          <span aria-hidden className="welcome3d-dot welcome3d-dot-b" />
-          <span aria-hidden className="welcome3d-dot welcome3d-dot-c" />
         </motion.div>
       </motion.div>
     </div>

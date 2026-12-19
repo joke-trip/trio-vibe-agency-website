@@ -6,7 +6,7 @@ import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { Cta } from "@/components/ui/cta";
 import { Welcome3D } from "@/components/ui/welcome-3d";
-import { HeroDetective } from "@/components/ui/hero-detective";
+import { HeroTrio } from "@/components/ui/hero-detective";
 import { contactHref } from "@/lib/contact-prefill";
 import { trackEvent } from "@/lib/analytics";
 
@@ -76,8 +76,6 @@ export function Hero({
 
   return (
     <section ref={ref} id="top" className="relative overflow-x-clip pb-4 sm:pb-8 lg:pb-10">
-      <div aria-hidden className="hero-glow" />
-      <div aria-hidden className="hero-glow hero-glow-b" />
       <div className="container-site">
         {/* Main hero: the Welcome card is the first thing on the page. */}
         <motion.div
@@ -87,13 +85,18 @@ export function Hero({
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           className="hero-main group relative mx-auto w-full"
         >
-          <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
-          <Welcome3D lang={lang} stage={stage} />
-          <HeroDetective lang={lang} progress={scrollYProgress} />
+          {/* Proposal 2 (owner, 2026-12-19): one merged scene — logo
+              card floating above, trio large behind, headline pulled
+              up over their waist (hero-copy below). Old background
+              animation leftovers deleted, not hidden. */}
+          <div className="hero-scene">
+            <Welcome3D lang={lang} stage={stage} />
+            <HeroTrio lang={lang} progress={scrollYProgress} />
+          </div>
         </motion.div>
 
         {/* Then the agency section: headline, CTAs and the lit stages. */}
-        <div className="mx-auto max-w-3xl text-center">
+        <div className="hero-copy relative z-20 mx-auto max-w-3xl text-center">
           <p
             className="eyebrow hero-fade mx-auto mb-1 w-fit justify-center md:mb-3"
             style={{ animationDelay: "0s" }}

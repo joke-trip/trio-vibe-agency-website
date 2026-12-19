@@ -118,11 +118,12 @@ describe("living hologram background 2026-12-16", () => {
   it("is pure CSS transform/opacity with reduced-motion and tab-hidden pause", () => {
     const comp = read("src/components/layout/background-glow.tsx");
     expect(comp).not.toContain("motion/react");
-    expect(comp).toContain("tv-holo-ring");
-    expect(comp).toContain("tv-holo-orbit");
-    expect(comp).toContain("tv-holo-floor");
+    // Hologram leftovers deleted 2026-12-19 (Proposal 2 hero merge).
+    expect(comp).not.toContain("tv-holo-ring");
+    expect(comp).not.toContain("tv-holo-orbit");
+    expect(comp).not.toContain("tv-holo-floor");
     const css = read("src/styles.css");
-    expect(css).toContain("@keyframes tvHoloSheen");
+    expect(css).not.toContain("@keyframes tvHoloSheen");
     expect(css).not.toContain(".tv-evidence-ring");
     expect(css).not.toContain(".tv-bg-glow");
     expect(css).toContain(".tv-bg *{animation:none !important;}");

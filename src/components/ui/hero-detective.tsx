@@ -25,7 +25,7 @@ const CIGARS = [
   { left: "83.5%", top: "61.4%", delay: "2.7s" },
 ] as const;
 
-export function HeroDetective({
+export function HeroTrio({
   lang,
   progress,
   paused = false,
@@ -92,9 +92,9 @@ export function HeroDetective({
           : "The gang file: your growth — press to stoke the cigars and raise the smoke"
       }
       style={{ y }}
-      className={`hero-detective hero-trio group absolute z-10 min-h-11 min-w-11 cursor-pointer select-none rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary${smokePaused ? " hero-detective-paused" : ""}${burst > 0 ? " hero-trio-burst" : ""}`}
+      className={`hero-trio group absolute z-10 min-h-11 min-w-11 cursor-pointer select-none rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary${smokePaused ? " hero-trio-paused" : ""}${burst > 0 ? " hero-trio-burst" : ""}`}
     >
-      <span className="hero-detective-enter block">
+      <span className="hero-trio-enter block">
         <span className="hero-trio-scene relative block">
           <img
             src={heroTrio720}
@@ -127,7 +127,7 @@ export function HeroDetective({
       </span>
       <span
         aria-hidden
-        className="hero-detective-label hero-trio-label absolute block whitespace-nowrap rounded-md border border-primary/50 bg-black/75 px-2.5 py-1 text-xs font-bold text-primary backdrop-blur-sm"
+        className="hero-trio-label hero-trio-label absolute block whitespace-nowrap rounded-md border border-primary/50 bg-black/75 px-2.5 py-1 text-xs font-bold text-primary backdrop-blur-sm"
       >
         {ar ? "ملف العصابة: نموّك" : "The gang file: your growth"}
       </span>

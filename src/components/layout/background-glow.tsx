@@ -2,12 +2,10 @@ import { useEffect } from "react";
 import { armAfterHydration } from "@/lib/arm-after-hydration";
 
 /**
- * Living hologram background for the whole page, in the language of
- * the first hero hologram (welcome-3d): tilted orbital rings, an
- * orbiting light, a perspective floor grid, a slow sheen sweep and
- * floating dots on brand black/orange. Pure CSS transform/opacity,
- * no JS animation; reduced-motion and tab-hidden pause live in
- * styles.css, and the zoom guard hides the layer while pinch-zooming.
+ * Static brand background (black/orange gradient + faint stars).
+ * Old hologram leftovers — orbital rings, orbiting light, floor grid,
+ * sheen sweep, floating dots — deleted 2026-12-19 (Proposal 2 hero
+ * merge); only the static base remains.
  */
 export function BackgroundGlow() {
   // Pause infinite decorative animations while their element is off
@@ -56,18 +54,5 @@ export function BackgroundGlow() {
       mo.disconnect();
     };
   }, []);
-  return (
-    <div aria-hidden className="tv-bg">
-      <span className="tv-holo-floor" />
-      <span className="tv-holo-ring tv-holo-ring-a" />
-      <span className="tv-holo-ring tv-holo-ring-b" />
-      <span className="tv-holo-orbit">
-        <i />
-      </span>
-      <span className="tv-holo-sheen" />
-      <span className="tv-holo-dot tv-holo-dot-a" />
-      <span className="tv-holo-dot tv-holo-dot-b" />
-      <span className="tv-holo-dot tv-holo-dot-c" />
-    </div>
-  );
+  return <div aria-hidden className="tv-bg" />;
 }
