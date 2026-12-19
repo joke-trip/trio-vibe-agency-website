@@ -19,6 +19,10 @@ describe("cleanup round 2026-12-17", () => {
         "tvWelcomeFloat",
         "marquee-ltr",
         "tvEmberHaze",
+        // Owner-requested real-fire background (2026-12-19): image
+        // drift + light flicker replace CSS-only embers.
+        "tvFireDrift",
+        "tvFireFlicker",
         "sector-wall-forward",
         // Owner-requested hero gang scene (2026-12-19): trio float,
         // cigar smoke and ember pulse replace the detective shot.

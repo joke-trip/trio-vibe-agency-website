@@ -114,11 +114,12 @@ describe("pinch-zoom guard 2026-12-16", () => {
   });
 });
 
-describe("unified ember background 2026-12-19", () => {
+describe("real-fire background 2026-12-19", () => {
   it("is pure CSS transform/opacity with reduced-motion and tab-hidden pause", () => {
     const comp = read("src/components/layout/background-glow.tsx");
     expect(comp).not.toContain("motion/react");
     expect(comp).toContain("tv-ember");
+    expect(comp).toContain("tv-fire-img");
     expect(comp).not.toContain("tv-holo-");
     const css = read("src/styles.css");
     expect(css).toContain("@keyframes tvEmberRise");

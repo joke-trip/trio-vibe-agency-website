@@ -6,15 +6,16 @@ const root = readFileSync("src/routes/__root.tsx", "utf8");
 const home = readFileSync("src/lib/home.functions.ts", "utf8");
 
 describe("iPhone background/header/partners fix 2026-12-17", () => {
-  it("fixed atmosphere is a light distributed glow, never a solid disc", () => {
+  it("fixed atmosphere is a real-fire image on black, never a solid disc", () => {
     const bg = css.match(/\.tv-bg \{([^}]*)\}/)?.[1] ?? "";
-    expect(bg).toContain("rgb(249 115 22 / 0.42) 0%");
-    expect(bg).toContain("rgb(194 65 12 / 0.18) 38%, transparent 68%");
+    expect(bg).toContain("background: #050403;");
+    expect(css).toContain(".tv-fire-img {");
+    expect(css).toContain("object-position: 50% 100%;");
     expect(bg).not.toContain("contain: strict");
     expect(bg).not.toContain("100lvh");
     expect(bg).not.toContain("100vw");
     // Critical first-paint copy matches, so no disc before main CSS.
-    expect(root).toContain("rgba(249,115,22,.42) 0%");
+    expect(root).toContain(".tv-fire-img{position:absolute");
     expect(root).not.toContain("contain:strict");
     // Dead body pseudos under the opaque layer stay deleted.
     expect(css).not.toMatch(/^body::before \{/m);

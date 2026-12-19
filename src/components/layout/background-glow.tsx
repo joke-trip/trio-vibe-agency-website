@@ -1,14 +1,18 @@
 import { useEffect } from "react";
 import { armAfterHydration } from "@/lib/arm-after-hydration";
+import { FIRE_BG_DESKTOP, FIRE_BG_MOBILE } from "./fire-background-image";
 
 /**
- * Unified ember-fire background for the whole site (owner choice
- * 2026-12-19): deep brand black, slow rising orange embers, subtle
- * smoke haze along the bottom and a warm glow. One layer replaces
- * the old hologram stack (dot grid, orbit rings, holo floor, sheen,
- * floating dots). Pure CSS transform/opacity, few embers, no blur;
- * reduced-motion / tab-hidden / pinch-zoom pause live in styles.css
- * and the layer itself stays visible while zooming.
+ * Real-fire background for the whole site (owner choice 2026-12-19,
+ * second round): a photorealistic flames/embers/smoke image fixed
+ * behind everything, slowly drifting (scale/pan) with a flickering
+ * warm glow and a light rising-ember overlay, like the approved
+ * mockup. CSS-only embers alone were rejected as fake; a particle
+ * library (tsParticles) was evaluated and skipped: still dots, extra
+ * weight and main-thread cost for less realism than the image.
+ * Composite-only transform/opacity animation per the animate and
+ * animation-performance skills; reduced-motion / tab-hidden /
+ * pinch-zoom pause live in styles.css.
  */
 const EMBERS = [
   [2, 14, 15, 2, 30], [6, 10, 19, 11, -22], [9, 18, 13, 5, 40],
@@ -71,6 +75,11 @@ export function BackgroundGlow() {
   }, []);
   return (
     <div aria-hidden className="tv-bg">
+      <picture>
+        <source media="(max-width: 640px)" srcSet={FIRE_BG_MOBILE} />
+        <img className="tv-fire-img" src={FIRE_BG_DESKTOP} alt="" fetchPriority="low" />
+      </picture>
+      <span className="tv-fire-flicker" />
       <span className="tv-ember-haze" />
       {EMBERS.map(([left, size, dur, delay, drift], i) => (
         <span
