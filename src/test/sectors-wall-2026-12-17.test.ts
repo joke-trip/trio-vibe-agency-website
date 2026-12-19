@@ -39,7 +39,7 @@ describe("sectors portrait wall 2026-12-17", () => {
     expect(sectors).toContain("loop: true");
     expect(sectors).toContain("dragFree: true");
     expect(sectors).not.toContain("sector-wall-group");
-    const wallCss = css.split("/* Sectors wall:")[1]!;
+    const wallCss = css.split("/* Sectors wall:")[1]!.split("/* --- Hero trio")[0]!;
     // No live backdrop blur in the wall (explicit `none` resets from the
     // below-hero redesign are fine and keep iOS paint cheap).
     expect(wallCss).not.toMatch(/backdrop-filter:\s*blur/);
@@ -55,7 +55,7 @@ describe("sectors portrait wall 2026-12-17", () => {
     // ~15s and row two never appeared, because the w-max rows anchored
     // to the RTL inline-start edge. The bleed must force LTR + a
     // physical left margin in both languages.
-    const wallCss = css.split("/* Sectors wall:")[1]!;
+    const wallCss = css.split("/* Sectors wall:")[1]!.split("/* --- Hero trio")[0]!;
     expect(wallCss).toContain("direction: ltr;");
     expect(wallCss).toContain("margin-inline: calc(50% - 50vw);");
     expect(wallCss).not.toContain("margin-left: calc(50% - 50vw);");

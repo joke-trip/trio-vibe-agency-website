@@ -6153,24 +6153,11 @@ html[dir="rtl"] .hdr-menu .hdr-menu-link.is-active {
   will-change: transform;
   /* Bottom edge melts into the city background — no straight cut
      line where the artwork ends (owner screenshot 2026-12-19). */
-  -webkit-mask-image: linear-gradient(180deg, #000 72%, rgb(0 0 0 / 0.72) 86%, transparent 99%);
-  mask-image: linear-gradient(180deg, #000 72%, rgb(0 0 0 / 0.72) 86%, transparent 99%);
+  -webkit-mask-image: linear-gradient(180deg, #000 56%, rgb(0 0 0 / 0.92) 68%, rgb(0 0 0 / 0.72) 79%, rgb(0 0 0 / 0.42) 88%, rgb(0 0 0 / 0.16) 95%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 56%, rgb(0 0 0 / 0.92) 68%, rgb(0 0 0 / 0.72) 79%, rgb(0 0 0 / 0.42) 88%, rgb(0 0 0 / 0.16) 95%, transparent 100%);
 }
-/* Soft fog/shadow at the trio base, blending them into the city. */
-.hero-trio-scene::after {
-  content: "";
-  position: absolute;
-  left: -8%;
-  right: -8%;
-  bottom: -6%;
-  height: 30%;
-  pointer-events: none;
-  background:
-    radial-gradient(52% 90% at 50% 100%, rgb(5 4 3 / 0.88) 0%, rgb(5 4 3 / 0.45) 52%, transparent 78%),
-    radial-gradient(38% 70% at 50% 96%, rgb(222 186 164 / 0.14) 0%, transparent 72%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 55%, #000 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 55%, #000 100%);
-}
+/* No base shadow/fog blob — owner: it made the cut clearer.
+   Only the long gradient fade above melts the trio into the city. */
 @keyframes tvTrioFloat {
   from {
     transform: translateY(-5px) rotate(-0.35deg);

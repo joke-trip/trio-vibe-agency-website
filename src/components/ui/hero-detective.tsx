@@ -108,7 +108,7 @@ export function HeroDetective({
             loading="eager"
             fetchPriority="low"
             decoding="async"
-            className="hero-trio-figure pointer-events-none h-auto w-full drop-shadow-[0_24px_44px_rgba(0,0,0,0.65)]"
+            className="hero-trio-figure pointer-events-none h-auto w-full"
           />
           {CIGARS.map((cigar) => (
             <span
