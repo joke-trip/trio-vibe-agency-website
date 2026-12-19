@@ -30,7 +30,6 @@ export function AboutTeaser({ lang }: { lang: Lang }) {
   return (
     <section id="about" className="container-site section-rhythm">
       <div className="spotlight relative overflow-hidden panel-accent-soft p-5 sm:p-10 lg:p-12">
-        <div aria-hidden className="hero-glow" />
         <div className="relative grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
             <p className="eyebrow">{t.teaserEyebrow}</p>

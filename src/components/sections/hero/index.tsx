@@ -76,8 +76,6 @@ export function Hero({
 
   return (
     <section ref={ref} id="top" className="relative overflow-x-clip pb-4 sm:pb-8 lg:pb-10">
-      <div aria-hidden className="hero-glow" />
-      <div aria-hidden className="hero-glow hero-glow-b" />
       <div className="container-site">
         {/* Main hero: the Welcome card is the first thing on the page. */}
         <motion.div

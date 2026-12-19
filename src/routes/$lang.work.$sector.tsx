@@ -458,7 +458,6 @@ function SectorRoute() {
           </div>
         ) : null}
         <div className="relative mt-16 overflow-hidden panel-accent px-6 py-10 text-center sm:px-10">
-          <div aria-hidden className="hero-glow" />
           <h2 className="relative type-title">
             {ar ? "تعمل في هذا القطاع؟" : "Working in this sector?"}
           </h2>

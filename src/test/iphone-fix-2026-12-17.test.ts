@@ -34,11 +34,10 @@ describe("iPhone review fixes 2026-12-17", () => {
     expect(select).toContain("max-sm:min-w-0");
   });
 
-  it("keeps the hologram band out of the reading column", () => {
+  it("keeps the ember background out of the reading column", () => {
     const css = read("../styles.css");
     expect(css).toContain(".tv-bg::after");
-    expect(css).toContain(".tv-holo-ring,\n.tv-holo-orbit,\n.tv-holo-sheen");
-    expect(css).toContain("ellipse 104% 86% at 50% 44%");
-    expect(css).toContain("transparent 0 42%");
+    expect(css).not.toContain(".tv-holo-");
+    expect(css).toContain("ellipse 124% 92% at 50% 46%");
   });
 });

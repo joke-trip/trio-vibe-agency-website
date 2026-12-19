@@ -2,13 +2,21 @@ import { useEffect } from "react";
 import { armAfterHydration } from "@/lib/arm-after-hydration";
 
 /**
- * Living hologram background for the whole page, in the language of
- * the first hero hologram (welcome-3d): tilted orbital rings, an
- * orbiting light, a perspective floor grid, a slow sheen sweep and
- * floating dots on brand black/orange. Pure CSS transform/opacity,
- * no JS animation; reduced-motion and tab-hidden pause live in
- * styles.css, and the zoom guard hides the layer while pinch-zooming.
+ * Unified ember-fire background for the whole site (owner choice
+ * 2026-12-19): deep brand black, slow rising orange embers, subtle
+ * smoke haze along the bottom and a warm glow. One layer replaces
+ * the old hologram stack (dot grid, orbit rings, holo floor, sheen,
+ * floating dots). Pure CSS transform/opacity, few embers, no blur;
+ * reduced-motion / tab-hidden / pinch-zoom pause live in styles.css
+ * and the layer itself stays visible while zooming.
  */
+const EMBERS = [
+  [4, 3, 16, 0, 26], [11, 2, 21, 6, -18], [18, 4, 14, 3, 34],
+  [26, 2, 19, 9, -24], [33, 3, 15, 1, 20], [41, 2, 23, 7, -30],
+  [48, 4, 13, 4, 16], [55, 2, 20, 11, -14], [62, 3, 16, 2, 28],
+  [69, 2, 22, 8, -22], [76, 4, 14, 5, 18], [83, 2, 18, 10, -26],
+  [90, 3, 15, 0, 24], [96, 2, 21, 6, -16],
+] as const;
 export function BackgroundGlow() {
   // Pause infinite decorative animations while their element is off
   // screen (evidence figures, marquees, hero scene): identity motion
@@ -58,16 +66,23 @@ export function BackgroundGlow() {
   }, []);
   return (
     <div aria-hidden className="tv-bg">
-      <span className="tv-holo-floor" />
-      <span className="tv-holo-ring tv-holo-ring-a" />
-      <span className="tv-holo-ring tv-holo-ring-b" />
-      <span className="tv-holo-orbit">
-        <i />
-      </span>
-      <span className="tv-holo-sheen" />
-      <span className="tv-holo-dot tv-holo-dot-a" />
-      <span className="tv-holo-dot tv-holo-dot-b" />
-      <span className="tv-holo-dot tv-holo-dot-c" />
+      <span className="tv-ember-haze" />
+      {EMBERS.map(([left, size, dur, delay, drift], i) => (
+        <span
+          key={i}
+          className="tv-ember"
+          style={
+            {
+              left: `${left}%`,
+              width: size,
+              height: size,
+              animationDuration: `${dur}s`,
+              animationDelay: `${-delay}s`,
+              "--ember-drift": `${drift}px`,
+            } as React.CSSProperties
+          }
+        />
+      ))}
     </div>
   );
 }

@@ -196,7 +196,6 @@ export function HomePage({ content }: { content: HomeContent }) {
       <HomeArticles lang={lang} />
       <section id="start" className="container-site section-rhythm">
         <div className="relative overflow-hidden panel-accent px-4 py-5 text-center sm:px-24 sm:py-8 lg:px-36">
-          <div aria-hidden className="hero-glow" />
           <BrandCharacter
             src="https://media.triovibe.agency/site/v2/brand/prop-exhibit-tag.webp"
             sizes="(max-width: 640px) 64px, (max-width: 1024px) 96px, 112px"

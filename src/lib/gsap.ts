@@ -14,7 +14,7 @@ import { MOTION } from "@/lib/motion";
 // (see MOTION.trigger) fires the same idempotent show() callback.
 // Reveals never scrub and never re-hide; the only scrubbed motion is
 // decorative parallax (motion category 5) on [data-tv-parallax] /
-// .hero-glow layers, written to --tv-parallax-y so it composes with
+// parallax layers, written to --tv-parallax-y so it composes with
 // the glow's own keyframe transform instead of fighting it.
 
 type Gsap = (typeof import("gsap"))["gsap"];
@@ -121,7 +121,7 @@ function killParallax(el: HTMLElement) {
 /**
  * Wire scrub parallax onto decorative layers: explicit
  * [data-tv-parallax] opt-ins (value = total travel in px) and the
- * ambient .hero-glow layers every section already renders. Reading
+ * ambient parallax layers. Reading
  * text, cards and headings are never targets. No-op until the engine
  * loads; safe to call on every DOM mutation batch.
  */
@@ -134,7 +134,7 @@ export function scanParallax() {
   for (const el of [...parallaxTweens.keys()]) {
     if (!el.isConnected) killParallax(el);
   }
-  const targets = document.querySelectorAll<HTMLElement>("[data-tv-parallax], .hero-glow");
+  const targets = document.querySelectorAll<HTMLElement>("[data-tv-parallax]");
   for (const el of targets) {
     if (parallaxTweens.has(el)) continue;
     // The fixed background glow (.tv-bg) and loader are not section

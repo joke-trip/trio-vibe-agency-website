@@ -106,7 +106,7 @@ describe("pinch-zoom guard 2026-12-16", () => {
     expect(root).toContain("visualViewport");
     expect(root).toContain('classList.toggle("is-zoomed"');
     const css = read("src/styles.css");
-    expect(css).toContain("html.is-zoomed.tv-bg");
+    expect(css).not.toContain("html.is-zoomed .tv-bg");
     expect(css).toContain("animation-play-state:paused !important");
     // Zoom must never be disabled for accessibility.
     expect(root).not.toContain("user-scalable=no");
@@ -114,16 +114,15 @@ describe("pinch-zoom guard 2026-12-16", () => {
   });
 });
 
-describe("living hologram background 2026-12-16", () => {
+describe("unified ember background 2026-12-19", () => {
   it("is pure CSS transform/opacity with reduced-motion and tab-hidden pause", () => {
     const comp = read("src/components/layout/background-glow.tsx");
     expect(comp).not.toContain("motion/react");
-    expect(comp).toContain("tv-holo-ring");
-    expect(comp).toContain("tv-holo-orbit");
-    expect(comp).toContain("tv-holo-floor");
+    expect(comp).toContain("tv-ember");
+    expect(comp).not.toContain("tv-holo-");
     const css = read("src/styles.css");
-    expect(css).toContain("@keyframes tvHoloSheen");
-    expect(css).not.toContain(".tv-evidence-ring");
+    expect(css).toContain("@keyframes tvEmberRise");
+    expect(css).not.toContain(".tv-holo-");
     expect(css).not.toContain(".tv-bg-glow");
     expect(css).toContain(".tv-bg *{animation:none !important;}");
     expect(css).toContain("html.tab-hidden.tv-bg *");

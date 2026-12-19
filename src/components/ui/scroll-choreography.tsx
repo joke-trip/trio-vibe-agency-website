@@ -56,8 +56,8 @@ export function ScrollChoreography() {
         for (const node of [...record.addedNodes, ...record.removedNodes]) {
           if (
             node instanceof HTMLElement &&
-            (node.matches("[data-tv-parallax], .hero-glow, section") ||
-              node.querySelector("[data-tv-parallax], .hero-glow"))
+            (node.matches("[data-tv-parallax], section") ||
+              node.querySelector("[data-tv-parallax]"))
           ) {
             needsScan = true;
           }

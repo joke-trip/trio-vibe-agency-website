@@ -292,7 +292,6 @@ export function AboutPage({ lang }: { lang: Lang }) {
   return (
     <main className="overflow-x-clip pb-10 page-top">
       <section className="container-site relative">
-        <div aria-hidden className="hero-glow" />
         <div className="relative grid items-center gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
           <Reveal>
             <p className="tag-outline min-h-9 px-4">{t.eyebrow}</p>
@@ -425,7 +424,6 @@ export function AboutPage({ lang }: { lang: Lang }) {
               tabIndex={0}
               className="spotlight relative min-h-64 overflow-hidden panel-accent p-5 sm:p-9"
             >
-              <div aria-hidden className="hero-glow" />
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={current.title}
@@ -542,7 +540,6 @@ export function AboutPage({ lang }: { lang: Lang }) {
 
       <section className="container-site section-rhythm-compact">
         <Reveal className="relative overflow-hidden panel-accent px-5 py-7 text-center sm:px-28 sm:py-12 lg:px-36">
-          <div aria-hidden className="hero-glow" />
           <BrandCharacter
             src="https://media.triovibe.agency/site/v2/brand/chess-queen.webp"
             sizes="(max-width: 1024px) 64px, 80px"

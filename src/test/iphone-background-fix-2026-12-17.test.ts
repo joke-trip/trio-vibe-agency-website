@@ -8,25 +8,24 @@ const home = readFileSync("src/lib/home.functions.ts", "utf8");
 describe("iPhone background/header/partners fix 2026-12-17", () => {
   it("fixed atmosphere is a light distributed glow, never a solid disc", () => {
     const bg = css.match(/\.tv-bg \{([^}]*)\}/)?.[1] ?? "";
-    expect(bg).toContain("rgb(249 115 22 / 0.14) 0%, transparent 100%");
-    expect(bg).toContain("rgb(194 65 12 / 0.11) 0%, transparent 100%");
+    expect(bg).toContain("rgb(249 115 22 / 0.16) 0%, transparent 60%");
+    expect(bg).toContain("rgb(194 65 12 / 0.07) 0%, transparent 100%");
     expect(bg).not.toContain("contain: strict");
     expect(bg).not.toContain("100lvh");
     expect(bg).not.toContain("100vw");
     // Critical first-paint copy matches, so no disc before main CSS.
-    expect(root).toContain("rgba(249,115,22,.1) 0%,transparent 100%");
+    expect(root).toContain("rgba(249,115,22,.16) 0%,transparent 60%");
     expect(root).not.toContain("contain:strict");
     // Dead body pseudos under the opaque layer stay deleted.
     expect(css).not.toMatch(/^body::before \{/m);
     expect(css).not.toMatch(/^body::after \{/m);
   });
 
-  it("stars are present across the viewport; scrim darkens reading only", () => {
-    const stars = css.match(/\.tv-bg::before \{([^}]*)\}/)?.[1] ?? "";
-    expect(stars).not.toContain("mask-image");
-    expect(stars).toContain("opacity: 0.8");
+  it("embers rise across the viewport; scrim darkens reading only", () => {
+    expect(css).toContain("@keyframes tvEmberRise");
+    expect(css).not.toContain(".tv-bg::before");
     const scrim = css.match(/\.tv-bg::after \{([^}]*)\}/)?.[1] ?? "";
-    expect(scrim).toContain("rgb(5 4 3 / 0.3) 0%");
+    expect(scrim).toContain("rgb(5 4 3 / 0.28) 0%");
     expect(scrim).toContain("transparent 100%");
   });
 
@@ -52,7 +51,7 @@ describe("iPhone background/header/partners fix 2026-12-17", () => {
     const sheen = css.match(/\.partner-card::after \{([^}]*)\}/)?.[1] ?? "";
     expect(sheen).toContain("background: none");
     expect(card).not.toContain("rotateX");
-    expect(css).toContain("#start .hero-glow");
+    expect(css).not.toContain(".hero-glow");
   });
 
   it("long-lived iPhone sessions pick up new deploys without manual cache clear", () => {
