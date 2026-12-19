@@ -7076,3 +7076,40 @@ html.tab-hidden .hero-trio-scene { animation-play-state: paused !important; }
   .paper-index { gap: 0.4rem; margin-top: 0.55rem; }
   .paper-index-tab { padding: 0.28rem 0.65rem; font-size: 0.74rem; }
 }
+
+/* --- Mobile pricing cards consistency (2026-12-19) ---
+   Cards had unequal heights (h-full against an auto-height row defeats
+   flex stretch), an 11vw peek on both sides cut neighbouring card text,
+   and long chips could overflow the card. Mobile only; desktop grid
+   untouched. */
+@media (max-width: 767px) {
+  #pricing-plans {
+    padding-inline: 1.5rem;
+    scroll-padding-inline: 1.5rem;
+    gap: 1rem;
+    align-items: stretch;
+  }
+  #pricing-plans > article {
+    width: calc(100vw - 3rem);
+    max-width: none;
+    height: auto;
+    align-self: stretch;
+  }
+  #pricing-plans .plan-chips li,
+  #pricing-plans dl dd {
+    max-width: 100%;
+  }
+  #pricing-plans .plan-chips li span,
+  #pricing-plans dl dd {
+    overflow-wrap: anywhere;
+  }
+  #pricing-plans article a {
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  #pricing-plans .plan-chips li,
+  #pricing-plans dl dd {
+    font-size: 0.8125rem;
+    padding: 0.3rem 0.65rem;
+  }
+}
