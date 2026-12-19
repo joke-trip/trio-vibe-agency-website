@@ -3,28 +3,21 @@ import { armAfterHydration } from "@/lib/arm-after-hydration";
 import { FIRE_BG_DESKTOP, FIRE_BG_MOBILE } from "./fire-background-image";
 
 /**
- * Real-fire background for the whole site (owner choice 2026-12-19,
- * second round): a photorealistic flames/embers/smoke image fixed
- * behind everything, slowly drifting (scale/pan) with a flickering
- * warm glow and a light rising-ember overlay, like the approved
- * mockup. CSS-only embers alone were rejected as fake; a particle
- * library (tsParticles) was evaluated and skipped: still dots, extra
- * weight and main-thread cost for less realism than the image.
+ * Restrained fire ambience (owner choice 2026-12-19, third round):
+ * the photorealistic fire image, heavily darkened/desaturated and
+ * masked to the bottom edge in styles.css, with sparse slow embers
+ * and faint smoke — fire as suggestion, not subject; the trio and
+ * content stay the lead (frontend-design restraint, impeccable
+ * quieter, choreograph decoration role).
  * Composite-only transform/opacity animation per the animate and
  * animation-performance skills; reduced-motion / tab-hidden /
  * pinch-zoom pause live in styles.css.
  */
 const EMBERS = [
-  [2, 14, 15, 2, 30], [6, 10, 19, 11, -22], [9, 18, 13, 5, 40],
-  [13, 11, 21, 16, -30], [17, 15, 16, 8, 24], [21, 10, 23, 3, -38],
-  [25, 20, 14, 12, 20], [29, 12, 18, 6, -18], [33, 16, 15, 14, 34],
-  [37, 10, 22, 1, -28], [41, 14, 17, 9, 26], [45, 11, 20, 17, -20],
-  [49, 19, 13, 4, 38], [53, 12, 19, 13, -34], [57, 15, 16, 7, 22],
-  [61, 10, 24, 18, -16], [65, 17, 14, 10, 32], [69, 11, 21, 2, -26],
-  [73, 14, 17, 15, 28], [77, 20, 13, 6, -40], [81, 12, 20, 12, 18],
-  [85, 16, 15, 8, -24], [89, 10, 22, 16, 36], [93, 15, 16, 3, -20],
-  [97, 12, 19, 10, 24], [15, 9, 25, 20, -14], [39, 9, 26, 21, 16],
-  [59, 9, 24, 19, -18], [79, 9, 25, 22, 14], [95, 9, 27, 23, -12],
+  [8, 5, 26, 4, 18], [18, 4, 32, 14, -14], [29, 6, 24, 8, 22],
+  [41, 4, 34, 20, -18], [52, 5, 28, 2, 16], [63, 4, 36, 16, -12],
+  [74, 6, 25, 10, 20], [85, 4, 31, 22, -16], [93, 5, 27, 6, 14],
+  [14, 3, 38, 26, -10], [47, 3, 40, 30, 12], [80, 3, 37, 28, -12],
 ] as const;
 export function BackgroundGlow() {
   // Pause infinite decorative animations while their element is off

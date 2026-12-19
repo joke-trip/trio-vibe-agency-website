@@ -4313,19 +4313,26 @@ body {
   }
 }
 
-/* Real-fire background (owner choice 2026-12-19, second round):
-   one fixed photorealistic flames/embers/smoke image site-wide,
-   slowly drifting with flickering glow, smoke haze and a light
-   rising-ember overlay — like the approved mockup, not CSS dots.
-   Composite-only transform/opacity, no blur stacks, no seams:
-   sections sit transparent over this single layer. */
+/* Restrained fire ambience (owner choice 2026-12-19, third round):
+   the photorealistic fire image stays, but as a suggestion, not the
+   subject — heavily darkened, desaturated and masked to the bottom
+   edge so only a warm glow, faint smoke and sparse embers read
+   behind the content. Premium movie-poster ambience per
+   frontend-design (spend boldness in one place: the trio/hero),
+   impeccable quieter (reduce saturation, weight, motion; drama
+   reduced, POV intact) and choreograph (background = decoration,
+   fades only; content is the lead). Composite-only
+   transform/opacity per animate + animation-performance;
+   reduced-motion / tab-hidden / pinch-zoom pause below. */
 .tv-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background: #050403;
+  background:
+    radial-gradient(120% 70% at 50% 115%, rgb(124 45 18 / 0.16) 0%, transparent 60%),
+    #050403;
 }
 .tv-fire-img {
   position: absolute;
@@ -4335,32 +4342,32 @@ body {
   object-fit: cover;
   object-position: 50% 100%;
   transform-origin: 50% 100%;
-  animation: tvFireDrift 26s ease-in-out infinite alternate;
+  opacity: 0.34;
+  filter: saturate(0.72) brightness(0.66) contrast(1.04);
+  -webkit-mask-image: linear-gradient(180deg, transparent 46%, rgb(0 0 0 / 0.35) 68%, rgb(0 0 0 / 0.85) 88%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 46%, rgb(0 0 0 / 0.35) 68%, rgb(0 0 0 / 0.85) 88%, #000 100%);
+  animation: tvFireDrift 44s ease-in-out infinite alternate;
   will-change: transform;
 }
 @keyframes tvFireDrift {
-  from { transform: scale(1.04) translate3d(-0.6%, 0, 0); }
-  to { transform: scale(1.13) translate3d(0.6%, -1.2%, 0); }
+  from { transform: scale(1.03) translate3d(-0.35%, 0, 0); }
+  to { transform: scale(1.07) translate3d(0.35%, -0.6%, 0); }
 }
-/* Flickering fire light washing up from the flames. */
+/* Barely-there breathing of warm light from the bottom edge. */
 .tv-fire-flicker {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(90% 46% at 50% 108%, rgb(249 115 22 / 0.34) 0%, rgb(194 65 12 / 0.14) 46%, transparent 72%),
-    radial-gradient(46% 30% at 16% 104%, rgb(253 186 116 / 0.16) 0%, transparent 70%),
-    radial-gradient(46% 30% at 84% 104%, rgb(253 186 116 / 0.16) 0%, transparent 70%);
-  animation: tvFireFlicker 3.6s ease-in-out infinite alternate;
+    radial-gradient(85% 38% at 50% 112%, rgb(249 115 22 / 0.13) 0%, rgb(194 65 12 / 0.05) 48%, transparent 72%);
+  animation: tvFireFlicker 7s ease-in-out infinite alternate;
 }
 @keyframes tvFireFlicker {
   from { opacity: 0.55; }
-  38% { opacity: 0.92; }
-  62% { opacity: 0.68; }
   to { opacity: 1; }
 }
-/* Reading scrim: stronger behind upper content, flames stay bright. */
+/* Reading scrim + cinematic vignette: content stays perfectly legible. */
 .tv-bg::after {
   content: "";
   position: absolute;
@@ -4368,35 +4375,35 @@ body {
   z-index: 2;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 95% 80% at 50% 42%, rgb(5 4 3 / 0.22) 0%, rgb(5 4 3 / 0.08) 55%, transparent 100%),
-    linear-gradient(180deg, rgb(5 4 3 / 0.5) 0%, rgb(5 4 3 / 0.18) 38%, transparent 68%);
+    radial-gradient(ellipse 110% 85% at 50% 40%, transparent 52%, rgb(5 4 3 / 0.42) 100%),
+    linear-gradient(180deg, rgb(5 4 3 / 0.62) 0%, rgb(5 4 3 / 0.34) 34%, rgb(5 4 3 / 0.12) 62%, rgb(5 4 3 / 0.28) 100%);
 }
 .tv-ember-haze {
   position: absolute;
   z-index: 3;
   left: -10%;
   right: -10%;
-  bottom: -6%;
-  height: 52%;
+  bottom: -8%;
+  height: 44%;
   pointer-events: none;
   background:
-    radial-gradient(38% 80% at 22% 100%, rgb(214 180 160 / 0.14) 0%, transparent 72%),
-    radial-gradient(42% 90% at 55% 100%, rgb(180 150 135 / 0.1) 0%, transparent 72%),
-    radial-gradient(38% 80% at 86% 100%, rgb(214 180 160 / 0.14) 0%, transparent 72%);
-  animation: tvEmberHaze 13s ease-in-out infinite alternate;
+    radial-gradient(40% 85% at 26% 100%, rgb(214 180 160 / 0.07) 0%, transparent 72%),
+    radial-gradient(44% 95% at 58% 100%, rgb(180 150 135 / 0.05) 0%, transparent 72%),
+    radial-gradient(40% 85% at 84% 100%, rgb(214 180 160 / 0.07) 0%, transparent 72%);
+  animation: tvEmberHaze 19s ease-in-out infinite alternate;
 }
 @keyframes tvEmberHaze {
-  from { transform: translate3d(-1.5%, 0, 0) scale(1); opacity: 0.7; }
-  to { transform: translate3d(1.5%, -3%, 0) scale(1.05); opacity: 1; }
+  from { transform: translate3d(-1%, 0, 0) scale(1); opacity: 0.65; }
+  to { transform: translate3d(1%, -2%, 0) scale(1.03); opacity: 1; }
 }
 .tv-ember {
   position: absolute;
   z-index: 4;
-  bottom: 6%;
+  bottom: 4%;
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(circle, rgb(255 237 213 / 1) 0%, rgb(253 186 116 / 0.95) 30%, rgb(249 115 22 / 0.75) 55%, transparent 75%);
-  box-shadow: 0 0 10px 3px rgb(249 115 22 / 0.5);
+  background: radial-gradient(circle, rgb(255 237 213 / 0.95) 0%, rgb(253 186 116 / 0.8) 34%, rgb(249 115 22 / 0.45) 58%, transparent 78%);
+  box-shadow: 0 0 6px 1px rgb(249 115 22 / 0.32);
   opacity: 0;
   animation-name: tvEmberRise;
   animation-timing-function: linear;
@@ -4405,23 +4412,17 @@ body {
 }
 @keyframes tvEmberRise {
   0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0; }
-  8% { opacity: 1; }
-  30% { opacity: 0.65; }
-  52% { opacity: 0.95; }
-  78% { opacity: 0.5; }
-  100% { transform: translate3d(var(--ember-drift, 20px), -88vh, 0) scale(0.55); opacity: 0; }
+  10% { opacity: 0.75; }
+  55% { opacity: 0.42; }
+  100% { transform: translate3d(var(--ember-drift, 16px), -62vh, 0) scale(0.5); opacity: 0; }
 }
 @media (max-width: 640px) {
-  .tv-bg::after {
-    background:
-      radial-gradient(ellipse 124% 92% at 50% 42%, rgb(5 4 3 / 0.24) 0%, rgb(5 4 3 / 0.1) 58%, transparent 100%),
-      linear-gradient(180deg, rgb(5 4 3 / 0.5) 0%, rgb(5 4 3 / 0.18) 38%, transparent 68%);
-  }
-  .tv-ember:nth-child(n + 14) { display: none; }
+  .tv-fire-img { opacity: 0.3; }
+  .tv-ember:nth-child(n + 10) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tv-bg * { animation: none !important; }
-  .tv-ember { opacity: 0.8; bottom: 18%; }
+  .tv-ember { opacity: 0.55; bottom: 14%; }
 }
 html.tab-hidden .tv-bg * {
   animation-play-state: paused;

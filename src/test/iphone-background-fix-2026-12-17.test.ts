@@ -8,7 +8,10 @@ const home = readFileSync("src/lib/home.functions.ts", "utf8");
 describe("iPhone background/header/partners fix 2026-12-17", () => {
   it("fixed atmosphere is a real-fire image on black, never a solid disc", () => {
     const bg = css.match(/\.tv-bg \{([^}]*)\}/)?.[1] ?? "";
-    expect(bg).toContain("background: #050403;");
+    expect(bg).toContain("#050403;");
+    // Restrained round: fire masked to bottom edge, heavily darkened.
+    expect(css).toContain("mask-image: linear-gradient(180deg, transparent 46%");
+    expect(css).toContain("opacity: 0.34;");
     expect(css).toContain(".tv-fire-img {");
     expect(css).toContain("object-position: 50% 100%;");
     expect(bg).not.toContain("contain: strict");
@@ -26,8 +29,8 @@ describe("iPhone background/header/partners fix 2026-12-17", () => {
     expect(css).toContain("@keyframes tvEmberRise");
     expect(css).not.toContain(".tv-bg::before");
     const scrim = css.match(/\.tv-bg::after \{([^}]*)\}/)?.[1] ?? "";
-    expect(scrim).toContain("rgb(5 4 3 / 0.22) 0%");
-    expect(scrim).toContain("transparent 100%");
+    expect(scrim).toContain("rgb(5 4 3 / 0.62) 0%");
+    expect(scrim).toContain("rgb(5 4 3 / 0.42) 100%");
   });
 
   it("header blur samples the page and no slab sits behind the logo", () => {
