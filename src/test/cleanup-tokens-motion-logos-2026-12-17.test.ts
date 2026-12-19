@@ -34,11 +34,11 @@ describe("cleanup round 2026-12-17", () => {
         // One more touch (2026-12-19): rare slow shooting star.
         "tvCityShootingStar",
         "sector-wall-forward",
-        // Owner-requested hero gang scene (2026-12-19): trio float,
-        // cigar smoke and ember pulse replace the detective shot.
+        // Owner-requested hero gang scene (2026-12-19): trio float and
+        // cigar smoke replace the detective shot. Ember overlay removed
+        // 2026-12-19 (read as an unprofessional dot).
         "tvTrioFloat",
         "tvCigarSmoke",
-        "tvEmberPulse",
       ]),
     );
   });

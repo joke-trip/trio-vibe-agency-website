@@ -6205,83 +6205,51 @@ html[dir="rtl"] .hdr-menu .hdr-menu-link.is-active {
   position: absolute;
   left: 0;
   bottom: 0;
-  width: calc(var(--trio-w) * 0.17);
-  height: calc(var(--trio-w) * 0.42);
+  /* Tall enough to rise past the trio and over the Welcome card edge
+     above it, dissipating before the logo (owner 2026-12-19). The
+     trio button sits at z-10 over the card, so wisps cross its edge. */
+  width: calc(var(--trio-w) * 0.2);
+  height: calc(var(--trio-w) * 1.08);
   translate: -50% 2%;
   overflow: visible;
   opacity: 1;
 }
 .hero-trio-wisp {
-  stroke-dasharray: 90 130;
-  stroke-dashoffset: 90;
+  stroke-dasharray: 270 180;
+  stroke-dashoffset: 270;
   opacity: 0;
-  transform-origin: 30px 148px;
-  animation: tvCigarSmoke 6.3s ease-in-out infinite;
+  transform-origin: 30px 338px;
+  animation: tvCigarSmoke 8.5s ease-in-out infinite;
   will-change: transform, opacity, stroke-dashoffset;
 }
 .hero-trio-wisp-b {
-  animation-duration: 7.4s;
+  animation-duration: 9.8s;
 }
 .hero-trio-wisp-c {
-  animation-duration: 5.6s;
+  animation-duration: 7.6s;
 }
 @keyframes tvCigarSmoke {
   0% {
-    stroke-dashoffset: 90;
+    stroke-dashoffset: 270;
     opacity: 0;
-    transform: translate(0, 0) rotate(0deg) scaleY(0.92);
+    transform: translate(0, 0) rotate(0deg) scaleY(0.94);
   }
-  22% {
-    opacity: 0.95;
+  18% {
+    opacity: 0.9;
   }
   55% {
-    opacity: 0.62;
-    transform: translate(2px, -4px) rotate(2.2deg) scaleY(1);
+    opacity: 0.55;
+    transform: translate(2px, -6px) rotate(1.8deg) scaleY(1);
   }
   100% {
-    stroke-dashoffset: -130;
+    stroke-dashoffset: -180;
     opacity: 0;
-    transform: translate(6px, -10px) rotate(4.5deg) scaleY(1.06);
+    transform: translate(7px, -14px) rotate(3.6deg) scaleY(1.05);
   }
 }
-/* Ember: white-hot core, orange body, grey ash ring, irregular
-   flicker synced to the smoke cycle of the same cigar. */
-.hero-trio-ember {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: calc(var(--trio-w) * 0.017);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 50%, #fffbef 0%, #ffe9b8 22%, transparent 42%),
-    radial-gradient(circle at 50% 50%, #ffb35c 0%, #ff7a1a 42%, #c33d00 68%, transparent 78%),
-    radial-gradient(circle at 50% 50%, rgb(190 182 172 / 0.9) 62%, rgb(120 112 104 / 0.55) 78%, transparent 92%);
-  box-shadow:
-    0 0 6px 1px rgb(255 150 50 / 0.8),
-    0 0 16px 5px rgb(255 106 0 / 0.38);
-  opacity: 0.85;
-  animation: tvEmberPulse 6.3s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-@keyframes tvEmberPulse {
-  0%, 100% { opacity: 0.62; scale: 0.88; }
-  18% { opacity: 1; scale: 1.18; }
-  26% { opacity: 0.78; scale: 1; }
-  41% { opacity: 0.95; scale: 1.1; }
-  57% { opacity: 0.7; scale: 0.94; }
-  73% { opacity: 0.9; scale: 1.06; }
-  86% { opacity: 0.66; scale: 0.9; }
-}
-/* Tap/hover puff: embers flare white-hot, smoke thickens briefly. */
-.hero-trio-burst .hero-trio-ember {
-  opacity: 1;
-  scale: 1.55;
-  box-shadow:
-    0 0 10px 3px rgb(255 190 90 / 0.95),
-    0 0 26px 9px rgb(255 106 0 / 0.55);
-}
+/* No added ember overlay — the artwork cigars carry their own ember;
+   the overlay dot read as unprofessional (owner 2026-12-19). */
+/* Tap/hover puff: smoke thickens briefly. */
 .hero-trio-burst .hero-trio-wisps {
   opacity: 1;
 }
@@ -6289,14 +6257,12 @@ html[dir="rtl"] .hdr-menu .hdr-menu-link.is-active {
   animation-duration: 3.4s;
 }
 html.tab-hidden .hero-trio-wisp,
-html.tab-hidden .hero-trio-ember,
 html.tab-hidden .hero-trio-figure {
   animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-trio-figure,
-  .hero-trio-wisp,
-  .hero-trio-ember {
+  .hero-trio-wisp {
     animation: none !important;
   }
   .hero-trio-wisps {
