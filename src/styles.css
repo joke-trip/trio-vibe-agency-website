@@ -6817,3 +6817,129 @@ html.tab-hidden .hero-ticker-track { animation-play-state: paused; }
   }
   #top .paper-story-inner .hero-proof .bidi-num { font-size: 1.15rem; }
 }
+
+/* --- Editorial headline treatment (owner 2026-12-19) ---
+   أنت تتخيّل. نحن نصنع. / You imagine. We create. as a front-page
+   headline, not two equal lines: the first line is calmer white at
+   reduced scale, the second is much larger in orange gradient with
+   a brush underline under the whole verb line, hairline rules above
+   and below, masked line reveal (existing hero-line) and one orange
+   shine pass. Arabic is never letter-spaced (arabic-rtl); tracking
+   applies to EN only. Newspaper card, mobile-1 and desktop layouts
+   and CTA geometry are unchanged — only the headline voice grows.
+   frontend-design/impeccable: boldness spent on this one element. */
+#top .paper-headline-slot h1.type-display {
+  position: relative;
+  padding-block: 0.32em 0.38em;
+  border-top: 1px solid oklch(81.2% 0.135 62/0.35);
+  border-bottom: 1px solid oklch(81.2% 0.135 62/0.35);
+}
+/* Double-rule accent at the inline start of the top hairline,
+   like a newspaper section marker. */
+#top .paper-headline-slot h1.type-display::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  inset-inline-start: 0;
+  width: 2.6em;
+  height: 3px;
+  background: var(--primary);
+}
+/* Line 1: calmer white, reduced scale, lighter weight. */
+#top .paper-headline-slot h1 .hero-line:not(.headline-accent) {
+  font-size: 0.6em;
+  font-weight: 600;
+  line-height: 1.3;
+  color: oklch(96% 0.012 75/0.94);
+}
+html[lang="en"] #top .paper-headline-slot h1 .hero-line:not(.headline-accent) {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+/* Line 2: the verb line at full voice — larger orange gradient. */
+#top .paper-headline-slot h1 .headline-accent {
+  position: relative;
+  display: inline-block;
+  font-size: 1.22em;
+  font-weight: 800;
+  line-height: 1.22;
+  padding-bottom: 0.14em;
+  background: linear-gradient(
+    100deg,
+    oklch(62% 0.19 42) 0%,
+    var(--primary) 32%,
+    oklch(86% 0.14 78) 50%,
+    var(--primary) 68%,
+    oklch(62% 0.19 42) 100%
+  );
+  background-size: 220% 100%;
+  background-position: 115% 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation:
+    tvHeroLine var(--motion-page-intro) var(--ease-out) both,
+    paperHeadlineShine 1.7s var(--ease-out) 0.55s 1 both;
+}
+html[lang="en"] #top .paper-headline-slot h1 .headline-accent {
+  letter-spacing: 0.01em;
+}
+@keyframes paperHeadlineShine {
+  from { background-position: 115% 0; }
+  to { background-position: -15% 0; }
+}
+/* Brush underline: tapered stroke under the verb line, drawn once. */
+#top .paper-headline-slot h1 .headline-accent::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.02em 0.1em;
+  bottom: 0.01em;
+  height: 0.09em;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    oklch(62% 0.19 42),
+    var(--primary) 55%,
+    oklch(82% 0.15 70)
+  );
+  clip-path: polygon(0 55%, 3% 18%, 97% 0, 100% 42%, 98% 88%, 2% 100%);
+  transform: rotate(-1.1deg) scaleX(0);
+  transform-origin: left center;
+  animation: paperBrushDraw 0.7s var(--ease-out) 0.6s 1 both;
+}
+html[dir="rtl"] #top .paper-headline-slot h1 .headline-accent::after {
+  transform-origin: right center;
+}
+@keyframes paperBrushDraw {
+  to { transform: rotate(-1.1deg) scaleX(1); }
+}
+/* Room for the brush inside the masked line wrapper. */
+#top .paper-headline-slot h1 > span:last-child {
+  padding-bottom: 0.24em;
+  margin-bottom: -0.16em;
+}
+@media (max-width: 640px) {
+  /* Mobile-1 keeps its side note clear of the larger second line. */
+  #top .paper-headline-slot h1.type-display { padding-block: 0.26em 0.3em; }
+  #top .paper-headline-slot h1 .hero-line:not(.headline-accent) { font-size: 0.58em; }
+  #top .paper-headline-slot h1 .headline-accent {
+    font-size: 1.04em;
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #top .paper-headline-slot h1 .headline-accent {
+    animation: none !important;
+    background-position: 50% 0;
+  }
+  #top .paper-headline-slot h1 .headline-accent::after {
+    animation: none !important;
+    transform: rotate(-1.1deg) scaleX(1);
+  }
+}
+@media (scripting: none) {
+  #top .paper-headline-slot h1 .headline-accent::after {
+    animation: none !important;
+    transform: rotate(-1.1deg) scaleX(1);
+  }
+}
