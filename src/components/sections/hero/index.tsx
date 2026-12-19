@@ -32,8 +32,6 @@ export function Hero({
   // No visible pause control (owner, 2026-12-19): stage rotation
   // pauses only invisibly — hover/focus on the stages, offscreen,
   // tab-hidden (ambient CSS) and prefers-reduced-motion.
-  const [hoverPaused, setHoverPaused] = useState(false);
-  const paused = hoverPaused;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 26]);
   const cardOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 1, reduced ? 1 : 0.88]);
@@ -68,10 +66,10 @@ export function Hero({
   }, []);
 
   useEffect(() => {
-    if (reduced || paused || !inView) return;
+    if (reduced || !inView) return;
     const id = setInterval(() => setStage((s) => (s + 1) % stages.length), STAGE_MS);
     return () => clearInterval(id);
-  }, [reduced, paused, inView, stage, stages.length]);
+  }, [reduced, inView, stage, stages.length]);
 
   return (
     <section ref={ref} id="top" className="relative overflow-x-clip pb-4 sm:pb-8 lg:pb-10">
@@ -108,127 +106,74 @@ export function Hero({
             ))}
           </h1>
           <div
-            className="hero-fade mt-2 grid grid-cols-1 gap-2 sm:mt-4 sm:flex sm:flex-wrap sm:justify-center sm:gap-3"
+            className="hero-fade mt-3 flex items-stretch justify-center gap-2 sm:mt-5 sm:gap-3"
             style={{ animationDelay: "0.18s" }}
           >
             <Cta
               href={contactHref(lang, { intent: "diagnostic" })}
               onClick={() => trackEvent("diagnostic_click", { location: "hero" })}
-              className="hero-cta w-full sm:w-auto"
+              className="hero-cta min-w-0 flex-1 sm:flex-none sm:px-9"
             >
               {lang === "en" ? "Book a marketing diagnostic" : "احجز تشخيص تسويقي"}
             </Cta>
-            <Cta href={`/${lang}/work`} secondary className="hero-cta w-full sm:w-auto">
-              {lang === "en" ? "View our work" : "شوف أعمالنا"}
+            <Cta
+              href={`/${lang}/work`}
+              secondary
+              className="hero-cta hero-cta-ghost min-w-0 shrink-0 px-4 sm:px-6"
+            >
+              {lang === "en" ? "Our work" : "شوف أعمالنا"}
             </Cta>
           </div>
+          {/* One line carries the whole promise: the system, the
+              one-business-day diagnostic answer, no package lock-in. */}
           <p
-            className="hero-sub hero-fade mx-auto mt-3 max-w-xl text-[0.95rem] leading-6 text-muted-foreground sm:text-base sm:leading-7 md:mt-3 md:text-lg md:leading-8"
+            className="hero-sub hero-fade mx-auto mt-4 max-w-xl text-[0.98rem] leading-7 text-muted-foreground sm:text-base sm:leading-8"
             style={{ animationDelay: "0.24s" }}
           >
             {lang === "en"
-              ? "Identity, content and ads as one system that brings customers, not just views — clinics, beauty, e-commerce and services in Egypt, Saudi Arabia and the UAE."
-              : "الهوية والمحتوى والإعلانات في نظام واحد بيجيب عملاء، مش مجرد مشاهدات — للعيادات والتجميل والتجارة الإلكترونية والخدمات في مصر والسعودية والإمارات."}
+              ? "Identity, content and ads as one system that brings customers, not views — and within one business day you know the starting point and the first fix, with no package commitment."
+              : "نظام واحد للهوية والمحتوى والإعلانات يجيب عملاء لا مشاهدات — وخلال يوم عمل تعرف نقطة البداية وأول إصلاح، من غير التزام بباقة."}
           </p>
-          {/* What the diagnostic actually returns — no free/duration claim:
-              the starting point and first fix, a reply within one business
-              day, and no package commitment. */}
+          {/* Proof as an edition folio strip: hairlines, real counters. */}
           <p
-            className="hero-note hero-fade mx-auto mt-2.5 max-w-xl text-sm leading-6 text-muted-foreground"
+            className="hero-proof hero-fade mx-auto mt-5 flex max-w-xl flex-wrap items-center justify-center gap-x-3 gap-y-1 border-y border-primary/25 py-2.5 text-sm font-semibold text-foreground"
             style={{ animationDelay: "0.3s" }}
           >
-            {lang === "en"
-              ? "The diagnostic reviews your current picture. Within one business day you get the starting point and the first fix — no package commitment."
-              : "هنراجع وضعك الحالي، وخلال يوم عمل واحد توصلك نقطة البداية وأول حاجة محتاجة تتصلح — من غير التزام بباقة."}
-          </p>
-          {/* One proof line in the first screen; the full counters follow
-              in section 01. Owner figures, unchanged. */}
-          <p
-            className="hero-proof hero-fade mt-1.5 text-sm font-semibold text-foreground"
-            style={{ animationDelay: "0.36s" }}
-          >
-            <span dir="ltr" className="bidi-num text-primary">
-              +121
-            </span>{" "}
-            {lang === "en" ? "campaigns run" : "حملة نفّذناها"}
-            <span aria-hidden className="mx-2 text-primary">
-              ·
+            <span>
+              <span dir="ltr" className="bidi-num text-primary">+121</span>{" "}
+              {lang === "en" ? "campaigns run" : "حملة نفّذناها"}
             </span>
-            <span dir="ltr" className="bidi-num text-primary">
-              +95
-            </span>{" "}
-            {lang === "en" ? "clients served" : "عميل عملنا معه"}
-            <span aria-hidden className="mx-2 hidden text-primary sm:inline">
-              ·
+            <span aria-hidden className="text-primary">◆</span>
+            <span>
+              <span dir="ltr" className="bidi-num text-primary">+95</span>{" "}
+              {lang === "en" ? "clients served" : "عميل عملنا معه"}
             </span>
+            <span aria-hidden className="hidden text-primary sm:inline">◆</span>
             <span className="hidden font-normal text-muted-foreground sm:inline">{markets}</span>
           </p>
-
+          {/* Sector ticker: the newspaper's city wire, replacing the
+              repeated identity/content/growth cards. */}
           <div
-            className="hero-fade mx-auto mt-3 flex max-w-2xl items-center justify-between gap-3 sm:mt-6"
-            style={{ animationDelay: "0.42s" }}
+            className="hero-ticker hero-fade mx-auto mt-4 max-w-2xl overflow-hidden"
+            style={{ animationDelay: "0.36s" }}
+            aria-label={lang === "en" ? "Sectors we serve" : "القطاعات اللي بنخدمها"}
           >
-            <p className="text-sm font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
-              {lang === "en" ? "How we work" : "كيف نعمل"}
-            </p>
+            <div className="hero-ticker-track">
+              {[0, 1].map((copy) => (
+                <span key={copy} aria-hidden={copy === 1} className="hero-ticker-set">
+                  {(lang === "en"
+                    ? ["Clinics", "Beauty", "E-commerce", "Services", "Egypt", "Saudi Arabia", "UAE"]
+                    : ["عيادات", "تجميل", "تجارة إلكترونية", "خدمات", "مصر", "السعودية", "الإمارات"]
+                  ).map((item) => (
+                    <span key={item} className="hero-ticker-item">
+                      {item}
+                      <span aria-hidden className="hero-ticker-dot">◆</span>
+                    </span>
+                  ))}
+                </span>
+              ))}
+            </div>
           </div>
-          <ol
-            className="hero-fade mx-auto mt-1 grid max-w-2xl grid-cols-3 gap-2 text-start sm:gap-3"
-            style={{ animationDelay: "0.48s" }}
-            aria-label={
-              lang === "en"
-                ? "How we work: identity, content, growth"
-                : "كيف نعمل: هوية، محتوى، نمو"
-            }
-            onPointerEnter={(e) => {
-              if (e.pointerType !== "touch") setHoverPaused(true);
-            }}
-            onPointerLeave={() => setHoverPaused(false)}
-            onFocus={() => setHoverPaused(true)}
-            onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverPaused(false);
-            }}
-          >
-            {stages.map((item, index) => {
-              const active = index === stage;
-              return (
-                <li key={item.label}>
-                  <button
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setStage(index)}
-                    className={`hero-stage relative block min-h-11 w-full overflow-hidden rounded-xl border px-3 py-2.5 text-start transition-[border-color,background-color,opacity] duration-300 ${active ? "is-active border-primary/70 bg-primary/10 shadow-[0_0_24px_-6px_oklch(72.3%_0.181_48.5/0.8)]" : "border-border bg-card/20 hover:bg-card/50"}`}
-                  >
-                    <span
-                      aria-hidden
-                      dir="ltr"
-                      className={`block text-[13px] font-bold tabular-nums ${active ? "text-primary" : "text-muted-foreground"}`}
-                    >
-                      0{index + 1}
-                    </span>
-                    <span
-                      className={`mt-0.5 block font-display text-base font-bold leading-tight sm:text-lg ${active ? "text-foreground" : ""}`}
-                    >
-                      {item.label}
-                    </span>
-                    <span className="mt-1 hidden text-sm leading-5 text-muted-foreground sm:block">
-                      {item.desc}
-                    </span>
-                    {active && !reduced && !paused ? (
-                      <span
-                        key={`bar-${stage}`}
-                        aria-hidden
-                        className="hero-stage-bar"
-                        style={{ animationDuration: `${STAGE_MS}ms` }}
-                      />
-                    ) : active ? (
-                      <span aria-hidden className="hero-stage-bar is-full" />
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
           <motion.a
             href="#proof"
             transition={{ duration: 0 }}

@@ -6378,3 +6378,40 @@ html.tab-hidden .hero-trio-figure {
   #top .hero-main .welcome3d-chip-1 { inset-inline-end: 0.5%; top: 10px; }
   #top .hero-main .welcome3d-chip-2 { inset-inline-end: 0.5%; bottom: 10px; }
 }
+
+/* Hero declutter 2026-12-19: sector wire ticker under proof strip. */
+.hero-ticker {
+  mask-image: linear-gradient(to left, transparent, black 12%, black 88%, transparent);
+  -webkit-mask-image: linear-gradient(to left, transparent, black 12%, black 88%, transparent);
+}
+.hero-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: heroTicker 28s linear infinite;
+}
+.hero-ticker-set { display: flex; }
+.hero-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding-inline-end: 1.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.hero-ticker-dot { color: var(--primary); font-size: 0.5rem; }
+@keyframes heroTicker {
+  from { transform: translateX(0); }
+  to { transform: translateX(50%); }
+}
+html[dir="ltr"] .hero-ticker-track { animation-name: heroTickerLtr; }
+@keyframes heroTickerLtr {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-ticker-track { animation: none; }
+}
+html.tab-hidden .hero-ticker-track { animation-play-state: paused; }

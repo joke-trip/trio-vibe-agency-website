@@ -39,6 +39,9 @@ describe("cleanup round 2026-12-17", () => {
         // 2026-12-19 (read as an unprofessional dot).
         "tvTrioFloat",
         "tvCigarSmoke",
+        // Hero declutter (2026-12-19): sector wire ticker replaces
+        // the repeated identity/content/growth stage cards.
+        "heroTicker",
       ]),
     );
   });
