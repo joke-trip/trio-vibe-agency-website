@@ -37,7 +37,8 @@ describe("iPhone review fixes 2026-12-17", () => {
   it("keeps the hologram band out of the reading column", () => {
     const css = read("../styles.css");
     expect(css).toContain(".tv-bg::after");
-    expect(css).not.toContain(".tv-holo-ring");
-    // Hologram band mask deleted with the holo leftovers 2026-12-19.
+    expect(css).toContain(".tv-holo-ring,\n.tv-holo-orbit,\n.tv-holo-sheen");
+    expect(css).toContain("ellipse 104% 86% at 50% 44%");
+    expect(css).toContain("transparent 0 42%");
   });
 });

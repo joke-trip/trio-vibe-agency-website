@@ -775,6 +775,8 @@ section {
 footer .container-site {
   text-align: start;
 }
+@media (max-width: 640px) {
+}
 
 /* --- Restructure + animation pass (Emil/GSAP principles, Velvet ease) --- */
 .card-lift {
@@ -1390,6 +1392,56 @@ html[dir="rtl"] .loading-screen .loading-bar i {
   inset: 0;
   transform-style: preserve-3d;
 }
+.welcome3d-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1.5px solid oklch(72.3% 0.181 48.5/0.5);
+  transform: translate(-50%, var(--ring-y, -50%)) rotateX(var(--ring-tilt, 68deg))
+    translateZ(var(--ring-z, 0px));
+}
+.welcome3d-ring-a {
+  --ring-y: -54%;
+  --ring-z: -30px;
+  width: min(430px, 92%);
+  aspect-ratio: 1;
+}
+.welcome3d-ring-b {
+  --ring-y: -54%;
+  --ring-z: 10px;
+  width: min(330px, 72%);
+  aspect-ratio: 1;
+  border-style: dashed;
+  border-color: oklch(81.2% 0.135 62/0.45);
+}
+/* One transform for centring + tilt + spin: a separate `rotate`
+   property would spin the box before the centring translate and the
+   ring centre would orbit off-screen. Per-ring --ring-* vars above. */
+.welcome3d-orbit {
+  --ring-y: -54%;
+  --ring-z: 30px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(460px, 98%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, var(--ring-y)) rotateX(var(--ring-tilt, 68deg))
+    translateZ(var(--ring-z));
+  pointer-events: none;
+}
+.welcome3d-orbit i {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--brand-orange-soft);
+  box-shadow: 0 0 14px 3px rgb(249 115 22 / 0.45);
+}
 
 .welcome3d-kicker {
   position: relative;
@@ -1420,6 +1472,79 @@ html[dir="rtl"] .loading-screen .loading-bar i {
   font-size: clamp(0.8rem, 3vw, 0.95rem);
   color: oklch(88% 0.01 60);
 }
+.welcome3d-chart {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  margin-top: 0.9rem;
+  transform-origin: 50% 100%;
+}
+.welcome3d-chart i {
+  width: 16px;
+  border-radius: 4px 4px 0 0;
+  background: var(--gradient-orange);
+  box-shadow: 0 0 14px oklch(72.3% 0.181 48.5/0.55);
+  transform-origin: bottom;
+  animation: none !important;
+}
+.welcome3d-chart i:nth-child(1) {
+  height: 34%;
+  animation-delay: 0s;
+}
+.welcome3d-chart i:nth-child(2) {
+  height: 52%;
+  animation-delay: 0.18s;
+}
+.welcome3d-chart i:nth-child(3) {
+  height: 46%;
+  animation-delay: 0.36s;
+}
+.welcome3d-chart i:nth-child(4) {
+  height: 74%;
+  animation-delay: 0.54s;
+}
+.welcome3d-chart i:nth-child(5) {
+  height: 100%;
+  animation-delay: 0.72s;
+}
+.welcome3d-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--brand-orange-soft);
+  box-shadow: 0 0 16px 4px oklch(72.3% 0.181 48.5/0.75);
+}
+.welcome3d-dot-a {
+  width: 9px;
+  height: 9px;
+  top: 12%;
+  left: 16%;
+  transform: translateZ(60px);
+}
+.welcome3d-dot-b {
+  width: 6px;
+  height: 6px;
+  bottom: 20%;
+  left: 8%;
+  transform: translateZ(90px);
+  animation-delay: 0.5s;
+}
+.welcome3d-dot-c {
+  width: 7px;
+  height: 7px;
+  top: 30%;
+  right: 10%;
+  transform: translateZ(70px);
+  animation-delay: 1s;
+}
+@media (max-width: 640px) {
+  .welcome3d-chart {
+    height: 26px;
+  }
+}
 /* counters: gradient numerals with a soft landing pulse, no underline */
 .stat-counter {
   position: relative;
@@ -1436,6 +1561,16 @@ html[dir="rtl"] .loading-screen .loading-bar i {
   animation: tvStatLand var(--motion-content-reveal) var(--ease-smooth) both;
 }
 @media (prefers-reduced-motion: reduce) {
+  .welcome3d-ring,
+  .welcome3d-orbit,
+  .welcome3d-card,
+  .welcome3d-kicker,
+  .welcome3d-chart i,
+  .welcome3d-sheen,
+  .welcome3d-chip,
+  .welcome3d-dot {
+    animation: none !important;
+  }
   .stat-counter.is-landed .stat-live {
     animation: none !important;
   }
@@ -1447,6 +1582,12 @@ html[dir="rtl"] .loading-screen .loading-bar i {
 /* --- Improvement plan P0/P2: calmer lights outside hero, contrast, Welcome depth --- */
 .text-muted-foreground {
   color: oklch(89% 0.01 60);
+}
+/* Kicker/logo/chart bars are animation:none!important in their base rules;
+   excluded here so their play-state stays running, as when their late
+   animation:none blocks followed this rule. :where() keeps specificity. */
+.welcome3d-paused *:not(:where(.welcome3d-kicker, .welcome3d-logo, .welcome3d-chart i)) {
+  animation-play-state: paused !important;
 }
 .welcome3d-card {
   position: absolute;
@@ -1465,6 +1606,8 @@ html[dir="rtl"] .loading-screen .loading-bar i {
     0 34px 70px -28px rgba(0, 0, 0, 0.85),
     0 0 0 1px oklch(72.3% 0.181 48.5/0.22),
     inset 0 1px 0 oklch(100% 0 0/0.14);
+}
+@media (max-width: 640px) {
 }
 
 /* Partners slider: manual scroll when motion is reduced. */
@@ -2429,8 +2572,32 @@ html[dir="rtl"] :where(.font-display) {
 }
 
 /* --- Hero detective: scroll-fired pistol scene (replaces 12x ROAS badge) --- */
-.hero-trio {
+.hero-detective {
   outline: none;
+}
+.hero-detective-target i:nth-child(2) {
+  inset: 24%;
+  border-color: oklch(88% 0.12 70/0.9);
+}
+.hero-detective-target b {
+  position: absolute;
+  inset: 42%;
+  border-radius: 50%;
+  background: oklch(72.3% 0.181 48.5);
+  box-shadow: 0 0 14px 3px oklch(72.3% 0.181 48.5/0.8);
+}
+@media (max-width: 1023px) {
+  .hero-detective-thread,
+  .hero-detective-bullet-track {
+    width: 46%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-detective-flash-tap,
+  .hero-detective-bullet-tap {
+    animation: none !important;
+    opacity: 0 !important;
+  }
 }
 
 /* --- Realistic-gun detective + pinch-zoom reflow safety (2026-12-14) ---
@@ -2439,20 +2606,20 @@ html[dir="rtl"] :where(.font-display) {
    at the target pinned on the card's lower edge, so it never covers the
    card or its animation. Desktop keeps the large side figure. */
 @media (max-width: 1023px) {
-  .hero-trio-thread {
+  .hero-detective-thread {
     width: 150%;
     rotate: -52deg;
   }
-  .hero-trio-bullet-track {
+  .hero-detective-bullet-track {
     width: 150%;
     rotate: -52deg;
   }
-  .hero-trio-target {
+  .hero-detective-target {
     left: 188%;
     top: -72%;
     width: 44%;
   }
-  .hero-trio-flash {
+  .hero-detective-flash {
     width: 42%;
   }
 }
@@ -2499,7 +2666,7 @@ button {
   .welcome3d-chip {
     display: none;
   }
-  .hero-trio {
+  .hero-detective {
     width: 5rem;
   }
   .stat-value {
@@ -2588,6 +2755,9 @@ html[dir="rtl"] .hero-stage-bar {
 .welcome3d[data-stage="1"] .welcome3d-sheen {
   animation-duration: 2.2s;
 }
+.welcome3d[data-stage="2"] .welcome3d-chart i {
+  box-shadow: 0 0 22px oklch(72.3% 0.181 48.5/0.95);
+}
 .hdr-bar .hdr-thread-line {
   bottom: -1px;
   border-radius: 99px;
@@ -2615,6 +2785,15 @@ html[dir="rtl"] .hero-stage-bar {
    and wider than the old side column; the agency section follows below. */
 .hero-main .welcome3d-logo {
   width: min(400px, 84%);
+}
+.hero-main .welcome3d-ring-a {
+  width: min(560px, 94%);
+}
+.hero-main .welcome3d-ring-b {
+  width: min(430px, 76%);
+}
+.hero-main .welcome3d-orbit {
+  width: min(600px, 98%);
 }
 
 /* Floating chips in front on mobile (2026-12-14): the earlier mobile
@@ -2686,10 +2865,10 @@ html[dir="rtl"] .hero-stage-bar {
    target on the card's side edge. Muzzle at 99% x / 29.6% y of artwork.
    Buttons: one family site-wide matching the hero CTAs — primary
    gradient + red evidence pin + sheen, secondary glass, chips. */
-.hero-trio-enter {
-  animation: tvTrioIn 0.9s var(--ease-out) 0.35s both;
+.hero-detective-enter {
+  animation: tvDetectiveIn 0.9s var(--ease-out) 0.35s both;
 }
-@keyframes tvTrioIn {
+@keyframes tvDetectiveIn {
   from {
     opacity: 0;
     transform: translateY(26px);
@@ -2699,12 +2878,173 @@ html[dir="rtl"] .hero-stage-bar {
     transform: translateY(0);
   }
 }
-.hero-trio-impact {
+.hero-detective-figure {
+}
+
+.hero-detective-flash {
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  left: 101%;
+  top: 29.6%;
+  width: 27%;
+}
+.hero-detective-flash-star {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    circle,
+    #fff7e0 0 14%,
+    oklch(88% 0.12 70) 34%,
+    oklch(72.3% 0.181 48.5/0.8) 55%,
+    transparent 72%
+  );
+  clip-path: polygon(50% 0, 58% 38%, 100% 50%, 58% 62%, 50% 100%, 42% 62%, 0 50%, 42% 38%);
+}
+.hero-detective-flash-tap {
+  animation: tvMuzzleTap 0.34s var(--ease-smooth) both;
+}
+@keyframes tvMuzzleTap {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  22% {
+    opacity: 1;
+    scale: 1.15;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.65;
+  }
+}
+.hero-detective-thread {
+  left: 101%;
+  top: 29.6%;
+  width: 84%;
+  height: 2px;
+  rotate: -28deg;
+  transform-origin: left center;
+  border-radius: 99px;
+  background: linear-gradient(90deg, oklch(72.3% 0.181 48.5/0.9), oklch(72.3% 0.181 48.5/0.25));
+}
+.hero-detective-thread-tap {
+  animation: tvThreadTap 0.75s var(--ease-smooth) both;
+}
+@keyframes tvThreadTap {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  35% {
+    transform: scaleX(1);
+    opacity: 0.65;
+  }
+  75% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+.hero-detective-bullet-track {
+  left: 101%;
+  top: calc(29.6% - 2px);
+  width: 84%;
+  height: 4px;
+  rotate: -28deg;
+  transform-origin: left center;
+}
+.hero-detective-bullet {
+  transform-origin: left center;
+  display: block;
+  width: 22%;
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, oklch(88% 0.12 70));
+  box-shadow: 0 0 12px 2px oklch(72.3% 0.181 48.5/0.8);
+}
+.hero-detective-bullet-tap {
+  inset: 0;
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  animation: tvBulletTap 0.42s var(--ease-out) both;
+}
+@keyframes tvBulletTap {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(355%);
+    opacity: 0;
+  }
+}
+.hero-detective-target {
+  aspect-ratio: 1;
+  translate: -50% 0;
+  left: 155%;
+  top: -10%;
+  width: 36%;
+}
+.hero-detective-impact {
   position: absolute;
   inset: 0;
   border: 2px solid oklch(88% 0.12 70/0.95);
   border-radius: 50%;
   animation: tvImpact var(--motion-content-reveal) var(--ease-out) both;
+}
+@keyframes tvImpact {
+  0% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .hero-detective-flash {
+    width: 16%;
+  }
+  .hero-detective-thread {
+    width: 23%;
+    rotate: 0deg;
+  }
+  .hero-detective-bullet-track {
+    width: 23%;
+    rotate: 0deg;
+  }
+  .hero-detective-target {
+    left: 123%;
+    top: 22%;
+    width: 21%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-detective-enter,
+  .hero-detective-figure {
+    animation: none !important;
+  }
+  .hero-detective-flash-tap,
+  .hero-detective-bullet-tap,
+  .hero-detective-thread-tap,
+  .hero-detective-impact {
+    animation: none !important;
+    opacity: 0 !important;
+  }
 }
 
 /* Unified button family (hero CTA language, site-wide).
@@ -2886,6 +3226,10 @@ html[dir="rtl"] .hero-stage-bar {
   .hero-main .welcome3d-tag {
     margin-top: 0.45rem;
   }
+  .hero-main .welcome3d-chart {
+    height: 20px;
+    margin-top: 0.55rem;
+  }
 }
 
 /* Unified logo plate: same quiet background for every brand mark so
@@ -2904,6 +3248,13 @@ html[dir="rtl"] .hero-stage-bar {
   letter-spacing: 0;
   text-indent: 0;
   font-size: clamp(0.95rem, 3vw, 1.15rem);
+}
+@media (max-width: 640px) {
+  /* Home rhythm on phones: 1.5rem per section edge (~48px between
+     sections, was .8rem/~26px and read glued) so blocks read as
+     separate chapters. The proof cluster keeps a tighter inner
+     rhythm; hero (#top) rules keep the Welcome card clear of the
+     header and its text (no glue). */
 }
 /* Header at lg (1024-1279): logo + nav + language fit without the
    CTA (hidden below xl) or case numbers (hidden below 2xl). */
@@ -2956,11 +3307,19 @@ a.will-change-transform:focus-visible,
     animation: none;
     opacity: 0.35;
   }
+  .welcome3d-ring-b,
+  .welcome3d-dot-b,
+  .welcome3d-dot-c {
+    display: none;
+  }
+  .welcome3d-orbit {
+    animation-duration: 16s;
+  }
   .welcome3d-sheen {
     animation-duration: 9s;
   }
   .evidence-figure,
-  .hero-trio-figure {
+  .hero-detective-figure {
     animation-duration: 7s;
   }
   .whatsapp-online {
@@ -3011,6 +3370,12 @@ a.will-change-transform:focus-visible,
   max-width: 100%;
   margin-inline: auto;
 }
+/* Welcome pause stops every hero animation, detective included. */
+.welcome3d-paused *:not(:where(.welcome3d-kicker, .welcome3d-logo, .welcome3d-chart i)),
+.hero-detective-paused,
+.hero-detective-paused * {
+  animation-play-state: paused !important;
+}
 #top .hero-sub {
   font-size: 1.02rem;
   line-height: 1.65;
@@ -3046,6 +3411,10 @@ a.will-change-transform:focus-visible,
     font-size: var(--type-caption-size);
     line-height: 1.45;
   }
+  .hero-main .welcome3d-chart {
+    height: 12px;
+    margin-top: 0.4rem;
+  }
   .hero-main .welcome3d-chip {
     font-size: var(--type-caption-size);
     padding: 0.28rem 0.55rem;
@@ -3065,6 +3434,12 @@ a.will-change-transform:focus-visible,
     bottom: -24px;
     inset-inline-end: 2%;
     transform: translateZ(36px);
+  }
+  .hero-main .welcome3d-ring-a {
+    width: min(300px, 88%);
+  }
+  .hero-main .welcome3d-orbit {
+    width: min(320px, 94%);
   }
   /* Eyebrow never below 12px on phones, either language. */
   #top .hero-sub {
@@ -3106,6 +3481,10 @@ a.will-change-transform:focus-visible,
   .hero-main .welcome3d-tag {
     margin-top: 0.4rem;
   }
+  .hero-main .welcome3d-chart {
+    height: 16px;
+    margin-top: 0.5rem;
+  }
   .hero-main .welcome3d-chip-0 {
     top: -12px;
     inset-inline-start: 2%;
@@ -3143,6 +3522,10 @@ a.will-change-transform:focus-visible,
   .hero-main .welcome3d-tag {
     margin-top: 0.45rem;
     font-size: 0.95rem;
+  }
+  .hero-main .welcome3d-chart {
+    height: 18px;
+    margin-top: 0.55rem;
   }
   .hero-main .welcome3d-chip-2 {
     bottom: -20px;
@@ -3398,6 +3781,8 @@ a.will-change-transform:focus-visible,
   position: relative;
   inset: auto;
 }
+@media (min-width: 641px) and (max-width: 1023px) {
+}
 #top .hero-main .welcome3d-logo {
   width: min(340px, 100%);
   margin-top: 0.55rem;
@@ -3408,6 +3793,22 @@ a.will-change-transform:focus-visible,
     width: min(380px, 84%);
   }
 }
+@media (min-width: 641px) {
+  #top .hero-main .welcome3d-chart {
+    height: 34px;
+  }
+}
+/* Depth layers restored on phones too, at identity speed. */
+#top .hero-main .welcome3d-dot-b,
+#top .hero-main .welcome3d-dot-c {
+  display: block;
+}
+#top .hero-main .welcome3d-chart i {
+  animation-duration: 1.8s;
+  width: 20px;
+  border-radius: 6px 6px 2px 2px;
+  opacity: 0.92;
+}
 @keyframes tvWelcomeFloat {
   from {
     translate: 0 -8px;
@@ -3415,6 +3816,9 @@ a.will-change-transform:focus-visible,
   to {
     translate: 0 8px;
   }
+}
+#top .hero-detective-figure {
+  animation-duration: 3.8s;
 }
 /* Chips straddle the card corners, inside the reserved padding. */
 @media (min-width: 641px) {
@@ -3429,11 +3833,13 @@ a.will-change-transform:focus-visible,
 }
 /* Detective: one continuous size scale; below the card in its reserved
    strip until lg, then beside the card at the same graduated size. */
-#top .hero-trio {
+#top .hero-detective {
   width: var(--det-w);
   inset-inline-start: 0;
   top: calc(100% + 0.375rem);
   bottom: auto;
+}
+@media (min-width: 1024px) {
 }
 /* CTAs stack full-width on phones: the English diagnostic label stays
    on one line instead of wrapping to three in a half column. */
@@ -3450,6 +3856,17 @@ a.will-change-transform:focus-visible,
   #top .hero-glow-b {
     animation: none;
   }
+  #top .hero-main .welcome3d-card,
+  #top .hero-main .welcome3d-chip,
+  #top .hero-main .welcome3d-ring-a,
+  #top .hero-main .welcome3d-ring-b,
+  #top .hero-main .welcome3d-orbit,
+  #top .hero-main .welcome3d-dot,
+  #top .hero-main .welcome3d-sheen,
+  #top .hero-main .welcome3d-chart i,
+  #top .hero-detective-figure {
+    animation: none;
+  }
 }
 
 /* Remaining-errors pass 2026-12-14: hero layout lives only in CSS
@@ -3460,6 +3877,13 @@ a.will-change-transform:focus-visible,
   #top .hero-main .welcome3d-card {
     padding: 1.4rem 1.6rem 1.25rem;
     width: min(560px, 94%);
+  }
+}
+@media (max-width: 768px) {
+  #top .welcome3d-ring-b,
+  #top .welcome3d-orbit,
+  #top .welcome3d-dot {
+    animation-play-state: paused;
   }
 }
 
@@ -3609,6 +4033,9 @@ footer a {
   #top .welcome3d-sheen {
     animation-duration: 12s;
   }
+  #top .welcome3d-chart i {
+    animation-duration: 4s;
+  }
   #top .welcome3d-chip {
     animation-duration: 6s;
   }
@@ -3664,6 +4091,9 @@ footer a {
   opacity: 0.85;
 }
 @media (max-width: 640px) and (max-height: 760px) {
+  .welcome3d-chart {
+    display: none;
+  }
   .welcome3d {
     padding-block: 0.65rem;
   }
@@ -3691,6 +4121,21 @@ svg.lucide {
 }
 [class*="overflow-x-auto"]::-webkit-scrollbar {
   display: none;
+}
+@media (max-width: 640px) {
+  .welcome3d-orbit,
+  .welcome3d-dot {
+    display: none;
+  }
+  .welcome3d-ring-b {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome3d-orbit,
+  .welcome3d-dot {
+    animation: none !important;
+  }
 }
 
 /* Fix round 2026-12-15: one loader timing, hero CTA earlier on phones. */
@@ -3837,6 +4282,34 @@ html[dir="rtl"] h4 {
   font-size: 0.92rem;
   color: oklch(90% 0.012 60/0.92);
 }
+#top .hero-main .welcome3d-chart {
+  height: 30px;
+  margin-top: 1rem;
+  gap: 8px;
+}
+/* Depth stays behind the panel. */
+#top .hero-main .welcome3d-ring-b {
+  display: block;
+  width: min(500px, 84%);
+  animation-duration: 12s;
+  opacity: 0.22;
+  --ring-y: -50%;
+  --ring-tilt: 72deg;
+  --ring-z: -50px;
+}
+#top .hero-main .welcome3d-orbit {
+  width: min(680px, 110%);
+  animation-duration: 9s;
+  opacity: 0.45;
+  --ring-y: -50%;
+  --ring-tilt: 72deg;
+  --ring-z: -30px;
+}
+#top .hero-main .welcome3d-floor {
+  bottom: -12%;
+  height: 52%;
+  opacity: 0.55;
+}
 #top .hero-main .welcome3d-sheen {
   animation-duration: 5.2s;
   opacity: 0.32;
@@ -3861,6 +4334,12 @@ html[dir="rtl"] h4 {
     width: min(420px, 78%);
   }
 }
+@media (max-width: 640px) {
+  #top .hero-main .welcome3d-ring-b,
+  #top .hero-main .welcome3d-orbit {
+    display: none;
+  }
+}
 .welcome3d-paused .welcome3d-logo-wrap,
 .welcome3d-paused .welcome3d-logo {
   animation-play-state: paused;
@@ -3870,6 +4349,8 @@ html[dir="rtl"] h4 {
   .welcome3d-logo {
     animation: none !important;
   }
+}
+@media (max-width: 640px) {
 }
 
 /* =====================================================================
@@ -4167,6 +4648,12 @@ body {
     transparent 100%
   );
 }
+.tv-holo-ring,
+.tv-holo-orbit,
+.tv-holo-sheen {
+  -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 44%, transparent 0 38%, #000 85%);
+  mask-image: radial-gradient(ellipse 90% 75% at 50% 44%, transparent 0 38%, #000 85%);
+}
 .tv-bg {
   position: fixed;
   inset: 0;
@@ -4180,7 +4667,119 @@ body {
     radial-gradient(70% 50% at 50% 55%, rgb(249 115 22 / 0.06) 0%, transparent 100%),
     linear-gradient(180deg, #0b0705 0%, #050403 55%, #080503 100%);
 }
+.tv-holo-floor {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  bottom: -18%;
+  height: 46%;
+  background:
+    linear-gradient(rgb(249 115 22 / 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(249 115 22 / 0.09) 1px, transparent 1px);
+  background-size: 56px 56px;
+  transform: rotateX(68deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 55%);
+  mask-image: linear-gradient(180deg, transparent, #000 55%);
+  opacity: 0.42;
+  will-change: transform;
+}
+.tv-holo-ring {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1.5px solid rgb(249 115 22 / 0.22);
+  transform: translate(-50%, -50%) rotateX(68deg);
+}
+.tv-holo-ring-a {
+  width: min(110vmin, 980px);
+  aspect-ratio: 1;
+  opacity: 0.42;
+}
+.tv-holo-ring-b {
+  width: min(84vmin, 760px);
+  aspect-ratio: 1;
+  border-style: dashed;
+  border-color: rgb(253 186 116 / 0.2);
+  animation: none;
+  opacity: 0.34;
+}
+.tv-holo-orbit {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: min(118vmin, 1060px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotateX(68deg);
+  pointer-events: none;
+  opacity: 0.5;
+}
+.tv-holo-orbit i {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-orange-soft);
+  box-shadow: 0 0 8px 1px rgb(249 115 22 / 0.35);
+}
+.tv-holo-sheen {
+  position: absolute;
+  inset: -20% -40%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    rgb(253 186 116 / 0.035) 50%,
+    transparent 58%
+  );
+  animation: tvHoloSheen 20s ease-in-out infinite alternate;
+}
+@keyframes tvHoloSheen {
+  from {
+    transform: translate3d(-6%, 0, 0);
+    opacity: 0.5;
+  }
+  to {
+    transform: translate3d(6%, 0, 0);
+    opacity: 1;
+  }
+}
+.tv-holo-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: var(--brand-orange-soft);
+  box-shadow: 0 0 10px 2px rgb(249 115 22 / 0.38);
+}
+.tv-holo-dot-a {
+  top: 22%;
+  inset-inline-start: 14%;
+}
+.tv-holo-dot-b {
+  top: 58%;
+  inset-inline-end: 12%;
+  animation: none;
+}
+.tv-holo-dot-c {
+  bottom: 20%;
+  inset-inline-start: 36%;
+  animation: none;
+}
 @media (max-width: 640px) {
+  .tv-holo-ring-b,
+  .tv-holo-dot-c {
+    display: none;
+  }
+  .tv-holo-floor {
+    opacity: 0.22;
+  }
   /* Phones: text spans the full width, so widen the quiet zone and
      soften what remains of the ring/sheen behind it. */
   .tv-bg::after {
@@ -4190,6 +4789,18 @@ body {
       rgb(5 4 3 / 0.16) 58%,
       transparent 100%
     );
+  }
+  .tv-holo-ring,
+  .tv-holo-orbit,
+  .tv-holo-sheen {
+    -webkit-mask-image: radial-gradient(ellipse 104% 86% at 50% 44%, transparent 0 42%, #000 90%);
+    mask-image: radial-gradient(ellipse 104% 86% at 50% 44%, transparent 0 42%, #000 90%);
+  }
+  .tv-holo-ring-a {
+    opacity: 0.3;
+  }
+  .tv-holo-orbit {
+    opacity: 0.34;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4266,6 +4877,29 @@ html.tab-hidden .tv-bg * {
     0 30px 60px -30px rgb(0 0 0/0.92),
     0 14px 36px -22px oklch(58.6% 0.171 39/0.5),
     inset 0 1px 0 oklch(100% 0 0/0.12);
+}
+.welcome3d-floor {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 2%;
+  height: 46%;
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(90deg, oklch(72.3% 0.181 48.5/0.22) 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(0deg, oklch(72.3% 0.181 48.5/0.18) 0 1px, transparent 1px 34px);
+  transform: rotateX(64deg) translateZ(-70px);
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 72%);
+  box-shadow: 0 18px 44px -12px oklch(72.3% 0.181 48.5/0.55);
+  opacity: 0.35;
+}
+#top .hero-main .welcome3d-ring-a {
+  width: min(640px, 106%);
+  animation-duration: 16s;
+  --ring-y: -50%;
+  --ring-tilt: 72deg;
+  --ring-z: -70px;
+  opacity: 0.26;
 }
 #top .hero-main .welcome3d-chip {
   box-shadow:
@@ -4437,13 +5071,26 @@ html.tv-loader-done .loading-screen {
     transform: scale(1);
   }
 }
-.hero-trio:focus-visible {
+.hero-detective:focus-visible {
   border-radius: 1rem;
   filter: none;
   outline: 2px solid var(--primary);
   outline-offset: var(--focus-offset);
 }
 @media (max-width: 768px) {
+  .welcome3d-dot,
+  .welcome3d-orbit {
+    animation: none !important;
+  }
+  .welcome3d-ring-a {
+    animation-duration: 30s;
+  }
+  .welcome3d-chart i {
+    animation-duration: 3.2s;
+  }
+  .hero-detective-figure {
+    animation-duration: 6s;
+  }
   .marquee-group {
     animation-duration: 64s;
   }
@@ -4757,6 +5404,10 @@ html.tab-hidden .welcome3d * {
   html[dir="ltr"] #top .hero-main .welcome3d-chip-1 {
     inset-inline-end: 0.25rem;
   }
+  #top .hero-main .welcome3d-chart {
+    height: 18px;
+    margin-top: 0.45rem;
+  }
   #top .hero-main .welcome3d-tag {
     font-size: 0.84rem;
     white-space: normal;
@@ -4765,13 +5416,35 @@ html.tab-hidden .welcome3d * {
     max-width: calc(100% - 1rem);
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .welcome3d-chart {
+    animation: none !important;
+  }
+}
+.hero-detective-target i {
+  position: absolute;
+  inset: 0;
+  border: 2px solid oklch(72.3% 0.181 48.5/0.85);
+  border-radius: 50%;
+  box-shadow: 0 0 14px oklch(72.3% 0.181 48.5/0.35);
+}
 @media (max-width: 640px) and (max-height: 760px) {
   #top .hero-main .welcome3d {
     padding-top: 1.35rem;
     padding-bottom: 0.85rem;
   }
+  #top .hero-main .welcome3d-chart {
+    height: 14px;
+  }
   #top h1 {
     font-size: 1.78rem;
+  }
+}
+@media (min-width: 769px) {
+  .welcome3d-dot,
+  .welcome3d-orbit,
+  .welcome3d-ring-b {
+    animation: none !important;
   }
 }
 
@@ -4981,7 +5654,7 @@ main :where(p, li) {
 }
 
 /* Compact presentation pass: no cropped detective labels, sane type weights. */
-.hero-trio-label {
+.hero-detective-label {
   width: max-content;
   max-width: calc(100vw - 2rem);
   white-space: nowrap;
@@ -5054,16 +5727,34 @@ html[dir="rtl"] :where(h1, h2, h3, h4).font-black {
     line-height: 1.65;
     text-align: center;
   }
+  #top .hero-main .welcome3d-chart {
+    height: 32px;
+    margin: 0.8rem auto 0;
+    gap: 10px;
+    justify-content: center;
+  }
+  #top .hero-main .welcome3d-chart i {
+    width: 24px;
+  }
   #top .hero-main .welcome3d-chip {
     font-size: 0.9rem;
     padding: 0.55rem 1rem;
   }
-  #top .hero-trio {
+  #top .hero-main .welcome3d-ring-a {
+    width: min(820px, 104%);
+  }
+  #top .hero-main .welcome3d-ring-b {
+    width: min(660px, 84%);
+  }
+  #top .hero-main .welcome3d-orbit {
+    width: min(860px, 108%);
+  }
+  #top .hero-detective {
     top: auto;
     bottom: -2rem;
     inset-inline-start: max(calc(var(--det-w) * -0.18), calc((100% - 100vw) / 2 + 0.5rem));
   }
-  .hero-trio-label {
+  .hero-detective-label {
     font-size: 0.8125rem;
   }
 }
@@ -5083,7 +5774,7 @@ html[dir="rtl"] :where(h1, h2, h3, h4).font-black {
   #top .hero-main .welcome3d-logo-wrap {
     width: min(520px, 76%);
   }
-  #top .hero-trio {
+  #top .hero-detective {
     inset-inline-start: max(calc(var(--det-w) * -0.48), calc((100% - 100vw) / 2 + 0.5rem));
   }
 }
@@ -6128,87 +6819,4 @@ html.tab-hidden .hero-trio-figure {
   .hero-trio-smoke i {
     opacity: 0 !important;
   }
-}
-
-/* --- Proposal 2 hero merge (owner, 2026-12-19): logo card floating
-   above, trio large behind, headline overlapping at waist level.
-   One scene, transform/opacity only. Old orbit/grid/target/particle
-   leftovers were deleted above, not hidden. --- */
-#top { --trio-w: min(640px, 104vw); }
-#top .hero-main { max-width: 80rem; margin-bottom: 0; }
-#top .hero-scene { position: relative; }
-#top .hero-scene .welcome3d {
-  aspect-ratio: auto;
-  height: clamp(168px, 44vw, 252px);
-  z-index: 3;
-}
-#top .hero-scene .welcome3d-card {
-  width: min(540px, 90%);
-  top: 46%;
-  padding: clamp(0.9rem, 3vw, 1.4rem) clamp(1rem, 4vw, 2rem);
-}
-#top .hero-scene .welcome3d-logo-wrap { width: min(400px, 82%); margin-inline: auto; }
-#top .hero-trio {
-  position: relative;
-  display: block;
-  width: var(--trio-w);
-  max-width: none;
-  margin: clamp(-52px, -10vw, -28px) auto 0;
-  inset: auto;
-  left: auto;
-  z-index: 1;
-}
-#top .hero-copy {
-  margin-top: calc(var(--trio-w) * -0.24);
-  padding-top: calc(var(--trio-w) * 0.1);
-  background: linear-gradient(180deg, transparent, rgb(5 3 2 / 0.72) 34%, rgb(5 3 2 / 0.92) 62%, transparent);
-  border-radius: 2rem;
-}
-#top .hero-copy .type-display { text-shadow: 0 6px 34px rgb(0 0 0 / 0.85); }
-@media (min-width: 1024px) {
-  #top { --trio-w: min(820px, 62vw); }
-  #top .hero-scene .welcome3d { height: 216px; }
-  #top .hero-scene .welcome3d-card { width: min(470px, 44%); left: 50%; }
-  #top .hero-trio { margin: -64px 0 0; margin-inline-end: auto; }
-  #top .hero-copy {
-    margin-top: calc(var(--trio-w) * -0.42);
-    margin-inline: auto 0;
-    max-width: 38rem;
-    text-align: start;
-    padding-inline: 1rem;
-    background: linear-gradient(90deg, rgb(5 3 2 / 0.88), rgb(5 3 2 / 0.55) 70%, transparent);
-  }
-  html[dir="rtl"] #top .hero-copy {
-    background: linear-gradient(-90deg, rgb(5 3 2 / 0.88), rgb(5 3 2 / 0.55) 70%, transparent);
-  }
-  #top .hero-copy .eyebrow { margin-inline: 0; }
-  #top .hero-copy .hero-fade { justify-content: flex-start; }
-  #top .hero-copy .hero-sub, #top .hero-copy .hero-note { margin-inline: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  #top .hero-trio-figure, #top .hero-trio-smoke i, #top .hero-trio-ember { animation: none !important; }
-}
-@media (min-width: 1024px) {
-  #top .hero-scene .welcome3d-card { left: 50%; }
-  #top .hero-scene .welcome3d-chip-0 { inset-inline-start: 23%; top: 6%; }
-  #top .hero-scene .welcome3d-chip-1 { inset-inline-end: 23%; top: 6%; }
-  #top .hero-scene .welcome3d-chip-2 { inset-inline-end: 25%; bottom: 4%; }
-}
-#top .hero-scene .welcome3d-card { left: 50%; right: auto; transform: translate(-50%, -50%) translateZ(24px); }
-#top .hero-scene .welcome3d { height: auto; }
-#top .hero-scene .welcome3d-scene, #top .hero-scene .welcome3d-scroll { position: relative; inset: auto; }
-#top .hero-scene .welcome3d-card {
-  position: relative; left: auto; right: auto; top: auto;
-  margin: 0 auto; transform: none;
-}
-#top .hero-scene .welcome3d-chip-0 { top: -12px; }
-#top .hero-scene .welcome3d-chip-1 { top: -12px; }
-#top .hero-scene .welcome3d-chip-2 { bottom: -14px; }
-@media (min-width: 1024px) {
-  #top .hero-scene .welcome3d-chip-0 { inset-inline-start: 29%; }
-  #top .hero-scene .welcome3d-chip-1 { inset-inline-end: 29%; }
-  #top .hero-scene .welcome3d-chip-2 { inset-inline-end: 31%; }
-}
-@media (max-width: 1023px) {
-  #top .hero-trio-label { bottom: 21%; }
 }
