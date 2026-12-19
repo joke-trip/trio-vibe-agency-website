@@ -107,13 +107,18 @@ export function Welcome3D({
           style={reduced ? {} : { rotateZ: scrollRotate, y: layerY, transformStyle: "preserve-3d" }}
         >
           <div className="welcome3d-card welcome3d-paper" dir="ltr">
-            {/* Newspaper front page inside the transparent glass card
-                (owner 2026-12-19): same card shape/tilt/float, masthead
-                logo, wanted headline, trio merged in the photo area. */}
+            {/* Premium editorial front page inside the transparent glass
+                card (owner 2026-12-19): same card shape/tilt/float,
+                masthead logo, gang-identity headline, trio merged in
+                the photo area, cigar smoke crossing the card edge. */}
             <div className="paper-meta" dir={ar ? "rtl" : "ltr"}>
-              <span>{ar ? "أهلًا بيك في العصابة" : "WELCOME TO THE GANG"}</span>
-              <span aria-hidden className="paper-meta-dot" />
-              <span className="paper-meta-issue">{ar ? "العدد 01" : "ISSUE 01"}</span>
+              <span className="paper-meta-side">{ar ? "العدد ٠١" : "ISSUE Nº 01"}</span>
+              <span className="paper-meta-center">
+                {ar ? "مصر · السعودية · الإمارات" : "EGYPT · SAUDI · UAE"}
+              </span>
+              <span className="paper-meta-side paper-meta-edition">
+                {ar ? "طبعة العصابة" : "THE GANG EDITION"}
+              </span>
             </div>
             <span
               className="welcome3d-logo-wrap"
@@ -132,23 +137,68 @@ export function Welcome3D({
               />
             </span>
             <div className="paper-rule" aria-hidden />
+            <p className="paper-kicker" dir={ar ? "rtl" : "ltr"}>
+              {ar ? "أهلًا بيك في العصابة" : "WELCOME TO THE GANG"}
+            </p>
             <p className="paper-headline" dir={ar ? "rtl" : "ltr"}>
-              {ar ? "مطلوبين في المدينة" : "WANTED IN THE CITY"}
+              {ar ? (
+                <>
+                  المدينة تعرف <span className="paper-headline-accent">أسماءنا</span>
+                </>
+              ) : (
+                <>
+                  THE CITY KNOWS <span className="paper-headline-accent">OUR NAMES</span>
+                </>
+              )}
+            </p>
+            <p className="paper-standfirst" dir={ar ? "rtl" : "ltr"}>
+              {ar
+                ? "ثلاثة رجال، نظام واحد — هوية تُرى، ومحتوى يُسمع، ونمو يُقاس بالأرقام."
+                : "Three men, one system — identity seen, content heard, growth measured."}
             </p>
             <div className="paper-photo">
               <span className="paper-columns paper-columns-start" aria-hidden>
-                <i /><i /><i /><i /><i /><i />
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
               </span>
               {progress ? <HeroDetective lang={lang} progress={progress} /> : null}
               <span className="paper-columns paper-columns-end" aria-hidden>
-                <i /><i /><i /><i /><i /><i />
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
               </span>
             </div>
-            <p className="welcome3d-tag paper-deck" dir={ar ? "rtl" : "ltr"}>
-              {ar
-                ? "هوية · محتوى · نمو يقاس بالأرقام"
-                : "Identity · Content · Growth you can measure"}
-            </p>
+            <div className="paper-folio" dir={ar ? "rtl" : "ltr"}>
+              <span className="paper-caption">
+                {ar
+                  ? "العصابة في مقرّها — بعد منتصف الليل"
+                  : "The gang at headquarters — after midnight"}
+              </span>
+              <span className="paper-barcode" aria-hidden>
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="paper-folio-site" dir="ltr">
+                triovibe.agency
+              </span>
+            </div>
             {/* Sheen sits behind the card content (z-index in styles.css)
                 so it never washes over the inner logo. */}
             <motion.span

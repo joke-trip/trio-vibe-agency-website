@@ -6270,87 +6270,111 @@ html.tab-hidden .hero-trio-figure {
   }
 }
 
-/* --- Newspaper glass card (owner 2026-12-19): the Welcome card stays
-   transparent 3D glass with the same tilt/float; inside it a premium
-   black/orange newspaper front page — masthead logo, wanted headline,
-   trio merged in the photo area, cigar smoke crossing the card edge.
-   Separate trio strip below the card is gone (three merged into one). */
+/* --- Premium editorial glass card (owner 2026-12-19): transparent 3D
+   glass card, same tilt/float; inside a luxury black/orange front page —
+   edition strip, masthead logo, double rule, gang headline, standfirst,
+   trio photo with duotone grade, caption folio with barcode. Boldness
+   spent on the trio + headline; everything else quiet hairlines. */
 #top .hero-main { margin-bottom: 1.75rem; }
 #top .hero-main .welcome3d-paper {
   overflow: visible;
   background:
-    radial-gradient(120% 90% at 50% -10%, oklch(72.3% 0.181 48.5/0.16), transparent 55%),
-    linear-gradient(160deg, oklch(17% 0.012 48/0.58), oklch(9% 0.008 45/0.68) 62%);
+    radial-gradient(120% 90% at 50% -10%, oklch(72.3% 0.181 48.5/0.14), transparent 55%),
+    linear-gradient(165deg, oklch(16% 0.012 48/0.62), oklch(8% 0.008 45/0.72) 62%);
   -webkit-backdrop-filter: blur(14px) saturate(1.25);
   backdrop-filter: blur(14px) saturate(1.25);
 }
 #top .hero-main .welcome3d-paper .welcome3d-sheen { border-radius: 1.5rem; }
 .paper-meta {
-  position: relative; z-index: 1;
-  display: flex; align-items: center; justify-content: center; gap: 0.65rem;
-  font-family: var(--type-display); font-weight: 700;
-  font-size: clamp(0.78rem, 2.4vw, 0.92rem); color: var(--brand-orange-soft);
+  position: relative; z-index: 1; width: 100%; box-sizing: border-box;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem;
+  padding: 0.45rem 0.15rem 0.5rem;
+  border-top: 1px solid oklch(81.2% 0.135 62/0.4);
+  border-bottom: 1px solid oklch(81.2% 0.135 62/0.22);
+  font-family: var(--type-display); font-weight: 600;
+  font-size: 0.72rem; letter-spacing: 0.04em; color: oklch(82% 0.06 65/0.85);
+  white-space: nowrap;
 }
-.paper-meta-dot { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--primary); box-shadow: 0 0 8px rgb(255 122 26/0.8); }
-#top .hero-main .welcome3d-paper .welcome3d-logo-wrap { width: min(340px, 78%); margin-top: 0.35rem; }
+.paper-meta-center { color: oklch(88% 0.045 70/0.75); font-weight: 500; }
+.paper-meta-edition { color: var(--brand-orange-soft); font-weight: 700; }
+#top .hero-main .welcome3d-paper .welcome3d-logo-wrap { width: min(320px, 74%); margin-top: 0.55rem; }
 .paper-rule {
-  position: relative; z-index: 1; height: 5px; margin: 0.7rem auto 0; width: 92%;
-  border-top: 2px solid oklch(81.2% 0.135 62/0.75);
-  border-bottom: 1px solid oklch(81.2% 0.135 62/0.45);
+  position: relative; z-index: 1; height: 6px; margin: 0.65rem auto 0; width: 100%;
+  border-top: 2.5px solid oklch(88% 0.05 70/0.8);
+  border-bottom: 1px solid oklch(81.2% 0.135 62/0.5);
+}
+.paper-kicker {
+  position: relative; z-index: 1; margin-top: 0.7rem; text-align: center;
+  font-family: var(--type-display); font-weight: 700; font-size: 0.8rem;
+  color: var(--brand-orange-soft);
 }
 .paper-headline {
-  position: relative; z-index: 1; margin-top: 0.55rem; text-align: center;
-  font-family: var(--type-display); font-weight: 800; line-height: 1.25;
-  font-size: clamp(1.55rem, 6vw, 2.6rem); color: oklch(96% 0.01 70);
-  text-shadow: 0 2px 18px rgb(0 0 0/0.65);
+  position: relative; z-index: 1; margin-top: 0.15rem; text-align: center;
+  font-family: var(--type-display); font-weight: 800; line-height: 1.28;
+  font-size: clamp(1.7rem, 6.4vw, 2.9rem); color: oklch(97% 0.008 70);
+  text-shadow: 0 2px 22px rgb(0 0 0/0.7);
+}
+.paper-headline-accent { color: var(--primary); }
+.paper-standfirst {
+  position: relative; z-index: 1; margin: 0.45rem auto 0; max-width: 34rem;
+  text-align: center; font-size: clamp(0.82rem, 2.6vw, 0.98rem); line-height: 1.75;
+  color: oklch(86% 0.03 70/0.88);
 }
 .paper-photo {
-  position: relative; z-index: 1; margin: 0.65rem auto 0;
-  display: flex; align-items: stretch; justify-content: center; gap: 0.9rem;
+  position: relative; z-index: 1; margin: 0.8rem auto 0;
+  display: flex; align-items: stretch; justify-content: center; gap: 1rem;
 }
-.paper-columns { display: none; flex-direction: column; gap: 0.55rem; padding-top: 0.4rem; width: 64px; }
-.paper-columns i { display: block; height: 5px; border-radius: 99px; background: linear-gradient(90deg, oklch(81.2% 0.135 62/0.4), oklch(81.2% 0.135 62/0.08)); }
-.paper-columns i:nth-child(3n) { width: 72%; }
+.paper-columns { display: none; flex-direction: column; gap: 0.6rem; padding-top: 0.5rem; width: 58px; }
+.paper-columns i { display: block; height: 3px; border-radius: 99px; background: linear-gradient(90deg, oklch(85% 0.04 70/0.32), oklch(85% 0.04 70/0.05)); }
+.paper-columns i:nth-child(3n) { width: 68%; }
+.paper-columns i:nth-child(4n) { width: 84%; }
 @media (min-width: 1024px) { .paper-columns { display: flex; } }
-/* Trio inside the newspaper photo area, not the strip below the card. */
+/* Trio inside the editorial photo frame, duotone-graded into the page. */
 #top .paper-photo .hero-trio {
-  --trio-w: min(540px, 84vw);
+  --trio-w: min(520px, 84vw);
   position: relative; left: auto; right: auto; top: auto; bottom: auto;
   margin: 0 auto; width: var(--trio-w); flex: none;
-  border: 1px solid oklch(81.2% 0.135 62/0.35); border-radius: 0.9rem;
+  border: 1px solid oklch(85% 0.05 70/0.28); border-radius: 0.35rem;
+  outline: 1px solid oklch(81.2% 0.135 62/0.18); outline-offset: 5px;
   background:
-    radial-gradient(90% 80% at 50% 100%, oklch(58.6% 0.171 39/0.28), transparent 62%),
-    linear-gradient(180deg, oklch(14% 0.012 48/0.55), oklch(7% 0.008 45/0.72));
-  box-shadow: inset 0 1px 0 rgb(255 190 120/0.16), 0 18px 36px -18px rgb(0 0 0/0.85);
+    radial-gradient(90% 80% at 50% 100%, oklch(58.6% 0.171 39/0.3), transparent 62%),
+    linear-gradient(180deg, oklch(13% 0.012 48/0.6), oklch(6% 0.008 45/0.78));
+  box-shadow: inset 0 1px 0 rgb(255 190 120/0.14), 0 22px 44px -20px rgb(0 0 0/0.9);
   overflow: visible;
 }
+#top .paper-photo .hero-trio-figure { filter: saturate(0.92) contrast(1.06) brightness(1.02); }
 #top .paper-photo .hero-trio-wisps { height: calc(var(--trio-w) * 0.66); width: calc(var(--trio-w) * 0.17); }
-#top .hero-main .welcome3d-paper .paper-deck { margin-top: 0.7rem; }
-@media (max-width: 640px) {
-  #top .hero-main .welcome3d-paper { width: min(560px, 96%); padding: 0.95rem 0.85rem 1.05rem; }
-  #top .hero-main .welcome3d-paper .welcome3d-logo-wrap { width: min(250px, 74%); }
-  #top .paper-photo .hero-trio { --trio-w: min(330px, 82vw); }
+.paper-folio {
+  position: relative; z-index: 1; width: 100%; box-sizing: border-box; margin-top: 0.85rem; padding-top: 0.6rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.9rem;
+  border-top: 1px solid oklch(85% 0.04 70/0.22);
+  font-size: 0.72rem; color: oklch(84% 0.035 70/0.8); white-space: nowrap;
 }
-@media (min-width: 1024px) {
-  #top .hero-main .welcome3d-paper { width: min(860px, 92%); padding: 1.35rem 2.4rem 1.25rem; }
-  #top .hero-main .welcome3d-paper .welcome3d-logo-wrap { width: min(380px, 62%); }
-}
-/* Paper card chips clear the masthead meta/deck lines. */
+.paper-caption { overflow: hidden; text-overflow: ellipsis; }
+.paper-barcode { display: inline-flex; align-items: stretch; gap: 2px; height: 20px; flex: none; opacity: 0.75; }
+.paper-barcode i { display: block; width: 2px; background: oklch(90% 0.03 70/0.85); }
+.paper-barcode i:nth-child(2n) { width: 1px; opacity: 0.6; }
+.paper-barcode i:nth-child(3n) { width: 3.5px; }
+.paper-barcode i:nth-child(5n) { width: 1.5px; opacity: 0.45; }
+.paper-folio-site { font-family: var(--type-display); font-weight: 600; letter-spacing: 0.05em; color: oklch(88% 0.05 65/0.85); }
 @media (max-width: 640px) {
+  #top .hero-main .welcome3d-paper { width: min(560px, 96%); padding: 0.8rem 0.9rem 0.9rem; }
+  #top .hero-main .welcome3d-paper .welcome3d-logo-wrap { width: min(218px, 68%); margin-top: 0.4rem; }
+  #top .paper-photo .hero-trio { --trio-w: min(302px, 80vw); }
+  .paper-meta { margin-top: 1.15rem; padding-inline: 3.4rem; font-size: 0.66rem; }
+  .paper-meta-center { display: none; }
+  .paper-headline { font-size: clamp(1.55rem, 7.6vw, 2rem); }
+  .paper-standfirst { font-size: 0.8rem; line-height: 1.65; padding-inline: 0.4rem; }
+  .paper-photo { margin-top: 0.65rem; }
+  .paper-folio { padding-inline: 2.6rem; font-size: 0.66rem; }
+  .paper-barcode { display: none; }
   #top .hero-main .welcome3d-chip-0, #top .hero-main .welcome3d-chip-1 { top: -15px; }
   #top .hero-main .welcome3d-chip-2 { bottom: -15px; }
-  .paper-meta { padding-inline: 4.6rem; font-size: 0.74rem; gap: 0.45rem; }
 }
 @media (min-width: 1024px) {
+  #top .hero-main .welcome3d-paper { width: min(880px, 92%); padding: 1.25rem 2.6rem 1.15rem; }
+  #top .hero-main .welcome3d-paper .welcome3d-logo-wrap { width: min(360px, 58%); }
   #top .hero-main .welcome3d-chip-0 { inset-inline-start: 0.5%; top: 10px; }
   #top .hero-main .welcome3d-chip-1 { inset-inline-end: 0.5%; top: 10px; }
   #top .hero-main .welcome3d-chip-2 { inset-inline-end: 0.5%; bottom: 10px; }
-}
-@media (max-width: 640px) {
-  .paper-meta { margin-top: 1.35rem; padding-inline: 0.5rem; }
-  #top .hero-main .welcome3d-paper .paper-deck { padding-inline: 4.4rem; }
-}
-@media (max-width: 640px) { .paper-meta-issue, .paper-meta-dot { display: none; } .paper-meta { margin-top: 1.1rem; } }
-@media (max-width: 640px) {
-  #top .hero-main .welcome3d-paper .paper-deck { padding-inline: 3.1rem; font-size: 0.76rem; white-space: normal; }
 }
