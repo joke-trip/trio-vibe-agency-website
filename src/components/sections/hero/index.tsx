@@ -6,7 +6,6 @@ import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { Cta } from "@/components/ui/cta";
 import { Welcome3D } from "@/components/ui/welcome-3d";
-import { HeroDetective } from "@/components/ui/hero-detective";
 import { contactHref } from "@/lib/contact-prefill";
 import { trackEvent } from "@/lib/analytics";
 
@@ -85,8 +84,7 @@ export function Hero({
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           className="hero-main group relative mx-auto w-full"
         >
-          <Welcome3D lang={lang} stage={stage} />
-          <HeroDetective lang={lang} progress={scrollYProgress} />
+          <Welcome3D lang={lang} stage={stage} progress={scrollYProgress} />
         </motion.div>
 
         {/* Then the agency section: headline, CTAs and the lit stages. */}

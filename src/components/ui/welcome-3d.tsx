@@ -10,6 +10,8 @@ import {
 import { useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
+import { HeroDetective } from "@/components/ui/hero-detective";
+import type { MotionValue } from "motion/react";
 
 /**
  * Animated 3D welcome scene replacing the static hero image: layered glass
@@ -19,7 +21,15 @@ import { LOGO_DATA_URI } from "@/lib/logo-data";
  * mobile feels alive without input. Transform/opacity only; fully static
  * for reduced motion.
  */
-export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
+export function Welcome3D({
+  lang,
+  stage = 0,
+  progress,
+}: {
+  lang: Lang;
+  stage?: number;
+  progress?: MotionValue<number>;
+}) {
   const ar = lang === "ar";
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
@@ -96,13 +106,15 @@ export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
           className="welcome3d-scroll"
           style={reduced ? {} : { rotateZ: scrollRotate, y: layerY, transformStyle: "preserve-3d" }}
         >
-          <div className="welcome3d-card" dir="ltr">
-            <p
-              className={`welcome3d-kicker${ar ? " welcome3d-kicker-ar" : ""}`}
-              dir={ar ? "rtl" : "ltr"}
-            >
-              {ar ? "أهلًا بيك في" : "WELCOME TO"}
-            </p>
+          <div className="welcome3d-card welcome3d-paper" dir="ltr">
+            {/* Newspaper front page inside the transparent glass card
+                (owner 2026-12-19): same card shape/tilt/float, masthead
+                logo, wanted headline, trio merged in the photo area. */}
+            <div className="paper-meta" dir={ar ? "rtl" : "ltr"}>
+              <span>{ar ? "أهلًا بيك في العصابة" : "WELCOME TO THE GANG"}</span>
+              <span aria-hidden className="paper-meta-dot" />
+              <span className="paper-meta-issue">{ar ? "العدد 01" : "ISSUE 01"}</span>
+            </div>
             <span
               className="welcome3d-logo-wrap"
               role="img"
@@ -119,7 +131,20 @@ export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
                 className="welcome3d-logo"
               />
             </span>
-            <p className="welcome3d-tag">
+            <div className="paper-rule" aria-hidden />
+            <p className="paper-headline" dir={ar ? "rtl" : "ltr"}>
+              {ar ? "مطلوبين في المدينة" : "WANTED IN THE CITY"}
+            </p>
+            <div className="paper-photo">
+              <span className="paper-columns paper-columns-start" aria-hidden>
+                <i /><i /><i /><i /><i /><i />
+              </span>
+              {progress ? <HeroDetective lang={lang} progress={progress} /> : null}
+              <span className="paper-columns paper-columns-end" aria-hidden>
+                <i /><i /><i /><i /><i /><i />
+              </span>
+            </div>
+            <p className="welcome3d-tag paper-deck" dir={ar ? "rtl" : "ltr"}>
               {ar
                 ? "هوية · محتوى · نمو يقاس بالأرقام"
                 : "Identity · Content · Growth you can measure"}
