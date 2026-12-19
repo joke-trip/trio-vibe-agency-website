@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import AutoScroll from "embla-carousel-auto-scroll";
 import type { Lang } from "@/lib/content.types";
-import { BRAND_GROUPS, brandCaptionRepeatsLogo } from "@/lib/brand-groups";
+import { BRAND_GROUPS } from "@/lib/brand-groups";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { AnimatedHeading } from "@/components/ui/motion-extras";
 import { RouteLink as Link } from "@/components/ui/internal-link";
@@ -105,19 +105,19 @@ export function Partners({ lang }: { lang: Lang }) {
   return (
     <section
       id="partners"
-      aria-label={ar ? "علامات من أرشيف أعمالنا" : "Brands from our work archive"}
+      aria-label={ar ? "شركاء العصابة" : "The Gang's Partners"}
       className="relative overflow-hidden section-rhythm-compact"
     >
       <div className="container-site">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="eyebrow">
-              {ar ? "علامات من أرشيف أعمالنا" : "Brands from our work archive"}
+              {ar ? "شركاء العصابة" : "The Gang's Partners"}
             </p>
             <AnimatedHeading
               className="type-card-title mt-1"
               text={
-                ar ? "أعمالها في الأرشيف حسب القطاع." : "Their work is in the archive, by sector."
+                ar ? "أسماء دخلت العصابة وطلعت بأرقام." : "Names that joined the gang and left with numbers."
               }
             />
           </div>
@@ -127,7 +127,7 @@ export function Partners({ lang }: { lang: Lang }) {
         key={lang}
         ref={setViewportRef}
         dir="ltr"
-        className="embla-viewport marquee-viewport partners-viewport relative overflow-hidden py-5 sm:py-6"
+        className="embla-viewport marquee-viewport partners-viewport container-site relative mt-5 overflow-hidden rounded-3xl py-5 sm:mt-6 sm:py-6"
         onMouseEnter={() => setHoverPaused(true)}
         onMouseLeave={() => setHoverPaused(false)}
         onFocus={() => setHoverPaused(true)}
@@ -154,7 +154,7 @@ export function Partners({ lang }: { lang: Lang }) {
                   tabIndex={duplicate ? -1 : undefined}
                   {...(duplicate ? ({ inert: true } as Record<string, unknown>) : {})}
                   aria-label={ar ? `أعمال ${name}` : `${name} work`}
-                  className="partner-card group me-3 flex min-h-[8.5rem] w-[8.75rem] flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-2.5 max-[380px]:me-2.5 max-[380px]:w-[8.25rem] sm:me-4 sm:min-h-40 sm:w-44 sm:px-3 embla-slide"
+                  className="partner-card group me-3 flex h-44 w-[8.75rem] flex-col items-center justify-between gap-1.5 rounded-2xl px-2 py-3 max-[380px]:me-2.5 max-[380px]:w-[8.25rem] sm:me-4 sm:h-48 sm:w-44 sm:px-3 sm:py-3.5 embla-slide"
                 >
                   <BrandLogo
                     brand={brand}
@@ -164,13 +164,19 @@ export function Partners({ lang }: { lang: Lang }) {
                     eager
                     priority={index < 8}
                   />
-                  {/* Caption is the single visible name next to a
-                        mark-only logo; wordmark assets already read as
-                        the name, so their caption stays empty (the
-                        link aria-label still carries the localised
-                        name) instead of printing it twice. */}
-                  <span className="flex min-h-5 max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
-                    {brandCaptionRepeatsLogo(brand.slug, lang) ? "" : name}
+                  {/* Every card carries the same name caption under
+                        the logo (owner 2026-12-19): wordmark assets
+                        previously left this empty while mark-only
+                        logos showed a name, so the strip read as
+                        inconsistent. Fixed caption height
+                        keeps all cards identical. */}
+                  <span
+                    dir={ar ? "rtl" : "ltr"}
+                    className="partner-caption flex min-h-12 max-w-full items-start justify-center text-center text-xs font-semibold leading-4 text-muted-foreground transition-colors duration-200 group-hover:text-primary"
+                  >
+                    <span>
+                      <bdi>{name}</bdi>
+                    </span>
                   </span>
                 </Link>
               );

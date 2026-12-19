@@ -143,6 +143,23 @@ export function Welcome3D({
               />
             </span>
             <div className="paper-rule" aria-hidden />
+            {/* Newspaper index tabs (owner 2026-12-19): identity /
+                content / growth live inside the front page as an
+                index strip, consistent desktop and mobile — the old
+                floating edge chips are gone. */}
+            <div className="paper-index" dir={ar ? "rtl" : "ltr"} aria-hidden>
+              {chips.map((chip, i) => (
+                <span
+                  key={chip}
+                  className={`paper-index-tab${i === stage ? " is-active" : ""}`}
+                >
+                  <bdi dir="ltr" className="paper-index-num">
+                    {`0${i + 1}`}
+                  </bdi>
+                  {chip}
+                </span>
+              ))}
+            </div>
             <div className="paper-grid" dir={ar ? "rtl" : "ltr"}>
               <div className="paper-lede">
                 <p className="paper-kicker" dir={ar ? "rtl" : "ltr"}>
@@ -218,15 +235,6 @@ export function Welcome3D({
                   })}
             />
           </div>
-          {chips.map((chip, i) => (
-            <span
-              key={chip}
-              aria-hidden
-              className={`welcome3d-chip welcome3d-chip-${i}${i === stage ? " is-active" : ""}`}
-            >
-              {chip}
-            </span>
-          ))}
         </motion.div>
       </motion.div>
     </div>

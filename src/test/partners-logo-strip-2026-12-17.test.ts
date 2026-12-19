@@ -62,7 +62,10 @@ describe("partners logo strip ghost names + floating glass cards 2026-12-17", ()
       expect(brandCaptionRepeatsLogo(slug, "ar")).toBe(true);
       expect(brandCaptionRepeatsLogo(slug, "en")).toBe(true);
     }
-    expect(partners).toContain('brandCaptionRepeatsLogo(brand.slug, lang) ? "" : name');
+    // Owner 2026-12-19 superseded suppression: every card shows the
+    // same name caption under the logo for a consistent strip.
+    expect(partners).toContain("partner-caption");
+    expect(partners).not.toContain('brandCaptionRepeatsLogo(brand.slug, lang) ? "" : name');
   });
 
   it("keeps the strip moving with floating transparent glass cards", () => {
@@ -120,8 +123,8 @@ describe("partners compact trust strip 2026-12-17", () => {
     // Owner: the section was oversized; cards shrink and the heading
     // drops a role. The pause/play button is gone entirely
     // (2026-12-19) — no visible motion control in the head row.
-    expect(partners).toContain("min-h-[8.5rem] w-[8.75rem]");
-    expect(partners).toContain("sm:min-h-40 sm:w-44");
+    expect(partners).toContain("h-44 w-[8.75rem]");
+    expect(partners).toContain("sm:h-48 sm:w-44");
     expect(partners).toContain('className="type-card-title mt-1"');
     expect(partners).not.toContain("Pause logo strip");
     expect(partners).not.toContain("userPaused");

@@ -54,6 +54,6 @@ describe("cleanup round 2026-12-17", () => {
 
   it("never clamps partner names", () => {
     expect(partners).not.toContain("line-clamp");
-    expect(partners).toContain("min-h-[8.5rem]");
+    expect(partners).toContain("h-44");
   });
 });

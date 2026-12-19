@@ -20,12 +20,15 @@ import { heroTrio480, heroTrio720 } from "./hero-trio-image";
  * offscreen and while the tab is hidden (CSS).
  */
 
-// Cigar-tip positions inside the trimmed artwork (1231x817), measured on
-// the cut-out: left man, centre man (cigar at his mouth), right man.
+// Cigar-tip positions inside the trimmed artwork (1231x817), re-measured
+// on the current cut-out 2026-12-19: left man, centre man (cigar at his
+// mouth), right man. Percentages of the scene box, which is also the
+// photo box inside the newspaper card, so the emitters ride the photo
+// at every size instead of staying at the old below-card coordinates.
 const CIGARS = [
-  { left: "18.5%", top: "61.8%", delay: "0s" },
-  { left: "49.6%", top: "44.7%", delay: "1.4s" },
-  { left: "83.5%", top: "61.4%", delay: "2.7s" },
+  { left: "17.8%", top: "61.8%", delay: "0s" },
+  { left: "49.8%", top: "43.6%", delay: "1.4s" },
+  { left: "83.2%", top: "61.4%", delay: "2.7s" },
 ] as const;
 
 export function HeroDetective({
@@ -117,13 +120,17 @@ export function HeroDetective({
             <span
               key={cigar.left}
               aria-hidden
-              className="hero-trio-smoke pointer-events-none absolute"
-              style={{ left: cigar.left, top: cigar.top }}
+              className="hero-trio-smoke pointer-events-none absolute inset-0"
             >
               {/* Realistic wisps: tapered S-curve strokes, wave-warped and
                   blurred (the After Effects stroke+wave+blur recipe in SVG),
                   drawn/dissipated by dash offset — not oval blobs. */}
-              <svg viewBox="0 0 60 340" className="hero-trio-wisps" focusable="false">
+              <svg
+                viewBox="0 0 60 340"
+                className="hero-trio-wisps"
+                style={{ left: cigar.left, top: cigar.top }}
+                focusable="false"
+              >
                 <defs>
                   <linearGradient id={`tv-smoke-${ci}`} x1="0" y1="1" x2="0" y2="0">
                     <stop offset="0%" stopColor="rgb(240 234 226)" stopOpacity="0.95" />

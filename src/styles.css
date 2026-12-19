@@ -6716,7 +6716,7 @@ html.tab-hidden .hero-ticker-track { animation-play-state: paused; }
      rises past the top edge (overflow stays visible on the frame). */
   .paper-photo { margin-top: 0.6rem; }
   #top .paper-photo .hero-trio {
-    --trio-w: min(368px, 100%);
+    --trio-w: min(368px, 92vw);
     width: 100%;
     height: calc(min(368px, 92vw) * 0.8);
     border-radius: 0.7rem;
@@ -6942,4 +6942,137 @@ html[dir="rtl"] #top .paper-headline-slot h1 .headline-accent::after {
     animation: none !important;
     transform: rotate(-1.1deg) scaleX(1);
   }
+}
+
+/* --- Smoke anchoring fix (owner 2026-12-19) ---
+   Root causes: (1) on mobile --trio-w used a 100% percentage, and a
+   percentage inside calc() for the wisps' width/height resolved
+   against the zero-size emitter span, collapsing the smoke SVG to
+   0x0 — it never moved with the photo because it had no size at
+   all; (2) the float animation sat on the figure alone, so the
+   photo drifted ±5px/0.35deg while the smoke stayed behind.
+   Now each smoke layer is a full-scene overlay and the wisp SVG is
+   positioned by cigar-tip percentages of the scene/photo box with
+   a percentage width + fixed aspect ratio (no var() length math),
+   and the float rides the whole scene so figure and smoke move as
+   one. Transform/opacity only (animation-performance). */
+.hero-trio-scene {
+  animation: tvTrioFloat 5.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.hero-trio-figure { animation: none; }
+.hero-trio-smoke { width: auto; height: auto; overflow: visible; }
+#top .paper-photo .hero-trio-wisps,
+.hero-trio-wisps {
+  position: absolute;
+  left: auto;
+  bottom: auto;
+  width: 11%;
+  height: auto;
+  aspect-ratio: 60 / 340;
+  translate: -50% -98%;
+  overflow: visible;
+}
+@media (max-width: 640px) {
+  #top .paper-photo .hero-trio { --trio-w: min(368px, 92vw); }
+  #top .paper-photo .hero-trio-wisps { width: 11.5%; }
+}
+html.tab-hidden .hero-trio-scene { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-trio-scene { animation: none !important; }
+}
+
+/* --- Partners slider consistency (owner 2026-12-19) ---
+   The strip no longer runs full-bleed edge to edge: it sits inside
+   the site container aligned with the heading and other sections,
+   framed as one panel with soft edge fades. Every card is the same
+   size with the same logo box and a name caption under every logo. */
+#partners .partners-viewport {
+  border: 1px solid rgb(255 255 255 / 0.09);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 24px 48px -32px rgb(0 0 0 / 0.9);
+}
+#partners .partners-viewport::before,
+#partners .partners-viewport::after { width: 3.5rem; }
+#partners .partners-viewport::before {
+  background: linear-gradient(90deg, rgb(5 4 3 / 0.92), transparent);
+}
+#partners .partners-viewport::after {
+  background: linear-gradient(270deg, rgb(5 4 3 / 0.92), transparent);
+}
+@media (max-width: 640px) {
+  #partners .partners-viewport::before,
+  #partners .partners-viewport::after { width: 2.25rem; }
+}
+.partner-caption {
+  width: 100%;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgb(255 255 255 / 0.09);
+}
+
+/* --- Desktop newspaper card = header width (owner 2026-12-19) ---
+   Desktop only: the card edges align with the header bar container
+   (80rem page container, 92rem from 1536px where the header widens).
+   The card carries translateZ(28px) in a 1200px perspective, which
+   scales it by 1200/1172, so the layout width is pre-divided by
+   that factor and the painted edges land on the header edges.
+   Explicit physical margins centre it even though it is wider than
+   its hero-main parent (auto margins collapse in RTL there).
+   Mobile rules are untouched. */
+@media (min-width: 1024px) {
+  #top .hero-main .welcome3d-paper {
+    width: calc(min(calc(100vw - 3rem), 80rem) * 0.9767);
+    margin-left: calc((100% - min(calc(100vw - 3rem), 80rem) * 0.9767) / 2);
+    margin-right: calc((100% - min(calc(100vw - 3rem), 80rem) * 0.9767) / 2);
+  }
+}
+@media (min-width: 1536px) {
+  #top .hero-main .welcome3d-paper {
+    width: calc(min(calc(100vw - 4rem), 92rem) * 0.9767);
+    margin-left: calc((100% - min(calc(100vw - 4rem), 92rem) * 0.9767) / 2);
+    margin-right: calc((100% - min(calc(100vw - 4rem), 92rem) * 0.9767) / 2);
+  }
+}
+
+/* Newspaper index tabs (owner 2026-12-19): identity/content/growth
+   as an index strip inside the front page, same on desktop and
+   mobile; the floating edge chips are removed. */
+.paper-index {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+.paper-index-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.85rem;
+  border: 1px solid oklch(81.2% 0.135 62/0.35);
+  border-top: 2px solid oklch(72.3% 0.181 48.5/0.55);
+  border-radius: 0.35rem 0.35rem 0.6rem 0.6rem;
+  background: linear-gradient(180deg, oklch(72.3% 0.181 48.5/0.12), oklch(10% 0.01 45/0.45));
+  font-family: var(--type-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: oklch(90% 0.03 70/0.92);
+  white-space: nowrap;
+}
+.paper-index-tab.is-active {
+  border-color: oklch(72.3% 0.181 48.5/0.75);
+  background: linear-gradient(180deg, oklch(72.3% 0.181 48.5/0.28), oklch(58.6% 0.171 39/0.18));
+  color: #fff7ed;
+}
+.paper-index-num {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--brand-orange-soft);
+}
+@media (max-width: 640px) {
+  .paper-index { gap: 0.4rem; margin-top: 0.55rem; }
+  .paper-index-tab { padding: 0.28rem 0.65rem; font-size: 0.74rem; }
 }
