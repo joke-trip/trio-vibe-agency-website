@@ -7,7 +7,6 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/content.types";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
@@ -20,17 +19,7 @@ import { LOGO_DATA_URI } from "@/lib/logo-data";
  * mobile feels alive without input. Transform/opacity only; fully static
  * for reduced motion.
  */
-export function Welcome3D({
-  lang,
-  stage = 0,
-  paused: pausedProp,
-  onPausedChange,
-}: {
-  lang: Lang;
-  stage?: number;
-  paused?: boolean;
-  onPausedChange?: (paused: boolean) => void;
-}) {
+export function Welcome3D({ lang, stage = 0 }: { lang: Lang; stage?: number }) {
   const ar = lang === "ar";
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
@@ -46,14 +35,10 @@ export function Welcome3D({
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  // Visible pause control for the whole scene; the first touch also stops
-  // the autonomous drift for good, so the scene never fights the finger.
-  const [internalPaused, setInternalPaused] = useState(false);
-  const userPaused = pausedProp ?? internalPaused;
-  const setUserPaused = (next: boolean) => {
-    setInternalPaused(next);
-    onPausedChange?.(next);
-  };
+  // No visible pause control (owner, 2026-12-19): the scene is static
+  // under prefers-reduced-motion and its CSS animation pauses while
+  // offscreen (welcome3d-paused below); touch drag tilts and springs
+  // back on release, so it never fights the finger.
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
   const rotateY = useSpring(useTransform(px, [0, 1], [-5, 5]), {
@@ -67,20 +52,12 @@ export function Welcome3D({
     mass: 0.5,
   });
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const scrollRotate = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [reduced || userPaused ? 0 : -2, reduced || userPaused ? 0 : 2],
-  );
-  const layerY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [reduced || userPaused ? 0 : 6, reduced || userPaused ? 0 : -6],
-  );
+  const scrollRotate = useTransform(scrollYProgress, [0, 1], [reduced ? 0 : -2, reduced ? 0 : 2]);
+  const layerY = useTransform(scrollYProgress, [0, 1], [reduced ? 0 : 6, reduced ? 0 : -6]);
   const sheenX = useTransform(px, [0, 1], ["-45%", "45%"]);
   const chips = ar ? ["الهوية", "المحتوى", "النمو"] : ["Identity", "Content", "Growth"];
   const pointerDown = useRef(false);
-  const paused = userPaused || !inView;
+  const paused = !inView;
   const release = () => {
     pointerDown.current = false;
     // Spring back to centre — touch must never leave the hologram stuck tilted.
@@ -89,7 +66,7 @@ export function Welcome3D({
   };
   const onPointer = (e: React.PointerEvent) => {
     if (e.pointerType === "touch" && !pointerDown.current) return; // never fight vertical scroll
-    if (reduced || userPaused || !ref.current) return;
+    if (reduced || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     if (!Number.isFinite(e.clientX) || !rect.width) return;
     px.set(Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)));
@@ -113,15 +90,11 @@ export function Welcome3D({
     >
       <motion.div
         className="welcome3d-scene"
-        style={reduced || userPaused ? {} : { rotateX, rotateY, transformStyle: "preserve-3d" }}
+        style={reduced ? {} : { rotateX, rotateY, transformStyle: "preserve-3d" }}
       >
         <motion.div
           className="welcome3d-scroll"
-          style={
-            reduced || userPaused
-              ? {}
-              : { rotateZ: scrollRotate, y: layerY, transformStyle: "preserve-3d" }
-          }
+          style={reduced ? {} : { rotateZ: scrollRotate, y: layerY, transformStyle: "preserve-3d" }}
         >
           <span aria-hidden className="welcome3d-floor" />
           <span aria-hidden className="welcome3d-ring welcome3d-ring-a" />
@@ -165,8 +138,7 @@ export function Welcome3D({
               <i />
             </span>
             {/* Sheen sits behind the card content (z-index in styles.css)
-                so it never washes over the inner logo, and it fades out
-                on pause instead of freezing over it. */}
+                so it never washes over the inner logo. */}
             <motion.span
               aria-hidden
               className="welcome3d-sheen"
@@ -175,40 +147,10 @@ export function Welcome3D({
                 : {
                     style: { x: sheenX },
                     initial: false,
-                    animate: { opacity: userPaused ? 0 : 0.32 },
+                    animate: { opacity: 0.32 },
                     transition: { duration: 0.35 },
                   })}
             />
-            {/* Pause control lives inside the card's bottom-start edge
-                (dir set explicitly: the card itself is dir="ltr"), in the
-                reserved strip clear of the tagline and chart. */}
-            <button
-              type="button"
-              dir={ar ? "rtl" : "ltr"}
-              aria-pressed={userPaused}
-              aria-label={
-                userPaused
-                  ? ar
-                    ? "تشغيل حركة الترحيب"
-                    : "Play welcome animation"
-                  : ar
-                    ? "إيقاف حركة الترحيب"
-                    : "Pause welcome animation"
-              }
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={() => {
-                setUserPaused(!userPaused);
-                px.set(0.5);
-                py.set(0.5);
-              }}
-              className="btn-icon absolute bottom-3 start-3 z-20 backdrop-blur-md"
-            >
-              {userPaused ? (
-                <Play aria-hidden className="size-5" />
-              ) : (
-                <Pause aria-hidden className="size-5" />
-              )}
-            </button>
           </div>
           {chips.map((chip, i) => (
             <span

@@ -298,11 +298,11 @@ export function AboutPage({ lang }: { lang: Lang }) {
             <p className="tag-outline min-h-9 px-4">{t.eyebrow}</p>
             <h1 className="type-display mt-4 max-w-3xl">{t.title}</h1>
             <p className="type-lead mt-4 max-w-2xl text-muted-foreground">{t.intro}</p>
-            <div className="mt-6 grid sm:flex sm:flex-wrap gap-4">
-              <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <Cta href={`/${lang}/contact`} className="min-w-0 flex-1 px-4 sm:flex-none sm:px-7">
                 {t.start}
               </Cta>
-              <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">
+              <Cta href={`/${lang}/work`} secondary className="min-w-0 flex-1 px-4 sm:flex-none sm:px-7">
                 {t.work}
               </Cta>
             </div>
@@ -495,9 +495,12 @@ export function AboutPage({ lang }: { lang: Lang }) {
 
       <section className="container-site section-rhythm-compact">
         <SectionHeading eyebrow={t.numbersEyebrow} title={t.numbersTitle} />
-        <Stagger className="results-strip grid grid-cols-2 gap-x-2 gap-y-7 px-3 py-7 sm:gap-x-6 sm:px-8 sm:py-9 lg:grid-cols-4 lg:py-10">
+        <Stagger className="grid-cards grid grid-cols-2 border-y border-border lg:grid-cols-4">
           {t.stats.map((stat, index) => (
-            <StaggerItem key={stat.label} className="text-center">
+            <StaggerItem
+              key={stat.label}
+              className={`spotlight border-border p-5 sm:p-7 lg:p-8 ${index % 2 === 0 ? "border-e" : ""} ${index < 2 ? "border-b lg:border-b-0" : ""} ${index < 3 ? "lg:border-e" : "lg:border-e-0"}`}
+            >
               <p className="stat-value font-display font-bold text-primary">
                 <Counter
                   value={stat.value}
@@ -508,9 +511,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
                   lang={lang}
                 />
               </p>
-              <p className="mt-2 text-[13px] font-medium leading-6 text-muted-foreground sm:text-sm">
-                {stat.label}
-              </p>
+              <p className="mt-3 text-sm font-semibold leading-6">{stat.label}</p>
             </StaggerItem>
           ))}
         </Stagger>
@@ -555,11 +556,11 @@ export function AboutPage({ lang }: { lang: Lang }) {
           <p className="eyebrow relative z-10">{t.ctaEyebrow}</p>
           <h2 className="type-title relative z-10 mx-auto mt-4 max-w-3xl">{t.ctaTitle}</h2>
           <p className="relative z-10 mx-auto mt-5 max-w-2xl text-muted-foreground">{t.ctaBody}</p>
-          <div className="relative z-10 mt-8 grid sm:flex sm:flex-wrap sm:justify-center gap-4">
-            <Cta href={`/${lang}/contact`} className="w-full sm:w-auto">
+          <div className="relative z-10 mt-6 flex flex-wrap justify-center gap-2.5">
+            <Cta href={`/${lang}/contact`} className="min-w-0 flex-1 px-4 sm:flex-none sm:px-7">
               {t.start}
             </Cta>
-            <Cta href={`/${lang}/work`} secondary className="w-full sm:w-auto">
+            <Cta href={`/${lang}/work`} secondary className="min-w-0 flex-1 px-4 sm:flex-none sm:px-7">
               {t.work}
             </Cta>
           </div>

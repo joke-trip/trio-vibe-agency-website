@@ -42,10 +42,16 @@ describe("visual mess remnants 2026-12-17", () => {
     expect(read("src/components/sections/contact/contact-form.tsx")).toContain("\\u2066");
   });
 
-  it("testimonial touch scroll does not latch pause; header active is exact", () => {
+  it("testimonial pointer drag pauses transiently, never latches; header active is exact", () => {
     const testimonials = read("src/components/sections/testimonials/index.tsx");
     expect(testimonials).not.toContain('event.pointerType === "touch"');
-    expect(testimonials).toContain("if (moved.current) setUserPaused(true)");
+    // No pause button and no latch (owner, 2026-12-19): pointer down
+    // pauses, pointer up/cancel (incl. vertical-scroll cancel)
+    // resumes — nothing needs a Play button to undo it.
+    expect(testimonials).not.toContain("setUserPaused");
+    expect(testimonials).not.toContain("dragStartX");
+    expect(testimonials).toContain("setDragPaused(true)");
+    expect(testimonials).toContain("setDragPaused(false)");
     const header = read("src/components/layout/site-header.tsx");
     expect(header.match(/activeOptions=\{\{ exact: true \}\}/g)).toHaveLength(2);
   });

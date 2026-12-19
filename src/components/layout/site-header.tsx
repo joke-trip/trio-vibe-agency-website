@@ -10,13 +10,11 @@ import { localized } from "@/lib/content.types";
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { Cta } from "@/components/ui/cta";
 
-// Investigation-board header: glass evidence panel on desktop with case-file
-// numbers, an orange thread + pin indicator that slides (transform only) to the
-// active / hovered link, an orange glow that trails the cursor, and a
-// Portfolio dropdown previewing the sector case files. Mobile keeps the
-// full-screen drawer, now with an evidence-tape strip, a vertical orange thread
-// through pinned case numbers. Language toggle stays visible, links are
-// min-h-11 (44px), everything is reduced-motion safe and RTL/LTR aware.
+// Header: glass panel on desktop (unchanged) with an orange thread indicator
+// and a Portfolio dropdown. Mobile is a compact full-screen gang-luxury menu:
+// black/orange, elegant list, no detective/case-file remnants, transform/opacity
+// animation only. Language toggle stays visible, links are >=44px, everything
+// is reduced-motion safe and RTL/LTR aware.
 // Arabic counted nouns via CLDR plural categories (same pattern as
 // src/lib/url.ts): 1 قطاع، 2 قطاع، 3-10 قطاعات، 11-99 قطاعًا، 100+ قطاع.
 const arPlural = new Intl.PluralRules("ar");
@@ -45,16 +43,6 @@ const sectorWord = (n: number, ar: boolean) =>
     other: "قطاع",
     enOne: "sector",
     enMany: "sectors",
-  });
-const pageWord = (n: number, ar: boolean) =>
-  countedWord(n, ar, {
-    one: "صفحة",
-    two: "صفحة",
-    few: "صفحات",
-    many: "صفحةً",
-    other: "صفحة",
-    enOne: "page",
-    enMany: "pages",
   });
 
 export function SiteHeader({ shell }: { shell: ShellContent }) {
@@ -246,7 +234,8 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         sectors: "معرض الأعمال حسب القطاع",
         menu: "القائمة",
         allWork: "كل معرض الأعمال",
-        tape: "أدلة — ملفات القضايا — TRIO VIBE — ",
+        family: "العصابة",
+        welcome: "أهلًا بيك في العصابة",
         current: "أنت هنا",
         skip: "تخطَّ إلى المحتوى",
       }
@@ -262,7 +251,8 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         sectors: "Portfolio by sector",
         menu: "Menu",
         allWork: "All Portfolio",
-        tape: "EVIDENCE — CASE FILES — TRIO VIBE — ",
+        family: "The Family",
+        welcome: "Welcome to the family",
         current: "You are here",
         skip: "Skip to content",
       };
@@ -754,33 +744,21 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                     }
               }
               transition={{ duration: reduced ? 0 : 0.16, ease }}
-              className="mobile-menu hdr-menu pointer-events-auto fixed inset-0 z-50 flex h-dvh flex-col overflow-y-auto overscroll-contain bg-[#050403] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(6rem+env(safe-area-inset-top))] sm:px-8 lg:hidden"
+              className="mobile-menu hdr-menu pointer-events-auto fixed inset-0 z-50 flex h-dvh flex-col overflow-y-auto overscroll-contain bg-[#050403] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(5.75rem+env(safe-area-inset-top))] sm:px-8 lg:hidden"
             >
-              <div aria-hidden dir="ltr" className="hdr-tape">
-                <span className="hdr-tape-track">
-                  <span>{labels.tape.repeat(4)}</span>
-                  <span>{labels.tape.repeat(4)}</span>
-                </span>
-              </div>
-              <p className="eyebrow mb-1 mt-3 flex items-center gap-3">
-                <span className="min-w-0">
-                  {labels.current}: <span className="text-foreground">{currentLabel}</span>
-                </span>
-                <span
-                  aria-hidden
-                  className="hdr-case-no hdr-case-no-lg ms-auto inline-flex items-baseline gap-1"
-                >
-                  <bdi dir="ltr">{String(links.length).padStart(2, "0")}</bdi>
-                  <span>{pageWord(links.length, ar)}</span>
-                </span>
+              <p className="hdr-menu-eyebrow" aria-hidden>
+                <span dir="ltr">TRIO VIBE</span>
+                <span className="hdr-menu-eyebrow-dot" />
+                <span>{labels.family}</span>
               </p>
+              <p className="hdr-menu-welcome">{labels.welcome}</p>
               <div className="hdr-menu-links relative flex flex-col [&>*]:shrink-0">
                 {links.map((link, index) => (
                   <motion.div
                     key={link.href}
-                    initial={reduced ? false : { opacity: 0, y: 22 }}
+                    initial={reduced ? false : { opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: reduced ? 0 : 0.04 + index * 0.04, duration: 0.3, ease }}
+                    transition={{ delay: reduced ? 0 : 0.03 + index * 0.025, duration: 0.22, ease }}
                   >
                     <Link
                       to={link.to}
@@ -788,31 +766,28 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                       activeOptions={{ exact: true }}
                       onClick={closeMenu}
                       aria-current={isActive(link.href) ? "page" : undefined}
-                      className={`hdr-menu-link group relative flex min-h-11 items-center gap-3 border-b border-border py-1.5 pe-3 ps-11 font-display text-[1.25rem] font-bold leading-tight ${isActive(link.href) ? "is-active border-transparent" : "text-foreground"}`}
+                      className={`hdr-menu-link group relative flex min-h-[52px] items-center gap-3 px-1 font-display text-[1.125rem] font-bold leading-tight ${isActive(link.href) ? "is-active" : "text-foreground"}`}
                     >
-                      <span aria-hidden className="hdr-menu-pin" />
-                      <span aria-hidden dir="ltr" className="hdr-case-no hdr-case-no-menu">
-                        {caseNo(index)}
-                      </span>
+                      <span aria-hidden className="hdr-menu-dot" />
                       <span className="min-w-0 flex-1">{link.label}</span>
                       <ArrowUpRight
                         aria-hidden
-                        className={`size-6 shrink-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100 ${isActive(link.href) ? "text-primary-foreground opacity-100" : "text-primary opacity-0"}`}
+                        className={`size-5 shrink-0 text-primary transition-opacity duration-200 rtl:-scale-x-100 ${isActive(link.href) ? "opacity-100" : "opacity-35 group-hover:opacity-100 group-focus-visible:opacity-100"}`}
                       />
                     </Link>
                   </motion.div>
                 ))}
               </div>
               <motion.div
-                initial={reduced ? false : { opacity: 0, y: 18 }}
+                initial={reduced ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: reduced ? 0 : 0.3, duration: 0.3, ease }}
-                className="mt-4"
+                transition={{ delay: reduced ? 0 : 0.22, duration: 0.22, ease }}
+                className="mt-5"
               >
-                <Cta href={`/${lang}/contact`} onClick={closeMenu} className="w-full">
+                <Cta href={`/${lang}/contact`} onClick={closeMenu} className="hdr-menu-cta w-full">
                   {labels.start}
                 </Cta>
-                <div className="mt-4 grid grid-cols-2 gap-3">
+                <div className="mt-3 grid grid-cols-2 gap-3">
                   {whatsappDigits ? (
                     <a
                       href={`https://wa.me/${whatsappDigits}`}
@@ -822,7 +797,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                         trackEvent("whatsapp_click", { location: "mobile_menu" });
                         closeMenu();
                       }}
-                      className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#14100c] text-foreground px-4 text-sm font-semibold btn-secondary"
+                      className="hdr-menu-contact flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold"
                     >
                       <WhatsAppIcon className="size-5 text-primary" />
                       {ar ? "واتساب" : "WhatsApp"}
@@ -832,7 +807,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                     <a
                       href={`mailto:${shell.contact.email}`}
                       onClick={closeMenu}
-                      className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#14100c] text-foreground px-4 text-sm font-semibold btn-secondary"
+                      className="hdr-menu-contact flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold"
                     >
                       <Mail className="size-5 text-primary" />
                       {ar ? "البريد" : "Email"}
@@ -840,30 +815,6 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                   ) : null}
                 </div>
               </motion.div>
-              {sectors.length ? (
-                <div className="menu-sectors border-b border-border py-3">
-                  <p className="eyebrow mb-3">{labels.sectors}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {sectors.map((sector, sectorIndex) => (
-                      <Link
-                        key={sector.slug}
-                        to="/$lang/work/$sector"
-                        params={{ lang, sector: sector.slug }}
-                        onClick={closeMenu}
-                        aria-current={
-                          pathname === `/${lang}/work/${sector.slug}` ? "page" : undefined
-                        }
-                        className="hdr-sector-chip flex min-h-11 items-center gap-1.5 rounded-full bg-[#14100c] text-foreground px-3 py-1.5 text-sm font-medium btn-secondary"
-                      >
-                        <span aria-hidden dir="ltr" className="hdr-case-no">
-                          {caseNo(sectorIndex)}
-                        </span>
-                        <bdi>{localized(sector, "name", lang)}</bdi>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
             </motion.nav>
           </>
         ) : null}

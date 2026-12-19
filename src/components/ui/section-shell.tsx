@@ -4,6 +4,11 @@ import { AnimatedHeading } from "./motion-extras";
 // Section heading block: eyebrow + title + lead. The title owns the
 // section-heading motion alone — no Reveal wrapper around it (that was
 // the double-motion defect). Eyebrow and lead are static by rule.
+// Rhythm comes from the section tokens (--section-pad /
+// --section-pad-compact / --section-head-gap in styles.css); the
+// data-tv-section-shell marker is the choreography anchor
+// (src/components/ui/scroll-choreography.tsx) — decorative layers
+// inside may parallax, the heading block itself never scrubs.
 // A leading case number or range ("02 — Sectors", "01 — 04") is isolated
 // LTR so RTL bidi never renders it reversed ("04 — 01").
 function EyebrowText({ text }: { text: string }) {
@@ -43,6 +48,8 @@ export function SectionShell({
   return (
     <section
       id={id}
+      data-tv-section-shell=""
+      data-tv-density={density}
       className={`section-shell relative ${density === "compact" ? "section-rhythm-compact" : "section-rhythm"} ${className}`}
     >
       <div className="container-site">

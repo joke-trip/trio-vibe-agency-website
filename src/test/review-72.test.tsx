@@ -123,9 +123,9 @@ describe("review 7.2 pricing teaser", () => {
   ];
   it("shows duration, exclusions and why ranges overlap on the home teaser", () => {
     render(<PricingSection teaser lang="en" plans={plans} />);
-    expect(screen.getAllByText(/Duration:/).length).toBe(3);
-    expect(screen.getAllByText(/Not included:/).length).toBe(3);
-    expect(screen.getByText(/ranges overlap because the scope differs/)).toBeInTheDocument();
+    expect(screen.getAllByText(/^Duration$/).length).toBe(3);
+    expect(screen.getAllByText(/^Not included$/).length).toBe(3);
+    expect(screen.getByText(/Ranges overlap because scope differs/)).toBeInTheDocument();
     expect(screen.getByText("06 — Pricing")).toBeInTheDocument();
   });
 });

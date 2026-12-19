@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MOTION } from "@/lib/motion";
+import { registerScrollReveal } from "@/lib/gsap";
 
 // One easing for the whole site, single-sourced from the motion tokens.
 export const EASE = MOTION.ease.out;
@@ -15,6 +16,9 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : use
  * is already in view, jumped past, restored by Back, or swapped in by a
  * language switch is shown complete immediately — it can never sit
  * hidden inside the viewport. No Reveal wrapper may surround it.
+ * Trigger engine: IntersectionObserver until the idle-loaded GSAP
+ * ScrollTrigger engine takes over still-armed headings
+ * (src/lib/gsap.ts); Motion animates the words either way, once.
  */
 export function AnimatedHeading({
   text,
@@ -70,7 +74,20 @@ export function AnimatedHeading({
     if (io) io.observe(el);
     else show();
     window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    const unregister = done
+      ? () => undefined
+      : registerScrollReveal({
+          el,
+          show,
+          viewportFactor: MOTION.trigger.headingViewport,
+          fraction: MOTION.trigger.headingFraction,
+          onTakeover: () => {
+            io?.disconnect();
+            window.removeEventListener("scroll", onScroll, true);
+          },
+        });
     return () => {
+      unregister();
       io?.disconnect();
       window.removeEventListener("scroll", onScroll, true);
     };

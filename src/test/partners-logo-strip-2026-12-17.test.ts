@@ -7,6 +7,7 @@ const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 const css = read("src/styles.css");
 const brandLogo = read("src/components/ui/brand-logo.tsx");
 const partners = read("src/components/sections/partners/index.tsx");
+const emblaCss = read("src/components/ui/embla.css");
 
 describe("partners logo strip ghost names + floating glass cards 2026-12-17", () => {
   it("shows only the mark region where the asset bakes in the name", () => {
@@ -65,15 +66,21 @@ describe("partners logo strip ghost names + floating glass cards 2026-12-17", ()
   });
 
   it("keeps the strip moving with floating transparent glass cards", () => {
-    // Three identical groups, each travelling exactly one group width:
-    // group width (compact cards: ~3344px mobile / ~4224px desktop incl. gaps)
-    // exceeds every viewport up to 1920, so coverage never lapses, and
-    // no animated layer is wider than one group (iOS tile blanking).
+    // Embla AutoScroll loop (replacing the CSS marquee): three copies
+    // of the brand set as individual slides, so the loop always has
+    // content covering the viewport at every phase (one set is
+    // ~3344px mobile / ~4224px desktop incl. gaps), duplicates stay
+    // aria-hidden/inert, and the row is drag-free draggable.
     expect(partners).toContain("{[0, 1, 2].map((copy)");
-    expect(partners).toContain("marquee-group flex shrink-0");
-    expect(css).toContain("transform: translate3d(-100%, 0, 0)");
-    expect(css).toContain(".marquee-group {\n  animation: marquee-ltr 70s linear infinite;");
-    expect(css).toContain(".marquee-track.is-paused .marquee-group");
+    expect(partners).toContain("embla-container");
+    expect(partners).toContain("AutoScroll");
+    expect(partners).toContain("loop: true");
+    expect(partners).toContain("dragFree: true");
+    expect(partners).toContain("inert: true");
+    expect(partners).not.toContain("marquee-group");
+    expect(emblaCss).toContain(".embla-viewport");
+    expect(emblaCss).toContain("overflow: hidden");
+    expect(emblaCss).toContain("touch-action: pan-y pinch-zoom");
     // Owner-rejected contiguous dark tiles stay gone: cards float with
     // breathing room, transparent glass, lit rim and depth shadow, and
     // the logo itself sits on no solid plate.
@@ -109,21 +116,24 @@ describe("partners logo strip ghost names + floating glass cards 2026-12-17", ()
 });
 
 describe("partners compact trust strip 2026-12-17", () => {
-  it("keeps cards compact and the pause control icon-only", () => {
-    // Owner: the section was oversized and the text pause button ate a
-    // layout row. Cards shrink, heading drops a role, and pause/play is
-    // a 44px icon button in the head row with the label in aria-label.
+  it("keeps cards compact and has no pause button", () => {
+    // Owner: the section was oversized; cards shrink and the heading
+    // drops a role. The pause/play button is gone entirely
+    // (2026-12-19) — no visible motion control in the head row.
     expect(partners).toContain("min-h-[8.5rem] w-[8.75rem]");
     expect(partners).toContain("sm:min-h-40 sm:w-44");
     expect(partners).toContain('className="type-card-title mt-1"');
-    expect(partners).toContain("grid size-11 shrink-0 place-items-center rounded-full");
-    expect(partners).toContain("aria-label={");
+    expect(partners).not.toContain("Pause logo strip");
+    expect(partners).not.toContain("userPaused");
+    expect(partners).not.toContain("aria-pressed");
     expect(partners).not.toContain("min-h-11 shrink-0 items-center gap-2");
     expect(brandLogo).toContain('"strip"');
     expect(brandLogo).toContain("h-20 w-[7.5rem]");
-    // Pause behaviour itself is unchanged: hover/focus/touch + button.
+    // Invisible pause behaviour remains and self-resumes:
+    // hover/focus/touch (touch ends -> resumes), shared marquee pace.
     expect(partners).toContain("onMouseEnter={() => setHoverPaused(true)}");
     expect(partners).toContain("onTouchStart={() => setTouchPaused(true)}");
-    expect(partners).toContain("aria-pressed={controlPaused}");
+    expect(partners).toContain("onTouchEnd={() => setTouchPaused(false)}");
+    expect(partners).toContain("speed: SLIDER_MOTION.autoScrollSpeed");
   });
 });

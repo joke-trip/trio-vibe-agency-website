@@ -1,0 +1,157 @@
+/* Embla Carousel scaffolding for the home sliders (service case files,
+   testimonials, partners logo strip, sectors wall). Kept out of
+   styles.css: the legacy marquee/sector-wall keyframes there are no
+   longer what moves these rows — Embla transforms the container — so
+   the few rules below only set up the viewport/container/slide boxes
+   Embla expects and neutralise the old reduced-motion fallbacks that
+   assumed a CSS-animated track. Brand colours come from the existing
+   tokens/classes on the slides themselves; nothing new is invented. */
+
+.embla-viewport {
+  overflow: hidden;
+  cursor: grab;
+}
+
+.embla-viewport:active {
+  cursor: grabbing;
+}
+
+.embla-container {
+  display: flex;
+  /* Horizontal drags belong to Embla; vertical page scroll and
+     pinch-zoom stay with the browser (Embla v8 expects this). */
+  touch-action: pan-y pinch-zoom;
+}
+
+.embla-slide {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.embla-slide-full {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+/* Native image drag would fight Embla's pointer drag. */
+.embla-container img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Testimonials: the viewport height follows the tallest visible card;
+   ease between heights instead of jumping on select. */
+.embla-height-anim {
+  transition: height 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Legacy reduced-motion fallbacks in styles.css turned these viewports
+   into manually scrollable rows and hid the duplicate marquee groups,
+   because the CSS animation stopped. Under Embla there is no CSS
+   animation to stop: autoscroll/autoplay are disabled in JS and the
+   row stays drag/swipe/keyboard navigable, so the viewport must stay
+   overflow-hidden with no inline padding offset. The doubled class
+   selectors outrank the single-class legacy rules in styles.css. */
+@media (prefers-reduced-motion: reduce) {
+  .partners-viewport.embla-viewport,
+  .sector-wall-row.embla-viewport {
+    overflow: hidden;
+    padding-inline: 0;
+    scroll-snap-type: none;
+  }
+
+  .embla-height-anim {
+    transition: none;
+  }
+}
+
+/* --- Below-hero slider organisation (2026-12-19) --------------------
+   Same scope as the redesign block at the end of styles.css: the hero
+   is section#top inside main.home-page, so `.home-page > :not(#top)`
+   covers only the sliders below it (partners, testimonials, sectors,
+   services). One slide gap, one dot/progress treatment, one easing;
+   arrows are the shared .btn-icon family in styles.css. */
+
+.embla-height-anim {
+  transition: height 0.5s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* Slide air: testimonials carry their gap as inline-end padding,
+   partner/sector cards as inline-end margin — one value for all. */
+.home-page > :not(#top) #testimonials .embla-slide {
+  padding-inline-end: 1rem;
+}
+.home-page > :not(#top) :is(.partner-card, .sector-wall-card) {
+  margin-inline-end: 1rem;
+}
+@media (min-width: 640px) {
+  .home-page > :not(#top) #testimonials .embla-slide {
+    padding-inline-end: 1.25rem;
+  }
+  .home-page > :not(#top) :is(.partner-card, .sector-wall-card) {
+    margin-inline-end: 1.25rem;
+  }
+}
+
+/* Services slide: roomier panel padding, bottom lane kept clear for
+   the progress segments. */
+.home-page > #service-files .service-slide {
+  padding-inline: clamp(1.5rem, 6vw, 3.5rem);
+  padding-top: clamp(2.5rem, 6vw, 3.5rem);
+  padding-bottom: 4.5rem;
+}
+
+/* Dots / progress segments (services, testimonials, pricing): one
+   4px pill track, orange only on the current segment. The buttons
+   keep their 44px hit area from the call sites. */
+.home-page > :is(#service-files, #pricing) button > span[class*="rounded-full"],
+.home-page > :not(#top) #testimonials button > span[class*="rounded-full"] {
+  height: 0.25rem;
+  border-radius: 999px;
+  background: oklch(100% 0 0 / 0.16);
+  box-shadow: none;
+  transition:
+    background-color 0.35s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    width 0.35s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+.home-page
+  > :is(#service-files, #pricing)
+  button[aria-current="true"]
+  > span[class*="rounded-full"],
+.home-page > :not(#top) #testimonials button[aria-current="true"] > span[class*="rounded-full"],
+.home-page > :is(#service-files, #pricing) button > span[class*="rounded-full"].bg-primary,
+.home-page > :not(#top) #testimonials button > span[class*="rounded-full"].bg-primary {
+  background: var(--primary);
+  box-shadow: 0 0 12px -2px oklch(72.3% 0.181 48.5 / 0.7);
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-page
+    > :is(#service-files, #pricing)
+    button:hover
+    > span[class*="rounded-full"]:not(.bg-primary),
+  .home-page
+    > :not(#top)
+    #testimonials
+    button:hover
+    > span[class*="rounded-full"]:not(.bg-primary) {
+    background: oklch(100% 0 0 / 0.32);
+  }
+}
+
+/* Case-study progress bar joins the same track treatment. */
+.home-page > :not(#top) .case-progress {
+  height: 3px;
+  background: oklch(100% 0 0 / 0.1);
+}
+.home-page > :not(#top) .case-progress span {
+  background: linear-gradient(90deg, var(--brand-orange-deep), var(--primary));
+  transition: transform 0.5s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page > :is(#service-files, #pricing) button > span[class*="rounded-full"],
+  .home-page > :not(#top) #testimonials button > span[class*="rounded-full"],
+  .home-page > :not(#top) .case-progress span {
+    transition: none;
+  }
+}

@@ -28,7 +28,7 @@ describe("preloader can never block a hard load", () => {
 
   it("main stylesheet does not restart or extend the inline intro", () => {
     const css = readFileSync("src/styles.css", "utf8");
-    expect(css).toContain("animation: tvLoaderOut 0.15s cubic-bezier(0.22, 1, 0.36, 1) 0.3s");
+    expect(css).toContain("animation: tvLoaderOut 0.15s var(--ease-out) 0.3s");
     expect(css).not.toContain("animation: tvLoaderOut 0.2s");
   });
 });
