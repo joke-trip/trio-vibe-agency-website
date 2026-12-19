@@ -6589,9 +6589,13 @@ html[dir="rtl"] .home-page > :not(#top) .evidence-stamp {
   letter-spacing: 0.14em;
   color: var(--primary);
 }
-html[dir="rtl"] .hdr-menu-eyebrow { letter-spacing: 0.02em; }
+html[dir="rtl"] .hdr-menu-eyebrow {
+  letter-spacing: 0.02em;
+}
 .hdr-menu-eyebrow-dot {
-  width: 5px; height: 5px; border-radius: 999px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
   background: var(--primary);
   box-shadow: 0 0 8px oklch(72.3% 0.181 48.5/0.8);
 }
@@ -6603,7 +6607,9 @@ html[dir="rtl"] .hdr-menu-eyebrow { letter-spacing: 0.02em; }
   line-height: 1.35;
   color: var(--foreground);
 }
-.hdr-menu .hdr-menu-links::before { display: none; }
+.hdr-menu .hdr-menu-links::before {
+  display: none;
+}
 .hdr-menu .hdr-menu-link {
   min-height: 52px;
   padding-block: 0.45rem;
@@ -6613,7 +6619,9 @@ html[dir="rtl"] .hdr-menu-eyebrow { letter-spacing: 0.02em; }
   box-shadow: none;
   transition: color 0.18s ease;
 }
-.hdr-menu .hdr-menu-link:active { color: var(--primary); }
+.hdr-menu .hdr-menu-link:active {
+  color: var(--primary);
+}
 .hdr-menu .hdr-menu-link.is-active {
   color: var(--primary);
   background: linear-gradient(90deg, oklch(72.3% 0.181 48.5/0.13), transparent 72%);
@@ -6624,9 +6632,14 @@ html[dir="rtl"] .hdr-menu .hdr-menu-link.is-active {
   background: linear-gradient(-90deg, oklch(72.3% 0.181 48.5/0.13), transparent 72%);
 }
 .hdr-menu-dot {
-  width: 6px; height: 6px; flex-shrink: 0; border-radius: 999px;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 999px;
   background: rgb(255 255 255/0.22);
-  transition: background-color 0.18s ease, transform 0.18s ease;
+  transition:
+    background-color 0.18s ease,
+    transform 0.18s ease;
 }
 .hdr-menu .hdr-menu-link.is-active .hdr-menu-dot {
   background: var(--primary);
@@ -6639,10 +6652,18 @@ html[dir="rtl"] .hdr-menu .hdr-menu-link.is-active {
   color: var(--foreground);
   transition: border-color 0.18s ease;
 }
-.hdr-menu-contact:active { border-color: var(--primary); }
+.hdr-menu-contact:active {
+  border-color: var(--primary);
+}
 @media (max-height: 700px) {
-  .hdr-menu-welcome { font-size: 1.15rem; margin-bottom: 0.6rem; }
-  .hdr-menu .hdr-menu-link { min-height: 46px; font-size: 1.05rem; }
+  .hdr-menu-welcome {
+    font-size: 1.15rem;
+    margin-bottom: 0.6rem;
+  }
+  .hdr-menu .hdr-menu-link {
+    min-height: 46px;
+    font-size: 1.05rem;
+  }
 }
 .prehydration-menu a[aria-current="page"] {
   color: var(--primary);
@@ -6650,5 +6671,152 @@ html[dir="rtl"] .hdr-menu .hdr-menu-link.is-active {
   border-radius: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .hdr-menu-dot, .hdr-menu .hdr-menu-link, .hdr-menu-contact { transition: none; }
+  .hdr-menu-dot,
+  .hdr-menu .hdr-menu-link,
+  .hdr-menu-contact {
+    transition: none;
+  }
+}
+
+/* --- Hero trio gang scene (2026-12-19): replaces the flying detective.
+   Wide group artwork centred in the reserved strip below the Welcome
+   card; hero-main reserves exactly the artwork height + label room so
+   nothing glues to the card, headline or CTAs at any width. Float and
+   cigar smoke are transform/opacity only. --- */
+#top {
+  --trio-w: min(76vw, 300px);
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  #top {
+    --trio-w: 360px;
+  }
+}
+@media (min-width: 1024px) {
+  #top {
+    --trio-w: 430px;
+  }
+}
+@media (min-width: 1280px) {
+  #top {
+    --trio-w: 460px;
+  }
+}
+#top .hero-main {
+  margin-bottom: calc(var(--trio-w) * 0.6637 + 1.6rem);
+}
+#top .hero-trio {
+  width: var(--trio-w);
+  left: 50%;
+  right: auto;
+  margin-left: calc(var(--trio-w) / -2);
+  top: calc(100% + 0.5rem);
+  bottom: auto;
+}
+.hero-trio-figure {
+  animation: tvTrioFloat 5.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes tvTrioFloat {
+  from {
+    transform: translateY(-5px) rotate(-0.35deg);
+  }
+  to {
+    transform: translateY(5px) rotate(0.35deg);
+  }
+}
+.hero-trio-label {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: -0.85rem;
+  width: max-content;
+}
+/* Cigar smoke: soft wisps rising from each tip. The emitter box is a
+   percentage point inside the artwork; wisps scale with the artwork
+   because their size is a % of the scene via container-relative units
+   fallback: fixed % of emitter width is tiny, so size off --trio-w. */
+.hero-trio-smoke {
+  width: 0;
+  height: 0;
+}
+.hero-trio-smoke i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--trio-w) * 0.075);
+  aspect-ratio: 0.62;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 60%,
+    rgb(238 232 224 / 0.62),
+    rgb(212 202 192 / 0.3) 55%,
+    transparent 72%
+  );
+  opacity: 0;
+  animation: tvCigarSmoke 4.5s ease-out infinite;
+  will-change: transform, opacity;
+}
+@keyframes tvCigarSmoke {
+  0% {
+    transform: translate(0, 0) scale(0.35) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  55% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate(calc(var(--trio-w) * 0.045), calc(var(--trio-w) * -0.42)) scale(1.9)
+      rotate(14deg);
+    opacity: 0;
+  }
+}
+.hero-trio-ember {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--trio-w) * 0.016);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: oklch(78% 0.17 55);
+  box-shadow: 0 0 8px 2px oklch(72.3% 0.181 48.5 / 0.75);
+  opacity: 0.55;
+  animation: tvEmberPulse 2.6s ease-in-out infinite alternate;
+}
+@keyframes tvEmberPulse {
+  from {
+    opacity: 0.35;
+    scale: 0.8;
+  }
+  to {
+    opacity: 0.8;
+    scale: 1.15;
+  }
+}
+/* Tap/hover puff: embers flare, smoke thickens briefly. */
+.hero-trio-burst .hero-trio-ember {
+  opacity: 1;
+  scale: 1.7;
+  box-shadow: 0 0 14px 4px oklch(72.3% 0.181 48.5 / 0.95);
+}
+.hero-trio-burst .hero-trio-smoke i {
+  animation-duration: 2.4s;
+}
+html.tab-hidden .hero-trio-smoke i,
+html.tab-hidden .hero-trio-ember,
+html.tab-hidden .hero-trio-figure {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-trio-figure,
+  .hero-trio-smoke i,
+  .hero-trio-ember {
+    animation: none !important;
+  }
+  .hero-trio-smoke i {
+    opacity: 0 !important;
+  }
 }
