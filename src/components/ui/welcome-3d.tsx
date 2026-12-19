@@ -7,7 +7,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Lang } from "@/lib/content.types";
 import { LOGO_DATA_URI } from "@/lib/logo-data";
 import { HeroDetective } from "@/components/ui/hero-detective";
@@ -25,10 +25,16 @@ export function Welcome3D({
   lang,
   stage = 0,
   progress,
+  children,
+  footer,
+  headline,
 }: {
   lang: Lang;
   stage?: number;
   progress?: MotionValue<number>;
+  children?: ReactNode;
+  footer?: ReactNode;
+  headline?: ReactNode;
 }) {
   const ar = lang === "ar";
   const reduced = useReducedMotion();
@@ -137,44 +143,42 @@ export function Welcome3D({
               />
             </span>
             <div className="paper-rule" aria-hidden />
-            <p className="paper-kicker" dir={ar ? "rtl" : "ltr"}>
-              {ar ? "أهلًا بيك في العصابة" : "WELCOME TO THE GANG"}
-            </p>
-            <p className="paper-headline" dir={ar ? "rtl" : "ltr"}>
-              {ar ? (
-                <>
-                  المدينة تعرف <span className="paper-headline-accent">أسماءنا</span>
-                </>
-              ) : (
-                <>
-                  THE CITY KNOWS <span className="paper-headline-accent">OUR NAMES</span>
-                </>
-              )}
-            </p>
-            <p className="paper-standfirst" dir={ar ? "rtl" : "ltr"}>
-              {ar
-                ? "ثلاثة رجال، نظام واحد — هوية تُرى، ومحتوى يُسمع، ونمو يُقاس بالأرقام."
-                : "Three men, one system — identity seen, content heard, growth measured."}
-            </p>
-            <div className="paper-photo">
-              <span className="paper-columns paper-columns-start" aria-hidden>
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
-              {progress ? <HeroDetective lang={lang} progress={progress} /> : null}
-              <span className="paper-columns paper-columns-end" aria-hidden>
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
+            <div className="paper-grid" dir={ar ? "rtl" : "ltr"}>
+              <div className="paper-lede">
+                <p className="paper-kicker" dir={ar ? "rtl" : "ltr"}>
+                  {ar ? "أهلًا بيك في العصابة" : "WELCOME TO THE GANG"}
+                </p>
+                {headline}
+              </div>
+              <div className="paper-photo">
+                <span className="paper-columns paper-columns-start" aria-hidden>
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                {progress ? <HeroDetective lang={lang} progress={progress} /> : null}
+                <span className="paper-wanted" aria-hidden>
+                  <span className="paper-wanted-top">{ar ? "ملف العصابة" : "GANG FILE"}</span>
+                  <span className="paper-wanted-word">WANTED</span>
+                  <span className="paper-wanted-sub">
+                    {ar ? "مطلوبون للنمو" : "WANTED FOR GROWTH"}
+                  </span>
+                </span>
+                <span className="paper-columns paper-columns-end" aria-hidden>
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              </div>
+              <div className="paper-story">{children}</div>
             </div>
+            {footer}
             <div className="paper-folio" dir={ar ? "rtl" : "ltr"}>
               <span className="paper-caption">
                 {ar

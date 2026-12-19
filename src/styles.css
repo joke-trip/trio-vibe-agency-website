@@ -6415,3 +6415,119 @@ html[dir="ltr"] .hero-ticker-track { animation-name: heroTickerLtr; }
   .hero-ticker-track { animation: none; }
 }
 html.tab-hidden .hero-ticker-track { animation-play-state: paused; }
+
+/* --- One-newspaper hero (owner 2026-12-19): EVERYTHING inside the
+   glass front page — masthead, gang headline, trio photo, main
+   headline, action strip, standfirst, proof stats, sector wire.
+   No filler blocks below the card. Buttons keep identical geometry
+   in AR and EN: fixed height, fixed flex shares, nowrap label with
+   clamp type, so switching language never reshapes them. */
+#top .hero-main { margin-bottom: 0.25rem; }
+#top .hero-main .welcome3d-paper { width: min(640px, 96%); }
+.paper-grid { position: relative; z-index: 1; display: grid; gap: 0.35rem; }
+.paper-lede { min-width: 0; }
+.paper-story { min-width: 0; }
+.paper-story-inner .eyebrow { margin-bottom: 0.35rem; }
+#top .paper-story-inner h1.type-display {
+  font-size: clamp(2.05rem, 9vw, 3rem);
+  line-height: 1.18;
+}
+#top .paper-actions { flex-direction: column; }
+#top .paper-actions .hero-cta {
+  width: 100%;
+  height: 52px;
+  min-height: 52px;
+  padding: 0 1rem;
+  gap: 0.55rem;
+  font-size: clamp(0.88rem, 3.8vw, 1rem);
+  line-height: 1.2;
+  white-space: nowrap;
+  text-wrap: nowrap;
+}
+#top .paper-actions .hero-cta > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#top .paper-story-inner .hero-sub { margin-top: 0.8rem; font-size: 0.92rem; line-height: 1.75; }
+#top .paper-story-inner .hero-proof { margin-top: 0.85rem; padding-block: 0.55rem; }
+.paper-ticker {
+  position: relative; z-index: 1; margin-top: 0.7rem;
+  border-top: 1px solid oklch(81.2% 0.135 62/0.28);
+  padding-top: 0.55rem;
+}
+@media (max-width: 640px) {
+  #top .paper-photo .hero-trio { --trio-w: min(248px, 68vw); }
+  .paper-headline { font-size: clamp(1.4rem, 6.8vw, 1.8rem); }
+  #top .hero-main .welcome3d-paper { padding-bottom: 1rem; }
+}
+@media (min-width: 641px) {
+  #top .paper-actions { flex-direction: row; }
+  #top .paper-actions .hero-cta-primary { flex: 1.45 1 0; width: auto; }
+  #top .paper-actions .hero-cta-ghost { flex: 1 1 0; width: auto; }
+}
+@media (min-width: 1024px) {
+  #top .hero-main .welcome3d-paper { width: min(1080px, 96%); padding: 1.35rem 2.6rem 1.2rem; }
+  .paper-grid {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    grid-template-areas: "lede photo" "story photo";
+    column-gap: 2.4rem;
+    align-items: center;
+    text-align: start;
+  }
+  .paper-lede { grid-area: lede; }
+  .paper-photo { grid-area: photo; margin-top: 0; }
+  .paper-story { grid-area: story; }
+  .paper-kicker, .paper-headline { text-align: start; }
+  .paper-story-inner { text-align: start; }
+  .paper-story-inner .eyebrow { margin-inline: 0; }
+  #top .paper-story-inner h1.type-display { font-size: clamp(2.7rem, 4.6vw, 3.7rem); }
+  #top .paper-photo .hero-trio { --trio-w: min(430px, 40vw); }
+  #top .paper-story-inner .hero-sub { margin-inline: 0; }
+  #top .paper-story-inner .hero-proof { margin-inline: 0; justify-content: flex-start; }
+}
+
+/* Headline swap + WANTED stamp (owner 2026-12-19): أنت تتخيّل. نحن
+   نصنع. IS the newspaper headline — no duplicate headline below.
+   Original crime-file stamp on the photo: double-ruled rotated
+   orange stamp, premium, gang file / wanted for growth. */
+.paper-headline-slot { position: relative; z-index: 1; text-align: center; }
+.paper-headline-slot .eyebrow { margin: 0.55rem auto 0.3rem; }
+#top .paper-headline-slot h1.type-display { font-size: clamp(2.15rem, 9.5vw, 3.1rem); line-height: 1.16; }
+.paper-photo { position: relative; }
+.paper-wanted {
+  position: absolute; z-index: 3;
+  inset-inline-end: 0.65rem; top: 0.7rem;
+  display: flex; flex-direction: column; align-items: center; gap: 0.05rem;
+  padding: 0.38rem 0.7rem 0.42rem;
+  border: 2.5px solid oklch(72.3% 0.181 48.5/0.92);
+  outline: 1px solid oklch(72.3% 0.181 48.5/0.65); outline-offset: 3px;
+  border-radius: 0.3rem;
+  color: oklch(78% 0.16 52);
+  background: oklch(10% 0.02 45/0.38);
+  transform: rotate(-7deg);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  text-shadow: 0 0 12px oklch(72.3% 0.181 48.5/0.45);
+  box-shadow: inset 0 0 18px oklch(72.3% 0.181 48.5/0.18);
+}
+.paper-wanted-top { font-size: 0.58rem; font-weight: 700; letter-spacing: 0.14em; }
+.paper-wanted-word {
+  font-family: var(--type-display); font-weight: 800;
+  font-size: clamp(1.25rem, 5vw, 1.7rem); line-height: 1; letter-spacing: 0.18em;
+}
+.paper-wanted-sub { font-size: 0.58rem; font-weight: 700; letter-spacing: 0.1em; }
+@media (min-width: 1024px) {
+  .paper-headline-slot { text-align: start; }
+  .paper-headline-slot .eyebrow { margin-inline: 0; }
+  #top .paper-headline-slot h1.type-display { font-size: clamp(2.9rem, 4.8vw, 3.9rem); }
+  .paper-wanted { inset-inline-end: 1rem; top: 1rem; }
+}
+.paper-ticker { overflow: hidden; max-width: 100%; }
+.paper-wanted { z-index: 12; }
+@media (max-width: 640px) {
+  .paper-wanted { top: 0.45rem; inset-inline-end: 0.4rem; padding: 0.3rem 0.5rem 0.34rem; }
+  .paper-wanted-word { font-size: 1.05rem; }
+}
+@media (max-width: 640px) {
+  .paper-wanted { mix-blend-mode: normal; background: oklch(12% 0.03 45/0.72); }
+}
