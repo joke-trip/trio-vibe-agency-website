@@ -86,6 +86,7 @@ export function BackgroundGlow() {
   return (
     <div aria-hidden className="tv-bg">
       <span className="tv-city-moon" />
+      <span className="tv-city-shooting-star" />
       <span className="tv-city-glow" />
       <picture>
         <source media="(max-width: 640px)" srcSet={CITY_BG_MOBILE} />

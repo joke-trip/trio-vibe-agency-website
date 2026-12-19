@@ -31,6 +31,8 @@ describe("cleanup round 2026-12-17", () => {
         "tvCityMoon",
         "tvCityTwinkle",
         "tvCityReflection",
+        // One more touch (2026-12-19): rare slow shooting star.
+        "tvCityShootingStar",
         "sector-wall-forward",
         // Owner-requested hero gang scene (2026-12-19): trio float,
         // cigar smoke and ember pulse replace the detective shot.

@@ -20,6 +20,8 @@ describe("city-night background 2026-12-19", () => {
     expect(comp).toContain("tv-city-glow");
     expect(css).toContain("mask-image: linear-gradient(180deg, transparent 26%");
     expect(css).toContain("@keyframes tvCityGlow");
+    expect(comp).toContain("tv-city-shooting-star");
+    expect(css).toContain("@keyframes tvCityShootingStar");
     expect(css).toContain("--tv-scroll");
     expect(css).not.toContain("tv-fire");
     expect(css).not.toContain(".tv-ember");

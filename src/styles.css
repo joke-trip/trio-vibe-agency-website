@@ -4278,6 +4278,33 @@ body {
   from { opacity: 0.42; transform: translate3d(0, 0, 0); }
   to { opacity: 0.58; transform: translate3d(0, -6px, 0); }
 }
+/* One more touch (owner request 2026-12-19): a rare, slow shooting
+   star crossing the gang-city sky. Skills: impeccable delight kept
+   restrained (visible ~2.4s of every 19s), choreograph (single
+   diagonal gesture above the layered depth), animation-performance
+   (transform/opacity only, compositor-friendly). */
+.tv-city-shooting-star {
+  position: absolute;
+  z-index: 3;
+  top: 36%;
+  left: 88%;
+  width: clamp(90px, 14vw, 190px);
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgb(249 115 22 / 0.55) 55%, rgb(255 224 190 / 0.95));
+  box-shadow: 0 0 12px 1px rgb(249 115 22 / 0.35);
+  opacity: 0;
+  transform: rotate(-18deg);
+  transform-origin: 100% 50%;
+  animation: tvCityShootingStar 19s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@keyframes tvCityShootingStar {
+  0%, 82% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-18deg) scaleX(0.4); }
+  86% { opacity: 0.9; }
+  94% { opacity: 0; transform: translate3d(-62vw, 9vh, 0) rotate(-18deg) scaleX(1); }
+  100% { opacity: 0; transform: translate3d(-62vw, 9vh, 0) rotate(-18deg) scaleX(1); }
+}
 .tv-city-twinkle {
   position: absolute;
   z-index: 3;
@@ -6124,6 +6151,25 @@ html[dir="rtl"] .hdr-menu .hdr-menu-link.is-active {
 .hero-trio-figure {
   animation: tvTrioFloat 5.5s ease-in-out infinite alternate;
   will-change: transform;
+  /* Bottom edge melts into the city background — no straight cut
+     line where the artwork ends (owner screenshot 2026-12-19). */
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, rgb(0 0 0 / 0.72) 86%, transparent 99%);
+  mask-image: linear-gradient(180deg, #000 72%, rgb(0 0 0 / 0.72) 86%, transparent 99%);
+}
+/* Soft fog/shadow at the trio base, blending them into the city. */
+.hero-trio-scene::after {
+  content: "";
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -6%;
+  height: 30%;
+  pointer-events: none;
+  background:
+    radial-gradient(52% 90% at 50% 100%, rgb(5 4 3 / 0.88) 0%, rgb(5 4 3 / 0.45) 52%, transparent 78%),
+    radial-gradient(38% 70% at 50% 96%, rgb(222 186 164 / 0.14) 0%, transparent 72%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 55%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 55%, #000 100%);
 }
 @keyframes tvTrioFloat {
   from {
