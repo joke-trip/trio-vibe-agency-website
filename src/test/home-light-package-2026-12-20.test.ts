@@ -32,6 +32,14 @@ describe("home light motion package 2026-12-20", () => {
     expect(partners).toContain("usePluginPlayback");
   });
 
+  it("trio bottom dissolves with a long gradient mask, no fog blob", () => {
+    const figure = css.match(/\.hero-trio-figure \{[^}]+\}/)?.[0] ?? "";
+    expect(figure).toContain("-webkit-mask-image: linear-gradient(");
+    expect(figure).toContain("mask-image: linear-gradient(");
+    expect(figure).toContain("#000 56%");
+    expect(figure).toContain("transparent 100%");
+  });
+
   it("reduced motion shows final state, sectors stay unwrapped", () => {
     expect(css).toContain(".home-final-cta::after {\n    animation: none !important;");
     const home = read("src/components/sections/home-page.tsx");
