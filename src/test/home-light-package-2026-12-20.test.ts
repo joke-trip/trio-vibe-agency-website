@@ -32,12 +32,25 @@ describe("home light motion package 2026-12-20", () => {
     expect(partners).toContain("usePluginPlayback");
   });
 
-  it("trio bottom dissolves with a long gradient mask, no fog blob", () => {
+  it("trio bottom and sides dissolve with gradient masks, no square, no fog blob", () => {
     const figure = css.match(/\.hero-trio-figure \{[^}]+\}/)?.[0] ?? "";
-    expect(figure).toContain("-webkit-mask-image: linear-gradient(");
-    expect(figure).toContain("mask-image: linear-gradient(");
+    expect(figure).toContain("-webkit-mask-image:");
+    expect(figure).toContain("mask-image:");
     expect(figure).toContain("#000 56%");
     expect(figure).toContain("transparent 100%");
+    // Side fade + intersected masks: artwork bounds never read as a
+    // transparent rectangle behind the figures.
+    expect(figure).toContain(
+      "linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%)",
+    );
+    expect(figure).toContain("mask-composite: intersect");
+    expect(figure).toContain("-webkit-mask-composite: source-in");
+    // No drop-shadow on the masked figure: the mask clipped it to the
+    // artwork rectangle and its straight sides were the visible square.
+    const detective = read("src/components/ui/hero-detective.tsx");
+    expect(detective).not.toContain("drop-shadow-[0_24px_44px");
+    // Hologram floor grid fades well inside its box, kept under card.
+    expect(css).toContain("radial-gradient(ellipse at center, black 14%, transparent 56%)");
   });
 
   it("reduced motion shows final state, sectors stay unwrapped", () => {

@@ -4457,9 +4457,11 @@ html[dir="rtl"] h4 {
   --ring-z: -30px;
 }
 #top .hero-main .welcome3d-floor {
-  bottom: -12%;
-  height: 52%;
-  opacity: 0.55;
+  /* Kept under the card: pushed lower/taller it projected a visible
+     grid rectangle behind the trio figures below the card. */
+  bottom: 0;
+  height: 46%;
+  opacity: 0.32;
 }
 #top .hero-main .welcome3d-sheen {
   animation-duration: 5.2s;
@@ -5040,8 +5042,11 @@ html.tab-hidden .tv-bg * {
     repeating-linear-gradient(90deg, oklch(72.3% 0.181 48.5/0.22) 0 1px, transparent 1px 34px),
     repeating-linear-gradient(0deg, oklch(72.3% 0.181 48.5/0.18) 0 1px, transparent 1px 34px);
   transform: rotateX(64deg) translateZ(-70px);
-  mask-image: radial-gradient(ellipse at center, black 30%, transparent 72%);
-  box-shadow: 0 18px 44px -12px oklch(72.3% 0.181 48.5/0.55);
+  /* Tight ellipse: the hologram grid must fade out well inside its box
+     so it never reads as a transparent square panel behind the trio
+     below the card (owner screenshot 2026-12-20). */
+  -webkit-mask-image: radial-gradient(ellipse at center, black 14%, transparent 56%);
+  mask-image: radial-gradient(ellipse at center, black 14%, transparent 56%);
   opacity: 0.35;
 }
 #top .hero-main .welcome3d-ring-a {
@@ -6896,29 +6901,40 @@ html[dir="rtl"] .hdr-menu .hdr-menu-link.is-active {
 .hero-trio-figure {
   animation: tvTrioFloat 5.5s ease-in-out infinite alternate;
   will-change: transform;
-  /* Bottom edge melts into the background — no straight cut line where
-     the artwork ends (owner screenshot 2026-12-20, same long gradient
-     fade applied 2026-12-19). The mask is on the figure itself, so the
-     suits dissolve gradually; faces, hands and cigars stay solid.
-     No base shadow/fog blob — owner: it made the cut clearer. */
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    #000 56%,
-    rgb(0 0 0 / 0.92) 68%,
-    rgb(0 0 0 / 0.72) 79%,
-    rgb(0 0 0 / 0.42) 88%,
-    rgb(0 0 0 / 0.16) 95%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    #000 56%,
-    rgb(0 0 0 / 0.92) 68%,
-    rgb(0 0 0 / 0.72) 79%,
-    rgb(0 0 0 / 0.42) 88%,
-    rgb(0 0 0 / 0.16) 95%,
-    transparent 100%
-  );
+  /* Bottom and side edges melt into the background — no straight cut
+     line and no transparent square where the artwork box ends (owner
+     screenshots 2026-12-20). Two intersected masks on the figure
+     itself: long bottom fade so the suits dissolve gradually, plus a
+     short left/right fade so the artwork bounds never read as a
+     rectangle behind the three figures. Faces, hands and cigars stay
+     solid. No drop-shadow on this element: the mask clipped the
+     shadow to the artwork rectangle and its straight side edges were
+     the visible transparent square. No base shadow/fog blob either —
+     owner: it made the cut clearer. */
+  -webkit-mask-image:
+    linear-gradient(
+      180deg,
+      #000 56%,
+      rgb(0 0 0 / 0.92) 68%,
+      rgb(0 0 0 / 0.72) 79%,
+      rgb(0 0 0 / 0.42) 88%,
+      rgb(0 0 0 / 0.16) 95%,
+      transparent 100%
+    ),
+    linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(
+      180deg,
+      #000 56%,
+      rgb(0 0 0 / 0.92) 68%,
+      rgb(0 0 0 / 0.72) 79%,
+      rgb(0 0 0 / 0.42) 88%,
+      rgb(0 0 0 / 0.16) 95%,
+      transparent 100%
+    ),
+    linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  mask-composite: intersect;
 }
 @keyframes tvTrioFloat {
   from {
