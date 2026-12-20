@@ -77,15 +77,15 @@
   --type-body: var(--font-body);
   --type-ar-display: var(--font-heading);
   --type-ar-body: var(--font-body);
-  --type-display-size: clamp(2.35rem, 7vw, 3.4rem);
-  --type-title-size: clamp(1.625rem, 4vw, 2.5rem);
+  --type-display-size: clamp(2rem, 5.2vw, 3.15rem);
+  --type-title-size: clamp(1.5rem, 3.2vw, 2.25rem);
   --type-card-title-size: 1.25rem;
   --type-list-title-size: 1.125rem;
-  --type-lead-size: 1.125rem;
+  --type-lead-size: 1.0625rem;
   --type-body-size: 1rem;
   --type-body-sm-size: 0.9375rem;
   --type-caption-size: 0.8125rem;
-  --type-eyebrow-size: 0.8125rem;
+  --type-eyebrow-size: 0.75rem;
   --type-button-size: 0.9375rem;
   --motion-page-intro: 0.7s;
   --motion-section-heading: 0.65s;
@@ -109,7 +109,7 @@
   --muted-foreground: oklch(89% 0.01 60);
   --ease-premium: var(--ease-out);
   --brand-radius: 1.25rem;
-  --section-pad: clamp(1.25rem, 3.5vw, 2.25rem);
+  --section-pad: clamp(1.1rem, 3vw, 1.9rem);
   --card-radius: 1rem;
   --card-shadow: 0 18px 42px -30px rgb(0 0 0/0.9);
   --header-offset: calc(7rem + env(safe-area-inset-top));
@@ -6820,3 +6820,14 @@ html.tab-hidden .hero-trio-figure {
     opacity: 0 !important;
   }
 }
+
+/* Gang cinematic motion (preview branch): sharp embers, manifesto
+   scroll-highlight, magic-card pointer glow. Black/orange only. */
+.gang-embers{position:absolute;inset:0;pointer-events:none;opacity:.85}
+.gang-manifesto{padding-block:clamp(1.4rem,4vw,2.4rem)}
+.gang-manifesto-text{margin-top:.6rem;max-width:44rem;font-family:var(--font-heading);font-size:clamp(1.35rem,3.4vw,2.1rem);font-weight:700;line-height:1.55}
+html[dir="rtl"] .gang-manifesto-text{line-height:1.75}
+.card-surface,.card-surface-soft,.card-accent,.panel-accent{position:relative}
+.card-surface::after,.card-surface-soft::after,.card-accent::after,.panel-accent::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s var(--ease-out);background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgb(220 119 37/.14),transparent 65%)}
+@media(hover:hover){.card-surface:hover::after,.card-surface-soft:hover::after,.card-accent:hover::after,.panel-accent:hover::after{opacity:1}}
+@media(prefers-reduced-motion:reduce){.gang-embers{display:none}.card-surface::after,.card-surface-soft::after,.card-accent::after,.panel-accent::after{transition:none}}

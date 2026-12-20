@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { armAfterHydration } from "@/lib/arm-after-hydration";
+import { EmberCanvas } from "@/components/ui/gang-motion";
 
 /**
  * Living hologram background for the whole page, in the language of
@@ -50,14 +51,32 @@ export function BackgroundGlow() {
       });
     });
     mo.observe(document.body, { childList: true, subtree: true });
+    let glowRaf = 0;
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || glowRaf) return;
+      glowRaf = requestAnimationFrame(() => {
+        glowRaf = 0;
+        const card = (e.target as HTMLElement).closest<HTMLElement>(
+          ".card-surface,.card-surface-soft,.card-accent,.panel-accent",
+        );
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        card.style.setProperty("--my", `${e.clientY - r.top}px`);
+      });
+    };
+    document.addEventListener("pointermove", onMove, { passive: true });
     return () => {
       cancelArm();
       io.disconnect();
       mo.disconnect();
+      document.removeEventListener("pointermove", onMove);
+      if (glowRaf) cancelAnimationFrame(glowRaf);
     };
   }, []);
   return (
     <div aria-hidden className="tv-bg">
+      <EmberCanvas />
       <span className="tv-holo-floor" />
       <span className="tv-holo-ring tv-holo-ring-a" />
       <span className="tv-holo-ring tv-holo-ring-b" />
