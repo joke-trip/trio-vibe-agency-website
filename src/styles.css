@@ -6823,11 +6823,325 @@ html.tab-hidden .hero-trio-figure {
 
 /* Gang cinematic motion (preview branch): sharp embers, manifesto
    scroll-highlight, magic-card pointer glow. Black/orange only. */
-.gang-embers{position:absolute;inset:0;pointer-events:none;opacity:.85}
-.gang-manifesto{padding-block:clamp(1.4rem,4vw,2.4rem)}
-.gang-manifesto-text{margin-top:.6rem;max-width:44rem;font-family:var(--font-heading);font-size:clamp(1.35rem,3.4vw,2.1rem);font-weight:700;line-height:1.55}
-html[dir="rtl"] .gang-manifesto-text{line-height:1.75}
-.card-surface,.card-surface-soft,.card-accent,.panel-accent{position:relative}
-.card-surface::after,.card-surface-soft::after,.card-accent::after,.panel-accent::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s var(--ease-out);background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgb(220 119 37/.14),transparent 65%)}
-@media(hover:hover){.card-surface:hover::after,.card-surface-soft:hover::after,.card-accent:hover::after,.panel-accent:hover::after{opacity:1}}
-@media(prefers-reduced-motion:reduce){.gang-embers{display:none}.card-surface::after,.card-surface-soft::after,.card-accent::after,.panel-accent::after{transition:none}}
+.gang-embers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.gang-manifesto {
+  padding-block: clamp(1.4rem, 4vw, 2.4rem);
+}
+.gang-manifesto-text {
+  margin-top: 0.6rem;
+  max-width: 44rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.35rem, 3.4vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.55;
+}
+html[dir="rtl"] .gang-manifesto-text {
+  line-height: 1.75;
+}
+.card-surface,
+.card-surface-soft,
+.card-accent,
+.panel-accent {
+  position: relative;
+}
+.card-surface::after,
+.card-surface-soft::after,
+.card-accent::after,
+.panel-accent::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(220 119 37/0.14),
+    transparent 65%
+  );
+}
+@media (hover: hover) {
+  .card-surface:hover::after,
+  .card-surface-soft:hover::after,
+  .card-accent:hover::after,
+  .panel-accent:hover::after {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gang-embers {
+    display: none;
+  }
+  .card-surface::after,
+  .card-surface-soft::after,
+  .card-accent::after,
+  .panel-accent::after {
+    transition: none;
+  }
+}
+
+/* === Gang restructure system (2026-12-20, preview branch) ===
+   One presentation family site-wide, techniques adapted from free
+   component classes (Magic UI pointer glow, React Bits electric
+   border / marquee, Aceternity tracing glow, Codrops scroll text).
+   Own CSS only; black/orange #DC7725; no copied code/content. */
+:root {
+  --container-gutter: 2rem;
+  --section-pad: clamp(2.2rem, 5vw, 4rem);
+  --section-pad-compact: clamp(1.4rem, 3vw, 2.2rem);
+  --section-head-gap: 1.1rem;
+  --section-head-gap-md: 1.6rem;
+  --type-title-size: clamp(1.55rem, 3.4vw, 2.35rem);
+  --type-card-title-size: 1.18rem;
+  --type-lead-size: 1.05rem;
+  --type-body-size: 0.98rem;
+  --type-eyebrow-size: 0.7rem;
+  --card-pad: 1.15rem;
+  --grid-gap: 1rem;
+}
+@media (min-width: 768px) {
+  :root {
+    --container-gutter: 3rem;
+    --card-pad: 1.35rem;
+    --grid-gap: 1.15rem;
+  }
+}
+html[dir="rtl"] .eyebrow {
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.eyebrow::before {
+  content: "";
+  width: 1.6rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #dc7725);
+  flex: none;
+}
+html[dir="rtl"] .eyebrow::before {
+  background: linear-gradient(270deg, transparent, #dc7725);
+}
+.type-title,
+.type-display {
+  letter-spacing: -0.01em;
+}
+html[dir="rtl"] .type-title,
+html[dir="rtl"] .type-display {
+  letter-spacing: 0;
+}
+.type-lead {
+  max-width: 42rem;
+}
+.section-rhythm {
+  padding-block: var(--section-pad);
+}
+/* Cards: one glass family, hairline top light, pointer glow,
+   electric travelling border on accent cards (desktop hover). */
+.card-surface,
+.card-surface-soft,
+.card-surface-inset,
+.card-accent,
+.card-accent-soft,
+.panel-accent,
+.panel-surface {
+  border-radius: 1.25rem;
+  background: linear-gradient(
+    165deg,
+    rgb(255 255 255/0.055),
+    rgb(255 255 255/0.015) 42%,
+    rgb(0 0 0/0.28)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255/0.07),
+    0 22px 48px -34px rgb(0 0 0/0.95);
+  transition:
+    transform 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out);
+}
+.card-accent,
+.panel-accent {
+  border-color: rgb(220 119 37/0.38);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-surface:hover,
+  .card-surface-soft:hover,
+  .card-accent:hover,
+  .card-accent-soft:hover {
+    transform: translateY(-4px);
+    border-color: rgb(220 119 37/0.55);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255/0.09),
+      0 30px 60px -34px rgb(0 0 0/0.95),
+      0 0 34px -18px rgb(220 119 37/0.8);
+  }
+}
+@property --gang-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.card-accent::before,
+.panel-accent::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--gang-angle),
+    transparent 0 68%,
+    #dc7725 82%,
+    #ffb37a 88%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.55;
+  animation: gang-border-travel 7s linear infinite;
+}
+@keyframes gang-border-travel {
+  to {
+    --gang-angle: 360deg;
+  }
+}
+/* Buttons: identical geometry AR/EN, sheen sweep, press feedback. */
+.btn-primary,
+.btn-secondary,
+.btn-chip,
+.btn-chip-active {
+  min-height: 3rem;
+  padding-inline: 1.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+.btn-primary::after,
+.btn-chip-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255/0.45) 50%, transparent 70%);
+  transform: translateX(-130%);
+  transition: transform 0.65s var(--ease-out);
+  pointer-events: none;
+}
+html[dir="rtl"] .btn-primary::after,
+html[dir="rtl"] .btn-chip-active::after {
+  transform: translateX(130%);
+}
+@media (hover: hover) {
+  .btn-primary:hover::after,
+  .btn-chip-active:hover::after {
+    transform: translateX(130%);
+  }
+  html[dir="rtl"] .btn-primary:hover::after,
+  html[dir="rtl"] .btn-chip-active:hover::after {
+    transform: translateX(-130%);
+  }
+}
+/* Inputs join the same family. */
+input,
+textarea,
+select {
+  border-radius: 1rem;
+}
+input:not([type="checkbox"]):not([type="radio"]),
+select {
+  min-height: 3rem;
+}
+/* Velocity marquee strip (sectors/countries), one line, no filler. */
+.gang-marquee {
+  overflow: hidden;
+  border-block: 1px solid rgb(220 119 37/0.28);
+  background: rgb(220 119 37/0.05);
+  padding-block: 0.65rem;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.gang-marquee-track {
+  display: flex;
+  gap: 2.2rem;
+  width: max-content;
+  white-space: nowrap;
+  font-family: var(--font-heading);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+  animation: gang-marquee-move 26s linear infinite;
+}
+.gang-marquee-track b {
+  color: #dc7725;
+  font-weight: 700;
+}
+@keyframes gang-marquee-move {
+  to {
+    transform: translateX(-50%);
+  }
+}
+html[dir="rtl"] .gang-marquee-track {
+  animation-direction: reverse;
+}
+/* Manifesto joins section rhythm; tracing line at its start edge. */
+.gang-manifesto {
+  position: relative;
+  padding-block: clamp(1.8rem, 4.5vw, 3rem);
+}
+.gang-manifesto::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 12%;
+  bottom: 12%;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, transparent, #dc7725, transparent);
+  opacity: 0.7;
+}
+.gang-manifesto .eyebrow,
+.gang-manifesto-text {
+  margin-inline-start: 1.1rem;
+}
+@media (max-width: 640px) {
+  .gang-manifesto-text {
+    font-size: clamp(1.22rem, 5.6vw, 1.45rem);
+  }
+  .btn-primary,
+  .btn-secondary {
+    padding-inline: 1.35rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gang-marquee-track,
+  .card-accent::before,
+  .panel-accent::before {
+    animation: none;
+  }
+  .card-surface,
+  .card-surface-soft,
+  .card-accent,
+  .card-accent-soft,
+  .panel-accent {
+    transition: none;
+  }
+  .btn-primary::after,
+  .btn-chip-active::after {
+    display: none;
+  }
+}

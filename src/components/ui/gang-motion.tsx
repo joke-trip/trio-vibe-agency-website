@@ -97,10 +97,7 @@ function HighlightWord({
   const opacity = useTransform(progress, range, [0.16, 1]);
   const y = useTransform(progress, range, [6, 0]);
   return (
-    <motion.span
-      style={{ opacity, y }}
-      className={`inline-block ${accent ? "text-primary" : ""}`}
-    >
+    <motion.span style={{ opacity, y }} className={`inline-block ${accent ? "text-primary" : ""}`}>
       {word}&nbsp;
     </motion.span>
   );
@@ -118,7 +115,11 @@ export function GangManifesto({ lang }: { lang: Lang }) {
   const words = text.split(" ");
   const accentAt = lang === "en" ? new Set([12, 13]) : new Set([11, 12]);
   return (
-    <section ref={ref} className="container-site gang-manifesto" aria-label={lang === "en" ? "How the gang works" : "إزاي العصابة بتشتغل"}>
+    <section
+      ref={ref}
+      className="container-site gang-manifesto"
+      aria-label={lang === "en" ? "How the gang works" : "إزاي العصابة بتشتغل"}
+    >
       <p className="eyebrow">{lang === "en" ? "The gang's word" : "كلمة العصابة"}</p>
       <p className="gang-manifesto-text">
         {reduced
@@ -134,5 +135,25 @@ export function GangManifesto({ lang }: { lang: Lang }) {
             ))}
       </p>
     </section>
+  );
+}
+
+/** Sector/country marquee strip (React Bits marquee class, own CSS). */
+export function GangMarquee({ lang }: { lang: Lang }) {
+  const items =
+    lang === "en"
+      ? ["Clinics", "Beauty", "E-commerce", "Services", "Egypt", "Saudi Arabia", "UAE"]
+      : ["عيادات", "تجميل", "تجارة إلكترونية", "خدمات", "مصر", "السعودية", "الإمارات"];
+  const row = [...items, ...items];
+  return (
+    <div className="gang-marquee" aria-hidden>
+      <div className="gang-marquee-track">
+        {row.map((item, i) => (
+          <span key={`${item}-${i}`}>
+            {item} <b>◆</b>
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }

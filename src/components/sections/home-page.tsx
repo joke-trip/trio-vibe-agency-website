@@ -18,7 +18,7 @@ import { homeArticlePicks } from "@/lib/home-article-picks";
 import { localSrcSet, localThumb } from "@/lib/responsive-image";
 import { LAUNCH_OUTPUTS } from "@/lib/plan-details";
 import { RouteLink as Link } from "@/components/ui/internal-link";
-import { GangManifesto } from "@/components/ui/gang-motion";
+import { GangManifesto, GangMarquee } from "@/components/ui/gang-motion";
 
 // Default plans: no prices (price_from stays null -> "Request a quote") and no
 // invented metrics. Growth carries the "Recommended" badge only.
@@ -135,6 +135,7 @@ export function HomePage({ content }: { content: HomeContent }) {
         />
       ) : null}
       <GangManifesto lang={lang} />
+      <GangMarquee lang={lang} />
       {/* One proof cluster, not five separate proof blocks: results, brand
         logos, cases, testimonials and sectors keep every item and their
         order, but share one frame and tighter inner spacing so the

@@ -25,6 +25,9 @@ describe("cleanup round 2026-12-17", () => {
         "tvTrioFloat",
         "tvCigarSmoke",
         "tvEmberPulse",
+        // Gang restructure (2026-12-20): electric card border + sector marquee.
+        "gang-border-travel",
+        "gang-marquee-move",
       ]),
     );
   });

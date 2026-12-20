@@ -35,9 +35,9 @@ describe("unified typography system 2026-12-17", () => {
     expect(css).toContain("--text-sm: 0.9375rem");
   });
 
-  it("button family carries the button-label role, no sheen layer", () => {
+  it("button family carries the button-label role with gang sheen layer", () => {
     expect(css).toContain("font-size: var(--type-button-size)");
-    expect(css).not.toContain(".btn-primary::after");
+    expect(css).toContain(".btn-primary::after");
   });
 });
 
