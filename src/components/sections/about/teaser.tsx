@@ -8,7 +8,7 @@ import { AnimatedHeading } from "@/components/ui/motion-extras";
 // role-card imports) into the home bundle for five strings.
 const copy = {
   ar: {
-    teaserEyebrow: "08 — من نحن",
+    teaserEyebrow: "مين Trio Vibe",
     teaserTitle: "كل براند عنده قضية. وإحنا بنحقق فيها.",
     teaserBody:
       "نجمع الأدلة، نربط الخيوط، ونحوّل الهوية والمحتوى والإعلان إلى نظام واحد يجيب نتيجة تتقاس.",
@@ -16,7 +16,7 @@ const copy = {
     detectiveTag: "نجمع الأدلة أولًا",
   },
   en: {
-    teaserEyebrow: "08 — About us",
+    teaserEyebrow: "Who is Trio Vibe",
     teaserTitle: "Every brand has a case. We investigate it.",
     teaserBody:
       "We gather evidence, connect the threads, and turn identity, content and advertising into one measurable system.",
@@ -28,13 +28,13 @@ const copy = {
 export function AboutTeaser({ lang }: { lang: Lang }) {
   const t = copy[lang];
   return (
-    <section id="about" className="container-site section-rhythm">
-      <div className="spotlight relative overflow-hidden panel-accent-soft p-5 sm:p-10 lg:p-12">
+    <section id="about" className="buzz-who container-site section-rhythm">
+      <div className="relative overflow-hidden">
         <div aria-hidden className="hero-glow" />
         <div className="relative grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
             <p className="eyebrow">{t.teaserEyebrow}</p>
-            <AnimatedHeading className="type-title mt-4 max-w-3xl" text={t.teaserTitle} />
+            <AnimatedHeading className="type-display mt-4 max-w-4xl" text={t.teaserTitle} />
             <p className="type-lead mt-5 max-w-2xl text-muted-foreground">{t.teaserBody}</p>
             <div className="mt-7 flex flex-wrap gap-2">
               {(lang === "ar"

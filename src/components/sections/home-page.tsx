@@ -8,6 +8,7 @@ import { Sectors } from "./sectors";
 import { Partners } from "./partners";
 import { ServiceSlider } from "./service-slider";
 import { BuzzMarquee } from "./buzz-marquee";
+import { FeaturedProjects } from "./featured-projects";
 import { Cta } from "@/components/ui/cta";
 import { AnimatedHeading } from "@/components/ui/motion-extras";
 import { HomeReveal } from "@/components/ui/home-reveal";
@@ -117,16 +118,6 @@ export function HomePage({ content }: { content: HomeContent }) {
   const hero = section("hero");
   // Sequential home numbering regardless of inner-page numbering in DB.
   const strip = (v: string) => v.replace(/^[\d٠-٩]+\s*[—–-]\s*/, "");
-  const numbered = (key: string, n: string) => {
-    const s = section(key);
-    return s
-      ? {
-          ...s,
-          eyebrow_en: `${n} — ${strip(s.eyebrow_en)}`,
-          eyebrow_ar: `${n} — ${strip(s.eyebrow_ar)}`,
-        }
-      : s;
-  };
   const unnumbered = (key: string) => {
     const s = section(key);
     return s ? { ...s, eyebrow_en: strip(s.eyebrow_en), eyebrow_ar: strip(s.eyebrow_ar) } : s;
@@ -141,58 +132,44 @@ export function HomePage({ content }: { content: HomeContent }) {
           contact={content.contact}
         />
       ) : null}
-      {/* Identity strip: unnumbered, no HomeReveal (it sits in the first
-        viewport under the hero and its motion is the CSS marquee). */}
       <BuzzMarquee lang={lang} />
-      {/* One proof cluster, not five separate proof blocks: results, brand
-        logos, cases, testimonials and sectors keep every item and their
-        order, but share one frame and tighter inner spacing so the
-        evidence reads once, in sequence, instead of repeating itself. */}
-      <section
-        aria-label={
-          lang === "en"
-            ? "Proof: results, brands, cases, testimonials and sectors"
-            : "الإثبات: النتائج والعلامات ودراسات الحالة وآراء العملاء والقطاعات"
-        }
-        className="proof-cluster border-y border-border/60 bg-card/20"
-      >
-        {section("proof") ? (
-          <HomeReveal>
-            <Proof
-              compact
-              section={section("proof")!}
-              cases={content.cases}
-              media={content.media}
-              lang={lang}
-            />
-          </HomeReveal>
-        ) : null}
-        <HomeReveal>
-          <Partners lang={lang} />
-        </HomeReveal>
-        <HomeReveal>
-          <CaseStudies
-            lang={lang}
-            eyebrow={lang === "en" ? "02 — Case studies" : "02 — دراسات الحالة"}
-          />
-        </HomeReveal>
-        <HomeReveal>
-          <Testimonials lang={lang} />
-        </HomeReveal>
-        <Sectors
-          sectors={content.sectors}
-          counts={content.sectorCounts}
-          covers={content.sectorCovers}
-          wall={content.sectorWall}
-          lang={lang}
-          eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"}
-        />
-      </section>
+      {/* Buzzing-exact skeleton order: featured projects, who, six
+          services, counters, partners, insights. Trio extra proof
+          follows as secondary sections so nothing is deleted. */}
       <HomeReveal>
-        <HomeSituations lang={lang} />
+        <FeaturedProjects lang={lang} />
+      </HomeReveal>
+      <HomeReveal>
+        <AboutTeaser lang={lang} />
       </HomeReveal>
       <HomeReveal>
         <ServiceSlider lang={lang} />
+      </HomeReveal>
+      {section("proof") ? (
+        <HomeReveal>
+          <Proof
+            compact
+            section={section("proof")!}
+            cases={content.cases}
+            media={content.media}
+            lang={lang}
+          />
+          <p className="container-site -mt-2 pb-8 text-center text-sm font-semibold text-muted-foreground">
+            {lang === "ar"
+              ? "استراتيجية · إخراج إبداعي · محتوى · فيديو · سوشيال · إعلانات · مواقع"
+              : "Strategy · Creative direction · Content · Video · Social · Advertising · Web"}
+          </p>
+        </HomeReveal>
+      ) : null}
+      <HomeReveal>
+        <Partners lang={lang} />
+      </HomeReveal>
+      <HomeReveal>
+        <HomeArticles lang={lang} />
+      </HomeReveal>
+      {/* Secondary Trio proof, after the exact core skeleton. */}
+      <HomeReveal>
+        <Testimonials lang={lang} />
       </HomeReveal>
       <HomeReveal>
         <PricingSection
@@ -202,14 +179,28 @@ export function HomePage({ content }: { content: HomeContent }) {
           whatsapp={content.contact.whatsapp}
         />
       </HomeReveal>
+      <HomeReveal>
+        <HomeSituations lang={lang} />
+      </HomeReveal>
       {section("process") ? (
         <HomeReveal>
-          <Process section={numbered("process", "07")!} steps={content.steps} lang={lang} />
+          <Process section={unnumbered("process")!} steps={content.steps} lang={lang} />
         </HomeReveal>
       ) : null}
       <HomeReveal>
-        <AboutTeaser lang={lang} />
+        <CaseStudies
+          lang={lang}
+          eyebrow={lang === "en" ? "Full case archive" : "أرشيف دراسات الحالة الكامل"}
+        />
       </HomeReveal>
+      <Sectors
+        sectors={content.sectors}
+        counts={content.sectorCounts}
+        covers={content.sectorCovers}
+        wall={content.sectorWall}
+        lang={lang}
+        eyebrow={lang === "en" ? "Sectors" : "القطاعات"}
+      />
       {section("downloads") ? (
         <HomeReveal>
           <section className="container-site section-rhythm">
@@ -227,9 +218,6 @@ export function HomePage({ content }: { content: HomeContent }) {
         <HomeGuidance lang={lang} />
       </HomeReveal>
       <HomeReveal>
-        <HomeArticles lang={lang} />
-      </HomeReveal>
-      <HomeReveal>
         <section id="start" className="container-site section-rhythm">
           <div className="home-final-cta relative overflow-hidden panel-accent px-4 py-5 text-center sm:px-24 sm:py-8 lg:px-36">
             <div aria-hidden className="hero-glow" />
@@ -244,14 +232,10 @@ export function HomePage({ content }: { content: HomeContent }) {
               tag={lang === "en" ? "Your move." : "دورك الآن."}
               className="pointer-events-none absolute bottom-5 start-5 z-0 hidden w-24 lg:block lg:w-28"
             />
-            {/* The character carrying this tag is desktop-only, so the
-              tag itself shows in flow on phones instead of vanishing. */}
             <p className="relative z-10 mb-3 lg:hidden">
               <span className="tag-outline">{lang === "en" ? "Your move." : "دورك الآن."}</span>
             </p>
-            <p className="eyebrow relative z-10">
-              {lang === "en" ? "10 — Let's build" : "10 — لنبدأ"}
-            </p>
+            <p className="eyebrow relative z-10">{lang === "en" ? "Let's build" : "لنبدأ"}</p>
             <AnimatedHeading
               className="type-title relative z-10 mx-auto mt-3 max-w-3xl"
               text={

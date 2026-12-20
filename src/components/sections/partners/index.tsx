@@ -108,20 +108,16 @@ export function Partners({ lang }: { lang: Lang }) {
   return (
     <section
       id="partners"
-      aria-label={ar ? "علامات من أرشيف أعمالنا" : "Brands from our work archive"}
+      aria-label={ar ? "علامات وثقت فينا" : "Trusted by"}
       className="relative overflow-hidden section-rhythm-compact"
     >
       <div className="container-site">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="eyebrow">
-              {ar ? "علامات من أرشيف أعمالنا" : "Brands from our work archive"}
-            </p>
+            <p className="eyebrow">{ar ? "علامات وثقت فينا" : "Trusted by"}</p>
             <AnimatedHeading
               className="type-card-title mt-1"
-              text={
-                ar ? "أعمالها في الأرشيف حسب القطاع." : "Their work is in the archive, by sector."
-              }
+              text={ar ? "شركاء الشغل في الأرشيف." : "Partner brands from the archive."}
             />
           </div>
         </div>

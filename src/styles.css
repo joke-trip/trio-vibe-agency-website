@@ -7091,3 +7091,52 @@ html.tab-hidden .hero-trio-figure {
     opacity: 0 !important;
   }
 }
+
+/* Buzzing-exact skeleton (2026-12-20 redo): same order/proportions,
+   Trio black/orange identity. Hero type dominates first viewport,
+   project rail bleeds to viewport edge, huge section spacing. */
+.buzz-hero {
+  padding-block: clamp(2rem, 6vw, 4.5rem) clamp(2.5rem, 7vw, 5rem);
+}
+.buzz-hero-grid {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+.buzz-hero .type-display {
+  font-size: clamp(4rem, 17vw, 8rem);
+  line-height: 1.05;
+}
+html[dir="rtl"] .buzz-hero .type-display {
+  font-size: clamp(3.7rem, 16vw, 7.2rem);
+  line-height: 1.22;
+}
+.buzz-project-rail {
+  padding-inline: max(1rem, calc((100vw - var(--container-max)) / 2));
+  scroll-padding-inline: max(1rem, calc((100vw - var(--container-max)) / 2));
+  cursor: grab;
+}
+.buzz-project-rail:active {
+  cursor: grabbing;
+}
+.buzz-project-card {
+  width: min(86vw, 62rem);
+}
+.buzz-who .type-display {
+  font-size: clamp(2.6rem, 8vw, 5.5rem);
+}
+@media (min-width: 1024px) {
+  .buzz-hero {
+    min-height: calc(100svh - 5rem);
+    display: flex;
+    align-items: center;
+  }
+  .buzz-hero-grid {
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 3rem;
+    width: min(100% - var(--container-gutter), var(--container-max));
+  }
+  .buzz-project-card {
+    width: min(62vw, 62rem);
+  }
+}

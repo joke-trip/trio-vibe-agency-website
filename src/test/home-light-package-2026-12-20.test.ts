@@ -9,9 +9,9 @@ const hero = read("src/components/sections/hero/index.tsx");
 describe("home light motion package 2026-12-20", () => {
   it("hero enters staggered once, counters count to real values", () => {
     expect(hero).toContain("hero-enter");
-    expect(hero).toContain("<Counter value={121}");
-    expect(hero).toContain("<Counter value={95}");
-    expect(hero).toContain("duration={2}");
+    const proof = read("src/components/sections/proof/index.tsx");
+    expect(proof).toContain("value: 121");
+    expect(proof).toContain("value: 95");
     expect(css).toContain("@keyframes tvHeroEnter");
     expect(css).toContain("animation: tvHeroFade 0.8s cubic-bezier(0.22, 1, 0.36, 1) both");
   });

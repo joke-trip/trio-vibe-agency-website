@@ -12,7 +12,7 @@ describe("home smooth motion 2026-12-20", () => {
     // 12 blocks: proof, partners, cases, testimonials, situations,
     // services, pricing, process, about, downloads, guidance,
     // articles, final CTA is the 13th wrap.
-    expect(home.match(/<HomeReveal>/g)?.length).toBe(13);
+    expect(home.match(/<HomeReveal>/g)?.length).toBe(14);
     const heroAt = home.indexOf("<Hero");
     const firstWrap = home.indexOf("<HomeReveal>");
     expect(heroAt).toBeGreaterThan(-1);

@@ -1,11 +1,9 @@
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { ArrowDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ContactSettings, Lang, Media } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { Cta } from "@/components/ui/cta";
-import { Counter } from "@/components/ui/counter";
 import { Welcome3D } from "@/components/ui/welcome-3d";
 import { HeroDetective } from "@/components/ui/hero-detective";
 import { contactHref } from "@/lib/contact-prefill";
@@ -34,8 +32,7 @@ export function Hero({
   // No visible pause control (owner, 2026-12-19): stage rotation
   // pauses only invisibly — hover/focus on the stages, offscreen,
   // tab-hidden (ambient CSS) and prefers-reduced-motion.
-  const [hoverPaused, setHoverPaused] = useState(false);
-  const paused = hoverPaused;
+  const paused = false;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 26]);
   const cardOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 1, reduced ? 1 : 0.88]);
@@ -76,17 +73,17 @@ export function Hero({
   }, [reduced, paused, inView, stage, stages.length]);
 
   return (
-    <section ref={ref} id="top" className="relative overflow-x-clip pb-4 sm:pb-8 lg:pb-10">
+    <section ref={ref} id="top" className="buzz-hero relative overflow-x-clip">
       <div aria-hidden className="hero-glow" />
       <div aria-hidden className="hero-glow hero-glow-b" />
-      <div className="container-site">
+      <div className="container-site buzz-hero-grid">
         {/* Main hero: the Welcome card is the first thing on the page. */}
         <motion.div
           style={{ y, opacity: cardOpacity }}
           initial={false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="hero-main hero-enter group relative mx-auto w-full"
+          className="hero-main hero-enter group relative order-2 mx-auto w-full"
         >
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
           <Welcome3D lang={lang} stage={stage} />
@@ -94,11 +91,8 @@ export function Hero({
         </motion.div>
 
         {/* Then the agency section: headline, CTAs and the lit stages. */}
-        <div className="mx-auto max-w-3xl text-center">
-          <p
-            className="eyebrow hero-fade mx-auto mb-1 w-fit justify-center md:mb-3"
-            style={{ animationDelay: "0.1s" }}
-          >
+        <div className="buzz-hero-copy order-1">
+          <p className="eyebrow hero-fade mb-3 w-fit md:mb-5" style={{ animationDelay: "0.1s" }}>
             {localized(section, "eyebrow", lang)}
           </p>
           <h1 className="type-display">
@@ -113,8 +107,27 @@ export function Hero({
               </span>
             ))}
           </h1>
+          <p
+            className="hero-sub hero-fade mt-5 max-w-xl text-[0.95rem] leading-6 text-muted-foreground sm:text-base sm:leading-7 md:mt-3 md:text-lg md:leading-8"
+            style={{ animationDelay: "0.66s" }}
+          >
+            {lang === "en"
+              ? "Identity, content and ads as one system that brings customers, not just views — clinics, beauty, e-commerce and services in Egypt, Saudi Arabia and the UAE."
+              : "الهوية والمحتوى والإعلانات في نظام واحد بيجيب عملاء، مش مجرد مشاهدات — للعيادات والتجميل والتجارة الإلكترونية والخدمات في مصر والسعودية والإمارات."}
+          </p>
+          {/* What the diagnostic actually returns — no free/duration claim:
+              the starting point and first fix, a reply within one business
+              day, and no package commitment. */}
+          <p
+            className="hero-note hero-fade mt-3 max-w-xl text-sm leading-6 text-muted-foreground"
+            style={{ animationDelay: "0.5s" }}
+          >
+            {lang === "en"
+              ? "The diagnostic reviews your current picture. Within one business day you get the starting point and the first fix — no package commitment."
+              : "هنراجع وضعك الحالي، وخلال يوم عمل واحد توصلك نقطة البداية وأول حاجة محتاجة تتصلح — من غير التزام بباقة."}
+          </p>
           <div
-            className="hero-fade mt-2 grid grid-cols-1 gap-2 sm:mt-4 sm:flex sm:flex-wrap sm:justify-center sm:gap-3"
+            className="hero-fade mt-6 flex flex-wrap items-center gap-3 sm:mt-8"
             style={{ animationDelay: "0.34s" }}
           >
             <Cta
@@ -129,120 +142,11 @@ export function Hero({
             </Cta>
           </div>
           <p
-            className="hero-sub hero-fade mx-auto mt-3 max-w-xl text-[0.95rem] leading-6 text-muted-foreground sm:text-base sm:leading-7 md:mt-3 md:text-lg md:leading-8"
-            style={{ animationDelay: "0.66s" }}
-          >
-            {lang === "en"
-              ? "Identity, content and ads as one system that brings customers, not just views — clinics, beauty, e-commerce and services in Egypt, Saudi Arabia and the UAE."
-              : "الهوية والمحتوى والإعلانات في نظام واحد بيجيب عملاء، مش مجرد مشاهدات — للعيادات والتجميل والتجارة الإلكترونية والخدمات في مصر والسعودية والإمارات."}
-          </p>
-          {/* What the diagnostic actually returns — no free/duration claim:
-              the starting point and first fix, a reply within one business
-              day, and no package commitment. */}
-          <p
-            className="hero-note hero-fade mx-auto mt-2.5 max-w-xl text-sm leading-6 text-muted-foreground"
-            style={{ animationDelay: "0.5s" }}
-          >
-            {lang === "en"
-              ? "The diagnostic reviews your current picture. Within one business day you get the starting point and the first fix — no package commitment."
-              : "هنراجع وضعك الحالي، وخلال يوم عمل واحد توصلك نقطة البداية وأول حاجة محتاجة تتصلح — من غير التزام بباقة."}
-          </p>
-          {/* One proof line in the first screen; the full counters follow
-              in section 01. Owner figures, unchanged. */}
-          <p
-            className="hero-proof hero-fade mt-1.5 text-sm font-semibold text-foreground"
-            style={{ animationDelay: "0.58s" }}
-          >
-            <span dir="ltr" className="bidi-num text-primary">
-              <Counter value={121} prefix="+" duration={2} delay={0.58} lang={lang} />
-            </span>{" "}
-            {lang === "en" ? "campaigns run" : "حملة نفّذناها"}
-            <span aria-hidden className="mx-2 text-primary">
-              ·
-            </span>
-            <span dir="ltr" className="bidi-num text-primary">
-              <Counter value={95} prefix="+" duration={2} delay={0.68} lang={lang} />
-            </span>{" "}
-            {lang === "en" ? "clients served" : "عميل عملنا معه"}
-            <span aria-hidden className="mx-2 hidden text-primary sm:inline">
-              ·
-            </span>
-            <span className="hidden font-normal text-muted-foreground sm:inline">{markets}</span>
-          </p>
-
-          <div
-            className="hero-fade mx-auto mt-3 flex max-w-2xl items-center justify-between gap-3 sm:mt-6"
-            style={{ animationDelay: "0.42s" }}
-          >
-            <p className="text-sm font-semibold uppercase ltr:tracking-[0.14em] text-muted-foreground">
-              {lang === "en" ? "How we work" : "كيف نعمل"}
-            </p>
-          </div>
-          <ol
-            className="hero-fade mx-auto mt-1 grid max-w-2xl grid-cols-3 gap-2 text-start sm:gap-3"
+            className="hero-fade mt-4 text-sm font-semibold text-primary"
             style={{ animationDelay: "0.74s" }}
-            aria-label={
-              lang === "en"
-                ? "How we work: identity, content, growth"
-                : "كيف نعمل: هوية، محتوى، نمو"
-            }
-            onPointerEnter={(e) => {
-              if (e.pointerType !== "touch") setHoverPaused(true);
-            }}
-            onPointerLeave={() => setHoverPaused(false)}
-            onFocus={() => setHoverPaused(true)}
-            onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverPaused(false);
-            }}
           >
-            {stages.map((item, index) => {
-              const active = index === stage;
-              return (
-                <li key={item.label}>
-                  <button
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setStage(index)}
-                    className={`hero-stage relative block min-h-11 w-full overflow-hidden rounded-xl border px-3 py-2.5 text-start transition-[border-color,background-color,opacity] duration-300 ${active ? "is-active border-primary/70 bg-primary/10 shadow-[0_0_24px_-6px_oklch(72.3%_0.181_48.5/0.8)]" : "border-border bg-card/20 hover:bg-card/50"}`}
-                  >
-                    <span
-                      aria-hidden
-                      dir="ltr"
-                      className={`block text-[13px] font-bold tabular-nums ${active ? "text-primary" : "text-muted-foreground"}`}
-                    >
-                      0{index + 1}
-                    </span>
-                    <span
-                      className={`mt-0.5 block font-display text-base font-bold leading-tight sm:text-lg ${active ? "text-foreground" : ""}`}
-                    >
-                      {item.label}
-                    </span>
-                    <span className="mt-1 hidden text-sm leading-5 text-muted-foreground sm:block">
-                      {item.desc}
-                    </span>
-                    {active && !reduced && !paused ? (
-                      <span
-                        key={`bar-${stage}`}
-                        aria-hidden
-                        className="hero-stage-bar"
-                        style={{ animationDuration: `${STAGE_MS}ms` }}
-                      />
-                    ) : active ? (
-                      <span aria-hidden className="hero-stage-bar is-full" />
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-          <motion.a
-            href="#proof"
-            transition={{ duration: 0 }}
-            className="mt-5 hidden min-h-11 items-center justify-center gap-3 px-4 text-sm uppercase ltr:tracking-[0.14em] text-muted-foreground sm:flex"
-          >
-            <ArrowDown className="size-4 text-primary" />
-            {lang === "en" ? "Scroll to the proof" : "مرّر إلى النتائج"}
-          </motion.a>
+            {markets}
+          </p>
         </div>
       </div>
     </section>

@@ -182,7 +182,9 @@ export function Proof({
     return (
       <section id="proof" className="relative section-rhythm-compact">
         <div className="container-site">
-          <h2 className="eyebrow proof-eyebrow mb-5">{ar ? "01 — النتائج" : "01 — Results"}</h2>
+          <h2 className="eyebrow proof-eyebrow mb-5">
+            {ar ? "Trio Vibe بالأرقام" : "Trio Vibe in numbers"}
+          </h2>
           <ResultsGrid lang={lang} />
         </div>
       </section>

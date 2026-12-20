@@ -4,8 +4,7 @@ import { BRAND_IMAGE_DIMS, brandSrcSet } from "@/components/ui/brand-image-dims"
 import { RouteLink as Link } from "@/components/ui/internal-link";
 import { AnimatedHeading } from "@/components/ui/motion-extras";
 
-// Buzzing-style services (2026-12-20): the four existing service areas
-// as numbered rows 01-04, all visible at once instead of the former
+// Buzzing-style services (2026-12-20): the six service rows 01-06 mapped from existing Trio deliverables, all visible at once instead of the former
 // case-files carousel — a visitor can scan the whole offer, its tag
 // chips (the existing sub-services) and every link without waiting for
 // a slide. Groups, copy, tags, images and link targets are unchanged;
@@ -15,75 +14,95 @@ import { AnimatedHeading } from "@/components/ui/motion-extras";
 // there is nothing to pause and reduced-motion needs no special case.
 const SERVICES = [
   {
-    id: "marketing-strategy",
-    title_en: "Marketing & Strategy",
-    title_ar: "التسويق والاستراتيجية",
-    body_en:
-      "Research, audits, positioning, pricing and launch decisions made before serious spend begins.",
-    body_ar: "دراسة وتدقيق وتموضع وتسعير وقرارات إطلاق تتحسم قبل ما يبدأ الإنفاق الكبير.",
-    tags: [
-      ["market-research", "Market research", "أبحاث السوق"],
-      ["customer-research", "Customer segmentation", "تقسيم العملاء"],
-      ["marketing-audits", "Audits", "تدقيق"],
-      ["pricing-strategy", "Pricing", "تسعير"],
-      ["launch-market-entry", "Market entry", "دخول سوق"],
-      ["outsourced-marketing-team", "Outsourced team", "فريق تسويق خارجي"],
-    ],
-    image: "https://media.triovibe.agency/site/v2/brand/detective-magnifier.webp",
-    href: "strategy",
-  },
-  {
-    id: "branding-design",
-    title_en: "Branding & Design",
-    title_ar: "العلامة والتصميم",
-    body_en:
-      "From the idea behind the brand to identity, packaging, profiles and print files ready to use.",
-    body_ar: "من فكرة العلامة إلى الهوية والعبوات وملف الشركة وملفات الطباعة الجاهزة للاستخدام.",
+    id: "brand-strategy-identity",
+    title_en: "Brand Strategy & Identity",
+    title_ar: "استراتيجية العلامة والهوية",
+    body_en: "Positioning, naming, visual identity and guidelines people recognize.",
+    body_ar: "تموضع واسم وهوية بصرية ودليل استخدام يخلي الناس تعرفك.",
     tags: [
       ["branding-strategy", "Positioning", "تموضع"],
       ["naming-verbal-identity", "Naming", "اختيار الاسم"],
       ["brand-identity", "Visual identity", "هوية بصرية"],
       ["packaging-design", "Packaging", "عبوات"],
       ["company-profiles-presentations", "Profiles", "بروفايل شركة"],
-      ["print-design-production", "Print design", "تصميم مطبوعات"],
     ],
     image: "https://media.triovibe.agency/site/v2/brand/detective-lapel.webp",
     href: "brand",
   },
   {
-    id: "content-digital",
-    title_en: "Content & Digital Marketing",
-    title_ar: "المحتوى والتسويق الرقمي",
-    body_en:
-      "Content, social, paid media, SEO, retention and analytics connected to one measurable goal.",
-    body_ar: "محتوى وسوشيال ميديا وإعلانات و SEO واحتفاظ وقياس، كلها مربوطة بهدف واحد قابل للقياس.",
+    id: "creative-direction",
+    title_en: "Creative Direction",
+    title_ar: "الإخراج الإبداعي",
+    body_en: "Concepts, campaign visuals and creative direction tied to one idea.",
+    body_ar: "أفكار واتجاه بصري للحملات مربوط بفكرة واحدة واضحة.",
     tags: [
       ["content-creation", "Creative content", "محتوى إبداعي"],
-      ["photo-video-production", "Photo & video", "تصوير وفيديو"],
-      ["social-media-management", "Social media", "سوشيال ميديا"],
-      ["media-buying", "Media buying", "شراء إعلانات"],
-      ["seo", "SEO", "SEO"],
-      ["analytics-conversion", "CRM & analytics", "متابعة العملاء والقياس"],
+      ["photo-video-production", "Art direction", "اتجاه بصري"],
+      ["motion-graphics", "Motion graphics", "موشن جرافيك"],
+      ["ugc-content-production", "UGC", "محتوى مستخدمين"],
+    ],
+    image: "https://media.triovibe.agency/site/v2/brand/detective-magnifier.webp",
+    href: "content",
+  },
+  {
+    id: "content-creation",
+    title_en: "Content Creation",
+    title_ar: "صناعة المحتوى",
+    body_en: "Short and long-form content, copy and reels that sell, not just fill feeds.",
+    body_ar: "محتوى قصير وطويل وكتابة وريلز تبيع، مش تملأ الصفحة وخلاص.",
+    tags: [
+      ["content-creation", "Creative content", "محتوى إبداعي"],
+      ["ugc-content-production", "UGC", "محتوى مستخدمين"],
+      ["email-marketing", "Email", "إيميل"],
+      ["whatsapp-marketing", "WhatsApp", "واتساب"],
     ],
     image: "https://media.triovibe.agency/site/v2/brand/detective-notes.webp",
     href: "content",
   },
   {
-    id: "websites-apps",
-    title_en: "Websites & Apps",
-    title_ar: "المواقع والتطبيقات",
-    body_en:
-      "Websites, landing pages, online stores and apps built around the visitor's next step, then maintained.",
-    body_ar: "مواقع وصفحات هبوط ومتاجر وتطبيقات مبنية حول خطوة الزائر التالية، مع متابعة وصيانة.",
+    id: "video-production",
+    title_en: "Video Production",
+    title_ar: "إنتاج الفيديو",
+    body_en: "Photo, video, reels and motion produced for the platform it will live on.",
+    body_ar: "تصوير وفيديو وريلز وموشن معمول للمنصة اللي هيعيش عليها.",
     tags: [
-      ["website-design-development", "Websites", "مواقع"],
-      ["landing-pages", "Landing pages", "صفحات هبوط"],
-      ["ecommerce", "E-commerce", "متاجر إلكترونية"],
-      ["mobile-apps", "Mobile apps", "تطبيقات"],
-      ["website-maintenance-hosting", "Maintenance & hosting", "صيانة واستضافة"],
+      ["photo-video-production", "Photo & video", "تصوير وفيديو"],
+      ["motion-graphics", "Motion graphics", "موشن جرافيك"],
+      ["ugc-content-production", "UGC", "محتوى مستخدمين"],
     ],
     image: "https://media.triovibe.agency/site/v2/brand/detective-mobile.webp",
-    href: "websites-apps",
+    href: "content",
+  },
+  {
+    id: "social-campaigns",
+    title_en: "Social Media Campaigns",
+    title_ar: "حملات السوشيال ميديا",
+    body_en: "Platform strategy, calendars and community run as one monthly system.",
+    body_ar: "استراتيجية منصات وتقويم محتوى وإدارة مجتمع في نظام شهري واحد.",
+    tags: [
+      ["social-media-management", "Social media", "سوشيال ميديا"],
+      ["content-creation", "Content calendars", "تقويم محتوى"],
+      ["customer-communications", "Community", "إدارة مجتمع"],
+      ["outsourced-marketing-team", "Outsourced team", "فريق خارجي"],
+    ],
+    image: "https://media.triovibe.agency/site/v2/brand/detective-notes.webp",
+    href: "content",
+  },
+  {
+    id: "advertising-digital",
+    title_en: "Advertising & Digital Campaigns",
+    title_ar: "الإعلانات والحملات الرقمية",
+    body_en: "Paid media, Google and Meta ads, SEO and analytics measured in numbers.",
+    body_ar: "إعلانات مدفوعة وجوجل وميتا وSEO وقياس بالأرقام.",
+    tags: [
+      ["media-buying", "Media buying", "شراء إعلانات"],
+      ["google-ads", "Google Ads", "إعلانات جوجل"],
+      ["social-media-ads", "Meta Ads", "إعلانات ميتا"],
+      ["seo", "SEO", "SEO"],
+      ["analytics-conversion", "Analytics", "قياس وتحليل"],
+    ],
+    image: "https://media.triovibe.agency/site/v2/brand/detective-magnifier.webp",
+    href: "strategy",
   },
 ] as const;
 
@@ -96,14 +115,10 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
       className="relative overflow-hidden section-rhythm"
     >
       <div className="container-site">
-        <p className="eyebrow">{ar ? "05 — خدماتنا" : "05 — Services"}</p>
+        <p className="eyebrow">{ar ? "خدماتنا" : "What we offer"}</p>
         <AnimatedHeading
           className="type-title mt-3 max-w-2xl"
-          text={
-            ar
-              ? "أربعة مجالات، وفريق واحد يربط الخيوط."
-              : "Four areas, one team connecting the threads."
-          }
+          text={ar ? "اللي بنقدمه على الطاولة." : "What we bring to the table."}
         />
         <ol className="mt-6 border-t border-border sm:mt-8">
           {SERVICES.map((service, i) => (
@@ -160,6 +175,16 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
             </li>
           ))}
         </ol>
+        <p className="mt-6 text-base text-muted-foreground">
+          {ar ? "ومواقع وتطبيقات ومتاجر إلكترونية: " : "Plus websites, apps and online stores: "}
+          <Link
+            to="/$lang/services/$slug"
+            params={{ lang, slug: "websites-apps" }}
+            className="font-bold text-primary underline-offset-4 hover:underline"
+          >
+            {ar ? "المواقع والتطبيقات" : "Websites & Apps"}
+          </Link>
+        </p>
       </div>
     </section>
   );
