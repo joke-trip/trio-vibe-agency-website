@@ -6,7 +6,7 @@ import { Proof } from "@/components/sections/proof";
 const section = {
   id: "proof",
   key: "proof",
-  eyebrow_en: "Trio Vibe in numbers",
+  eyebrow_en: "04 — Trio Vibe in numbers",
   eyebrow_ar: "Trio Vibe بالأرقام",
   headline_en: "Results",
   headline_ar: "النتائج",
@@ -20,7 +20,7 @@ describe("home results counters", () => {
       <Proof compact section={section} cases={[]} media={{}} lang="ar" />,
     );
 
-    expect(screen.getByRole("heading", { name: "Trio Vibe بالأرقام" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "04 — Trio Vibe بالأرقام" })).toBeInTheDocument();
     for (const label of ["سنة خبرة", "حملة نفّذناها", "عميل عملنا معه", "إنفاق إعلاني"]) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
@@ -39,7 +39,7 @@ describe("home results counters", () => {
   it("shows the same counters in English", () => {
     render(<Proof compact section={section} cases={[]} media={{}} lang="en" />);
 
-    expect(screen.getByRole("heading", { name: "Trio Vibe in numbers" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "04 — Trio Vibe in numbers" })).toBeInTheDocument();
     for (const label of [
       "Years of experience",
       "Campaigns we've run",

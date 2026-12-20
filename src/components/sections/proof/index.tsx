@@ -122,11 +122,11 @@ function ResultsGrid({ lang }: { lang: Lang }) {
   }, []);
   return (
     <div ref={gridRef}>
-      <Stagger className="results-strip grid grid-cols-2 gap-3 px-3 py-5 sm:gap-4 sm:px-6 sm:py-7 lg:grid-cols-4 lg:py-8">
+      <Stagger className="results-strip buzz-stat-strip grid grid-cols-2 lg:grid-cols-4">
         {RESULTS.map((stat, index) => (
           <StaggerItem
             key={stat.id}
-            className="border border-white/10 bg-black/30 px-2 py-6 text-center sm:py-8"
+            className="buzz-stat-cell px-3 py-5 sm:py-6"
           >
             <p className="stat-value font-display font-bold leading-none text-primary">
               {settled ? (
@@ -143,7 +143,7 @@ function ResultsGrid({ lang }: { lang: Lang }) {
                 />
               )}
             </p>
-            <p className="mt-2 text-[13px] font-medium leading-6 text-muted-foreground sm:text-sm ltr:uppercase ltr:tracking-[0.13em]">
+            <p className="mt-1.5 text-xs font-medium leading-5 text-muted-foreground ltr:uppercase ltr:tracking-[0.14em]">
               {ar ? stat.label_ar : stat.label_en}
             </p>
           </StaggerItem>
@@ -183,7 +183,7 @@ export function Proof({
       <section id="proof" className="relative section-rhythm-compact">
         <div className="container-site">
           <h2 className="eyebrow proof-eyebrow mb-5">
-            {ar ? "Trio Vibe بالأرقام" : "Trio Vibe in numbers"}
+            {ar ? "04 — Trio Vibe بالأرقام" : "04 — Trio Vibe in numbers"}
           </h2>
           <ResultsGrid lang={lang} />
         </div>

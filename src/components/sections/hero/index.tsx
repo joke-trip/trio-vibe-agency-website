@@ -108,7 +108,7 @@ export function Hero({
             ))}
           </h1>
           <p
-            className="hero-sub hero-fade mt-5 max-w-xl text-[0.95rem] leading-6 text-muted-foreground sm:text-base sm:leading-7 md:mt-3 md:text-lg md:leading-8"
+            className="hero-sub hero-fade mt-4 max-w-md text-sm leading-6 text-muted-foreground"
             style={{ animationDelay: "0.66s" }}
           >
             {lang === "en"
@@ -119,7 +119,7 @@ export function Hero({
               the starting point and first fix, a reply within one business
               day, and no package commitment. */}
           <p
-            className="hero-note hero-fade mt-3 max-w-xl text-sm leading-6 text-muted-foreground"
+            className="hero-note hero-fade mt-2 max-w-md text-[13px] leading-5 text-muted-foreground"
             style={{ animationDelay: "0.5s" }}
           >
             {lang === "en"
@@ -127,7 +127,7 @@ export function Hero({
               : "هنراجع وضعك الحالي، وخلال يوم عمل واحد توصلك نقطة البداية وأول حاجة محتاجة تتصلح — من غير التزام بباقة."}
           </p>
           <div
-            className="hero-fade mt-6 flex flex-wrap items-center gap-3 sm:mt-8"
+            className="hero-fade mt-5 flex flex-wrap items-center gap-2.5"
             style={{ animationDelay: "0.34s" }}
           >
             <Cta
@@ -142,7 +142,7 @@ export function Hero({
             </Cta>
           </div>
           <p
-            className="hero-fade mt-4 text-sm font-semibold text-primary"
+            className="hero-fade mt-3 text-xs font-semibold text-primary"
             style={{ animationDelay: "0.74s" }}
           >
             {markets}

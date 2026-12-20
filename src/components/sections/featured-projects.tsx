@@ -42,7 +42,7 @@ export function FeaturedProjects({ lang }: { lang: Lang }) {
   return (
     <section
       id="featured-projects"
-      aria-label={ar ? "مشروعات مختارة" : "Featured projects"}
+      aria-label={ar ? "01 — مشروعات مختارة" : "01 — Featured projects"}
       className="buzz-projects relative overflow-hidden section-rhythm"
     >
       <div className="container-site">
@@ -50,12 +50,12 @@ export function FeaturedProjects({ lang }: { lang: Lang }) {
           <div>
             <p className="eyebrow">{ar ? "مشروعات مختارة" : "Featured projects"}</p>
             <AnimatedHeading
-              className="type-title mt-3 max-w-3xl"
+              className="type-title mt-2"
               text={ar ? "شغل يتكلم عن نفسه." : "Work that speaks for itself."}
             />
           </div>
           <div className="flex items-center gap-3">
-            <span dir="ltr" className="font-display text-lg font-bold tabular-nums text-primary">
+            <span dir="ltr" className="text-xs font-bold tabular-nums text-primary">
               {String(active + 1).padStart(2, "0")}/{String(featured.length).padStart(2, "0")}
             </span>
             <button
@@ -86,7 +86,7 @@ export function FeaturedProjects({ lang }: { lang: Lang }) {
         {featured.map((item, index) => (
           <article
             key={item.slug}
-            className="buzz-project-card group shrink-0 snap-start overflow-hidden rounded-[2rem] border border-border bg-card"
+            className="buzz-project-card group shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-card"
           >
             <Link
               to="/$lang/work/case/$slug"
@@ -105,15 +105,15 @@ export function FeaturedProjects({ lang }: { lang: Lang }) {
                 draggable={false}
                 className="aspect-[4/3] w-full select-none object-cover sm:aspect-[16/10]"
               />
-              <span className="flex items-start justify-between gap-4 p-5 sm:p-7">
+              <span className="flex items-start justify-between gap-4 p-4 sm:p-5">
                 <span>
                   <span className="eyebrow">
                     {ar ? item.sector_ar : item.sector_en} · {ar ? item.market_ar : item.market_en}
                   </span>
-                  <span className="mt-2 block font-display text-2xl font-bold leading-tight sm:text-4xl">
+                  <span className="mt-1.5 block font-display text-xl font-bold leading-tight sm:text-2xl">
                     {item.client}
                   </span>
-                  <span className="mt-2 block max-w-xl text-base leading-7 text-muted-foreground">
+                  <span className="mt-1 block max-w-xl text-sm leading-6 text-muted-foreground">
                     {ar ? item.title_ar : item.title_en}
                   </span>
                 </span>
@@ -130,7 +130,7 @@ export function FeaturedProjects({ lang }: { lang: Lang }) {
         <Link
           to="/$lang/work"
           params={{ lang }}
-          className="inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-semibold btn-primary"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold btn-primary"
         >
           {ar ? "اكتشف أرشيف الشغل كامل" : "Discover the full archive"}
           <ArrowUpRight aria-hidden className="size-5 rtl:-scale-x-100" />

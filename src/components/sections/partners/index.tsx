@@ -108,7 +108,7 @@ export function Partners({ lang }: { lang: Lang }) {
   return (
     <section
       id="partners"
-      aria-label={ar ? "علامات وثقت فينا" : "Trusted by"}
+      aria-label={ar ? "05 — علامات وثقت فينا" : "05 — Trusted by"}
       className="relative overflow-hidden section-rhythm-compact"
     >
       <div className="container-site">
@@ -116,14 +116,14 @@ export function Partners({ lang }: { lang: Lang }) {
           <div>
             <p className="eyebrow">{ar ? "علامات وثقت فينا" : "Trusted by"}</p>
             <AnimatedHeading
-              className="type-card-title mt-1"
+              className="type-title mt-2"
               text={ar ? "شركاء الشغل في الأرشيف." : "Partner brands from the archive."}
             />
           </div>
         </div>
       </div>
       <div className="container-site mt-5 sm:mt-6">
-        <div className="overflow-hidden rounded-3xl border border-border/60 bg-card/20">
+        <div className="buzz-logo-wall overflow-hidden border-y border-border">
           <div
             key={lang}
             ref={setViewportRef}
@@ -155,7 +155,7 @@ export function Partners({ lang }: { lang: Lang }) {
                       tabIndex={duplicate ? -1 : undefined}
                       {...(duplicate ? ({ inert: true } as Record<string, unknown>) : {})}
                       aria-label={ar ? `أعمال ${name}` : `${name} work`}
-                      className="partner-card group me-3 flex min-h-[8.5rem] w-[8.75rem] flex-col items-center justify-center gap-1.5 rounded-lg px-2 py-2.5 max-[380px]:me-2.5 max-[380px]:w-[8.25rem] sm:me-4 sm:min-h-40 sm:w-44 sm:px-3 embla-slide"
+                      className="partner-card group flex min-h-24 w-36 flex-col items-center justify-center gap-1 px-3 py-3 sm:min-h-28 sm:w-44 embla-slide"
                     >
                       <BrandLogo brand={brand} lang={lang} size="strip" plate={false} />
                       {/* Caption is the single visible name next to a
@@ -163,7 +163,7 @@ export function Partners({ lang }: { lang: Lang }) {
                         the name, so their caption stays empty (the
                         link aria-label still carries the localised
                         name) instead of printing it twice. */}
-                      <span className="flex min-h-5 max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
+                      <span className="flex min-h-4 max-w-full items-start justify-center text-center text-xs font-medium leading-4 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
                         {brandCaptionRepeatsLogo(brand.slug, lang) ? "" : name}
                       </span>
                     </Link>

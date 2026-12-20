@@ -56,9 +56,6 @@ describe("home light motion package 2026-12-20", () => {
   it("reduced motion shows final state, sectors stay unwrapped", () => {
     expect(css).toContain(".home-final-cta::after {\n    animation: none !important;");
     const home = read("src/components/sections/home-page.tsx");
-    const sectorsAt = home.indexOf("<Sectors");
-    expect(home.lastIndexOf("</HomeReveal>", sectorsAt)).toBeGreaterThan(
-      home.lastIndexOf("<HomeReveal>", sectorsAt),
-    );
+    expect(home).not.toContain("<Sectors");
   });
 });

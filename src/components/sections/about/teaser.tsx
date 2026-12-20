@@ -8,7 +8,7 @@ import { AnimatedHeading } from "@/components/ui/motion-extras";
 // role-card imports) into the home bundle for five strings.
 const copy = {
   ar: {
-    teaserEyebrow: "مين Trio Vibe",
+    teaserEyebrow: "02 — مين Trio Vibe",
     teaserTitle: "كل براند عنده قضية. وإحنا بنحقق فيها.",
     teaserBody:
       "نجمع الأدلة، نربط الخيوط، ونحوّل الهوية والمحتوى والإعلان إلى نظام واحد يجيب نتيجة تتقاس.",
@@ -16,7 +16,7 @@ const copy = {
     detectiveTag: "نجمع الأدلة أولًا",
   },
   en: {
-    teaserEyebrow: "Who is Trio Vibe",
+    teaserEyebrow: "02 — Who is Trio Vibe",
     teaserTitle: "Every brand has a case. We investigate it.",
     teaserBody:
       "We gather evidence, connect the threads, and turn identity, content and advertising into one measurable system.",
@@ -31,29 +31,29 @@ export function AboutTeaser({ lang }: { lang: Lang }) {
     <section id="about" className="buzz-who container-site section-rhythm">
       <div className="relative overflow-hidden">
         <div aria-hidden className="hero-glow" />
-        <div className="relative grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="buzz-who-grid relative grid items-center gap-6 lg:grid-cols-[1fr_auto]">
           <div>
             <p className="eyebrow">{t.teaserEyebrow}</p>
-            <AnimatedHeading className="type-display mt-4 max-w-4xl" text={t.teaserTitle} />
-            <p className="type-lead mt-5 max-w-2xl text-muted-foreground">{t.teaserBody}</p>
-            <div className="mt-7 flex flex-wrap gap-2">
+            <AnimatedHeading className="type-display mt-2" text={t.teaserTitle} />
+            <p className="type-lead mt-3 max-w-xl text-muted-foreground">{t.teaserBody}</p>
+            <div className="mt-4 flex flex-wrap gap-1.5">
               {(lang === "ar"
                 ? ["هوية", "محتوى", "إعلان", "قياس"]
                 : ["Identity", "Content", "Advertising", "Measurement"]
               ).map((item) => (
                 <span
                   key={item}
-                  className="rounded-full border border-primary/30 bg-black/35 px-4 py-2 text-sm font-semibold text-primary"
+                  className="rounded-full border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground"
                 >
                   {item}
                 </span>
               ))}
             </div>
-            <div className="mt-8">
+            <div className="mt-5">
               <Cta href={`/${lang}/about`}>{t.teaserCta}</Cta>
             </div>
           </div>
-          <div className="relative mx-auto w-full max-w-sm">
+          <div className="buzz-who-visual relative mx-auto hidden w-full max-w-[220px] md:block">
             <BrandCharacter
               src="https://media.triovibe.agency/site/v2/brand/detective-casefile.webp"
               tag={t.detectiveTag}

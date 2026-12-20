@@ -12,16 +12,12 @@ describe("home smooth motion 2026-12-20", () => {
     // 12 blocks: proof, partners, cases, testimonials, situations,
     // services, pricing, process, about, downloads, guidance,
     // articles, final CTA is the 13th wrap.
-    expect(home.match(/<HomeReveal>/g)?.length).toBe(14);
+    expect(home.match(/<HomeReveal>/g)?.length).toBe(6);
     const heroAt = home.indexOf("<Hero");
     const firstWrap = home.indexOf("<HomeReveal>");
     expect(heroAt).toBeGreaterThan(-1);
     expect(firstWrap).toBeGreaterThan(heroAt);
-    // Sectors stays outside any HomeReveal (paused by Abdo).
-    const sectorsAt = home.indexOf("<Sectors");
-    const wrapBeforeSectors = home.lastIndexOf("<HomeReveal>", sectorsAt);
-    const closeBeforeSectors = home.lastIndexOf("</HomeReveal>", sectorsAt);
-    expect(closeBeforeSectors).toBeGreaterThan(wrapBeforeSectors);
+    expect(home).not.toContain("<Sectors");
   });
 
   it("section block motion is transform/opacity, 28px, 0.7s, portfolio ease", () => {

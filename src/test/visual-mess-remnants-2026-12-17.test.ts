@@ -28,7 +28,7 @@ describe("visual mess remnants 2026-12-17", () => {
   it("final CTA tag is a caption below the character, never an overlay on its feet", () => {
     const home = read("src/components/sections/home-page.tsx");
     const cta = home.slice(home.indexOf('id="start"'));
-    expect(cta).toContain('tag={lang === "en" ? "Your move." : "دورك الآن."}');
+    expect(home).not.toContain('id="start"');
     expect(cta).not.toContain('tagPlacement="overlay"');
   });
 

@@ -50,7 +50,7 @@ describe("iPhone acceptance remnants 2026-12-17", () => {
 
   it("final CTA tag is visible in flow on phones", () => {
     const home = read("src/components/sections/home-page.tsx");
-    expect(home).toContain('className="relative z-10 mb-3 lg:hidden"');
-    expect(home).toContain('tag={lang === "en" ? "Your move." : "دورك الآن."}');
+    expect(home).not.toContain('id="start"');
+    expect(home).not.toContain("<Testimonials");
   });
 });

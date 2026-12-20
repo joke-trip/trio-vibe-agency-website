@@ -115,35 +115,35 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
       className="relative overflow-hidden section-rhythm"
     >
       <div className="container-site">
-        <p className="eyebrow">{ar ? "خدماتنا" : "What we offer"}</p>
+        <p className="eyebrow">{ar ? "03 — خدماتنا" : "03 — What we offer"}</p>
         <AnimatedHeading
-          className="type-title mt-3 max-w-2xl"
+          className="type-title mt-2"
           text={ar ? "اللي بنقدمه على الطاولة." : "What we bring to the table."}
         />
         <ol className="mt-6 border-t border-border sm:mt-8">
           {SERVICES.map((service, i) => (
             <li
               key={service.id}
-              className="group grid gap-4 border-b border-border px-2 py-6 transition-colors hover:bg-card/30 sm:px-4 sm:py-8 lg:grid-cols-[auto_1fr_auto] lg:gap-8"
+              className="buzz-service-row group grid gap-3 border-b border-border px-1 py-5 transition-colors hover:bg-card/30 sm:px-3 lg:grid-cols-[4rem_minmax(0,1.1fr)_minmax(0,1fr)_auto] lg:items-center lg:gap-6 lg:py-6"
             >
               <span
                 aria-hidden
-                className="font-display text-3xl font-bold leading-none text-primary sm:text-4xl"
+                className="font-display text-sm font-bold leading-none text-primary"
               >
                 {String(i + 1).padStart(2, "0")}
               </span>
               <div className="min-w-0">
-                <h3 className="type-card-title">{ar ? service.title_ar : service.title_en}</h3>
-                <p className="mt-2 max-w-xl text-base leading-7 text-muted-foreground">
+                <h3 className="buzz-service-title">{ar ? service.title_ar : service.title_en}</h3>
+                <p className="mt-1.5 max-w-xl text-sm leading-6 text-muted-foreground">
                   {ar ? service.body_ar : service.body_en}
                 </p>
-                <ul className="mt-4 flex flex-wrap gap-2" aria-label={ar ? "تشمل" : "Includes"}>
+                <ul className="buzz-service-chips mt-3 flex flex-wrap gap-1.5" aria-label={ar ? "تشمل" : "Includes"}>
                   {service.tags.map(([slug, en, arTag]) => (
                     <li key={slug + en}>
                       <Link
                         to="/$lang/services/$slug"
                         params={{ lang, slug }}
-                        className="inline-flex min-h-11 items-center rounded-full border border-primary/35 bg-background/50 px-3.5 py-1.5 text-sm font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                        className="inline-flex min-h-8 items-center rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
                       >
                         {ar ? arTag : en}
                       </Link>
@@ -153,13 +153,13 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
                 <Link
                   to="/$lang/services/$slug"
                   params={{ lang, slug: service.href }}
-                  className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-semibold btn-primary"
+                  className="buzz-service-arrow mt-3 inline-flex min-h-9 items-center gap-1.5 text-xs font-bold text-primary"
                 >
                   {ar ? "افتح هذا الملف" : "Open this file"}
-                  <ArrowUpRight aria-hidden className="size-5 rtl:-scale-x-100" />
+                  <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
                 </Link>
               </div>
-              <div aria-hidden className="hidden shrink-0 self-center lg:block lg:w-44">
+              <div aria-hidden className="hidden">
                 <img
                   src={service.image}
                   srcSet={brandSrcSet(service.image)}
@@ -175,7 +175,7 @@ export function ServiceSlider({ lang }: { lang: Lang }) {
             </li>
           ))}
         </ol>
-        <p className="mt-6 text-base text-muted-foreground">
+        <p className="mt-5 text-sm text-muted-foreground">
           {ar ? "ومواقع وتطبيقات ومتاجر إلكترونية: " : "Plus websites, apps and online stores: "}
           <Link
             to="/$lang/services/$slug"

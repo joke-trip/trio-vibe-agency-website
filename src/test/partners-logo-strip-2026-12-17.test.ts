@@ -84,8 +84,8 @@ describe("partners logo strip ghost names + floating glass cards 2026-12-17", ()
     // Owner-rejected contiguous dark tiles stay gone: cards float with
     // breathing room, transparent glass, lit rim and depth shadow, and
     // the logo itself sits on no solid plate.
-    expect(partners).toContain("partner-card group me-3 flex");
-    expect(partners).toContain("sm:me-4");
+    expect(partners).toContain("partner-card group flex");
+    expect(partners).toContain("buzz-logo-wall");
     expect(partners).toContain("sm:w-44");
     expect(partners).toContain('size="strip"');
     expect(partners).toContain("plate={false}");
@@ -120,9 +120,9 @@ describe("partners compact trust strip 2026-12-17", () => {
     // Owner: the section was oversized; cards shrink and the heading
     // drops a role. The pause/play button is gone entirely
     // (2026-12-19) — no visible motion control in the head row.
-    expect(partners).toContain("min-h-[8.5rem] w-[8.75rem]");
-    expect(partners).toContain("sm:min-h-40 sm:w-44");
-    expect(partners).toContain('className="type-card-title mt-1"');
+    expect(partners).toContain("min-h-24 w-36");
+    expect(partners).toContain("sm:min-h-28 sm:w-44");
+    expect(partners).toContain('className="type-title mt-2"');
     expect(partners).not.toContain("Pause logo strip");
     expect(partners).not.toContain("userPaused");
     expect(partners).not.toContain("aria-pressed");
