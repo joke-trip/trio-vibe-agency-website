@@ -305,8 +305,8 @@ export function ContactForm({
           country: "Country code",
           brand: "Brand / business",
           market: "Market",
-          service: "Services needed (choose any that apply)",
-          budget: "Budget range",
+          service: "What do you need? Services (choose any that apply)",
+          budget: "Budget band (approximate is fine)",
           message:
             "Where is your brand today? Tell us about the project (optional — not sure yet is fine).",
           submit: "Send my request",
@@ -362,8 +362,8 @@ export function ContactForm({
           country: "كود الدولة",
           brand: "العلامة / اسم نشاطك",
           market: "السوق",
-          service: "الخدمات اللي محتاجها (اختار كل اللي ينطبق)",
-          budget: "ميزانيتك التقريبية",
+          service: "محتاج إيه؟ الخدمات اللي تنطبق عليك (اختار كل اللي ينطبق)",
+          budget: "نطاق ميزانيتك التقريبية (تقريبي عادي)",
           message:
             "علامتك واقفة فين النهاردة؟ احكي لنا عن مشروعك (اختياري — لو لسه مش متأكد، عادي).",
           submit: "إرسال الطلب",
@@ -775,15 +775,15 @@ export function ContactForm({
   };
 
   const input =
-    "min-h-12 w-full scroll-mt-40 row-surface px-4 py-3 text-base outline-none transition-colors duration-200 placeholder:font-normal focus:border-primary";
+    "min-h-14 w-full scroll-mt-40 row-surface px-5 py-3.5 text-base outline-none transition-colors duration-200 placeholder:font-normal focus:border-primary";
   // Clear red error state: red border + ring, not just coloured text.
   const inputCls = (field: string) =>
     fieldErrors[field]
       ? `${input} border-red-400 ring-1 ring-red-400/70 focus:border-red-400`
       : input;
   const groupCls = (field: string) =>
-    `scroll-mt-40 rounded-2xl border p-3 sm:p-4 ${fieldErrors[field] ? "border-red-400 ring-1 ring-red-400/70" : "border-border/60"}`;
-  const labelClass = "type-body mb-2 block font-semibold [unicode-bidi:plaintext]";
+    `scroll-mt-40 rounded-2xl border p-4 sm:p-5 ${fieldErrors[field] ? "border-red-400 ring-1 ring-red-400/70" : "border-border/60"}`;
+  const labelClass = "type-card-title mb-2.5 block [unicode-bidi:plaintext]";
   const req = (
     <span aria-hidden className="text-primary">
       {" "}
@@ -804,7 +804,7 @@ export function ContactForm({
     </bdi>
   );
   const chip =
-    "flex min-h-11 scroll-mt-40 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-center text-base transition-colors duration-200 has-checked:border-primary has-checked:bg-[image:var(--gradient-cta)] has-checked:font-semibold has-checked:text-primary-foreground has-checked:shadow-card hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
+    "flex min-h-12 scroll-mt-40 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-5 py-3 text-center text-base transition-colors duration-200 has-checked:border-primary has-checked:bg-[image:var(--gradient-cta)] has-checked:font-bold has-checked:text-primary-foreground has-checked:shadow-card hover:border-primary/60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
   // Reserved error slot: the line is always there (empty = nbsp), so an
   // error appearing/clearing never pushes the form up or down.
   const errorText = (field: string): string | undefined => {
@@ -859,15 +859,15 @@ export function ContactForm({
       onClick={() => requestStep(n)}
       aria-expanded={openStep === n}
       aria-controls={`contact-step-${n}-body`}
-      className="flex min-h-14 w-full scroll-mt-36 items-center gap-3 card-accent px-4 py-3 text-start transition-colors hover:border-primary"
+      className="flex min-h-16 w-full scroll-mt-36 items-center gap-4 card-accent px-5 py-4 text-start transition-colors hover:border-primary"
     >
       <span
         dir="ltr"
-        className={`grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold ${completed[n] ? "bg-primary text-primary-foreground" : "border border-primary/50 text-primary"}`}
+        className={`grid size-11 shrink-0 place-items-center rounded-full text-base font-black ${completed[n] ? "bg-primary text-primary-foreground" : "border border-primary/50 text-primary"}`}
       >
         {completed[n] ? <Check aria-hidden className="size-5" /> : n}
       </span>
-      <span className="type-card-title sm:text-xl">{label}</span>
+      <span className="type-title">{label}</span>
       {completed[n] ? (
         <span className="text-sm font-semibold text-primary">
           {lang === "en" ? "Complete" : "مكتمل"}
@@ -936,9 +936,9 @@ export function ContactForm({
         {/* Step indicator + progress: where you are, what is done, how far
           is left. Non-interactive on purpose — the step heads below are
           the controls, and they validate before moving (no jumping). */}
-        <div className="card-surface-soft px-3.5 py-3 sm:px-4">
+        <div className="panel-surface-soft px-4 py-4 sm:px-5">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-bold">
+            <p className="text-base font-black">
               {lang === "en"
                 ? `Step ${openStep === 0 ? 1 : openStep} of 4`
                 : `خطوة ${openStep === 0 ? 1 : openStep} من 4`}
@@ -1180,6 +1180,11 @@ export function ContactForm({
                 {t.service}
                 {req}
               </legend>
+              <p className="mb-4 text-sm leading-6 text-muted-foreground">
+                {lang === "en"
+                  ? "Pick every service that fits — not sure yet is a valid answer too."
+                  : "اختار كل خدمة تنطبق عليك، ولو لسه مش متأكد فده اختيار موجود تحت."}
+              </p>
               <div className="grid gap-4">
                 {[
                   {
@@ -1291,9 +1296,14 @@ export function ContactForm({
                 {t.budget}
                 {initial.diagnostic ? optionalTag : req}
               </legend>
+              <p className="mb-4 text-sm leading-6 text-muted-foreground">
+                {lang === "en"
+                  ? "A band, not a final price — scope, final price and currency are fixed in writing before any work starts."
+                  : "ده نطاق تقريبي مش سعر نهائي؛ حجم الشغل والسعر النهائي وعملته بيتثبتوا كتابةً قبل ما نبدأ."}
+              </p>
               <div className="grid-cards grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {budgetValues.map((value) => (
-                  <label key={value} className={chip}>
+                  <label key={value} className={`${chip} min-h-14 text-lg font-bold`}>
                     <input
                       type="radio"
                       required={!initial.diagnostic}

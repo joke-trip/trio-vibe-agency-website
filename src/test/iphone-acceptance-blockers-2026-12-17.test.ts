@@ -27,8 +27,8 @@ describe("iPhone acceptance blockers 2026-12-17", () => {
   });
 
   it("service hierarchy: display > title > list-title, one list role", () => {
-    expect(css).toContain("--type-display-size: clamp(2.35rem, 7vw, 3.4rem)");
-    expect(css).toContain("--type-list-title-size: 1.125rem");
+    expect(css).toContain("--type-display-size: clamp(3rem, 10vw, 6.25rem)");
+    expect(css).toContain("--type-list-title-size: 1.25rem");
     expect(css).toContain("@utility type-list-title");
     expect(read("src/components/sections/service-index.tsx")).toContain(
       "type-list-title col-start-2",

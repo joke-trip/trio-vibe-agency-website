@@ -246,7 +246,7 @@ function ArticleRoute() {
     scrollToElement(target);
   };
   return (
-    <main className="container-site pb-16 page-top">
+    <main className="container-site pb-20 page-top">
       <nav
         aria-label={lang === "ar" ? "مسار التنقل" : "Breadcrumb"}
         className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
@@ -277,10 +277,10 @@ function ArticleRoute() {
         ) : null}
       </nav>
       <article>
-        <header className="mt-12 max-w-5xl">
+        <header className="mt-10 max-w-6xl sm:mt-14">
           <p className="tag-outline min-h-9 px-4">{categoryLabel}</p>
-          <h1 className="type-display mt-5">{localized(article, "title", lang)}</h1>
-          <p className="mt-7 max-w-3xl text-lg leading-8 text-muted-foreground">
+          <h1 className="type-display mt-5 max-w-6xl">{localized(article, "title", lang)}</h1>
+          <p className="type-lead mt-6 max-w-3xl text-muted-foreground">
             {localized(article, "excerpt", lang)}
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
@@ -322,16 +322,16 @@ function ArticleRoute() {
             </SmartLink>
           </div>
         </header>
-        <div className="mt-10 max-w-3xl">
+        <div className="mt-10 max-w-4xl">
           <DetectiveRoleCard role={detectiveRole} lang={lang} compact />
         </div>
-        <div className="mt-12">
+        <div className="mt-12 sm:mt-14">
           {articleBrandCover[article.slug_en] ? (
-            <div className="aspect-video overflow-hidden rounded-2xl border border-border">
+            <div className="panel-surface aspect-video overflow-hidden bg-black p-1.5">
               <img
                 src={articleBrandCover[article.slug_en]}
                 srcSet={localSrcSet(articleBrandCover[article.slug_en]!)}
-                sizes="(max-width: 768px) 100vw, 960px"
+                sizes="(max-width: 768px) 100vw, 1280px"
                 fetchPriority="high"
                 alt={
                   lang === "ar"
@@ -351,18 +351,18 @@ function ArticleRoute() {
               lang={lang}
               eager
               textSafe
-              className="aspect-[16/9]! rounded-2xl border border-border"
+              className="panel-surface aspect-[16/9]! overflow-hidden"
             />
           ) : (
-            <div className="grid aspect-video place-items-center rounded-2xl border border-border bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.2),transparent_60%)] gap-4">
-              <span className="font-display text-6xl text-primary">Trio Vibe</span>
+            <div className="panel-surface grid aspect-video place-items-center bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.2),transparent_60%)] gap-4">
+              <span className="type-display text-primary">Trio Vibe</span>
             </div>
           )}
         </div>
         {minutes >= 6 && localized(article, "excerpt", lang) ? (
           <section
             aria-label={lang === "ar" ? "الخلاصة التنفيذية" : "Executive summary"}
-            className="mt-10 card-surface p-6 md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:gap-8 md:p-8"
+            className="panel-surface-soft mt-12 p-6 md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:gap-10 md:p-9"
           >
             <div>
               <h2 className="eyebrow">
@@ -398,7 +398,7 @@ function ArticleRoute() {
           </section>
         ) : null}
         {toc.length > 2 ? (
-          <details className="mt-10 card-surface p-5 lg:hidden">
+          <details className="mt-10 card-surface p-6 lg:hidden">
             <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
               {lang === "en" ? "On this page" : "في هذه الصفحة"}
             </summary>
@@ -417,11 +417,11 @@ function ArticleRoute() {
             </ol>
           </details>
         ) : null}
-        <div className="mt-14 grid gap-12 lg:grid-cols-[0.28fr_0.72fr]">
+        <div className="mt-16 grid gap-12 lg:grid-cols-[0.28fr_0.72fr] lg:gap-16">
           {toc.length > 2 ? (
             <nav
               aria-label={lang === "en" ? "On this page" : "في هذه الصفحة"}
-              className="hidden h-fit lg:sticky lg:top-28 lg:block"
+              className="panel-surface-soft hidden h-fit p-5 lg:sticky lg:top-28 lg:block"
             >
               <p className="eyebrow">{lang === "en" ? "On this page" : "في هذه الصفحة"}</p>
               <ol className="mt-5 grid max-h-[calc(100vh-12rem)] gap-1 overflow-y-auto pe-2 text-sm text-muted-foreground">
@@ -503,15 +503,17 @@ function ArticleRoute() {
         </div>
       </article>
       {services.length || sectors.length || related.length ? (
-        <aside className="mt-14 border-t border-border pt-10">
-          <h2 className="type-title">{lang === "en" ? "Keep exploring" : "تابع الاستكشاف"}</h2>
+        <aside className="mt-16 border-t border-primary/25 pt-12">
+          <h2 className="type-display max-w-4xl">
+            {lang === "en" ? "Keep exploring" : "تابع الاستكشاف"}
+          </h2>
           <div className="grid-cards mt-7 grid md:grid-cols-2">
             {services.map((service) => (
               <SmartLink
                 key={service.id}
                 href={`/${lang}/services/${service.slug}`}
                 aria-label={`${lang === "ar" ? "خدمة" : "Service"}: ${localized(service, "title", lang)}`}
-                className="flex min-h-11 items-center rounded-xl border border-border p-5 hover:border-primary"
+                className="type-card-title flex min-h-14 items-center card-surface p-6 transition-colors hover:border-primary"
               >
                 {localized(service, "title", lang)}
               </SmartLink>
@@ -521,7 +523,7 @@ function ArticleRoute() {
                 key={sector.id}
                 href={`/${lang}/work/${sector.slug}`}
                 aria-label={`${lang === "ar" ? "قطاع أعمال" : "Work sector"}: ${localized(sector, "name", lang)}`}
-                className="flex min-h-11 items-center rounded-xl border border-border p-5 hover:border-primary"
+                className="type-card-title flex min-h-14 items-center card-surface p-6 transition-colors hover:border-primary"
               >
                 {localized(sector, "name", lang)}
               </SmartLink>
@@ -529,7 +531,7 @@ function ArticleRoute() {
             {articleLinks[article.slug_en] ? (
               <SmartLink
                 href={`/${lang}/markets/${articleLinks[article.slug_en]!.market}`}
-                className="flex min-h-11 items-center rounded-xl border border-border p-5 hover:border-primary"
+                className="type-card-title flex min-h-14 items-center card-surface p-6 transition-colors hover:border-primary"
               >
                 {lang === "ar"
                   ? (
@@ -553,10 +555,10 @@ function ArticleRoute() {
                 key={item.id}
                 href={`/${lang}/insights/${slugFor(item, lang)}`}
                 aria-label={`${lang === "ar" ? "مقال مرتبط" : "Related article"}: ${localized(item, "title", lang)}`}
-                className="flex min-h-11 items-center gap-4 overflow-hidden rounded-xl border border-border p-3 hover:border-primary"
+                className="flex min-h-14 items-center gap-5 overflow-hidden card-surface p-4 transition-colors hover:border-primary"
               >
                 {item.cover_media_id && relatedMedia?.[item.cover_media_id] ? (
-                  <span className="w-24 shrink-0 overflow-hidden rounded-lg">
+                  <span className="w-32 shrink-0 overflow-hidden rounded-xl">
                     <MediaImage
                       media={relatedMedia[item.cover_media_id]}
                       lang={lang}
@@ -579,9 +581,9 @@ function ArticleRoute() {
           lang={lang}
         />
       ) : null}
-      <div className="mt-14 flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-primary/30 p-8">
+      <div className="panel-surface-soft mt-16 flex flex-wrap items-center justify-between gap-6 border-primary/40 p-6 sm:p-9">
         <div>
-          <h2 className="max-w-2xl type-title">
+          <h2 className="max-w-3xl type-display">
             {lang === "en" ? "Want this checked on your own brand?" : "عايز نفحص ده على علامتك؟"}
           </h2>
           <p className="mt-2 max-w-xl leading-7 text-muted-foreground">

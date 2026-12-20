@@ -30,9 +30,9 @@ describe("remaining visual mess fixes 2026-12-17", () => {
   });
 
   it("aligns Work card copy to one logical start edge", () => {
-    expect(workGrid).toContain("flex flex-1 flex-col p-4 text-start sm:p-5");
+    expect(workGrid).toContain("flex flex-1 flex-col p-5 text-start sm:p-7");
     expect(workGrid).toContain(
-      'className="type-card-title mt-2 text-start text-foreground [unicode-bidi:isolate]"',
+      'className="type-title mt-2 text-start text-foreground [unicode-bidi:isolate]"',
     );
     expect(workGrid).not.toContain("[unicode-bidi:plaintext]");
     expect(workCases).toContain(

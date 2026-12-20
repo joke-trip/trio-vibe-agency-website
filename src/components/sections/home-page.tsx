@@ -7,6 +7,7 @@ import { Process } from "./process";
 import { Sectors } from "./sectors";
 import { Partners } from "./partners";
 import { ServiceSlider } from "./service-slider";
+import { BuzzMarquee } from "./buzz-marquee";
 import { Cta } from "@/components/ui/cta";
 import { AnimatedHeading } from "@/components/ui/motion-extras";
 import { HomeReveal } from "@/components/ui/home-reveal";
@@ -80,8 +81,12 @@ const defaultPlans: Plan[] = [
   },
 ];
 
-// Home order (customer journey, reviewed 2026-12-14): Welcome card +
-// value/CTA (hero), early proof as one cluster (01 results, brand logos,
+// Home order (customer journey, reviewed 2026-12-14; Buzzing-style
+// restructure 2026-12-20 adds only the identity marquee strip after the
+// hero and presents services as numbered rows — every section, item and
+// number below is unchanged): Welcome card +
+// value/CTA (hero), identity/content/growth marquee, early proof as one
+// cluster (01 results, brand logos,
 // 02 case studies, testimonials, 03 sectors), 04 situations (the visitor
 // names their problem), 05 services, 06 pricing (right after the offer,
 // where a deciding visitor looks for it), 07 process, 08 about,
@@ -136,6 +141,9 @@ export function HomePage({ content }: { content: HomeContent }) {
           contact={content.contact}
         />
       ) : null}
+      {/* Identity strip: unnumbered, no HomeReveal (it sits in the first
+        viewport under the hero and its motion is the CSS marquee). */}
+      <BuzzMarquee lang={lang} />
       {/* One proof cluster, not five separate proof blocks: results, brand
         logos, cases, testimonials and sectors keep every item and their
         order, but share one frame and tighter inner spacing so the

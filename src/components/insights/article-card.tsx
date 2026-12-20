@@ -72,14 +72,14 @@ export function ArticleCard({
     <Link
       to="/$lang/insights/$slug"
       params={{ lang, slug: slugFor(article, lang) }}
-      className={`group relative block min-h-11 overflow-hidden focus-visible:outline-2 focus-visible:outline-primary card-surface transition-colors hover:border-primary ${featured ? "grid md:grid-cols-2" : "block"}`}
+      className={`card-lift group relative block h-full min-h-11 overflow-hidden focus-visible:outline-2 focus-visible:outline-primary card-surface transition-colors hover:border-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${featured ? "grid md:grid-cols-2" : "flex flex-col"}`}
     >
       {articleBrandCover[article.slug_en] ? (
         <div className={`overflow-hidden ${featured ? "min-h-72" : "aspect-video"}`}>
           <img
             src={articleBrandCover[article.slug_en]}
             srcSet={localSrcSet(articleBrandCover[article.slug_en]!)}
-            sizes={featured ? "(max-width: 768px) 100vw, 960px" : "(max-width: 768px) 100vw, 33vw"}
+            sizes={featured ? "(max-width: 768px) 100vw, 720px" : "(max-width: 768px) 100vw, 640px"}
             fetchPriority="low"
             alt={
               lang === "ar"
@@ -90,7 +90,7 @@ export function ArticleCard({
             height={675}
             loading="lazy"
             decoding="async"
-            className="h-full w-full bg-[radial-gradient(circle_at_50%_35%,oklch(72.3%_0.181_48.5/0.22),transparent_62%)] object-contain object-center p-1 sm:p-2"
+            className="h-full w-full bg-[radial-gradient(circle_at_50%_35%,oklch(72.3%_0.181_48.5/0.22),transparent_62%)] object-contain object-center p-1 transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100 sm:p-2"
           />
         </div>
       ) : cover ? (
@@ -111,21 +111,21 @@ export function ArticleCard({
       <span className="absolute start-3 top-3 z-10 max-w-[calc(100%-1.5rem)]">
         <DetectiveRoleBadge role={role} lang={lang} />
       </span>
-      <div className="card-pad md:p-8">
+      <div className="flex flex-1 flex-col p-5 sm:p-7 md:p-8">
         <div className="flex flex-wrap gap-3 text-sm uppercase tracking-[0.12em] rtl:tracking-normal rtl:normal-case text-primary">
           <span className="tag-outline min-h-8 [unicode-bidi:plaintext]">{categoryLabel}</span>
           <span className="text-muted-foreground">
             <bdi>{readingTimeLabel(minutes, lang)}</bdi>
           </span>
         </div>
-        <h2 className={`mt-4 ${featured ? "type-title" : "type-card-title"}`}>
+        <h2 className={`mt-4 ${featured ? "type-display" : "type-title"}`}>
           {localized(article, "title", lang)}
         </h2>
-        <p className="mt-4 line-clamp-3 text-sm leading-7 text-muted-foreground">
+        <p className="type-body mb-6 mt-4 line-clamp-3 text-muted-foreground">
           {localized(article, "excerpt", lang)}
         </p>
-        <div className="mt-6 flex flex-wrap justify-between gap-2 text-sm text-muted-foreground">
-          <span className="inline-flex items-center gap-1 font-bold text-primary">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-5 text-sm text-muted-foreground">
+          <span className="inline-flex min-h-11 items-center gap-2 text-base font-bold text-primary">
             {lang === "ar" ? "قراءة المقال" : "Read the article"}
             <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
           </span>

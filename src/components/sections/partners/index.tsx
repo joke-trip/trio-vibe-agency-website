@@ -12,9 +12,12 @@ import {
   usePrefersReducedMotion,
 } from "@/components/ui/embla-slider";
 
-// Moving partners slider: every company from the work archive with its
-// transparent, colour-unified logo, linking to that company's section on
-// its sector page. Embla Carousel with the AutoScroll plugin (looping,
+// Moving partners logo wall: every company from the work archive with
+// its transparent, colour-unified logo, linking to that company's
+// section on its sector page, presented as grid cells inside one
+// bordered wall panel (Buzzing-style restructure 2026-12-20; logos,
+// links and motion behaviour unchanged). Embla Carousel with the
+// AutoScroll plugin (looping,
 // drag-free) replaces the old CSS marquee; the track stays LTR in both
 // languages so the row never empties inside the RTL page. No visible
 // pause/play button (owner, 2026-12-19): it pauses only invisibly —
@@ -123,52 +126,56 @@ export function Partners({ lang }: { lang: Lang }) {
           </div>
         </div>
       </div>
-      <div
-        key={lang}
-        ref={setViewportRef}
-        dir="ltr"
-        className="embla-viewport marquee-viewport partners-viewport relative overflow-hidden py-5 sm:py-6"
-        onMouseEnter={() => setHoverPaused(true)}
-        onMouseLeave={() => setHoverPaused(false)}
-        onFocus={() => setHoverPaused(true)}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverPaused(false);
-        }}
-        onTouchStart={() => setTouchPaused(true)}
-        onTouchEnd={() => setTouchPaused(false)}
-        onTouchCancel={() => setTouchPaused(false)}
-      >
-        <div className="embla-container items-stretch">
-          {[0, 1, 2].map((copy) =>
-            brands.map((brand, brandIndex) => {
-              const index = copy * brands.length + brandIndex;
-              const duplicate = copy > 0;
-              const name = ar ? brand.name_ar : brand.name_en;
-              return (
-                <Link
-                  key={`${brand.slug}-${index}`}
-                  to="/$lang/work/$sector"
-                  params={{ lang, sector: brand.sectorSlug }}
-                  hash={`brand-${brand.slug}`}
-                  aria-hidden={duplicate || undefined}
-                  tabIndex={duplicate ? -1 : undefined}
-                  {...(duplicate ? ({ inert: true } as Record<string, unknown>) : {})}
-                  aria-label={ar ? `أعمال ${name}` : `${name} work`}
-                  className="partner-card group me-3 flex min-h-[8.5rem] w-[8.75rem] flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-2.5 max-[380px]:me-2.5 max-[380px]:w-[8.25rem] sm:me-4 sm:min-h-40 sm:w-44 sm:px-3 embla-slide"
-                >
-                  <BrandLogo brand={brand} lang={lang} size="strip" plate={false} />
-                  {/* Caption is the single visible name next to a
+      <div className="container-site mt-5 sm:mt-6">
+        <div className="overflow-hidden rounded-3xl border border-border/60 bg-card/20">
+          <div
+            key={lang}
+            ref={setViewportRef}
+            dir="ltr"
+            className="embla-viewport marquee-viewport partners-viewport relative overflow-hidden py-5 sm:py-6"
+            onMouseEnter={() => setHoverPaused(true)}
+            onMouseLeave={() => setHoverPaused(false)}
+            onFocus={() => setHoverPaused(true)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverPaused(false);
+            }}
+            onTouchStart={() => setTouchPaused(true)}
+            onTouchEnd={() => setTouchPaused(false)}
+            onTouchCancel={() => setTouchPaused(false)}
+          >
+            <div className="embla-container items-stretch">
+              {[0, 1, 2].map((copy) =>
+                brands.map((brand, brandIndex) => {
+                  const index = copy * brands.length + brandIndex;
+                  const duplicate = copy > 0;
+                  const name = ar ? brand.name_ar : brand.name_en;
+                  return (
+                    <Link
+                      key={`${brand.slug}-${index}`}
+                      to="/$lang/work/$sector"
+                      params={{ lang, sector: brand.sectorSlug }}
+                      hash={`brand-${brand.slug}`}
+                      aria-hidden={duplicate || undefined}
+                      tabIndex={duplicate ? -1 : undefined}
+                      {...(duplicate ? ({ inert: true } as Record<string, unknown>) : {})}
+                      aria-label={ar ? `أعمال ${name}` : `${name} work`}
+                      className="partner-card group me-3 flex min-h-[8.5rem] w-[8.75rem] flex-col items-center justify-center gap-1.5 rounded-lg px-2 py-2.5 max-[380px]:me-2.5 max-[380px]:w-[8.25rem] sm:me-4 sm:min-h-40 sm:w-44 sm:px-3 embla-slide"
+                    >
+                      <BrandLogo brand={brand} lang={lang} size="strip" plate={false} />
+                      {/* Caption is the single visible name next to a
                         mark-only logo; wordmark assets already read as
                         the name, so their caption stays empty (the
                         link aria-label still carries the localised
                         name) instead of printing it twice. */}
-                  <span className="flex min-h-5 max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
-                    {brandCaptionRepeatsLogo(brand.slug, lang) ? "" : name}
-                  </span>
-                </Link>
-              );
-            }),
-          )}
+                      <span className="flex min-h-5 max-w-full items-start justify-center text-center text-[13px] font-medium leading-5 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
+                        {brandCaptionRepeatsLogo(brand.slug, lang) ? "" : name}
+                      </span>
+                    </Link>
+                  );
+                }),
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>

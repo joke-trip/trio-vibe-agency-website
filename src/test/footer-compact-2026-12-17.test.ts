@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
-describe("compact professional footer 2026-12-17", () => {
+// Buzzing-style rebuild supersedes the 2026-12-17 compact footer: the
+// footer now opens with an oversized CTA block (the frequent-CTA
+// pattern), while every SEO destination, labelled contact channel and
+// legal link from the compact version stays.
+describe("oversized-CTA footer (Buzzing-style rebuild)", () => {
   const footer = read("src/components/layout/site-footer.tsx");
   const styles = read("src/styles.css");
 
@@ -17,11 +21,14 @@ describe("compact professional footer 2026-12-17", () => {
     expect(footer).toContain("stripLinkClass");
   });
 
-  it("has no duplicate start CTA, labelled contact channels and legal in the bottom bar", () => {
-    // The page Final CTA sits directly above the footer; repeating the
-    // same button here was the duplication Abdo flagged on mobile.
-    expect(footer).not.toContain("ابدأ مشروعك");
-    expect(footer).not.toContain("Start a project");
+  it("opens with the oversized CTA, reply promise, contact channels and legal bar", () => {
+    // Oversized start CTA + WhatsApp pill, with the reply-within-one-
+    // business-day promise already claimed on contact/about.
+    expect(footer).toContain("ابدأ مشروعك");
+    expect(footer).toContain("Start a project");
+    expect(footer).toContain("btn-primary");
+    expect(footer).toContain("يوم عمل واحد");
+    expect(footer).toContain("one business day");
     expect(footer).toContain("SocialLinks");
     expect(footer).toContain("WhatsAppIcon");
     expect(footer).toContain("Instagram");
@@ -32,21 +39,19 @@ describe("compact professional footer 2026-12-17", () => {
     expect(footer).not.toContain("markets_ar");
   });
 
-  it("links the smaller logo home and drops the old 6rem mobile void", () => {
+  it("links the larger logo home and drops the old 6rem mobile void", () => {
     expect(footer).toContain('aria-label={ar ? "Trio Vibe — الرئيسية"');
-    expect(footer).toContain("w-24");
-    expect(footer).toContain("sm:w-28");
-    expect(footer).not.toContain("sm:w-36");
+    expect(footer).toContain("w-32");
+    expect(footer).toContain("sm:w-40");
     expect(styles).not.toContain("padding-bottom: 6rem");
   });
 
   it("balances the brand column with logo, description and socials only", () => {
     // Mobile: logo and social icons share the top row, description below.
     // Desktop: logo -> description -> socials pinned to the column base,
-    // so removing the CTA leaves no void against the taller nav columns.
+    // so the column leaves no void against the taller nav columns.
     expect(footer).toContain("grid-cols-[auto_auto]");
     expect(footer).toContain("md:grid-rows-[auto_auto_1fr]");
     expect(footer).toContain("md:self-end");
-    expect(footer).not.toContain("btn-primary");
   });
 });

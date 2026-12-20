@@ -54,7 +54,10 @@ describe("expanded visual mess fixes 2026-12-17", () => {
     expect(embla).toContain("testimonialDelayMaxMs: 9000");
     expect(embla).toContain("autoScrollSpeed: 0.75");
     expect(testimonials).toContain("SLIDER_MOTION.slideDuration");
-    expect(slider).toContain("SLIDER_MOTION.slideDuration");
+    // Services left the slider family in the Buzzing-style restructure
+    // (2026-12-20): numbered rows, no Embla/autoplay to pause.
+    expect(slider).not.toContain("useEmblaCarousel");
+    expect(slider).toContain('padStart(2, "0")');
   });
 
   it("sector title gets full footer width and pricing badge is in flow", () => {

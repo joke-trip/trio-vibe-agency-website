@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Lang, Media } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
@@ -50,29 +50,106 @@ const RESULTS = [
   },
 ] as const;
 
+type ResultStat = (typeof RESULTS)[number];
+
+function finalValue(stat: ResultStat) {
+  const digits = stat.value.toLocaleString("en-US", {
+    minimumIntegerDigits: stat.minIntegerDigits,
+  });
+  return `${stat.prefix}${digits}${stat.suffix}`;
+}
+
+// Static final value with the counter's own classes, so swapping it in
+// is invisible when the count-up already landed on the same number.
+function FinalValue({ stat, lang }: { stat: ResultStat; lang: Lang }) {
+  const digits = stat.value.toLocaleString("en-US", {
+    minimumIntegerDigits: stat.minIntegerDigits,
+  });
+  return (
+    <span className="stat-counter is-landed" dir={lang === "ar" ? "rtl" : "ltr"}>
+      <span className="sr-only">{finalValue(stat)}</span>
+      <span aria-hidden className="stat-live" dir="ltr">
+        <span className="stat-sym">{stat.prefix}</span>
+        <span dir="ltr" className="bidi-num stat-num">
+          {digits}
+        </span>
+        {stat.suffix ? (
+          <span className="stat-tail" dir="ltr">
+            {stat.suffix}
+          </span>
+        ) : null}
+      </span>
+    </span>
+  );
+}
+
 function ResultsGrid({ lang }: { lang: Lang }) {
   const ar = lang === "ar";
+  const gridRef = useRef<HTMLDivElement>(null);
+  // Final-value guarantee: Counter renders the final value for SSR/no-JS
+  // and reduced motion, but on the client it zeroes before first paint
+  // and counts up in view — if that animation never runs or never
+  // lands, the strip would sit on 0. Once the strip has been visible
+  // longer than the count-up needs (1.6s + up to 0.3s stagger), swap
+  // every counter for its static final value; a landed counter swaps
+  // to the identical number, a stuck one is rescued. Without
+  // IntersectionObserver the same swap happens on a plain timer.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const arm = () => {
+      timer = setTimeout(() => setSettled(true), 3000);
+    };
+    const el = gridRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      arm();
+      return () => clearTimeout(timer);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          arm();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+    };
+  }, []);
   return (
-    <Stagger className="results-strip grid grid-cols-2 gap-x-2 gap-y-7 px-3 py-7 sm:gap-x-6 sm:px-8 sm:py-9 lg:grid-cols-4 lg:py-10">
-      {RESULTS.map((stat, index) => (
-        <StaggerItem key={stat.id} className="text-center">
-          <p className="stat-value font-display font-bold leading-none text-primary">
-            <Counter
-              value={stat.value}
-              prefix={stat.prefix}
-              suffix={stat.suffix}
-              minIntegerDigits={stat.minIntegerDigits}
-              delay={(index % 4) * 0.1}
-              duration={1.6}
-              lang={lang}
-            />
-          </p>
-          <p className="mt-2 text-[13px] font-medium leading-6 text-muted-foreground sm:text-sm ltr:uppercase ltr:tracking-[0.13em]">
-            {ar ? stat.label_ar : stat.label_en}
-          </p>
-        </StaggerItem>
-      ))}
-    </Stagger>
+    <div ref={gridRef}>
+      <Stagger className="results-strip grid grid-cols-2 gap-3 px-3 py-5 sm:gap-4 sm:px-6 sm:py-7 lg:grid-cols-4 lg:py-8">
+        {RESULTS.map((stat, index) => (
+          <StaggerItem
+            key={stat.id}
+            className="border border-white/10 bg-black/30 px-2 py-6 text-center sm:py-8"
+          >
+            <p className="stat-value font-display font-bold leading-none text-primary">
+              {settled ? (
+                <FinalValue stat={stat} lang={lang} />
+              ) : (
+                <Counter
+                  value={stat.value}
+                  prefix={stat.prefix}
+                  suffix={stat.suffix}
+                  minIntegerDigits={stat.minIntegerDigits}
+                  delay={(index % 4) * 0.1}
+                  duration={1.6}
+                  lang={lang}
+                />
+              )}
+            </p>
+            <p className="mt-2 text-[13px] font-medium leading-6 text-muted-foreground sm:text-sm ltr:uppercase ltr:tracking-[0.13em]">
+              {ar ? stat.label_ar : stat.label_en}
+            </p>
+          </StaggerItem>
+        ))}
+      </Stagger>
+    </div>
   );
 }
 

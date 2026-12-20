@@ -43,13 +43,23 @@ export function InsightsIndex({
   const clearHref =
     categoryPage && category ? `/${lang}/insights/category/${category}` : `/${lang}/insights`;
   return (
-    <main className="container-site pb-12 pt-[6.5rem] md:pt-28">
-      <div className="grid items-center lg:grid-cols-[1.15fr_0.85fr] lg:gap-6">
+    <main className="container-site pb-16 pt-[6.5rem] sm:pb-20 md:pt-32">
+      <div className="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
         <div>
-          <p className="tag-outline min-h-9 px-4">
-            {ar ? "Trio Vibe / المقالات" : "Trio Vibe / Articles"}
-          </p>
-          <h1 className="type-display mt-3 max-w-5xl">
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="tag-outline min-h-9 px-4">
+              {ar ? "Trio Vibe / المقالات" : "Trio Vibe / Articles"}
+            </p>
+            {total ? (
+              <p className="text-sm font-semibold text-muted-foreground">
+                <bdi dir="ltr" className="bidi-num text-primary">
+                  {total}
+                </bdi>{" "}
+                {ar ? "مقال" : total === 1 ? "article" : "articles"}
+              </p>
+            ) : null}
+          </div>
+          <h1 className="type-display mt-4 max-w-6xl">
             {categoryPage && categoryTitle
               ? ar
                 ? `مقالات ${labelFor(categoryTitle)}`
@@ -58,22 +68,22 @@ export function InsightsIndex({
                 ? "أفكار مفيدة، بلا ضجيج."
                 : "Useful thinking. No marketing noise."}
           </h1>
-          <p className="type-lead mt-3 max-w-2xl text-muted-foreground">
+          <p className="type-lead mt-4 max-w-3xl text-muted-foreground">
             {ar
               ? "أفكار عملية لأصحاب الشركات ومديري التسويق في مصر والسعودية والإمارات، عن قرارات لا يحلها مزيد من النشاط. كل مقال له محقق ودور ودليل وخطوة تالية."
               : "Practical thinking for owners and marketing leaders in Egypt, Saudi Arabia and the UAE, about decisions more activity alone will not solve. Every article has a detective, a role, evidence and a next step."}
           </p>
-          <div className="mt-4 flex flex-wrap gap-2.5">
+          <div className="mt-6 flex flex-wrap gap-3">
             <Link
               to="/$lang/contact"
               params={{ lang }}
-              className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-primary"
+              className="inline-flex min-h-14 items-center justify-center rounded-full px-7 text-base font-bold btn-primary"
             >
               {ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}
             </Link>
             <a
               href="#insights-search"
-              className="inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-secondary"
+              className="inline-flex min-h-14 items-center justify-center rounded-full px-7 text-base font-bold btn-secondary"
             >
               {ar ? "تصفح المقالات" : "Browse articles"}
             </a>
@@ -84,7 +94,7 @@ export function InsightsIndex({
       <form
         action={`/${lang}/insights`}
         role="search"
-        className="mt-5 flex flex-col gap-3 sm:flex-row"
+        className="panel-surface-soft mt-10 flex flex-col gap-3 p-3 sm:flex-row sm:p-4"
       >
         <label htmlFor="insights-search" className="sr-only">
           {ar ? "ابحث في المقالات المنشورة" : "Search published articles"}
@@ -96,32 +106,32 @@ export function InsightsIndex({
           defaultValue={query}
           maxLength={100}
           placeholder={ar ? "ابحث في المقالات المنشورة" : "Search published articles"}
-          className="min-h-12 w-full min-w-0 flex-1 rounded-full border border-border bg-card px-5 py-3 text-sm outline-none focus:border-primary"
+          className="min-h-14 w-full min-w-0 flex-1 rounded-full border border-border bg-card px-6 py-3 text-base outline-none focus:border-primary"
         />
         <button
           type="submit"
-          className="min-h-12 shrink-0 whitespace-nowrap rounded-full px-7 py-3 text-sm font-semibold btn-primary"
+          className="min-h-14 shrink-0 whitespace-nowrap rounded-full px-8 py-3 text-base font-bold btn-primary"
         >
           {ar ? "بحث" : "Search"}
         </button>
         {query ? (
           <SmartLink
             href={clearHref}
-            className="inline-flex min-h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold text-primary btn-secondary"
+            className="inline-flex min-h-14 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-7 py-3 text-base font-bold text-primary btn-secondary"
           >
             {ar ? "مسح البحث" : "Clear search"}
           </SmartLink>
         ) : null}
       </form>
       <nav
-        className="mt-8 flex flex-wrap gap-2"
+        className="mt-8 flex flex-wrap gap-2.5"
         aria-label={ar ? "تصنيفات المقالات" : "Article categories"}
       >
         <Link
           to="/$lang/insights"
           params={{ lang }}
           aria-current={!category ? "page" : undefined}
-          className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-4 py-2 text-sm leading-[1.65] ${!category ? "btn-chip-active" : "btn-chip"}`}
+          className={`inline-flex min-h-12 min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-5 py-2.5 text-sm font-semibold leading-[1.65] ${!category ? "btn-chip-active" : "btn-chip"}`}
         >
           {ar ? "الكل" : "All"}
         </Link>
@@ -131,14 +141,14 @@ export function InsightsIndex({
             to="/$lang/insights/category/$category"
             params={{ lang, category: item.slug }}
             aria-current={category === item.slug ? "page" : undefined}
-            className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-4 py-2 text-sm leading-[1.65] ${category === item.slug ? "btn-chip-active" : "btn-chip"}`}
+            className={`inline-flex min-h-12 min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-5 py-2.5 text-sm font-semibold leading-[1.65] ${category === item.slug ? "btn-chip-active" : "btn-chip"}`}
           >
             {labelFor(item)}
           </Link>
         ))}
       </nav>
       {hasFilter && articles.length ? (
-        <p role="status" className="mt-8 text-sm text-muted-foreground">
+        <p role="status" className="type-body mt-8 font-semibold text-muted-foreground">
           {ar ? (
             <>
               {articlesFoundLabel(total, lang)}
@@ -155,7 +165,7 @@ export function InsightsIndex({
         </p>
       ) : null}
       {content.featured ? (
-        <Reveal className="mt-7">
+        <Reveal className="mt-10">
           <ArticleCard
             article={content.featured}
             categories={categories}
@@ -166,7 +176,7 @@ export function InsightsIndex({
         </Reveal>
       ) : null}
       {grid.length ? (
-        <div className="grid-cards mt-7 grid md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid-cards mt-8 grid lg:grid-cols-2">
           {grid.map((article, index) => (
             <Reveal
               key={article.id}
@@ -178,7 +188,7 @@ export function InsightsIndex({
           ))}
         </div>
       ) : articles.length ? null : (
-        <div className="mt-16 rounded-2xl border border-border p-10 text-center">
+        <div className="panel-surface-soft mt-16 p-8 text-center sm:p-12">
           <h2 className="type-title">
             {hasFilter
               ? ar
@@ -233,7 +243,7 @@ export function InsightsIndex({
       {pages > 1 ? (
         <nav
           aria-label={ar ? "صفحات المقالات" : "Article pages"}
-          className="mt-12 flex items-center justify-center gap-4"
+          className="mt-14 flex items-center justify-center gap-4"
         >
           {page > 1 ? (
             <SmartLink

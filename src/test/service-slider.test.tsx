@@ -1,10 +1,12 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ServiceSlider } from "@/components/sections/service-slider";
 
-describe("service case-files slider", () => {
-  it("shows all four service areas in Arabic and advances with the next button", () => {
+// Buzzing-style restructure 2026-12-20: services are numbered rows
+// 01-04, all visible at once — no carousel slides, arrows or autoplay.
+describe("service numbered rows", () => {
+  it("shows all four service areas numbered 01-04 in Arabic", () => {
     const { container } = render(<ServiceSlider lang="ar" />);
 
     for (const title of [
@@ -13,38 +15,21 @@ describe("service case-files slider", () => {
       "المحتوى والتسويق الرقمي",
       "المواقع والتطبيقات",
     ]) {
-      expect(screen.getByRole("heading", { name: title, hidden: true })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
     }
-    // Embla owns the track transform now; assert the visible slide
-    // and progress state instead of pixel/percentage internals.
-    const slides = container.querySelectorAll(".service-slide");
-    expect(slides[0]).toHaveClass("is-active-slide");
-    expect(slides[0]).not.toHaveAttribute("aria-hidden", "true");
-    fireEvent.click(screen.getByRole("button", { name: "الخدمة التالية" }));
-    expect(slides[1]).toHaveClass("is-active-slide");
-    expect(slides[0]).toHaveAttribute("aria-hidden", "true");
-    expect(screen.getByRole("button", { name: "اذهب إلى العلامة والتصميم" })).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
+    for (const number of ["01", "02", "03", "04"]) {
+      expect(screen.getByText(number)).toBeInTheDocument();
+    }
+    // Tag chips keep linking to the existing sub-services, and each row
+    // keeps its group link.
+    expect(screen.getByRole("link", { name: "أبحاث السوق" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /افتح هذا الملف/ })).toHaveLength(4);
+    expect(container.querySelectorAll(".service-slide")).toHaveLength(0);
   });
 
-  it("returns to the first card when the language switches", () => {
-    const { container, rerender } = render(<ServiceSlider lang="ar" />);
-    fireEvent.click(screen.getByRole("button", { name: "الخدمة التالية" }));
-    fireEvent.click(screen.getByRole("button", { name: "الخدمة التالية" }));
-    const slides = container.querySelectorAll(".service-slide");
-    expect(slides[2]).toHaveClass("is-active-slide");
+  it("shows the requested English service names with no slider controls", () => {
+    const { rerender } = render(<ServiceSlider lang="ar" />);
     rerender(<ServiceSlider lang="en" />);
-    expect(slides[0]).toHaveClass("is-active-slide");
-    expect(screen.getByRole("button", { name: "Go to Marketing & Strategy" })).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
-  });
-
-  it("shows the requested English service names", () => {
-    render(<ServiceSlider lang="en" />);
 
     for (const title of [
       "Marketing & Strategy",
@@ -52,12 +37,13 @@ describe("service case-files slider", () => {
       "Content & Digital Marketing",
       "Websites & Apps",
     ]) {
-      expect(screen.getByRole("heading", { name: title, hidden: true })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
     }
-    // No visible pause/play button (owner, 2026-12-19); arrows remain.
+    expect(screen.getAllByRole("link", { name: /Open this file/ })).toHaveLength(4);
+    // No carousel controls at all: no pause/play, no prev/next arrows.
     expect(screen.queryByRole("button", { name: "Pause slider" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Play slider" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Previous service" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Next service" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Previous service" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Next service" })).not.toBeInTheDocument();
   });
 });

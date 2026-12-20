@@ -33,7 +33,7 @@ describe("sections/cards system 2026-12-17", () => {
     ]) {
       expect(css).toContain(`@utility ${utility}`);
     }
-    expect(css).toContain("--radius-card: 1.25rem");
+    expect(css).toContain("--radius-card: 1.75rem");
     expect(css).toContain("--shadow-card:");
   });
 

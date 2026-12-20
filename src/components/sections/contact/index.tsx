@@ -1,4 +1,4 @@
-import { MessageCircle, Mail, Phone } from "lucide-react";
+import { ArrowUpRight, MessageCircle, Mail, Phone } from "lucide-react";
 import type { ContactSettings, Lang } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
@@ -35,7 +35,30 @@ export function Contact({
       sub={localized(section, "sub", lang)}
       className="border-t border-border"
     >
-      <div className="grid min-w-0 lg:grid-cols-[minmax(0,0.65fr)_minmax(0,1.35fr)] lg:gap-10">
+      {/* Get-in-touch qualification, in one line: what the form asks and
+          what happens next. The form itself stays first on mobile. */}
+      <ol
+        aria-label={ar ? "خطوات التواصل" : "How getting in touch works"}
+        className="mb-6 flex flex-wrap gap-2.5 sm:mb-8"
+      >
+        {(ar
+          ? ["01 · اختار الخدمة", "02 · حدّد نطاق الميزانية", "03 · نرد خلال يوم عمل واحد"]
+          : ["01 · Pick a service", "02 · Set a budget band", "03 · Reply within one business day"]
+        ).map((step) => (
+          <li
+            key={step}
+            className="inline-flex min-h-11 items-center rounded-full border border-primary/35 px-4 py-2 text-sm font-bold text-foreground"
+          >
+            <bdi>{step}</bdi>
+          </li>
+        ))}
+        <li className="inline-flex min-h-11 items-center px-2 py-2 text-sm font-semibold text-muted-foreground">
+          {ar
+            ? "أو كلمنا واتساب مباشرة من البطاقة اللي تحت."
+            : "Or message us on WhatsApp directly, below."}
+        </li>
+      </ol>
+      <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,0.65fr)_minmax(0,1.35fr)] lg:gap-10">
         {/* Form first in DOM and on mobile (progress + first field on the first screen); contact cards/about follow. Desktop columns restore sidebar | form. */}
         <div className="order-1 min-w-0 lg:order-none lg:col-start-2 lg:row-start-1">
           <ContactForm lang={lang} capabilities={capabilities} initial={initial} />
@@ -46,21 +69,28 @@ export function Contact({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackEvent("whatsapp_click", { location: "contact_page" })}
-            className="group flex items-center gap-4 rounded-xl border border-border p-4 hover:border-primary"
+            className="group panel-surface-soft flex items-center gap-4 border-primary/50 p-5 transition-colors hover:border-primary sm:p-6"
           >
-            <MessageCircle className="text-primary" />
-            <div>
-              <p className="text-sm font-semibold">
-                {ar ? "كلمنا واتساب" : "Message us on WhatsApp"}
+            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+              <MessageCircle aria-hidden className="size-7" />
+            </span>
+            <div className="min-w-0">
+              <p className="type-card-title">{ar ? "كلمنا واتساب" : "Message us on WhatsApp"}</p>
+              <p className="mt-1 text-sm font-semibold text-muted-foreground">
+                {ar ? "بديل مباشر عن النموذج" : "The direct alternative to the form"}
               </p>
-              <p className="mt-1 text-base text-muted-foreground">
+              <p className="mt-1 text-base font-bold text-primary">
                 <bdi dir="ltr">{contact.phone_display}</bdi>
               </p>
             </div>
+            <ArrowUpRight
+              aria-hidden
+              className="ms-auto size-6 shrink-0 text-primary transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none rtl:-scale-x-100"
+            />
           </a>
           <a
             href={`tel:${contact.phone}`}
-            className="flex items-center gap-4 rounded-xl border border-border p-4 hover:border-primary"
+            className="flex min-h-14 items-center gap-4 card-surface p-5 transition-colors hover:border-primary"
           >
             <Phone className="text-primary" />
             <div>
@@ -72,7 +102,7 @@ export function Contact({
           </a>
           <a
             href={`mailto:${contact.email}`}
-            className="flex items-center gap-4 rounded-xl border border-border p-4 hover:border-primary"
+            className="flex min-h-14 items-center gap-4 card-surface p-5 transition-colors hover:border-primary"
           >
             <Mail className="text-primary" />
             <div className="min-w-0">
@@ -82,7 +112,7 @@ export function Contact({
               </p>
             </div>
           </a>
-          <div className="flex items-center justify-between gap-4 rounded-xl border border-border p-4">
+          <div className="flex items-center justify-between gap-4 card-surface p-5">
             <div>
               <p className="text-sm font-semibold">
                 {ar ? "تابعنا على السوشيال ميديا" : "Follow us on social media"}
@@ -93,9 +123,9 @@ export function Contact({
             </div>
             <SocialLinks contact={contact} lang={lang} location="contact_page" />
           </div>
-          <div className="row-surface-soft p-4">
+          <div className="card-surface p-5 sm:p-6">
             <p className="tag-outline min-h-9 px-4">{ar ? "من نحن" : "About us"}</p>
-            <p className="type-card-title mt-4">
+            <p className="type-title mt-4">
               {ar
                 ? "كل براند عنده قضية، وإحنا بنحقق فيها."
                 : "Every brand has a case. We investigate it."}

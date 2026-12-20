@@ -26,7 +26,7 @@ describe("design tokens harmonization 2026-12-19", () => {
       "--motion-distance-reveal: 16px",
       "--motion-parallax-glow: 48px",
       "--section-head-gap-md: 1.75rem",
-      "--container-max: 80rem",
+      "--container-max: 88rem",
       "--header-clearance: 7.5rem",
     ]) {
       expect(css).toContain(token);

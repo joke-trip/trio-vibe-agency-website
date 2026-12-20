@@ -117,17 +117,15 @@ describe("component coordination", () => {
     expect(select).toContain('aria-labelledby":`${labelId}${listId}-value`');
   });
 
-  it("service slider has no pause button; invisible pause sources remain", () => {
-    // Owner (2026-12-19): visible pause/play buttons are useless and
-    // removed everywhere; hover/focus/touch-drag/offscreen/reduced
-    // motion still pause invisibly and self-resume, arrows/dots stay.
+  it("services are numbered rows with no slider controls to pause", () => {
+    // Buzzing-style restructure (2026-12-20) replaced the case-files
+    // carousel with numbered rows 01-04, all visible at once: no
+    // autoplay, arrows or pause button remain in this section.
     const slider = read("src/components/sections/service-slider.tsx");
     expect(slider).not.toContain("Pause slider");
     expect(slider).not.toContain("userPaused");
-    expect(slider).toContain("onMouseEnter={()=> setInteractionPaused(true)}");
-    expect(slider).toContain("onPointerUpCapture");
-    expect(slider).toContain("SLIDER_MOTION.slideDuration");
-    expect(slider).toContain("SLIDER_MOTION.serviceAutoplayDelayMs");
+    expect(slider).not.toContain("useEmblaCarousel");
+    expect(slider).toContain('String(i + 1).padStart(2,"0")');
   });
 
   it("no decorative red utilities remain in components", () => {

@@ -231,8 +231,12 @@ function TransferredCase({
   ];
   const num = (id: string) => String(sections.findIndex((s) => s.id === id) + 1).padStart(2, "0");
   const heading = (id: string, title: string) => (
-    <h2 className="flex items-baseline gap-3 type-card-title">
-      <span aria-hidden className="text-sm font-black text-primary" dir="ltr">
+    <h2 className="flex flex-wrap items-baseline gap-x-4 gap-y-1 type-title">
+      <span
+        aria-hidden
+        className="inline-flex items-center rounded-full border border-primary/40 px-3 py-1 text-sm font-black tracking-[0.18em] text-primary"
+        dir="ltr"
+      >
         {num(id)}
       </span>
       {title}
@@ -255,20 +259,46 @@ function TransferredCase({
         </span>
       </nav>
 
-      <section id="summary" className="scroll-mt-28">
-        <p className="eyebrow mt-2">
-          {ar ? study.sector_ar : study.sector_en} · {ar ? study.market_ar : study.market_en} ·{" "}
-          {ar ? study.duration_ar : study.duration_en}
-        </p>
-        <h1 className="type-display mt-2 [unicode-bidi:plaintext]">
+      <section id="summary" className="scroll-mt-28 pt-4 sm:pt-8">
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="tag-outline min-h-9 px-4">
+            {ar ? study.sector_ar : study.sector_en} · {ar ? study.market_ar : study.market_en} ·{" "}
+            {ar ? study.duration_ar : study.duration_en}
+          </p>
+          <p
+            aria-hidden
+            dir="ltr"
+            className="text-sm font-black tracking-[0.18em] text-muted-foreground"
+          >
+            {String(index + 1).padStart(2, "0")} / {String(caseStudies.length).padStart(2, "0")}
+          </p>
+        </div>
+        <h1 className="type-display mt-4 max-w-6xl [unicode-bidi:plaintext]">
           {study.client}: {ar ? study.title_ar : study.title_en}
         </h1>
-        <p className="mt-3 max-w-3xl text-base leading-7 text-muted-foreground [unicode-bidi:plaintext]">
+        <p className="type-lead mt-4 max-w-3xl text-muted-foreground [unicode-bidi:plaintext]">
           {ar ? study.summary_ar : study.summary_en}
         </p>
-        <p className="mt-2 text-sm font-semibold text-primary">
+        <p className="mt-3 text-base font-bold text-primary">
           {ar ? study.services_ar : study.services_en}
         </p>
+        {/* Large project imagery first, Buzzing-style: the case cover at
+            full container width before the story sections. */}
+        <figure className="panel-surface mt-8 overflow-hidden bg-black p-1.5 sm:mt-10">
+          <img
+            src={caseCoverImage(study, ar)}
+            srcSet={localSrcSet(caseCoverImage(study, ar))}
+            sizes="(max-width: 640px) 94vw, 1280px"
+            alt={ar ? study.alt_ar : study.alt_en}
+            width={1440}
+            height={900}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            draggable={false}
+            className="aspect-[16/10] w-full select-none object-contain object-center"
+          />
+        </figure>
       </section>
 
       {pairs.length ? (
@@ -283,7 +313,7 @@ function TransferredCase({
         </section>
       ) : null}
 
-      <section id="numbers" className="mt-10 scroll-mt-28">
+      <section id="numbers" className="mt-14 scroll-mt-28">
         {heading(
           "numbers",
           study.metrics.length
@@ -295,13 +325,13 @@ function TransferredCase({
               : "Delivered scope",
         )}
         {study.metrics.length ? (
-          <dl className="grid-cards mt-4 grid grid-cols-2 card-accent p-4 sm:grid-cols-3 lg:grid-cols-6">
+          <dl className="grid-cards mt-6 grid grid-cols-2 card-accent p-5 sm:grid-cols-3 sm:p-7">
             {study.metrics.map((metric) => (
               <div key={metric.value + metric.label_en}>
-                <dd className="type-card-title font-black text-primary" dir="ltr">
+                <dd className="type-title font-black text-primary" dir="ltr">
                   <bdi>{metric.value}</bdi>
                 </dd>
-                <dt className="mt-0.5 text-[13px] leading-5 text-muted-foreground">
+                <dt className="mt-1 text-sm leading-6 text-muted-foreground">
                   {ar ? metric.label_ar : metric.label_en}
                 </dt>
               </div>
@@ -314,7 +344,7 @@ function TransferredCase({
         )}
       </section>
 
-      <section id="challenge" className="mt-10 scroll-mt-28 card-surface card-pad">
+      <section id="challenge" className="mt-14 scroll-mt-28 card-surface card-pad">
         {heading("challenge", ar ? "التحدي" : "The challenge")}
         <p className="mt-3 max-w-3xl text-[15px] leading-7 text-muted-foreground [unicode-bidi:plaintext]">
           {ar ? study.challenge_ar : study.challenge_en}
@@ -377,11 +407,11 @@ function TransferredCase({
       </section>
 
       {story.length ? (
-        <section id="story" className="mt-10 scroll-mt-28">
+        <section id="story" className="mt-14 scroll-mt-28">
           {heading("story", ar ? "القصة كاملة، فصلًا فصلًا" : "The full story, chapter by chapter")}
           <div className="grid-cards mt-4 grid md:grid-cols-2">
             {story.map((s) => (
-              <article key={s.title} className="card-surface p-5">
+              <article key={s.title} className="card-surface p-6 sm:p-7">
                 <h3 className="type-body-sm font-bold text-primary [unicode-bidi:plaintext]">
                   {s.title}
                 </h3>
@@ -403,9 +433,9 @@ function TransferredCase({
         <section
           id="gallery"
           aria-label={ar ? "معرض صور الحالة" : "Case gallery"}
-          className="mt-10 scroll-mt-28"
+          className="mt-14 scroll-mt-28"
         >
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
             {heading(
               "gallery",
               ar ? "المعرض — أعمال من المشروع" : "Gallery — work from the project",
@@ -417,7 +447,7 @@ function TransferredCase({
               <span>{imageWord(gallery.length, ar)}</span>
             </p>
           </div>
-          <ul className="grid-cards mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+          <ul className="grid-cards mt-6 grid grid-cols-2 lg:grid-cols-3">
             {gallery.slice(0, shown).map((img, i) => (
               <li key={img.src}>
                 <button
@@ -430,7 +460,7 @@ function TransferredCase({
                     <img
                       src={ar && img.src_ar ? img.src_ar : img.src}
                       srcSet={localSrcSet(ar && img.src_ar ? img.src_ar : img.src)}
-                      sizes="(max-width: 640px) 50vw, 25vw"
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 46vw, 440px"
                       alt={ar ? img.alt_ar : img.alt_en}
                       width={img.w}
                       height={img.h}
@@ -444,7 +474,7 @@ function TransferredCase({
                       className="absolute start-2.5 top-2.5 size-2 rounded-full bg-primary shadow-card"
                     />
                   </span>
-                  <span className="block px-3 py-2 text-[13px] leading-5 text-muted-foreground [unicode-bidi:plaintext]">
+                  <span className="block px-4 py-3 text-sm leading-6 text-muted-foreground [unicode-bidi:plaintext]">
                     {ar ? img.caption_ar : img.caption_en}
                   </span>
                 </button>
@@ -491,7 +521,7 @@ function TransferredCase({
         </section>
       ) : null}
 
-      <section id="evidence" className="mt-10 scroll-mt-28 card-accent card-pad">
+      <section id="evidence" className="mt-14 scroll-mt-28 card-accent card-pad">
         {heading("evidence", ar ? "حدود الدليل" : "What this does not claim")}
         <p className="mt-3 max-w-3xl text-[15px] leading-7 text-muted-foreground">
           {study.kind === "performance"
@@ -506,9 +536,11 @@ function TransferredCase({
 
       <section
         aria-label={ar ? "الخطوة التالية" : "Next step"}
-        className="mt-8 rounded-2xl border border-primary/40 bg-primary/5 card-pad"
+        className="panel-surface-soft mt-12 border-primary/40 p-6 sm:p-8"
       >
-        <h2 className="type-title">{ar ? "تواجه مشكلة مشابهة؟" : "Facing a similar problem?"}</h2>
+        <h2 className="type-display max-w-4xl">
+          {ar ? "تواجه مشكلة مشابهة؟" : "Facing a similar problem?"}
+        </h2>
         <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">
           {ar
             ? "احجز تشخيص تسويقي: نراجع وضع علامتك الحالي ونقترح أول خطوة وما الذي ستثبته، قبل أي التزام بباقة."
@@ -525,14 +557,14 @@ function TransferredCase({
             onClick={() =>
               trackEvent("diagnostic_click", { location: "case_study", case: study.slug })
             }
-            className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-primary"
+            className="inline-flex min-h-14 items-center rounded-full px-7 text-base font-bold btn-primary"
           >
             {ar ? "احجز تشخيص تسويقي" : "Book a marketing diagnostic"}
           </SmartLink>
           <Link
             to="/$lang/contact"
             params={{ lang }}
-            className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold btn-secondary"
+            className="inline-flex min-h-14 items-center rounded-full px-7 text-base font-bold btn-secondary"
           >
             {ar ? "ابدأ مشروعك" : "Start a project"}
           </Link>
@@ -541,12 +573,12 @@ function TransferredCase({
 
       <nav
         aria-label={ar ? "التنقل بين ملفات القضايا" : "Case file navigation"}
-        className="grid-cards mt-10 grid sm:grid-cols-2"
+        className="grid-cards mt-12 grid sm:grid-cols-2"
       >
         <Link
           to="/$lang/work/case/$slug"
           params={{ lang, slug: prev.slug }}
-          className="group flex items-center gap-3 card-surface p-4 transition-colors hover:border-primary"
+          className="group flex items-center gap-4 card-surface p-5 transition-colors hover:border-primary sm:p-6"
         >
           <ArrowLeft aria-hidden className="size-5 shrink-0 text-primary rtl:-scale-x-100" />
           <span className="min-w-0">
@@ -563,13 +595,13 @@ function TransferredCase({
             width={96}
             height={54}
             loading="lazy"
-            className="ms-auto aspect-[16/9] w-20 shrink-0 rounded-lg object-cover"
+            className="ms-auto aspect-[16/9] w-24 shrink-0 rounded-xl object-cover sm:w-28"
           />
         </Link>
         <Link
           to="/$lang/work/case/$slug"
           params={{ lang, slug: next.slug }}
-          className="group flex items-center gap-3 card-surface p-4 transition-colors hover:border-primary"
+          className="group flex items-center gap-4 card-surface p-5 transition-colors hover:border-primary sm:p-6"
         >
           <img
             src={localThumb(caseCoverImage(next, ar))}
@@ -577,7 +609,7 @@ function TransferredCase({
             width={96}
             height={54}
             loading="lazy"
-            className="aspect-[16/9] w-20 shrink-0 rounded-lg object-cover"
+            className="aspect-[16/9] w-24 shrink-0 rounded-xl object-cover sm:w-28"
           />
           <span className="min-w-0">
             <span className="block text-xs font-bold uppercase text-muted-foreground ltr:tracking-[0.14em]">

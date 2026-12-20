@@ -57,13 +57,13 @@ export function CaseGrid({
   const filtering = filter !== "all";
 
   const chipClass = (active: boolean) =>
-    `inline-flex min-h-11 min-w-0 items-center justify-center gap-2 whitespace-normal rounded-full px-4 py-2 text-center text-sm leading-snug ${active ? "btn-chip-active" : "btn-chip"}`;
+    `inline-flex min-h-12 min-w-0 items-center justify-center gap-2 whitespace-normal rounded-full px-5 py-2.5 text-center text-sm font-semibold leading-snug ${active ? "btn-chip-active" : "btn-chip"}`;
 
   return (
     <div>
       {/* The one filter: service area, active state + count per chip. */}
       <div
-        className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
+        className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap panel-surface-soft p-3 sm:p-4"
         role="group"
         aria-label={ar ? "فلترة دراسات الحالة حسب الخدمة" : "Filter case studies by service"}
       >
@@ -100,8 +100,12 @@ export function CaseGrid({
         })}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <p
+          className="type-body font-semibold text-muted-foreground"
+          role="status"
+          aria-live="polite"
+        >
           {ar ? (
             <>
               عرض <span className="bidi-num font-semibold text-foreground">{visible.length}</span>{" "}
@@ -131,7 +135,7 @@ export function CaseGrid({
       </div>
 
       {/* One grid, every matching case visible — no carousel, no drawer. */}
-      <ul className="grid-cards mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid-cards mt-6 grid grid-cols-1 lg:grid-cols-2">
         {visible.map((item, index) => {
           const metric = cardMetric(item, ar);
           return (
@@ -150,7 +154,7 @@ export function CaseGrid({
                   <img
                     src={localThumb(caseCoverImage(item, ar))}
                     srcSet={localSrcSet(caseCoverImage(item, ar))}
-                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 400px"
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 92vw, 640px"
                     alt={ar ? item.alt_ar : item.alt_en}
                     width={1440}
                     height={900}
@@ -158,10 +162,17 @@ export function CaseGrid({
                     decoding="async"
                     fetchPriority="low"
                     draggable={false}
-                    className="aspect-[16/10] w-full select-none object-contain object-center"
+                    className="aspect-[16/10] w-full select-none object-contain object-center transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />
                 </span>
-                <span className="flex flex-1 flex-col p-4 text-start sm:p-5">
+                <span className="flex flex-1 flex-col p-5 text-start sm:p-7">
+                  <span
+                    aria-hidden
+                    dir="ltr"
+                    className="mb-3 inline-flex w-fit items-center rounded-full border border-primary/40 px-3 py-1 text-xs font-black tracking-[0.18em] text-primary"
+                  >
+                    {String(index + 1).padStart(2, "0")} / {String(visible.length).padStart(2, "0")}
+                  </span>
                   <span className="block min-h-5 text-start text-[13px] font-bold uppercase leading-5 ltr:tracking-[0.14em] text-muted-foreground [unicode-bidi:isolate]">
                     {ar ? item.sector_ar : item.sector_en}
                     <span aria-hidden className="mx-1.5 text-primary">
@@ -169,13 +180,13 @@ export function CaseGrid({
                     </span>
                     {ar ? item.market_ar : item.market_en}
                   </span>
-                  <h3 className="type-card-title mt-2 text-start text-foreground [unicode-bidi:isolate]">
+                  <h3 className="type-title mt-2 text-start text-foreground [unicode-bidi:isolate]">
                     <bdi>{item.client}</bdi>
                   </h3>
-                  <span className="mt-2 line-clamp-3 min-h-12 text-start text-sm leading-6 text-muted-foreground [unicode-bidi:isolate]">
+                  <span className="type-body mt-3 line-clamp-3 min-h-12 text-start text-muted-foreground [unicode-bidi:isolate]">
                     {metric ? (
                       <>
-                        <bdi dir="ltr" className="font-display text-base font-black text-primary">
+                        <bdi dir="ltr" className="font-display text-xl font-black text-primary">
                           {metric.value}
                         </bdi>{" "}
                         {metric.label}
@@ -186,7 +197,7 @@ export function CaseGrid({
                       item.services_en
                     )}
                   </span>
-                  <span className="mt-auto inline-flex items-center gap-1.5 self-start pt-4 text-start text-sm font-semibold text-primary">
+                  <span className="mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-5 text-start text-base font-bold text-primary">
                     {ar ? "افتح الحالة" : "Open the case"}
                     <ArrowUpRight
                       aria-hidden

@@ -10,11 +10,15 @@ import { localized } from "@/lib/content.types";
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { Cta } from "@/components/ui/cta";
 
-// Header: glass panel on desktop (unchanged) with an orange thread indicator
-// and a Portfolio dropdown. Mobile is a compact full-screen gang-luxury menu:
-// black/orange, elegant list, no detective/case-file remnants, transform/opacity
+// Header (Buzzing-style rebuild): a floating pill bar — glass, orange
+// thread indicator, Portfolio dropdown, and a start CTA that stays
+// reachable at every width (compact pill on phones, full pill from lg).
+// Mobile menu is a solid, readable full-screen gang-luxury overlay:
+// black/orange, big list, no detective/case-file remnants, transform/opacity
 // animation only. Language toggle stays visible, links are >=44px, everything
-// is reduced-motion safe and RTL/LTR aware.
+// is reduced-motion safe and RTL/LTR aware. Bar height stays inside the
+// existing --header-offset (7–7.5rem in styles.css), so headings keep
+// their clearance.
 // Arabic counted nouns via CLDR plural categories (same pattern as
 // src/lib/url.ts): 1 قطاع، 2 قطاع، 3-10 قطاعات، 11-99 قطاعًا، 100+ قطاع.
 const arPlural = new Intl.PluralRules("ar");
@@ -231,6 +235,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         insights: "المقالات",
         contact: "تواصل",
         start: "ابدأ مشروعك",
+        startShort: "ابدأ",
         sectors: "معرض الأعمال حسب القطاع",
         menu: "القائمة",
         allWork: "كل معرض الأعمال",
@@ -248,6 +253,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         insights: "Articles",
         contact: "Contact",
         start: "Start a project",
+        startShort: "Start",
         sectors: "Portfolio by sector",
         menu: "Menu",
         allWork: "All Portfolio",
@@ -362,11 +368,12 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
         onMouseEnter={() => setHoverIndex(index)}
         onFocus={() => setHoverIndex(index)}
         onClick={hasDrop ? () => setDropClosed(true) : undefined}
-        className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[0.85rem] font-medium transition-colors duration-200 hover:text-foreground focus-visible:text-foreground xl:text-sm ${active ? "is-active text-primary" : "text-muted-foreground"}`}
+        className={`hdr-link flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[0.82rem] font-semibold transition-colors duration-200 hover:text-foreground focus-visible:text-foreground xl:px-3.5 xl:text-[0.92rem] ${active ? "is-active text-primary" : "text-muted-foreground"}`}
       >
         {/* Case-file numbers return at 2xl, where the header container
-            widens past the page container (styles.css) to fit them; the
-            link padding stays at px-3.5 at xl too, because px-4 made the
+            widens past the page container (styles.css) to fit them. The
+            start CTA now shows from lg (not xl), so lg links run tighter
+            (px-2.5 / 0.82rem) and xl restores px-3.5; px-4 made the
             English nav overflow its pill at 1280 and under the language
             pill at 2xl, clipping item 07. */}
         <span aria-hidden dir="ltr" className="hdr-case-no hidden 2xl:block">
@@ -423,7 +430,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
           role="group"
           aria-label={labels.sectors}
           style={{
-            width: "min(21rem,92vw)",
+            width: "min(23rem,92vw)",
             ...(dropClosed
               ? { opacity: 0, visibility: "hidden" as const, pointerEvents: "none" as const }
               : null),
@@ -436,9 +443,11 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
               to="/$lang/work"
               params={{ lang }}
               onClick={() => setDropClosed(true)}
-              className="hdr-drop-head flex min-h-11 items-center gap-2 px-5"
+              className="hdr-drop-head flex min-h-12 items-center gap-2 px-5"
             >
-              <span className="px-[0.12em] text-sm font-bold leading-[1.65]">{labels.allWork}</span>
+              <span className="px-[0.12em] text-base font-bold leading-[1.65]">
+                {labels.allWork}
+              </span>
               {/* The shell only carries the sector list, so the count is
                   labelled as sectors (its real source), not case files. */}
               <span className="hdr-case-no hdr-case-no-lg inline-flex items-baseline gap-1">
@@ -454,7 +463,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                   params={{ lang, sector: sector.slug }}
                   aria-current={pathname === `/${lang}/work/${sector.slug}` ? "page" : undefined}
                   onClick={() => setDropClosed(true)}
-                  className="hdr-drop-row group/row flex min-h-11 items-center gap-2.5 px-4 py-1 text-sm font-medium leading-snug text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:text-foreground"
+                  className="hdr-drop-row group/row flex min-h-12 items-center gap-2.5 px-5 py-1 text-[0.95rem] font-medium leading-snug text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:text-foreground"
                 >
                   <span aria-hidden className="hdr-drop-dot" />
                   <span aria-hidden dir="ltr" className="hdr-case-no">
@@ -509,7 +518,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
             aria-label={ar ? "فتح القائمة" : "Open menu"}
           />
           <nav
-            className="prehydration-menu pointer-events-auto fixed inset-0 z-40 flex-col overflow-y-auto overscroll-contain bg-[#050403] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(6rem+env(safe-area-inset-top))] lg:hidden"
+            className="prehydration-menu pointer-events-auto fixed inset-0 z-40 flex-col overflow-y-auto overscroll-contain bg-[#050403] px-5 text-foreground pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(6rem+env(safe-area-inset-top))] lg:hidden"
             aria-label={ar ? "تنقل الجوال" : "Mobile navigation"}
           >
             <label
@@ -533,7 +542,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
             ))}
             <a
               href={`/${lang}/contact`}
-              className="mt-4 flex min-h-12 items-center justify-center rounded-full px-6 font-semibold btn-primary"
+              className="mt-5 flex min-h-14 items-center justify-center rounded-full px-6 text-base font-bold btn-primary"
             >
               {labels.start}
             </a>
@@ -558,7 +567,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 ? "calc(0.5rem + env(safe-area-inset-top))"
                 : "calc(0.75rem + env(safe-area-inset-top))",
           }}
-          className={`hdr-bar pointer-events-auto relative z-[60] flex items-center justify-between gap-3 rounded-2xl border px-3 transition-[background-color,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:gap-3 lg:px-3 xl:gap-4 xl:px-4 ${shrunk && !open ? "py-1" : "py-2"} border-primary/45`}
+          className={`hdr-bar pointer-events-auto relative z-[60] flex items-center justify-between gap-2 rounded-full border px-3 transition-[background-color,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none sm:gap-3 sm:px-4 lg:gap-3 lg:px-4 xl:gap-4 xl:px-5 ${shrunk && !open ? "py-1.5" : "py-2.5"} border-primary/45`}
         >
           <span aria-hidden className="hdr-glow" />
           <span aria-hidden className="hdr-thread-line" />
@@ -650,11 +659,30 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
 
           <div className="relative z-[60] flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-2 xl:gap-3">
             <LanguageToggle lang={lang} path={pathname} />
-            <span className="hidden xl:block">
-              <Cta href={`/${lang}/contact`} className="hdr-cta whitespace-nowrap px-5">
+            {/* Frequent CTA: full pill from lg; below lg a compact pill
+                (short label on phones, full from sm) so the start action
+                never waits for the menu. Under 400px the logo + language
+                + burger already fill the bar, so the pill steps aside
+                and the menu CTA carries it. Both carry .hdr-cta so the
+                open-menu inert sweep covers them. */}
+            <span className="hidden lg:block">
+              <Cta href={`/${lang}/contact`} className="hdr-cta whitespace-nowrap px-4 xl:px-5">
                 {labels.start}
               </Cta>
             </span>
+            <a
+              href={`/${lang}/contact`}
+              onClick={closeMenu}
+              aria-label={labels.start}
+              className="hdr-cta btn-primary hidden min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 text-sm font-bold min-[400px]:inline-flex lg:hidden"
+            >
+              <span aria-hidden className="sm:hidden">
+                {labels.startShort}
+              </span>
+              <span aria-hidden className="hidden sm:inline">
+                {labels.start}
+              </span>
+            </a>
             <span className="relative shrink-0 lg:hidden">
               <button
                 ref={toggleRef}
@@ -744,7 +772,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                     }
               }
               transition={{ duration: reduced ? 0 : 0.16, ease }}
-              className="mobile-menu hdr-menu pointer-events-auto fixed inset-0 z-50 flex h-dvh flex-col overflow-y-auto overscroll-contain bg-[#050403] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(5.75rem+env(safe-area-inset-top))] sm:px-8 lg:hidden"
+              className="mobile-menu hdr-menu pointer-events-auto fixed inset-0 z-50 flex h-dvh flex-col overflow-y-auto overscroll-contain bg-[#050403] px-5 text-foreground pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(5.75rem+env(safe-area-inset-top))] sm:px-8 lg:hidden"
             >
               <p className="hdr-menu-eyebrow" aria-hidden>
                 <span dir="ltr">TRIO VIBE</span>
@@ -766,7 +794,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                       activeOptions={{ exact: true }}
                       onClick={closeMenu}
                       aria-current={isActive(link.href) ? "page" : undefined}
-                      className={`hdr-menu-link group relative flex min-h-[52px] items-center gap-3 px-1 font-display text-[1.125rem] font-bold leading-tight ${isActive(link.href) ? "is-active" : "text-foreground"}`}
+                      className={`hdr-menu-link group relative flex min-h-[56px] items-center gap-3 px-1 font-display text-[1.375rem] font-extrabold leading-tight ${isActive(link.href) ? "is-active" : "text-foreground"}`}
                     >
                       <span aria-hidden className="hdr-menu-dot" />
                       <span className="min-w-0 flex-1">{link.label}</span>
@@ -782,9 +810,13 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                 initial={reduced ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: reduced ? 0 : 0.22, duration: 0.22, ease }}
-                className="mt-5"
+                className="mt-6"
               >
-                <Cta href={`/${lang}/contact`} onClick={closeMenu} className="hdr-menu-cta w-full">
+                <Cta
+                  href={`/${lang}/contact`}
+                  onClick={closeMenu}
+                  className="hdr-menu-cta min-h-14 w-full"
+                >
                   {labels.start}
                 </Cta>
                 <div className="mt-3 grid grid-cols-2 gap-3">
@@ -797,7 +829,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                         trackEvent("whatsapp_click", { location: "mobile_menu" });
                         closeMenu();
                       }}
-                      className="hdr-menu-contact flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold"
+                      className="hdr-menu-contact flex min-h-12 items-center justify-center gap-2 rounded-full px-4 text-base font-semibold"
                     >
                       <WhatsAppIcon className="size-5 text-primary" />
                       {ar ? "واتساب" : "WhatsApp"}
@@ -807,7 +839,7 @@ export function SiteHeader({ shell }: { shell: ShellContent }) {
                     <a
                       href={`mailto:${shell.contact.email}`}
                       onClick={closeMenu}
-                      className="hdr-menu-contact flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold"
+                      className="hdr-menu-contact flex min-h-12 items-center justify-center gap-2 rounded-full px-4 text-base font-semibold"
                     >
                       <Mail className="size-5 text-primary" />
                       {ar ? "البريد" : "Email"}

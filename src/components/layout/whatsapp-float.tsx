@@ -3,58 +3,25 @@ import { useRouterState } from "@tanstack/react-router";
 import { WhatsAppIcon } from "@/components/ui/brand-select";
 import { trackEvent } from "@/lib/analytics";
 
+// Persistent WhatsApp (Buzzing-style rebuild): visible from page load
+// and while scrolling — no past-hero gate, no scroll-idle fade, no
+// content probe. It only steps aside while a bigger competing action
+// is on screen (footer with its oversized WhatsApp CTA, a form/submit,
+// the home final CTA #start, or an open dialog/mobile menu), so it
+// never covers the action it would duplicate. Size/position stay
+// pinned by .whatsapp-float in styles.css (48px, safe-area aware).
 export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar" }) {
   const digits = phone.replace(/\D/g, "");
   const [blocked, setBlocked] = useState(false);
-  const [pastHero, setPastHero] = useState(false);
-  const [scrolling, setScrolling] = useState(false);
-  // True while real content (text, links, media) sits under the float's
-  // corner: it stays hidden rather than covering it.
-  const [covered, setCovered] = useState(false);
-  const hidden = blocked || !pastHero || scrolling || covered;
-  const floatRef = useRef<HTMLAnchorElement>(null);
-  const updateRef = useRef<(() => void) | null>(null);
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const pastHeroRef = useRef(false);
+  const hidden = blocked;
   const rescanRef = useRef<(() => void) | null>(null);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   useEffect(() => {
-    // Only re-render when the boolean actually flips, not on every
-    // scroll event; coalesce bursts into one frame.
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const next = window.scrollY > window.innerHeight;
-      if (next !== pastHeroRef.current) {
-        pastHeroRef.current = next;
-        setPastHero(next);
-      }
-    };
-    let idle = 0;
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-      // Never sit over copy while the page is moving; reappear when idle.
-      setScrolling(true);
-      window.clearTimeout(idle);
-      idle = window.setTimeout(() => setScrolling(false), 900);
-    };
-    updateRef.current = update;
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      updateRef.current = null;
-      cancelAnimationFrame(frame);
-      window.clearTimeout(idle);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
-  useEffect(() => {
-    // Hide while the footer, any form, a submit button, or the home page's final
-    // CTA (#start) is on screen — on mobile the float sat over that last
-    // call to action and competed with it. Targets are re-scanned when
-    // the DOM changes, so SPA navigation into the home page (where #start
-    // only exists) is picked up instead of only the first mount.
+    // Hide while the footer, any form, a submit button, or the home
+    // page's final CTA (#start) is on screen — those carry their own
+    // WhatsApp/start actions. Targets are re-scanned when the DOM
+    // changes, so SPA navigation into the home page (where #start only
+    // exists) is picked up instead of only the first mount.
     const visible = new Set<Element>();
     const observer = new IntersectionObserver(
       (entries) => {
@@ -115,14 +82,10 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
   }, []);
   // SPA navigation swaps the page (and its footer/forms/#start) without a
   // remount; rescan once the new route has painted, plus a delayed pass
-  // for lazily mounted sections. Scroll state is recomputed too: the new
-  // page starts at the top, so a stale past-hero flag must not leave the
-  // float sitting over its hero.
+  // for lazily mounted sections.
   useEffect(() => {
     const settle = () => {
       rescanRef.current?.();
-      updateRef.current?.();
-      setScrolling(false);
     };
     const frame = requestAnimationFrame(settle);
     const timer = setTimeout(settle, 400);
@@ -131,60 +94,11 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
       clearTimeout(timer);
     };
   }, [pathname]);
-  // Never cover content: while the float could show, probe what is under
-  // its corner. Text, interactive elements and media count as content;
-  // plain layout containers and the page background do not. Re-probed on
-  // an interval because reveal/carousel motion can slide content under
-  // the corner without scrolling or DOM changes.
-  useEffect(() => {
-    if (!pastHero || blocked || scrolling) return;
-    const probe = () => {
-      const el = floatRef.current;
-      if (!el || typeof document.elementsFromPoint !== "function") return;
-      if (document.activeElement === el || el.matches(":hover")) {
-        setCovered(false);
-        return;
-      }
-      const box = el.getBoundingClientRect();
-      // Probe the resting position, not the hidden state's 6px slide.
-      const lift = el.classList.contains("is-hidden") ? 6 : 0;
-      const r = {
-        left: box.left,
-        right: box.right,
-        top: box.top - lift,
-        bottom: box.bottom - lift,
-        width: box.width,
-        height: box.height,
-      };
-      const points: Array<[number, number]> = [
-        [r.left + r.width / 2, r.top + r.height / 2],
-        [r.left + 8, r.top + 8],
-        [r.right - 8, r.top + 8],
-        [r.left + 8, r.bottom - 8],
-        [r.right - 8, r.bottom - 8],
-      ];
-      const isContent = (node: Element) => {
-        if (node === el || el.contains(node)) return false;
-        if (node === document.documentElement || node === document.body) return false;
-        if (node.matches("a, button, input, select, textarea, img, video, [role='button']"))
-          return true;
-        return [...node.childNodes].some(
-          (child) => child.nodeType === 3 && (child.textContent?.trim().length ?? 0) > 1,
-        );
-      };
-      const next = points.some(([x, y]) => document.elementsFromPoint(x, y).some(isContent));
-      setCovered((prev) => (prev === next ? prev : next));
-    };
-    probe();
-    const timer = window.setInterval(probe, 800);
-    return () => window.clearInterval(timer);
-  }, [pastHero, blocked, scrolling]);
   if (!digits) return null;
   return (
     <a
-      ref={floatRef}
       style={{ width: 48, height: 48, minHeight: 48, padding: 0 }}
-      className={`whatsapp-float group flex items-center justify-center rounded-full border border-primary/50 bg-[linear-gradient(150deg,oklch(22%_0.03_48/0.94),oklch(12%_0.012_45/0.94))] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_20px_44px_-16px_oklch(72.3%_0.181_48.5/0.85)] backdrop-blur-md transition-[transform,opacity,border-color] duration-300 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-primary/85 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none ${hidden ? "is-hidden" : ""}`}
+      className={`whatsapp-float group flex items-center justify-center rounded-full border-2 border-primary/70 bg-[#050403] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_20px_44px_-14px_oklch(72.3%_0.181_48.5/0.9)] transition-[transform,opacity,border-color] duration-300 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-primary active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none ${hidden ? "is-hidden" : ""}`}
       href={`https://wa.me/${digits}?text=${encodeURIComponent(lang === "ar" ? "أهلًا Trio Vibe، أرغب في بدء مشروع. هل يمكننا التحدث؟" : "Hello Trio Vibe, I would like to start a project. Can we talk?")}`}
       target="_blank"
       rel="noopener noreferrer"
@@ -193,6 +107,12 @@ export function WhatsAppFloat({ phone, lang }: { phone: string; lang: "en" | "ar
       onClick={() => trackEvent("whatsapp_click", { location: "float" })}
       aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"}
     >
+      {/* Soft orange pulse ring so the persistent float reads at a
+          glance; transform/opacity only, off for reduced motion. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 animate-ping rounded-full border border-primary/50 [animation-duration:2.6s] motion-reduce:hidden"
+      />
       <span aria-hidden className="whatsapp-disc" style={{ width: 36, height: 36 }}>
         <WhatsAppIcon className="size-6" />
         <span className="whatsapp-online" />

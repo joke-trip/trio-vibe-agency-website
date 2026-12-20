@@ -243,13 +243,13 @@ export function WorkArchive({
     searching && content && visibleItems.length === 0 && visibleLogos.length === 0;
 
   const chipClass = (active: boolean) =>
-    `inline-flex min-h-11 min-w-0 items-center justify-center gap-2 whitespace-normal rounded-full px-4 py-2 text-center text-sm leading-snug ${active ? "btn-chip-active" : "btn-chip"}`;
+    `inline-flex min-h-12 min-w-0 items-center justify-center gap-2 whitespace-normal rounded-full px-5 py-2.5 text-center text-sm font-semibold leading-snug ${active ? "btn-chip-active" : "btn-chip"}`;
 
   return (
     <div>
       {/* The one filter: sector, with its image count on each chip. */}
       <div
-        className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
+        className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap panel-surface-soft p-3 sm:p-4"
         role="group"
         aria-label={ar ? "فلترة الأرشيف حسب القطاع" : "Filter the archive by sector"}
       >
@@ -274,7 +274,7 @@ export function WorkArchive({
       </div>
 
       {/* One search for companies and logos, normalised Arabic. */}
-      <div className="relative mt-4 max-w-xl">
+      <div className="relative mt-5 max-w-2xl">
         <Search
           className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
           aria-hidden
@@ -292,7 +292,7 @@ export function WorkArchive({
           }}
           placeholder={ar ? "ابحث باسم الشركة…" : "Search by company name…"}
           autoComplete="off"
-          className="min-h-12 w-full rounded-full border border-border bg-card ps-12 pe-12 text-base text-foreground outline-none transition-colors focus:border-primary motion-reduce:transition-none"
+          className="min-h-14 w-full rounded-full border border-border bg-card ps-12 pe-12 text-base text-foreground outline-none transition-colors focus:border-primary motion-reduce:transition-none"
         />
         {query ? (
           <button
@@ -309,7 +309,11 @@ export function WorkArchive({
       {/* Count once: "31 images · 5 companies" — the old line repeated
           the total ("Showing 31 of 31 … · 68 logos") and read as wrong.
           While searching it becomes "Showing X of Y images". */}
-      <p className="mt-3 text-sm text-muted-foreground" role="status" aria-live="polite">
+      <p
+        className="type-body mt-4 font-semibold text-muted-foreground"
+        role="status"
+        aria-live="polite"
+      >
         {searching ? (
           ar ? (
             <>
@@ -370,7 +374,7 @@ export function WorkArchive({
       ) : (
         <>
           {visibleItems.length ? (
-            <ul key={activeSector} className="grid-cards mt-5 grid grid-cols-2 lg:grid-cols-3">
+            <ul key={activeSector} className="grid-cards mt-6 grid grid-cols-2 lg:grid-cols-3">
               {visibleItems.map((item, index) => (
                 <Reveal
                   as="li"
@@ -399,9 +403,9 @@ export function WorkArchive({
                       ratio="classic"
                       contain
                       className="bg-[radial-gradient(120%_120%_at_50%_0%,oklch(26%_0.02_45),oklch(16%_0.01_45))] p-1"
-                      sizes="(max-width: 640px) 50vw, 33vw"
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 46vw, 440px"
                     />
-                    <span className="line-clamp-2 block min-h-[3.75rem] px-3 py-2.5 text-sm font-medium leading-6 text-foreground sm:px-4">
+                    <span className="line-clamp-2 block min-h-[3.75rem] px-4 py-3 text-sm font-semibold leading-6 text-foreground sm:px-5 sm:text-base sm:leading-7">
                       {caption(item, index)}
                     </span>
                   </button>
@@ -439,23 +443,23 @@ export function WorkArchive({
           company name and sector in visible text; the light plate is
           only so dark marks stay legible, framed by the black card. */}
       {visibleLogos.length ? (
-        <div className="mt-10 border-t border-primary/25 pt-6">
-          <h3 className="type-card-title text-foreground">
+        <div className="mt-14 border-t border-primary/25 pt-8">
+          <h3 className="type-title text-foreground">
             {ar ? "شركات أخرى عملنا معها" : "More businesses we have worked with"}{" "}
-            <span className="text-sm font-semibold text-primary">
+            <span className="text-base font-bold text-primary">
               <span className="bidi-num">{visibleLogos.length}</span>{" "}
               {logoWord(visibleLogos.length, ar)}
             </span>
           </h3>
-          <ul className="grid-cards mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+          <ul className="grid-cards mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
             {visibleLogos.map((logo) => {
               const { name, sector: logoSector } = logoCaption(logo, ar);
               return (
                 <li
                   key={logo.src}
-                  className="card-lift row-surface bg-black p-3 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  className="card-lift row-surface bg-black p-4 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-5"
                 >
-                  <span className="flex h-20 items-center justify-center rounded-lg bg-[#f4f4f5] p-3">
+                  <span className="flex h-24 items-center justify-center rounded-xl bg-[#f4f4f5] p-4">
                     <img
                       src={logo.src}
                       alt={ar ? logo.alt_ar : logo.alt_en}
@@ -464,10 +468,10 @@ export function WorkArchive({
                       loading="lazy"
                       decoding="async"
                       fetchPriority="low"
-                      className="max-h-12 w-auto max-w-[82%] object-contain"
+                      className="max-h-14 w-auto max-w-[82%] object-contain"
                     />
                   </span>
-                  <span className="mt-2 block min-h-10 text-sm font-semibold leading-snug text-foreground">
+                  <span className="mt-3 block min-h-10 text-base font-bold leading-snug text-foreground">
                     <bdi>{name}</bdi>
                   </span>
                   {logoSector ? (
@@ -491,14 +495,14 @@ export function WorkArchive({
         onIndex={setLightbox}
       />
 
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
-        <p className="max-w-xl leading-7 text-muted-foreground">
+      <div className="panel-surface-soft mt-14 flex flex-wrap items-center justify-between gap-4 p-5 sm:p-7">
+        <p className="type-lead max-w-xl text-muted-foreground">
           {ar ? "وجدت قطاعك؟ قول لنا عن مشروعك." : "Found your sector? Tell us about your project."}
         </p>
         <Link
           to="/$lang/contact"
           params={{ lang }}
-          className="inline-flex min-h-12 items-center gap-1.5 rounded-full px-6 font-semibold btn-primary"
+          className="inline-flex min-h-14 items-center gap-2 rounded-full px-7 text-base font-bold btn-primary"
         >
           {ar ? "ابدأ مشروعك" : "Start a project"}
           <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />

@@ -50,9 +50,9 @@
 
 :root {
   color-scheme: dark;
-  --background: oklch(14.5% 0.008 45);
+  --background: oklch(10.5% 0.006 45);
   --foreground: oklch(96.8% 0.004 60);
-  --card: oklch(18.5% 0.011 45);
+  --card: oklch(15.5% 0.01 45);
   --card-foreground: oklch(96.8% 0.004 60);
   --primary: oklch(72.3% 0.181 48.5);
   --primary-foreground: oklch(16% 0.02 45);
@@ -77,11 +77,11 @@
   --type-body: var(--font-body);
   --type-ar-display: var(--font-heading);
   --type-ar-body: var(--font-body);
-  --type-display-size: clamp(2.35rem, 7vw, 3.4rem);
-  --type-title-size: clamp(1.625rem, 4vw, 2.5rem);
-  --type-card-title-size: 1.25rem;
-  --type-list-title-size: 1.125rem;
-  --type-lead-size: 1.125rem;
+  --type-display-size: clamp(3rem, 10vw, 6.25rem);
+  --type-title-size: clamp(2.125rem, 6vw, 4rem);
+  --type-card-title-size: 1.5rem;
+  --type-list-title-size: 1.25rem;
+  --type-lead-size: 1.25rem;
   --type-body-size: 1rem;
   --type-body-sm-size: 0.9375rem;
   --type-caption-size: 0.8125rem;
@@ -109,7 +109,7 @@
   --muted-foreground: oklch(89% 0.01 60);
   --ease-premium: var(--ease-out);
   --brand-radius: 1.25rem;
-  --section-pad: clamp(1.25rem, 3.5vw, 2.25rem);
+  --section-pad: clamp(2.75rem, 7vw, 5.5rem);
   --card-radius: 1rem;
   --card-shadow: 0 18px 42px -30px rgb(0 0 0/0.9);
   --header-offset: calc(7rem + env(safe-area-inset-top));
@@ -138,8 +138,8 @@
   /* Sections/Cards semantic layer (2026-12-17): few roles, one family. */
   --section-pad-compact: calc(var(--section-pad) * 0.55);
   --section-head-gap: 1rem;
-  --radius-card: 1.25rem;
-  --radius-panel-lg: 1.75rem;
+  --radius-card: 1.75rem;
+  --radius-panel-lg: 2.25rem;
   --radius-tile: 1rem;
   --card-bg: var(--card);
   --card-bg-soft: color-mix(in oklab, var(--card) 60%, transparent);
@@ -150,9 +150,9 @@
   --shadow-card: 0 18px 42px -30px rgb(0 0 0 / 0.9);
   --shadow-featured: 0 24px 54px -28px oklch(72.3% 0.181 48.5 / 0.38);
   --shadow-board: 0 32px 90px -42px rgb(0 0 0 / 0.95);
-  --card-pad: 1.1rem;
-  --panel-pad: 1.5rem;
-  --grid-gap: 1rem;
+  --card-pad: 1.5rem;
+  --panel-pad: 2rem;
+  --grid-gap: 1.25rem;
   /* --- Design-system harmonization (2026-12-19) ---------------------
      One token source per scale; existing semantic tokens above keep
      their values and now resolve through these scales where noted.
@@ -221,7 +221,7 @@
      anchor clearance share one rhythm. --header-clearance is the
      scroll-margin every anchored section/id lands with. */
   --section-head-gap-md: 1.75rem;
-  --container-max: 80rem;
+  --container-max: 88rem;
   --container-gutter: 2.5rem;
   --header-clearance: 7.5rem;
   /* Hero top spacing, values pinned by the measured hero fold —
@@ -321,14 +321,16 @@
 @utility type-display {
   font-family: var(--font-heading);
   font-size: var(--type-display-size);
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: var(--type-display-leading);
   text-wrap: balance;
 }
 @utility type-title {
   font-family: var(--font-heading);
   font-size: var(--type-title-size);
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: -0.015em;
   line-height: var(--type-title-leading);
   text-wrap: balance;
 }
@@ -404,6 +406,10 @@
   }
   html[dir="rtl"] .type-caption {
     line-height: 1.6;
+  }
+  html[dir="ltr"] .type-display,
+  html[dir="ltr"] .type-title {
+    text-transform: uppercase;
   }
   html[dir="rtl"] .eyebrow {
     font-size: 0.9375rem;
@@ -1668,7 +1674,7 @@ a {
 }
 @media (max-width: 260px) {
   .container-site {
-    width: min(100% - 1rem, 80rem);
+    width: min(100% - 1rem, var(--container-max));
   }
 }
 
@@ -1683,6 +1689,51 @@ a {
 .marquee-group {
   animation: marquee-ltr 70s linear infinite;
   backface-visibility: hidden;
+}
+
+/* Buzzing-style identity marquee (2026-12-20 rebuild): orange strip,
+   oversized display words, one duplicated aria-hidden group for the
+   loop. Pauses on hover/focus/touch; static under reduced motion. */
+.buzz-marquee {
+  overflow: hidden;
+  border-block: 1px solid oklch(72.3% 0.181 48.5 / 0.45);
+  background: var(--gradient-cta);
+  color: var(--primary-foreground);
+  padding-block: 0.9rem;
+}
+.buzz-marquee-track {
+  display: flex;
+  width: max-content;
+  max-width: none;
+}
+.buzz-marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  padding-inline-end: 2.5rem;
+  animation: marquee-ltr 28s linear infinite;
+  backface-visibility: hidden;
+}
+.buzz-marquee-item {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+html[dir="ltr"] .buzz-marquee-item {
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+.buzz-marquee:hover .buzz-marquee-group,
+.buzz-marquee:focus-within .buzz-marquee-group,
+.buzz-marquee:active .buzz-marquee-group {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .buzz-marquee-group {
+    animation: none;
+  }
 }
 
 @media (max-height: 900px) {
