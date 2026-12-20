@@ -154,7 +154,6 @@ export function Proof({
             <MediaImage
               media={item.media_id ? media[item.media_id] : null}
               lang={lang}
-              eager={index === 0}
               contain
               className="aspect-[4/3]! border-b border-border"
               sizes="(max-width: 640px) 82vw, 36vw"

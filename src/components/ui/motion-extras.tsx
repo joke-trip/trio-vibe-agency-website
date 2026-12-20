@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MOTION } from "@/lib/motion";
 import { registerScrollReveal } from "@/lib/gsap";
+import { useHomeSmooth } from "./home-smooth-context";
 
 // One easing for the whole site, single-sourced from the motion tokens.
 export const EASE = MOTION.ease.out;
@@ -34,12 +35,13 @@ export function AnimatedHeading({
   id?: string;
 }) {
   const reduced = useReducedMotion();
+  const homeSmooth = useHomeSmooth();
   const words = text.split(/\s+/).filter(Boolean);
   const ref = useRef<HTMLElement>(null);
   const [state, setState] = useState<"visible" | "armed" | "shown">("visible");
   useIsoLayoutEffect(() => {
     const el = ref.current;
-    if (!el || reduced || Tag === "h1") {
+    if (!el || reduced || homeSmooth || Tag === "h1") {
       setState("shown");
       return;
     }
@@ -91,8 +93,8 @@ export function AnimatedHeading({
       io?.disconnect();
       window.removeEventListener("scroll", onScroll, true);
     };
-  }, [reduced, Tag, text]);
-  if (reduced)
+  }, [reduced, homeSmooth, Tag, text]);
+  if (reduced || homeSmooth)
     return (
       <Tag id={id} className={className}>
         {text}

@@ -48,7 +48,7 @@ describe("unified text-motion system 2026-12-17", () => {
       expect(motion).toContain(key);
     }
     expect(motion).toContain("contentReveal: 0.55");
-    expect(motion).toContain("distance: { contentReveal: 16 }");
+    expect(motion).toContain("distance: { contentReveal: 16, homeSection: 28 }");
     expect(motion).toContain("stagger: 0.06");
   });
 

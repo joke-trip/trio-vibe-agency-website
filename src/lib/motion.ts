@@ -31,6 +31,8 @@ export const MOTION = {
     menu: 0.24,
     ambient: 5.5,
     carousel: 0.5,
+    // Home section block entrance below the hero (home-reveal.tsx).
+    homeSection: 0.7,
   },
   delay: {
     none: 0,
@@ -39,7 +41,7 @@ export const MOTION = {
     staggerCap: 0.18,
     headingStaggerCap: 0.18,
   },
-  distance: { contentReveal: 16 },
+  distance: { contentReveal: 16, homeSection: 28 },
   ease: {
     out: [0.16, 1, 0.3, 1] as const,
     // Same curve as a CSS timing function (--ease-out in styles.css)

@@ -9,6 +9,7 @@ import { Partners } from "./partners";
 import { ServiceSlider } from "./service-slider";
 import { Cta } from "@/components/ui/cta";
 import { AnimatedHeading } from "@/components/ui/motion-extras";
+import { HomeReveal } from "@/components/ui/home-reveal";
 import { PricingSection, type Plan } from "@/components/pricing/pricing-section";
 import { AboutTeaser } from "./about/teaser";
 import { Testimonials } from "./testimonials";
@@ -101,8 +102,10 @@ const defaultPlans: Plan[] = [
 // Every section renders directly in the DOM from first paint (SSR): no
 // lazy-mount / content-visibility deferral, so find-in-page, anchors and
 // crawlers see sections 01-10 immediately and nothing shifts layout on
-// scroll. Entrance motion is the unified content-reveal inside
-// each section (transform/opacity only, visible-by-default fallback).
+// scroll. Below the hero, entrance motion is the home section block
+// reveal (HomeReveal: whole section fade + rise, cards stagger in,
+// transform/opacity only, visible-by-default fallback); the hero and
+// the paused sectors section keep their existing motion untouched.
 export function HomePage({ content }: { content: HomeContent }) {
   const { lang } = content;
   const section = (key: string) => content.sections.find((item) => item.key === key);
@@ -146,20 +149,28 @@ export function HomePage({ content }: { content: HomeContent }) {
         className="proof-cluster border-y border-border/60 bg-card/20"
       >
         {section("proof") ? (
-          <Proof
-            compact
-            section={section("proof")!}
-            cases={content.cases}
-            media={content.media}
-            lang={lang}
-          />
+          <HomeReveal>
+            <Proof
+              compact
+              section={section("proof")!}
+              cases={content.cases}
+              media={content.media}
+              lang={lang}
+            />
+          </HomeReveal>
         ) : null}
-        <Partners lang={lang} />
-        <CaseStudies
-          lang={lang}
-          eyebrow={lang === "en" ? "02 — Case studies" : "02 — دراسات الحالة"}
-        />
-        <Testimonials lang={lang} />
+        <HomeReveal>
+          <Partners lang={lang} />
+        </HomeReveal>
+        <HomeReveal>
+          <CaseStudies
+            lang={lang}
+            eyebrow={lang === "en" ? "02 — Case studies" : "02 — دراسات الحالة"}
+          />
+        </HomeReveal>
+        <HomeReveal>
+          <Testimonials lang={lang} />
+        </HomeReveal>
         <Sectors
           sectors={content.sectors}
           counts={content.sectorCounts}
@@ -169,74 +180,94 @@ export function HomePage({ content }: { content: HomeContent }) {
           eyebrow={lang === "en" ? "03 — Sectors" : "03 — القطاعات"}
         />
       </section>
-      <HomeSituations lang={lang} />
-      <ServiceSlider lang={lang} />
-      <PricingSection
-        teaser
-        lang={lang}
-        plans={defaultPlans.map((p) => (p.slug === "growth" ? { ...p, most_chosen: true } : p))}
-        whatsapp={content.contact.whatsapp}
-      />
+      <HomeReveal>
+        <HomeSituations lang={lang} />
+      </HomeReveal>
+      <HomeReveal>
+        <ServiceSlider lang={lang} />
+      </HomeReveal>
+      <HomeReveal>
+        <PricingSection
+          teaser
+          lang={lang}
+          plans={defaultPlans.map((p) => (p.slug === "growth" ? { ...p, most_chosen: true } : p))}
+          whatsapp={content.contact.whatsapp}
+        />
+      </HomeReveal>
       {section("process") ? (
-        <Process section={numbered("process", "07")!} steps={content.steps} lang={lang} />
+        <HomeReveal>
+          <Process section={numbered("process", "07")!} steps={content.steps} lang={lang} />
+        </HomeReveal>
       ) : null}
-      <AboutTeaser lang={lang} />
+      <HomeReveal>
+        <AboutTeaser lang={lang} />
+      </HomeReveal>
       {section("downloads") ? (
-        <section className="container-site section-rhythm">
-          <Downloads
-            compact
-            section={unnumbered("downloads")!}
-            documents={content.documents}
-            urls={content.documentUrls}
-            lang={lang}
-          />
-        </section>
+        <HomeReveal>
+          <section className="container-site section-rhythm">
+            <Downloads
+              compact
+              section={unnumbered("downloads")!}
+              documents={content.documents}
+              urls={content.documentUrls}
+              lang={lang}
+            />
+          </section>
+        </HomeReveal>
       ) : null}
-      <HomeGuidance lang={lang} />
-      <HomeArticles lang={lang} />
-      <section id="start" className="container-site section-rhythm">
-        <div className="relative overflow-hidden panel-accent px-4 py-5 text-center sm:px-24 sm:py-8 lg:px-36">
-          <div aria-hidden className="hero-glow" />
-          <BrandCharacter
-            src="https://media.triovibe.agency/site/v2/brand/prop-exhibit-tag.webp"
-            sizes="(max-width: 640px) 64px, (max-width: 1024px) 96px, 112px"
-            className="pointer-events-none absolute end-4 top-5 z-0 w-16 opacity-90 sm:end-6 sm:w-24 lg:w-28"
-          />
-          <BrandCharacter
-            src="https://media.triovibe.agency/site/v2/brand/detective-approaching.webp"
-            sizes="(max-width: 1024px) 96px, 112px"
-            tag={lang === "en" ? "Your move." : "دورك الآن."}
-            className="pointer-events-none absolute bottom-5 start-5 z-0 hidden w-24 lg:block lg:w-28"
-          />
-          {/* The character carrying this tag is desktop-only, so the
+      <HomeReveal>
+        <HomeGuidance lang={lang} />
+      </HomeReveal>
+      <HomeReveal>
+        <HomeArticles lang={lang} />
+      </HomeReveal>
+      <HomeReveal>
+        <section id="start" className="container-site section-rhythm">
+          <div className="relative overflow-hidden panel-accent px-4 py-5 text-center sm:px-24 sm:py-8 lg:px-36">
+            <div aria-hidden className="hero-glow" />
+            <BrandCharacter
+              src="https://media.triovibe.agency/site/v2/brand/prop-exhibit-tag.webp"
+              sizes="(max-width: 640px) 64px, (max-width: 1024px) 96px, 112px"
+              className="pointer-events-none absolute end-4 top-5 z-0 w-16 opacity-90 sm:end-6 sm:w-24 lg:w-28"
+            />
+            <BrandCharacter
+              src="https://media.triovibe.agency/site/v2/brand/detective-approaching.webp"
+              sizes="(max-width: 1024px) 96px, 112px"
+              tag={lang === "en" ? "Your move." : "دورك الآن."}
+              className="pointer-events-none absolute bottom-5 start-5 z-0 hidden w-24 lg:block lg:w-28"
+            />
+            {/* The character carrying this tag is desktop-only, so the
               tag itself shows in flow on phones instead of vanishing. */}
-          <p className="relative z-10 mb-3 lg:hidden">
-            <span className="tag-outline">{lang === "en" ? "Your move." : "دورك الآن."}</span>
-          </p>
-          <p className="eyebrow relative z-10">
-            {lang === "en" ? "10 — Let's build" : "10 — لنبدأ"}
-          </p>
-          <AnimatedHeading
-            className="type-title relative z-10 mx-auto mt-3 max-w-3xl"
-            text={
-              lang === "en"
-                ? "Tell us what needs to change. We reply within one business day."
-                : "قول لنا إيه اللي محتاج يتغير، ونرد خلال يوم عمل واحد."
-            }
-          />
-          <p className="type-lead relative z-10 mx-auto mt-3 max-w-2xl text-muted-foreground sm:mt-4">
-            {lang === "en"
-              ? "No commitment before a written scope."
-              : "من غير أي التزام قبل نطاق مكتوب."}
-          </p>
-          <div className="relative z-10 mt-4 flex flex-wrap justify-center gap-2.5 sm:mt-6 sm:gap-3">
-            <Cta href={`/${lang}/contact`}>{lang === "en" ? "Start a project" : "ابدأ مشروعك"}</Cta>
-            <Cta href={`/${lang}/work`} secondary>
-              {lang === "en" ? "View our work" : "شوف أعمالنا"}
-            </Cta>
+            <p className="relative z-10 mb-3 lg:hidden">
+              <span className="tag-outline">{lang === "en" ? "Your move." : "دورك الآن."}</span>
+            </p>
+            <p className="eyebrow relative z-10">
+              {lang === "en" ? "10 — Let's build" : "10 — لنبدأ"}
+            </p>
+            <AnimatedHeading
+              className="type-title relative z-10 mx-auto mt-3 max-w-3xl"
+              text={
+                lang === "en"
+                  ? "Tell us what needs to change. We reply within one business day."
+                  : "قول لنا إيه اللي محتاج يتغير، ونرد خلال يوم عمل واحد."
+              }
+            />
+            <p className="type-lead relative z-10 mx-auto mt-3 max-w-2xl text-muted-foreground sm:mt-4">
+              {lang === "en"
+                ? "No commitment before a written scope."
+                : "من غير أي التزام قبل نطاق مكتوب."}
+            </p>
+            <div className="relative z-10 mt-4 flex flex-wrap justify-center gap-2.5 sm:mt-6 sm:gap-3">
+              <Cta href={`/${lang}/contact`}>
+                {lang === "en" ? "Start a project" : "ابدأ مشروعك"}
+              </Cta>
+              <Cta href={`/${lang}/work`} secondary>
+                {lang === "en" ? "View our work" : "شوف أعمالنا"}
+              </Cta>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </HomeReveal>
     </main>
   );
 }

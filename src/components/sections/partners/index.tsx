@@ -156,14 +156,7 @@ export function Partners({ lang }: { lang: Lang }) {
                   aria-label={ar ? `أعمال ${name}` : `${name} work`}
                   className="partner-card group me-3 flex min-h-[8.5rem] w-[8.75rem] flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-2.5 max-[380px]:me-2.5 max-[380px]:w-[8.25rem] sm:me-4 sm:min-h-40 sm:w-44 sm:px-3 embla-slide"
                 >
-                  <BrandLogo
-                    brand={brand}
-                    lang={lang}
-                    size="strip"
-                    plate={false}
-                    eager
-                    priority={index < 8}
-                  />
+                  <BrandLogo brand={brand} lang={lang} size="strip" plate={false} />
                   {/* Caption is the single visible name next to a
                         mark-only logo; wordmark assets already read as
                         the name, so their caption stays empty (the

@@ -29,7 +29,7 @@ describe("frontend fix round 2026-12-15", () => {
     expect(logo).toContain("<image");
     expect(logo).toContain("onError={()=> setFailed(true)}");
     expect(read("src/components/sections/partners/index.tsx")).toContain(
-      "eager priority={index < 8}",
+      "plate={false}", // below-hero logos lazy-load since 2026-12-20 home smooth motion,
     );
   });
   it("offscreen observers defer past hydration", () => {

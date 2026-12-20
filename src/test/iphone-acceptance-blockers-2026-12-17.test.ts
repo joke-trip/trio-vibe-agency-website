@@ -12,8 +12,8 @@ describe("iPhone acceptance blockers 2026-12-17", () => {
     expect(css).toContain("transform: translate3d(-100%, 0, 0)");
     const partners = read("src/components/sections/partners/index.tsx");
     expect(partners).toContain("{[0, 1, 2].map((copy)");
-    expect(partners).toContain("eager");
-    expect(partners).toContain("priority={index < 8}");
+    expect(partners).not.toContain("eager"); // below-hero, lazy since 2026-12-20
+    expect(partners).not.toContain("priority={index < 8}"); // below-hero, lazy since 2026-12-20
     // Failed logos reveal the fallback name instead of a dark placeholder.
     expect(read("src/routes/__root.tsx")).toContain('includes("/brand-logos/")');
   });

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { MOTION } from "@/lib/motion";
 import { registerScrollReveal } from "@/lib/gsap";
+import { useHomeSmooth } from "./home-smooth-context";
 
 // Content reveal (motion category 3): cards/groups rise 16px once when
 // 15% enters, 0.55s, one easing, 60ms stagger. Never scrub: scrolling
@@ -17,9 +18,17 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : use
 
 function useContentReveal<T extends HTMLElement>(delay: number) {
   const ref = useRef<T>(null);
+  const homeSmooth = useHomeSmooth();
   useIsoLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // Inside a home section block, the section container owns the
+    // entrance (home-reveal.tsx); cards stagger via CSS there and
+    // never arm their own GSAP/observer trigger.
+    if (homeSmooth) {
+      el.dataset["tvMotion"] = "settled";
+      return;
+    }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       el.dataset["tvMotion"] = "shown";
       return;
@@ -79,7 +88,7 @@ function useContentReveal<T extends HTMLElement>(delay: number) {
       io?.disconnect();
       window.removeEventListener("scroll", onScroll, true);
     };
-  }, [delay]);
+  }, [delay, homeSmooth]);
   return ref;
 }
 

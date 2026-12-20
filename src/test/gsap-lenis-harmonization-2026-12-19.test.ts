@@ -37,7 +37,12 @@ describe("design tokens harmonization 2026-12-19", () => {
     expect(css).toContain("--ease-out: cubic-bezier(0.16, 1, 0.3, 1)");
     expect(css).toContain("--ease-smooth: var(--ease-out)");
     expect(css).toContain("--ease-premium: var(--ease-out)");
-    expect(css).not.toContain("cubic-bezier(0.22, 1, 0.36, 1)");
+    // 2026-12-20 exception: the home section block reveal below the
+    // hero (home-reveal.tsx) uses the portfolio ease, scoped to
+    // [data-home-reveal] only; every other surface keeps --ease-out.
+    const homeEaseUses = css.match(/cubic-bezier\(0\.22, 1, 0\.36, 1\)/g)?.length ?? 0;
+    expect(homeEaseUses).toBeGreaterThan(0);
+    expect(css.split("[data-home-reveal")[0]).not.toContain("cubic-bezier(0.22, 1, 0.36, 1)");
     expect(MOTION.ease.css).toBe("cubic-bezier(0.16, 1, 0.3, 1)");
     expect(MOTION.ease.gsap).toBe("tv-out");
   });

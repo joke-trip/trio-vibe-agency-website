@@ -3942,6 +3942,71 @@ html[dir="rtl"] .eyebrow-line {
   }
 }
 
+/* Home smooth motion (2026-12-20): below the hero, each home section
+   enters as one block (fade + 28px rise, 0.7s) and its body/cards
+   stagger in 80-240ms behind it — transform/opacity only, one
+   IntersectionObserver per section (home-reveal.tsx), no GSAP trigger
+   and no per-word heading motion inside the block. The hero and the
+   paused sectors section are never wrapped, so their motion and the
+   site-wide easing tokens above stay exactly as they were. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-home-reveal="armed"] {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  [data-home-reveal="shown"] {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-home-reveal="armed"]
+    :is(.embla-viewport, .evidence-board, .grid-cards, #pricing-plans, .spotlight),
+  [data-home-reveal="armed"] .reveal-anim {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  [data-home-reveal="shown"]
+    :is(.embla-viewport, .evidence-board, .grid-cards, #pricing-plans, .spotlight),
+  [data-home-reveal="shown"] .reveal-anim {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s,
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+  }
+  /* Card stagger inside the block (pricing/process/downloads cards):
+     second card 80ms behind the first, third 160ms, capped after. */
+  [data-home-reveal="shown"] .reveal-anim:nth-child(2) {
+    transition-delay: 0.18s;
+  }
+  [data-home-reveal="shown"] .reveal-anim:nth-child(3) {
+    transition-delay: 0.26s;
+  }
+  [data-home-reveal="shown"] .reveal-anim:nth-child(n + 4) {
+    transition-delay: 0.34s;
+  }
+  [data-home-reveal="settled"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  [data-home-reveal="settled"]
+    :is(.embla-viewport, .evidence-board, .grid-cards, #pricing-plans, .spotlight),
+  [data-home-reveal="settled"] .reveal-anim {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-home-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 /* Decorative parallax (motion category 5, GSAP ScrollTrigger scrub —
    src/lib/gsap.ts): the engine writes --tv-parallax-y on .hero-glow
    and [data-tv-parallax] layers only; standalone translate composes
