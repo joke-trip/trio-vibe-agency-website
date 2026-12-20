@@ -5,6 +5,7 @@ import type { ContactSettings, Lang, Media } from "@/lib/content.types";
 import { localized } from "@/lib/content.types";
 import type { Tables } from "@/integrations/supabase/types";
 import { Cta } from "@/components/ui/cta";
+import { Counter } from "@/components/ui/counter";
 import { Welcome3D } from "@/components/ui/welcome-3d";
 import { HeroDetective } from "@/components/ui/hero-detective";
 import { contactHref } from "@/lib/contact-prefill";
@@ -85,7 +86,7 @@ export function Hero({
           initial={false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="hero-main group relative mx-auto w-full"
+          className="hero-main hero-enter group relative mx-auto w-full"
         >
           <div className="absolute -inset-10 -z-10 bg-[radial-gradient(circle,oklch(72.3%_0.181_48.5/0.18),transparent_68%)]" />
           <Welcome3D lang={lang} stage={stage} />
@@ -96,7 +97,7 @@ export function Hero({
         <div className="mx-auto max-w-3xl text-center">
           <p
             className="eyebrow hero-fade mx-auto mb-1 w-fit justify-center md:mb-3"
-            style={{ animationDelay: "0s" }}
+            style={{ animationDelay: "0.1s" }}
           >
             {localized(section, "eyebrow", lang)}
           </p>
@@ -105,7 +106,7 @@ export function Hero({
               <span key={line} className="block overflow-hidden pb-[0.16em] -mb-[0.1em]">
                 <span
                   className={`hero-line block ${index === lines.length - 1 ? "headline-accent" : ""}`}
-                  style={{ animationDelay: `${0.06 + index * 0.06}s` }}
+                  style={{ animationDelay: `${0.18 + index * 0.1}s` }}
                 >
                   {line}
                 </span>
@@ -114,7 +115,7 @@ export function Hero({
           </h1>
           <div
             className="hero-fade mt-2 grid grid-cols-1 gap-2 sm:mt-4 sm:flex sm:flex-wrap sm:justify-center sm:gap-3"
-            style={{ animationDelay: "0.18s" }}
+            style={{ animationDelay: "0.34s" }}
           >
             <Cta
               href={contactHref(lang, { intent: "diagnostic" })}
@@ -129,7 +130,7 @@ export function Hero({
           </div>
           <p
             className="hero-sub hero-fade mx-auto mt-3 max-w-xl text-[0.95rem] leading-6 text-muted-foreground sm:text-base sm:leading-7 md:mt-3 md:text-lg md:leading-8"
-            style={{ animationDelay: "0.24s" }}
+            style={{ animationDelay: "0.66s" }}
           >
             {lang === "en"
               ? "Identity, content and ads as one system that brings customers, not just views — clinics, beauty, e-commerce and services in Egypt, Saudi Arabia and the UAE."
@@ -140,7 +141,7 @@ export function Hero({
               day, and no package commitment. */}
           <p
             className="hero-note hero-fade mx-auto mt-2.5 max-w-xl text-sm leading-6 text-muted-foreground"
-            style={{ animationDelay: "0.3s" }}
+            style={{ animationDelay: "0.5s" }}
           >
             {lang === "en"
               ? "The diagnostic reviews your current picture. Within one business day you get the starting point and the first fix — no package commitment."
@@ -150,17 +151,17 @@ export function Hero({
               in section 01. Owner figures, unchanged. */}
           <p
             className="hero-proof hero-fade mt-1.5 text-sm font-semibold text-foreground"
-            style={{ animationDelay: "0.36s" }}
+            style={{ animationDelay: "0.58s" }}
           >
             <span dir="ltr" className="bidi-num text-primary">
-              +121
+              <Counter value={121} prefix="+" duration={2} delay={0.58} lang={lang} />
             </span>{" "}
             {lang === "en" ? "campaigns run" : "حملة نفّذناها"}
             <span aria-hidden className="mx-2 text-primary">
               ·
             </span>
             <span dir="ltr" className="bidi-num text-primary">
-              +95
+              <Counter value={95} prefix="+" duration={2} delay={0.68} lang={lang} />
             </span>{" "}
             {lang === "en" ? "clients served" : "عميل عملنا معه"}
             <span aria-hidden className="mx-2 hidden text-primary sm:inline">
@@ -179,7 +180,7 @@ export function Hero({
           </div>
           <ol
             className="hero-fade mx-auto mt-1 grid max-w-2xl grid-cols-3 gap-2 text-start sm:gap-3"
-            style={{ animationDelay: "0.48s" }}
+            style={{ animationDelay: "0.74s" }}
             aria-label={
               lang === "en"
                 ? "How we work: identity, content, growth"

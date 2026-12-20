@@ -17,6 +17,7 @@ export function Counter({
   lang = "en",
   minIntegerDigits = 1,
   delay = 0,
+  duration = 1.6,
 }: {
   value: number;
   prefix?: string;
@@ -24,6 +25,7 @@ export function Counter({
   lang?: string;
   minIntegerDigits?: number;
   delay?: number;
+  duration?: number;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { amount: 0.6, once: true });
@@ -61,9 +63,9 @@ export function Counter({
       return;
     }
     const controls = animate(0, value, {
-      duration: 0.8,
+      duration,
       delay,
-      ease: [0.16, 1, 0.3, 1],
+      ease: [0.22, 1, 0.36, 1],
       // Integer counters only re-render when the shown digit changes.
       onUpdate: (latest) =>
         setDisplay((prev) => {
@@ -76,7 +78,7 @@ export function Counter({
       },
     });
     return () => controls.stop();
-  }, [delay, inView, reduced, value]);
+  }, [delay, duration, inView, reduced, value]);
 
   const fmtNum = (n: number) =>
     Number.isInteger(value)

@@ -2687,13 +2687,13 @@ h4,
    content / growth) lit in sync with the Welcome scene. Content is
    visible by default; animations only enhance. */
 .hero-line {
-  animation: tvHeroLine var(--motion-page-intro) var(--ease-out) both;
+  animation: tvHeroLine 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
 @keyframes tvHeroLine {
   from {
-    transform: translateY(var(--motion-distance-reveal));
-    opacity: 0.35;
+    transform: translateY(20px);
+    opacity: 0;
   }
   to {
     transform: translateY(0);
@@ -2701,15 +2701,28 @@ h4,
   }
 }
 .hero-fade {
-  animation: tvHeroFade var(--motion-content-reveal) var(--ease-out) both;
+  animation: tvHeroFade 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes tvHeroFade {
   from {
-    transform: translateY(var(--motion-distance-reveal));
-    opacity: 0.35;
+    transform: translateY(20px);
+    opacity: 0;
   }
   to {
     transform: translateY(0);
+    opacity: 1;
+  }
+}
+.hero-enter {
+  animation: tvHeroEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes tvHeroEnter {
+  from {
+    translate: 0 20px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
     opacity: 1;
   }
 }
@@ -2765,6 +2778,7 @@ html[dir="rtl"] .hero-stage-bar {
 @media (prefers-reduced-motion: reduce) {
   .hero-line,
   .hero-fade,
+  .hero-enter,
   .hero-stage-bar {
     animation: none !important;
   }
@@ -2772,6 +2786,7 @@ html[dir="rtl"] .hero-stage-bar {
 @media (scripting: none) {
   .hero-line,
   .hero-fade,
+  .hero-enter,
   .case-stamp {
     animation: none !important;
     opacity: 1 !important;
@@ -3992,6 +4007,69 @@ html[dir="rtl"] .eyebrow-line {
     transform: none;
     transition: none;
   }
+  /* Thin orange line draws under each home section title below the
+     hero, once, as its block enters. Height is always reserved, so
+     only scaleX animates and nothing shifts. */
+  [data-home-reveal] h2::after {
+    content: "";
+    display: block;
+    width: 3.5rem;
+    height: 2px;
+    margin-top: 0.65rem;
+    border-radius: 99px;
+    background: var(--primary);
+    transform-origin: left center;
+  }
+  html[dir="rtl"] [data-home-reveal] h2::after {
+    transform-origin: right center;
+  }
+  [data-home-reveal="armed"] h2::after {
+    transform: scaleX(0);
+  }
+  [data-home-reveal="shown"] h2::after {
+    transform: scaleX(1);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+  }
+  #start h2::after {
+    margin-inline: auto;
+  }
+  /* Pricing plan names are card titles, not section titles. */
+  [data-home-reveal] #pricing-plans h2::after {
+    display: none;
+  }
+  /* Final CTA: one light shine sweep as the panel first appears,
+     never looping; the shown window ends it and settled removes it. */
+  .home-final-cta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      oklch(72.3% 0.181 48.5 / 0.22) 50%,
+      transparent 65%
+    );
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  [data-home-reveal="shown"] .home-final-cta::after {
+    animation: tvFinalCtaShine 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+  }
+  @keyframes tvFinalCtaShine {
+    from {
+      transform: translateX(-120%);
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+    to {
+      transform: translateX(120%);
+      opacity: 0;
+    }
+  }
   [data-home-reveal="settled"]
     :is(.embla-viewport, .evidence-board, .grid-cards, #pricing-plans, .spotlight),
   [data-home-reveal="settled"] .reveal-anim {
@@ -4004,6 +4082,14 @@ html[dir="rtl"] .eyebrow-line {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+  }
+  [data-home-reveal] h2::after {
+    transform: none !important;
+    transition: none !important;
+  }
+  .home-final-cta::after {
+    animation: none !important;
+    opacity: 0 !important;
   }
 }
 
@@ -6253,17 +6339,47 @@ html[dir="rtl"] .home-page > :not(#top) .type-lead {
   ),
 .home-page > :not(#top) .card-lift {
   transition:
-    transform var(--bh-dur) var(--ease-out),
-    border-color var(--bh-dur) var(--ease-out),
-    box-shadow var(--bh-dur) var(--ease-out);
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 /* A settled reveal card keeps the hover transition (reveal itself
    already finished); while revealing, the reveal timing governs. */
 .home-page > :not(#top) .reveal-anim[data-tv-motion="settled"].card-lift {
   transition:
-    transform var(--bh-dur) var(--ease-out),
-    border-color var(--bh-dur) var(--ease-out),
-    box-shadow var(--bh-dur) var(--ease-out);
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Tap press + visible keyboard focus on interactive home cards. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-page
+    > :not(#top)
+    :is(a, button):is(
+      .card-surface,
+      .card-accent,
+      .card-surface-soft,
+      .card-accent-soft,
+      .row-surface,
+      .row-surface-soft,
+      .partner-card
+    ):active {
+    transform: translateY(1px) scale(0.98);
+  }
+}
+.home-page
+  > :not(#top)
+  :is(a, button):is(
+    .card-surface,
+    .card-accent,
+    .card-surface-soft,
+    .card-accent-soft,
+    .row-surface,
+    .row-surface-soft,
+    .partner-card
+  ):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .home-page
@@ -6421,9 +6537,9 @@ html[dir="rtl"] .home-page > :not(#top) .evidence-stamp {
   background: var(--bh-card-bg-soft);
   box-shadow: var(--bh-shadow);
   transition:
-    transform var(--bh-dur) var(--ease-out),
-    border-color var(--bh-dur) var(--ease-out),
-    box-shadow var(--bh-dur) var(--ease-out);
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .home-page > :not(#top) .sector-wall-card {
   border: 1px solid var(--bh-border);

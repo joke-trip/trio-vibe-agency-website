@@ -62,7 +62,8 @@ function ResultsGrid({ lang }: { lang: Lang }) {
               prefix={stat.prefix}
               suffix={stat.suffix}
               minIntegerDigits={stat.minIntegerDigits}
-              delay={(index % 4) * 0.06}
+              delay={(index % 4) * 0.1}
+              duration={1.6}
               lang={lang}
             />
           </p>
