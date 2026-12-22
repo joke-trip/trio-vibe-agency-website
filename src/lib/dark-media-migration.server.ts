@@ -69,7 +69,17 @@ export async function darkMediaMigrationFetch(
   env: unknown,
 ): Promise<Response | null> {
   const url = new URL(request.url);
-  const bucket = (env as { MEDIA_BUCKET?: R2Bucket } | undefined)?.MEDIA_BUCKET;
+  let bucket = (env as { MEDIA_BUCKET?: R2Bucket } | undefined)?.MEDIA_BUCKET;
+  if (!bucket) {
+    try {
+      const cf = (await import(/* @vite-ignore */ "cloudflare:workers")) as {
+        env?: { MEDIA_BUCKET?: R2Bucket };
+      };
+      bucket = cf.env?.MEDIA_BUCKET;
+    } catch {
+      /* not on Workers */
+    }
+  }
   if (!bucket) return null;
 
   // One-time migration upload endpoint for this preview branch. Token is
