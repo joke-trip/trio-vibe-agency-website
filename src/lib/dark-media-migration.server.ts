@@ -79,7 +79,7 @@ const ORIGINAL_LOGO_CSS =
   ".boot .mark{width:min(82vw,560px)!important;aspect-ratio:3328/688!important}" +
   "@media(max-width:480px){.brand__mark{width:128px!important;height:26px!important}.brand--lg .brand__mark{width:168px!important;height:35px!important}}" +
   ".wt-scene{position:relative;width:100%;aspect-ratio:5/4;overflow:hidden;pointer-events:none}" +
-  ".wt-bg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;object-position:center right;opacity:.95;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle at 62% 46%,#000 0 48%,transparent 84%);mask-image:radial-gradient(circle at 62% 46%,#000 0 48%,transparent 84%);will-change:transform}" +
+  ".wt-bg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;object-position:center right;opacity:.95;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle at 56% 48%,#000 0 34%,transparent 74%);mask-image:radial-gradient(circle at 56% 48%,#000 0 34%,transparent 74%);will-change:transform}" +
   ".wt-shade{position:absolute;inset:0;background:linear-gradient(to top,#050505 0,transparent 30%),linear-gradient(to bottom,#050505 0,transparent 24%),linear-gradient(to left,#050505 0,transparent 22%),linear-gradient(to right,#050505 0,transparent 22%)}" +
   ".wt-smoke{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(255,190,130,.16),transparent 68%);filter:blur(26px);mix-blend-mode:screen;animation:wt-drift 9s ease-in-out infinite alternate}" +
   ".wt-s1{width:72%;height:42%;top:4%;right:2%}.wt-s2{width:58%;height:36%;bottom:2%;right:30%;animation-delay:2.4s;opacity:.75}" +
