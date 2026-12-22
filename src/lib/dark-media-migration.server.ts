@@ -78,7 +78,7 @@ const ORIGINAL_LOGO_CSS =
   ".brand__name,.brand__sub{display:none!important}" +
   ".boot .mark{width:min(82vw,560px)!important;aspect-ratio:3328/688!important}" +
   "@media(max-width:480px){.brand__mark{width:128px!important;height:26px!important}.brand--lg .brand__mark{width:168px!important;height:35px!important}}" +
-  ".bhole:has(.wt-scene){position:relative!important;inset:auto!important;left:50%;transform:translateX(-50%);width:100vw!important;max-width:none!important;margin:36px 0 0!important}" +
+  ".bhole:has(.wt-scene){position:relative!important;inset:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:100vw!important;max-width:none!important;margin:36px 0 0!important}" +
   ".wt-scene{position:relative;width:100%;height:clamp(340px,52vw,620px);overflow:hidden;pointer-events:none;background:#050505}" +
   ".wt-bg{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:center 42%;opacity:.96;will-change:transform}" +
   ".wt-shade{position:absolute;inset:0;background:linear-gradient(to top,#050505 0,rgba(5,5,5,.55) 14%,transparent 38%),linear-gradient(to bottom,#050505 0,rgba(5,5,5,.5) 12%,transparent 34%),linear-gradient(to left,rgba(5,5,5,.72) 0,transparent 26%),linear-gradient(to right,rgba(5,5,5,.72) 0,transparent 26%)}" +
