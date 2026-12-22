@@ -80,7 +80,7 @@ const ORIGINAL_LOGO_CSS =
   "@media(max-width:480px){.brand__mark{width:128px!important;height:26px!important}.brand--lg .brand__mark{width:168px!important;height:35px!important}}" +
   ".wt-scene{position:relative;width:100%;aspect-ratio:5/4;overflow:hidden;pointer-events:none}" +
   ".wt-bg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;object-position:center right;opacity:.95;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle at 62% 46%,#000 0 48%,transparent 84%);mask-image:radial-gradient(circle at 62% 46%,#000 0 48%,transparent 84%);will-change:transform}" +
-  ".wt-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,5,5,.88),transparent 36%),linear-gradient(to bottom,rgba(5,5,5,.5),transparent 28%)}" +
+  ".wt-shade{position:absolute;inset:0;background:linear-gradient(to top,#050505 0,transparent 30%),linear-gradient(to bottom,#050505 0,transparent 24%),linear-gradient(to left,#050505 0,transparent 22%),linear-gradient(to right,#050505 0,transparent 22%)}" +
   ".wt-smoke{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(255,190,130,.16),transparent 68%);filter:blur(26px);mix-blend-mode:screen;animation:wt-drift 9s ease-in-out infinite alternate}" +
   ".wt-s1{width:72%;height:42%;top:4%;right:2%}.wt-s2{width:58%;height:36%;bottom:2%;right:30%;animation-delay:2.4s;opacity:.75}" +
   "@keyframes wt-drift{to{transform:translate(-34px,-18px) scale(1.12);opacity:.65}}" +
@@ -600,9 +600,9 @@ export function swapMafiaAnimationText(text: string): string {
       `<img class="wt-bg" src="${WAR_TABLE_PATH}" alt="" loading="eager" decoding="async">` +
       '<div class="wt-shade"></div><div class="wt-smoke wt-s1"></div><div class="wt-smoke wt-s2"></div>' +
       '<canvas class="wt-embers"></canvas>' +
-      `<div class="wt-pin" style="right:20%;top:30%"><i></i><span>${wtLabels[0]}</span></div>` +
-      `<div class="wt-pin wt-pin--hide" style="right:7%;top:62%"><i></i><span>${wtLabels[1]}</span></div>` +
-      `<div class="wt-pin wt-pin--hide" style="right:34%;top:74%"><i></i><span>${wtLabels[2]}</span></div>` +
+      `<div class="wt-pin" style="right:27%;top:34%"><i></i><span>${wtLabels[0]}</span></div>` +
+      `<div class="wt-pin wt-pin--hide" style="right:13%;top:60%"><i></i><span>${wtLabels[1]}</span></div>` +
+      `<div class="wt-pin wt-pin--hide" style="right:38%;top:72%"><i></i><span>${wtLabels[2]}</span></div>` +
       "</div>",
   );
   if (out.includes("</body>") && !out.includes("<script data-trio-mafia-animation>"))
