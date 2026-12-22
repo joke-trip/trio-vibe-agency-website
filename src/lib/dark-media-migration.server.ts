@@ -40,10 +40,11 @@ function base64Response(b64: string, type: string, head: boolean): Response {
 // recolor, redraw, retype, or animation change: only fit/scale.
 const ORIGINAL_LOGO_CSS =
   "<style data-trio-original-logo>" +
+  ".brand__mark use,.boot .sl use{x:573px;y:2008px;width:3328px;height:891px}.boot .sl svg{width:100%;height:100%}" +
   ".brand__mark{width:142px!important;height:38px!important;flex:0 0 auto!important}" +
   ".brand--lg .brand__mark{width:194px!important;height:52px!important}" +
   ".brand__name,.brand__sub{display:none!important}" +
-  "[class*=intro] .mark,[id*=intro] .mark,[class*=loader] .mark,[id*=loader] .mark{width:min(82vw,560px)!important;height:auto!important;aspect-ratio:3328/891!important}" +
+  ".boot .mark{width:min(82vw,560px)!important;aspect-ratio:3328/891!important}" +
   "@media(max-width:480px){.brand__mark{width:128px!important;height:34px!important}.brand--lg .brand__mark{width:168px!important;height:45px!important}}" +
   "</style>";
 
@@ -52,6 +53,10 @@ function swapLogoText(text: string): string {
     ? text.replace("</head>", `${ORIGINAL_LOGO_CSS}</head>`)
     : text;
   return withCss
+    // Dark Media placements hard-code a square viewBox; point them at the
+    // original logo's exact viewBox so it is fitted, never squeezed.
+    .replaceAll('viewBox="0 0 1278 1284"', 'viewBox="573 2008 3328 891"')
+    .replaceAll("viewBox=\\\"0 0 1278 1284\\\"", 'viewBox=\\"573 2008 3328 891\\"')
     .replaceAll('brand__name">DARK MEDIA<', 'brand__name">TRIO VIBE<')
     .replaceAll('brand__sub">Creative Agency<', 'brand__sub">you imagine, we creat<')
     .replaceAll('brand__sub">Cairo, since 2017<', 'brand__sub">you imagine, we creat<')
