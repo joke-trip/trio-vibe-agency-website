@@ -138,7 +138,7 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("linear-gradient(135deg,#ffd2a8,#d96a35)");
     expect(html).toContain("background:#d96a35;color:#b34d1f");
     expect(html).toContain("animation:pulse 1s");
-    expect(html).toContain("/assets/js/fx.js?v=trio-nobranch-20261222");
+    expect(html).toContain("/assets/js/fx.js?v=trio-online-20261222");
     // macOS traffic-light dot in browser-chrome mock stays intentional.
     expect(html).toContain("#28c840");
     expect(html).not.toMatch(/#28e98c|#0fa863|#9dffcf|40,233,140/i);

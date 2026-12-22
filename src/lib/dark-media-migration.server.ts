@@ -104,7 +104,7 @@ function swapLogoText(text: string): string {
       `<use href="${TRIO_LOGO_PATH}#m"/>`,
       `<use href="${TRIO_LOGO_PATH}#m" x="573" y="2008" width="3328" height="688"/>`,
     )
-    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-nobranch-20261222")
+    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-online-20261222")
     .replaceAll(
       `use href="' + href + '"/></svg>`,
       `use href="' + href + '" x="573" y="2008" width="3328" height="688"/></svg>`,
@@ -350,6 +350,11 @@ export function stripBranchesText(text: string): string {
     .replace(/<span class="k">٣<\/span> فروع ·\s*/g, "")
     // fx.js hover selector.
     .replaceAll(".branch, ", "")
+    // JSON-LD branch LocalBusiness entities (contact pages).
+    .replace(
+      /,?\{"@type":\["ProfessionalService","LocalBusiness"\],"@id":"[^"]*\/branches\/[^"]*"[\s\S]*?\}(?=,\{"@type"|\]\})/g,
+      "",
+    )
     // JSON-LD: strip location/subOrganization/address/geo/hasMap/hours
     // and Google Maps sameAs entries.
     .replace(/"location":\[[^\]]*\],?/g, "")
@@ -642,8 +647,8 @@ export async function darkMediaMigrationFetch(
             .replaceAll("http://dark-media-agency.net", originTarget)
             // Version-bump recolored JS so cached green particles/intro
             // accents are never served after the orange swap.
-            .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-nobranch-20261222")
-            .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-nobranch-20261222"),
+            .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-online-20261222")
+            .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-online-20261222"),
           ),
           url.origin,
         ),
