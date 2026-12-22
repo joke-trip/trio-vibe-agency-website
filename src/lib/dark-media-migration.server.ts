@@ -117,6 +117,58 @@ function swapLogoText(text: string): string {
     .replaceAll("'DESIGNED TO STAND OUT.'", "'VIBE.'");
 }
 
+// Owner-approved identity swap (2026-12-22): Dark Media -> Trio Vibe
+// everywhere in served text. Email/social are the exact old Trio Vibe
+// values (triiovibe@gmail.com from contact form, Facebook Page from
+// src/lib/social.ts, Instagram @triio_vibe). No Trio TikTok/X/Threads/
+// LinkedIn exists, so those Dark links are removed, never invented.
+// Domain triovibe.agency, Arabic name تريو فايب.
+const TRIO_EMAIL = "triiovibe@gmail.com";
+const TRIO_FACEBOOK = "https://www.facebook.com/profile.php?id=61591493924708";
+const TRIO_INSTAGRAM = "https://www.instagram.com/triio_vibe/";
+
+export function swapIdentityText(text: string, previewOrigin: string): string {
+  // Protect the preview hostname (contains dark-media-...) from replacement.
+  const PLACEHOLDER = "\u0000PREVIEW_ORIGIN\u0000";
+  let out = text.split(previewOrigin).join(PLACEHOLDER);
+  out = out
+    // Remove X/TikTok social anchors + twitter:site meta (no Trio accounts).
+    .replace(/<a\b[^>]*href="https:\/\/(?:www\.)?(?:x\.com\/Dark_Media_SMMA|tiktok\.com\/@dark_media_agency)\/?"[^>]*>[\s\S]*?<\/a>/g, "")
+    .replace(/<meta name="twitter:site" content="@Dark_Media_SMMA">/g, "")
+    // JSON-LD sameAs entries for removed accounts.
+    .replace(/"https:\/\/(?:x\.com\/Dark_Media_SMMA|www\.tiktok\.com\/@dark_media_agency)",?/g, "")
+    .replace(/,\s*([}\]])/g, "$1")
+    // Exact contact/social replacements.
+    .replaceAll("contact@dark-media-agency.net", TRIO_EMAIL)
+    .replace(/https:\/\/(?:www\.)?facebook\.com\/DarkMediaSMMA\/?/g, TRIO_FACEBOOK)
+    .replace(/https:\/\/(?:www\.)?instagram\.com\/dark_media_smma\/?/g, TRIO_INSTAGRAM)
+    .replaceAll("@dark_media_smma", "@triio_vibe")
+    .replaceAll("dark_media_smma", "triio_vibe")
+    // Filename with old name -> Trio filename (served via alias below).
+    .replaceAll("hostinger-partner-dark-media.webp", "hostinger-partner-trio-vibe.webp")
+    // Domain + name variants, longest first.
+    .replaceAll("dark-media-agency.net", "triovibe.agency")
+    .replaceAll("Dark Media Creative Agency", "Trio Vibe")
+    .replaceAll("Dark Media Agency", "Trio Vibe")
+    .replaceAll("دارك ميديا", "تريو فايب")
+    .replaceAll("DARK MEDIA", "TRIO VIBE")
+    .replaceAll("Dark Media", "Trio Vibe")
+    .replaceAll("dark media", "trio vibe")
+    .replaceAll("DarkMedia", "TrioVibe")
+    .replaceAll("darkmedia", "triovibe")
+    .replaceAll("Dark_Media", "Trio_Vibe")
+    .replaceAll("dark_media", "trio_vibe")
+    .replaceAll("dark-media", "trio-vibe");
+  // Canonical/OG/hreflang point at final domain; internal navigation
+  // (already rewritten to preview origin) stays on the preview.
+  out = out
+    .replace(/(<link rel="canonical" href=")(?:https:\/\/[^/"]+|\u0000PREVIEW_ORIGIN\u0000)/g, "$1https://triovibe.agency")
+    .replace(/(<link rel="alternate" hreflang="[^"]+" href=")(?:https:\/\/[^/"]+|\u0000PREVIEW_ORIGIN\u0000)/g, "$1https://triovibe.agency")
+    .replace(/(<meta property="og:url" content=")(?:https:\/\/[^/"]+|\u0000PREVIEW_ORIGIN\u0000)/g, "$1https://triovibe.agency")
+    .replace(/(<meta property="og:image" content=")(?:https:\/\/[^/"]+|\u0000PREVIEW_ORIGIN\u0000)/g, "$1https://triovibe.agency");
+  return out.split(PLACEHOLDER).join(previewOrigin);
+}
+
 type R2Object = {
   body: ReadableStream;
   size: number;
@@ -244,8 +296,13 @@ export async function darkMediaMigrationFetch(
     pathname === "/sitemap.xml" ||
     pathname === "/robots.txt";
   const pagePath = pathname.endsWith("/") ? pathname : `${pathname}/`;
+  // Renamed Trio filename aliases the original R2 object.
+  const assetPath = pathname.replace(
+    "hostinger-partner-trio-vibe.webp",
+    "hostinger-partner-dark-media.webp",
+  );
   const key = isAsset
-    ? `${PREFIX}files${pathname}`
+    ? `${PREFIX}files${assetPath}`
     : `${PREFIX}pages${pagePath}index.html`;
 
   // Video range requests.
@@ -290,15 +347,27 @@ export async function darkMediaMigrationFetch(
   const headers = previewHeaders(type);
   if (
     type.startsWith("text/html") ||
+    type.startsWith("text/css") ||
+    type.startsWith("text/javascript") ||
+    type.startsWith("application/json") ||
+    type.startsWith("image/svg+xml") ||
     pathname === "/sitemap.xml" ||
-    pathname === "/robots.txt" ||
-    pathname === "/assets/js/intro.js"
+    pathname === "/robots.txt"
   ) {
     const text = await new Response(object.body).text();
-    const rewritten = swapLogoText(
-      text
-        .replaceAll("https://dark-media-agency.net", url.origin)
-        .replaceAll("http://dark-media-agency.net", url.origin),
+    // Sitemap/robots advertise the final domain; pages keep internal
+    // navigation on the preview origin.
+    const originTarget =
+      pathname === "/sitemap.xml" || pathname === "/robots.txt"
+        ? "https://triovibe.agency"
+        : url.origin;
+    const rewritten = swapIdentityText(
+      swapLogoText(
+        text
+          .replaceAll("https://dark-media-agency.net", originTarget)
+          .replaceAll("http://dark-media-agency.net", originTarget),
+      ),
+      url.origin,
     );
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }

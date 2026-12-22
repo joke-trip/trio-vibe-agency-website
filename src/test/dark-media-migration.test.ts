@@ -74,6 +74,30 @@ describe("dark media exact migration preview", () => {
     expect(logoText).not.toContain("Georgia");
   });
 
+  it("swaps Dark Media identity for Trio Vibe everywhere", async () => {
+    const env = envWith({
+      "dark-media-exact/v1/pages/ar/index.html":
+        '<html><head><title>دارك ميديا | Dark Media</title><link rel="canonical" href="https://dark-media-agency.net/ar/"><meta property="og:url" content="https://dark-media-agency.net/ar/"><meta name="twitter:site" content="@Dark_Media_SMMA"></head><body><a href="https://dark-media-agency.net/ar/services/">خدمات دارك ميديا</a><a href="mailto:contact@dark-media-agency.net">contact@dark-media-agency.net</a><a href="https://www.facebook.com/DarkMediaSMMA/">fb</a><a href="https://www.instagram.com/dark_media_smma/">ig</a><a href="https://x.com/Dark_Media_SMMA">x</a><a href="https://www.tiktok.com/@dark_media_agency">tt</a><img alt="Dark Media hostinger-partner-dark-media.webp"></body></html>',
+    });
+    const res = await darkMediaMigrationFetch(
+      new Request("https://dark-media-exact-migration-preview.example/ar/"),
+      env,
+    );
+    const html = (await res?.text()) ?? "";
+    expect(html).toContain("تريو فايب | Trio Vibe");
+    expect(html).toContain('rel="canonical" href="https://triovibe.agency/ar/"');
+    expect(html).toContain('property="og:url" content="https://triovibe.agency/ar/"');
+    // Internal navigation stays on preview.
+    expect(html).toContain("https://dark-media-exact-migration-preview.example/ar/services/");
+    expect(html).toContain("triiovibe@gmail.com");
+    expect(html).toContain("https://www.facebook.com/profile.php?id=61591493924708");
+    expect(html).toContain("https://www.instagram.com/triio_vibe/");
+    expect(html).toContain("hostinger-partner-trio-vibe.webp");
+    for (const variant of ["Dark Media", "دارك ميديا", "DarkMedia", "dark_media", "dark-media-agency.net", "x.com/", "tiktok.com"]) {
+      expect(html).not.toContain(variant);
+    }
+  });
+
   it("does not write form submissions to a backend", async () => {
     const res = await darkMediaMigrationFetch(
       new Request("https://preview.example/api/lead.php", { method: "POST" }),
