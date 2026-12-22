@@ -408,7 +408,7 @@ const MAFIA_CSS =
   ".orion__spk,.ly__spk{stroke:#f17f21!important;fill:none!important}" +
   ".cs__spark{fill:#f17f21!important;filter:drop-shadow(0 0 6px rgba(241,127,33,.65))}" +
   ".eco__comet{stroke:#f17f21!important;filter:drop-shadow(0 0 6px rgba(241,127,33,.8))!important}" +
-  ".bhole__fb ellipse{stroke:rgba(241,127,33,.35)!important}" +
+  ".js .bhole__fb{display:none!important}.bhole__c{background:transparent!important;mix-blend-mode:screen}" +
   ".stars{color:#f17f21!important}" +
   ".mafia-warmap .wm-grid{stroke:rgba(241,127,33,.07);stroke-width:1}" +
   ".mafia-warmap .wm-contour{fill:none;stroke:rgba(245,161,92,.16);stroke-width:1}" +
@@ -561,7 +561,7 @@ const WARMAP_CANVAS = `(function warmap() {
         x.fillStyle = sm; x.fillRect(sx - w * .3, sy - w * .3, w * .6, w * .6);
       }
       // Planning grid.
-      x.save(); x.globalAlpha = bn; x.strokeStyle = 'rgba(241,127,33,.07)'; x.lineWidth = 1;
+      x.save(); x.globalAlpha = bn; x.strokeStyle = 'rgba(241,127,33,.045)'; x.lineWidth = 1;
       x.beginPath();
       for (var gx = 0; gx <= w; gx += Math.max(24, w / 12)) { x.moveTo(gx + ox * .2, 0); x.lineTo(gx + ox * .2, h); }
       for (var gy = 0; gy <= h; gy += Math.max(24, h / 10)) { x.moveTo(0, gy + oy * .2); x.lineTo(w, gy + oy * .2); }
@@ -653,6 +653,19 @@ const WARMAP_CANVAS = `(function warmap() {
       if (L1) x.fillText(AR ? L1 : L1.toUpperCase(), w * .5, h * .07);
       if (L2) x.fillText(AR ? L2 : L2.toUpperCase(), w * .5, h * .985);
       x.restore();
+      // Blend into hero: fade all canvas edges to transparent so no
+      // square/box boundary is visible against the page background.
+      x.save(); x.globalCompositeOperation = 'destination-out';
+      var fade = x.createRadialGradient(w*.5,h*.5,Math.min(w,h)*.28,w*.5,h*.5,Math.max(w,h)*.62);
+      fade.addColorStop(0,'rgba(0,0,0,0)'); fade.addColorStop(.72,'rgba(0,0,0,.18)'); fade.addColorStop(1,'rgba(0,0,0,1)');
+      x.fillStyle = fade; x.fillRect(0,0,w,h);
+      var lg = x.createLinearGradient(0,0,0,h);
+      lg.addColorStop(0,'rgba(0,0,0,.85)'); lg.addColorStop(.14,'rgba(0,0,0,0)'); lg.addColorStop(.86,'rgba(0,0,0,0)'); lg.addColorStop(1,'rgba(0,0,0,.9)');
+      x.fillStyle = lg; x.fillRect(0,0,w,h);
+      var lg2 = x.createLinearGradient(0,0,w,0);
+      lg2.addColorStop(0,'rgba(0,0,0,.85)'); lg2.addColorStop(.12,'rgba(0,0,0,0)'); lg2.addColorStop(.88,'rgba(0,0,0,0)'); lg2.addColorStop(1,'rgba(0,0,0,.85)');
+      x.fillStyle = lg2; x.fillRect(0,0,w,h);
+      x.restore();
     }
     function frame(t) {
       raf = 0;
@@ -716,7 +729,7 @@ export function swapMafiaAnimationText(text: string): string {
     out = out.replace("</head>", `${MAFIA_CSS}</head>`);
   out = out.replace(
     /<svg class="(?:gangseal|bhole)__fb"[\s\S]*?<\/svg>/,
-    '<svg class="gangseal__fb mafia-warmap" viewBox="0 0 400 320" aria-hidden="true" focusable="false">' +
+    '<svg class="bhole__fb mafia-warmap" viewBox="0 0 400 320" aria-hidden="true" focusable="false">' +
       '<defs><radialGradient id="wmFbGlow"><stop offset="0" stop-color="#f17f21" stop-opacity=".28"/><stop offset="1" stop-color="#f17f21" stop-opacity="0"/></radialGradient></defs>' +
       '<ellipse cx="200" cy="160" rx="190" ry="140" fill="url(#wmFbGlow)"/>' +
       '<polygon class="wm-territory" points="36,238 96,84 208,42 330,78 372,232 248,292 92,282"/>' +

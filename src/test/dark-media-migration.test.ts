@@ -226,7 +226,7 @@ describe("dark media exact migration preview", () => {
   it("replaces space shapes with premium mafia smoke animation", async () => {
     const env = envWith({
       "dark-media-exact/v1/pages/ar/about/index.html":
-        '<html><head></head><body><div class="orion hsky bhole" data-bhole data-l1="أفق الحدث" data-l2="قرص التراكم"><canvas></canvas><p class="orion__cap">ثقب أسود</p></div><p>كوكبة الجبار</p><span class="stars"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9Z"/></svg></span><script src="/assets/js/fx.js?v=old"></script></body></html>',
+        '<html><head></head><body><div class="orion hsky bhole" data-bhole data-l1="أفق الحدث" data-l2="قرص التراكم"><canvas class="bhole__c"></canvas><svg class="bhole__fb"><ellipse/></svg><p class="orion__cap">ثقب أسود</p></div><p>كوكبة الجبار</p><span class="stars"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9Z"/></svg></span><script src="/assets/js/fx.js?v=old"></script></body></html>',
       "dark-media-exact/v1/files/assets/js/fx.js":
         "function nebula() {\n      var galaxy = 1; return galaxy;\n    }\n    function size() {} function spark(x, y, s, a, green) {\n      return s;\n    }\n    function draw(t) {} var meteors = [], nextMeteor = 0, stars = []; c.className = 'sky'; (function bhole() { var pal = []; if (k < .45) { u = k / .45; r = 243 - 93 * u; g = 255; b = 248 - 43 * u; }\n      else { u = (k - .45) / .55; r = 150 - 110 * u; g = 255 - 22 * u; b = 205 - 65 * u; } x.globalAlpha = 1;\n      for (i = 0; i < parts.length; i++) {\n        P = parts[i];\n        if (Math.sin(P.p) > 0) continue; } })();",
     });
@@ -235,6 +235,9 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("حدود النفوذ");
     expect(html).toContain("مسارات الإمداد");
     expect(html).toContain("mafia-warmap");
+    expect(html.match(/class="bhole__fb mafia-warmap"/g)).toHaveLength(1);
+    expect(html).toContain(".js .bhole__fb{display:none!important}");
+    expect(html).not.toContain("gangseal__fb");
     expect(html).toContain("نقطة البداية");
     expect(html).toContain("قلب العملية");
     expect(html).toContain("خريطة نفوذ العصابة");
