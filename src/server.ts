@@ -11,6 +11,7 @@ import {
   publicCacheControl,
   withEdgeCache,
 } from "./lib/edge-cache";
+import { darkMediaMigrationFetch } from "./lib/dark-media-migration.server";
 import logoSvg from "./assets/trio-vibe-logo.svg?raw";
 import { ICON_180_PNG_BASE64, ICON_192_PNG_BASE64, ICON_512_PNG_BASE64 } from "./lib/icon-data";
 
@@ -223,6 +224,8 @@ export default {
     // Browsers and crawlers probe /favicon.ico even when the page
     // declares a PNG icon; it 404'd. Send them to the real icon.
     const url = new URL(request.url);
+    const migrationResponse = await darkMediaMigrationFetch(request, env);
+    if (migrationResponse) return migrationResponse;
     if (url.pathname === "/api/__backfill-derivatives") {
       // One-time derivatives backfill endpoint, closed 2026-12-16.
       return applyHeaders(

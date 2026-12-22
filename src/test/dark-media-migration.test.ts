@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { darkMediaMigrationFetch } from "@/lib/dark-media-migration.server";
+
+function envWith(objects: Record<string, string>) {
+  return {
+    MEDIA_BUCKET: {
+      get: async (key: string) =>
+        key in objects
+          ? {
+              body: new Response(objects[key]).body,
+              size: objects[key].length,
+              httpMetadata: { contentType: "text/html; charset=utf-8" },
+            }
+          : null,
+      put: async () => undefined,
+    },
+  };
+}
+
+describe("dark media exact migration preview", () => {
+  it("serves migrated Arabic page and rewrites origin to preview", async () => {
+    const env = envWith({
+      "dark-media-exact/v1/pages/ar/index.html":
+        '<a href="https://dark-media-agency.net/ar/services/">x</a>',
+    });
+    const res = await darkMediaMigrationFetch(
+      new Request("https://preview.example/ar/"),
+      env,
+    );
+    expect(res?.status).toBe(200);
+    expect(await res?.text()).toContain("https://preview.example/ar/services/");
+  });
+
+  it("redirects /en to original English root", async () => {
+    const res = await darkMediaMigrationFetch(
+      new Request("https://preview.example/en"),
+      envWith({}),
+    );
+    expect(res?.status).toBe(301);
+    expect(res?.headers.get("location")).toBe("/");
+  });
+
+  it("does not write form submissions to a backend", async () => {
+    const res = await darkMediaMigrationFetch(
+      new Request("https://preview.example/api/lead.php", { method: "POST" }),
+      envWith({}),
+    );
+    expect(res?.status).toBe(501);
+  });
+});
