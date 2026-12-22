@@ -14,12 +14,16 @@ import {
 } from "./trio-logo-assets";
 import { RAMADAN_GUIDE_PDF_BASE64 } from "./ramadan-guide-pdf";
 import { RAMADAN_COVER_WEBP_BASE64 } from "./ramadan-guide-cover";
+import { WAR_TABLE_WEBP_BASE64 } from "./war-table-asset";
 
 const PREFIX = "dark-media-exact/v1/";
 // New Trio gang guide cover at a unique path; the old Dark Media green
 // cover URL was cached immutable, so it is blocked and never reused.
 const RAMADAN_COVER_PATH = "/assets/img/blog/trio-ramadan-operation-2027-cover-20261222.webp";
 const OLD_RAMADAN_COVER_PATH = "/assets/img/blog/ramadan-marketing-playbook-2027-cover.webp";
+// Luxury war-table About hero image (owner-approved trial 2026-12-22),
+// unique path so no cached scene asset can collide.
+const WAR_TABLE_PATH = "/assets/img/trio-war-table-about-20261222.webp";
 
 // Owner-approved logo swap: the exact original Trio Vibe logo shape and
 // colors, only scaled/fitted into Dark Media placements. The original
@@ -74,6 +78,19 @@ const ORIGINAL_LOGO_CSS =
   ".brand__name,.brand__sub{display:none!important}" +
   ".boot .mark{width:min(82vw,560px)!important;aspect-ratio:3328/688!important}" +
   "@media(max-width:480px){.brand__mark{width:128px!important;height:26px!important}.brand--lg .brand__mark{width:168px!important;height:35px!important}}" +
+  ".wt-scene{position:relative;width:100%;aspect-ratio:5/4;overflow:hidden;pointer-events:none}" +
+  ".wt-bg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;object-position:center right;opacity:.95;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle at 62% 46%,#000 0 48%,transparent 84%);mask-image:radial-gradient(circle at 62% 46%,#000 0 48%,transparent 84%);will-change:transform}" +
+  ".wt-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,5,5,.88),transparent 36%),linear-gradient(to bottom,rgba(5,5,5,.5),transparent 28%)}" +
+  ".wt-smoke{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(255,190,130,.16),transparent 68%);filter:blur(26px);mix-blend-mode:screen;animation:wt-drift 9s ease-in-out infinite alternate}" +
+  ".wt-s1{width:72%;height:42%;top:4%;right:2%}.wt-s2{width:58%;height:36%;bottom:2%;right:30%;animation-delay:2.4s;opacity:.75}" +
+  "@keyframes wt-drift{to{transform:translate(-34px,-18px) scale(1.12);opacity:.65}}" +
+  ".wt-embers{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen}" +
+  ".wt-pin{position:absolute;transform:translate(50%,-50%);text-align:center;z-index:3}" +
+  ".wt-pin i{display:block;width:11px;height:11px;margin:0 auto;border-radius:50%;background:#f17f21;box-shadow:0 0 0 6px rgba(241,127,33,.18),0 0 18px #f17f21;animation:wt-pulse 2.8s ease-in-out infinite}" +
+  ".wt-pin span{display:block;margin-top:9px;font-size:12px;font-weight:800;color:#f3e7dc;text-shadow:0 2px 12px #000;white-space:nowrap}" +
+  "@keyframes wt-pulse{50%{box-shadow:0 0 0 13px rgba(241,127,33,.05),0 0 24px #f17f21}}" +
+  "@media(max-width:640px){.wt-pin span{font-size:11px}.wt-pin--hide{display:none}}" +
+  "@media(prefers-reduced-motion:reduce){.wt-smoke,.wt-pin i{animation:none!important}}" +
   "</style>";
 
 function swapLogoText(text: string): string {
@@ -408,7 +425,7 @@ const MAFIA_CSS =
   ".orion__spk,.ly__spk{stroke:#f17f21!important;fill:none!important}" +
   ".cs__spark{fill:#f17f21!important;filter:drop-shadow(0 0 6px rgba(241,127,33,.65))}" +
   ".eco__comet{stroke:#f17f21!important;filter:drop-shadow(0 0 6px rgba(241,127,33,.8))!important}" +
-  ".js .bhole__fb{display:none!important}.bhole__c{background:transparent!important}" +
+  
   ".stars{color:#f17f21!important}" +
   ".mafia-warmap{overflow:visible}.mafia-warmap .wm-grid{stroke:rgba(241,127,33,.035);stroke-width:1}" +
   ".mafia-warmap .wm-contour{fill:none;stroke:rgba(245,161,92,.13);stroke-width:1}" +
@@ -467,6 +484,12 @@ const MAFIA_JS =
   "});" +
   "document.querySelectorAll('.cs__spark').forEach(function(p){try{var b=p.getBBox();if(b.width)p.setAttribute('d',ring(b.x+b.width/2,b.y+b.height/2,Math.max(3,b.width/2)));}catch(e){}});" +
   "document.querySelectorAll('.eco__comet').forEach(function(p){p.classList.add('mafia-coin-trail');});" +
+  "var wt=document.querySelector('.wt-scene');if(wt&&!wt.dataset.wtOn){wt.dataset.wtOn='1';var wbg=wt.querySelector('.wt-bg'),wcv=wt.querySelector('.wt-embers'),wctx=wcv.getContext('2d'),wred=matchMedia('(prefers-reduced-motion: reduce)').matches,W2=0,H2=0,parts=[],run=true,DPR2=Math.min(devicePixelRatio||1,1.5),tx2=0,ty2=0,cx2=0,cy2=0;" +
+  "function wspawn(any){return{x:Math.random()*W2,y:any?Math.random()*H2:H2+8,r:.8+Math.random()*2.2,s:.25+Math.random()*.7,sw:Math.random()*6.28,a:.25+Math.random()*.6};}" +
+  "function wresize(){W2=wt.clientWidth;H2=wt.clientHeight;wcv.width=W2*DPR2;wcv.height=H2*DPR2;wctx.setTransform(DPR2,0,0,DPR2,0,0);var n=wred?0:Math.min(70,Math.round(W2*H2/9000));parts=[];for(var i=0;i<n;i++)parts.push(wspawn(true));}" +
+  "if(!wred){wt.parentNode.addEventListener('pointermove',function(e){var r=wt.getBoundingClientRect();tx2=((e.clientX-r.left)/r.width-.5)*-20;ty2=((e.clientY-r.top)/r.height-.5)*-12;},{passive:true});}" +
+  "function wtick(){if(run&&!document.hidden){cx2+=(tx2-cx2)*.045;cy2+=(ty2-cy2)*.045;if(wbg)wbg.style.transform='translate3d('+cx2+'px,'+cy2+'px,0) scale(1.04)';wctx.clearRect(0,0,W2,H2);for(var i=0;i<parts.length;i++){var q=parts[i];q.y-=q.s;q.sw+=.012;q.x+=Math.sin(q.sw)*.35;if(q.y<-10)parts[i]=wspawn(false);var fd=Math.min(1,Math.max(0,q.y/(H2*.35)));wctx.beginPath();wctx.arc(q.x,q.y,q.r,0,6.283);wctx.fillStyle='rgba(255,167,92,'+(q.a*fd)+')';wctx.shadowColor='#f17f21';wctx.shadowBlur=9;wctx.fill();}}requestAnimationFrame(wtick);}" +
+  "new IntersectionObserver(function(en){run=en[0].isIntersecting}).observe(wt);addEventListener('resize',wresize);wresize();wtick();}" +
   "}catch(e){}})();</script>";
 
 const SPACE_LABELS: Array<[string, string]> = [
@@ -500,234 +523,6 @@ const SPACE_LABELS: Array<[string, string]> = [
   ["Constellation", "Influence map"],
 ];
 
-
-// Luxury mafia war map replacing the About black-hole canvas entirely:
-// territory boundary, planning grid/contours, animated supply routes,
-// pulsing planning pins, one-line crown at the core, cigar smoke + embers.
-// Same canvas, size, placement, frame throttle, pointer parallax and
-// reduced-motion behaviour as the original animation.
-const WARMAP_CANVAS = `(function warmap() {
-    var box = d.querySelector('[data-bhole]');
-    if (!box) return;
-    var c = box.querySelector('canvas');
-    if (!c || !c.getContext) return;
-    var x = c.getContext('2d');
-    var L1 = box.getAttribute('data-l1') || '', L2 = box.getAttribute('data-l2') || '';
-    var labels = AR
-      ? ['نقطة البداية', 'السوق', 'قلب العملية', 'التوسع', 'السيطرة']
-      : ['Starting point', 'The market', 'Heart of the operation', 'Expansion', 'Control'];
-    var codes = ['01 / ENTRY', '02 / MARKET', '03 / CORE', '04 / EXPAND', '05 / CONTROL'];
-    var pinAt = [[.13, .74], [.33, .4], [.52, .58], [.73, .3], [.88, .68]];
-    var w = 0, h = 0, dpr = 1, on = false, raf = 0, last = 0, born0 = 0;
-    var ox = 0, oy = 0, tx = 0, ty = 0, embers = [], burst = [], lastSpawn = 0;
-    function rnd(a, b) { return a + Math.random() * (b - a); }
-    function size() {
-      var rc = c.getBoundingClientRect();
-      if (!rc.width) return false;
-      dpr = Math.min(W.devicePixelRatio || 1, 2);
-      w = rc.width; h = rc.height;
-      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
-      x.setTransform(dpr, 0, 0, dpr, 0, 0);
-      embers = [];
-      for (var i = 0; i < 38; i++) embers.push({ x: rnd(0, w), y: rnd(0, h), m: rnd(.5, 1.5), a: rnd(.25, .9), v: rnd(.08, .3), ph: rnd(0, 6.28) });
-      return true;
-    }
-    function pin(i) { return [pinAt[i][0] * w + ox * .4, pinAt[i][1] * h + oy * .4]; }
-    function route(pts, t, alpha, width) {
-      x.save(); x.globalAlpha = alpha; x.strokeStyle = '#f17f21'; x.lineWidth = width;
-      x.lineCap = 'round'; x.setLineDash([1, 8]); x.lineDashOffset = still ? 0 : -t * .02;
-      x.shadowColor = 'rgba(241,127,33,.75)'; x.shadowBlur = 6;
-      x.beginPath(); x.moveTo(pts[0][0], pts[0][1]);
-      for (var i = 1; i < pts.length; i++) {
-        var mx = (pts[i - 1][0] + pts[i][0]) / 2, my = (pts[i - 1][1] + pts[i][1]) / 2;
-        x.quadraticCurveTo(pts[i - 1][0], pts[i - 1][1], mx, my);
-      }
-      x.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]); x.stroke(); x.restore();
-    }
-    function draw(t, dt) {
-      if (!born0) born0 = t;
-      var bn = still ? 1 : Math.min(1, (t - born0) / 1400);
-      bn = 1 - Math.pow(1 - bn, 3);
-      ox += (tx - ox) * Math.min(1, .05 * dt); oy += (ty - oy) * Math.min(1, .05 * dt);
-      var sc = Math.min(1.35, w / 400), i;
-      x.globalCompositeOperation = 'source-over';
-      x.clearRect(0, 0, w, h);
-      // Warm central glow + drifting cigar smoke.
-      var glow = x.createRadialGradient(w * .52, h * .52, 0, w * .52, h * .52, w * .55);
-      glow.addColorStop(0, 'rgba(241,127,33,' + (.11 * bn) + ')');
-      glow.addColorStop(1, 'rgba(241,127,33,0)');
-      x.fillStyle = glow; x.fillRect(0, 0, w, h);
-      for (i = 0; i < 3; i++) {
-        var sx = w * (.25 + i * .26) + (still ? 0 : Math.sin(t * .00022 + i * 2.1) * w * .035) + ox,
-            sy = h * (.3 + i * .2) + (still ? 0 : Math.cos(t * .00018 + i * 1.7) * h * .03) + oy;
-        var sm = x.createRadialGradient(sx, sy, 0, sx, sy, w * .3);
-        sm.addColorStop(0, 'rgba(255,190,140,' + (.05 * bn) + ')');
-        sm.addColorStop(1, 'rgba(255,190,140,0)');
-        x.fillStyle = sm; x.fillRect(sx - w * .3, sy - w * .3, w * .6, w * .6);
-      }
-      // Planning grid.
-      x.save(); x.globalAlpha = bn;
-      // Contours.
-      x.strokeStyle = 'rgba(245,161,92,.12)';
-      for (i = 0; i < 3; i++) {
-        var yy = h * (.74 + i * .09);
-        x.beginPath(); x.moveTo(-w * .05, yy);
-        x.bezierCurveTo(w * .3, yy - h * .13, w * .55, yy + h * .05, w * .78, yy - h * .1);
-        x.bezierCurveTo(w * .92, yy - h * .16, w * 1.02, yy - h * .04, w * 1.05, yy - h * .02);
-        x.stroke();
-      }
-      // Territory boundary.
-      var terr = [[.05, .8], [.2, .3], [.46, .14], [.76, .24], [.96, .8], [.68, .95], [.3, .92]];
-      x.beginPath();
-      terr.forEach(function (p, j) {
-        var X = p[0] * w + ox * .3, Y = p[1] * h + oy * .3;
-        if (j === 0) x.moveTo(X, Y); else x.lineTo(X, Y);
-      });
-      x.closePath();
-      x.fillStyle = 'rgba(241,127,33,.025)'; x.fill();
-      x.strokeStyle = 'rgba(241,127,33,.68)'; x.lineWidth = 1.25;
-      x.setLineDash([2, 7]); x.lineDashOffset = still ? 0 : -t * .008; x.stroke(); x.setLineDash([]);
-      x.restore();
-      // Supply routes + travelling embers.
-      var pts = pinAt.map(function (_, j) { return pin(j); });
-      route(pts, t, bn * Math.max(0, Math.min(1, (bn - .2) / .45)), 1.6 * sc);
-      route([pts[1], [(pts[1][0] + pts[3][0]) / 2, h * .2 + oy * .4], pts[3]], t, bn * .6 * Math.max(0, Math.min(1, (bn - .35) / .5)), 1.1 * sc);
-      if (!still) {
-        for (i = 0; i < pts.length - 1; i++) {
-          var u = ((t * .00012) + i * .27) % 1;
-          var ex = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u,
-              ey = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u - Math.sin(u * 3.1416) * h * .035;
-          x.save(); x.globalAlpha = bn; x.fillStyle = '#ffb37a';
-          x.shadowColor = 'rgba(241,127,33,.9)'; x.shadowBlur = 9;
-          x.beginPath(); x.arc(ex, ey, 2.2 * sc, 0, 6.2832); x.fill(); x.restore();
-        }
-      }
-      // One-line crown above the core (sequenced last).
-      var core = pts[2], crownA = Math.max(0, Math.min(1, (bn - .68) / .32));
-      x.save(); x.globalAlpha = bn * crownA;
-      x.strokeStyle = '#f5c39a'; x.lineWidth = Math.max(1.1, 1.4 * sc);
-      x.lineCap = 'round'; x.lineJoin = 'round';
-      x.shadowColor = 'rgba(241,127,33,.5)'; x.shadowBlur = 9;
-      var cw = Math.min(w * .065, 34), cy0 = core[1] - h * .105;
-      x.beginPath();
-      x.moveTo(core[0] - cw, cy0 + cw * .42);
-      x.lineTo(core[0] - cw * .72, cy0 - cw * .55);
-      x.lineTo(core[0], cy0 + cw * .05);
-      x.lineTo(core[0] + cw * .72, cy0 - cw * .55);
-      x.lineTo(core[0] + cw, cy0 + cw * .42);
-      x.lineTo(core[0] + cw * .82, cy0 + cw * .78);
-      x.lineTo(core[0] - cw * .82, cy0 + cw * .78);
-      x.closePath(); x.stroke();
-      x.restore();
-      // Planning pins + labels.
-      var fs = AR ? Math.max(11, Math.min(14, w * .034)) : Math.max(10, Math.min(12.5, w * .03));
-      x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-      for (i = 0; i < pts.length; i++) {
-        var P = pts[i], r = (i === 2 ? 12 : 9.5) * sc, pinA = Math.max(0, Math.min(1, (bn - .42 - i * .06) / .28)), pulse = still ? .5 : (Math.sin(t * .0022 + i * 1.3) + 1) / 2;
-        x.save(); x.globalAlpha = bn * pinA;
-        x.strokeStyle = 'rgba(241,127,33,' + (.55 - pulse * .32) + ')'; x.lineWidth = 1.2;
-        x.beginPath(); x.arc(P[0], P[1], r * (1.35 + pulse * .55), 0, 6.2832); x.stroke();
-        x.fillStyle = '#080605'; x.strokeStyle = '#e8a06a'; x.lineWidth = 1.2;
-        x.beginPath(); x.arc(P[0], P[1], r, 0, 6.2832); x.fill(); x.stroke();
-        x.fillStyle = '#f17f21'; x.shadowColor = 'rgba(241,127,33,.9)'; x.shadowBlur = 8;
-        x.beginPath(); x.arc(P[0], P[1], r * .36, 0, 6.2832); x.fill();
-        x.shadowBlur = 0;
-        x.font = (AR ? '700 ' : '600 ') + fs + 'px ' + (AR ? 'Cairo, sans-serif' : 'Poppins, sans-serif');
-        x.fillStyle = '#f3e7dc';
-        x.fillText(labels[i], P[0], P[1] + r + fs + 5);
-        if (i === 2 && w > 340) {
-          x.font = '600 ' + Math.max(7.5, fs * .68) + 'px Poppins, sans-serif';
-          x.fillStyle = 'rgba(169,138,118,.95)';
-          x.fillText(codes[i], P[0], P[1] + r + fs * 2 + 7);
-        }
-        x.restore();
-      }
-      // Rising embers.
-      x.save(); x.globalCompositeOperation = 'lighter';
-      for (i = 0; i < embers.length; i++) {
-        var e = embers[i];
-        if (!still) { e.y -= e.v * dt; e.x += Math.sin(t * .001 + e.ph) * .12 * dt; if (e.y < -4) { e.y = h + 4; e.x = rnd(0, w); } }
-        x.fillStyle = 'rgba(255,190,140,' + (e.a * bn * .8).toFixed(3) + ')';
-        x.beginPath(); x.arc(e.x + ox * .5, e.y + oy * .5, e.m, 0, 6.2832); x.fill();
-      }
-      for (i = burst.length - 1; i >= 0; i--) {
-        var b = burst[i];
-        b.x += b.vx * dt; b.y += b.vy * dt; b.vy -= .012 * dt; b.life += dt;
-        if (b.life > 55) { burst.splice(i, 1); continue; }
-        x.fillStyle = 'rgba(255,179,122,' + Math.max(0, .9 - b.life / 60).toFixed(3) + ')';
-        x.beginPath(); x.arc(b.x, b.y, b.m, 0, 6.2832); x.fill();
-      }
-      x.restore();
-      // Territory / route captions.
-      x.save(); x.globalAlpha = bn * .85; x.textAlign = 'center';
-      x.font = '600 ' + Math.max(8, fs * .72) + 'px Poppins, sans-serif';
-      x.fillStyle = 'rgba(169,138,118,.95)';
-      if (L1) x.fillText(AR ? L1 : L1.toUpperCase(), w * .5, h * .07);
-      if (L2) x.fillText(AR ? L2 : L2.toUpperCase(), w * .5, h * .985);
-      x.restore();
-      // Blend into hero: fade all canvas edges to transparent so no
-      // square/box boundary is visible against the page background.
-      x.save(); x.globalCompositeOperation = 'destination-out';
-      var fade = x.createRadialGradient(w*.5,h*.5,Math.max(w,h)*.36,w*.5,h*.5,Math.max(w,h)*.74);
-      fade.addColorStop(0,'rgba(0,0,0,0)'); fade.addColorStop(.78,'rgba(0,0,0,.06)'); fade.addColorStop(1,'rgba(0,0,0,1)');
-      x.fillStyle = fade; x.fillRect(0,0,w,h);
-      var lg = x.createLinearGradient(0,0,0,h);
-      lg.addColorStop(0,'rgba(0,0,0,.55)'); lg.addColorStop(.14,'rgba(0,0,0,0)'); lg.addColorStop(.86,'rgba(0,0,0,0)'); lg.addColorStop(1,'rgba(0,0,0,.6)');
-      x.fillStyle = lg; x.fillRect(0,0,w,h);
-      var lg2 = x.createLinearGradient(0,0,w,0);
-      lg2.addColorStop(0,'rgba(0,0,0,.55)'); lg2.addColorStop(.12,'rgba(0,0,0,0)'); lg2.addColorStop(.88,'rgba(0,0,0,0)'); lg2.addColorStop(1,'rgba(0,0,0,.55)');
-      x.fillStyle = lg2; x.fillRect(0,0,w,h);
-      x.restore();
-    }
-    function frame(t) {
-      raf = 0;
-      if (!on) return;
-      if (last && t - last < 28) { raf = requestAnimationFrame(frame); return; }
-      var dt = last ? Math.min(50, t - last) / 16.7 : 1;
-      last = t;
-      draw(t, dt);
-      raf = requestAnimationFrame(frame);
-    }
-    function go(v) {
-      on = v;
-      if (still) { if (v && w) draw(performance.now(), 0); return; }
-      if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); }
-    }
-    function ptr(e) {
-      if (!w) return;
-      var rc = c.getBoundingClientRect(), mx = e.clientX - rc.left - w / 2, my = e.clientY - rc.top - h / 2;
-      if (Math.abs(mx) > w * 1.6 || Math.abs(my) > h * 1.6) { tx = ty = 0; return; }
-      tx = Math.max(-1, Math.min(1, mx / w)) * -26; ty = Math.max(-1, Math.min(1, my / h)) * -18;
-      if (still || !on) return;
-      var now = performance.now();
-      if (Math.abs(mx) < w * .55 && Math.abs(my) < h * .6 && now - lastSpawn > 60) {
-        lastSpawn = now;
-        burst.push({ x: mx + w / 2, y: my + h / 2, vx: rnd(-.4, .4), vy: rnd(-.9, -.3), m: rnd(.8, 1.8), life: 0 });
-        if (burst.length > 90) burst.splice(0, burst.length - 90);
-      }
-    }
-    function burstAt(e) {
-      if (still || !w) return;
-      var rc = c.getBoundingClientRect(), mx = e.clientX - rc.left, my = e.clientY - rc.top;
-      for (var n = 0; n < 14; n++) {
-        var a = Math.random() * 6.2832, sp = rnd(.4, 1.7);
-        burst.push({ x: mx, y: my, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - .5, m: rnd(.8, 2), life: 0 });
-      }
-    }
-    function start() {
-      if (!size()) return;
-      W.addEventListener('pointermove', ptr, { passive: true });
-      box.addEventListener('pointerdown', burstAt, { passive: true });
-      var rz;
-      W.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { var ow = w; size(); if (still || w !== ow) go(on); }, 180); }, { passive: true });
-      var vis = true;
-      d.addEventListener('visibilitychange', function () { go(!d.hidden && vis); });
-      if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { if (still) go(on); });
-      if (IO) new IntersectionObserver(function (en) { vis = en[0].isIntersecting; go(vis && !d.hidden); }, { threshold: 0 }).observe(c);
-      else go(true);
-    }
-    if (d.readyState === 'complete') start(); else W.addEventListener('load', start, { once: true });
-  })();`;
 
 export function swapMafiaAnimationText(text: string): string {
   let out = text;
@@ -793,20 +588,22 @@ export function swapMafiaAnimationText(text: string): string {
   );
   if (out.includes("</head>") && !out.includes("data-trio-mafia-animation"))
     out = out.replace("</head>", `${MAFIA_CSS}</head>`);
+  // About hero: ONE luxury war-table scene (blended image + smoke +
+  // embers + parallax + planning pins) replaces the canvas AND its
+  // no-JS fallback together, so two scenes can never stack.
+  const wtLabels = isAr
+    ? ["قلب العملية", "التوسع", "السوق"]
+    : ["Heart of the operation", "Expansion", "The market"];
   out = out.replace(
-    /<svg class="(?:gangseal|bhole)__fb"[\s\S]*?<\/svg>/,
-    '<svg class="bhole__fb mafia-warmap" viewBox="0 0 400 320" aria-hidden="true" focusable="false">' +
-      '<defs><radialGradient id="wmFbGlow"><stop offset="0" stop-color="#f17f21" stop-opacity=".18"/><stop offset="1" stop-color="#f17f21" stop-opacity="0"/></radialGradient></defs>' +
-      '<ellipse cx="200" cy="160" rx="190" ry="140" fill="url(#wmFbGlow)"/>' +
-      '<polygon class="wm-territory" points="36,238 96,84 208,42 330,78 372,232 248,292 92,282"/>' +
-      '<path class="wm-contour" d="M10 262 C110 205 190 268 285 205 S375 140 395 165"/>' +
-      '<path fill="none" stroke="#f17f21" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1 8" d="M62 232 C110 190 132 168 156 148 C185 172 198 184 214 192 C252 158 282 140 306 130 C330 160 344 192 350 220"/>' +
-      '<path class="wm-crown" d="M188 168 L196 146 L214 160 L232 146 L240 168 L236 178 L192 178 Z"/>' +
-      '<g><circle class="wm-ring" cx="62" cy="232" r="17"/><circle class="wm-pin" cx="62" cy="232" r="10"/><circle class="wm-core" cx="62" cy="232" r="3.6"/></g>' +
-      '<g><circle class="wm-ring" cx="156" cy="148" r="18"/><circle class="wm-pin" cx="156" cy="148" r="11"/><circle class="wm-core" cx="156" cy="148" r="4"/></g>' +
-      '<g><circle class="wm-ring" cx="214" cy="192" r="24"/><circle class="wm-pin" cx="214" cy="192" r="14"/><circle class="wm-core" cx="214" cy="192" r="5"/></g>' +
-      '<g><circle class="wm-ring" cx="306" cy="130" r="17"/><circle class="wm-pin" cx="306" cy="130" r="10"/><circle class="wm-core" cx="306" cy="130" r="3.6"/></g>' +
-      '<g><circle class="wm-ring" cx="350" cy="220" r="16"/><circle class="wm-pin" cx="350" cy="220" r="10"/><circle class="wm-core" cx="350" cy="220" r="3.6"/></g></svg>',
+    /<canvas class="bhole__c"[^>]*><\/canvas><svg class="(?:gangseal|bhole)__fb"[\s\S]*?<\/svg>/,
+    '<div class="wt-scene" aria-hidden="true">' +
+      `<img class="wt-bg" src="${WAR_TABLE_PATH}" alt="" loading="eager" decoding="async">` +
+      '<div class="wt-shade"></div><div class="wt-smoke wt-s1"></div><div class="wt-smoke wt-s2"></div>' +
+      '<canvas class="wt-embers"></canvas>' +
+      `<div class="wt-pin" style="right:20%;top:30%"><i></i><span>${wtLabels[0]}</span></div>` +
+      `<div class="wt-pin wt-pin--hide" style="right:7%;top:62%"><i></i><span>${wtLabels[1]}</span></div>` +
+      `<div class="wt-pin wt-pin--hide" style="right:34%;top:74%"><i></i><span>${wtLabels[2]}</span></div>` +
+      "</div>",
   );
   if (out.includes("</body>") && !out.includes("<script data-trio-mafia-animation>"))
     out = out.replace("</body>", `${MAFIA_JS}</body>`);
@@ -887,7 +684,9 @@ export function swapMafiaAnimationText(text: string): string {
   // About hero: black-hole/accretion geometry removed entirely and
   // replaced with the luxury mafia war map (same canvas/presentation).
   if (out.includes("(function bhole()")) {
-    out = out.replace(/\(function bhole\(\) \{[\s\S]*?\}\)\(\);/, WARMAP_CANVAS);
+    // War-table scene is driven by the injected mafia script; the old
+    // black-hole/war-map canvas code must not draw a second scene.
+    out = out.replace(/\(function bhole\(\) \{[\s\S]*?\}\)\(\);/, "/* trio war-table scene: see injected script */");
   }
   // About globe -> influence map: orange nodes/arcs, same motion.
   out = out
@@ -1065,6 +864,8 @@ export async function darkMediaMigrationFetch(
     });
   if (pathname === RAMADAN_COVER_PATH)
     return base64Response(RAMADAN_COVER_WEBP_BASE64, "image/webp", head);
+  if (pathname === WAR_TABLE_PATH)
+    return base64Response(WAR_TABLE_WEBP_BASE64, "image/webp", head);
   if (REMOVED_OLD_LOGO_PATHS.has(pathname))
     return new Response(head ? null : "Gone", {
       status: 410,
