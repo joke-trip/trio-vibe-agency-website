@@ -739,18 +739,18 @@ const ABOUT_CLEAN_CSS =
   ".hdr{background:rgba(5,6,5,.94)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)!important}" +
   ".ftr{background:#050605!important;color:#cfd6d2!important}" +
   "[data-reveal]{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}" +
-  ".phero{padding-block:calc(var(--hh) + 30px) 44px!important}" +
-  ".phero__t{font-size:clamp(36px,5.2vw,68px)!important;line-height:1.28!important;letter-spacing:0!important;overflow:visible!important;padding-block:.1em!important;margin-top:14px!important}.sh__t,.cta-band__t{line-height:1.34!important;letter-spacing:0!important;overflow:visible!important;padding-block:.08em!important}" +
+  ".phero{padding-block:calc(var(--hh) + 22px) 40px!important}" +
+  ".phero__t,.sh__t,.cta-band__t{font-family:Cairo,Inter,system-ui,sans-serif!important;font-weight:800!important}.phero__t{font-size:clamp(36px,4.6vw,60px)!important;line-height:1.28!important;letter-spacing:0!important;overflow:visible!important;padding-block:.1em!important;margin-top:14px!important}.sh__t,.cta-band__t{line-height:1.34!important;letter-spacing:0!important;overflow:visible!important;padding-block:.08em!important}" +
   "html[lang=en] .phero__t,html[lang=en] .sh__t,html[lang=en] .cta-band__t{line-height:1.12!important}" +
   ".pl{display:block!important;overflow:visible!important;padding-bottom:.06em!important}" +
   ".pl>span{display:block!important;animation:none!important;transform:none!important;background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}" +
   ".pl--2>span{color:#f17f21!important}.pl--3>span{color:#f3f5f4!important}" +
   ".phero__l{margin-top:16px!important;line-height:1.7!important}" +
-  ".phero .btns{margin-top:22px!important}" +
+  ".phero .btns{margin-top:22px!important}.phero .btn--primary{background:#f17f21!important;color:#140b04!important;box-shadow:0 14px 36px -12px rgba(241,127,33,.65)}.phero .btn--primary:hover{background:#d96a35!important}" +
   ".wrap{max-width:1280px!important;padding-inline:clamp(20px,5vw,64px)!important;box-sizing:border-box!important}" +
   ".stat dd{font-variant-numeric:tabular-nums!important;letter-spacing:0!important;unicode-bidi:isolate}" +
   ".bhole:has(.mafia-scene){position:relative!important;inset:auto!important;left:auto!important;right:auto!important;transform:none!important;width:100%!important;max-width:100%!important;margin:30px 0 0!important;overflow:visible!important}" +
-  ".mafia-scene{position:relative;width:100%;height:clamp(400px,46vw,560px);overflow:hidden;pointer-events:none;background:transparent;-webkit-mask-image:radial-gradient(115% 108% at 50% 48%,#000 80%,transparent 99%);mask-image:radial-gradient(115% 108% at 50% 48%,#000 80%,transparent 99%)}" +
+  ".mafia-scene{position:relative;width:100%;height:clamp(400px,42vw,520px);overflow:hidden;pointer-events:none;background:transparent;-webkit-mask-image:radial-gradient(115% 108% at 50% 48%,#000 80%,transparent 99%);mask-image:radial-gradient(115% 108% at 50% 48%,#000 80%,transparent 99%)}" +
   ".ms-glow{position:absolute;inset:0;background:radial-gradient(52% 58% at 50% 52%,rgba(241,127,33,.20),rgba(217,106,53,.07) 55%,transparent 78%)}" +
   ".ms-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(241,127,33,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(241,127,33,.055) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(70% 70% at 50% 50%,#000 30%,transparent 92%);mask-image:radial-gradient(70% 70% at 50% 50%,#000 30%,transparent 92%)}" +
   ".ms-map,.ms-curls{position:absolute;inset:0;width:100%;height:100%}" +
