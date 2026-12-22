@@ -421,7 +421,7 @@ const MAFIA_CSS =
   ".mafia-warmap .wm-figure{stroke:rgba(245,195,154,.55);stroke-width:1.1}" +
   ".mafia-warmap .wm-pinwrap{transform-box:fill-box;transform-origin:center;animation:wm-pop .8s cubic-bezier(.2,.9,.2,1) both}" +
   ".mafia-warmap .wm-ember{fill:#ffb37a;filter:drop-shadow(0 0 7px #f17f21)}" +
-  ".mafia-warmap .wm-label{fill:#f3e7dc;font-weight:700}" +
+  ".mafia-warmap .wm-label,.mafia-warmap .hsky__n{fill:#f3e7dc;font-weight:700}" +
   ".mafia-warmap .wm-code{fill:#a98a76;letter-spacing:.18em}@media(max-width:480px){.mafia-warmap .wm-code{display:none}}" +
   "@keyframes wm-dash{to{stroke-dashoffset:-45}}" +
   "@keyframes wm-in{from{opacity:0}to{opacity:1}}" +
@@ -463,7 +463,7 @@ const MAFIA_JS =
   "svg.querySelectorAll('.orion__spk,.ly__spk').forEach(function(p,idx){var m=/M([\\d.]+) ([\\d.]+)H([\\d.]+)M([\\d.]+) ([\\d.]+)V([\\d.]+)/.exec(p.getAttribute('d')||'');if(!m)return;var cx=+m[4],cy=+m[2],r=Math.max(7,(+m[3]-+m[1])*.42);var g=el('g',{class:'wm-pinwrap','aria-hidden':'true',style:'animation-delay:'+(.55+idx*.16)+'s'});p.parentNode.insertBefore(g,p);el('circle',{class:'wm-ring',cx:cx,cy:cy,r:r*1.7},g);el('circle',{class:'wm-pin',cx:cx,cy:cy,r:r},g);el('circle',{class:'wm-core',cx:cx,cy:cy,r:Math.max(2.2,r*.34)},g);p.remove();});" +
   "if(isLy){var groups=svg.querySelectorAll('.ly__s');order.forEach(function(gi,li){var grp=groups[gi];if(!grp)return;var dot=grp.querySelector('.ly__dot');if(!dot)return;var cx=+dot.getAttribute('cx'),cy=+dot.getAttribute('cy');var t=el('text',{class:'wm-label','text-anchor':'middle',x:cx,y:cy+30,'font-size':li===2?15:13},grp);t.textContent=labels[li];if(li===2){var c2=el('text',{class:'wm-code','text-anchor':'middle',x:cx,y:cy+45,'font-size':8.5},grp);c2.textContent=codes[li];}});" +
   "var cxm=(minX+maxX)/2-W*.15,cym=(minY+maxY)/2,fs2=Math.min(W,H)*.16;el('path',{class:'wm-figure','aria-hidden':'true',d:'M'+(cxm-fs2*.62)+' '+(cym-fs2*.18)+' Q '+cxm+' '+(cym-fs2*.34)+' '+(cxm+fs2*.62)+' '+(cym-fs2*.18)+' M'+(cxm-fs2*.34)+' '+(cym-fs2*.2)+' L'+(cxm-fs2*.26)+' '+(cym-fs2*.72)+' Q '+cxm+' '+(cym-fs2*.88)+' '+(cxm+fs2*.26)+' '+(cym-fs2*.72)+' L'+(cxm+fs2*.34)+' '+(cym-fs2*.2)+' M'+(cxm-fs2*.42)+' '+(cym+fs2*.78)+' L'+(cxm-fs2*.2)+' '+(cym+fs2*.05)+' L'+cxm+' '+(cym+fs2*.34)+' L'+(cxm+fs2*.2)+' '+(cym+fs2*.05)+' L'+(cxm+fs2*.42)+' '+(cym+fs2*.78)},svg);}" +
-  "else{var cxo=(minX+maxX)/2-W*.08,cyo=(minY+maxY)/2+Math.min(W,H)*.13,cs=Math.min(W,H)*.09;el('path',{class:'wm-crown','aria-hidden':'true',d:'M'+(cxo-cs)+' '+(cyo+cs*.42)+' L'+(cxo-cs*.72)+' '+(cyo-cs*.55)+' L'+cxo+' '+(cyo+cs*.05)+' L'+(cxo+cs*.72)+' '+(cyo-cs*.55)+' L'+(cxo+cs)+' '+(cyo+cs*.42)+' L'+(cxo+cs*.82)+' '+(cyo+cs*.78)+' L'+(cxo-cs*.82)+' '+(cyo+cs*.78)+' Z'},svg);}" +
+  "else{var cxo=(minX+maxX)/2-W*.2,cyo=minY+Math.min(W,H)*.02,cs=Math.min(W,H)*.07;el('path',{class:'wm-crown','aria-hidden':'true',d:'M'+(cxo-cs)+' '+(cyo+cs*.42)+' L'+(cxo-cs*.72)+' '+(cyo-cs*.55)+' L'+cxo+' '+(cyo+cs*.05)+' L'+(cxo+cs*.72)+' '+(cyo-cs*.55)+' L'+(cxo+cs)+' '+(cyo+cs*.42)+' L'+(cxo+cs*.82)+' '+(cyo+cs*.78)+' L'+(cxo-cs*.82)+' '+(cyo+cs*.78)+' Z'},svg);}" +
   "});" +
   "document.querySelectorAll('.cs__spark').forEach(function(p){try{var b=p.getBBox();if(b.width)p.setAttribute('d',ring(b.x+b.width/2,b.y+b.height/2,Math.max(3,b.width/2)));}catch(e){}});" +
   "document.querySelectorAll('.eco__comet').forEach(function(p){p.classList.add('mafia-coin-trail');});" +
@@ -731,6 +731,60 @@ const WARMAP_CANVAS = `(function warmap() {
 
 export function swapMafiaAnimationText(text: string): string {
   let out = text;
+  // Scene node/caption labels: every star/constellation name becomes an
+  // understandable mafia-planning label for that page's context, in the
+  // page language (portfolio/contact/blog/faq hero maps + captions).
+  const isAr = /<html[^>]*lang="ar"/.test(out);
+  const STAR_LABELS: Array<[string, string, string]> = [
+    // [original, Arabic replacement, English replacement]
+    ["Alcyone", "قلب العملية", "Heart of the operation"],
+    ["Maia", "التوسع", "Expansion"],
+    ["The Pleiades", "سجل العمليات", "Operations record"],
+    ["الثريا", "سجل العمليات", "Operations record"],
+    ["Kochab", "خط التواصل", "Contact line"],
+    ["كوكب", "خط التواصل", "Contact line"],
+    ["Cassiopeia", "غرفة التخطيط", "Planning room"],
+    ["ذات الكرسي", "غرفة التخطيط", "Planning room"],
+    ["Caph", "الفكرة", "The idea"],
+    ["الكف", "الفكرة", "The idea"],
+    ["Schedar", "التحليل", "Analysis"],
+    ["الصدر", "التحليل", "Analysis"],
+    ["The Big Dipper", "خريطة الأسئلة", "Questions map"],
+    ["الدب الأكبر", "خريطة الأسئلة", "Questions map"],
+    ["Dubhe", "السؤال", "The question"],
+    ["الدب", "السؤال", "The question"],
+    ["Mizar", "الإجابة", "The answer"],
+    ["المئزر", "الإجابة", "The answer"],
+    ["Alkaid", "القرار", "The decision"],
+    ["القائد", "القرار", "The decision"],
+    ["Electra", "التنفيذ", "Execution"],
+    ["Merope", "السوق", "The market"],
+    ["Taygeta", "نقطة البداية", "Starting point"],
+    ["Celaeno", "السيطرة", "Control"],
+    ["Asterope", "النفوذ", "Influence"],
+    ["Pleione", "حدود النفوذ", "Territory boundary"],
+    ["Betelgeuse", "الهوية", "Identity"],
+    ["Bellatrix", "المواقع", "Websites"],
+    ["Alnilam", "الأنظمة", "Systems"],
+    ["Alnitak", "المتاجر", "Stores"],
+    ["Mintaka", "تطبيقات الويب", "Web apps"],
+    ["Saiph", "الإعلانات", "Ads"],
+    ["Rigel", "النمو", "Growth"],
+    ["Sulafat", "التوسع", "Expansion"],
+    ["Sheliak", "السوق", "The market"],
+  ];
+  for (const [from, ar, en] of STAR_LABELS) {
+    const to = isAr ? ar : en;
+    // Arabic short names (كوكب/الدب/الكف/الصدر) must match whole label
+    // text only, never inside longer words like كوكبة.
+    out = /[\u0600-\u06FF]/.test(from)
+      ? out.split(`>${from}<`).join(`>${to}<`)
+      : out.split(from).join(to);
+  }
+  // Bare captions left after phrase replacements.
+  out = out
+    .replaceAll('orion__cap">Orion<', 'orion__cap">Gang influence map<')
+    .replaceAll('orion__cap">Lyra<', 'orion__cap">Gang network<');
   for (const [from, to] of SPACE_LABELS) out = out.split(from).join(to);
   // Rating star path -> smoke ring/coin mark (same size/placement).
   out = out.replaceAll(
@@ -840,10 +894,30 @@ export function swapMafiaAnimationText(text: string): string {
     .replaceAll("rgba(236,232,220,", "rgba(255,190,140,")
     .replaceAll("rgba(200,204,210,0.38)", "rgba(241,127,33,0.42)")
     .replace("ctx.lineWidth = 1;\n      ctx.stroke();", "ctx.lineWidth = 1; ctx.setLineDash([1, 5]); ctx.lineCap = 'round'; ctx.stroke(); ctx.setLineDash([]);");
+  // Rename star-named scene classes/ids to planning-map names in every
+  // served HTML/CSS/JS file, so no constellation naming remains anywhere
+  // (selectors stay consistent because all text passes through here).
+  out = out
+    .replaceAll("hsky--pleiades", "hmap--operations")
+    .replaceAll("hsky--cassiopeia", "hmap--planning")
+    .replaceAll("hsky--dipper", "hmap--questions")
+    .replaceAll("hsky--umi", "hmap--contact")
+    .replaceAll("hsGpleiades", "hsGoperations")
+    .replaceAll("hsGcassiopeia", "hsGplanning")
+    .replaceAll("hsGdipper", "hsGquestions")
+    .replaceAll("hsGumi", "hsGcontact")
+    .replaceAll("hsky__neb", "hmap__smoke")
+    .replaceAll("hsky__n", "hmap__n")
+    .replaceAll("hsky", "hmap")
+    .replaceAll("orion__", "tmap__")
+    .replaceAll("orion", "tmap")
+    .replaceAll("Orion", "Influence map")
+    .replaceAll("ly__", "net__")
+    .replaceAll("data-orion", "data-tmap");
   // Version-bump animation JS so cached space shapes never return.
   out = out
-    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-minimal-mafia-20261222")
-    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-minimal-mafia-20261222");
+    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-planning-labels-20261222")
+    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-planning-labels-20261222");
   return out;
 }
 

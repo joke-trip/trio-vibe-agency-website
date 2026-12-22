@@ -138,7 +138,7 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("linear-gradient(135deg,#ffd2a8,#d96a35)");
     expect(html).toContain("background:#d96a35;color:#b34d1f");
     expect(html).toContain("animation:pulse 1s");
-    expect(html).toContain("/assets/js/fx.js?v=trio-minimal-mafia-20261222");
+    expect(html).toContain("/assets/js/fx.js?v=trio-planning-labels-20261222");
     // macOS traffic-light dot in browser-chrome mock stays intentional.
     expect(html).toContain("#28c840");
     expect(html).not.toMatch(/#28e98c|#0fa863|#9dffcf|40,233,140/i);
@@ -245,7 +245,7 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("wm-crown");
     expect(html).not.toContain("wm-king");
     expect(html.match(/<script data-trio-mafia-animation>/g)).toHaveLength(1);
-    expect(html).toContain("/assets/js/fx.js?v=trio-minimal-mafia-20261222");
+    expect(html).toContain("/assets/js/fx.js?v=trio-planning-labels-20261222");
     expect(html).not.toMatch(/ثقب أسود|أفق الحدث|قرص التراكم|كوكبة|m12 3 2\.8/);
     const fx = await darkMediaMigrationFetch(new Request("https://preview.example/assets/js/fx.js"), env);
     const js = (await fx?.text()) ?? "";
@@ -258,6 +258,44 @@ describe("dark media exact migration preview", () => {
     expect(js).not.toContain("\\u265A");
     expect(js).not.toContain("function bhole()");
     expect(js).not.toMatch(/galaxy|meteors|nextMeteor/);
+  });
+
+  it("replaces star-name scene labels with mafia planning labels", async () => {
+    const scene =
+      '<div class="orion hsky hsky--pleiades"><svg viewBox="0 0 440 400"><path class="orion__l" d="M62 263L185 244"/><g class="orion__s"><circle class="orion__dot" cx="185" cy="244" r="2"/><text class="hsky__n" x="185" y="272">Alcyone</text></g><g class="orion__s"><circle class="orion__dot" cx="304" cy="161" r="1"/><text class="hsky__n" x="304" y="143">Maia</text></g></svg><p class="orion__cap">CAPTION</p></div>';
+    const env = envWith({
+      "dark-media-exact/v1/pages/ar/portfolio/index.html":
+        `<html lang="ar"><head></head><body>${scene.replace("CAPTION", "الثريا")}</body></html>`,
+      "dark-media-exact/v1/pages/portfolio/index.html":
+        `<html lang="en"><head></head><body>${scene.replace("CAPTION", "The Pleiades")}</body></html>`,
+      "dark-media-exact/v1/pages/ar/blog/index.html":
+        '<html lang="ar"><head></head><body><p class="orion__cap">ذات الكرسي</p><text class="hsky__n">الكف</text><text class="hsky__n">الصدر</text></body></html>',
+      "dark-media-exact/v1/pages/faq/index.html":
+        '<html lang="en"><head></head><body><p class="orion__cap">The Big Dipper</p><text class="hsky__n">Dubhe</text><text class="hsky__n">Mizar</text><text class="hsky__n">Alkaid</text></body></html>',
+      "dark-media-exact/v1/pages/contact/index.html":
+        '<html lang="en"><head></head><body><text class="hsky__n">Kochab</text></body></html>',
+    });
+    const ar = await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/portfolio/"), env))?.text() ?? "";
+    expect(ar).toContain("قلب العملية");
+    expect(ar).toContain("التوسع");
+    expect(ar).toContain("سجل العمليات");
+    expect(ar).not.toMatch(/Alcyone|Maia|الثريا|pleiades|orion|hsky/i);
+    const en = await (await darkMediaMigrationFetch(new Request("https://preview.example/portfolio/"), env))?.text() ?? "";
+    expect(en).toContain("Heart of the operation");
+    expect(en).toContain("Expansion");
+    expect(en).toContain("Operations record");
+    expect(en).not.toMatch(/Alcyone|Maia|Pleiades|orion|hsky/i);
+    const blog = await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/blog/"), env))?.text() ?? "";
+    expect(blog).toContain("غرفة التخطيط");
+    expect(blog).toContain("الفكرة");
+    expect(blog).toContain("التحليل");
+    const faq = await (await darkMediaMigrationFetch(new Request("https://preview.example/faq/"), env))?.text() ?? "";
+    expect(faq).toContain("Questions map");
+    expect(faq).toContain("The question");
+    expect(faq).toContain("The answer");
+    expect(faq).toContain("The decision");
+    const contact = await (await darkMediaMigrationFetch(new Request("https://preview.example/contact/"), env))?.text() ?? "";
+    expect(contact).toContain("Contact line");
   });
 
   it("does not write form submissions to a backend", async () => {
