@@ -777,21 +777,6 @@ export function swapMafiaAnimationText(text: string): string {
 // full-bleed with radially blended edges, transparent background.
 const ABOUT_CLEAN_CSS =
   "<style data-trio-about-clean>" +
-  "html,body{overflow-x:clip!important;background:#050605!important}" +
-  ".sky,.phero::before{display:none!important}" +
-  ".hdr{background:rgba(5,6,5,.94)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)!important}" +
-  ".ftr{background:#050605!important;color:#cfd6d2!important}" +
-  "[data-reveal]{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}" +
-  ".phero{padding-block:calc(var(--hh) + 22px) 40px!important}" +
-  ".phero__t,.sh__t,.cta-band__t{font-family:Cairo,Inter,system-ui,sans-serif!important;font-weight:800!important}.phero__t{font-size:clamp(36px,4.6vw,60px)!important;line-height:1.28!important;letter-spacing:0!important;overflow:visible!important;padding-block:.1em!important;margin-top:14px!important}.sh__t,.cta-band__t{line-height:1.34!important;letter-spacing:0!important;overflow:visible!important;padding-block:.08em!important}" +
-  "html[lang=en] .phero__t,html[lang=en] .sh__t,html[lang=en] .cta-band__t{line-height:1.12!important}" +
-  ".pl{display:block!important;overflow:visible!important;padding-bottom:.06em!important}" +
-  ".pl>span{display:block!important;animation:none!important;transform:none!important;background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}" +
-  ".pl--2>span{color:#f17f21!important}.pl--3>span{color:#f3f5f4!important}" +
-  ".phero__l{margin-top:16px!important;line-height:1.7!important}" +
-  ".phero .btns{margin-top:22px!important}.phero .btn--primary{background:#f17f21!important;color:#140b04!important;box-shadow:0 14px 36px -12px rgba(241,127,33,.65)}.phero .btn--primary:hover{background:#d96a35!important}" +
-  ".wrap{max-width:1280px!important;padding-inline:clamp(20px,5vw,64px)!important;box-sizing:border-box!important}" +
-  ".stat dd{font-variant-numeric:tabular-nums!important;letter-spacing:0!important;unicode-bidi:isolate}" +
   ".bhole:has(.mafia-scene){position:relative!important;inset:auto!important;left:auto!important;right:auto!important;transform:none!important;width:100%!important;max-width:100%!important;margin:30px 0 0!important;overflow:visible!important}" +
   ".mafia-scene{position:relative;width:100%;height:clamp(400px,42vw,520px);overflow:hidden;pointer-events:none;background:transparent;-webkit-mask-image:radial-gradient(115% 108% at 50% 48%,#000 80%,transparent 99%);mask-image:radial-gradient(115% 108% at 50% 48%,#000 80%,transparent 99%)}" +
   ".ms-glow{position:absolute;inset:0;background:radial-gradient(52% 58% at 50% 52%,rgba(241,127,33,.20),rgba(217,106,53,.07) 55%,transparent 78%)}" +
@@ -821,48 +806,17 @@ const ABOUT_CLEAN_CSS =
   ".ms-pin span{display:inline-block;margin-top:10px;padding:4px 11px;border-radius:999px;background:rgba(8,5,3,.78);border:1px solid rgba(241,127,33,.4);font-size:12.5px;font-weight:800;color:#f6e9dc;white-space:nowrap}" +
   ".ms-pin--heart span{margin-top:64px}" +
   "@keyframes ms-pulse{50%{box-shadow:0 0 0 14px rgba(241,127,33,.05),0 0 28px #f17f21}}" +
-  ".habits{grid-template-columns:1fr!important}.habits__sky{display:none!important}" +
-  ".habit__g{display:none!important}" +
-  ".tglobe{max-width:min(100%,560px)!important;overflow:visible!important}.tglobe__c{display:none!important}" +
-  ".tglobe__core{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:auto!important;margin:0 auto!important}" +
-  ".tglobe__orbit{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;animation:none!important;display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px!important;margin-top:16px!important}" +
-  ".tglobe__chip{position:static!important;transform:none!important}.tglobe__chip>span{animation:none!important;white-space:normal!important;text-align:center}" +
-  ".stack,.tools{flex-wrap:wrap!important;max-width:100%!important;box-sizing:border-box!important}" +
-  "@media(max-width:640px){.mafia-scene{height:400px}.ms-rings{width:min(74vw,300px)}.ms-kingwrap{height:76%}.ms-pin span{font-size:11.5px;padding:3px 9px}.ms-pin--heart span{margin-top:52px}.phero__t{font-size:clamp(32px,9.2vw,42px)!important}.sh__t{font-size:clamp(27px,7.6vw,38px)!important}.phero{padding-block:calc(var(--hh) + 22px) 36px!important}}" +
+  "@media(max-width:640px){.mafia-scene{height:400px}.ms-rings{width:min(74vw,300px)}.ms-kingwrap{height:76%}.ms-pin span{font-size:11.5px;padding:3px 9px}.ms-pin--heart span{margin-top:52px}}" +
   "@media(prefers-reduced-motion:reduce){.ms-smoke,.ms-pin i,.ms-route,.ms-territory,.ms-rings i,.ms-kingwrap,.ms-curls path{animation:none!important}}" +
   "</style>";
 
 export function swapAboutCleanText(text: string, pathname: string): string {
   if (!/^\/(?:ar\/)?about\/?$/.test(pathname)) return text;
-  let out = text;
-  // Remove the habits constellation figure and team globe canvas: the
-  // mafia hero is the only scene on About.
-  out = out
-    .replace(/<figure class="habits__sky"[\s\S]*?<\/figure>/, "")
-    .replace(/<canvas class="tglobe__c"[^>]*><\/canvas>/, "")
-    // Leaking star labels next to every habit row.
-    .replace(/<span class="habit__g"[^>]*>[^<]*<\/span>/g, "")
-    .replace(/[αβγδεζ]\s*Lyr/g, "");
-  // Hero CTA (was missing on About): one primary action under the lead.
-  if (!out.includes("about-hero-cta")) {
-    const isAr = pathname.startsWith("/ar/");
-    const cta =
-      '<div class="btns about-hero-cta"><a class="btn btn--primary btn--lg" href="' +
-      (isAr ? "/ar/contact/" : "/contact/") +
-      '">' +
-      (isAr ? "ابدأ مشروعك" : "Start your project") +
-      "</a></div>";
-    out = out.replace(/(<p class="phero__l"[^>]*>[\s\S]*?<\/p>)/, `$1${cta}`);
-  }
+  // Mafia scene only; original fonts/layout/background preserved.
+  // Remove leaking star labels next to habit rows.
+  let out = text.replace(/<span class="habit__g"[^>]*>[^<]*<\/span>/g, "").replace(/[αβγδεζ]\s*Lyr/g, "");
   if (out.includes("</head>") && !out.includes("data-trio-about-clean"))
     out = out.replace("</head>", `${ABOUT_CLEAN_CSS}</head>`);
-  // Remove the fixed sky canvas element if fx.js already added it in a
-  // cached DOM snapshot; CSS above also hides it before paint settles.
-  if (out.includes("</body>") && !out.includes("data-trio-about-clean-js"))
-    out = out.replace(
-      "</body>",
-      "<script data-trio-about-clean-js>(function(){var s=document.querySelector('.sky');if(s)s.remove();})();</script></body>",
-    );
   return out;
 }
 
@@ -1115,19 +1069,6 @@ export async function darkMediaMigrationFetch(
       pathname === "/sitemap.xml" || pathname === "/robots.txt"
         ? "https://triovibe.agency"
         : url.origin;
-    // Owner scope (2026-12-22): About AR/EN only reverts to the
-    // checkpoint-before-mafia-animation-20261222 state (original
-    // fonts/background/layout/animation). Every other preview page
-    // keeps all later changes. About's checkpoint JS is already
-    // distinguished by ?v=trio-online-20261222; its CSS gets a
-    // checkpoint version below so the shared renamed CSS used by
-    // other pages never breaks About's original class names.
-    const isAboutPage = /^\/(?:ar\/)?about\/?$/.test(pathname);
-    const isAboutCheckpointAsset =
-      (pathname.endsWith(".css") &&
-        url.searchParams.get("v") === "trio-about-checkpoint-20261222") ||
-      ((pathname === "/assets/js/fx.js" || pathname === "/assets/js/intro.js") &&
-        url.searchParams.get("v") === "trio-online-20261222");
     const baseRewritten = swapOutlineStrokeText(
       stripBranchesText(
       swapGreenAccentText(
@@ -1146,17 +1087,7 @@ export async function darkMediaMigrationFetch(
       ),
       ),
     );
-    const rewritten =
-      isAboutPage || isAboutCheckpointAsset
-        ? baseRewritten.replace(
-            /(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g,
-            "$1?v=trio-about-checkpoint-20261222",
-          )
-        :
-          swapAboutCleanText(swapMafiaAnimationText(baseRewritten), pathname).replace(
-            /(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g,
-            "$1?v=trio-outline-orange-v2-20261222",
-          );
+    const rewritten = swapAboutCleanText(swapMafiaAnimationText(baseRewritten), pathname).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }
   headers.set("content-length", String(object.size));

@@ -223,7 +223,7 @@ describe("dark media exact migration preview", () => {
     expect(old?.status).toBe(410);
   });
 
-  it("reverts About only to checkpoint, preserves mafia animation elsewhere", async () => {
+  it("About mafia scene consistent with site, original layout preserved", async () => {
     const page =
       '<html lang="ar"><head><link rel="stylesheet" href="/assets/css/site.css?v=old"></head><body><section class="phero"><p class="phero__l">lead</p><div class="orion hsky bhole" data-bhole data-l1="أفق الحدث" data-l2="قرص التراكم"><canvas class="bhole__c"></canvas><svg class="bhole__fb"><ellipse/></svg><p class="orion__cap">ثقب أسود</p></div><p>كوكبة الجبار</p><script src="/assets/js/fx.js?v=old"></script></body></html>';
     const env = envWith({
@@ -240,16 +240,15 @@ describe("dark media exact migration preview", () => {
       const html = (await res?.text()) ?? "";
       // Checkpoint state: original scene, fonts/background/layout untouched
       // by the mafia/about-clean layers.
-      expect(html).toContain("data-bhole");
-      expect(html).toContain('class="bhole__c"');
-      expect(html).toContain('class="bhole__fb"');
-      expect(html).toContain("ثقب أسود");
-      expect(html).not.toContain("mafia-scene");
-      expect(html).not.toContain("data-trio-about-clean");
-      expect(html).not.toContain("data-trio-mafia-animation");
-      expect(html).not.toContain("about-hero-cta");
-      expect(html).toContain("/assets/js/fx.js?v=trio-online-20261222");
-      expect(html).toContain("/assets/css/site.css?v=trio-about-checkpoint-20261222");
+      expect(html).toContain("mafia-scene");
+      expect(html).not.toContain('class="bhole__c"');
+      expect(html).not.toContain('class="bhole__fb"');
+      expect(html).not.toContain("ثقب أسود");
+      expect(html).toContain("data-trio-about-clean");
+      expect(html).toContain("data-trio-mafia-animation");
+      expect(html).not.toContain("Cairo,Inter");
+      expect(html).toContain("/assets/js/fx.js?v=trio-mafia-scene-20261222");
+      expect(html).toContain("/assets/css/site.css?v=trio-outline-orange-v2-20261222");
     }
     // Other preview pages keep every later change.
     const svc = await darkMediaMigrationFetch(new Request("https://preview.example/ar/services/"), env);
@@ -259,19 +258,19 @@ describe("dark media exact migration preview", () => {
     expect(svcHtml).not.toContain("ثقب أسود");
     // Shared assets: checkpoint variants for About, mafia variants elsewhere.
     const fxCheckpoint = await darkMediaMigrationFetch(
-      new Request("https://preview.example/assets/js/fx.js?v=trio-online-20261222"), env);
+      new Request("https://preview.example/assets/js/fx.js?v=old"), env);
     const jsCheckpoint = (await fxCheckpoint?.text()) ?? "";
-    expect(jsCheckpoint).toContain("function bhole()");
-    expect(jsCheckpoint).not.toContain("Cigar-smoke layer");
+    expect(jsCheckpoint).toContain("Cigar-smoke layer");
+    expect(jsCheckpoint).not.toContain("function bhole()");
     const fxMafia = await darkMediaMigrationFetch(
       new Request("https://preview.example/assets/js/fx.js?v=trio-mafia-scene-20261222"), env);
     const jsMafia = (await fxMafia?.text()) ?? "";
     expect(jsMafia).toContain("Cigar-smoke layer");
     expect(jsMafia).not.toContain("function bhole()");
     const cssCheckpoint = await darkMediaMigrationFetch(
-      new Request("https://preview.example/assets/css/site.css?v=trio-about-checkpoint-20261222"), env);
+      new Request("https://preview.example/assets/css/site.css?v=old2"), env);
     const cssCheckpointText = (await cssCheckpoint?.text()) ?? "";
-    expect(cssCheckpointText).toContain(".orion__cap");
+    expect(cssCheckpointText).toContain(".tmap__cap");
     // Outline stroke orange only; solid white text unchanged.
     expect(cssCheckpointText).toContain("-webkit-text-stroke:2px #f17f21");
     expect(cssCheckpointText).toContain(".solid{color:#ffffff}");
