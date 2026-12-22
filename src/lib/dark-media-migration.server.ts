@@ -3,7 +3,51 @@
 // dark-media-exact/v1/. The original HTML/CSS/JS is served unchanged except
 // that the original origin is rewritten to the preview origin so internal
 // links, canonicals and assets stay inside the preview.
+import logoSvg from "../assets/trio-vibe-dark-style-logo.svg?raw";
+import faviconSvg from "../assets/trio-vibe-dark-style-favicon.svg?raw";
+import {
+  ICON_180_BASE64,
+  ICON_192_BASE64,
+  ICON_32_BASE64,
+  ICON_512_BASE64,
+  OG_SHARE_BASE64,
+} from "./trio-logo-assets";
+
 const PREFIX = "dark-media-exact/v1/";
+
+// Owner-approved logo swap: same square brush-ring presentation and the
+// original .brand/.brand__mark + intro .mark/.sl animation hooks/timing,
+// with Trio Vibe identity. Asset paths stay identical so every template,
+// favicon, manifest, OG and JSON-LD reference resolves to the new logo.
+const LOGO_PNG: Record<string, string> = {
+  "/assets/img/favicon-32.png": ICON_32_BASE64,
+  "/assets/img/apple-touch-icon.png": ICON_180_BASE64,
+  "/assets/img/logo-192.png": ICON_192_BASE64,
+  "/assets/img/logo-512.png": ICON_512_BASE64,
+};
+
+function base64Response(b64: string, type: string, head: boolean): Response {
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const headers = previewHeaders(type);
+  headers.set("content-length", String(bytes.length));
+  return new Response(head ? null : bytes, { headers });
+}
+
+function swapLogoText(text: string): string {
+  return text
+    .replaceAll('brand__name">DARK MEDIA<', 'brand__name">TRIO VIBE<')
+    .replaceAll('brand__sub">Creative Agency<', 'brand__sub">you imagine, we creat<')
+    .replaceAll('brand__sub">Cairo, since 2017<', 'brand__sub">you imagine, we creat<')
+    .replaceAll('brand__sub">للإبداع الرقمي<', 'brand__sub">you imagine, we creat<')
+    .replaceAll('brand__sub">القاهرة، منذ ٢٠١٧<', 'brand__sub">you imagine, we creat<')
+    .replaceAll(
+      'brand__sub">you imagine, we creat<',
+      'brand__sub" style="text-transform:none;letter-spacing:.08em;color:#DC7725">you imagine, we creat<',
+    )
+    .replaceAll("DARK_MEDIA://CAIRO", "TRIO_VIBE://CAIRO")
+    .replaceAll("'BUILT IN THE DARK.'", "'YOU IMAGINE,'")
+    .replaceAll("'DESIGNED TO STAND OUT.'", "'WE CREAT.'");
+}
 
 type R2Object = {
   body: ReadableStream;
@@ -91,6 +135,35 @@ export async function darkMediaMigrationFetch(
     return new Response(null, { status: 301, headers: { location: "/" + url.search } });
   if (pathname === "/favicon.ico") pathname = "/assets/img/favicon-32.png";
 
+  const head = request.method === "HEAD";
+  if (pathname === "/assets/img/logo.svg")
+    return new Response(head ? null : logoSvg, { headers: previewHeaders("image/svg+xml") });
+  if (pathname === "/assets/img/favicon.svg")
+    return new Response(head ? null : faviconSvg, { headers: previewHeaders("image/svg+xml") });
+  if (LOGO_PNG[pathname]) return base64Response(LOGO_PNG[pathname], "image/png", head);
+  if (pathname === "/assets/img/og-share.jpg")
+    return base64Response(OG_SHARE_BASE64, "image/jpeg", head);
+  if (pathname === "/site.webmanifest") {
+    const manifest = JSON.stringify({
+      id: "/",
+      name: "Trio Vibe",
+      short_name: "Trio Vibe",
+      description: "you imagine, we creat",
+      start_url: "/",
+      scope: "/",
+      display: "standalone",
+      background_color: "#050605",
+      theme_color: "#050605",
+      icons: [
+        { src: "/assets/img/logo-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: "/assets/img/logo-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      ],
+    });
+    return new Response(head ? null : manifest, {
+      headers: previewHeaders("application/manifest+json; charset=utf-8"),
+    });
+  }
+
   const isAsset =
     pathname.startsWith("/assets/") ||
     pathname.startsWith("/media/") ||
@@ -142,11 +215,18 @@ export async function darkMediaMigrationFetch(
 
   const type = object.httpMetadata?.contentType ?? contentType(isAsset ? pathname : ".html");
   const headers = previewHeaders(type);
-  if (type.startsWith("text/html") || pathname === "/sitemap.xml" || pathname === "/robots.txt") {
+  if (
+    type.startsWith("text/html") ||
+    pathname === "/sitemap.xml" ||
+    pathname === "/robots.txt" ||
+    pathname === "/assets/js/intro.js"
+  ) {
     const text = await new Response(object.body).text();
-    const rewritten = text
-      .replaceAll("https://dark-media-agency.net", url.origin)
-      .replaceAll("http://dark-media-agency.net", url.origin);
+    const rewritten = swapLogoText(
+      text
+        .replaceAll("https://dark-media-agency.net", url.origin)
+        .replaceAll("http://dark-media-agency.net", url.origin),
+    );
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }
   headers.set("content-length", String(object.size));
