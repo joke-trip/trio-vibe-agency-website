@@ -247,6 +247,9 @@ describe("dark media exact migration preview", () => {
       expect(html).toContain("data-trio-about-clean");
       expect(html).toContain("data-trio-mafia-animation");
       expect(html).not.toContain("Cairo,Inter");
+      // Original scene position/layout untouched; transparent drawing.
+      expect(html).not.toContain(".bhole:has(.mafia-scene)");
+      expect(html).toContain(".mafia-scene{position:relative;width:100%;aspect-ratio:5/4;overflow:visible;pointer-events:none;background:transparent}");
       expect(html).toContain("/assets/js/fx.js?v=trio-mafia-scene-20261222");
       expect(html).toContain("/assets/css/site.css?v=trio-outline-orange-v2-20261222");
     }

@@ -777,10 +777,13 @@ export function swapMafiaAnimationText(text: string): string {
 // full-bleed with radially blended edges, transparent background.
 const ABOUT_CLEAN_CSS =
   "<style data-trio-about-clean>" +
-  ".bhole:has(.mafia-scene){position:relative!important;inset:auto!important;left:auto!important;right:auto!important;transform:none!important;width:100%!important;max-width:100%!important;margin:30px 0 0!important;overflow:visible!important}" +
-  ".mafia-scene{position:relative;width:100%;height:clamp(400px,42vw,520px);overflow:hidden;pointer-events:none;background:transparent;-webkit-mask-image:radial-gradient(115% 108% at 50% 48%,#000 80%,transparent 99%);mask-image:radial-gradient(115% 108% at 50% 48%,#000 80%,transparent 99%)}" +
-  ".ms-glow{position:absolute;inset:0;background:radial-gradient(52% 58% at 50% 52%,rgba(241,127,33,.20),rgba(217,106,53,.07) 55%,transparent 78%)}" +
-  ".ms-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(241,127,33,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(241,127,33,.055) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(70% 70% at 50% 50%,#000 30%,transparent 92%);mask-image:radial-gradient(70% 70% at 50% 50%,#000 30%,transparent 92%)}" +
+  // Original layout preserved exactly: .bhole/.orion keep their
+  // original position/size (absolute at hero side on desktop,
+  // centred under the lead on mobile). The mafia drawing sits in
+  // the original canvas box (5/4) with a fully transparent
+  // background, blended into the hero — no panel, no moved layout.
+  ".mafia-scene{position:relative;width:100%;aspect-ratio:5/4;overflow:visible;pointer-events:none;background:transparent}" +
+  ".ms-glow,.ms-grid{display:none}" +
   ".ms-map,.ms-curls{position:absolute;inset:0;width:100%;height:100%}" +
   ".ms-territory{fill:rgba(241,127,33,.045);stroke:rgba(241,127,33,.75);stroke-width:.32;stroke-dasharray:1.1 1.7;animation:ms-dash 9s linear infinite}" +
   ".ms-contour{fill:none;stroke:rgba(245,161,92,.22);stroke-width:.22}" +
@@ -794,7 +797,7 @@ const ABOUT_CLEAN_CSS =
   ".ms-rings i:nth-child(3){inset:27%;border-color:rgba(255,179,122,.8);animation-duration:26s}" +
   "@keyframes ms-spin{to{rotate:360deg}}" +
   ".ms-kingwrap{position:absolute;left:50%;top:52%;translate:-50% -50%;height:82%;animation:ms-float 7s ease-in-out infinite alternate}" +
-  ".ms-king{height:100%;width:auto;display:block;fill:rgba(20,11,4,.66);stroke:#f5c39a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 18px rgba(241,127,33,.45))}" +
+  ".ms-king{height:100%;width:auto;display:block;fill:none;stroke:#f5c39a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 18px rgba(241,127,33,.45))}" +
   "@keyframes ms-float{from{margin-top:6px}to{margin-top:-8px}}" +
   ".ms-smoke{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(255,196,150,.20),rgba(241,127,33,.06) 55%,transparent 72%);filter:blur(24px);mix-blend-mode:screen;animation:ms-drift 10s ease-in-out infinite alternate}" +
   ".ms-smoke--1{width:64%;height:44%;top:2%;right:4%}.ms-smoke--2{width:54%;height:38%;bottom:0;right:28%;animation-delay:2.6s;opacity:.8}.ms-smoke--3{width:44%;height:34%;top:32%;left:2%;animation-delay:4.8s;opacity:.65}" +
@@ -803,10 +806,10 @@ const ABOUT_CLEAN_CSS =
   ".ms-embers{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen}" +
   ".ms-pin{position:absolute;transform:translate(-50%,-50%);text-align:center;z-index:3}" +
   ".ms-pin i{display:block;width:12px;height:12px;margin:0 auto;border-radius:50%;background:#f17f21;box-shadow:0 0 0 6px rgba(241,127,33,.20),0 0 20px #f17f21;animation:ms-pulse 2.8s ease-in-out infinite}" +
-  ".ms-pin span{display:inline-block;margin-top:10px;padding:4px 11px;border-radius:999px;background:rgba(8,5,3,.78);border:1px solid rgba(241,127,33,.4);font-size:12.5px;font-weight:800;color:#f6e9dc;white-space:nowrap}" +
+  ".ms-pin span{display:inline-block;margin-top:10px;padding:4px 11px;border-radius:999px;background:transparent;border:1px solid rgba(241,127,33,.4);text-shadow:0 1px 8px rgba(0,0,0,.9);font-size:12.5px;font-weight:800;color:#f6e9dc;white-space:nowrap}" +
   ".ms-pin--heart span{margin-top:64px}" +
   "@keyframes ms-pulse{50%{box-shadow:0 0 0 14px rgba(241,127,33,.05),0 0 28px #f17f21}}" +
-  "@media(max-width:640px){.mafia-scene{height:400px}.ms-rings{width:min(74vw,300px)}.ms-kingwrap{height:76%}.ms-pin span{font-size:11.5px;padding:3px 9px}.ms-pin--heart span{margin-top:52px}}" +
+  "@media(max-width:640px){.mafia-scene{aspect-ratio:5/4}.ms-rings{width:min(74vw,300px)}.ms-kingwrap{height:76%}.ms-pin span{font-size:11.5px;padding:3px 9px}.ms-pin--heart span{margin-top:52px}}" +
   "@media(prefers-reduced-motion:reduce){.ms-smoke,.ms-pin i,.ms-route,.ms-territory,.ms-rings i,.ms-kingwrap,.ms-curls path{animation:none!important}}" +
   "</style>";
 
