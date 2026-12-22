@@ -262,19 +262,22 @@ export function swapGreenAccentText(text: string): string {
 // sitemap branch entries are dropped. Generic article/client mentions of
 // a client's own branches (inventory, POS, local SEO) stay untouched.
 export function stripBranchesText(text: string): string {
-  let out = text
-    // Sitemap: drop branch URL blocks.
-    .replace(/<url>(?:(?!<\/url>)[\s\S])*?\/branches\/(?:(?!<\/url>)[\s\S])*?<\/url>\s*/g, "")
-    // Footer branches column (AR/EN).
-    .replace(
+  let out = text;
+  // Guarded structural removals: unguarded lazy scans over large pages
+  // blow the Worker CPU budget (1102), so only run when markers exist.
+  if (out.includes("<urlset"))
+    out = out.replace(/<url>(?:(?!<\/url>)[\s\S])*?\/branches\/(?:(?!<\/url>)[\s\S])*?<\/url>\s*/g, "");
+  if (out.includes("ftr__branches"))
+    out = out.replace(
       /<div class="ftr__col ftr__col--wide">\s*<h2 class="ftr__h">(?:Branches|الفروع)<\/h2>[\s\S]*?<\/ul>\s*<\/div>/g,
       "",
-    )
-    // "Three branches in Cairo." section with branch cards.
-    .replace(
+    );
+  if (out.includes("branch-grid"))
+    out = out.replace(
       /<section class="sec">\s*<div class="wrap">\s*<div class="sh "[^>]*><h2 class="sh__t">(?:Three branches in Cairo\.|ثلاثة فروع في القاهرة\.)<\/h2>[\s\S]*?<\/section>/g,
       "",
-    )
+    );
+  out = out
     // Branch counter stat.
     .replace(
       /<div class="stat"[^>]*><dt>(?:branches across Cairo|فروع في القاهرة الكبرى)<\/dt><dd>[^<]*<\/dd><\/div>/g,
@@ -338,8 +341,8 @@ export function stripBranchesText(text: string): string {
     .replaceAll(".branch, ", "")
     // JSON-LD: strip location/subOrganization/address/geo/hasMap/hours
     // and Google Maps sameAs entries.
-    .replace(/"location":\[(?:[^\]]|\](?!,))*?\],?/g, "")
-    .replace(/"subOrganization":\[(?:[^\]]|\](?!,))*?\],?/g, "")
+    .replace(/"location":\[[^\]]*\],?/g, "")
+    .replace(/"subOrganization":\[[^\]]*\],?/g, "")
     .replace(/"address":\{"@type":"PostalAddress"[^}]*\},?/g, "")
     .replace(/"geo":\{[^}]*\},?/g, "")
     .replace(/"hasMap":"[^"]*",?/g, "")
@@ -355,10 +358,12 @@ export function stripBranchesText(text: string): string {
   // Inline CSS: drop branch-only rules, then strip branch selectors from
   // shared selector lists so no branch class names remain served.
   out = out
-    .replace(/[^{}]*\.(?:branch|ftr__branches)[^{}]*\{[^{}]*\}/g, (rule) =>
-      rule.includes(",") && /\.(?!branch|ftr__branches)/.test(rule.split("{")[0])
-        ? rule
-        : "",
+    .replace(/<style[^>]*>[\s\S]*?<\/style>/g, (block) =>
+      block.replace(/[^{}]*\.(?:branch|ftr__branches)[^{}]*\{[^{}]*\}/g, (rule) =>
+        rule.includes(",") && /\.(?!branch|ftr__branches)/.test(rule.split("{")[0])
+          ? rule
+          : "",
+      ),
     )
     .replace(/html\[lang=ar\] \.branch__t,/g, "")
     .replace(/\.branch__t,/g, "")
@@ -409,8 +414,9 @@ function previewHeaders(type: string): Headers {
     "x-content-type-options": "nosniff",
     "referrer-policy": "strict-origin-when-cross-origin",
     "x-robots-tag": "noindex, nofollow",
-    "cache-control": type.startsWith("text/html")
-      ? "public, no-cache, max-age=0, must-revalidate"
+    "cache-control":
+      type.startsWith("text/html") || type.includes("xml") || type.startsWith("text/plain")
+        ? "public, no-cache, max-age=0, must-revalidate"
       : "public, max-age=86400, stale-while-revalidate=604800",
   });
 }
