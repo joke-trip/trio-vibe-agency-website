@@ -78,19 +78,21 @@ const ORIGINAL_LOGO_CSS =
   ".brand__name,.brand__sub{display:none!important}" +
   ".boot .mark{width:min(82vw,560px)!important;aspect-ratio:3328/688!important}" +
   "@media(max-width:480px){.brand__mark{width:128px!important;height:26px!important}.brand--lg .brand__mark{width:168px!important;height:35px!important}}" +
-  ".wt-scene{position:relative;width:100%;aspect-ratio:5/4;overflow:hidden;pointer-events:none}" +
-  ".wt-bg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;object-position:center right;opacity:.95;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle at 56% 48%,#000 0 34%,transparent 74%);mask-image:radial-gradient(circle at 56% 48%,#000 0 34%,transparent 74%);will-change:transform}" +
-  ".wt-shade{position:absolute;inset:0;background:linear-gradient(to top,#050505 0,transparent 30%),linear-gradient(to bottom,#050505 0,transparent 24%),linear-gradient(to left,#050505 0,transparent 22%),linear-gradient(to right,#050505 0,transparent 22%)}" +
+  ".bhole:has(.wt-scene){position:relative!important;inset:auto!important;left:50%;transform:translateX(-50%);width:100vw!important;max-width:none!important;margin:36px 0 0!important}" +
+  ".wt-scene{position:relative;width:100%;height:clamp(340px,52vw,620px);overflow:hidden;pointer-events:none;background:#050505}" +
+  ".wt-bg{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:center 42%;opacity:.96;will-change:transform}" +
+  ".wt-shade{position:absolute;inset:0;background:linear-gradient(to top,#050505 0,rgba(5,5,5,.55) 14%,transparent 38%),linear-gradient(to bottom,#050505 0,rgba(5,5,5,.5) 12%,transparent 34%),linear-gradient(to left,rgba(5,5,5,.72) 0,transparent 26%),linear-gradient(to right,rgba(5,5,5,.72) 0,transparent 26%)}" +
   ".wt-smoke{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(255,190,130,.16),transparent 68%);filter:blur(26px);mix-blend-mode:screen;animation:wt-drift 9s ease-in-out infinite alternate}" +
-  ".wt-s1{width:72%;height:42%;top:4%;right:2%}.wt-s2{width:58%;height:36%;bottom:2%;right:30%;animation-delay:2.4s;opacity:.75}" +
-  "@keyframes wt-drift{to{transform:translate(-34px,-18px) scale(1.12);opacity:.65}}" +
+  ".wt-s1{width:72%;height:42%;top:4%;right:2%}.wt-s2{width:58%;height:36%;bottom:2%;right:30%;animation-delay:2.4s;opacity:.75}.wt-s3{width:46%;height:34%;top:34%;left:6%;animation-delay:4.6s;opacity:.55}" +
+  ".wt-routes{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.9}.wt-route{fill:none;stroke:#f17f21;stroke-width:.22;stroke-linecap:round;stroke-dasharray:.4 1.6;filter:drop-shadow(0 0 6px rgba(241,127,33,.9));animation:wt-flow 3.6s linear infinite}.wt-route--soft{stroke:#ffb37a;opacity:.55;animation-duration:5.4s;animation-direction:reverse}@keyframes wt-flow{to{stroke-dashoffset:-8}}" +
+  "@keyframes wt-drift{0%{transform:translate(0,0) scale(1) rotate(0deg)}50%{transform:translate(-46px,-24px) scale(1.14) rotate(2deg);opacity:.8}100%{transform:translate(28px,-44px) scale(1.22) rotate(-2deg);opacity:.55}}" +
   ".wt-embers{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen}" +
   ".wt-pin{position:absolute;transform:translate(50%,-50%);text-align:center;z-index:3}" +
   ".wt-pin i{display:block;width:11px;height:11px;margin:0 auto;border-radius:50%;background:#f17f21;box-shadow:0 0 0 6px rgba(241,127,33,.18),0 0 18px #f17f21;animation:wt-pulse 2.8s ease-in-out infinite}" +
   ".wt-pin span{display:block;margin-top:9px;font-size:12px;font-weight:800;color:#f3e7dc;text-shadow:0 2px 12px #000;white-space:nowrap}" +
   "@keyframes wt-pulse{50%{box-shadow:0 0 0 13px rgba(241,127,33,.05),0 0 24px #f17f21}}" +
-  "@media(max-width:640px){.wt-pin span{font-size:11px}.wt-pin--hide{display:none}}" +
-  "@media(prefers-reduced-motion:reduce){.wt-smoke,.wt-pin i{animation:none!important}}" +
+  "@media(max-width:640px){.wt-scene{height:72vw;min-height:300px}.wt-bg{object-position:center}.wt-pin span{font-size:11px}.wt-pin--hide{display:none}}" +
+  "@media(prefers-reduced-motion:reduce){.wt-smoke,.wt-pin i,.wt-route{animation:none!important}}" +
   "</style>";
 
 function swapLogoText(text: string): string {
@@ -474,11 +476,8 @@ const MAFIA_JS =
   "lines.forEach(function(p){var m=/M([\\d.]+) ([\\d.]+)L([\\d.]+) ([\\d.]+)/.exec(p.getAttribute('d')||'');if(!m)return;var x1=+m[1],y1=+m[2],x2=+m[3],y2=+m[4],mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1;p.setAttribute('d','M'+x1+' '+y1+' Q '+(mx-dy*.14).toFixed(1)+' '+(my+dx*.14).toFixed(1)+' '+x2+' '+y2);p.classList.add('wm-route');});" +
   "var rid='wmRoute'+Math.random().toString(36).slice(2,7);if(lines[0]){lines[0].id=rid;var emb=el('circle',{class:'wm-ember',r:3.2,'aria-hidden':'true'},svg);var am=el('animateMotion',{dur:'5.5s',repeatCount:'indefinite',begin:'1.2s'},emb);var mp=el('mpath',{},am);mp.setAttribute('href','#'+rid);}" +
   "var isLy=!!svg.querySelector('.ly__l');" +
-  "var labels=AR?['نقطة البداية','السوق','قلب العملية','التوسع','السيطرة']:['Starting point','The market','Heart of the operation','Expansion','Control'];" +
-  "var codes=['01 / ENTRY','02 / MARKET','03 / CORE','04 / EXPAND','05 / CONTROL'];" +
-  "var order=isLy?[4,3,2,0,5]:[];" +
   "svg.querySelectorAll('.orion__spk,.ly__spk').forEach(function(p,idx){var m=/M([\\d.]+) ([\\d.]+)H([\\d.]+)M([\\d.]+) ([\\d.]+)V([\\d.]+)/.exec(p.getAttribute('d')||'');if(!m)return;var cx=+m[4],cy=+m[2],r=Math.max(7,(+m[3]-+m[1])*.42);var g=el('g',{class:'wm-pinwrap','aria-hidden':'true',style:'animation-delay:'+(.55+idx*.16)+'s'});p.parentNode.insertBefore(g,p);el('circle',{class:'wm-ring',cx:cx,cy:cy,r:r*1.7},g);el('circle',{class:'wm-pin',cx:cx,cy:cy,r:r},g);el('circle',{class:'wm-core',cx:cx,cy:cy,r:Math.max(2.2,r*.34)},g);p.remove();});" +
-  "if(isLy){var groups=svg.querySelectorAll('.ly__s');order.forEach(function(gi,li){var grp=groups[gi];if(!grp)return;var dot=grp.querySelector('.ly__dot');if(!dot)return;var cx=+dot.getAttribute('cx'),cy=+dot.getAttribute('cy');var t=el('text',{class:'wm-label','text-anchor':'middle',x:cx,y:cy+30,'font-size':li===2?15:13},grp);t.textContent=labels[li];if(li===2){var c2=el('text',{class:'wm-code','text-anchor':'middle',x:cx,y:cy+45,'font-size':8.5},grp);c2.textContent=codes[li];}});" +
+  "if(isLy){/* About: war-table pins are the only label set; no generated duplicate labels. */" +
   "var cxm=(minX+maxX)/2-W*.15,cym=(minY+maxY)/2,fs2=Math.min(W,H)*.16;el('path',{class:'wm-figure','aria-hidden':'true',d:'M'+(cxm-fs2*.62)+' '+(cym-fs2*.18)+' Q '+cxm+' '+(cym-fs2*.34)+' '+(cxm+fs2*.62)+' '+(cym-fs2*.18)+' M'+(cxm-fs2*.34)+' '+(cym-fs2*.2)+' L'+(cxm-fs2*.26)+' '+(cym-fs2*.72)+' Q '+cxm+' '+(cym-fs2*.88)+' '+(cxm+fs2*.26)+' '+(cym-fs2*.72)+' L'+(cxm+fs2*.34)+' '+(cym-fs2*.2)+' M'+(cxm-fs2*.42)+' '+(cym+fs2*.78)+' L'+(cxm-fs2*.2)+' '+(cym+fs2*.05)+' L'+cxm+' '+(cym+fs2*.34)+' L'+(cxm+fs2*.2)+' '+(cym+fs2*.05)+' L'+(cxm+fs2*.42)+' '+(cym+fs2*.78)},svg);}" +
   "else{var cxo=(minX+maxX)/2-W*.2,cyo=minY+Math.min(W,H)*.02,cs=Math.min(W,H)*.07;el('path',{class:'wm-crown','aria-hidden':'true',d:'M'+(cxo-cs)+' '+(cyo+cs*.42)+' L'+(cxo-cs*.72)+' '+(cyo-cs*.55)+' L'+cxo+' '+(cyo+cs*.05)+' L'+(cxo+cs*.72)+' '+(cyo-cs*.55)+' L'+(cxo+cs)+' '+(cyo+cs*.42)+' L'+(cxo+cs*.82)+' '+(cyo+cs*.78)+' L'+(cxo-cs*.82)+' '+(cyo+cs*.78)+' Z'},svg);}" +
   "});" +
@@ -488,7 +487,7 @@ const MAFIA_JS =
   "function wspawn(any){return{x:Math.random()*W2,y:any?Math.random()*H2:H2+8,r:.8+Math.random()*2.2,s:.25+Math.random()*.7,sw:Math.random()*6.28,a:.25+Math.random()*.6};}" +
   "function wresize(){W2=wt.clientWidth;H2=wt.clientHeight;wcv.width=W2*DPR2;wcv.height=H2*DPR2;wctx.setTransform(DPR2,0,0,DPR2,0,0);var n=wred?0:Math.min(70,Math.round(W2*H2/9000));parts=[];for(var i=0;i<n;i++)parts.push(wspawn(true));}" +
   "if(!wred){wt.parentNode.addEventListener('pointermove',function(e){var r=wt.getBoundingClientRect();tx2=((e.clientX-r.left)/r.width-.5)*-20;ty2=((e.clientY-r.top)/r.height-.5)*-12;},{passive:true});}" +
-  "function wtick(){if(run&&!document.hidden){cx2+=(tx2-cx2)*.045;cy2+=(ty2-cy2)*.045;if(wbg)wbg.style.transform='translate3d('+cx2+'px,'+cy2+'px,0) scale(1.04)';wctx.clearRect(0,0,W2,H2);for(var i=0;i<parts.length;i++){var q=parts[i];q.y-=q.s;q.sw+=.012;q.x+=Math.sin(q.sw)*.35;if(q.y<-10)parts[i]=wspawn(false);var fd=Math.min(1,Math.max(0,q.y/(H2*.35)));wctx.beginPath();wctx.arc(q.x,q.y,q.r,0,6.283);wctx.fillStyle='rgba(255,167,92,'+(q.a*fd)+')';wctx.shadowColor='#f17f21';wctx.shadowBlur=9;wctx.fill();}}requestAnimationFrame(wtick);}" +
+  "function wtick(){if(run&&!document.hidden){cx2+=(tx2-cx2)*.045;cy2+=(ty2-cy2)*.045;if(wbg)wbg.style.transform='translate3d('+cx2+'px,'+cy2+'px,0) scale('+(1.045+Math.sin(performance.now()*.00022)*.012)+')';wctx.clearRect(0,0,W2,H2);for(var i=0;i<parts.length;i++){var q=parts[i];q.y-=q.s;q.sw+=.012;q.x+=Math.sin(q.sw)*.35;if(q.y<-10)parts[i]=wspawn(false);var fd=Math.min(1,Math.max(0,q.y/(H2*.35)));wctx.beginPath();wctx.arc(q.x,q.y,q.r,0,6.283);wctx.fillStyle='rgba(255,167,92,'+(q.a*fd)+')';wctx.shadowColor='#f17f21';wctx.shadowBlur=9;wctx.fill();}}requestAnimationFrame(wtick);}" +
   "new IntersectionObserver(function(en){run=en[0].isIntersecting}).observe(wt);addEventListener('resize',wresize);wresize();wtick();}" +
   "}catch(e){}})();</script>";
 
@@ -595,16 +594,22 @@ export function swapMafiaAnimationText(text: string): string {
     ? ["قلب العملية", "التوسع", "السوق"]
     : ["Heart of the operation", "Expansion", "The market"];
   out = out.replace(
-    /<canvas class="bhole__c"[^>]*><\/canvas><svg class="(?:gangseal|bhole)__fb"[\s\S]*?<\/svg>/,
+    /<canvas class="bhole__c"[^>]*><\/canvas><svg class="(?:gangseal|bhole)__fb"[\s\S]*?<\/svg>(?:\s*<p class="(?:orion|tmap)__cap">[\s\S]*?<\/p>)?/,
     '<div class="wt-scene" aria-hidden="true">' +
       `<img class="wt-bg" src="${WAR_TABLE_PATH}" alt="" loading="eager" decoding="async">` +
-      '<div class="wt-shade"></div><div class="wt-smoke wt-s1"></div><div class="wt-smoke wt-s2"></div>' +
+      '<div class="wt-shade"></div><div class="wt-smoke wt-s1"></div><div class="wt-smoke wt-s2"></div><div class="wt-smoke wt-s3"></div>' +
+      '<svg class="wt-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="wtRouteA" class="wt-route" d="M54 70 C62 58 66 48 70 38 C76 46 80 54 84 62"/><path class="wt-route wt-route--soft" d="M54 70 C60 80 72 82 84 62"/><circle r="0.55" fill="#ffb37a"><animateMotion dur="6s" repeatCount="indefinite" path="M54 70 C62 58 66 48 70 38 C76 46 80 54 84 62"/></circle><circle r="0.4" fill="#f17f21"><animateMotion dur="8.5s" begin="2s" repeatCount="indefinite" path="M54 70 C60 80 72 82 84 62"/></circle></svg>' +
       '<canvas class="wt-embers"></canvas>' +
-      `<div class="wt-pin" style="right:27%;top:34%"><i></i><span>${wtLabels[0]}</span></div>` +
-      `<div class="wt-pin wt-pin--hide" style="right:13%;top:60%"><i></i><span>${wtLabels[1]}</span></div>` +
-      `<div class="wt-pin wt-pin--hide" style="right:38%;top:72%"><i></i><span>${wtLabels[2]}</span></div>` +
+      `<div class="wt-pin" style="right:30%;top:38%"><i></i><span>${wtLabels[0]}</span></div>` +
+      `<div class="wt-pin wt-pin--hide" style="right:16%;top:62%"><i></i><span>${wtLabels[1]}</span></div>` +
+      `<div class="wt-pin wt-pin--hide" style="right:46%;top:70%"><i></i><span>${wtLabels[2]}</span></div>` +
       "</div>",
   );
+  if (out.includes('class="wt-scene"')) {
+    out = out
+      .replace(/\sdata-bhole(\sdata-l[12]="[^"]*")*/g, "")
+      .replace(/<text class="(?:hsky|hmap)__n"[^>]*>[\s\S]*?<\/text>/g, "");
+  }
   if (out.includes("</body>") && !out.includes("<script data-trio-mafia-animation>"))
     out = out.replace("</body>", `${MAFIA_JS}</body>`);
   // fx.js: background sky/nebula/galaxy/meteors -> cigar smoke, embers,
@@ -715,8 +720,8 @@ export function swapMafiaAnimationText(text: string): string {
     .replaceAll("data-orion", "data-tmap");
   // Version-bump animation JS so cached space shapes never return.
   out = out
-    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-planning-labels-20261222")
-    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-planning-labels-20261222");
+    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-war-table-fullbleed-20261222")
+    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-war-table-fullbleed-20261222");
   return out;
 }
 

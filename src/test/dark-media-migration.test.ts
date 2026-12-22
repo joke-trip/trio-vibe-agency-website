@@ -138,7 +138,7 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("linear-gradient(135deg,#ffd2a8,#d96a35)");
     expect(html).toContain("background:#d96a35;color:#b34d1f");
     expect(html).toContain("animation:pulse 1s");
-    expect(html).toContain("/assets/js/fx.js?v=trio-planning-labels-20261222");
+    expect(html).toContain("/assets/js/fx.js?v=trio-war-table-fullbleed-20261222");
     // macOS traffic-light dot in browser-chrome mock stays intentional.
     expect(html).toContain("#28c840");
     expect(html).not.toMatch(/#28e98c|#0fa863|#9dffcf|40,233,140/i);
@@ -232,8 +232,13 @@ describe("dark media exact migration preview", () => {
     });
     const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env);
     const html = (await res?.text()) ?? "";
-    expect(html).toContain("حدود النفوذ");
-    expect(html).toContain("مسارات الإمداد");
+    expect(html).not.toContain("data-bhole");
+    expect(html).not.toContain("data-l1");
+    expect(html.match(/قلب العملية/g)).toHaveLength(1);
+    expect(html).not.toContain("نقطة البداية");
+    expect(html).not.toContain("السيطرة");
+    expect(html).toContain(".bhole:has(.wt-scene)");
+    expect(html).toContain("width:100vw");
     // One luxury war-table scene only: no canvas/fallback pair to stack.
     expect(html.match(/class="wt-scene"/g)).toHaveLength(1);
     expect(html).toContain("/assets/img/trio-war-table-about-20261222.webp");
@@ -247,7 +252,7 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("wm-crown");
     expect(html).not.toContain("wm-king");
     expect(html.match(/<script data-trio-mafia-animation>/g)).toHaveLength(1);
-    expect(html).toContain("/assets/js/fx.js?v=trio-planning-labels-20261222");
+    expect(html).toContain("/assets/js/fx.js?v=trio-war-table-fullbleed-20261222");
     expect(html).not.toMatch(/ثقب أسود|أفق الحدث|قرص التراكم|كوكبة|m12 3 2\.8/);
     const fx = await darkMediaMigrationFetch(new Request("https://preview.example/assets/js/fx.js"), env);
     const js = (await fx?.text()) ?? "";
