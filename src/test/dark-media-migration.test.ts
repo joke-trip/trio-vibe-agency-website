@@ -138,7 +138,7 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("linear-gradient(135deg,#ffd2a8,#d96a35)");
     expect(html).toContain("background:#d96a35;color:#b34d1f");
     expect(html).toContain("animation:pulse 1s");
-    expect(html).toContain("/assets/js/fx.js?v=trio-warmap-20261222");
+    expect(html).toContain("/assets/js/fx.js?v=trio-minimal-mafia-20261222");
     // macOS traffic-light dot in browser-chrome mock stays intentional.
     expect(html).toContain("#28c840");
     expect(html).not.toMatch(/#28e98c|#0fa863|#9dffcf|40,233,140/i);
@@ -242,7 +242,10 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("قلب العملية");
     expect(html).toContain("خريطة نفوذ العصابة");
     expect(html).toContain("data-trio-mafia-animation");
-    expect(html).toContain("/assets/js/fx.js?v=trio-warmap-20261222");
+    expect(html).toContain("wm-crown");
+    expect(html).not.toContain("wm-king");
+    expect(html.match(/<script data-trio-mafia-animation>/g)).toHaveLength(1);
+    expect(html).toContain("/assets/js/fx.js?v=trio-minimal-mafia-20261222");
     expect(html).not.toMatch(/ثقب أسود|أفق الحدث|قرص التراكم|كوكبة|m12 3 2\.8/);
     const fx = await darkMediaMigrationFetch(new Request("https://preview.example/assets/js/fx.js"), env);
     const js = (await fx?.text()) ?? "";
@@ -251,6 +254,8 @@ describe("dark media exact migration preview", () => {
     expect(js).toContain("mafia-smoke");
     expect(js).toContain("function warmap()");
     expect(js).toContain("قلب العملية");
+    expect(js).toContain("One-line crown");
+    expect(js).not.toContain("\\u265A");
     expect(js).not.toContain("function bhole()");
     expect(js).not.toMatch(/galaxy|meteors|nextMeteor/);
   });

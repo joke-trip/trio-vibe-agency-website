@@ -408,21 +408,26 @@ const MAFIA_CSS =
   ".orion__spk,.ly__spk{stroke:#f17f21!important;fill:none!important}" +
   ".cs__spark{fill:#f17f21!important;filter:drop-shadow(0 0 6px rgba(241,127,33,.65))}" +
   ".eco__comet{stroke:#f17f21!important;filter:drop-shadow(0 0 6px rgba(241,127,33,.8))!important}" +
-  ".js .bhole__fb{display:none!important}.bhole__c{background:transparent!important;mix-blend-mode:screen}" +
+  ".js .bhole__fb{display:none!important}.bhole__c{background:transparent!important}" +
   ".stars{color:#f17f21!important}" +
-  ".mafia-warmap .wm-grid{stroke:rgba(241,127,33,.07);stroke-width:1}" +
-  ".mafia-warmap .wm-contour{fill:none;stroke:rgba(245,161,92,.16);stroke-width:1}" +
-  ".mafia-warmap .wm-territory{fill:rgba(241,127,33,.05);stroke:rgba(241,127,33,.6);stroke-width:1.3;stroke-dasharray:2 7;animation:wm-dash 6s linear infinite}" +
-  ".mafia-warmap .orion__l,.mafia-warmap .ly__l{stroke:#f17f21!important;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1 7!important;filter:drop-shadow(0 0 4px rgba(241,127,33,.55))}" +
-  ".mafia-warmap .wm-pin{fill:#0a0705;stroke:#f5a15c;stroke-width:1.5}" +
-  ".mafia-warmap .wm-ring{fill:none;stroke:rgba(241,127,33,.5);transform-box:fill-box;transform-origin:center;animation:wm-pulse 2.8s ease-in-out infinite}" +
+  ".mafia-warmap{overflow:visible}.mafia-warmap .wm-grid{stroke:rgba(241,127,33,.035);stroke-width:1}" +
+  ".mafia-warmap .wm-contour{fill:none;stroke:rgba(245,161,92,.13);stroke-width:1}" +
+  ".mafia-warmap .wm-territory{fill:rgba(241,127,33,.025);stroke:rgba(241,127,33,.68);stroke-width:1.25;stroke-dasharray:2 7;animation:wm-dash 7s linear infinite,wm-in 1.1s ease both}" +
+  ".mafia-warmap .orion__l,.mafia-warmap .ly__l{stroke:#f17f21!important;stroke-width:1.45;stroke-linecap:round;stroke-dasharray:1 8!important;filter:drop-shadow(0 0 5px rgba(241,127,33,.6));animation:wm-in 1s ease .35s both}" +
+  ".mafia-warmap .wm-pin{fill:#080605;stroke:#e8a06a;stroke-width:1.2}" +
+  ".mafia-warmap .wm-ring{fill:none;stroke:rgba(241,127,33,.52);transform-box:fill-box;transform-origin:center;animation:wm-pulse 3.2s ease-in-out infinite}" +
   ".mafia-warmap .wm-core{fill:#f17f21;filter:drop-shadow(0 0 6px #f17f21)}" +
-  ".mafia-warmap .wm-king{fill:rgba(255,244,230,.92);filter:drop-shadow(0 0 14px rgba(241,127,33,.65))}" +
-  ".mafia-warmap .wm-label{fill:#fff;font-weight:800}" +
-  ".mafia-warmap .wm-code{fill:#d8a37e;letter-spacing:.14em}" +
-  "@keyframes wm-dash{to{stroke-dashoffset:-36}}" +
+  ".mafia-warmap .wm-crown,.mafia-warmap .wm-figure{fill:none;stroke:#f5c39a;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 9px rgba(241,127,33,.5));animation:wm-in 1s ease .8s both}" +
+  ".mafia-warmap .wm-figure{stroke:rgba(245,195,154,.55);stroke-width:1.1}" +
+  ".mafia-warmap .wm-pinwrap{transform-box:fill-box;transform-origin:center;animation:wm-pop .8s cubic-bezier(.2,.9,.2,1) both}" +
+  ".mafia-warmap .wm-ember{fill:#ffb37a;filter:drop-shadow(0 0 7px #f17f21)}" +
+  ".mafia-warmap .wm-label{fill:#f3e7dc;font-weight:700}" +
+  ".mafia-warmap .wm-code{fill:#a98a76;letter-spacing:.18em}@media(max-width:480px){.mafia-warmap .wm-code{display:none}}" +
+  "@keyframes wm-dash{to{stroke-dashoffset:-45}}" +
+  "@keyframes wm-in{from{opacity:0}to{opacity:1}}" +
+  "@keyframes wm-pop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}" +
   "@keyframes wm-pulse{50%{transform:scale(1.4);opacity:.2}}" +
-  "@media(prefers-reduced-motion:reduce){.orion__spk,.ly__spk,.cs__spark,.mafia-warmap .wm-territory,.mafia-warmap .wm-ring{animation:none!important}}" +
+  "@media(prefers-reduced-motion:reduce){.orion__spk,.ly__spk,.cs__spark,.mafia-warmap .wm-territory,.mafia-warmap .wm-ring,.mafia-warmap .wm-pinwrap,.mafia-warmap .wm-crown,.mafia-warmap .wm-figure,.mafia-warmap .orion__l,.mafia-warmap .ly__l{animation:none!important}}" +
   "</style>";
 const MAFIA_JS =
   "<script data-trio-mafia-animation>(function(){try{" +
@@ -433,7 +438,7 @@ const MAFIA_JS =
   // luxury mafia war map: planning grid, territory boundary, contours,
   // curved animated supply routes and pulsing planning pins. Same SVG,
   // same placement/size and draw-in timing family as the original.
-  "document.querySelectorAll('svg').forEach(function(svg){" +
+  "document.querySelectorAll('svg').forEach(function(svg){if(svg.classList.contains('mafia-warmap'))return;" +
   "var lines=svg.querySelectorAll('.orion__l,.ly__l');if(!lines.length)return;" +
   "var vb=(svg.getAttribute('viewBox')||'0 0 440 520').split(/\\s+/).map(Number),W=vb[2]||440,H=vb[3]||520;" +
   "svg.classList.add('mafia-warmap');" +
@@ -441,9 +446,7 @@ const MAFIA_JS =
   "var gid='wmGlow'+Math.random().toString(36).slice(2,7);" +
   "defs.innerHTML+='<radialGradient id=\"'+gid+'\"><stop offset=\"0\" stop-color=\"#f17f21\" stop-opacity=\".26\"/><stop offset=\"1\" stop-color=\"#f17f21\" stop-opacity=\"0\"/></radialGradient>';" +
   "var back=el('g',{class:'wm-back','aria-hidden':'true'});svg.insertBefore(back,svg.firstChild.nextSibling);" +
-  "for(var gx=0;gx<=W;gx+=Math.max(26,W/12))el('line',{class:'wm-grid',x1:gx,y1:0,x2:gx,y2:H},back);" +
-  "for(var gy=0;gy<=H;gy+=Math.max(26,H/14))el('line',{class:'wm-grid',x1:0,y1:gy,x2:W,y2:gy},back);" +
-  "el('ellipse',{cx:W/2,cy:H/2,rx:W*.46,ry:H*.42,fill:'url(#'+gid+')'},back);" +
+  "el('ellipse',{cx:W/2,cy:H/2,rx:W*.46,ry:H*.42,fill:'url(#'+gid+')',opacity:.85},back);" +
   "for(var ci=0;ci<3;ci++){var yy=H*(.72+ci*.09);el('path',{class:'wm-contour',d:'M'+(-W*.05)+' '+yy+' C '+(W*.3)+' '+(yy-H*.13)+' '+(W*.55)+' '+(yy+H*.05)+' '+(W*.78)+' '+(yy-H*.1)+' S '+(W*1.02)+' '+(yy-H*.04)+' '+(W*1.05)+' '+(yy-H*.02)},back);}" +
   "var dots=[].slice.call(svg.querySelectorAll('.orion__dot,.ly__dot'));" +
   "var xs=dots.map(function(d){return +d.getAttribute('cx')}),ys=dots.map(function(d){return +d.getAttribute('cy')});" +
@@ -452,13 +455,15 @@ const MAFIA_JS =
   "var terr=[[minX-px,(minY+maxY)/2],[minX-px*.4,minY-py],[(minX+maxX)/2,minY-py*1.25],[maxX+px*.5,minY-py*.5],[maxX+px,(minY+maxY)/2],[maxX+px*.4,maxY+py],[(minX+maxX)/2,maxY+py*1.2],[minX-px*.5,maxY+py*.6]];" +
   "el('polygon',{class:'wm-territory',points:terr.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')},back);" +
   "lines.forEach(function(p){var m=/M([\\d.]+) ([\\d.]+)L([\\d.]+) ([\\d.]+)/.exec(p.getAttribute('d')||'');if(!m)return;var x1=+m[1],y1=+m[2],x2=+m[3],y2=+m[4],mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1;p.setAttribute('d','M'+x1+' '+y1+' Q '+(mx-dy*.14).toFixed(1)+' '+(my+dx*.14).toFixed(1)+' '+x2+' '+y2);p.classList.add('wm-route');});" +
+  "var rid='wmRoute'+Math.random().toString(36).slice(2,7);if(lines[0]){lines[0].id=rid;var emb=el('circle',{class:'wm-ember',r:3.2,'aria-hidden':'true'},svg);var am=el('animateMotion',{dur:'5.5s',repeatCount:'indefinite',begin:'1.2s'},emb);var mp=el('mpath',{},am);mp.setAttribute('href','#'+rid);}" +
   "var isLy=!!svg.querySelector('.ly__l');" +
   "var labels=AR?['نقطة البداية','السوق','قلب العملية','التوسع','السيطرة']:['Starting point','The market','Heart of the operation','Expansion','Control'];" +
   "var codes=['01 / ENTRY','02 / MARKET','03 / CORE','04 / EXPAND','05 / CONTROL'];" +
   "var order=isLy?[4,3,2,0,5]:[];" +
-  "svg.querySelectorAll('.orion__spk,.ly__spk').forEach(function(p,idx){var m=/M([\\d.]+) ([\\d.]+)H([\\d.]+)M([\\d.]+) ([\\d.]+)V([\\d.]+)/.exec(p.getAttribute('d')||'');if(!m)return;var cx=+m[4],cy=+m[2],r=Math.max(7,(+m[3]-+m[1])*.42);var g=el('g',{class:'wm-pinwrap','aria-hidden':'true'});p.parentNode.insertBefore(g,p);el('circle',{class:'wm-ring',cx:cx,cy:cy,r:r*1.55},g);el('circle',{class:'wm-pin',cx:cx,cy:cy,r:r},g);el('circle',{class:'wm-core',cx:cx,cy:cy,r:Math.max(2.2,r*.34)},g);p.remove();});" +
-  "if(isLy){var groups=svg.querySelectorAll('.ly__s');order.forEach(function(gi,li){var grp=groups[gi];if(!grp)return;var dot=grp.querySelector('.ly__dot');if(!dot)return;var cx=+dot.getAttribute('cx'),cy=+dot.getAttribute('cy');var t=el('text',{class:'wm-label','text-anchor':'middle',x:cx,y:cy+30,'font-size':li===2?15:13},grp);t.textContent=labels[li];var c2=el('text',{class:'wm-code','text-anchor':'middle',x:cx,y:cy+45,'font-size':8.5},grp);c2.textContent=codes[li];});" +
-  "var king=el('text',{class:'wm-king','text-anchor':'middle',x:(minX+maxX)/2,y:(minY+maxY)/2+16,'font-size':Math.max(34,W*.13),'aria-hidden':'true'},svg);king.textContent='\\u265A';}" +
+  "svg.querySelectorAll('.orion__spk,.ly__spk').forEach(function(p,idx){var m=/M([\\d.]+) ([\\d.]+)H([\\d.]+)M([\\d.]+) ([\\d.]+)V([\\d.]+)/.exec(p.getAttribute('d')||'');if(!m)return;var cx=+m[4],cy=+m[2],r=Math.max(7,(+m[3]-+m[1])*.42);var g=el('g',{class:'wm-pinwrap','aria-hidden':'true',style:'animation-delay:'+(.55+idx*.16)+'s'});p.parentNode.insertBefore(g,p);el('circle',{class:'wm-ring',cx:cx,cy:cy,r:r*1.7},g);el('circle',{class:'wm-pin',cx:cx,cy:cy,r:r},g);el('circle',{class:'wm-core',cx:cx,cy:cy,r:Math.max(2.2,r*.34)},g);p.remove();});" +
+  "if(isLy){var groups=svg.querySelectorAll('.ly__s');order.forEach(function(gi,li){var grp=groups[gi];if(!grp)return;var dot=grp.querySelector('.ly__dot');if(!dot)return;var cx=+dot.getAttribute('cx'),cy=+dot.getAttribute('cy');var t=el('text',{class:'wm-label','text-anchor':'middle',x:cx,y:cy+30,'font-size':li===2?15:13},grp);t.textContent=labels[li];if(li===2){var c2=el('text',{class:'wm-code','text-anchor':'middle',x:cx,y:cy+45,'font-size':8.5},grp);c2.textContent=codes[li];}});" +
+  "var cxm=(minX+maxX)/2-W*.15,cym=(minY+maxY)/2,fs2=Math.min(W,H)*.16;el('path',{class:'wm-figure','aria-hidden':'true',d:'M'+(cxm-fs2*.62)+' '+(cym-fs2*.18)+' Q '+cxm+' '+(cym-fs2*.34)+' '+(cxm+fs2*.62)+' '+(cym-fs2*.18)+' M'+(cxm-fs2*.34)+' '+(cym-fs2*.2)+' L'+(cxm-fs2*.26)+' '+(cym-fs2*.72)+' Q '+cxm+' '+(cym-fs2*.88)+' '+(cxm+fs2*.26)+' '+(cym-fs2*.72)+' L'+(cxm+fs2*.34)+' '+(cym-fs2*.2)+' M'+(cxm-fs2*.42)+' '+(cym+fs2*.78)+' L'+(cxm-fs2*.2)+' '+(cym+fs2*.05)+' L'+cxm+' '+(cym+fs2*.34)+' L'+(cxm+fs2*.2)+' '+(cym+fs2*.05)+' L'+(cxm+fs2*.42)+' '+(cym+fs2*.78)},svg);}" +
+  "else{var cxo=(minX+maxX)/2-W*.08,cyo=(minY+maxY)/2+Math.min(W,H)*.13,cs=Math.min(W,H)*.09;el('path',{class:'wm-crown','aria-hidden':'true',d:'M'+(cxo-cs)+' '+(cyo+cs*.42)+' L'+(cxo-cs*.72)+' '+(cyo-cs*.55)+' L'+cxo+' '+(cyo+cs*.05)+' L'+(cxo+cs*.72)+' '+(cyo-cs*.55)+' L'+(cxo+cs)+' '+(cyo+cs*.42)+' L'+(cxo+cs*.82)+' '+(cyo+cs*.78)+' L'+(cxo-cs*.82)+' '+(cyo+cs*.78)+' Z'},svg);}" +
   "});" +
   "document.querySelectorAll('.cs__spark').forEach(function(p){try{var b=p.getBBox();if(b.width)p.setAttribute('d',ring(b.x+b.width/2,b.y+b.height/2,Math.max(3,b.width/2)));}catch(e){}});" +
   "document.querySelectorAll('.eco__comet').forEach(function(p){p.classList.add('mafia-coin-trail');});" +
@@ -498,7 +503,7 @@ const SPACE_LABELS: Array<[string, string]> = [
 
 // Luxury mafia war map replacing the About black-hole canvas entirely:
 // territory boundary, planning grid/contours, animated supply routes,
-// pulsing planning pins, chess king at the core, cigar smoke + embers.
+// pulsing planning pins, one-line crown at the core, cigar smoke + embers.
 // Same canvas, size, placement, frame throttle, pointer parallax and
 // reduced-motion behaviour as the original animation.
 const WARMAP_CANVAS = `(function warmap() {
@@ -524,7 +529,7 @@ const WARMAP_CANVAS = `(function warmap() {
       c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
       x.setTransform(dpr, 0, 0, dpr, 0, 0);
       embers = [];
-      for (var i = 0; i < 70; i++) embers.push({ x: rnd(0, w), y: rnd(0, h), m: rnd(.5, 1.5), a: rnd(.25, .9), v: rnd(.08, .3), ph: rnd(0, 6.28) });
+      for (var i = 0; i < 38; i++) embers.push({ x: rnd(0, w), y: rnd(0, h), m: rnd(.5, 1.5), a: rnd(.25, .9), v: rnd(.08, .3), ph: rnd(0, 6.28) });
       return true;
     }
     function pin(i) { return [pinAt[i][0] * w + ox * .4, pinAt[i][1] * h + oy * .4]; }
@@ -541,33 +546,29 @@ const WARMAP_CANVAS = `(function warmap() {
     }
     function draw(t, dt) {
       if (!born0) born0 = t;
-      var bn = still ? 1 : Math.min(1, (t - born0) / 1800);
+      var bn = still ? 1 : Math.min(1, (t - born0) / 1400);
       bn = 1 - Math.pow(1 - bn, 3);
       ox += (tx - ox) * Math.min(1, .05 * dt); oy += (ty - oy) * Math.min(1, .05 * dt);
-      var sc = w / 400, i;
+      var sc = Math.min(1.35, w / 400), i;
       x.globalCompositeOperation = 'source-over';
       x.clearRect(0, 0, w, h);
       // Warm central glow + drifting cigar smoke.
       var glow = x.createRadialGradient(w * .52, h * .52, 0, w * .52, h * .52, w * .55);
-      glow.addColorStop(0, 'rgba(241,127,33,' + (.16 * bn) + ')');
+      glow.addColorStop(0, 'rgba(241,127,33,' + (.11 * bn) + ')');
       glow.addColorStop(1, 'rgba(241,127,33,0)');
       x.fillStyle = glow; x.fillRect(0, 0, w, h);
       for (i = 0; i < 3; i++) {
         var sx = w * (.25 + i * .26) + (still ? 0 : Math.sin(t * .00022 + i * 2.1) * w * .035) + ox,
             sy = h * (.3 + i * .2) + (still ? 0 : Math.cos(t * .00018 + i * 1.7) * h * .03) + oy;
         var sm = x.createRadialGradient(sx, sy, 0, sx, sy, w * .3);
-        sm.addColorStop(0, 'rgba(255,190,140,' + (.07 * bn) + ')');
+        sm.addColorStop(0, 'rgba(255,190,140,' + (.05 * bn) + ')');
         sm.addColorStop(1, 'rgba(255,190,140,0)');
         x.fillStyle = sm; x.fillRect(sx - w * .3, sy - w * .3, w * .6, w * .6);
       }
       // Planning grid.
-      x.save(); x.globalAlpha = bn; x.strokeStyle = 'rgba(241,127,33,.045)'; x.lineWidth = 1;
-      x.beginPath();
-      for (var gx = 0; gx <= w; gx += Math.max(24, w / 12)) { x.moveTo(gx + ox * .2, 0); x.lineTo(gx + ox * .2, h); }
-      for (var gy = 0; gy <= h; gy += Math.max(24, h / 10)) { x.moveTo(0, gy + oy * .2); x.lineTo(w, gy + oy * .2); }
-      x.stroke();
+      x.save(); x.globalAlpha = bn;
       // Contours.
-      x.strokeStyle = 'rgba(245,161,92,.16)';
+      x.strokeStyle = 'rgba(245,161,92,.12)';
       for (i = 0; i < 3; i++) {
         var yy = h * (.74 + i * .09);
         x.beginPath(); x.moveTo(-w * .05, yy);
@@ -583,14 +584,14 @@ const WARMAP_CANVAS = `(function warmap() {
         if (j === 0) x.moveTo(X, Y); else x.lineTo(X, Y);
       });
       x.closePath();
-      x.fillStyle = 'rgba(241,127,33,.045)'; x.fill();
-      x.strokeStyle = 'rgba(241,127,33,.6)'; x.lineWidth = 1.3;
+      x.fillStyle = 'rgba(241,127,33,.025)'; x.fill();
+      x.strokeStyle = 'rgba(241,127,33,.68)'; x.lineWidth = 1.25;
       x.setLineDash([2, 7]); x.lineDashOffset = still ? 0 : -t * .008; x.stroke(); x.setLineDash([]);
       x.restore();
       // Supply routes + travelling embers.
       var pts = pinAt.map(function (_, j) { return pin(j); });
-      route(pts, t, bn, 2 * sc);
-      route([pts[1], [(pts[1][0] + pts[3][0]) / 2, h * .2 + oy * .4], pts[3]], t, bn * .75, 1.5 * sc);
+      route(pts, t, bn * Math.max(0, Math.min(1, (bn - .2) / .45)), 1.6 * sc);
+      route([pts[1], [(pts[1][0] + pts[3][0]) / 2, h * .2 + oy * .4], pts[3]], t, bn * .6 * Math.max(0, Math.min(1, (bn - .35) / .5)), 1.1 * sc);
       if (!still) {
         for (i = 0; i < pts.length - 1; i++) {
           var u = ((t * .00012) + i * .27) % 1;
@@ -601,33 +602,44 @@ const WARMAP_CANVAS = `(function warmap() {
           x.beginPath(); x.arc(ex, ey, 2.2 * sc, 0, 6.2832); x.fill(); x.restore();
         }
       }
-      // Chess king at the core.
-      var core = pts[2];
-      x.save(); x.globalAlpha = bn; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.font = Math.round(w * .17) + 'px serif';
-      x.shadowColor = 'rgba(241,127,33,.65)'; x.shadowBlur = 22;
-      x.fillStyle = 'rgba(255,244,230,.94)';
-      x.fillText('\\u265A', core[0], core[1] - h * .085);
+      // One-line crown above the core (sequenced last).
+      var core = pts[2], crownA = Math.max(0, Math.min(1, (bn - .68) / .32));
+      x.save(); x.globalAlpha = bn * crownA;
+      x.strokeStyle = '#f5c39a'; x.lineWidth = Math.max(1.1, 1.4 * sc);
+      x.lineCap = 'round'; x.lineJoin = 'round';
+      x.shadowColor = 'rgba(241,127,33,.5)'; x.shadowBlur = 9;
+      var cw = Math.min(w * .065, 34), cy0 = core[1] - h * .105;
+      x.beginPath();
+      x.moveTo(core[0] - cw, cy0 + cw * .42);
+      x.lineTo(core[0] - cw * .72, cy0 - cw * .55);
+      x.lineTo(core[0], cy0 + cw * .05);
+      x.lineTo(core[0] + cw * .72, cy0 - cw * .55);
+      x.lineTo(core[0] + cw, cy0 + cw * .42);
+      x.lineTo(core[0] + cw * .82, cy0 + cw * .78);
+      x.lineTo(core[0] - cw * .82, cy0 + cw * .78);
+      x.closePath(); x.stroke();
       x.restore();
       // Planning pins + labels.
       var fs = AR ? Math.max(11, Math.min(14, w * .034)) : Math.max(10, Math.min(12.5, w * .03));
       x.textAlign = 'center'; x.textBaseline = 'alphabetic';
       for (i = 0; i < pts.length; i++) {
-        var P = pts[i], r = (i === 2 ? 13 : 10) * sc, pulse = still ? .5 : (Math.sin(t * .0022 + i * 1.3) + 1) / 2;
-        x.save(); x.globalAlpha = bn;
-        x.strokeStyle = 'rgba(241,127,33,' + (.55 - pulse * .35) + ')'; x.lineWidth = 1.4;
+        var P = pts[i], r = (i === 2 ? 12 : 9.5) * sc, pinA = Math.max(0, Math.min(1, (bn - .42 - i * .06) / .28)), pulse = still ? .5 : (Math.sin(t * .0022 + i * 1.3) + 1) / 2;
+        x.save(); x.globalAlpha = bn * pinA;
+        x.strokeStyle = 'rgba(241,127,33,' + (.55 - pulse * .32) + ')'; x.lineWidth = 1.2;
         x.beginPath(); x.arc(P[0], P[1], r * (1.35 + pulse * .55), 0, 6.2832); x.stroke();
-        x.fillStyle = '#0a0705'; x.strokeStyle = '#f5a15c'; x.lineWidth = 1.6;
+        x.fillStyle = '#080605'; x.strokeStyle = '#e8a06a'; x.lineWidth = 1.2;
         x.beginPath(); x.arc(P[0], P[1], r, 0, 6.2832); x.fill(); x.stroke();
         x.fillStyle = '#f17f21'; x.shadowColor = 'rgba(241,127,33,.9)'; x.shadowBlur = 8;
         x.beginPath(); x.arc(P[0], P[1], r * .36, 0, 6.2832); x.fill();
         x.shadowBlur = 0;
-        x.font = (AR ? '800 ' : '700 ') + fs + 'px ' + (AR ? 'Cairo, sans-serif' : 'Poppins, sans-serif');
-        x.fillStyle = '#fff';
+        x.font = (AR ? '700 ' : '600 ') + fs + 'px ' + (AR ? 'Cairo, sans-serif' : 'Poppins, sans-serif');
+        x.fillStyle = '#f3e7dc';
         x.fillText(labels[i], P[0], P[1] + r + fs + 5);
-        x.font = '600 ' + Math.max(7.5, fs * .68) + 'px Poppins, sans-serif';
-        x.fillStyle = 'rgba(216,163,126,.9)';
-        x.fillText(codes[i], P[0], P[1] + r + fs * 2 + 7);
+        if (i === 2 && w > 340) {
+          x.font = '600 ' + Math.max(7.5, fs * .68) + 'px Poppins, sans-serif';
+          x.fillStyle = 'rgba(169,138,118,.95)';
+          x.fillText(codes[i], P[0], P[1] + r + fs * 2 + 7);
+        }
         x.restore();
       }
       // Rising embers.
@@ -649,14 +661,14 @@ const WARMAP_CANVAS = `(function warmap() {
       // Territory / route captions.
       x.save(); x.globalAlpha = bn * .85; x.textAlign = 'center';
       x.font = '600 ' + Math.max(8, fs * .72) + 'px Poppins, sans-serif';
-      x.fillStyle = 'rgba(216,163,126,.95)';
+      x.fillStyle = 'rgba(169,138,118,.95)';
       if (L1) x.fillText(AR ? L1 : L1.toUpperCase(), w * .5, h * .07);
       if (L2) x.fillText(AR ? L2 : L2.toUpperCase(), w * .5, h * .985);
       x.restore();
       // Blend into hero: fade all canvas edges to transparent so no
       // square/box boundary is visible against the page background.
       x.save(); x.globalCompositeOperation = 'destination-out';
-      var fade = x.createRadialGradient(w*.5,h*.5,Math.min(w,h)*.28,w*.5,h*.5,Math.max(w,h)*.62);
+      var fade = x.createRadialGradient(w*.5,h*.5,Math.max(w,h)*.36,w*.5,h*.5,Math.max(w,h)*.74);
       fade.addColorStop(0,'rgba(0,0,0,0)'); fade.addColorStop(.78,'rgba(0,0,0,.06)'); fade.addColorStop(1,'rgba(0,0,0,1)');
       x.fillStyle = fade; x.fillRect(0,0,w,h);
       var lg = x.createLinearGradient(0,0,0,h);
@@ -730,19 +742,19 @@ export function swapMafiaAnimationText(text: string): string {
   out = out.replace(
     /<svg class="(?:gangseal|bhole)__fb"[\s\S]*?<\/svg>/,
     '<svg class="bhole__fb mafia-warmap" viewBox="0 0 400 320" aria-hidden="true" focusable="false">' +
-      '<defs><radialGradient id="wmFbGlow"><stop offset="0" stop-color="#f17f21" stop-opacity=".28"/><stop offset="1" stop-color="#f17f21" stop-opacity="0"/></radialGradient></defs>' +
+      '<defs><radialGradient id="wmFbGlow"><stop offset="0" stop-color="#f17f21" stop-opacity=".18"/><stop offset="1" stop-color="#f17f21" stop-opacity="0"/></radialGradient></defs>' +
       '<ellipse cx="200" cy="160" rx="190" ry="140" fill="url(#wmFbGlow)"/>' +
       '<polygon class="wm-territory" points="36,238 96,84 208,42 330,78 372,232 248,292 92,282"/>' +
       '<path class="wm-contour" d="M10 262 C110 205 190 268 285 205 S375 140 395 165"/>' +
-      '<path fill="none" stroke="#f17f21" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 8" d="M62 232 C110 190 132 168 156 148 C185 172 198 184 214 192 C252 158 282 140 306 130 C330 160 344 192 350 220"/>' +
-      '<text class="wm-king" text-anchor="middle" x="214" y="200" font-size="54">\u265A</text>' +
+      '<path fill="none" stroke="#f17f21" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1 8" d="M62 232 C110 190 132 168 156 148 C185 172 198 184 214 192 C252 158 282 140 306 130 C330 160 344 192 350 220"/>' +
+      '<path class="wm-crown" d="M188 168 L196 146 L214 160 L232 146 L240 168 L236 178 L192 178 Z"/>' +
       '<g><circle class="wm-ring" cx="62" cy="232" r="17"/><circle class="wm-pin" cx="62" cy="232" r="10"/><circle class="wm-core" cx="62" cy="232" r="3.6"/></g>' +
       '<g><circle class="wm-ring" cx="156" cy="148" r="18"/><circle class="wm-pin" cx="156" cy="148" r="11"/><circle class="wm-core" cx="156" cy="148" r="4"/></g>' +
       '<g><circle class="wm-ring" cx="214" cy="192" r="24"/><circle class="wm-pin" cx="214" cy="192" r="14"/><circle class="wm-core" cx="214" cy="192" r="5"/></g>' +
       '<g><circle class="wm-ring" cx="306" cy="130" r="17"/><circle class="wm-pin" cx="306" cy="130" r="10"/><circle class="wm-core" cx="306" cy="130" r="3.6"/></g>' +
       '<g><circle class="wm-ring" cx="350" cy="220" r="16"/><circle class="wm-pin" cx="350" cy="220" r="10"/><circle class="wm-core" cx="350" cy="220" r="3.6"/></g></svg>',
   );
-  if (out.includes("</body>") && !out.includes("wm-pinwrap"))
+  if (out.includes("</body>") && !out.includes("<script data-trio-mafia-animation>"))
     out = out.replace("</body>", `${MAFIA_JS}</body>`);
   // fx.js: background sky/nebula/galaxy/meteors -> cigar smoke, embers,
   // influence-map nodes/lines and falling coin trails. Same particle
@@ -778,10 +790,10 @@ export function swapMafiaAnimationText(text: string): string {
         x.stroke();
       }
       var nodes = [];
-      for (i = 0; i < 14; i++) nodes.push([rng() * w, rng() * h]);
-      x.strokeStyle = 'rgba(241,127,33,.10)'; x.lineWidth = 1; x.setLineDash([4, 6]);
+      for (i = 0; i < 9; i++) nodes.push([rng() * w, rng() * h]);
+      x.strokeStyle = 'rgba(241,127,33,.08)'; x.lineWidth = 1; x.setLineDash([1, 7]); x.lineCap = 'round';
       x.beginPath();
-      for (i = 1; i < nodes.length; i++) { x.moveTo(nodes[i - 1][0], nodes[i - 1][1]); x.lineTo(nodes[i][0], nodes[i][1]); }
+      for (i = 1; i < nodes.length; i++) { var mx2 = (nodes[i - 1][0] + nodes[i][0]) / 2, my2 = (nodes[i - 1][1] + nodes[i][1]) / 2 - 18; x.moveTo(nodes[i - 1][0], nodes[i - 1][1]); x.quadraticCurveTo(mx2, my2, nodes[i][0], nodes[i][1]); }
       x.stroke(); x.setLineDash([]);
       for (i = 0; i < nodes.length; i++) { x.fillStyle = 'rgba(241,127,33,.35)'; x.beginPath(); x.arc(nodes[i][0], nodes[i][1], 1.6, 0, 6.283); x.fill(); }
       var sx = rng() < .5 ? w * .08 : w * .92, sy = h * (.2 + rng() * .55), sr = Math.min(w, h) * .055;
@@ -826,11 +838,12 @@ export function swapMafiaAnimationText(text: string): string {
   // About globe -> influence map: orange nodes/arcs, same motion.
   out = out
     .replaceAll("rgba(236,232,220,", "rgba(255,190,140,")
-    .replaceAll("rgba(200,204,210,0.38)", "rgba(241,127,33,0.45)");
+    .replaceAll("rgba(200,204,210,0.38)", "rgba(241,127,33,0.42)")
+    .replace("ctx.lineWidth = 1;\n      ctx.stroke();", "ctx.lineWidth = 1; ctx.setLineDash([1, 5]); ctx.lineCap = 'round'; ctx.stroke(); ctx.setLineDash([]);");
   // Version-bump animation JS so cached space shapes never return.
   out = out
-    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-warmap-20261222")
-    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-mafia-20261222");
+    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-minimal-mafia-20261222")
+    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-minimal-mafia-20261222");
   return out;
 }
 
