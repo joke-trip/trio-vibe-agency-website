@@ -48,13 +48,13 @@ describe("dark media exact migration preview", () => {
     const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
     const html = await res?.text();
     expect(html).toContain("TRIO VIBE");
-    expect(html).toContain("you imagine, we creat");
+    expect(html).not.toContain("you imagine, we creat");
     expect(html).toContain("brand__mark");
     expect(html).toContain("data-trio-original-logo");
     expect(html).not.toContain("DARK MEDIA");
     // Unique Trio path + explicit use geometry (Safari ignores CSS geometry).
-    expect(html).toContain("/assets/img/trio-vibe-original-logo-20261222.svg#m");
-    expect(html).toContain('width="3328" height="891"');
+    expect(html).toContain("/assets/img/trio-vibe-logo-v2-20261222.svg#m");
+    expect(html).toContain('width="3328" height="688"');
     expect(html).not.toContain("/assets/img/logo.svg");
     const old = await darkMediaMigrationFetch(
       new Request("https://preview.example/assets/img/logo.svg?v=toj8a2"),
@@ -62,14 +62,15 @@ describe("dark media exact migration preview", () => {
     );
     expect(old?.status).toBe(410);
     const logo = await darkMediaMigrationFetch(
-      new Request("https://preview.example/assets/img/trio-vibe-original-logo-20261222.svg"),
+      new Request("https://preview.example/assets/img/trio-vibe-logo-v2-20261222.svg"),
       envWith({}),
     );
     const logoText = await logo?.text();
-    // Exact original Trio Vibe logo: same viewBox, shape paths and colors.
-    expect(logoText).toContain('viewBox="573 2008 3328 891"');
+    // Logo v2: tagline removed, trio original orange, vibe white.
+    expect(logoText).toContain('viewBox="573 2008 3328 688"');
     expect(logoText).toContain("#f17f21");
     expect(logoText).toContain("#d96a35");
+    expect(logoText).toContain("#ffffff");
     expect(logoText).not.toContain("Georgia");
   });
 
