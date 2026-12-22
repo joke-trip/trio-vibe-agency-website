@@ -14,16 +14,12 @@ import {
 } from "./trio-logo-assets";
 import { RAMADAN_GUIDE_PDF_BASE64 } from "./ramadan-guide-pdf";
 import { RAMADAN_COVER_WEBP_BASE64 } from "./ramadan-guide-cover";
-import { WAR_TABLE_WEBP_BASE64 } from "./war-table-asset";
 
 const PREFIX = "dark-media-exact/v1/";
 // New Trio gang guide cover at a unique path; the old Dark Media green
 // cover URL was cached immutable, so it is blocked and never reused.
 const RAMADAN_COVER_PATH = "/assets/img/blog/trio-ramadan-operation-2027-cover-20261222.webp";
 const OLD_RAMADAN_COVER_PATH = "/assets/img/blog/ramadan-marketing-playbook-2027-cover.webp";
-// Luxury war-table About hero image (owner-approved trial 2026-12-22),
-// unique path so no cached scene asset can collide.
-const WAR_TABLE_PATH = "/assets/img/trio-war-table-about-20261222.webp";
 
 // Owner-approved logo swap: the exact original Trio Vibe logo shape and
 // colors, only scaled/fitted into Dark Media placements. The original
@@ -78,21 +74,6 @@ const ORIGINAL_LOGO_CSS =
   ".brand__name,.brand__sub{display:none!important}" +
   ".boot .mark{width:min(82vw,560px)!important;aspect-ratio:3328/688!important}" +
   "@media(max-width:480px){.brand__mark{width:128px!important;height:26px!important}.brand--lg .brand__mark{width:168px!important;height:35px!important}}" +
-  ".bhole:has(.wt-scene){position:relative!important;inset:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:100vw!important;max-width:none!important;margin:36px 0 0!important}" +
-  ".wt-scene{position:relative;width:100%;height:clamp(340px,52vw,620px);overflow:hidden;pointer-events:none;background:#050505}" +
-  ".wt-bg{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:center 42%;opacity:.96;will-change:transform}" +
-  ".wt-shade{position:absolute;inset:0;background:linear-gradient(to top,#050505 0,rgba(5,5,5,.55) 14%,transparent 38%),linear-gradient(to bottom,#050505 0,rgba(5,5,5,.5) 12%,transparent 34%),linear-gradient(to left,rgba(5,5,5,.72) 0,transparent 26%),linear-gradient(to right,rgba(5,5,5,.72) 0,transparent 26%)}" +
-  ".wt-smoke{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(255,190,130,.16),transparent 68%);filter:blur(26px);mix-blend-mode:screen;animation:wt-drift 9s ease-in-out infinite alternate}" +
-  ".wt-s1{width:72%;height:42%;top:4%;right:2%}.wt-s2{width:58%;height:36%;bottom:2%;right:30%;animation-delay:2.4s;opacity:.75}.wt-s3{width:46%;height:34%;top:34%;left:6%;animation-delay:4.6s;opacity:.55}" +
-  ".wt-routes{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.9}.wt-route{fill:none;stroke:#f17f21;stroke-width:.22;stroke-linecap:round;stroke-dasharray:.4 1.6;filter:drop-shadow(0 0 6px rgba(241,127,33,.9));animation:wt-flow 3.6s linear infinite}.wt-route--soft{stroke:#ffb37a;opacity:.55;animation-duration:5.4s;animation-direction:reverse}@keyframes wt-flow{to{stroke-dashoffset:-8}}" +
-  "@keyframes wt-drift{0%{transform:translate(0,0) scale(1) rotate(0deg)}50%{transform:translate(-46px,-24px) scale(1.14) rotate(2deg);opacity:.8}100%{transform:translate(28px,-44px) scale(1.22) rotate(-2deg);opacity:.55}}" +
-  ".wt-embers{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen}" +
-  ".wt-pin{position:absolute;transform:translate(50%,-50%);text-align:center;z-index:3}" +
-  ".wt-pin i{display:block;width:11px;height:11px;margin:0 auto;border-radius:50%;background:#f17f21;box-shadow:0 0 0 6px rgba(241,127,33,.18),0 0 18px #f17f21;animation:wt-pulse 2.8s ease-in-out infinite}" +
-  ".wt-pin span{display:block;margin-top:9px;font-size:12px;font-weight:800;color:#f3e7dc;text-shadow:0 2px 12px #000;white-space:nowrap}" +
-  "@keyframes wt-pulse{50%{box-shadow:0 0 0 13px rgba(241,127,33,.05),0 0 24px #f17f21}}" +
-  "@media(max-width:640px){.wt-scene{height:72vw;min-height:300px}.wt-bg{object-position:center}.wt-pin span{font-size:11px}.wt-pin--hide{display:none}}" +
-  "@media(prefers-reduced-motion:reduce){.wt-smoke,.wt-pin i,.wt-route{animation:none!important}}" +
   "</style>";
 
 function swapLogoText(text: string): string {
@@ -477,18 +458,18 @@ const MAFIA_JS =
   "var rid='wmRoute'+Math.random().toString(36).slice(2,7);if(lines[0]){lines[0].id=rid;var emb=el('circle',{class:'wm-ember',r:3.2,'aria-hidden':'true'},svg);var am=el('animateMotion',{dur:'5.5s',repeatCount:'indefinite',begin:'1.2s'},emb);var mp=el('mpath',{},am);mp.setAttribute('href','#'+rid);}" +
   "var isLy=!!svg.querySelector('.ly__l');" +
   "svg.querySelectorAll('.orion__spk,.ly__spk').forEach(function(p,idx){var m=/M([\\d.]+) ([\\d.]+)H([\\d.]+)M([\\d.]+) ([\\d.]+)V([\\d.]+)/.exec(p.getAttribute('d')||'');if(!m)return;var cx=+m[4],cy=+m[2],r=Math.max(7,(+m[3]-+m[1])*.42);var g=el('g',{class:'wm-pinwrap','aria-hidden':'true',style:'animation-delay:'+(.55+idx*.16)+'s'});p.parentNode.insertBefore(g,p);el('circle',{class:'wm-ring',cx:cx,cy:cy,r:r*1.7},g);el('circle',{class:'wm-pin',cx:cx,cy:cy,r:r},g);el('circle',{class:'wm-core',cx:cx,cy:cy,r:Math.max(2.2,r*.34)},g);p.remove();});" +
-  "if(isLy){/* About: war-table pins are the only label set; no generated duplicate labels. */" +
+  "if(isLy){/* About: mafia-scene pins are the only label set; no generated duplicate labels. */" +
   "var cxm=(minX+maxX)/2-W*.15,cym=(minY+maxY)/2,fs2=Math.min(W,H)*.16;el('path',{class:'wm-figure','aria-hidden':'true',d:'M'+(cxm-fs2*.62)+' '+(cym-fs2*.18)+' Q '+cxm+' '+(cym-fs2*.34)+' '+(cxm+fs2*.62)+' '+(cym-fs2*.18)+' M'+(cxm-fs2*.34)+' '+(cym-fs2*.2)+' L'+(cxm-fs2*.26)+' '+(cym-fs2*.72)+' Q '+cxm+' '+(cym-fs2*.88)+' '+(cxm+fs2*.26)+' '+(cym-fs2*.72)+' L'+(cxm+fs2*.34)+' '+(cym-fs2*.2)+' M'+(cxm-fs2*.42)+' '+(cym+fs2*.78)+' L'+(cxm-fs2*.2)+' '+(cym+fs2*.05)+' L'+cxm+' '+(cym+fs2*.34)+' L'+(cxm+fs2*.2)+' '+(cym+fs2*.05)+' L'+(cxm+fs2*.42)+' '+(cym+fs2*.78)},svg);}" +
   "else{var cxo=(minX+maxX)/2-W*.2,cyo=minY+Math.min(W,H)*.02,cs=Math.min(W,H)*.07;el('path',{class:'wm-crown','aria-hidden':'true',d:'M'+(cxo-cs)+' '+(cyo+cs*.42)+' L'+(cxo-cs*.72)+' '+(cyo-cs*.55)+' L'+cxo+' '+(cyo+cs*.05)+' L'+(cxo+cs*.72)+' '+(cyo-cs*.55)+' L'+(cxo+cs)+' '+(cyo+cs*.42)+' L'+(cxo+cs*.82)+' '+(cyo+cs*.78)+' L'+(cxo-cs*.82)+' '+(cyo+cs*.78)+' Z'},svg);}" +
   "});" +
   "document.querySelectorAll('.cs__spark').forEach(function(p){try{var b=p.getBBox();if(b.width)p.setAttribute('d',ring(b.x+b.width/2,b.y+b.height/2,Math.max(3,b.width/2)));}catch(e){}});" +
   "document.querySelectorAll('.eco__comet').forEach(function(p){p.classList.add('mafia-coin-trail');});" +
-  "var wt=document.querySelector('.wt-scene');if(wt&&!wt.dataset.wtOn){wt.dataset.wtOn='1';var wbg=wt.querySelector('.wt-bg'),wcv=wt.querySelector('.wt-embers'),wctx=wcv.getContext('2d'),wred=matchMedia('(prefers-reduced-motion: reduce)').matches,W2=0,H2=0,parts=[],run=true,DPR2=Math.min(devicePixelRatio||1,1.5),tx2=0,ty2=0,cx2=0,cy2=0;" +
-  "function wspawn(any){return{x:Math.random()*W2,y:any?Math.random()*H2:H2+8,r:.8+Math.random()*2.2,s:.25+Math.random()*.7,sw:Math.random()*6.28,a:.25+Math.random()*.6};}" +
-  "function wresize(){W2=wt.clientWidth;H2=wt.clientHeight;wcv.width=W2*DPR2;wcv.height=H2*DPR2;wctx.setTransform(DPR2,0,0,DPR2,0,0);var n=wred?0:Math.min(70,Math.round(W2*H2/9000));parts=[];for(var i=0;i<n;i++)parts.push(wspawn(true));}" +
-  "if(!wred){wt.parentNode.addEventListener('pointermove',function(e){var r=wt.getBoundingClientRect();tx2=((e.clientX-r.left)/r.width-.5)*-20;ty2=((e.clientY-r.top)/r.height-.5)*-12;},{passive:true});}" +
-  "function wtick(){if(run&&!document.hidden){cx2+=(tx2-cx2)*.045;cy2+=(ty2-cy2)*.045;if(wbg)wbg.style.transform='translate3d('+cx2+'px,'+cy2+'px,0) scale('+(1.045+Math.sin(performance.now()*.00022)*.012)+')';wctx.clearRect(0,0,W2,H2);for(var i=0;i<parts.length;i++){var q=parts[i];q.y-=q.s;q.sw+=.012;q.x+=Math.sin(q.sw)*.35;if(q.y<-10)parts[i]=wspawn(false);var fd=Math.min(1,Math.max(0,q.y/(H2*.35)));wctx.beginPath();wctx.arc(q.x,q.y,q.r,0,6.283);wctx.fillStyle='rgba(255,167,92,'+(q.a*fd)+')';wctx.shadowColor='#f17f21';wctx.shadowBlur=9;wctx.fill();}}requestAnimationFrame(wtick);}" +
-  "new IntersectionObserver(function(en){run=en[0].isIntersecting}).observe(wt);addEventListener('resize',wresize);wresize();wtick();}" +
+  "var ms=document.querySelector('.mafia-scene');if(ms&&!ms.dataset.msOn){ms.dataset.msOn='1';var mcv=ms.querySelector('.ms-embers'),mctx=mcv.getContext('2d'),mred=matchMedia('(prefers-reduced-motion: reduce)').matches,MW=0,MH=0,mparts=[],mrun=true,MDPR=Math.min(devicePixelRatio||1,1.5),mtx=0,mty=0,mcx=0,mcy=0,mlayers=[].slice.call(ms.querySelectorAll('[data-depth]'));" +
+  "function mspawn(any){return{x:Math.random()*MW,y:any?Math.random()*MH:MH+8,r:.9+Math.random()*2.4,s:.28+Math.random()*.75,sw:Math.random()*6.28,a:.35+Math.random()*.6};}" +
+  "function mresize(){MW=ms.clientWidth;MH=ms.clientHeight;mcv.width=MW*MDPR;mcv.height=MH*MDPR;mctx.setTransform(MDPR,0,0,MDPR,0,0);var n=mred?0:Math.min(80,Math.round(MW*MH/7000));mparts=[];for(var i=0;i<n;i++)mparts.push(mspawn(true));}" +
+  "if(!mred){ms.parentNode.addEventListener('pointermove',function(e){var r=ms.getBoundingClientRect();mtx=((e.clientX-r.left)/r.width-.5);mty=((e.clientY-r.top)/r.height-.5);},{passive:true});}" +
+  "function mtick(){if(mrun&&!document.hidden){mcx+=(mtx-mcx)*.04;mcy+=(mty-mcy)*.04;mlayers.forEach(function(l){var d=+l.getAttribute('data-depth');l.style.transform='translate3d('+(-mcx*d)+'px,'+(-mcy*d*.6)+'px,0)';});mctx.clearRect(0,0,MW,MH);for(var i=0;i<mparts.length;i++){var q=mparts[i];q.y-=q.s;q.sw+=.012;q.x+=Math.sin(q.sw)*.35;if(q.y<-10)mparts[i]=mspawn(false);var fd=Math.min(1,Math.max(0,q.y/(MH*.3)));mctx.beginPath();mctx.arc(q.x,q.y,q.r,0,6.283);mctx.fillStyle='rgba(255,167,92,'+(q.a*fd)+')';mctx.shadowColor='#f17f21';mctx.shadowBlur=10;mctx.fill();}}requestAnimationFrame(mtick);}" +
+  "new IntersectionObserver(function(en){mrun=en[0].isIntersecting}).observe(ms);addEventListener('resize',mresize);mresize();mtick();}" +
   "}catch(e){}})();</script>";
 
 const SPACE_LABELS: Array<[string, string]> = [
@@ -587,25 +568,43 @@ export function swapMafiaAnimationText(text: string): string {
   );
   if (out.includes("</head>") && !out.includes("data-trio-mafia-animation"))
     out = out.replace("</head>", `${MAFIA_CSS}</head>`);
-  // About hero: ONE luxury war-table scene (blended image + smoke +
-  // embers + parallax + planning pins) replaces the canvas AND its
-  // no-JS fallback together, so two scenes can never stack.
-  const wtLabels = isAr
+  // About hero: ONE clean luxury mafia scene (pure SVG/CSS/canvas, no
+  // image asset that can go missing): cigar-smoke layers, rising
+  // embers, influence/war-map territory + travelling-glow routes +
+  // pulsing pins, coin rings and a chess-king/crown shadow. It
+  // replaces the canvas AND its no-JS fallback together, so two
+  // scenes can never stack. Black/orange #f17f21/#d96a35 only.
+  const msLabels = isAr
     ? ["قلب العملية", "التوسع", "السوق"]
     : ["Heart of the operation", "Expansion", "The market"];
+  const kingSvg =
+    '<svg class="ms-king" viewBox="0 0 200 260" aria-hidden="true">' +
+    '<path d="M100 8v34M83 25h34" />' +
+    '<path d="M100 42c16 0 26 12 26 27 0 10-5 18-12 23 20 5 34 18 40 38l8 28H38l8-28c6-20 20-33 40-38-7-5-12-13-12-23 0-15 10-27 26-27Z" />' +
+    '<path d="M30 182h140l10 34H20Z M16 232h168v14H16Z" /></svg>';
   out = out.replace(
     /<canvas class="bhole__c"[^>]*><\/canvas><svg class="(?:gangseal|bhole)__fb"[\s\S]*?<\/svg>(?:\s*<p class="(?:orion|tmap)__cap">[\s\S]*?<\/p>)?/,
-    '<div class="wt-scene" aria-hidden="true">' +
-      `<img class="wt-bg" src="${WAR_TABLE_PATH}" alt="" loading="eager" decoding="async">` +
-      '<div class="wt-shade"></div><div class="wt-smoke wt-s1"></div><div class="wt-smoke wt-s2"></div><div class="wt-smoke wt-s3"></div>' +
-      '<svg class="wt-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="wtRouteA" class="wt-route" d="M54 70 C62 58 66 48 70 38 C76 46 80 54 84 62"/><path class="wt-route wt-route--soft" d="M54 70 C60 80 72 82 84 62"/><circle r="0.55" fill="#ffb37a"><animateMotion dur="6s" repeatCount="indefinite" path="M54 70 C62 58 66 48 70 38 C76 46 80 54 84 62"/></circle><circle r="0.4" fill="#f17f21"><animateMotion dur="8.5s" begin="2s" repeatCount="indefinite" path="M54 70 C60 80 72 82 84 62"/></circle></svg>' +
-      '<canvas class="wt-embers"></canvas>' +
-      `<div class="wt-pin" style="right:30%;top:38%"><i></i><span>${wtLabels[0]}</span></div>` +
-      `<div class="wt-pin wt-pin--hide" style="right:16%;top:62%"><i></i><span>${wtLabels[1]}</span></div>` +
-      `<div class="wt-pin wt-pin--hide" style="right:46%;top:70%"><i></i><span>${wtLabels[2]}</span></div>` +
+    '<div class="mafia-scene" aria-hidden="true">' +
+      '<div class="ms-glow" data-depth="6"></div><div class="ms-grid"></div>' +
+      '<svg class="ms-map" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+      '<polygon class="ms-territory" points="8,52 20,18 50,8 82,20 92,52 80,84 50,94 18,82"/>' +
+      '<path class="ms-contour" d="M4 78 C28 64 44 86 66 72 S94 62 100 66"/><path class="ms-contour" d="M0 88 C26 76 48 96 72 84 S96 76 102 80"/>' +
+      '<path class="ms-route" d="M50 52 C62 42 70 36 78 30"/><path class="ms-route" d="M50 52 C40 62 30 68 22 72"/>' +
+      '<path class="ms-route ms-route--soft" d="M78 30 C72 56 46 80 22 72"/>' +
+      '<circle class="ms-traveller" r="0.9"><animateMotion dur="6s" repeatCount="indefinite" path="M50 52 C62 42 70 36 78 30"/></circle>' +
+      '<circle class="ms-traveller" r="0.7"><animateMotion dur="8s" begin="1.6s" repeatCount="indefinite" path="M50 52 C40 62 30 68 22 72"/></circle>' +
+      '<circle class="ms-traveller" r="0.6"><animateMotion dur="10s" begin="3s" repeatCount="indefinite" path="M78 30 C72 56 46 80 22 72"/></circle></svg>' +
+      '<div class="ms-rings" data-depth="10"><i></i><i></i><i></i></div>' +
+      '<div class="ms-kingwrap" data-depth="14">' + kingSvg + "</div>" +
+      '<div class="ms-smoke ms-smoke--1" data-depth="22"></div><div class="ms-smoke ms-smoke--2" data-depth="30"></div><div class="ms-smoke ms-smoke--3" data-depth="18"></div>' +
+      '<svg class="ms-curls" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M30 96 C22 76 40 66 32 48 C26 34 38 26 34 10"/><path d="M68 98 C60 78 78 68 70 50 C64 36 76 28 72 12"/></svg>' +
+      '<canvas class="ms-embers"></canvas>' +
+      `<div class="ms-pin ms-pin--heart" style="left:50%;top:52%"><i></i><span>${msLabels[0]}</span></div>` +
+      `<div class="ms-pin" style="left:78%;top:30%"><i></i><span>${msLabels[1]}</span></div>` +
+      `<div class="ms-pin" style="left:22%;top:72%"><i></i><span>${msLabels[2]}</span></div>` +
       "</div>",
   );
-  if (out.includes('class="wt-scene"')) {
+  if (out.includes('class="mafia-scene"')) {
     out = out
       .replace(/\sdata-bhole(\sdata-l[12]="[^"]*")*/g, "")
       .replace(/<text class="(?:hsky|hmap)__n"[^>]*>[\s\S]*?<\/text>/g, "");
@@ -689,9 +688,9 @@ export function swapMafiaAnimationText(text: string): string {
   // About hero: black-hole/accretion geometry removed entirely and
   // replaced with the luxury mafia war map (same canvas/presentation).
   if (out.includes("(function bhole()")) {
-    // War-table scene is driven by the injected mafia script; the old
+    // Mafia scene is driven by the injected mafia script; the old
     // black-hole/war-map canvas code must not draw a second scene.
-    out = out.replace(/\(function bhole\(\) \{[\s\S]*?\}\)\(\);/, "/* trio war-table scene: see injected script */");
+    out = out.replace(/\(function bhole\(\) \{[\s\S]*?\}\)\(\);/, "/* trio mafia scene: see injected script */");
   }
   // About globe -> influence map: orange nodes/arcs, same motion.
   out = out
@@ -720,17 +719,19 @@ export function swapMafiaAnimationText(text: string): string {
     .replaceAll("data-orion", "data-tmap");
   // Version-bump animation JS so cached space shapes never return.
   out = out
-    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-war-table-fullbleed-20261222")
-    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-war-table-fullbleed-20261222");
+    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-mafia-scene-20261222")
+    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-mafia-scene-20261222");
   return out;
 }
 
-// About clean rebuild (2026-12-22, device-browser defects): ONE war-table
-// scene only. The fixed sky canvas (cream/orange overlays), habits
-// constellation figure, team globe canvas, leaking Lyr labels and the
-// line-split heading reveal are removed/neutralised on About only, so
-// Arabic type settles clean, nothing covers content, and no right-edge
-// cropping or duplicate scene can stack. Other pages are untouched.
+// About mafia scene (2026-12-22, owner correction): ONE clean luxury
+// mafia animated scene only — cigar smoke, embers, influence/war map,
+// coin rings, chess-king/crown shadow, rich slow motion, pointer
+// parallax. NOT the black hole, NOT a war-table image. The fixed sky
+// canvas, habits figure, team globe, leaking Lyr labels and the
+// line-split heading reveal are removed/neutralised on About only.
+// Scene is pure SVG/CSS/canvas (always visible, no image to miss),
+// full-bleed with radially blended edges, transparent background.
 const ABOUT_CLEAN_CSS =
   "<style data-trio-about-clean>" +
   "html,body{overflow-x:clip!important;background:#050605!important}" +
@@ -738,14 +739,45 @@ const ABOUT_CLEAN_CSS =
   ".hdr{background:rgba(5,6,5,.94)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)!important}" +
   ".ftr{background:#050605!important;color:#cfd6d2!important}" +
   "[data-reveal]{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}" +
-  ".phero__t{font-size:clamp(36px,5.2vw,68px)!important;line-height:1.22!important;letter-spacing:0!important;overflow:visible!important}.sh__t,.cta-band__t{line-height:1.3!important;letter-spacing:0!important;overflow:visible!important}" +
-  "html[lang=en] .phero__t,html[lang=en] .sh__t,html[lang=en] .cta-band__t{line-height:1.08!important}" +
-  ".pl{display:block!important;overflow:visible!important;padding-bottom:0!important}" +
+  ".phero{padding-block:calc(var(--hh) + 30px) 44px!important}" +
+  ".phero__t{font-size:clamp(36px,5.2vw,68px)!important;line-height:1.28!important;letter-spacing:0!important;overflow:visible!important;padding-block:.1em!important;margin-top:14px!important}.sh__t,.cta-band__t{line-height:1.34!important;letter-spacing:0!important;overflow:visible!important;padding-block:.08em!important}" +
+  "html[lang=en] .phero__t,html[lang=en] .sh__t,html[lang=en] .cta-band__t{line-height:1.12!important}" +
+  ".pl{display:block!important;overflow:visible!important;padding-bottom:.06em!important}" +
   ".pl>span{display:block!important;animation:none!important;transform:none!important;background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}" +
   ".pl--2>span{color:#f17f21!important}.pl--3>span{color:#f3f5f4!important}" +
+  ".phero__l{margin-top:16px!important;line-height:1.7!important}" +
+  ".phero .btns{margin-top:22px!important}" +
   ".wrap{max-width:1280px!important;padding-inline:clamp(20px,5vw,64px)!important;box-sizing:border-box!important}" +
-  ".bhole:has(.wt-scene){position:relative!important;inset:auto!important;left:auto!important;right:auto!important;transform:none!important;width:100%!important;max-width:100%!important;margin:36px 0 0!important;overflow:visible!important}" +
-  ".wt-scene{width:100%!important;height:clamp(340px,52vw,620px)!important;background:transparent!important;-webkit-mask-image:radial-gradient(120% 105% at 50% 45%,#000 58%,transparent 98%);mask-image:radial-gradient(120% 105% at 50% 45%,#000 58%,transparent 98%)}" +
+  ".stat dd{font-variant-numeric:tabular-nums!important;letter-spacing:0!important;unicode-bidi:isolate}" +
+  ".bhole:has(.mafia-scene){position:relative!important;inset:auto!important;left:auto!important;right:auto!important;transform:none!important;width:100%!important;max-width:100%!important;margin:30px 0 0!important;overflow:visible!important}" +
+  ".mafia-scene{position:relative;width:100%;height:clamp(400px,46vw,560px);overflow:hidden;pointer-events:none;background:transparent;-webkit-mask-image:radial-gradient(115% 108% at 50% 48%,#000 80%,transparent 99%);mask-image:radial-gradient(115% 108% at 50% 48%,#000 80%,transparent 99%)}" +
+  ".ms-glow{position:absolute;inset:0;background:radial-gradient(52% 58% at 50% 52%,rgba(241,127,33,.20),rgba(217,106,53,.07) 55%,transparent 78%)}" +
+  ".ms-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(241,127,33,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(241,127,33,.055) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(70% 70% at 50% 50%,#000 30%,transparent 92%);mask-image:radial-gradient(70% 70% at 50% 50%,#000 30%,transparent 92%)}" +
+  ".ms-map,.ms-curls{position:absolute;inset:0;width:100%;height:100%}" +
+  ".ms-territory{fill:rgba(241,127,33,.045);stroke:rgba(241,127,33,.75);stroke-width:.32;stroke-dasharray:1.1 1.7;animation:ms-dash 9s linear infinite}" +
+  ".ms-contour{fill:none;stroke:rgba(245,161,92,.22);stroke-width:.22}" +
+  ".ms-route{fill:none;stroke:#f17f21;stroke-width:.38;stroke-linecap:round;stroke-dasharray:.5 1.9;filter:drop-shadow(0 0 5px rgba(241,127,33,.85));animation:ms-flow 3.4s linear infinite}" +
+  ".ms-route--soft{stroke:#ffb37a;opacity:.6;animation-duration:5.2s;animation-direction:reverse}" +
+  "@keyframes ms-flow{to{stroke-dashoffset:-9.6}}@keyframes ms-dash{to{stroke-dashoffset:-28}}" +
+  ".ms-traveller{fill:#ffd2a8;filter:drop-shadow(0 0 6px #f17f21)}" +
+  ".ms-rings{position:absolute;left:50%;top:52%;width:min(52vw,380px);aspect-ratio:1;translate:-50% -50%}" +
+  ".ms-rings i{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(241,127,33,.55);box-shadow:0 0 34px rgba(241,127,33,.16) inset,0 0 24px rgba(241,127,33,.12);animation:ms-spin 46s linear infinite}" +
+  ".ms-rings i:nth-child(2){inset:13%;border-color:rgba(217,106,53,.7);border-style:dashed;animation-duration:34s;animation-direction:reverse}" +
+  ".ms-rings i:nth-child(3){inset:27%;border-color:rgba(255,179,122,.8);animation-duration:26s}" +
+  "@keyframes ms-spin{to{rotate:360deg}}" +
+  ".ms-kingwrap{position:absolute;left:50%;top:52%;translate:-50% -50%;height:82%;animation:ms-float 7s ease-in-out infinite alternate}" +
+  ".ms-king{height:100%;width:auto;display:block;fill:rgba(20,11,4,.66);stroke:#f5c39a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 18px rgba(241,127,33,.45))}" +
+  "@keyframes ms-float{from{margin-top:6px}to{margin-top:-8px}}" +
+  ".ms-smoke{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(255,196,150,.20),rgba(241,127,33,.06) 55%,transparent 72%);filter:blur(24px);mix-blend-mode:screen;animation:ms-drift 10s ease-in-out infinite alternate}" +
+  ".ms-smoke--1{width:64%;height:44%;top:2%;right:4%}.ms-smoke--2{width:54%;height:38%;bottom:0;right:28%;animation-delay:2.6s;opacity:.8}.ms-smoke--3{width:44%;height:34%;top:32%;left:2%;animation-delay:4.8s;opacity:.65}" +
+  "@keyframes ms-drift{0%{margin:0 0;scale:1;rotate:0deg}50%{margin:-26px -38px;scale:1.14;rotate:2deg;opacity:.85}100%{margin:-46px 24px;scale:1.24;rotate:-2deg;opacity:.6}}" +
+  ".ms-curls path{fill:none;stroke:rgba(255,214,178,.34);stroke-width:.34;stroke-linecap:round;stroke-dasharray:2.4 3.2;filter:blur(.4px);animation:ms-flow 7s linear infinite}" +
+  ".ms-embers{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen}" +
+  ".ms-pin{position:absolute;transform:translate(-50%,-50%);text-align:center;z-index:3}" +
+  ".ms-pin i{display:block;width:12px;height:12px;margin:0 auto;border-radius:50%;background:#f17f21;box-shadow:0 0 0 6px rgba(241,127,33,.20),0 0 20px #f17f21;animation:ms-pulse 2.8s ease-in-out infinite}" +
+  ".ms-pin span{display:inline-block;margin-top:10px;padding:4px 11px;border-radius:999px;background:rgba(8,5,3,.78);border:1px solid rgba(241,127,33,.4);font-size:12.5px;font-weight:800;color:#f6e9dc;white-space:nowrap}" +
+  ".ms-pin--heart span{margin-top:64px}" +
+  "@keyframes ms-pulse{50%{box-shadow:0 0 0 14px rgba(241,127,33,.05),0 0 28px #f17f21}}" +
   ".habits{grid-template-columns:1fr!important}.habits__sky{display:none!important}" +
   ".habit__g{display:none!important}" +
   ".tglobe{max-width:min(100%,560px)!important;overflow:visible!important}.tglobe__c{display:none!important}" +
@@ -753,20 +785,32 @@ const ABOUT_CLEAN_CSS =
   ".tglobe__orbit{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;animation:none!important;display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px!important;margin-top:16px!important}" +
   ".tglobe__chip{position:static!important;transform:none!important}.tglobe__chip>span{animation:none!important;white-space:normal!important;text-align:center}" +
   ".stack,.tools{flex-wrap:wrap!important;max-width:100%!important;box-sizing:border-box!important}" +
-  "@media(max-width:640px){.wt-scene{height:78vw!important;min-height:300px!important}.phero__t{font-size:clamp(34px,10vw,48px)!important}.sh__t{font-size:clamp(28px,8vw,40px)!important}}" +
+  "@media(max-width:640px){.mafia-scene{height:400px}.ms-rings{width:min(74vw,300px)}.ms-kingwrap{height:76%}.ms-pin span{font-size:11.5px;padding:3px 9px}.ms-pin--heart span{margin-top:52px}.phero__t{font-size:clamp(32px,9.2vw,42px)!important}.sh__t{font-size:clamp(27px,7.6vw,38px)!important}.phero{padding-block:calc(var(--hh) + 22px) 36px!important}}" +
+  "@media(prefers-reduced-motion:reduce){.ms-smoke,.ms-pin i,.ms-route,.ms-territory,.ms-rings i,.ms-kingwrap,.ms-curls path{animation:none!important}}" +
   "</style>";
 
 export function swapAboutCleanText(text: string, pathname: string): string {
   if (!/^\/(?:ar\/)?about\/?$/.test(pathname)) return text;
   let out = text;
   // Remove the habits constellation figure and team globe canvas: the
-  // war-table hero is the only scene on About.
+  // mafia hero is the only scene on About.
   out = out
     .replace(/<figure class="habits__sky"[\s\S]*?<\/figure>/, "")
     .replace(/<canvas class="tglobe__c"[^>]*><\/canvas>/, "")
     // Leaking star labels next to every habit row.
     .replace(/<span class="habit__g"[^>]*>[^<]*<\/span>/g, "")
     .replace(/[αβγδεζ]\s*Lyr/g, "");
+  // Hero CTA (was missing on About): one primary action under the lead.
+  if (!out.includes("about-hero-cta")) {
+    const isAr = pathname.startsWith("/ar/");
+    const cta =
+      '<div class="btns about-hero-cta"><a class="btn btn--primary btn--lg" href="' +
+      (isAr ? "/ar/contact/" : "/contact/") +
+      '">' +
+      (isAr ? "ابدأ مشروعك" : "Start your project") +
+      "</a></div>";
+    out = out.replace(/(<p class="phero__l"[^>]*>[\s\S]*?<\/p>)/, `$1${cta}`);
+  }
   if (out.includes("</head>") && !out.includes("data-trio-about-clean"))
     out = out.replace("</head>", `${ABOUT_CLEAN_CSS}</head>`);
   // Remove the fixed sky canvas element if fx.js already added it in a
@@ -923,8 +967,6 @@ export async function darkMediaMigrationFetch(
     });
   if (pathname === RAMADAN_COVER_PATH)
     return base64Response(RAMADAN_COVER_WEBP_BASE64, "image/webp", head);
-  if (pathname === WAR_TABLE_PATH)
-    return base64Response(WAR_TABLE_WEBP_BASE64, "image/webp", head);
   if (REMOVED_OLD_LOGO_PATHS.has(pathname))
     return new Response(head ? null : "Gone", {
       status: 410,

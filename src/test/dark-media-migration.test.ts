@@ -138,7 +138,7 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("linear-gradient(135deg,#ffd2a8,#d96a35)");
     expect(html).toContain("background:#d96a35;color:#b34d1f");
     expect(html).toContain("animation:pulse 1s");
-    expect(html).toContain("/assets/js/fx.js?v=trio-war-table-fullbleed-20261222");
+    expect(html).toContain("/assets/js/fx.js?v=trio-mafia-scene-20261222");
     // macOS traffic-light dot in browser-chrome mock stays intentional.
     expect(html).toContain("#28c840");
     expect(html).not.toMatch(/#28e98c|#0fa863|#9dffcf|40,233,140/i);
@@ -226,7 +226,7 @@ describe("dark media exact migration preview", () => {
   it("replaces space shapes with premium mafia smoke animation", async () => {
     const env = envWith({
       "dark-media-exact/v1/pages/ar/about/index.html":
-        '<html lang="ar"><head></head><body><div class="orion hsky bhole" data-bhole data-l1="أفق الحدث" data-l2="قرص التراكم"><canvas class="bhole__c"></canvas><svg class="bhole__fb"><ellipse/></svg><p class="orion__cap">ثقب أسود</p></div><p>كوكبة الجبار</p><span class="stars"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9Z"/></svg></span><script src="/assets/js/fx.js?v=old"></script></body></html>',
+        '<html lang="ar"><head></head><body><section class="phero"><p class="phero__l">lead</p><div class="orion hsky bhole" data-bhole data-l1="أفق الحدث" data-l2="قرص التراكم"><canvas class="bhole__c"></canvas><svg class="bhole__fb"><ellipse/></svg><p class="orion__cap">ثقب أسود</p></div><p>كوكبة الجبار</p><span class="stars"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9Z"/></svg></span><script src="/assets/js/fx.js?v=old"></script></body></html>',
       "dark-media-exact/v1/files/assets/js/fx.js":
         "function nebula() {\n      var galaxy = 1; return galaxy;\n    }\n    function size() {} function spark(x, y, s, a, green) {\n      return s;\n    }\n    function draw(t) {} var meteors = [], nextMeteor = 0, stars = []; c.className = 'sky'; (function bhole() { var pal = []; if (k < .45) { u = k / .45; r = 243 - 93 * u; g = 255; b = 248 - 43 * u; }\n      else { u = (k - .45) / .55; r = 150 - 110 * u; g = 255 - 22 * u; b = 205 - 65 * u; } x.globalAlpha = 1;\n      for (i = 0; i < parts.length; i++) {\n        P = parts[i];\n        if (Math.sin(P.p) > 0) continue; } })();",
     });
@@ -237,14 +237,25 @@ describe("dark media exact migration preview", () => {
     expect(html.match(/قلب العملية/g)).toHaveLength(1);
     expect(html).not.toContain("نقطة البداية");
     expect(html).not.toContain("السيطرة");
-    expect(html).toContain(".bhole:has(.wt-scene)");
+    expect(html).toContain(".bhole:has(.mafia-scene)");
     expect(html).toContain("data-trio-about-clean");
     expect(html).toContain(".sky,.phero::before{display:none!important}");
     expect(html).not.toContain("Lyr");
-    // One luxury war-table scene only: no canvas/fallback pair to stack.
-    expect(html.match(/class="wt-scene"/g)).toHaveLength(1);
-    expect(html).toContain("/assets/img/trio-war-table-about-20261222.webp");
-    expect(html).toContain("wt-embers");
+    // One clean luxury mafia scene only: no war-table image, no
+    // canvas/fallback pair to stack, one label set, hero CTA present.
+    expect(html.match(/class="mafia-scene"/g)).toHaveLength(1);
+    expect(html).not.toContain("wt-scene");
+    expect(html).not.toContain("trio-war-table");
+    expect(html).toContain("ms-embers");
+    expect(html).toContain("ms-king");
+    expect(html).toContain("ms-rings");
+    expect(html).toContain("ms-territory");
+    expect(html).toContain("التوسع");
+    expect(html).toContain("السوق");
+    expect(html.match(/class="ms-pin/g)).toHaveLength(3);
+    expect(html).toContain("about-hero-cta");
+    expect(html).toContain('href="/ar/contact/"');
+    expect(html).toContain("ابدأ مشروعك");
     expect(html).not.toContain('class="bhole__c"');
     expect(html).not.toContain('class="bhole__fb"');
     expect(html).not.toContain("gangseal__fb");
@@ -254,14 +265,14 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("wm-crown");
     expect(html).not.toContain("wm-king");
     expect(html.match(/<script data-trio-mafia-animation>/g)).toHaveLength(1);
-    expect(html).toContain("/assets/js/fx.js?v=trio-war-table-fullbleed-20261222");
+    expect(html).toContain("/assets/js/fx.js?v=trio-mafia-scene-20261222");
     expect(html).not.toMatch(/ثقب أسود|أفق الحدث|قرص التراكم|كوكبة|m12 3 2\.8/);
     const fx = await darkMediaMigrationFetch(new Request("https://preview.example/assets/js/fx.js"), env);
     const js = (await fx?.text()) ?? "";
     expect(js).toContain("Cigar-smoke layer");
     expect(js).toContain("coinTrails");
     expect(js).toContain("mafia-smoke");
-    expect(js).toContain("trio war-table scene");
+    expect(js).toContain("trio mafia scene");
     expect(js).not.toContain("function warmap()");
     expect(js).not.toContain("function bhole()");
     expect(js).not.toMatch(/galaxy|meteors|nextMeteor/);
