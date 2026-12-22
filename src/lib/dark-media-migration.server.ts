@@ -38,8 +38,8 @@ const REMOVED_OLD_LOGO_PATHS = new Set([
   "/assets/img/favicon.svg",
   "/assets/img/favicon-32.png",
   "/assets/img/apple-touch-icon.png",
-  "/assets/img/trio-vibe-logo-192-20261222.png",
-  "/assets/img/trio-vibe-logo-512-20261222.png",
+  "/assets/img/logo-192.png",
+  "/assets/img/logo-512.png",
   "/assets/img/og-share.jpg",
 ]);
 
@@ -92,6 +92,7 @@ function swapLogoText(text: string): string {
       `<use href="${TRIO_LOGO_PATH}#m"/>`,
       `<use href="${TRIO_LOGO_PATH}#m" x="573" y="2008" width="3328" height="891"/>`,
     )
+    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-logo-20261222")
     .replaceAll(
       `use href="' + href + '"/></svg>`,
       `use href="' + href + '" x="573" y="2008" width="3328" height="891"/></svg>`,
