@@ -359,7 +359,7 @@ export async function darkMediaMigrationFetch(
   if (
     type.startsWith("text/html") ||
     type.startsWith("text/css") ||
-    type.startsWith("text/javascript") ||
+    type.includes("javascript") ||
     type.startsWith("application/json") ||
     type.startsWith("image/svg+xml") ||
     pathname === "/sitemap.xml" ||
