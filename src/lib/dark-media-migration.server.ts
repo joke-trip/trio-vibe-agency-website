@@ -98,7 +98,7 @@ function swapLogoText(text: string): string {
       `<use href="${TRIO_LOGO_PATH}#m"/>`,
       `<use href="${TRIO_LOGO_PATH}#m" x="573" y="2008" width="3328" height="688"/>`,
     )
-    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-logo-v2-20261222")
+    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-orange-20261222")
     .replaceAll(
       `use href="' + href + '"/></svg>`,
       `use href="' + href + '" x="573" y="2008" width="3328" height="688"/></svg>`,
@@ -160,6 +160,21 @@ export function swapIdentityText(text: string, previewOrigin: string): string {
     .replace(/تُنشر من GitHub/g, "تُنشر من مستودع الكود")
     .replace(/\bLinkedIn\b/g, "professional platforms")
     .replace(/\bGitHub\b/g, "code repository")
+    // Owner update (2026-12-22): visible email and mailto must both be
+    // triiovibe@gmail.com; remove the Mohamed-Abdallah partnership
+    // contact block entirely. Visible emails are split across span/wbr
+    // tags, so plain text replacement missed them.
+    .replace(
+      /<li><a href="mailto:Mohamed-Abdallah@[^"]*">[\s\S]*?<\/a><\/li>/g,
+      "",
+    )
+    .replace(
+      /<span class="email" dir="ltr"><span>contact@<\/span><wbr><span><span class="nw">dark-media-agency\.net<\/span><\/span><\/span>/g,
+      `<span class="email" dir="ltr">${TRIO_EMAIL}</span>`,
+    )
+    .replaceAll("Mohamed-Abdallah@dark-media-agency.net", "")
+    .replaceAll("Mohamed-Abdallah@triovibe.agency", "")
+    .replaceAll("contact@triovibe.agency", TRIO_EMAIL)
     // Exact contact/social replacements.
     .replaceAll("contact@dark-media-agency.net", TRIO_EMAIL)
     .replace(/https:\/\/(?:www\.)?facebook\.com\/DarkMediaSMMA\/?/g, TRIO_FACEBOOK)
@@ -189,6 +204,54 @@ export function swapIdentityText(text: string, previewOrigin: string): string {
     .replace(/(<meta property="og:url" content=")(?:https:\/\/[^/"]+|\u0000PREVIEW_ORIGIN\u0000)/g, "$1https://triovibe.agency")
     .replace(/(<meta property="og:image" content=")(?:https:\/\/[^/"]+|\u0000PREVIEW_ORIGIN\u0000)/g, "$1https://triovibe.agency");
   return out.split(PLACEHOLDER).join(previewOrigin);
+}
+
+// Owner update (2026-12-22): keep every animation exactly as-is, but
+// change every green accent to Trio logo orange (#f17f21 primary,
+// #d96a35 secondary). Covers signal dots/sparks, discount-bar dot,
+// hover/focus, borders, icons, charts, badges, CSS variables, inline
+// SVG fills/strokes, JS/canvas particles and loading accents.
+// Intentionally untouched: client photos/logos/content images (binary,
+// never rewritten), the WhatsApp brand icon, and the macOS traffic-light
+// dot (#28c840) in the browser-chrome mock.
+const GREEN_TO_ORANGE: Array<[RegExp, string]> = [
+  [/#28e98c/gi, "#f17f21"],
+  [/40\s*,\s*233\s*,\s*140/g, "241,127,33"],
+  [/#0fa863/gi, "#d96a35"],
+  [/#0a7a48/gi, "#d96a35"],
+  [/#0a5c37/gi, "#b34d1f"],
+  [/#9dffcf/gi, "#ffd2a8"],
+  [/#b8ffd9/gi, "#ffd2a8"],
+  [/#7ff0bd/gi, "#ffb877"],
+  [/#d8f5e6/gi, "#ffd9b8"],
+  [/rgba\(\s*160\s*,\s*255\s*,\s*240/g, "rgba(255,190,140"],
+  [/rgba\(\s*150\s*,\s*245\s*,\s*200/g, "rgba(255,180,120"],
+  // Dark green accent surfaces -> warm dark orange-brown equivalents.
+  [/#0d2117/gi, "#241207"],
+  [/#0a1f14/gi, "#1f1006"],
+  [/#24322b/gi, "#33241a"],
+  [/#1f2a24/gi, "#2b1d13"],
+  [/#1d2621/gi, "#2a211c"],
+  [/#04120b/gi, "#140b04"],
+  [/#04140b/gi, "#140b04"],
+  [/#021108/gi, "#140b04"],
+  [/#06100b/gi, "#140b04"],
+  [/#07100b/gi, "#100a06"],
+  [/rgba\(\s*4\s*,\s*18\s*,\s*11/g, "rgba(20,11,4"],
+  // Pale green-white spark/dot tints -> warm ivory, same lightness.
+  [/#eafff4/gi, "#fff1e4"],
+  [/#f3fff8/gi, "#fff6ec"],
+  [/#f4fff9/gi, "#fff6ec"],
+  [/#e4efe9/gi, "#f3e9df"],
+  // Silver-green glow triplet -> warm glow.
+  [/--gl:\s*226\s*,\s*232\s*,\s*228/g, "--gl:242,226,212"],
+];
+
+export function swapGreenAccentText(text: string): string {
+  let out = text;
+  for (const [pattern, replacement] of GREEN_TO_ORANGE)
+    out = out.replace(pattern, replacement);
+  return out;
 }
 
 type R2Object = {
@@ -383,13 +446,19 @@ export async function darkMediaMigrationFetch(
       pathname === "/sitemap.xml" || pathname === "/robots.txt"
         ? "https://triovibe.agency"
         : url.origin;
-    const rewritten = swapIdentityText(
-      swapLogoText(
-        text
-          .replaceAll("https://dark-media-agency.net", originTarget)
-          .replaceAll("http://dark-media-agency.net", originTarget),
+    const rewritten = swapGreenAccentText(
+      swapIdentityText(
+        swapLogoText(
+          text
+            .replaceAll("https://dark-media-agency.net", originTarget)
+            .replaceAll("http://dark-media-agency.net", originTarget)
+            // Version-bump recolored JS so cached green particles/intro
+            // accents are never served after the orange swap.
+            .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-orange-20261222")
+            .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-orange-20261222"),
+        ),
+        url.origin,
       ),
-      url.origin,
     );
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }

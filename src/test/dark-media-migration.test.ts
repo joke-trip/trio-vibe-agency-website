@@ -104,6 +104,46 @@ describe("dark media exact migration preview", () => {
     }
   });
 
+  it("fixes split-tag visible email and removes partnership email block", async () => {
+    const env = envWith({
+      "dark-media-exact/v1/pages/ar/contact/index.html":
+        '<html><body><ul><li><a href="mailto:contact@dark-media-agency.net"><span><strong><span class="email" dir="ltr"><span>contact@</span><wbr><span><span class="nw">dark-media-agency.net</span></span></span></strong><small>الاستفسارات العامة وعروض الأسعار</small></span></a></li> <li><a href="mailto:Mohamed-Abdallah@dark-media-agency.net"><svg class="ic"></svg><span><strong><span class="email" dir="ltr"><span><span class="nw">Mohamed-Abdallah@</span></span><wbr><span><span class="nw">dark-media-agency.net</span></span></span></strong><small>الشراكات والمشاريع الكبيرة</small></span></a></li></ul></body></html>',
+    });
+    const res = await darkMediaMigrationFetch(
+      new Request("https://preview.example/ar/contact/"),
+      env,
+    );
+    const html = (await res?.text()) ?? "";
+    expect(html).toContain('href="mailto:triiovibe@gmail.com"');
+    expect(html).toContain(
+      '<span class="email" dir="ltr">triiovibe@gmail.com</span>',
+    );
+    expect(html).toContain("الاستفسارات العامة وعروض الأسعار");
+    expect(html).not.toContain("contact@triovibe.agency");
+    expect(html).not.toContain("Mohamed-Abdallah");
+    expect(html).not.toContain("الشراكات والمشاريع الكبيرة");
+  });
+
+  it("recolors green accents to Trio orange keeping animation", async () => {
+    const env = envWith({
+      "dark-media-exact/v1/pages/ar/index.html":
+        '<html><head><style>:root{--sig:#28e98c;--sgl:40,233,140;--gl:226,232,228}.dot{background:var(--sig);animation:pulse 1s}.spark{fill:#7ff0bd;stroke:rgba(150,245,200,.85)}.grad{background:linear-gradient(135deg,#9dffcf,#0fa863)}.bar{background:#0a7a48;color:#0a5c37}.mac{background:#28c840}</style><script src="/assets/js/fx.js?v=tph59t"></script></head><body><span class="dot"></span></body></html>',
+    });
+    const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
+    const html = (await res?.text()) ?? "";
+    expect(html).toContain("--sig:#f17f21");
+    expect(html).toContain("--sgl:241,127,33");
+    expect(html).toContain("#ffb877");
+    expect(html).toContain("rgba(255,180,120,.85)");
+    expect(html).toContain("linear-gradient(135deg,#ffd2a8,#d96a35)");
+    expect(html).toContain("background:#d96a35;color:#b34d1f");
+    expect(html).toContain("animation:pulse 1s");
+    expect(html).toContain("/assets/js/fx.js?v=trio-orange-20261222");
+    // macOS traffic-light dot in browser-chrome mock stays intentional.
+    expect(html).toContain("#28c840");
+    expect(html).not.toMatch(/#28e98c|#0fa863|#9dffcf|40,233,140/i);
+  });
+
   it("does not write form submissions to a backend", async () => {
     const res = await darkMediaMigrationFetch(
       new Request("https://preview.example/api/lead.php", { method: "POST" }),
