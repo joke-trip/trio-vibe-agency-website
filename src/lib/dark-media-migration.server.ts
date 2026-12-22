@@ -146,9 +146,20 @@ export function swapIdentityText(text: string, previewOrigin: string): string {
     // Remove X/TikTok social anchors + twitter:site meta (no Trio accounts).
     .replace(/<a\b[^>]*href="https:\/\/(?:www\.)?(?:x\.com\/Dark_Media_SMMA|tiktok\.com\/@dark_media_agency)\/?"[^>]*>[\s\S]*?<\/a>/g, "")
     .replace(/<meta name="twitter:site" content="@Dark_Media_SMMA">/g, "")
+    // Owner update (2026-12-22): remove LinkedIn and GitHub everywhere —
+    // social anchors/icons, JSON-LD sameAs, meta and bare references.
+    .replace(/<a\b[^>]*href="https:\/\/(?:www\.)?(?:linkedin\.com|github\.com)\/[^"]*"[^>]*>[\s\S]*?<\/a>/gi, "")
+    .replace(/<meta\b[^>]*content="[^"]*(?:linkedin\.com|github\.com)[^"]*"[^>]*>/gi, "")
     // JSON-LD sameAs entries for removed accounts.
-    .replace(/"https:\/\/(?:x\.com\/Dark_Media_SMMA|www\.tiktok\.com\/@dark_media_agency)",?/g, "")
+    .replace(/"https:\/\/(?:x\.com\/Dark_Media_SMMA|www\.tiktok\.com\/@dark_media_agency|(?:www\.)?linkedin\.com\/[^"]*|(?:www\.)?github\.com\/[^"]*)",?/g, "")
+    .replace(/"sameAs":\[\],?/g, "")
     .replace(/,\s*([}\]])/g, "$1")
+    // Remaining bare URLs / textual mentions (e.g. hosting article).
+    .replace(/https:\/\/(?:www\.)?(?:linkedin\.com|github\.com)\/[^\s"'<]+/gi, "")
+    .replace(/deployed from GitHub/gi, "deployed from a code repository")
+    .replace(/تُنشر من GitHub/g, "تُنشر من مستودع الكود")
+    .replace(/\bLinkedIn\b/g, "professional platforms")
+    .replace(/\bGitHub\b/g, "code repository")
     // Exact contact/social replacements.
     .replaceAll("contact@dark-media-agency.net", TRIO_EMAIL)
     .replace(/https:\/\/(?:www\.)?facebook\.com\/DarkMediaSMMA\/?/g, TRIO_FACEBOOK)
