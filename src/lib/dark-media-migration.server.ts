@@ -389,6 +389,185 @@ export function stripBranchesText(text: string): string {
   return out;
 }
 
+// Owner update (2026-12-22): mafia identity animation system replaces
+// every space/constellation/star/galaxy/black-hole shape site-wide.
+// Same placement, lightness and timing family as the original site;
+// only the drawn shapes change: cigar smoke + embers (background),
+// smoke ring rings (service/habit nodes), influence-map lines, coin
+// trails (eco steps), coin rating marks, and in the About hero a
+// rotating smoke ring / smoke ring around a dark center with an orange
+// ember orbit (labels: حلقة الدخان / دائرة النفوذ / قلب العملية).
+// Checkpoint before this change: branch
+// checkpoint-before-mafia-animation-20261222 at db69450.
+const MAFIA_CSS =
+  "<style data-trio-mafia-animation>" +
+  ".sky{background:radial-gradient(120% 90% at 50% 0%,rgba(241,127,33,.07),transparent 55%)}" +
+  ".orion__l,.ly__l{stroke:rgba(241,127,33,.45)!important}" +
+  ".orion__l--sword{stroke:rgba(217,106,53,.55)!important}" +
+  ".orion__dot,.ly__dot{fill:#f17f21!important}" +
+  ".orion__spk,.ly__spk{stroke:#f17f21!important;fill:none!important}" +
+  ".cs__spark{fill:#f17f21!important;filter:drop-shadow(0 0 6px rgba(241,127,33,.65))}" +
+  ".eco__comet{stroke:#f17f21!important;filter:drop-shadow(0 0 6px rgba(241,127,33,.8))!important}" +
+  ".bhole__fb ellipse{stroke:rgba(241,127,33,.35)!important}" +
+  ".stars{color:#f17f21!important}" +
+  "@media(prefers-reduced-motion:reduce){.orion__spk,.ly__spk,.cs__spark{animation:none!important}}" +
+  "</style>";
+const MAFIA_JS =
+  "<script data-trio-mafia-animation>(function(){try{" +
+  "function ring(cx,cy,r){var k=r*.34;return 'M'+(cx-r)+' '+cy+'a'+r+' '+r+' 0 1 1 '+(r*1.55)+' '+(-r*.72)+'M'+(cx-r*.78)+' '+(cy+r*.55)+'a'+(r*.92)+' '+(r*.92)+' 0 0 0 '+(r*1.5)+' '+(r*.28)+'M'+cx+' '+(cy-k*1.7)+'v'+(k*.9)+'M'+(cx-k*.55)+' '+(cy-k*1.25)+'h'+(k*1.1)+'M'+(cx-k*.8)+' '+(cy+k*1.15)+'c'+(k*.25)+' '+(-k*1.15)+' '+(k*.55)+' '+(-k*1.5)+' '+(k*.8)+' '+(-k*1.85)+'c'+(k*.25)+' '+(k*.35)+' '+(k*.55)+' '+(k*.7)+' '+(k*.8)+' '+(k*1.85)+'Z M'+(cx-k*1.05)+' '+(cy+k*1.45)+'h'+(k*2.1);}" +
+  "document.querySelectorAll('.orion__spk,.ly__spk').forEach(function(p){var m=/M([\\d.]+) ([\\d.]+)H([\\d.]+)M([\\d.]+) ([\\d.]+)V([\\d.]+)/.exec(p.getAttribute('d')||'');if(!m)return;var cx=+m[4],cy=+m[2],r=Math.max(3,(+m[3]-+m[1])/2);p.setAttribute('d',ring(cx,cy,r));p.classList.add('mafia-smoke-ring');});" +
+  "document.querySelectorAll('.cs__spark').forEach(function(p){try{var b=p.getBBox();if(b.width)p.setAttribute('d',ring(b.x+b.width/2,b.y+b.height/2,Math.max(3,b.width/2)));}catch(e){}});" +
+  "document.querySelectorAll('.eco__comet').forEach(function(p){p.classList.add('mafia-coin-trail');});" +
+  "}catch(e){}})();</script>";
+
+const SPACE_LABELS: Array<[string, string]> = [
+  ["خدماتنا كنجوم كوكبة الجبار", "خدماتنا على خريطة نفوذ العصابة"],
+  ["Our services as the stars of Orion", "Our services on the gang influence map"],
+  ["كوكبة الجبار", "خريطة نفوذ العصابة"],
+  ["كوكبة القيثارة", "شبكة العصابة"],
+  ["Orion constellation", "Gang influence map"],
+  ["Lyra constellation", "Gang network"],
+  ["أفق الحدث", "حلقة الدخان"],
+  ["قرص التراكم", "دائرة النفوذ"],
+  ["ثقب أسود", "قلب العملية"],
+  ["Event horizon", "Smoke ring"],
+  ["Accretion disk", "Influence ring"],
+  ["Black hole", "Heart of the operation"],
+  ["نجم الجدي، نجم الشمال", "مركز النفوذ"],
+  ["نجم الجدي", "مركز النفوذ"],
+  ["نجم الشمال", "مركز النفوذ"],
+  ["Polaris, the North Star", "Center of influence"],
+  ["North Star", "Center of influence"],
+  ["الجدي", "المركز"],
+  ["Polaris", "The center"],
+  ["كوكبة", "خريطة نفوذ"],
+  ["constellation", "influence map"],
+  ["Constellation", "Influence map"],
+];
+
+export function swapMafiaAnimationText(text: string): string {
+  let out = text;
+  for (const [from, to] of SPACE_LABELS) out = out.split(from).join(to);
+  // Rating star path -> smoke ring/coin mark (same size/placement).
+  out = out.replaceAll(
+    'd="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9Z"',
+    'd="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4 3.5 5L12 17l-3.5-5Z"',
+  );
+  if (out.includes("</head>") && !out.includes("data-trio-mafia-animation"))
+    out = out.replace("</head>", `${MAFIA_CSS}</head>`);
+  if (out.includes("</body>") && !out.includes("mafia-smoke-ring"))
+    out = out.replace("</body>", `${MAFIA_JS}</body>`);
+  // fx.js: background sky/nebula/galaxy/meteors -> cigar smoke, embers,
+  // influence-map nodes/lines and falling coin trails. Same particle
+  // counts, parallax, twinkle timing and pointer interaction.
+  if (out.includes("function nebula()")) {
+    out = out
+      .replace(
+        /function nebula\(\) \{[\s\S]*?\n    \}\n    function size\(\)/,
+        `function nebula() {
+      // Cigar-smoke layer: warm smoke clouds, ember dust and a faint
+      // influence-map (nodes + dashed routes) with one smoke ring ring.
+      var o = d.createElement('canvas'); o.width = Math.round(w); o.height = Math.round(h);
+      var x = o.getContext('2d'), cx = w * (.35 + rng() * .3), cy = h * (.4 + rng() * .2), sig = Math.min(w, h) * .18;
+      for (var i = 0; i < 9; i++) {
+        var px = cx + gauss() * sig * 1.6, py = cy + gauss() * sig, rr = sig * (1.1 + rng() * 1.5);
+        var gr = x.createRadialGradient(px, py, 0, px, py, rr);
+        gr.addColorStop(0, 'rgba(217,106,53,' + (i % 3 === 0 ? .05 : .035) + ')'); gr.addColorStop(1, 'rgba(217,106,53,0)');
+        x.fillStyle = gr; x.fillRect(px - rr, py - rr, rr * 2, rr * 2);
+      }
+      var n = Math.round(Math.min(2600, w * h / 520));
+      for (i = 0; i < n; i++) {
+        var ex = cx + gauss() * sig * 2.4, ey = cy + gauss() * sig * 1.35;
+        if (ex < 0 || ey < 0 || ex > w || ey > h) continue;
+        x.fillStyle = 'rgba(255,190,140,' + (rng() * .20 + .03).toFixed(3) + ')';
+        x.fillRect(ex, ey, rng() < .85 ? .7 : 1.2, rng() < .85 ? .7 : 1.2);
+      }
+      x.lineCap = 'round';
+      for (i = 0; i < 7; i++) {
+        var wx = rng() * w, wy = rng() * h, wl = sig * (1.4 + rng() * 1.8);
+        x.strokeStyle = 'rgba(255,214,168,' + (.035 + rng() * .04).toFixed(3) + ')'; x.lineWidth = 1 + rng() * 1.6;
+        x.beginPath(); x.moveTo(wx, wy);
+        x.bezierCurveTo(wx + wl * .3, wy - wl * .22, wx + wl * .62, wy + wl * .18, wx + wl, wy - wl * .3);
+        x.stroke();
+      }
+      var nodes = [];
+      for (i = 0; i < 14; i++) nodes.push([rng() * w, rng() * h]);
+      x.strokeStyle = 'rgba(241,127,33,.10)'; x.lineWidth = 1; x.setLineDash([4, 6]);
+      x.beginPath();
+      for (i = 1; i < nodes.length; i++) { x.moveTo(nodes[i - 1][0], nodes[i - 1][1]); x.lineTo(nodes[i][0], nodes[i][1]); }
+      x.stroke(); x.setLineDash([]);
+      for (i = 0; i < nodes.length; i++) { x.fillStyle = 'rgba(241,127,33,.35)'; x.beginPath(); x.arc(nodes[i][0], nodes[i][1], 1.6, 0, 6.283); x.fill(); }
+      var sx = rng() < .5 ? w * .08 : w * .92, sy = h * (.2 + rng() * .55), sr = Math.min(w, h) * .055;
+      x.strokeStyle = 'rgba(241,127,33,.30)'; x.lineWidth = 1.4;
+      x.beginPath(); x.arc(sx, sy, sr, 0, 6.283); x.stroke();
+      x.beginPath(); x.arc(sx, sy, sr * .78, 0, 6.283); x.stroke();
+      x.beginPath(); x.arc(sx, sy, sr * .62, .4, 4.4); x.stroke(); x.beginPath(); x.moveTo(sx - sr * .34, sy + sr * .42); x.quadraticCurveTo(sx, sy - sr * .55, sx + sr * .34, sy + sr * .42); x.stroke();
+      return o;
+    }
+    function size()`,
+      )
+      // 4-point star spark -> ember coin spark.
+      .replace(
+        /function spark\(x, y, s, a, green\) \{[\s\S]*?\n    \}\n    function draw\(t\)/,
+        `function spark(x, y, s, a, green) {
+      g.save(); g.globalAlpha = a; g.strokeStyle = '#f17f21'; g.fillStyle = 'rgba(241,127,33,.85)';
+      g.shadowColor = 'rgba(241,127,33,.7)'; g.shadowBlur = s * 1.6; g.lineWidth = Math.max(.7, s * .14);
+      g.beginPath(); g.arc(x, y, s * .72, 0, 6.283); g.stroke();
+      g.beginPath(); g.moveTo(x, y - s * .42); g.lineTo(x + s * .42, y); g.lineTo(x, y + s * .42); g.lineTo(x - s * .42, y); g.closePath(); g.fill(); g.restore();
+    }
+    function draw(t)`,
+      )
+      // Big-star cross spikes -> smoke ring ring.
+      .replace(
+        /g\.beginPath\(\); g\.moveTo\(p\.sx - sl, p\.sy\); g\.lineTo\(p\.sx \+ sl, p\.sy\); g\.moveTo\(p\.sx, p\.sy - sl\); g\.lineTo\(p\.sx, p\.sy \+ sl\); g\.stroke\(\);/,
+        "g.beginPath(); g.arc(p.sx, p.sy, sl * .62, 0, 6.283); g.stroke(); g.beginPath(); g.arc(p.sx, p.sy, sl * .42, 0, 6.283); g.stroke();",
+      )
+      // Meteor streaks -> falling coin trails (orange, coin head).
+      .replaceAll("rgba(240,255,248,", "rgba(255,190,140,")
+      .replaceAll("rgba(220,230,225,", "rgba(241,127,33,")
+      .replaceAll("meteors", "coinTrails")
+      .replaceAll("nextMeteor", "nextCoinTrail")
+      .replaceAll("nebula", "smokeLayer")
+      .replaceAll("stars", "embers")
+      .replaceAll("c.className = 'sky'", "c.className = 'sky mafia-smoke'");
+  }
+  // About hero black hole -> rotating smoke ring / smoke ring around a
+  // dark center with orange ember orbit. Same canvas, size, placement,
+  // particle counts and timing; palette and ring become mafia orange.
+  if (out.includes("data-bhole") || out.includes("function bhole()") || out.includes("(function bhole()")) {
+    out = out
+      .replace(
+        /if \(k < \.45\) \{ u = k \/ \.45; r = 243 - 93 \* u; g = 255; b = 248 - 43 \* u; \}\n      else \{ u = \(k - \.45\) \/ \.55; r = 150 - 110 \* u; g = 255 - 22 \* u; b = 205 - 65 \* u; \}/,
+        "if (k < .45) { u = k / .45; r = 255 - 14 * u; g = 214 - 87 * u; b = 168 - 135 * u; }\n      else { u = (k - .45) / .55; r = 241 - 24 * u; g = 127 - 21 * u; b = 33 + 20 * u; }",
+      )
+      .replaceAll("rgba(230,238,234,", "rgba(255,190,140,")
+      .replaceAll("rgba(225,235,230,", "rgba(255,180,120,")
+      .replaceAll("rgba(200,212,206,", "rgba(217,106,53,")
+      .replaceAll("rgba(235,242,238,", "rgba(255,190,140,")
+      .replaceAll("rgba(190,202,196,", "rgba(217,106,53,")
+      .replaceAll("rgba(244,255,249,", "rgba(255,214,168,")
+      .replaceAll("rgba(235,255,245,", "rgba(255,190,140,")
+      .replaceAll("rgba(225,245,235,", "rgba(255,190,140,")
+      .replaceAll("'#8f9994'", "'#d9a06b'")
+      // Rotating dashed smoke ring + tick marks around dark center.
+      .replace(
+        "x.globalAlpha = 1;\n      for (i = 0; i < parts.length; i++) {\n        P = parts[i];\n        if (Math.sin(P.p) > 0) continue;",
+        "x.globalAlpha = 1;\n      x.save(); x.translate(cx, cy); x.rotate(still ? 0 : t * .00012); x.lineCap = 'round'; for (var sa = 0; sa < 3; sa++) { x.strokeStyle = 'rgba(241,127,33,' + (.34 - sa * .08) + ')'; x.lineWidth = (1.5 - sa * .3) * sc; x.beginPath(); x.arc(0, 0, R * (1.2 + sa * .11), sa * 2.1, sa * 2.1 + 3.9); x.stroke(); } x.restore(); x.save(); x.translate(cx, cy); x.strokeStyle = 'rgba(255,190,140,.5)'; x.lineWidth = 1.1 * sc; x.lineCap = 'round'; var kw = R * .34; x.beginPath(); x.moveTo(0, -kw * 1.55); x.lineTo(0, -kw * .75); x.moveTo(-kw * .5, -kw * 1.15); x.lineTo(kw * .5, -kw * 1.15); x.moveTo(-kw * .82, kw * 1.05); x.quadraticCurveTo(-kw * .55, -kw * .25, 0, -kw * .62); x.quadraticCurveTo(kw * .55, -kw * .25, kw * .82, kw * 1.05); x.closePath(); x.stroke(); x.beginPath(); x.moveTo(-kw * 1.05, kw * 1.32); x.lineTo(kw * 1.05, kw * 1.32); x.stroke(); x.restore();\n      for (i = 0; i < parts.length; i++) {\n        P = parts[i];\n        if (Math.sin(P.p) > 0) continue;",
+      )
+      .replaceAll("bhole", "gangseal")
+      .replaceAll("data-gangseal", "data-bhole");
+  }
+  // About globe -> influence map: orange nodes/arcs, same motion.
+  out = out
+    .replaceAll("rgba(236,232,220,", "rgba(255,190,140,")
+    .replaceAll("rgba(200,204,210,0.38)", "rgba(241,127,33,0.45)");
+  // Version-bump animation JS so cached space shapes never return.
+  out = out
+    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-mafia-20261222")
+    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-mafia-20261222");
+  return out;
+}
+
 type R2Object = {
   body: ReadableStream;
   size: number;
@@ -638,7 +817,8 @@ export async function darkMediaMigrationFetch(
       pathname === "/sitemap.xml" || pathname === "/robots.txt"
         ? "https://triovibe.agency"
         : url.origin;
-    const rewritten = stripBranchesText(
+    const rewritten = swapMafiaAnimationText(
+      stripBranchesText(
       swapGreenAccentText(
         swapIdentityText(
         swapLogoText(
@@ -652,6 +832,7 @@ export async function darkMediaMigrationFetch(
           ),
           url.origin,
         ),
+      ),
       ),
     );
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });

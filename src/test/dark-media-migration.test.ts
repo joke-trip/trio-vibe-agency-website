@@ -138,7 +138,7 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("linear-gradient(135deg,#ffd2a8,#d96a35)");
     expect(html).toContain("background:#d96a35;color:#b34d1f");
     expect(html).toContain("animation:pulse 1s");
-    expect(html).toContain("/assets/js/fx.js?v=trio-online-20261222");
+    expect(html).toContain("/assets/js/fx.js?v=trio-mafia-20261222");
     // macOS traffic-light dot in browser-chrome mock stays intentional.
     expect(html).toContain("#28c840");
     expect(html).not.toMatch(/#28e98c|#0fa863|#9dffcf|40,233,140/i);
@@ -221,6 +221,30 @@ describe("dark media exact migration preview", () => {
       envWith({}),
     );
     expect(old?.status).toBe(410);
+  });
+
+  it("replaces space shapes with premium mafia smoke animation", async () => {
+    const env = envWith({
+      "dark-media-exact/v1/pages/ar/about/index.html":
+        '<html><head></head><body><div class="orion hsky bhole" data-bhole data-l1="أفق الحدث" data-l2="قرص التراكم"><canvas></canvas><p class="orion__cap">ثقب أسود</p></div><p>كوكبة الجبار</p><span class="stars"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9Z"/></svg></span><script src="/assets/js/fx.js?v=old"></script></body></html>',
+      "dark-media-exact/v1/files/assets/js/fx.js":
+        "function nebula() {\n      var galaxy = 1; return galaxy;\n    }\n    function size() {} function spark(x, y, s, a, green) {\n      return s;\n    }\n    function draw(t) {} var meteors = [], nextMeteor = 0, stars = []; c.className = 'sky'; (function bhole() { var pal = []; if (k < .45) { u = k / .45; r = 243 - 93 * u; g = 255; b = 248 - 43 * u; }\n      else { u = (k - .45) / .55; r = 150 - 110 * u; g = 255 - 22 * u; b = 205 - 65 * u; } x.globalAlpha = 1;\n      for (i = 0; i < parts.length; i++) {\n        P = parts[i];\n        if (Math.sin(P.p) > 0) continue; } })();",
+    });
+    const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env);
+    const html = (await res?.text()) ?? "";
+    expect(html).toContain("حلقة الدخان");
+    expect(html).toContain("دائرة النفوذ");
+    expect(html).toContain("قلب العملية");
+    expect(html).toContain("خريطة نفوذ العصابة");
+    expect(html).toContain("data-trio-mafia-animation");
+    expect(html).toContain("/assets/js/fx.js?v=trio-mafia-20261222");
+    expect(html).not.toMatch(/ثقب أسود|أفق الحدث|قرص التراكم|كوكبة|m12 3 2\.8/);
+    const fx = await darkMediaMigrationFetch(new Request("https://preview.example/assets/js/fx.js"), env);
+    const js = (await fx?.text()) ?? "";
+    expect(js).toContain("Cigar-smoke layer");
+    expect(js).toContain("coinTrails");
+    expect(js).toContain("mafia-smoke");
+    expect(js).not.toMatch(/galaxy|meteors|nextMeteor/);
   });
 
   it("does not write form submissions to a backend", async () => {
