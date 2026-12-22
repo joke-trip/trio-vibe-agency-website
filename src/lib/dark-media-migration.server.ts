@@ -15,10 +15,11 @@ import {
 
 const PREFIX = "dark-media-exact/v1/";
 
-// Owner-approved logo swap: same square brush-ring presentation and the
-// original .brand/.brand__mark + intro .mark/.sl animation hooks/timing,
-// with Trio Vibe identity. Asset paths stay identical so every template,
-// favicon, manifest, OG and JSON-LD reference resolves to the new logo.
+// Owner-approved logo swap: the exact original Trio Vibe logo shape and
+// colors, only scaled/fitted into Dark Media placements. The original
+// .brand/.brand__mark + intro .mark/.sl animation hooks/timing are kept.
+// Asset paths stay identical so every template, favicon, manifest, OG and
+// JSON-LD reference resolves to the original Trio Vibe logo.
 const LOGO_PNG: Record<string, string> = {
   "/assets/img/favicon-32.png": ICON_32_BASE64,
   "/assets/img/apple-touch-icon.png": ICON_180_BASE64,
@@ -33,8 +34,24 @@ function base64Response(b64: string, type: string, head: boolean): Response {
   return new Response(head ? null : bytes, { headers });
 }
 
+// The original Trio Vibe logo is a wide lockup (3328x891) that already
+// contains the name and tagline, so placements are widened to its exact
+// aspect and the duplicate Dark Media name/tagline text is hidden. No
+// recolor, redraw, retype, or animation change: only fit/scale.
+const ORIGINAL_LOGO_CSS =
+  "<style data-trio-original-logo>" +
+  ".brand__mark{width:142px!important;height:38px!important;flex:0 0 auto!important}" +
+  ".brand--lg .brand__mark{width:194px!important;height:52px!important}" +
+  ".brand__name,.brand__sub{display:none!important}" +
+  "[class*=intro] .mark,[id*=intro] .mark,[class*=loader] .mark,[id*=loader] .mark{width:min(82vw,560px)!important;height:auto!important;aspect-ratio:3328/891!important}" +
+  "@media(max-width:480px){.brand__mark{width:128px!important;height:34px!important}.brand--lg .brand__mark{width:168px!important;height:45px!important}}" +
+  "</style>";
+
 function swapLogoText(text: string): string {
-  return text
+  const withCss = text.includes("</head>")
+    ? text.replace("</head>", `${ORIGINAL_LOGO_CSS}</head>`)
+    : text;
+  return withCss
     .replaceAll('brand__name">DARK MEDIA<', 'brand__name">TRIO VIBE<')
     .replaceAll('brand__sub">Creative Agency<', 'brand__sub">you imagine, we creat<')
     .replaceAll('brand__sub">Cairo, since 2017<', 'brand__sub">you imagine, we creat<')

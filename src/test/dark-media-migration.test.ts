@@ -43,19 +43,25 @@ describe("dark media exact migration preview", () => {
   it("swaps Dark Media logo lockup for Trio Vibe keeping brand hooks", async () => {
     const env = envWith({
       "dark-media-exact/v1/pages/ar/index.html":
-        '<a class="brand"><svg class="brand__mark"><use href="/assets/img/logo.svg#m"/></svg><span class="brand__name">DARK MEDIA</span><span class="brand__sub">للإبداع الرقمي</span></a>',
+        '<html><head></head><body><a class="brand"><svg class="brand__mark"><use href="/assets/img/logo.svg#m"/></svg><span class="brand__name">DARK MEDIA</span><span class="brand__sub">للإبداع الرقمي</span></a></body></html>',
     });
     const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
     const html = await res?.text();
     expect(html).toContain("TRIO VIBE");
     expect(html).toContain("you imagine, we creat");
     expect(html).toContain("brand__mark");
+    expect(html).toContain("data-trio-original-logo");
     expect(html).not.toContain("DARK MEDIA");
     const logo = await darkMediaMigrationFetch(
       new Request("https://preview.example/assets/img/logo.svg"),
       envWith({}),
     );
-    expect(await logo?.text()).toContain("Trio Vibe");
+    const logoText = await logo?.text();
+    // Exact original Trio Vibe logo: same viewBox, shape paths and colors.
+    expect(logoText).toContain('viewBox="573 2008 3328 891"');
+    expect(logoText).toContain("#f17f21");
+    expect(logoText).toContain("#d96a35");
+    expect(logoText).not.toContain("Georgia");
   });
 
   it("does not write form submissions to a backend", async () => {
