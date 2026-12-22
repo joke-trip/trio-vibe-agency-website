@@ -43,7 +43,7 @@ describe("dark media exact migration preview", () => {
   it("swaps Dark Media logo lockup for Trio Vibe keeping brand hooks", async () => {
     const env = envWith({
       "dark-media-exact/v1/pages/ar/index.html":
-        '<html><head></head><body><a class="brand"><svg class="brand__mark"><use href="/assets/img/logo.svg#m"/></svg><span class="brand__name">DARK MEDIA</span><span class="brand__sub">للإبداع الرقمي</span></a></body></html>',
+        '<html><head></head><body><a class="brand"><svg class="brand__mark"><use href="/assets/img/logo.svg?v=toj8a2#m"/></svg><span class="brand__name">DARK MEDIA</span><span class="brand__sub">للإبداع الرقمي</span></a></body></html>',
     });
     const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
     const html = await res?.text();
@@ -52,8 +52,17 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("brand__mark");
     expect(html).toContain("data-trio-original-logo");
     expect(html).not.toContain("DARK MEDIA");
+    // Unique Trio path + explicit use geometry (Safari ignores CSS geometry).
+    expect(html).toContain("/assets/img/trio-vibe-original-logo-20261222.svg#m");
+    expect(html).toContain('width="3328" height="891"');
+    expect(html).not.toContain("/assets/img/logo.svg");
+    const old = await darkMediaMigrationFetch(
+      new Request("https://preview.example/assets/img/logo.svg?v=toj8a2"),
+      envWith({}),
+    );
+    expect(old?.status).toBe(410);
     const logo = await darkMediaMigrationFetch(
-      new Request("https://preview.example/assets/img/logo.svg"),
+      new Request("https://preview.example/assets/img/trio-vibe-original-logo-20261222.svg"),
       envWith({}),
     );
     const logoText = await logo?.text();

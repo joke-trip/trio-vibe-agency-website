@@ -20,12 +20,28 @@ const PREFIX = "dark-media-exact/v1/";
 // .brand/.brand__mark + intro .mark/.sl animation hooks/timing are kept.
 // Asset paths stay identical so every template, favicon, manifest, OG and
 // JSON-LD reference resolves to the original Trio Vibe logo.
+// Unique, never-before-used Trio logo paths. The old Dark Media logo URLs
+// were served immutable for a year, so reusing them pinned the old logo in
+// browsers; these paths cannot collide with any cached old asset.
+const TRIO_LOGO_PATH = "/assets/img/trio-vibe-original-logo-20261222.svg";
+const TRIO_FAVICON_PATH = "/assets/img/trio-vibe-favicon-20261222.svg";
+const TRIO_OG_PATH = "/assets/img/trio-vibe-og-20261222.jpg";
 const LOGO_PNG: Record<string, string> = {
-  "/assets/img/favicon-32.png": ICON_32_BASE64,
-  "/assets/img/apple-touch-icon.png": ICON_180_BASE64,
-  "/assets/img/logo-192.png": ICON_192_BASE64,
-  "/assets/img/logo-512.png": ICON_512_BASE64,
+  "/assets/img/trio-vibe-favicon-32-20261222.png": ICON_32_BASE64,
+  "/assets/img/trio-vibe-apple-touch-20261222.png": ICON_180_BASE64,
+  "/assets/img/trio-vibe-logo-192-20261222.png": ICON_192_BASE64,
+  "/assets/img/trio-vibe-logo-512-20261222.png": ICON_512_BASE64,
 };
+// Old Dark Media logo asset URLs: no longer served at all on the preview.
+const REMOVED_OLD_LOGO_PATHS = new Set([
+  "/assets/img/logo.svg",
+  "/assets/img/favicon.svg",
+  "/assets/img/favicon-32.png",
+  "/assets/img/apple-touch-icon.png",
+  "/assets/img/trio-vibe-logo-192-20261222.png",
+  "/assets/img/trio-vibe-logo-512-20261222.png",
+  "/assets/img/og-share.jpg",
+]);
 
 function base64Response(b64: string, type: string, head: boolean): Response {
   const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -53,6 +69,33 @@ function swapLogoText(text: string): string {
     ? text.replace("</head>", `${ORIGINAL_LOGO_CSS}</head>`)
     : text;
   return withCss
+    // Point every old Dark Media logo reference (any ?v= cache query) at the
+    // unique Trio paths so no cached old logo can ever be reused.
+    .replace(/\/assets\/img\/logo\.svg(\?v=[^"#\s]*)?/g, TRIO_LOGO_PATH)
+    .replace(/\/assets\/img\/favicon\.svg(\?v=[^"#\s]*)?/g, TRIO_FAVICON_PATH)
+    .replace(
+      /\/assets\/img\/favicon-32\.png(\?v=[^"#\s]*)?/g,
+      "/assets/img/trio-vibe-favicon-32-20261222.png",
+    )
+    .replace(
+      /\/assets\/img\/apple-touch-icon\.png(\?v=[^"#\s]*)?/g,
+      "/assets/img/trio-vibe-apple-touch-20261222.png",
+    )
+    .replace(/\/assets\/img\/logo-192\.png(\?v=[^"#\s]*)?/g, "/assets/img/trio-vibe-logo-192-20261222.png")
+    .replace(/\/assets\/img\/logo-512\.png(\?v=[^"#\s]*)?/g, "/assets/img/trio-vibe-logo-512-20261222.png")
+    .replace(/\/assets\/img\/og-share\.jpg(\?v=[^"#\s]*)?/g, TRIO_OG_PATH)
+    // Explicit SVG geometry attributes: Safari/iOS ignores CSS geometry
+    // properties (x/y/width/height) on <use>, which left the logo invisible
+    // there while Chromium rendered it. Attributes work everywhere and keep
+    // the original Dark Media animation hooks/timing unchanged.
+    .replaceAll(
+      `<use href="${TRIO_LOGO_PATH}#m"/>`,
+      `<use href="${TRIO_LOGO_PATH}#m" x="573" y="2008" width="3328" height="891"/>`,
+    )
+    .replaceAll(
+      `use href="' + href + '"/></svg>`,
+      `use href="' + href + '" x="573" y="2008" width="3328" height="891"/></svg>`,
+    )
     // Dark Media placements hard-code a square viewBox; point them at the
     // original logo's exact viewBox so it is fitted, never squeezed.
     .replaceAll('viewBox="0 0 1278 1284"', 'viewBox="573 2008 3328 891"')
@@ -155,15 +198,20 @@ export async function darkMediaMigrationFetch(
   }
   if (pathname === "/en" || pathname === "/en/")
     return new Response(null, { status: 301, headers: { location: "/" + url.search } });
-  if (pathname === "/favicon.ico") pathname = "/assets/img/favicon-32.png";
+  if (pathname === "/favicon.ico") pathname = "/assets/img/trio-vibe-favicon-32-20261222.png";
 
   const head = request.method === "HEAD";
-  if (pathname === "/assets/img/logo.svg")
+  if (REMOVED_OLD_LOGO_PATHS.has(pathname))
+    return new Response(head ? null : "Gone", {
+      status: 410,
+      headers: { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" },
+    });
+  if (pathname === TRIO_LOGO_PATH)
     return new Response(head ? null : logoSvg, { headers: previewHeaders("image/svg+xml") });
-  if (pathname === "/assets/img/favicon.svg")
+  if (pathname === TRIO_FAVICON_PATH)
     return new Response(head ? null : faviconSvg, { headers: previewHeaders("image/svg+xml") });
   if (LOGO_PNG[pathname]) return base64Response(LOGO_PNG[pathname], "image/png", head);
-  if (pathname === "/assets/img/og-share.jpg")
+  if (pathname === TRIO_OG_PATH)
     return base64Response(OG_SHARE_BASE64, "image/jpeg", head);
   if (pathname === "/site.webmanifest") {
     const manifest = JSON.stringify({
@@ -177,12 +225,12 @@ export async function darkMediaMigrationFetch(
       background_color: "#050605",
       theme_color: "#050605",
       icons: [
-        { src: "/assets/img/logo-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-        { src: "/assets/img/logo-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+        { src: "/assets/img/trio-vibe-logo-192-20261222.png", sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: "/assets/img/trio-vibe-logo-512-20261222.png", sizes: "512x512", type: "image/png", purpose: "any" },
       ],
     });
     return new Response(head ? null : manifest, {
-      headers: previewHeaders("application/manifest+json; charset=utf-8"),
+      headers: (() => { const h = previewHeaders("application/manifest+json; charset=utf-8"); h.set("cache-control", "public, no-cache, max-age=0, must-revalidate"); return h; })(),
     });
   }
 
