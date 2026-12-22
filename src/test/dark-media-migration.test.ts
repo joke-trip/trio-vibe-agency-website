@@ -170,6 +170,44 @@ describe("dark media exact migration preview", () => {
     expect(await sm?.text()).not.toContain("/branches/");
   });
 
+  it("serves Trio Ramadan guide at original path via same download form", async () => {
+    const post = await darkMediaMigrationFetch(
+      new Request("https://preview.example/api/download.php", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          asset: "ramadan-2027",
+          full_name: "Test",
+          phone: "01094262726",
+          website: "",
+        }),
+      }),
+      envWith({}),
+    );
+    expect(post?.status).toBe(200);
+    const json = (await post?.json()) as { success: boolean; file: string };
+    expect(json.success).toBe(true);
+    expect(json.file).toContain("/assets/files/ramadan-marketing-playbook-2027.pdf");
+    const pdf = await darkMediaMigrationFetch(
+      new Request("https://preview.example/assets/files/ramadan-marketing-playbook-2027.pdf"),
+      envWith({}),
+    );
+    expect(pdf?.status).toBe(200);
+    expect(pdf?.headers.get("content-type")).toContain("application/pdf");
+    const bytes = new Uint8Array(await pdf!.arrayBuffer());
+    expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
+    expect(bytes.length).toBeGreaterThan(600_000);
+    const bad = await darkMediaMigrationFetch(
+      new Request("https://preview.example/api/download.php", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ asset: "ramadan-2027", full_name: "", phone: "" }),
+      }),
+      envWith({}),
+    );
+    expect(bad?.status).toBe(422);
+  });
+
   it("does not write form submissions to a backend", async () => {
     const res = await darkMediaMigrationFetch(
       new Request("https://preview.example/api/lead.php", { method: "POST" }),

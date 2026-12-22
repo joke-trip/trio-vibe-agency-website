@@ -12,6 +12,7 @@ import {
   ICON_512_BASE64,
   OG_SHARE_BASE64,
 } from "./trio-logo-assets";
+import { RAMADAN_GUIDE_PDF_BASE64 } from "./ramadan-guide-pdf";
 
 const PREFIX = "dark-media-exact/v1/";
 
@@ -432,7 +433,50 @@ export async function darkMediaMigrationFetch(
   }
   if (!bucket) return null;
 
-  // Original PHP form/download/slot backends are not available from public
+  // Ramadan guide: same article, same data-asset="ramadan-2027" download
+  // form, same file path as the original. The preview endpoint validates
+  // the form fields and returns the new Trio Vibe PDF; it stores nothing
+  // and writes to no database.
+  if (url.pathname === "/api/download.php" && request.method === "POST") {
+    let data: Record<string, unknown> = {};
+    try {
+      data = (await request.json()) as Record<string, unknown>;
+    } catch {
+      /* invalid JSON falls through to validation error */
+    }
+    const name = typeof data.full_name === "string" ? data.full_name.trim() : "";
+    const phone = typeof data.phone === "string" ? data.phone.replace(/\D/g, "") : "";
+    const honeypot = typeof data.website === "string" ? data.website.trim() : "";
+    if (data.asset !== "ramadan-2027" || !name || phone.length < 8 || honeypot) {
+      return Response.json(
+        { success: false, message: "invalid" },
+        { status: 422, headers: { "cache-control": "no-store" } },
+      );
+    }
+    return Response.json(
+      {
+        success: true,
+        file: "/assets/files/ramadan-marketing-playbook-2027.pdf?v=trio-20261222",
+      },
+      { headers: { "cache-control": "no-store" } },
+    );
+  }
+  if (url.pathname === "/assets/files/ramadan-marketing-playbook-2027.pdf") {
+    if (request.method !== "GET" && request.method !== "HEAD") return null;
+    const bytes = Uint8Array.from(atob(RAMADAN_GUIDE_PDF_BASE64), (c) =>
+      c.charCodeAt(0),
+    );
+    const headers = previewHeaders("application/pdf");
+    headers.set("content-length", String(bytes.length));
+    headers.set(
+      "content-disposition",
+      'attachment; filename="ramadan-marketing-playbook-2027.pdf"',
+    );
+    headers.set("cache-control", "public, max-age=86400, must-revalidate");
+    return new Response(request.method === "HEAD" ? null : bytes, { headers });
+  }
+
+  // Original PHP form/slot backends are not available from public
   // pages. Never write preview submissions anywhere.
   if (url.pathname.startsWith("/api/") && url.pathname.endsWith(".php")) {
     return Response.json(
