@@ -410,12 +410,56 @@ const MAFIA_CSS =
   ".eco__comet{stroke:#f17f21!important;filter:drop-shadow(0 0 6px rgba(241,127,33,.8))!important}" +
   ".bhole__fb ellipse{stroke:rgba(241,127,33,.35)!important}" +
   ".stars{color:#f17f21!important}" +
-  "@media(prefers-reduced-motion:reduce){.orion__spk,.ly__spk,.cs__spark{animation:none!important}}" +
+  ".mafia-warmap .wm-grid{stroke:rgba(241,127,33,.07);stroke-width:1}" +
+  ".mafia-warmap .wm-contour{fill:none;stroke:rgba(245,161,92,.16);stroke-width:1}" +
+  ".mafia-warmap .wm-territory{fill:rgba(241,127,33,.05);stroke:rgba(241,127,33,.6);stroke-width:1.3;stroke-dasharray:2 7;animation:wm-dash 6s linear infinite}" +
+  ".mafia-warmap .orion__l,.mafia-warmap .ly__l{stroke:#f17f21!important;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1 7!important;filter:drop-shadow(0 0 4px rgba(241,127,33,.55))}" +
+  ".mafia-warmap .wm-pin{fill:#0a0705;stroke:#f5a15c;stroke-width:1.5}" +
+  ".mafia-warmap .wm-ring{fill:none;stroke:rgba(241,127,33,.5);transform-box:fill-box;transform-origin:center;animation:wm-pulse 2.8s ease-in-out infinite}" +
+  ".mafia-warmap .wm-core{fill:#f17f21;filter:drop-shadow(0 0 6px #f17f21)}" +
+  ".mafia-warmap .wm-king{fill:rgba(255,244,230,.92);filter:drop-shadow(0 0 14px rgba(241,127,33,.65))}" +
+  ".mafia-warmap .wm-label{fill:#fff;font-weight:800}" +
+  ".mafia-warmap .wm-code{fill:#d8a37e;letter-spacing:.14em}" +
+  "@keyframes wm-dash{to{stroke-dashoffset:-36}}" +
+  "@keyframes wm-pulse{50%{transform:scale(1.4);opacity:.2}}" +
+  "@media(prefers-reduced-motion:reduce){.orion__spk,.ly__spk,.cs__spark,.mafia-warmap .wm-territory,.mafia-warmap .wm-ring{animation:none!important}}" +
   "</style>";
 const MAFIA_JS =
   "<script data-trio-mafia-animation>(function(){try{" +
-  "function ring(cx,cy,r){var k=r*.34;return 'M'+(cx-r)+' '+cy+'a'+r+' '+r+' 0 1 1 '+(r*1.55)+' '+(-r*.72)+'M'+(cx-r*.78)+' '+(cy+r*.55)+'a'+(r*.92)+' '+(r*.92)+' 0 0 0 '+(r*1.5)+' '+(r*.28)+'M'+cx+' '+(cy-k*1.7)+'v'+(k*.9)+'M'+(cx-k*.55)+' '+(cy-k*1.25)+'h'+(k*1.1)+'M'+(cx-k*.8)+' '+(cy+k*1.15)+'c'+(k*.25)+' '+(-k*1.15)+' '+(k*.55)+' '+(-k*1.5)+' '+(k*.8)+' '+(-k*1.85)+'c'+(k*.25)+' '+(k*.35)+' '+(k*.55)+' '+(k*.7)+' '+(k*.8)+' '+(k*1.85)+'Z M'+(cx-k*1.05)+' '+(cy+k*1.45)+'h'+(k*2.1);}" +
-  "document.querySelectorAll('.orion__spk,.ly__spk').forEach(function(p){var m=/M([\\d.]+) ([\\d.]+)H([\\d.]+)M([\\d.]+) ([\\d.]+)V([\\d.]+)/.exec(p.getAttribute('d')||'');if(!m)return;var cx=+m[4],cy=+m[2],r=Math.max(3,(+m[3]-+m[1])/2);p.setAttribute('d',ring(cx,cy,r));p.classList.add('mafia-smoke-ring');});" +
+  "var NS='http://www.w3.org/2000/svg',AR=document.documentElement.lang==='ar';" +
+  "function el(n,at,parent){var e=document.createElementNS(NS,n);for(var k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e;}" +
+  "function ring(cx,cy,r){var k=r*.34;return 'M'+(cx-r)+' '+cy+'a'+r+' '+r+' 0 1 1 '+(r*1.55)+' '+(-r*.72)+'M'+cx+' '+(cy-k*1.7)+'v'+(k*.9)+'M'+(cx-k*.55)+' '+(cy-k*1.25)+'h'+(k*1.1)+'M'+(cx-k*.8)+' '+(cy+k*1.15)+'c'+(k*.25)+' '+(-k*1.15)+' '+(k*.55)+' '+(-k*1.5)+' '+(k*.8)+' '+(-k*1.85)+'c'+(k*.25)+' '+(k*.35)+' '+(k*.55)+' '+(k*.7)+' '+(k*.8)+' '+(k*1.85)+'Z M'+(cx-k*1.05)+' '+(cy+k*1.45)+'h'+(k*2.1);}" +
+  // Turn every constellation SVG (services Orion / about Lyra) into a
+  // luxury mafia war map: planning grid, territory boundary, contours,
+  // curved animated supply routes and pulsing planning pins. Same SVG,
+  // same placement/size and draw-in timing family as the original.
+  "document.querySelectorAll('svg').forEach(function(svg){" +
+  "var lines=svg.querySelectorAll('.orion__l,.ly__l');if(!lines.length)return;" +
+  "var vb=(svg.getAttribute('viewBox')||'0 0 440 520').split(/\\s+/).map(Number),W=vb[2]||440,H=vb[3]||520;" +
+  "svg.classList.add('mafia-warmap');" +
+  "var defs=svg.querySelector('defs')||el('defs',{},svg);" +
+  "var gid='wmGlow'+Math.random().toString(36).slice(2,7);" +
+  "defs.innerHTML+='<radialGradient id=\"'+gid+'\"><stop offset=\"0\" stop-color=\"#f17f21\" stop-opacity=\".26\"/><stop offset=\"1\" stop-color=\"#f17f21\" stop-opacity=\"0\"/></radialGradient>';" +
+  "var back=el('g',{class:'wm-back','aria-hidden':'true'});svg.insertBefore(back,svg.firstChild.nextSibling);" +
+  "for(var gx=0;gx<=W;gx+=Math.max(26,W/12))el('line',{class:'wm-grid',x1:gx,y1:0,x2:gx,y2:H},back);" +
+  "for(var gy=0;gy<=H;gy+=Math.max(26,H/14))el('line',{class:'wm-grid',x1:0,y1:gy,x2:W,y2:gy},back);" +
+  "el('ellipse',{cx:W/2,cy:H/2,rx:W*.46,ry:H*.42,fill:'url(#'+gid+')'},back);" +
+  "for(var ci=0;ci<3;ci++){var yy=H*(.72+ci*.09);el('path',{class:'wm-contour',d:'M'+(-W*.05)+' '+yy+' C '+(W*.3)+' '+(yy-H*.13)+' '+(W*.55)+' '+(yy+H*.05)+' '+(W*.78)+' '+(yy-H*.1)+' S '+(W*1.02)+' '+(yy-H*.04)+' '+(W*1.05)+' '+(yy-H*.02)},back);}" +
+  "var dots=[].slice.call(svg.querySelectorAll('.orion__dot,.ly__dot'));" +
+  "var xs=dots.map(function(d){return +d.getAttribute('cx')}),ys=dots.map(function(d){return +d.getAttribute('cy')});" +
+  "var minX=Math.min.apply(null,xs),maxX=Math.max.apply(null,xs),minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);" +
+  "var px=(maxX-minX)*.16+14,py=(maxY-minY)*.12+14;" +
+  "var terr=[[minX-px,(minY+maxY)/2],[minX-px*.4,minY-py],[(minX+maxX)/2,minY-py*1.25],[maxX+px*.5,minY-py*.5],[maxX+px,(minY+maxY)/2],[maxX+px*.4,maxY+py],[(minX+maxX)/2,maxY+py*1.2],[minX-px*.5,maxY+py*.6]];" +
+  "el('polygon',{class:'wm-territory',points:terr.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')},back);" +
+  "lines.forEach(function(p){var m=/M([\\d.]+) ([\\d.]+)L([\\d.]+) ([\\d.]+)/.exec(p.getAttribute('d')||'');if(!m)return;var x1=+m[1],y1=+m[2],x2=+m[3],y2=+m[4],mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1;p.setAttribute('d','M'+x1+' '+y1+' Q '+(mx-dy*.14).toFixed(1)+' '+(my+dx*.14).toFixed(1)+' '+x2+' '+y2);p.classList.add('wm-route');});" +
+  "var isLy=!!svg.querySelector('.ly__l');" +
+  "var labels=AR?['نقطة البداية','السوق','قلب العملية','التوسع','السيطرة']:['Starting point','The market','Heart of the operation','Expansion','Control'];" +
+  "var codes=['01 / ENTRY','02 / MARKET','03 / CORE','04 / EXPAND','05 / CONTROL'];" +
+  "var order=isLy?[4,3,2,0,5]:[];" +
+  "svg.querySelectorAll('.orion__spk,.ly__spk').forEach(function(p,idx){var m=/M([\\d.]+) ([\\d.]+)H([\\d.]+)M([\\d.]+) ([\\d.]+)V([\\d.]+)/.exec(p.getAttribute('d')||'');if(!m)return;var cx=+m[4],cy=+m[2],r=Math.max(7,(+m[3]-+m[1])*.42);var g=el('g',{class:'wm-pinwrap','aria-hidden':'true'});p.parentNode.insertBefore(g,p);el('circle',{class:'wm-ring',cx:cx,cy:cy,r:r*1.55},g);el('circle',{class:'wm-pin',cx:cx,cy:cy,r:r},g);el('circle',{class:'wm-core',cx:cx,cy:cy,r:Math.max(2.2,r*.34)},g);p.remove();});" +
+  "if(isLy){var groups=svg.querySelectorAll('.ly__s');order.forEach(function(gi,li){var grp=groups[gi];if(!grp)return;var dot=grp.querySelector('.ly__dot');if(!dot)return;var cx=+dot.getAttribute('cx'),cy=+dot.getAttribute('cy');var t=el('text',{class:'wm-label','text-anchor':'middle',x:cx,y:cy+30,'font-size':li===2?15:13},grp);t.textContent=labels[li];var c2=el('text',{class:'wm-code','text-anchor':'middle',x:cx,y:cy+45,'font-size':8.5},grp);c2.textContent=codes[li];});" +
+  "var king=el('text',{class:'wm-king','text-anchor':'middle',x:(minX+maxX)/2,y:(minY+maxY)/2+16,'font-size':Math.max(34,W*.13),'aria-hidden':'true'},svg);king.textContent='\\u265A';}" +
+  "});" +
   "document.querySelectorAll('.cs__spark').forEach(function(p){try{var b=p.getBBox();if(b.width)p.setAttribute('d',ring(b.x+b.width/2,b.y+b.height/2,Math.max(3,b.width/2)));}catch(e){}});" +
   "document.querySelectorAll('.eco__comet').forEach(function(p){p.classList.add('mafia-coin-trail');});" +
   "}catch(e){}})();</script>";
@@ -427,17 +471,19 @@ const SPACE_LABELS: Array<[string, string]> = [
   ["كوكبة القيثارة", "شبكة العصابة"],
   ["Orion constellation", "Gang influence map"],
   ["Lyra constellation", "Gang network"],
-  ["أفق الحدث", "حلقة الدخان"],
-  ["قرص التراكم", "دائرة النفوذ"],
+  ["أفق الحدث", "حدود النفوذ"],
+  ["قرص التراكم", "مسارات الإمداد"],
   ["ثقب أسود", "قلب العملية"],
-  ["Event horizon", "Smoke ring"],
-  ["Accretion disk", "Influence ring"],
+  ["Event horizon", "Territory boundary"],
+  ["Accretion disk", "Supply routes"],
   ["Black hole", "Heart of the operation"],
   ["A black hole", "Heart of the operation"],
   ["black hole", "heart of the operation"],
-  ["event horizon", "smoke ring"],
-  ["accretion disk", "influence ring"],
-  ["نجم الجدي، نجم الشمال", "مركز النفوذ"],
+  ["event horizon", "territory boundary"],
+  ["accretion disk", "supply routes"],
+  ["نجم الجدي، نجم الشمال", "قلب العملية"],
+  ["النسر الواقع", "قلب العملية"],
+  ["Vega", "Heart of the operation"],
   ["نجم الجدي", "مركز النفوذ"],
   ["نجم الشمال", "مركز النفوذ"],
   ["Polaris, the North Star", "Center of influence"],
@@ -449,6 +495,215 @@ const SPACE_LABELS: Array<[string, string]> = [
   ["Constellation", "Influence map"],
 ];
 
+
+// Luxury mafia war map replacing the About black-hole canvas entirely:
+// territory boundary, planning grid/contours, animated supply routes,
+// pulsing planning pins, chess king at the core, cigar smoke + embers.
+// Same canvas, size, placement, frame throttle, pointer parallax and
+// reduced-motion behaviour as the original animation.
+const WARMAP_CANVAS = `(function warmap() {
+    var box = d.querySelector('[data-bhole]');
+    if (!box) return;
+    var c = box.querySelector('canvas');
+    if (!c || !c.getContext) return;
+    var x = c.getContext('2d');
+    var L1 = box.getAttribute('data-l1') || '', L2 = box.getAttribute('data-l2') || '';
+    var labels = AR
+      ? ['نقطة البداية', 'السوق', 'قلب العملية', 'التوسع', 'السيطرة']
+      : ['Starting point', 'The market', 'Heart of the operation', 'Expansion', 'Control'];
+    var codes = ['01 / ENTRY', '02 / MARKET', '03 / CORE', '04 / EXPAND', '05 / CONTROL'];
+    var pinAt = [[.13, .74], [.33, .4], [.52, .58], [.73, .3], [.88, .68]];
+    var w = 0, h = 0, dpr = 1, on = false, raf = 0, last = 0, born0 = 0;
+    var ox = 0, oy = 0, tx = 0, ty = 0, embers = [], burst = [], lastSpawn = 0;
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function size() {
+      var rc = c.getBoundingClientRect();
+      if (!rc.width) return false;
+      dpr = Math.min(W.devicePixelRatio || 1, 2);
+      w = rc.width; h = rc.height;
+      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      embers = [];
+      for (var i = 0; i < 70; i++) embers.push({ x: rnd(0, w), y: rnd(0, h), m: rnd(.5, 1.5), a: rnd(.25, .9), v: rnd(.08, .3), ph: rnd(0, 6.28) });
+      return true;
+    }
+    function pin(i) { return [pinAt[i][0] * w + ox * .4, pinAt[i][1] * h + oy * .4]; }
+    function route(pts, t, alpha, width) {
+      x.save(); x.globalAlpha = alpha; x.strokeStyle = '#f17f21'; x.lineWidth = width;
+      x.lineCap = 'round'; x.setLineDash([1, 8]); x.lineDashOffset = still ? 0 : -t * .02;
+      x.shadowColor = 'rgba(241,127,33,.75)'; x.shadowBlur = 6;
+      x.beginPath(); x.moveTo(pts[0][0], pts[0][1]);
+      for (var i = 1; i < pts.length; i++) {
+        var mx = (pts[i - 1][0] + pts[i][0]) / 2, my = (pts[i - 1][1] + pts[i][1]) / 2;
+        x.quadraticCurveTo(pts[i - 1][0], pts[i - 1][1], mx, my);
+      }
+      x.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]); x.stroke(); x.restore();
+    }
+    function draw(t, dt) {
+      if (!born0) born0 = t;
+      var bn = still ? 1 : Math.min(1, (t - born0) / 1800);
+      bn = 1 - Math.pow(1 - bn, 3);
+      ox += (tx - ox) * Math.min(1, .05 * dt); oy += (ty - oy) * Math.min(1, .05 * dt);
+      var sc = w / 400, i;
+      x.globalCompositeOperation = 'source-over';
+      x.clearRect(0, 0, w, h);
+      // Warm central glow + drifting cigar smoke.
+      var glow = x.createRadialGradient(w * .52, h * .52, 0, w * .52, h * .52, w * .55);
+      glow.addColorStop(0, 'rgba(241,127,33,' + (.16 * bn) + ')');
+      glow.addColorStop(1, 'rgba(241,127,33,0)');
+      x.fillStyle = glow; x.fillRect(0, 0, w, h);
+      for (i = 0; i < 3; i++) {
+        var sx = w * (.25 + i * .26) + (still ? 0 : Math.sin(t * .00022 + i * 2.1) * w * .035) + ox,
+            sy = h * (.3 + i * .2) + (still ? 0 : Math.cos(t * .00018 + i * 1.7) * h * .03) + oy;
+        var sm = x.createRadialGradient(sx, sy, 0, sx, sy, w * .3);
+        sm.addColorStop(0, 'rgba(255,190,140,' + (.07 * bn) + ')');
+        sm.addColorStop(1, 'rgba(255,190,140,0)');
+        x.fillStyle = sm; x.fillRect(sx - w * .3, sy - w * .3, w * .6, w * .6);
+      }
+      // Planning grid.
+      x.save(); x.globalAlpha = bn; x.strokeStyle = 'rgba(241,127,33,.07)'; x.lineWidth = 1;
+      x.beginPath();
+      for (var gx = 0; gx <= w; gx += Math.max(24, w / 12)) { x.moveTo(gx + ox * .2, 0); x.lineTo(gx + ox * .2, h); }
+      for (var gy = 0; gy <= h; gy += Math.max(24, h / 10)) { x.moveTo(0, gy + oy * .2); x.lineTo(w, gy + oy * .2); }
+      x.stroke();
+      // Contours.
+      x.strokeStyle = 'rgba(245,161,92,.16)';
+      for (i = 0; i < 3; i++) {
+        var yy = h * (.74 + i * .09);
+        x.beginPath(); x.moveTo(-w * .05, yy);
+        x.bezierCurveTo(w * .3, yy - h * .13, w * .55, yy + h * .05, w * .78, yy - h * .1);
+        x.bezierCurveTo(w * .92, yy - h * .16, w * 1.02, yy - h * .04, w * 1.05, yy - h * .02);
+        x.stroke();
+      }
+      // Territory boundary.
+      var terr = [[.05, .8], [.2, .3], [.46, .14], [.76, .24], [.96, .8], [.68, .95], [.3, .92]];
+      x.beginPath();
+      terr.forEach(function (p, j) {
+        var X = p[0] * w + ox * .3, Y = p[1] * h + oy * .3;
+        if (j === 0) x.moveTo(X, Y); else x.lineTo(X, Y);
+      });
+      x.closePath();
+      x.fillStyle = 'rgba(241,127,33,.045)'; x.fill();
+      x.strokeStyle = 'rgba(241,127,33,.6)'; x.lineWidth = 1.3;
+      x.setLineDash([2, 7]); x.lineDashOffset = still ? 0 : -t * .008; x.stroke(); x.setLineDash([]);
+      x.restore();
+      // Supply routes + travelling embers.
+      var pts = pinAt.map(function (_, j) { return pin(j); });
+      route(pts, t, bn, 2 * sc);
+      route([pts[1], [(pts[1][0] + pts[3][0]) / 2, h * .2 + oy * .4], pts[3]], t, bn * .75, 1.5 * sc);
+      if (!still) {
+        for (i = 0; i < pts.length - 1; i++) {
+          var u = ((t * .00012) + i * .27) % 1;
+          var ex = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u,
+              ey = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u - Math.sin(u * 3.1416) * h * .035;
+          x.save(); x.globalAlpha = bn; x.fillStyle = '#ffb37a';
+          x.shadowColor = 'rgba(241,127,33,.9)'; x.shadowBlur = 9;
+          x.beginPath(); x.arc(ex, ey, 2.2 * sc, 0, 6.2832); x.fill(); x.restore();
+        }
+      }
+      // Chess king at the core.
+      var core = pts[2];
+      x.save(); x.globalAlpha = bn; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.font = Math.round(w * .17) + 'px serif';
+      x.shadowColor = 'rgba(241,127,33,.65)'; x.shadowBlur = 22;
+      x.fillStyle = 'rgba(255,244,230,.94)';
+      x.fillText('\\u265A', core[0], core[1] - h * .085);
+      x.restore();
+      // Planning pins + labels.
+      var fs = AR ? Math.max(11, Math.min(14, w * .034)) : Math.max(10, Math.min(12.5, w * .03));
+      x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+      for (i = 0; i < pts.length; i++) {
+        var P = pts[i], r = (i === 2 ? 13 : 10) * sc, pulse = still ? .5 : (Math.sin(t * .0022 + i * 1.3) + 1) / 2;
+        x.save(); x.globalAlpha = bn;
+        x.strokeStyle = 'rgba(241,127,33,' + (.55 - pulse * .35) + ')'; x.lineWidth = 1.4;
+        x.beginPath(); x.arc(P[0], P[1], r * (1.35 + pulse * .55), 0, 6.2832); x.stroke();
+        x.fillStyle = '#0a0705'; x.strokeStyle = '#f5a15c'; x.lineWidth = 1.6;
+        x.beginPath(); x.arc(P[0], P[1], r, 0, 6.2832); x.fill(); x.stroke();
+        x.fillStyle = '#f17f21'; x.shadowColor = 'rgba(241,127,33,.9)'; x.shadowBlur = 8;
+        x.beginPath(); x.arc(P[0], P[1], r * .36, 0, 6.2832); x.fill();
+        x.shadowBlur = 0;
+        x.font = (AR ? '800 ' : '700 ') + fs + 'px ' + (AR ? 'Cairo, sans-serif' : 'Poppins, sans-serif');
+        x.fillStyle = '#fff';
+        x.fillText(labels[i], P[0], P[1] + r + fs + 5);
+        x.font = '600 ' + Math.max(7.5, fs * .68) + 'px Poppins, sans-serif';
+        x.fillStyle = 'rgba(216,163,126,.9)';
+        x.fillText(codes[i], P[0], P[1] + r + fs * 2 + 7);
+        x.restore();
+      }
+      // Rising embers.
+      x.save(); x.globalCompositeOperation = 'lighter';
+      for (i = 0; i < embers.length; i++) {
+        var e = embers[i];
+        if (!still) { e.y -= e.v * dt; e.x += Math.sin(t * .001 + e.ph) * .12 * dt; if (e.y < -4) { e.y = h + 4; e.x = rnd(0, w); } }
+        x.fillStyle = 'rgba(255,190,140,' + (e.a * bn * .8).toFixed(3) + ')';
+        x.beginPath(); x.arc(e.x + ox * .5, e.y + oy * .5, e.m, 0, 6.2832); x.fill();
+      }
+      for (i = burst.length - 1; i >= 0; i--) {
+        var b = burst[i];
+        b.x += b.vx * dt; b.y += b.vy * dt; b.vy -= .012 * dt; b.life += dt;
+        if (b.life > 55) { burst.splice(i, 1); continue; }
+        x.fillStyle = 'rgba(255,179,122,' + Math.max(0, .9 - b.life / 60).toFixed(3) + ')';
+        x.beginPath(); x.arc(b.x, b.y, b.m, 0, 6.2832); x.fill();
+      }
+      x.restore();
+      // Territory / route captions.
+      x.save(); x.globalAlpha = bn * .85; x.textAlign = 'center';
+      x.font = '600 ' + Math.max(8, fs * .72) + 'px Poppins, sans-serif';
+      x.fillStyle = 'rgba(216,163,126,.95)';
+      if (L1) x.fillText(AR ? L1 : L1.toUpperCase(), w * .5, h * .07);
+      if (L2) x.fillText(AR ? L2 : L2.toUpperCase(), w * .5, h * .985);
+      x.restore();
+    }
+    function frame(t) {
+      raf = 0;
+      if (!on) return;
+      if (last && t - last < 28) { raf = requestAnimationFrame(frame); return; }
+      var dt = last ? Math.min(50, t - last) / 16.7 : 1;
+      last = t;
+      draw(t, dt);
+      raf = requestAnimationFrame(frame);
+    }
+    function go(v) {
+      on = v;
+      if (still) { if (v && w) draw(performance.now(), 0); return; }
+      if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+    }
+    function ptr(e) {
+      if (!w) return;
+      var rc = c.getBoundingClientRect(), mx = e.clientX - rc.left - w / 2, my = e.clientY - rc.top - h / 2;
+      if (Math.abs(mx) > w * 1.6 || Math.abs(my) > h * 1.6) { tx = ty = 0; return; }
+      tx = Math.max(-1, Math.min(1, mx / w)) * -26; ty = Math.max(-1, Math.min(1, my / h)) * -18;
+      if (still || !on) return;
+      var now = performance.now();
+      if (Math.abs(mx) < w * .55 && Math.abs(my) < h * .6 && now - lastSpawn > 60) {
+        lastSpawn = now;
+        burst.push({ x: mx + w / 2, y: my + h / 2, vx: rnd(-.4, .4), vy: rnd(-.9, -.3), m: rnd(.8, 1.8), life: 0 });
+        if (burst.length > 90) burst.splice(0, burst.length - 90);
+      }
+    }
+    function burstAt(e) {
+      if (still || !w) return;
+      var rc = c.getBoundingClientRect(), mx = e.clientX - rc.left, my = e.clientY - rc.top;
+      for (var n = 0; n < 14; n++) {
+        var a = Math.random() * 6.2832, sp = rnd(.4, 1.7);
+        burst.push({ x: mx, y: my, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - .5, m: rnd(.8, 2), life: 0 });
+      }
+    }
+    function start() {
+      if (!size()) return;
+      W.addEventListener('pointermove', ptr, { passive: true });
+      box.addEventListener('pointerdown', burstAt, { passive: true });
+      var rz;
+      W.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { var ow = w; size(); if (still || w !== ow) go(on); }, 180); }, { passive: true });
+      var vis = true;
+      d.addEventListener('visibilitychange', function () { go(!d.hidden && vis); });
+      if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { if (still) go(on); });
+      if (IO) new IntersectionObserver(function (en) { vis = en[0].isIntersecting; go(vis && !d.hidden); }, { threshold: 0 }).observe(c);
+      else go(true);
+    }
+    if (d.readyState === 'complete') start(); else W.addEventListener('load', start, { once: true });
+  })();`;
+
 export function swapMafiaAnimationText(text: string): string {
   let out = text;
   for (const [from, to] of SPACE_LABELS) out = out.split(from).join(to);
@@ -459,7 +714,22 @@ export function swapMafiaAnimationText(text: string): string {
   );
   if (out.includes("</head>") && !out.includes("data-trio-mafia-animation"))
     out = out.replace("</head>", `${MAFIA_CSS}</head>`);
-  if (out.includes("</body>") && !out.includes("mafia-smoke-ring"))
+  out = out.replace(
+    /<svg class="(?:gangseal|bhole)__fb"[\s\S]*?<\/svg>/,
+    '<svg class="gangseal__fb mafia-warmap" viewBox="0 0 400 320" aria-hidden="true" focusable="false">' +
+      '<defs><radialGradient id="wmFbGlow"><stop offset="0" stop-color="#f17f21" stop-opacity=".28"/><stop offset="1" stop-color="#f17f21" stop-opacity="0"/></radialGradient></defs>' +
+      '<ellipse cx="200" cy="160" rx="190" ry="140" fill="url(#wmFbGlow)"/>' +
+      '<polygon class="wm-territory" points="36,238 96,84 208,42 330,78 372,232 248,292 92,282"/>' +
+      '<path class="wm-contour" d="M10 262 C110 205 190 268 285 205 S375 140 395 165"/>' +
+      '<path fill="none" stroke="#f17f21" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 8" d="M62 232 C110 190 132 168 156 148 C185 172 198 184 214 192 C252 158 282 140 306 130 C330 160 344 192 350 220"/>' +
+      '<text class="wm-king" text-anchor="middle" x="214" y="200" font-size="54">\u265A</text>' +
+      '<g><circle class="wm-ring" cx="62" cy="232" r="17"/><circle class="wm-pin" cx="62" cy="232" r="10"/><circle class="wm-core" cx="62" cy="232" r="3.6"/></g>' +
+      '<g><circle class="wm-ring" cx="156" cy="148" r="18"/><circle class="wm-pin" cx="156" cy="148" r="11"/><circle class="wm-core" cx="156" cy="148" r="4"/></g>' +
+      '<g><circle class="wm-ring" cx="214" cy="192" r="24"/><circle class="wm-pin" cx="214" cy="192" r="14"/><circle class="wm-core" cx="214" cy="192" r="5"/></g>' +
+      '<g><circle class="wm-ring" cx="306" cy="130" r="17"/><circle class="wm-pin" cx="306" cy="130" r="10"/><circle class="wm-core" cx="306" cy="130" r="3.6"/></g>' +
+      '<g><circle class="wm-ring" cx="350" cy="220" r="16"/><circle class="wm-pin" cx="350" cy="220" r="10"/><circle class="wm-core" cx="350" cy="220" r="3.6"/></g></svg>',
+  );
+  if (out.includes("</body>") && !out.includes("wm-pinwrap"))
     out = out.replace("</body>", `${MAFIA_JS}</body>`);
   // fx.js: background sky/nebula/galaxy/meteors -> cigar smoke, embers,
   // influence-map nodes/lines and falling coin trails. Same particle
@@ -535,31 +805,10 @@ export function swapMafiaAnimationText(text: string): string {
       .replaceAll("stars", "embers")
       .replaceAll("c.className = 'sky'", "c.className = 'sky mafia-smoke'");
   }
-  // About hero black hole -> rotating smoke ring / smoke ring around a
-  // dark center with orange ember orbit. Same canvas, size, placement,
-  // particle counts and timing; palette and ring become mafia orange.
-  if (out.includes("data-bhole") || out.includes("function bhole()") || out.includes("(function bhole()")) {
-    out = out
-      .replace(
-        /if \(k < \.45\) \{ u = k \/ \.45; r = 243 - 93 \* u; g = 255; b = 248 - 43 \* u; \}\n      else \{ u = \(k - \.45\) \/ \.55; r = 150 - 110 \* u; g = 255 - 22 \* u; b = 205 - 65 \* u; \}/,
-        "if (k < .45) { u = k / .45; r = 255 - 14 * u; g = 214 - 87 * u; b = 168 - 135 * u; }\n      else { u = (k - .45) / .55; r = 241 - 24 * u; g = 127 - 21 * u; b = 33 + 20 * u; }",
-      )
-      .replaceAll("rgba(230,238,234,", "rgba(255,190,140,")
-      .replaceAll("rgba(225,235,230,", "rgba(255,180,120,")
-      .replaceAll("rgba(200,212,206,", "rgba(217,106,53,")
-      .replaceAll("rgba(235,242,238,", "rgba(255,190,140,")
-      .replaceAll("rgba(190,202,196,", "rgba(217,106,53,")
-      .replaceAll("rgba(244,255,249,", "rgba(255,214,168,")
-      .replaceAll("rgba(235,255,245,", "rgba(255,190,140,")
-      .replaceAll("rgba(225,245,235,", "rgba(255,190,140,")
-      .replaceAll("'#8f9994'", "'#d9a06b'")
-      // Rotating dashed smoke ring + tick marks around dark center.
-      .replace(
-        "x.globalAlpha = 1;\n      for (i = 0; i < parts.length; i++) {\n        P = parts[i];\n        if (Math.sin(P.p) > 0) continue;",
-        "x.globalAlpha = 1;\n      x.save(); x.translate(cx, cy); x.rotate(still ? 0 : t * .00012); x.lineCap = 'round'; for (var sa = 0; sa < 3; sa++) { x.strokeStyle = 'rgba(241,127,33,' + (.34 - sa * .08) + ')'; x.lineWidth = (1.5 - sa * .3) * sc; x.beginPath(); x.arc(0, 0, R * (1.2 + sa * .11), sa * 2.1, sa * 2.1 + 3.9); x.stroke(); } x.restore(); x.save(); x.translate(cx, cy); x.strokeStyle = 'rgba(255,190,140,.5)'; x.lineWidth = 1.1 * sc; x.lineCap = 'round'; var kw = R * .34; x.beginPath(); x.moveTo(0, -kw * 1.55); x.lineTo(0, -kw * .75); x.moveTo(-kw * .5, -kw * 1.15); x.lineTo(kw * .5, -kw * 1.15); x.moveTo(-kw * .82, kw * 1.05); x.quadraticCurveTo(-kw * .55, -kw * .25, 0, -kw * .62); x.quadraticCurveTo(kw * .55, -kw * .25, kw * .82, kw * 1.05); x.closePath(); x.stroke(); x.beginPath(); x.moveTo(-kw * 1.05, kw * 1.32); x.lineTo(kw * 1.05, kw * 1.32); x.stroke(); x.restore();\n      for (i = 0; i < parts.length; i++) {\n        P = parts[i];\n        if (Math.sin(P.p) > 0) continue;",
-      )
-      .replaceAll("bhole", "gangseal")
-      .replaceAll("data-gangseal", "data-bhole");
+  // About hero: black-hole/accretion geometry removed entirely and
+  // replaced with the luxury mafia war map (same canvas/presentation).
+  if (out.includes("(function bhole()")) {
+    out = out.replace(/\(function bhole\(\) \{[\s\S]*?\}\)\(\);/, WARMAP_CANVAS);
   }
   // About globe -> influence map: orange nodes/arcs, same motion.
   out = out
@@ -567,7 +816,7 @@ export function swapMafiaAnimationText(text: string): string {
     .replaceAll("rgba(200,204,210,0.38)", "rgba(241,127,33,0.45)");
   // Version-bump animation JS so cached space shapes never return.
   out = out
-    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-mafia-20261222")
+    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-warmap-20261222")
     .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-mafia-20261222");
   return out;
 }
