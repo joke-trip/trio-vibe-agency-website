@@ -77,7 +77,7 @@ describe("dark media exact migration preview", () => {
   it("swaps Dark Media identity for Trio Vibe everywhere", async () => {
     const env = envWith({
       "dark-media-exact/v1/pages/ar/index.html":
-        '<html><head><title>دارك ميديا | Dark Media</title><link rel="canonical" href="https://dark-media-agency.net/ar/"><meta property="og:url" content="https://dark-media-agency.net/ar/"><meta name="twitter:site" content="@Dark_Media_SMMA"></head><body><a href="https://dark-media-agency.net/ar/services/">خدمات دارك ميديا</a><a href="mailto:contact@dark-media-agency.net">contact@dark-media-agency.net</a><a href="https://www.facebook.com/DarkMediaSMMA/">fb</a><a href="https://www.instagram.com/dark_media_smma/">ig</a><a href="https://x.com/Dark_Media_SMMA">x</a><a href="https://www.tiktok.com/@dark_media_agency">tt</a><img alt="Dark Media hostinger-partner-dark-media.webp"></body></html>',
+        '<html><head><title>دارك ميديا | Dark Media</title><link rel="canonical" href="https://dark-media-agency.net/ar/"><meta property="og:url" content="https://dark-media-agency.net/ar/"><meta name="twitter:site" content="@Dark_Media_SMMA"></head><body><a href="https://dark-media-agency.net/ar/services/">خدمات دارك ميديا</a><a href="mailto:contact@dark-media-agency.net">contact@dark-media-agency.net</a><a href="https://www.facebook.com/DarkMediaSMMA/">fb</a><a href="https://www.instagram.com/dark_media_smma/">ig</a><a href="https://x.com/Dark_Media_SMMA">x</a><a href="https://www.tiktok.com/@dark_media_agency">tt</a><a href="tel:+201004465716">+20 100 446 5716</a><a href="https://wa.me/201004465716">wa</a><img alt="Dark Media hostinger-partner-dark-media.webp"></body></html>',
     });
     const res = await darkMediaMigrationFetch(
       new Request("https://dark-media-exact-migration-preview.example/ar/"),
@@ -93,6 +93,10 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("https://www.facebook.com/profile.php?id=61591493924708");
     expect(html).toContain("https://www.instagram.com/triio_vibe/");
     expect(html).toContain("hostinger-partner-trio-vibe.webp");
+    expect(html).toContain("tel:+201094262726");
+    expect(html).toContain("wa.me/201094262726");
+    expect(html).toContain("+20 109 426 2726");
+    expect(html).not.toContain("1004465716");
     for (const variant of ["Dark Media", "دارك ميديا", "DarkMedia", "dark_media", "dark-media-agency.net", "x.com/", "tiktok.com"]) {
       expect(html).not.toContain(variant);
     }

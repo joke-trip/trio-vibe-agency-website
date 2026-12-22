@@ -132,6 +132,17 @@ export function swapIdentityText(text: string, previewOrigin: string): string {
   const PLACEHOLDER = "\u0000PREVIEW_ORIGIN\u0000";
   let out = text.split(previewOrigin).join(PLACEHOLDER);
   out = out
+    // All contact numbers -> old Trio number 01094262726
+    // (+201094262726 in tel/wa.me/international contexts).
+    .replace(/wa\.me\/\+?20\d{10}/g, "wa.me/201094262726")
+    .replace(/api\.whatsapp\.com\/send\?phone=\+?20\d{10}/g, "api.whatsapp.com/send?phone=201094262726")
+    .replace(/tel:\+?20\d{10}/g, "tel:+201094262726")
+    .replace(/tel:01\d{9}/g, "tel:+201094262726")
+    .replaceAll("+201004465716", "+201094262726")
+    .replaceAll("201004465716", "201094262726")
+    .replaceAll("+20 100 446 5716", "+20 109 426 2726")
+    .replaceAll("0100 446 5716", "0109 426 2726")
+    .replaceAll("01004465716", "01094262726")
     // Remove X/TikTok social anchors + twitter:site meta (no Trio accounts).
     .replace(/<a\b[^>]*href="https:\/\/(?:www\.)?(?:x\.com\/Dark_Media_SMMA|tiktok\.com\/@dark_media_agency)\/?"[^>]*>[\s\S]*?<\/a>/g, "")
     .replace(/<meta name="twitter:site" content="@Dark_Media_SMMA">/g, "")
