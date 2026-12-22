@@ -287,7 +287,7 @@ export function stripBranchesText(text: string): string {
     .replaceAll("Where are your offices?", "How do we meet?")
     .replaceAll("أين تقع مكاتبكم؟", "كيف نجتمع؟")
     .replace(
-      /We have three branches in Cairo: Abbas El-Akkad Street in Nasr City, 29 El-Zeiny Street in Hadayek El-Kobba, and Emarat Qureish in Nasr City\. Each branch page shows its address, map and opening hours\. Customer service answers/g,
+      /We have three branches in Cairo:[\s\S]{0,400}?opening hours\. Customer service answers/g,
       "We work fully online and meet over video calls from wherever you are. Customer service answers",
     )
     .replace(
