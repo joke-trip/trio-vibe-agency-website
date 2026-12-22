@@ -725,6 +725,60 @@ export function swapMafiaAnimationText(text: string): string {
   return out;
 }
 
+// About clean rebuild (2026-12-22, device-browser defects): ONE war-table
+// scene only. The fixed sky canvas (cream/orange overlays), habits
+// constellation figure, team globe canvas, leaking Lyr labels and the
+// line-split heading reveal are removed/neutralised on About only, so
+// Arabic type settles clean, nothing covers content, and no right-edge
+// cropping or duplicate scene can stack. Other pages are untouched.
+const ABOUT_CLEAN_CSS =
+  "<style data-trio-about-clean>" +
+  "html,body{overflow-x:clip!important;background:#050605!important}" +
+  ".sky,.phero::before{display:none!important}" +
+  ".hdr{background:rgba(5,6,5,.94)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)!important}" +
+  ".ftr{background:#050605!important;color:#cfd6d2!important}" +
+  "[data-reveal]{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}" +
+  ".phero__t,.sh__t,.cta-band__t{line-height:1.35!important;letter-spacing:0!important;overflow:visible!important}" +
+  "html[lang=en] .phero__t,html[lang=en] .sh__t,html[lang=en] .cta-band__t{line-height:1.08!important}" +
+  ".pl{display:block!important;overflow:visible!important;padding-bottom:.08em!important}" +
+  ".pl>span{display:block!important;animation:none!important;transform:none!important;background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}" +
+  ".pl--2>span{color:#f17f21!important}.pl--3>span{color:#f3f5f4!important}" +
+  ".wrap{max-width:1280px!important;padding-inline:clamp(20px,5vw,64px)!important;box-sizing:border-box!important}" +
+  ".bhole:has(.wt-scene){position:relative!important;inset:auto!important;left:auto!important;right:auto!important;transform:none!important;width:100%!important;max-width:100%!important;margin:36px 0 0!important;overflow:visible!important}" +
+  ".wt-scene{width:100%!important;height:clamp(340px,52vw,620px)!important;background:transparent!important;-webkit-mask-image:radial-gradient(120% 105% at 50% 45%,#000 58%,transparent 98%);mask-image:radial-gradient(120% 105% at 50% 45%,#000 58%,transparent 98%)}" +
+  ".habits{grid-template-columns:1fr!important}.habits__sky{display:none!important}" +
+  ".habit__g{display:none!important}" +
+  ".tglobe{max-width:min(100%,560px)!important;overflow:visible!important}.tglobe__c{display:none!important}" +
+  ".tglobe__core{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:auto!important;margin:0 auto!important}" +
+  ".tglobe__orbit{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;animation:none!important;display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px!important;margin-top:16px!important}" +
+  ".tglobe__chip{position:static!important;transform:none!important}.tglobe__chip>span{animation:none!important;white-space:normal!important;text-align:center}" +
+  ".stack,.tools{flex-wrap:wrap!important;max-width:100%!important;box-sizing:border-box!important}" +
+  "@media(max-width:640px){.wt-scene{height:78vw!important;min-height:300px!important}.phero__t{font-size:clamp(34px,10vw,48px)!important}.sh__t{font-size:clamp(28px,8vw,40px)!important}}" +
+  "</style>";
+
+export function swapAboutCleanText(text: string, pathname: string): string {
+  if (!/^\/(?:ar\/)?about\/?$/.test(pathname)) return text;
+  let out = text;
+  // Remove the habits constellation figure and team globe canvas: the
+  // war-table hero is the only scene on About.
+  out = out
+    .replace(/<figure class="habits__sky"[\s\S]*?<\/figure>/, "")
+    .replace(/<canvas class="tglobe__c"[^>]*><\/canvas>/, "")
+    // Leaking star labels next to every habit row.
+    .replace(/<span class="habit__g"[^>]*>[^<]*<\/span>/g, "")
+    .replace(/[αβγδεζ]\s*Lyr/g, "");
+  if (out.includes("</head>") && !out.includes("data-trio-about-clean"))
+    out = out.replace("</head>", `${ABOUT_CLEAN_CSS}</head>`);
+  // Remove the fixed sky canvas element if fx.js already added it in a
+  // cached DOM snapshot; CSS above also hides it before paint settles.
+  if (out.includes("</body>") && !out.includes("data-trio-about-clean-js"))
+    out = out.replace(
+      "</body>",
+      "<script data-trio-about-clean-js>(function(){var s=document.querySelector('.sky');if(s)s.remove();})();</script></body>",
+    );
+  return out;
+}
+
 type R2Object = {
   body: ReadableStream;
   size: number;
@@ -976,7 +1030,8 @@ export async function darkMediaMigrationFetch(
       pathname === "/sitemap.xml" || pathname === "/robots.txt"
         ? "https://triovibe.agency"
         : url.origin;
-    const rewritten = swapMafiaAnimationText(
+    const rewritten = swapAboutCleanText(
+      swapMafiaAnimationText(
       stripBranchesText(
       swapGreenAccentText(
         swapIdentityText(
@@ -993,6 +1048,8 @@ export async function darkMediaMigrationFetch(
         ),
       ),
       ),
+      ),
+      pathname,
     );
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }

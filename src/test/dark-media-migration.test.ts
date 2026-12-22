@@ -238,7 +238,9 @@ describe("dark media exact migration preview", () => {
     expect(html).not.toContain("نقطة البداية");
     expect(html).not.toContain("السيطرة");
     expect(html).toContain(".bhole:has(.wt-scene)");
-    expect(html).toContain("width:100vw");
+    expect(html).toContain("data-trio-about-clean");
+    expect(html).toContain(".sky,.phero::before{display:none!important}");
+    expect(html).not.toContain("Lyr");
     // One luxury war-table scene only: no canvas/fallback pair to stack.
     expect(html.match(/class="wt-scene"/g)).toHaveLength(1);
     expect(html).toContain("/assets/img/trio-war-table-about-20261222.webp");
