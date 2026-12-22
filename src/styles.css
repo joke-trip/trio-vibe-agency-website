@@ -50,9 +50,9 @@
 
 :root {
   color-scheme: dark;
-  --background: oklch(14.5% 0.008 45);
+  --background: oklch(9% 0.004 45);
   --foreground: oklch(96.8% 0.004 60);
-  --card: oklch(18.5% 0.011 45);
+  --card: oklch(13.5% 0.006 45);
   --card-foreground: oklch(96.8% 0.004 60);
   --primary: oklch(72.3% 0.181 48.5);
   --primary-foreground: oklch(16% 0.02 45);
@@ -77,19 +77,19 @@
   --type-body: var(--font-body);
   --type-ar-display: var(--font-heading);
   --type-ar-body: var(--font-body);
-  --type-display-size: clamp(2.35rem, 7vw, 3.4rem);
-  --type-title-size: clamp(1.625rem, 4vw, 2.5rem);
+  --type-display-size: clamp(2.5rem, 7vw, 5.5rem);
+  --type-title-size: clamp(1.875rem, 4.4vw, 3.5rem);
   --type-card-title-size: 1.25rem;
   --type-list-title-size: 1.125rem;
-  --type-lead-size: 1.125rem;
+  --type-lead-size: 1.0625rem;
   --type-body-size: 1rem;
   --type-body-sm-size: 0.9375rem;
   --type-caption-size: 0.8125rem;
-  --type-eyebrow-size: 0.8125rem;
+  --type-eyebrow-size: 0.75rem;
   --type-button-size: 0.9375rem;
-  --motion-page-intro: 0.7s;
-  --motion-section-heading: 0.65s;
-  --motion-content-reveal: 0.55s;
+  --motion-page-intro: 1s;
+  --motion-section-heading: 0.9s;
+  --motion-content-reveal: 0.9s;
   --motion-interactive: 0.18s;
   --motion-stagger: 0.06s;
   --gradient-orange: linear-gradient(
@@ -109,8 +109,8 @@
   --muted-foreground: oklch(89% 0.01 60);
   --ease-premium: var(--ease-out);
   --brand-radius: 1.25rem;
-  --section-pad: clamp(1.25rem, 3.5vw, 2.25rem);
-  --card-radius: 1rem;
+  --section-pad: clamp(3.5rem, 7.5vw, 7rem);
+  --card-radius: 1.375rem;
   --card-shadow: 0 18px 42px -30px rgb(0 0 0/0.9);
   --header-offset: calc(7rem + env(safe-area-inset-top));
   --icon-btn: 2.75rem;
@@ -131,14 +131,14 @@
   --dur-slow: 0.45s;
   --dur-menu: 0.24s;
   --radius-input: 1rem;
-  --radius-panel: 1.25rem;
+  --radius-panel: 1.375rem;
   --radius-row: 0.75rem;
-  --control-h: 3rem;
-  --control-h-lg: 3.25rem;
+  --control-h: 2.875rem;
+  --control-h-lg: 3.375rem;
   /* Sections/Cards semantic layer (2026-12-17): few roles, one family. */
   --section-pad-compact: calc(var(--section-pad) * 0.55);
   --section-head-gap: 1rem;
-  --radius-card: 1.25rem;
+  --radius-card: 1.375rem;
   --radius-panel-lg: 1.75rem;
   --radius-tile: 1rem;
   --card-bg: var(--card);
@@ -150,9 +150,9 @@
   --shadow-card: 0 18px 42px -30px rgb(0 0 0 / 0.9);
   --shadow-featured: 0 24px 54px -28px oklch(72.3% 0.181 48.5 / 0.38);
   --shadow-board: 0 32px 90px -42px rgb(0 0 0 / 0.95);
-  --card-pad: 1.1rem;
-  --panel-pad: 1.5rem;
-  --grid-gap: 1rem;
+  --card-pad: clamp(1.375rem, 3vw, 2.25rem);
+  --panel-pad: clamp(1.5rem, 4vw, 3rem);
+  --grid-gap: clamp(1rem, 2vw, 1.5rem);
   /* --- Design-system harmonization (2026-12-19) ---------------------
      One token source per scale; existing semantic tokens above keep
      their values and now resolve through these scales where noted.
@@ -6819,4 +6819,427 @@ html.tab-hidden .hero-trio-figure {
   .hero-trio-smoke i {
     opacity: 0 !important;
   }
+}
+
+/* Gang cinematic motion (preview branch): sharp embers, manifesto
+   scroll-highlight, magic-card pointer glow. Black/orange only. */
+.gang-embers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.gang-manifesto {
+  padding-block: clamp(1.4rem, 4vw, 2.4rem);
+}
+.gang-manifesto-text {
+  margin-top: 0.6rem;
+  max-width: 44rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.35rem, 3.4vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.55;
+}
+html[dir="rtl"] .gang-manifesto-text {
+  line-height: 1.75;
+}
+.card-surface,
+.card-surface-soft,
+.card-accent,
+.panel-accent {
+  position: relative;
+}
+.card-surface::after,
+.card-surface-soft::after,
+.card-accent::after,
+.panel-accent::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(220 119 37/0.14),
+    transparent 65%
+  );
+}
+@media (hover: hover) {
+  .card-surface:hover::after,
+  .card-surface-soft:hover::after,
+  .card-accent:hover::after,
+  .panel-accent:hover::after {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gang-embers {
+    display: none;
+  }
+  .card-surface::after,
+  .card-surface-soft::after,
+  .card-accent::after,
+  .panel-accent::after {
+    transition: none;
+  }
+}
+
+/* === Gang restructure system (2026-12-20, preview branch) ===
+   One presentation family site-wide, techniques adapted from free
+   component classes (Magic UI pointer glow, React Bits electric
+   border / marquee, Aceternity tracing glow, Codrops scroll text).
+   Own CSS only; black/orange #DC7725; no copied code/content. */
+:root {
+  --container-gutter: 2rem;
+  --section-pad: clamp(2.2rem, 5vw, 4rem);
+  --section-pad-compact: clamp(1.4rem, 3vw, 2.2rem);
+  --section-head-gap: 1.1rem;
+  --section-head-gap-md: 1.6rem;
+  --type-title-size: clamp(1.55rem, 3.4vw, 2.35rem);
+  --type-card-title-size: 1.18rem;
+  --type-lead-size: 1.05rem;
+  --type-body-size: 0.98rem;
+  --type-eyebrow-size: 0.7rem;
+  --card-pad: 1.15rem;
+  --grid-gap: 1rem;
+}
+@media (min-width: 768px) {
+  :root {
+    --container-gutter: 3rem;
+    --card-pad: 1.35rem;
+    --grid-gap: 1.15rem;
+  }
+}
+html[dir="rtl"] .eyebrow {
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.eyebrow::before {
+  content: "";
+  width: 1.6rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #dc7725);
+  flex: none;
+}
+html[dir="rtl"] .eyebrow::before {
+  background: linear-gradient(270deg, transparent, #dc7725);
+}
+.type-title,
+.type-display {
+  letter-spacing: -0.01em;
+}
+html[dir="rtl"] .type-title,
+html[dir="rtl"] .type-display {
+  letter-spacing: 0;
+}
+.type-lead {
+  max-width: 42rem;
+}
+.section-rhythm {
+  padding-block: var(--section-pad);
+}
+/* Cards: one glass family, hairline top light, pointer glow,
+   electric travelling border on accent cards (desktop hover). */
+.card-surface,
+.card-surface-soft,
+.card-surface-inset,
+.card-accent,
+.card-accent-soft,
+.panel-accent,
+.panel-surface {
+  border-radius: 1.25rem;
+  background: linear-gradient(
+    165deg,
+    rgb(255 255 255/0.055),
+    rgb(255 255 255/0.015) 42%,
+    rgb(0 0 0/0.28)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255/0.07),
+    0 22px 48px -34px rgb(0 0 0/0.95);
+  transition:
+    transform 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out);
+}
+.card-accent,
+.panel-accent {
+  border-color: rgb(220 119 37/0.38);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-surface:hover,
+  .card-surface-soft:hover,
+  .card-accent:hover,
+  .card-accent-soft:hover {
+    transform: translateY(-4px);
+    border-color: rgb(220 119 37/0.55);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255/0.09),
+      0 30px 60px -34px rgb(0 0 0/0.95),
+      0 0 34px -18px rgb(220 119 37/0.8);
+  }
+}
+@property --gang-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.card-accent::before,
+.panel-accent::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--gang-angle),
+    transparent 0 68%,
+    #dc7725 82%,
+    #ffb37a 88%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.55;
+  animation: gang-border-travel 7s linear infinite;
+}
+@keyframes gang-border-travel {
+  to {
+    --gang-angle: 360deg;
+  }
+}
+/* Buttons: identical geometry AR/EN, sheen sweep, press feedback. */
+.btn-primary,
+.btn-secondary,
+.btn-chip,
+.btn-chip-active {
+  min-height: 3rem;
+  padding-inline: 1.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+.btn-primary::after,
+.btn-chip-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255/0.45) 50%, transparent 70%);
+  transform: translateX(-130%);
+  transition: transform 0.65s var(--ease-out);
+  pointer-events: none;
+}
+html[dir="rtl"] .btn-primary::after,
+html[dir="rtl"] .btn-chip-active::after {
+  transform: translateX(130%);
+}
+@media (hover: hover) {
+  .btn-primary:hover::after,
+  .btn-chip-active:hover::after {
+    transform: translateX(130%);
+  }
+  html[dir="rtl"] .btn-primary:hover::after,
+  html[dir="rtl"] .btn-chip-active:hover::after {
+    transform: translateX(-130%);
+  }
+}
+/* Inputs join the same family. */
+input,
+textarea,
+select {
+  border-radius: 1rem;
+}
+input:not([type="checkbox"]):not([type="radio"]),
+select {
+  min-height: 3rem;
+}
+/* Velocity marquee strip (sectors/countries), one line, no filler. */
+.gang-marquee {
+  overflow: hidden;
+  border-block: 1px solid rgb(220 119 37/0.28);
+  background: rgb(220 119 37/0.05);
+  padding-block: 0.65rem;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.gang-marquee-track {
+  display: flex;
+  gap: 2.2rem;
+  width: max-content;
+  white-space: nowrap;
+  font-family: var(--font-heading);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+  animation: gang-marquee-move 26s linear infinite;
+}
+.gang-marquee-track b {
+  color: #dc7725;
+  font-weight: 700;
+}
+@keyframes gang-marquee-move {
+  to {
+    transform: translateX(-50%);
+  }
+}
+html[dir="rtl"] .gang-marquee-track {
+  animation-direction: reverse;
+}
+/* Manifesto joins section rhythm; tracing line at its start edge. */
+.gang-manifesto {
+  position: relative;
+  padding-block: clamp(1.8rem, 4.5vw, 3rem);
+}
+.gang-manifesto::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 12%;
+  bottom: 12%;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, transparent, #dc7725, transparent);
+  opacity: 0.7;
+}
+.gang-manifesto .eyebrow,
+.gang-manifesto-text {
+  margin-inline-start: 1.1rem;
+}
+@media (max-width: 640px) {
+  .gang-manifesto-text {
+    font-size: clamp(1.22rem, 5.6vw, 1.45rem);
+  }
+  .btn-primary,
+  .btn-secondary {
+    padding-inline: 1.35rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gang-marquee-track,
+  .card-accent::before,
+  .panel-accent::before {
+    animation: none;
+  }
+  .card-surface,
+  .card-surface-soft,
+  .card-accent,
+  .card-accent-soft,
+  .panel-accent {
+    transition: none;
+  }
+  .btn-primary::after,
+  .btn-chip-active::after {
+    display: none;
+  }
+}
+
+/* === Dark-style presentation system (2026-12-22, preview branch) ===
+   Presentation metrics adapted from the reference the owner named:
+   1280 wrap, 20/32/48 gutters, 56-112 section rhythm, 30-56 section
+   titles, huge masked hero lines, 22px cards, 46/54px buttons with
+   sheen, 72/84 header, full-screen menu, 38s marquee, rise reveals
+   on cubic-bezier(.16,1,.3,1). Trio identity/content only: black +
+   orange #DC7725, Alexandria/IBM Plex Sans Arabic/Poppins, real logo.
+   No reference text, prices, projects, images or code copied. */
+:root{
+  --container-max:80rem;--container-gutter:2.5rem;
+  --section-pad:clamp(3.5rem,7.5vw,7rem);
+  --section-pad-compact:clamp(2.5rem,5vw,4rem);
+  --section-head-gap:2rem;--section-head-gap-md:3.5rem;
+  --type-display-size:clamp(2.5rem,7vw,5.5rem);
+  --type-title-size:clamp(1.875rem,4.4vw,3.5rem);
+  --type-card-title-size:1.25rem;--type-lead-size:clamp(1rem,1.4vw,1.125rem);
+  --type-body-size:1rem;--type-eyebrow-size:.75rem;
+  --card-pad:clamp(1.375rem,3vw,2.25rem);--grid-gap:clamp(1rem,2vw,1.5rem);
+  --radius-card:1.375rem;--radius-panel:1.375rem;--radius-panel-lg:1.75rem;
+  --motion-content-reveal:.9s;--motion-section-heading:.9s;--motion-page-intro:1s;
+}
+@media(min-width:768px){:root{--container-gutter:4rem}}
+@media(min-width:1200px){:root{--container-gutter:6rem}}
+body{font-size:16px;line-height:1.7}
+html[dir="rtl"] body{line-height:1.85}
+h1,h2,h3,h4{text-wrap:balance}
+html[dir="ltr"] h1,html[dir="ltr"] h2{letter-spacing:-.02em}
+/* Header: fixed-feel bar 72/84, glass, hairline */
+.site-header .hdr-bar{min-height:4.5rem;border-radius:1rem}
+@media(min-width:1200px){.site-header .hdr-bar{min-height:5.25rem}}
+.site-header .hdr-nav a{font-size:.9375rem;font-weight:600}
+/* Full-screen menu presentation */
+.mobile-menu{background:rgb(5 5 5/.97);backdrop-filter:blur(12px);animation:tvMenuFade .3s var(--ease-out) both}
+@keyframes tvMenuFade{from{opacity:0}to{opacity:1}}
+.mobile-menu > div:first-of-type a{font-size:clamp(1.75rem,7vw,2.5rem);font-weight:800;line-height:1.25}
+/* Hero: full-viewport feel, masked huge lines, glow floor */
+#top{min-height:min(100svh,62rem);display:flex;flex-direction:column;justify-content:center;padding-block:calc(var(--header-offset) + 1.5rem) 3.5rem}
+#top .type-display{font-size:clamp(2.75rem,9vw,7.5rem);font-weight:800;line-height:1.02}
+html[dir="rtl"] #top .type-display{font-size:clamp(2.4rem,8vw,6.2rem);line-height:1.25}
+.hero-line{animation:tvLineRise 1s var(--ease-out) both}
+@keyframes tvLineRise{from{transform:translateY(110%);opacity:0}to{transform:none;opacity:1}}
+.hero-glow{opacity:.85}
+/* Buttons: one geometry AR/EN, sheen sweep, lift + press */
+.btn-primary,.btn-secondary{min-height:2.875rem;border-radius:.75rem;padding:.8125rem 1.375rem;font-size:.9375rem;font-weight:700;transition:transform .3s var(--ease-out),box-shadow .3s,background-color .25s,border-color .25s}
+.hero-cta{min-height:3.375rem;border-radius:.875rem;padding:1rem 1.75rem;font-size:1rem;min-width:min(100%,15rem)}
+.btn-primary:hover,.btn-secondary:hover{transform:translateY(-2px)}
+.btn-primary:active,.btn-secondary:active{transform:translateY(0) scale(.98)}
+/* Cards/panels site-wide: 22px, hairline, gradient, hover lift */
+.card-surface,.card-surface-soft,.card-surface-inset,.card-accent,.card-accent-soft,.panel-surface,.panel-surface-soft,.panel-accent{
+  border-radius:var(--radius-card);border:1px solid rgb(255 255 255/.08);
+  background:linear-gradient(180deg,rgb(255 255 255/.035),rgb(255 255 255/.012));
+  transition:transform .45s var(--ease-out),border-color .3s,box-shadow .45s}
+a.card-surface:hover,a.card-accent:hover,.card-surface:has(>a:hover),.panel-accent:hover{transform:translateY(-3px);border-color:rgb(220 119 37/.45)}
+.card-surface img,.card-accent img,.panel-surface img{transition:transform .8s var(--ease-out)}
+.card-surface:hover img,.card-accent:hover img{transform:scale(1.03)}
+/* Section heads: eyebrow rule + big title + lead, start-aligned */
+.section-head,.sh{max-width:47.5rem}
+.type-title{font-weight:800;line-height:1.12}
+html[dir="rtl"] .type-title{line-height:1.35}
+/* Marquee: 38s, pause on hover/focus, RTL reversed */
+.marquee-group{animation-duration:38s}
+.marquee-viewport:hover .marquee-group,.marquee-viewport:focus-within .marquee-group{animation-play-state:paused}
+html[dir="rtl"] .marquee-group{animation-direction:reverse}
+/* Testimonials/articles/work rails: snap cards */
+.testimonials-track,.insights-grid,.work-grid{scroll-snap-type:x proximity}
+.testimonials-track>*{scroll-snap-align:start}
+/* Article prose presentation */
+.prose-article{font-size:1.0625rem;line-height:1.85;max-width:52rem}
+.prose-article h2{font-size:clamp(1.5rem,3vw,2.125rem);margin-top:2em;font-weight:800}
+.prose-article h3{font-size:clamp(1.25rem,2.2vw,1.5rem);margin-top:1.6em;font-weight:800}
+.prose-article blockquote{border-inline-start:3px solid #dc7725;padding-inline-start:1.25rem;font-size:1.125rem}
+.prose-article img{border-radius:var(--radius-card)}
+/* FAQ / details rows */
+details{border-radius:.875rem}
+details summary{min-height:3.5rem}
+/* CTA band + footer */
+.panel-accent{border-radius:1.75rem}
+footer{border-top:1px solid rgb(255 255 255/.08);background:linear-gradient(180deg,transparent,rgb(220 119 37/.04))}
+footer a{transition:color .25s,transform .3s var(--ease-out)}
+footer a:hover{color:#dc7725}
+/* Intro loading cover */
+.intro-cover{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:#050505;animation:introOut .35s var(--ease-out) .55s both;pointer-events:none}
+.intro-logo{width:min(55vw,220px);height:auto;animation:introIn .6s var(--ease-out) both}
+.intro-tag{color:#dc7725;font-weight:600;letter-spacing:.08em;animation:introIn .6s var(--ease-out) .08s both}
+.intro-bar{width:min(55vw,220px);height:2px;background:rgb(255 255 255/.12);overflow:hidden;border-radius:2px}
+.intro-bar>span{display:block;height:100%;width:100%;background:#dc7725;transform-origin:left;animation:introBar .8s var(--ease-out) both}
+html[dir="rtl"] .intro-bar>span{transform-origin:right}
+@keyframes introIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes introBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes introOut{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){
+  .intro-cover{display:none}
+  .hero-line,.mobile-menu{animation:none}
+  .btn-primary,.btn-secondary,.card-surface,.card-accent,.panel-accent{transition:none}
+  .btn-primary:hover,.btn-secondary:hover,a.card-surface:hover{transform:none}
+  .marquee-group{animation:none}
 }

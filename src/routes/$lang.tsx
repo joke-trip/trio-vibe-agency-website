@@ -6,6 +6,7 @@ import { Analytics } from "@/components/layout/analytics";
 import { WhatsAppFloat } from "@/components/layout/whatsapp-float";
 import { SHORT_REDIRECTS } from "@/lib/short-redirects";
 import { ScrollProgress } from "@/components/layout/scroll-progress";
+import { IntroLoader } from "@/components/layout/intro-loader";
 
 export const Route = createFileRoute("/$lang")({
   beforeLoad: ({ params }) => {
@@ -21,6 +22,7 @@ function LanguageLayout() {
   const shell = Route.useLoaderData();
   return (
     <>
+      <IntroLoader lang={shell.lang} />
       <ScrollProgress />
       <Analytics settings={shell.analytics} />
       <SiteHeader shell={shell} />
