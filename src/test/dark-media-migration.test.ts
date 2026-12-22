@@ -138,7 +138,7 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("linear-gradient(135deg,#ffd2a8,#d96a35)");
     expect(html).toContain("background:#d96a35;color:#b34d1f");
     expect(html).toContain("animation:pulse 1s");
-    expect(html).toContain("/assets/js/fx.js?v=trio-online-20261222");
+    expect(html).toContain("/assets/js/fx.js?v=trio-mafia-scene-20261222");
     // macOS traffic-light dot in browser-chrome mock stays intentional.
     expect(html).toContain("#28c840");
     expect(html).not.toMatch(/#28e98c|#0fa863|#9dffcf|40,233,140/i);
@@ -221,6 +221,97 @@ describe("dark media exact migration preview", () => {
       envWith({}),
     );
     expect(old?.status).toBe(410);
+  });
+
+  it("reverts About only to checkpoint, preserves mafia animation elsewhere", async () => {
+    const page =
+      '<html lang="ar"><head><link rel="stylesheet" href="/assets/css/site.css?v=old"></head><body><section class="phero"><p class="phero__l">lead</p><div class="orion hsky bhole" data-bhole data-l1="أفق الحدث" data-l2="قرص التراكم"><canvas class="bhole__c"></canvas><svg class="bhole__fb"><ellipse/></svg><p class="orion__cap">ثقب أسود</p></div><p>كوكبة الجبار</p><script src="/assets/js/fx.js?v=old"></script></body></html>';
+    const env = envWith({
+      "dark-media-exact/v1/pages/ar/about/index.html": page,
+      "dark-media-exact/v1/pages/about/index.html": page,
+      "dark-media-exact/v1/pages/ar/services/index.html": page,
+      "dark-media-exact/v1/files/assets/js/fx.js":
+        "function nebula() {\n      var galaxy = 1; return galaxy;\n    }\n    function size() {} function spark(x, y, s, a, green) {\n      return s;\n    }\n    function draw(t) {} var meteors = [], nextMeteor = 0, stars = []; c.className = 'sky'; (function bhole() { var pal = []; })();",
+      "dark-media-exact/v1/files/assets/css/site.css": ".orion__cap{color:#fff}.bhole__c{display:block}",
+    });
+    for (const path of ["/ar/about/", "/about/"]) {
+      const res = await darkMediaMigrationFetch(new Request(`https://preview.example${path}`), env);
+      expect(res?.status).toBe(200);
+      const html = (await res?.text()) ?? "";
+      // Checkpoint state: original scene, fonts/background/layout untouched
+      // by the mafia/about-clean layers.
+      expect(html).toContain("data-bhole");
+      expect(html).toContain('class="bhole__c"');
+      expect(html).toContain('class="bhole__fb"');
+      expect(html).toContain("ثقب أسود");
+      expect(html).not.toContain("mafia-scene");
+      expect(html).not.toContain("data-trio-about-clean");
+      expect(html).not.toContain("data-trio-mafia-animation");
+      expect(html).not.toContain("about-hero-cta");
+      expect(html).toContain("/assets/js/fx.js?v=trio-online-20261222");
+      expect(html).toContain("/assets/css/site.css?v=trio-about-checkpoint-20261222");
+    }
+    // Other preview pages keep every later change.
+    const svc = await darkMediaMigrationFetch(new Request("https://preview.example/ar/services/"), env);
+    const svcHtml = (await svc?.text()) ?? "";
+    expect(svcHtml).toContain("data-trio-mafia-animation");
+    expect(svcHtml).toContain("/assets/js/fx.js?v=trio-mafia-scene-20261222");
+    expect(svcHtml).not.toContain("ثقب أسود");
+    // Shared assets: checkpoint variants for About, mafia variants elsewhere.
+    const fxCheckpoint = await darkMediaMigrationFetch(
+      new Request("https://preview.example/assets/js/fx.js?v=trio-online-20261222"), env);
+    const jsCheckpoint = (await fxCheckpoint?.text()) ?? "";
+    expect(jsCheckpoint).toContain("function bhole()");
+    expect(jsCheckpoint).not.toContain("Cigar-smoke layer");
+    const fxMafia = await darkMediaMigrationFetch(
+      new Request("https://preview.example/assets/js/fx.js?v=trio-mafia-scene-20261222"), env);
+    const jsMafia = (await fxMafia?.text()) ?? "";
+    expect(jsMafia).toContain("Cigar-smoke layer");
+    expect(jsMafia).not.toContain("function bhole()");
+    const cssCheckpoint = await darkMediaMigrationFetch(
+      new Request("https://preview.example/assets/css/site.css?v=trio-about-checkpoint-20261222"), env);
+    expect((await cssCheckpoint?.text()) ?? "").toContain(".orion__cap");
+    const cssMafia = await darkMediaMigrationFetch(
+      new Request("https://preview.example/assets/css/site.css?v=old"), env);
+    expect((await cssMafia?.text()) ?? "").toContain(".tmap__cap");
+  });
+
+  it("replaces star-name scene labels with mafia planning labels", async () => {
+    const scene =
+      '<div class="orion hsky hsky--pleiades"><svg viewBox="0 0 440 400"><path class="orion__l" d="M62 263L185 244"/><g class="orion__s"><circle class="orion__dot" cx="185" cy="244" r="2"/><text class="hsky__n" x="185" y="272">Alcyone</text></g><g class="orion__s"><circle class="orion__dot" cx="304" cy="161" r="1"/><text class="hsky__n" x="304" y="143">Maia</text></g></svg><p class="orion__cap">CAPTION</p></div>';
+    const env = envWith({
+      "dark-media-exact/v1/pages/ar/portfolio/index.html":
+        `<html lang="ar"><head></head><body>${scene.replace("CAPTION", "الثريا")}</body></html>`,
+      "dark-media-exact/v1/pages/portfolio/index.html":
+        `<html lang="en"><head></head><body>${scene.replace("CAPTION", "The Pleiades")}</body></html>`,
+      "dark-media-exact/v1/pages/ar/blog/index.html":
+        '<html lang="ar"><head></head><body><p class="orion__cap">ذات الكرسي</p><text class="hsky__n">الكف</text><text class="hsky__n">الصدر</text></body></html>',
+      "dark-media-exact/v1/pages/faq/index.html":
+        '<html lang="en"><head></head><body><p class="orion__cap">The Big Dipper</p><text class="hsky__n">Dubhe</text><text class="hsky__n">Mizar</text><text class="hsky__n">Alkaid</text></body></html>',
+      "dark-media-exact/v1/pages/contact/index.html":
+        '<html lang="en"><head></head><body><text class="hsky__n">Kochab</text></body></html>',
+    });
+    const ar = await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/portfolio/"), env))?.text() ?? "";
+    expect(ar).toContain("قلب العملية");
+    expect(ar).toContain("التوسع");
+    expect(ar).toContain("سجل العمليات");
+    expect(ar).not.toMatch(/Alcyone|Maia|الثريا|pleiades|orion|hsky/i);
+    const en = await (await darkMediaMigrationFetch(new Request("https://preview.example/portfolio/"), env))?.text() ?? "";
+    expect(en).toContain("Heart of the operation");
+    expect(en).toContain("Expansion");
+    expect(en).toContain("Operations record");
+    expect(en).not.toMatch(/Alcyone|Maia|Pleiades|orion|hsky/i);
+    const blog = await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/blog/"), env))?.text() ?? "";
+    expect(blog).toContain("غرفة التخطيط");
+    expect(blog).toContain("الفكرة");
+    expect(blog).toContain("التحليل");
+    const faq = await (await darkMediaMigrationFetch(new Request("https://preview.example/faq/"), env))?.text() ?? "";
+    expect(faq).toContain("Questions map");
+    expect(faq).toContain("The question");
+    expect(faq).toContain("The answer");
+    expect(faq).toContain("The decision");
+    const contact = await (await darkMediaMigrationFetch(new Request("https://preview.example/contact/"), env))?.text() ?? "";
+    expect(contact).toContain("Contact line");
   });
 
   it("does not write form submissions to a backend", async () => {
