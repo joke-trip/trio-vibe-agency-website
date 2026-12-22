@@ -4,8 +4,6 @@
 // that the original origin is rewritten to the preview origin so internal
 // links, canonicals and assets stay inside the preview.
 const PREFIX = "dark-media-exact/v1/";
-const UPLOAD_TOKEN_SHA256 =
-  "80ef1a3cebe3185f2b277a4221dea05fa110d0f2ec0b8727003dee085d441414";
 
 type R2Object = {
   body: ReadableStream;
@@ -18,11 +16,6 @@ type R2Bucket = {
     key: string,
     options?: { range?: { offset: number; length?: number } },
   ) => Promise<R2Object | null>;
-  put: (
-    key: string,
-    value: ArrayBuffer,
-    options?: { httpMetadata?: { contentType?: string } },
-  ) => Promise<unknown>;
 };
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -45,11 +38,6 @@ const CONTENT_TYPES: Record<string, string> = {
 function contentType(path: string): string {
   const dot = path.lastIndexOf(".");
   return CONTENT_TYPES[dot >= 0 ? path.slice(dot).toLowerCase() : ""] ?? "application/octet-stream";
-}
-
-async function sha256Hex(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 function previewHeaders(type: string): Headers {
@@ -81,23 +69,6 @@ export async function darkMediaMigrationFetch(
     }
   }
   if (!bucket) return null;
-
-  // One-time migration upload endpoint for this preview branch. Token is
-  // checked by SHA-256 hash; writes are confined to the migration prefix.
-  if (url.pathname === "/__dark_migration_upload") {
-    if (request.method !== "PUT") return new Response("Method not allowed", { status: 405 });
-    const token = request.headers.get("x-migration-token") ?? "";
-    if ((await sha256Hex(token)) !== UPLOAD_TOKEN_SHA256)
-      return new Response("Forbidden", { status: 403 });
-    const key = url.searchParams.get("key") ?? "";
-    if (!key.startsWith(PREFIX) || key.includes(".."))
-      return new Response("Bad key", { status: 400 });
-    const body = await request.arrayBuffer();
-    await bucket.put(key, body, {
-      httpMetadata: { contentType: request.headers.get("content-type") ?? contentType(key) },
-    });
-    return Response.json({ ok: true, key, bytes: body.byteLength });
-  }
 
   // Original PHP form/download/slot backends are not available from public
   // pages. Never write preview submissions anywhere.
