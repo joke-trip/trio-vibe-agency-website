@@ -657,13 +657,13 @@ const WARMAP_CANVAS = `(function warmap() {
       // square/box boundary is visible against the page background.
       x.save(); x.globalCompositeOperation = 'destination-out';
       var fade = x.createRadialGradient(w*.5,h*.5,Math.min(w,h)*.28,w*.5,h*.5,Math.max(w,h)*.62);
-      fade.addColorStop(0,'rgba(0,0,0,0)'); fade.addColorStop(.72,'rgba(0,0,0,.18)'); fade.addColorStop(1,'rgba(0,0,0,1)');
+      fade.addColorStop(0,'rgba(0,0,0,0)'); fade.addColorStop(.78,'rgba(0,0,0,.06)'); fade.addColorStop(1,'rgba(0,0,0,1)');
       x.fillStyle = fade; x.fillRect(0,0,w,h);
       var lg = x.createLinearGradient(0,0,0,h);
-      lg.addColorStop(0,'rgba(0,0,0,.85)'); lg.addColorStop(.14,'rgba(0,0,0,0)'); lg.addColorStop(.86,'rgba(0,0,0,0)'); lg.addColorStop(1,'rgba(0,0,0,.9)');
+      lg.addColorStop(0,'rgba(0,0,0,.55)'); lg.addColorStop(.14,'rgba(0,0,0,0)'); lg.addColorStop(.86,'rgba(0,0,0,0)'); lg.addColorStop(1,'rgba(0,0,0,.6)');
       x.fillStyle = lg; x.fillRect(0,0,w,h);
       var lg2 = x.createLinearGradient(0,0,w,0);
-      lg2.addColorStop(0,'rgba(0,0,0,.85)'); lg2.addColorStop(.12,'rgba(0,0,0,0)'); lg2.addColorStop(.88,'rgba(0,0,0,0)'); lg2.addColorStop(1,'rgba(0,0,0,.85)');
+      lg2.addColorStop(0,'rgba(0,0,0,.55)'); lg2.addColorStop(.12,'rgba(0,0,0,0)'); lg2.addColorStop(.88,'rgba(0,0,0,0)'); lg2.addColorStop(1,'rgba(0,0,0,.55)');
       x.fillStyle = lg2; x.fillRect(0,0,w,h);
       x.restore();
     }
