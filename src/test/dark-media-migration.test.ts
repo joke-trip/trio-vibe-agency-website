@@ -138,10 +138,36 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("linear-gradient(135deg,#ffd2a8,#d96a35)");
     expect(html).toContain("background:#d96a35;color:#b34d1f");
     expect(html).toContain("animation:pulse 1s");
-    expect(html).toContain("/assets/js/fx.js?v=trio-orange-20261222");
+    expect(html).toContain("/assets/js/fx.js?v=trio-nobranch-20261222");
     // macOS traffic-light dot in browser-chrome mock stays intentional.
     expect(html).toContain("#28c840");
     expect(html).not.toMatch(/#28e98c|#0fa863|#9dffcf|40,233,140/i);
+  });
+
+  it("removes all branch/office presence", async () => {
+    const env = envWith({
+      "dark-media-exact/v1/pages/index.html":
+        '<html><head><meta name="description" content="Talk to us. Three branches in Cairo."><style>.branch-grid{display:grid}.branch{color:red}h3,.branch__t{font-weight:800}.ftr__branches a{display:flex}</style><script type="application/ld+json">{"address":{"@type":"PostalAddress","streetAddress":"Abbas El-Akkad Street"},"location":[{"@id":"https://preview.example/branches/nasr-city/#branch"}],"subOrganization":[{"@id":"https://preview.example/branches/nasr-city/#branch"}],"sameAs":["https://www.google.com/maps?cid=123","https://www.instagram.com/triio_vibe/"]}</script></head><body><dl><div class="stat" data-reveal style="--d:2"><dt>branches across Cairo</dt><dd>3</dd></div></dl><details><summary><span>Where are your offices?</span></summary><div><p>We have three branches in Cairo: Abbas El-Akkad Street in Nasr City, 29 El-Zeiny Street in Hadayek El-Kobba, and Emarat Qureish in Nasr City. Each branch page shows its address, map and opening hours. Customer service answers the phone.</p></div></details><section class="sec"><div class="wrap"><div class="sh " data-reveal><h2 class="sh__t">Three branches in Cairo.</h2></div><div class="branch-grid"><article class="branch"><a href="/branches/nasr-city/">Nasr City</a></article></div></div></section><select><option value="video_call">Video call</option><option value="office">Visit a branch</option></select><p>Office hours</p><footer><div class="ftr__col ftr__col--wide"><h2 class="ftr__h">Branches</h2><ul class="ftr__branches"><li><a href="/branches/nasr-city/">Nasr City</a></li></ul></div></footer></body></html>',
+      "dark-media-exact/v1/files/sitemap.xml":
+        '<urlset><url><loc>https://triovibe.agency/</loc></url><url><loc>https://triovibe.agency/branches/nasr-city/</loc></url></urlset>',
+    });
+    const res = await darkMediaMigrationFetch(new Request("https://preview.example/"), env);
+    const html = (await res?.text()) ?? "";
+    expect(html).toContain("How do we meet?");
+    expect(html).toContain("We work fully online");
+    expect(html).toContain("Working hours");
+    expect(html).toContain("https://www.instagram.com/triio_vibe/");
+    expect(html).not.toMatch(/branch|office|Nasr City|Abbas|google\.com\/maps|PostalAddress/i);
+    const branch = await darkMediaMigrationFetch(
+      new Request("https://preview.example/ar/branches/nasr-city/"),
+      env,
+    );
+    expect(branch?.status).toBe(410);
+    const sm = await darkMediaMigrationFetch(
+      new Request("https://preview.example/sitemap.xml"),
+      env,
+    );
+    expect(await sm?.text()).not.toContain("/branches/");
   });
 
   it("does not write form submissions to a backend", async () => {

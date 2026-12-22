@@ -98,7 +98,7 @@ function swapLogoText(text: string): string {
       `<use href="${TRIO_LOGO_PATH}#m"/>`,
       `<use href="${TRIO_LOGO_PATH}#m" x="573" y="2008" width="3328" height="688"/>`,
     )
-    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-orange-20261222")
+    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-nobranch-20261222")
     .replaceAll(
       `use href="' + href + '"/></svg>`,
       `use href="' + href + '" x="573" y="2008" width="3328" height="688"/></svg>`,
@@ -254,6 +254,119 @@ export function swapGreenAccentText(text: string): string {
   return out;
 }
 
+// Owner update (2026-12-22): no office/branches yet — remove every
+// branch/office presence comprehensively. Branch routes return 410,
+// footer/section/counter/FAQ branch claims are removed or rewritten as
+// remote/online, JSON-LD location/address/map data is stripped, and
+// sitemap branch entries are dropped. Generic article/client mentions of
+// a client's own branches (inventory, POS, local SEO) stay untouched.
+export function stripBranchesText(text: string): string {
+  let out = text
+    // Sitemap: drop branch URL blocks.
+    .replace(/<url>(?:(?!<\/url>)[\s\S])*?\/branches\/(?:(?!<\/url>)[\s\S])*?<\/url>\s*/g, "")
+    // Footer branches column (AR/EN).
+    .replace(
+      /<div class="ftr__col ftr__col--wide">\s*<h2 class="ftr__h">(?:Branches|الفروع)<\/h2>[\s\S]*?<\/ul>\s*<\/div>/g,
+      "",
+    )
+    // "Three branches in Cairo." section with branch cards.
+    .replace(
+      /<section class="sec">\s*<div class="wrap">\s*<div class="sh "[^>]*><h2 class="sh__t">(?:Three branches in Cairo\.|ثلاثة فروع في القاهرة\.)<\/h2>[\s\S]*?<\/section>/g,
+      "",
+    )
+    // Branch counter stat.
+    .replace(
+      /<div class="stat"[^>]*><dt>(?:branches across Cairo|فروع في القاهرة الكبرى)<\/dt><dd>[^<]*<\/dd><\/div>/g,
+      "",
+    )
+    // FAQ: offices question -> remote working question (visible + JSON-LD).
+    .replaceAll("Where are your offices?", "How do we meet?")
+    .replaceAll("أين تقع مكاتبكم؟", "كيف نجتمع؟")
+    .replace(
+      /We have three branches in Cairo: Abbas El-Akkad Street in Nasr City, 29 El-Zeiny Street in Hadayek El-Kobba, and Emarat Qureish in Nasr City\. Each branch page shows its address, map and opening hours\. Customer service answers/g,
+      "We work fully online and meet over video calls from wherever you are. Customer service answers",
+    )
+    .replace(
+      /لدينا ثلاثة فروع في القاهرة: شارع عباس العقاد بمدينة نصر، و٢٩ شارع الزيني بحدائق القبة، وعماير قريش بمدينة نصر\. وفي صفحة كل فرع عنوانه وخريطته ومواعيد عمله\. وخدمة العملاء متاحة/g,
+      "نعمل أونلاين بالكامل ونجتمع عبر مكالمات الفيديو من أي مكان. وخدمة العملاء متاحة",
+    )
+    // Meta description branch sentence.
+    .replaceAll(" Three branches in Cairo.", "")
+    .replaceAll(" ثلاثة فروع في القاهرة.", "")
+    // About/home own-branch claims -> remote wording.
+    .replaceAll(
+      "with three branches in Cairo and clients",
+      "with clients",
+    )
+    .replaceAll("لنا ثلاثة فروع في القاهرة، وعملاؤنا", "عملاؤنا")
+    .replaceAll(
+      "From one laptop to three branches.",
+      "From one laptop to a team around the world.",
+    )
+    .replaceAll(
+      "من لابتوب واحد إلى ثلاثة فروع.",
+      "من لابتوب واحد إلى فريق حول العالم.",
+    )
+    .replaceAll(
+      "three branches in Cairo and our own systems",
+      "our own systems",
+    )
+    .replaceAll("وثلاثة فروع في القاهرة، وأنظمتنا", "وأنظمتنا")
+    .replaceAll(
+      "online or at one of our three branches in Cairo,",
+      "online,",
+    )
+    .replaceAll("أونلاين أو في أحد فروعنا الثلاثة في القاهرة،", "أونلاين،")
+    // Meeting-type option: visit a branch.
+    .replace(/<option value="office">[^<]*<\/option>/g, "")
+    // Booking confirmation strings: no address to send.
+    .replaceAll(
+      "send you the meeting link or the address.",
+      "send you the meeting link.",
+    )
+    .replaceAll(
+      "ونرسل لك بعدها رابط المقابلة أو العنوان.",
+      "ونرسل لك بعدها رابط المقابلة.",
+    )
+    // Office hours -> working hours.
+    .replaceAll("Office hours", "Working hours")
+    // Intro ticker branch segment (intro.js).
+    .replace(/<span class="k">3<\/span> branches\s*/g, "")
+    .replace(/<span class="k">٣<\/span> فروع ·\s*/g, "")
+    // fx.js hover selector.
+    .replaceAll(".branch, ", "")
+    // JSON-LD: strip location/subOrganization/address/geo/hasMap/hours
+    // and Google Maps sameAs entries.
+    .replace(/"location":\[(?:[^\]]|\](?!,))*?\],?/g, "")
+    .replace(/"subOrganization":\[(?:[^\]]|\](?!,))*?\],?/g, "")
+    .replace(/"address":\{"@type":"PostalAddress"[^}]*\},?/g, "")
+    .replace(/"geo":\{[^}]*\},?/g, "")
+    .replace(/"hasMap":"[^"]*",?/g, "")
+    .replace(/"openingHoursSpecification":\[(?:[^\]]|\](?!,))*?\],?/g, "")
+    .replace(/"openingHours":\[[^\]]*\],?/g, "")
+    .replace(/"https:\/\/www\.google\.com\/maps\?cid=\d+",?/g, "")
+    .replace(/,\s*([}\]])/g, "$1")
+    // Any remaining internal branch links.
+    .replace(
+      /<a\b[^>]*href="(?:https?:\/\/[^"]*)?\/(?:ar\/)?branches\/[^"]*"[^>]*>[\s\S]*?<\/a>/g,
+      "",
+    );
+  // Inline CSS: drop branch-only rules, then strip branch selectors from
+  // shared selector lists so no branch class names remain served.
+  out = out
+    .replace(/[^{}]*\.(?:branch|ftr__branches)[^{}]*\{[^{}]*\}/g, (rule) =>
+      rule.includes(",") && /\.(?!branch|ftr__branches)/.test(rule.split("{")[0])
+        ? rule
+        : "",
+    )
+    .replace(/html\[lang=ar\] \.branch__t,/g, "")
+    .replace(/\.branch__t,/g, "")
+    .replace(/,\.branch__t/g, "")
+    .replace(/\.branch__a \.ic,/g, "")
+    .replace(/@media\([^)]*\)\{\}/g, "");
+  return out;
+}
+
 type R2Object = {
   body: ReadableStream;
   size: number;
@@ -336,6 +449,12 @@ export async function darkMediaMigrationFetch(
   } catch {
     pathname = url.pathname;
   }
+  // Branch pages removed: no office/branches yet.
+  if (/^\/(?:ar\/)?branches(?:\/|$)/.test(pathname))
+    return new Response(request.method === "HEAD" ? null : "Gone", {
+      status: 410,
+      headers: { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" },
+    });
   if (pathname === "/en" || pathname === "/en/")
     return new Response(null, { status: 301, headers: { location: "/" + url.search } });
   if (pathname === "/favicon.ico") pathname = "/assets/img/trio-vibe-favicon-32-v2-20261222.png";
@@ -446,18 +565,20 @@ export async function darkMediaMigrationFetch(
       pathname === "/sitemap.xml" || pathname === "/robots.txt"
         ? "https://triovibe.agency"
         : url.origin;
-    const rewritten = swapGreenAccentText(
-      swapIdentityText(
+    const rewritten = stripBranchesText(
+      swapGreenAccentText(
+        swapIdentityText(
         swapLogoText(
           text
             .replaceAll("https://dark-media-agency.net", originTarget)
             .replaceAll("http://dark-media-agency.net", originTarget)
             // Version-bump recolored JS so cached green particles/intro
             // accents are never served after the orange swap.
-            .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-orange-20261222")
-            .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-orange-20261222"),
+            .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-nobranch-20261222")
+            .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-nobranch-20261222"),
+          ),
+          url.origin,
         ),
-        url.origin,
       ),
     );
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
