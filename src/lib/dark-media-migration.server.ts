@@ -504,6 +504,32 @@ const SPACE_LABELS: Array<[string, string]> = [
 ];
 
 
+// Owner update (2026-12-22): outlined display text (huge staggered
+// solid/outline typography, Arabic and English, site-wide) keeps its
+// exact original font, size, layout and stroke width; only the white
+// outline frame/stroke becomes logo orange #f17f21. Solid text and
+// every other color are untouched: only text-stroke declarations change.
+export function swapOutlineStrokeText(text: string): string {
+  let out = text
+    .replace(
+      /(-webkit-text-stroke(?:-color)?\s*:\s*[^;}]*?)(?:#fff(?:fff)?\b|white\b|rgba?\(\s*255\s*,\s*255\s*,\s*255\s*(?:,[^)]*)?\)|var\(--[a-zA-Z0-9-]+\)|currentColor\b)/gi,
+      "$1#f17f21",
+    )
+    .replace(
+      /(?<![-\w])text-stroke(?:-color)?(\s*:\s*[^;}]*?)(?:#fff(?:fff)?\b|white\b|rgba?\(\s*255\s*,\s*255\s*,\s*255\s*(?:,[^)]*)?\)|var\(--[a-zA-Z0-9-]+\)|currentColor\b)/gi,
+      "text-stroke$1#f17f21",
+    );
+  // Belt and braces for the hero line system (.pl spans): recolor only
+  // the stroke color. Solid lines have no stroke width, so they are
+  // visually unchanged; outlined lines keep width/font/layout exactly.
+  if (out.includes("</head>") && !out.includes("data-trio-outline-orange"))
+    out = out.replace(
+      "</head>",
+      "<style data-trio-outline-orange>.pl>span{-webkit-text-stroke-color:#f17f21!important}</style></head>",
+    );
+  return out;
+}
+
 export function swapMafiaAnimationText(text: string): string {
   let out = text;
   // Scene node/caption labels: every star/constellation name becomes an
@@ -1085,7 +1111,8 @@ export async function darkMediaMigrationFetch(
         url.searchParams.get("v") === "trio-about-checkpoint-20261222") ||
       ((pathname === "/assets/js/fx.js" || pathname === "/assets/js/intro.js") &&
         url.searchParams.get("v") === "trio-online-20261222");
-    const baseRewritten = stripBranchesText(
+    const baseRewritten = swapOutlineStrokeText(
+      stripBranchesText(
       swapGreenAccentText(
         swapIdentityText(
         swapLogoText(
@@ -1100,6 +1127,7 @@ export async function darkMediaMigrationFetch(
           url.origin,
         ),
       ),
+      ),
     );
     const rewritten =
       isAboutPage || isAboutCheckpointAsset
@@ -1107,7 +1135,11 @@ export async function darkMediaMigrationFetch(
             /(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g,
             "$1?v=trio-about-checkpoint-20261222",
           )
-        : swapAboutCleanText(swapMafiaAnimationText(baseRewritten), pathname);
+        :
+          swapAboutCleanText(swapMafiaAnimationText(baseRewritten), pathname).replace(
+            /(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g,
+            "$1?v=trio-outline-orange-20261222",
+          );
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }
   headers.set("content-length", String(object.size));
