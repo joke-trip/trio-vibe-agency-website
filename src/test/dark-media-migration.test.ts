@@ -232,7 +232,7 @@ describe("dark media exact migration preview", () => {
       "dark-media-exact/v1/pages/ar/services/index.html": page,
       "dark-media-exact/v1/files/assets/js/fx.js":
         "function nebula() {\n      var galaxy = 1; return galaxy;\n    }\n    function size() {} function spark(x, y, s, a, green) {\n      return s;\n    }\n    function draw(t) {} var meteors = [], nextMeteor = 0, stars = []; c.className = 'sky'; (function bhole() { var pal = []; })();",
-      "dark-media-exact/v1/files/assets/css/site.css": ".orion__cap{color:transparent;-webkit-text-stroke:2px #ffffff}.solid{color:#ffffff}.bhole__c{display:block}",
+      "dark-media-exact/v1/files/assets/css/site.css": ".orion__cap{color:transparent;-webkit-text-stroke:2px #ffffff}.proc__roll{-webkit-text-stroke:1.4px rgba(226,238,232,.82)}.hl:nth-child(4)>span{text-shadow:-2px 0 0 rgba(255,255,255,.92),2px 0 0 rgba(255,255,255,.92),0 -2px 0 rgba(255,255,255,.92),0 2px 0 rgba(255,255,255,.92)}.solid{color:#ffffff}.bhole__c{display:block}",
     });
     for (const path of ["/ar/about/", "/about/"]) {
       const res = await darkMediaMigrationFetch(new Request(`https://preview.example${path}`), env);
@@ -275,13 +275,16 @@ describe("dark media exact migration preview", () => {
     // Outline stroke orange only; solid white text unchanged.
     expect(cssCheckpointText).toContain("-webkit-text-stroke:2px #f17f21");
     expect(cssCheckpointText).toContain(".solid{color:#ffffff}");
+    expect(cssCheckpointText).toContain("-webkit-text-stroke:1.4px #f17f21");
+    expect(cssCheckpointText).toContain("text-shadow:-2px 0 0 rgba(241,127,33,.92)");
+    expect(cssCheckpointText).not.toContain("rgba(255,255,255,.92)");
     const cssMafia = await darkMediaMigrationFetch(
       new Request("https://preview.example/assets/css/site.css?v=old"), env);
     const cssMafiaText = (await cssMafia?.text()) ?? "";
     expect(cssMafiaText).toContain(".tmap__cap");
     expect(cssMafiaText).toContain("-webkit-text-stroke:2px #f17f21");
     expect(cssMafiaText).toContain(".solid{color:#ffffff}");
-    expect(svcHtml).toContain("/assets/css/site.css?v=trio-outline-orange-20261222");
+    expect(svcHtml).toContain("/assets/css/site.css?v=trio-outline-orange-v2-20261222");
   });
 
   it("replaces star-name scene labels with mafia planning labels", async () => {

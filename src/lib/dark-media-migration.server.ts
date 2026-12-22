@@ -510,22 +510,39 @@ const SPACE_LABELS: Array<[string, string]> = [
 // outline frame/stroke becomes logo orange #f17f21. Solid text and
 // every other color are untouched: only text-stroke declarations change.
 export function swapOutlineStrokeText(text: string): string {
+  // Actual outline mechanisms in the migrated CSS (verified on the
+  // published home page 2026-12-22): hero outline lines (.hl--out /
+  // .hl:nth-child(4)) use a multi-directional white text-shadow, not
+  // text-stroke; other outlined text uses -webkit-text-stroke with
+  // light rgba colors such as rgba(226,238,232,.82). Recolor every
+  // text-stroke color and every white directional text-shadow outline
+  // to logo orange, preserving widths, offsets and alpha exactly.
   let out = text
     .replace(
-      /(-webkit-text-stroke(?:-color)?\s*:\s*[^;}]*?)(?:#fff(?:fff)?\b|white\b|rgba?\(\s*255\s*,\s*255\s*,\s*255\s*(?:,[^)]*)?\)|var\(--[a-zA-Z0-9-]+\)|currentColor\b)/gi,
+      /(-webkit-text-stroke(?:-color)?\s*:\s*[^;}]*?)(?:#[0-9a-f]{3,8}\b|white\b|rgba?\([^)]*\)|var\(--[a-zA-Z0-9-]+\)|currentColor\b)/gi,
       "$1#f17f21",
     )
     .replace(
-      /(?<![-\w])text-stroke(?:-color)?(\s*:\s*[^;}]*?)(?:#fff(?:fff)?\b|white\b|rgba?\(\s*255\s*,\s*255\s*,\s*255\s*(?:,[^)]*)?\)|var\(--[a-zA-Z0-9-]+\)|currentColor\b)/gi,
+      /(?<![-\w])text-stroke(?:-color)?(\s*:\s*[^;}]*?)(?:#[0-9a-f]{3,8}\b|white\b|rgba?\([^)]*\)|var\(--[a-zA-Z0-9-]+\)|currentColor\b)/gi,
       "text-stroke$1#f17f21",
+    )
+    .replace(/text-shadow\s*:[^;}]+/gi, (decl) =>
+      // Only multi-directional outline shadows (several offset copies);
+      // single glow shadows stay untouched.
+      (decl.match(/rgba?\(\s*255\s*,\s*255\s*,\s*255/g) ?? []).length >= 4
+        ? decl.replace(
+            /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*([0-9.]+)\s*\)/gi,
+            "rgba(241,127,33,$1)",
+          )
+        : decl,
     );
-  // Belt and braces for the hero line system (.pl spans): recolor only
-  // the stroke color. Solid lines have no stroke width, so they are
-  // visually unchanged; outlined lines keep width/font/layout exactly.
+  // Belt and braces: force the known outlined-text selectors orange
+  // even if a later rule re-declares them. Solid lines have no stroke
+  // width / outline shadow, so they are visually unchanged.
   if (out.includes("</head>") && !out.includes("data-trio-outline-orange"))
     out = out.replace(
       "</head>",
-      "<style data-trio-outline-orange>.pl>span{-webkit-text-stroke-color:#f17f21!important}</style></head>",
+      "<style data-trio-outline-orange>.pl>span,.proc__roll,.marq__i--o{-webkit-text-stroke-color:#f17f21!important}.hero__display .hl:nth-child(4)>span{text-shadow:-2px 0 0 rgba(241,127,33,.92),2px 0 0 rgba(241,127,33,.92),0 -2px 0 rgba(241,127,33,.92),0 2px 0 rgba(241,127,33,.92),-1.4px -1.4px 0 rgba(241,127,33,.92),1.4px -1.4px 0 rgba(241,127,33,.92),-1.4px 1.4px 0 rgba(241,127,33,.92),1.4px 1.4px 0 rgba(241,127,33,.92)!important}</style></head>",
     );
   return out;
 }
@@ -1138,7 +1155,7 @@ export async function darkMediaMigrationFetch(
         :
           swapAboutCleanText(swapMafiaAnimationText(baseRewritten), pathname).replace(
             /(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g,
-            "$1?v=trio-outline-orange-20261222",
+            "$1?v=trio-outline-orange-v2-20261222",
           );
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }
