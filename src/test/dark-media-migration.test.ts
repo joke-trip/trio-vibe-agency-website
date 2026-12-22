@@ -208,6 +208,21 @@ describe("dark media exact migration preview", () => {
     expect(bad?.status).toBe(422);
   });
 
+
+  it("serves new Trio Ramadan cover and blocks old Dark cover", async () => {
+    const cover = await darkMediaMigrationFetch(
+      new Request("https://preview.example/assets/img/blog/trio-ramadan-operation-2027-cover-20261222.webp"),
+      envWith({}),
+    );
+    expect(cover?.status).toBe(200);
+    expect(cover?.headers.get("content-type")).toContain("image/webp");
+    const old = await darkMediaMigrationFetch(
+      new Request("https://preview.example/assets/img/blog/ramadan-marketing-playbook-2027-cover.webp"),
+      envWith({}),
+    );
+    expect(old?.status).toBe(410);
+  });
+
   it("does not write form submissions to a backend", async () => {
     const res = await darkMediaMigrationFetch(
       new Request("https://preview.example/api/lead.php", { method: "POST" }),

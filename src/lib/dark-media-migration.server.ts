@@ -13,8 +13,13 @@ import {
   OG_SHARE_BASE64,
 } from "./trio-logo-assets";
 import { RAMADAN_GUIDE_PDF_BASE64 } from "./ramadan-guide-pdf";
+import { RAMADAN_COVER_WEBP_BASE64 } from "./ramadan-guide-cover";
 
 const PREFIX = "dark-media-exact/v1/";
+// New Trio gang guide cover at a unique path; the old Dark Media green
+// cover URL was cached immutable, so it is blocked and never reused.
+const RAMADAN_COVER_PATH = "/assets/img/blog/trio-ramadan-operation-2027-cover-20261222.webp";
+const OLD_RAMADAN_COVER_PATH = "/assets/img/blog/ramadan-marketing-playbook-2027-cover.webp";
 
 // Owner-approved logo swap: the exact original Trio Vibe logo shape and
 // colors, only scaled/fitted into Dark Media placements. The original
@@ -182,6 +187,12 @@ export function swapIdentityText(text: string, previewOrigin: string): string {
     .replace(/https:\/\/(?:www\.)?instagram\.com\/dark_media_smma\/?/g, TRIO_INSTAGRAM)
     .replaceAll("@dark_media_smma", "@triio_vibe")
     .replaceAll("dark_media_smma", "triio_vibe")
+    // Ramadan guide cover -> new Trio cover everywhere (article, OG,
+    // JSON-LD, list thumbnails), same placement/presentation.
+    .replaceAll(
+      "ramadan-marketing-playbook-2027-cover.webp",
+      "trio-ramadan-operation-2027-cover-20261222.webp",
+    )
     // Filename with old name -> Trio filename (served via alias below).
     .replaceAll("hostinger-partner-dark-media.webp", "hostinger-partner-trio-vibe.webp")
     // Domain + name variants, longest first.
@@ -510,6 +521,13 @@ export async function darkMediaMigrationFetch(
   if (pathname === "/favicon.ico") pathname = "/assets/img/trio-vibe-favicon-32-v2-20261222.png";
 
   const head = request.method === "HEAD";
+  if (pathname === OLD_RAMADAN_COVER_PATH)
+    return new Response(head ? null : "Gone", {
+      status: 410,
+      headers: { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" },
+    });
+  if (pathname === RAMADAN_COVER_PATH)
+    return base64Response(RAMADAN_COVER_WEBP_BASE64, "image/webp", head);
   if (REMOVED_OLD_LOGO_PATHS.has(pathname))
     return new Response(head ? null : "Gone", {
       status: 410,
