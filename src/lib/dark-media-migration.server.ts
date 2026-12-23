@@ -961,7 +961,7 @@ export function swapAuditFixesText(text: string): string {
       // Bidi isolation for English names + hashtags in Arabic text.
       .replaceAll("ChatGPT و Gemini.", "<bdi>ChatGPT</bdi> و<bdi>Gemini</bdi>.")
       .replaceAll("#Respect", "<bdi>#Respect</bdi>")
-      .replace(/(?<![\w#])#([A-Za-z][A-Za-z0-9_]*)/g, "<bdi>#$1</bdi>")
+      .replace(/(?<=\s)#([A-Z][A-Za-z]{2,})(?![\w-])/g, "<bdi>#$1</bdi>")
       // Hamza cleanup (standalone words only).
       .replace(/(?<![\u0600-\u06FF])اما(?![\u0600-\u06FF])/g, "أما")
       .replace(/(?<![\u0600-\u06FF])او(?![\u0600-\u06FF])/g, "أو")
