@@ -469,102 +469,121 @@ const MAFIA_JS =
   "new IntersectionObserver(function(en){mrun=en[0].isIntersecting}).observe(ms);addEventListener('resize',mresize);mresize();mtick();}" +
   "}catch(e){}})();</script>";
 
-// Chosen background 2026-12-23 (Abdo "نفذ ووريني", concepts 1+2):
-// cigar-smoke nebula base + influence orbits, same fixed position /
-// canvas method / calm animation family as the old site sky. Mouse
-// illuminates with an orange glow, scrolling parallax-layers move at
-// different speeds and scroll velocity lights the background orange
-// then settles. Black/orange only, no seal watermark, readability
-// first. Height-only Safari resize never regenerates the seeded field.
+// Spiral background 2026-12-23 (Abdo: "تعرف تعملهولي في خلفيه بدل
+// ال موجود؟ وتضيف عليه هويتنا؟"): replaces background 1+2 in the
+// same fixed canvas position/method on every page. Adapted from the
+// pasted SpiralAnimation component: 6-turn spiral trail + projected
+// 3D star field + camera travel, 15s slow loop. Trio identity: black
+// mystery, white stars + orange embers, orange spiral trail glow.
+// Mouse/scroll orange illumination kept subtle; content readability
+// first (dimmed alphas). Mobile star count capped, DPR capped, pause
+// hidden, reduced-motion static frame, height-only Safari resize
+// never restarts/regenerates the seeded field.
 const TRIO_BG_CSS =
-  "<style data-trio-bg-1plus2>.trio-bg{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}</style>";
-const TRIO_BG_JS = `<script data-trio-bg-1plus2>(function(){try{
+  "<style data-trio-bg-spiral>.trio-bg{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}</style>";
+const TRIO_BG_JS = `<script data-trio-bg-spiral>(function(){try{
 if(document.querySelector('.trio-bg'))return;
 var cv=document.createElement('canvas');cv.className='trio-bg';cv.setAttribute('aria-hidden','true');
 document.body.appendChild(cv);
 var ctx=cv.getContext('2d'),O='241,127,33';
 var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-var W=0,H=0,stars=[],blobs=[],embers=[],rings=[];
-var mx=-9999,my=-9999,gx=-9999,gy=-9999,glow=0,scrollGlow=0,lastY=scrollY,prog=0,running=false,raf=0,lastW=innerWidth;
-function rng(seed){return function(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
+var DUR=15,CHANGE=.32,CAMZ=-400,TRAVEL=3400,STARTY=28,ZOOM=100,TRAIL=80;
+var W=0,H=0,scale=1,stars=[];
+var mx=-9999,my=-9999,gx=-9999,gy=-9999,glow=0,scrollGlow=0,lastY=scrollY,prog=0,running=false,raf=0,lastW=innerWidth,startT=0,pausedAt=0;
+function clamp(v,a,b){return Math.min(Math.max(v,a),b);}
+function map(v,a,b,c,d){return c+(d-c)*((v-a)/(b-a));}
+function lerp(a,b,t){return a*(1-t)+b*t;}
+function ease(p,g){return p<.5?.5*Math.pow(2*p,g):1-.5*Math.pow(2*(1-p),g);}
+function elastic(x){var c4=2*Math.PI/4.5;if(x<=0)return 0;if(x>=1)return 1;return Math.pow(2,-8*x)*Math.sin((x*8-.75)*c4)+1;}
+function spiralPath(p){p=clamp(1.2*p,0,1);p=ease(p,1.8);var th=2*Math.PI*6*Math.sqrt(p),r=170*Math.sqrt(p);return{x:r*Math.cos(th),y:r*Math.sin(th)+STARTY};}
 function build(){
-  var r=rng(20261223),area=W*H,mobile=W<640;
-  var n=Math.min(mobile?150:260,Math.floor(area/(mobile?5200:9000)));
-  stars=[];for(var i=0;i<n;i++)stars.push({x:r()*W,y:r()*H,rad:.3+r()*1.3,p:r()*6.283,sp:.4+r()*1.1,warm:r()<.32,depth:.25+r()*.75});
-  blobs=[];for(var b=0;b<6;b++)blobs.push({x:W*(.12+r()*.76),y:H*(.12+r()*.76),rad:Math.min(W,H)*(.34+r()*.3),a:.05+r()*.045,p:b*1.7,sp:.6+r(),depth:.35+r()*.4});
-  embers=[];var en=mobile?14:24;for(var e=0;e<en;e++)embers.push({x:r()*W,off:r()*(H+40),rad:.8+r()*1.6,p:r()*6.283,sp:.5+r()});
-  rings=[{r:.34,tilt:-.32,sp:1,p:0},{r:.46,tilt:-.32,sp:-.7,p:2.4},{r:.58,tilt:-.32,sp:.5,p:4.4}];
+  var seed=1234;function r(){seed=(seed*9301+49297)%233280;return seed/233280;}
+  var n=W<640?1500:(W<1100?2400:3400);
+  stars=[];
+  for(var i=0;i<n;i++){
+    var ang=r()*6.283,dist=30*r()+15;
+    var sl=(1-Math.pow(1-r(),3))/1.3;
+    var z=lerp(.5*CAMZ+r()*(TRAVEL+CAMZ-.5*CAMZ),TRAVEL/2,.3*sl);
+    stars.push({ang:ang,dist:dist,dx:dist*Math.cos(ang),dy:dist*Math.sin(ang),sl:sl,z:z,
+      w:Math.pow(r(),2),dir:r()>.5?1:-1,exp:1.2+r()*.8,fs:.7+r()*.6,ember:r()<.22});
+  }
 }
 function size(){
-  var dpr=Math.min(devicePixelRatio||1,1.5);
+  var dpr=Math.min(devicePixelRatio||1,W<640?1.5:2);
   W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
-  ctx.setTransform(dpr,0,0,dpr,0,0);build();
-  if(reduced)paint(1200);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  scale=clamp(Math.min(W,H)/600,.66,1.45);
+  build();
+  if(reduced)paint(.42);
 }
-function near(x,y){var dx=x-gx,dy=y-gy,d2=dx*dx+dy*dy;return Math.max(0,1-d2/48400);}
-function paint(t){
+function project(x,y,z,sf,time){
+  var t2=clamp(map(time,CHANGE,1,0,1),0,1);
+  var camZ=CAMZ+ease(Math.pow(t2,1.2),1.8)*TRAVEL;
+  if(z<=camZ)return;
+  var depth=z-camZ,px=ZOOM*x/depth,py=ZOOM*y/depth,sw=400*sf/depth;
+  ctx.beginPath();ctx.arc(px,py,Math.max(sw/2,.35),0,6.283);ctx.fill();
+}
+function drawStar(s,p,time){
+  var pos=spiralPath(s.sl),q=p-s.sl;
+  if(q<=0)return;
+  var d=clamp(4*q,0,1),e;
+  if(d<.3)e=lerp(d,d*d,d/.3);
+  else if(d<.7)e=lerp(d*d,elastic(d),(d-.3)/.4);
+  else e=elastic(d);
+  var sx,sy;
+  if(d<.3){sx=lerp(pos.x,pos.x+s.dx*.3,e/.3);sy=lerp(pos.y,pos.y+s.dy*.3,e/.3);}
+  else if(d<.7){var m=(d-.3)/.4,curve=Math.sin(m*Math.PI)*s.dir*1.5;
+    sx=lerp(pos.x+s.dx*.3,pos.x+s.dx*.7,m)+(-s.dy*.4*curve)*m;
+    sy=lerp(pos.y+s.dy*.3,pos.y+s.dy*.7,m)+(s.dx*.4*curve)*m;}
+  else{var f=(d-.7)/.3,td=s.dist*s.exp*1.5,ta=s.ang+1.2*s.dir*f*Math.PI;
+    sx=lerp(pos.x+s.dx*.7,pos.x+td*Math.cos(ta),f);
+    sy=lerp(pos.y+s.dy*.7,pos.y+td*Math.sin(ta),f);}
+  var sm=d<.6?1+d*.2:lerp(1.2,s.fs,(d-.6)/.4);
+  ctx.fillStyle=s.ember?'rgba(255,150,64,.8)':'rgba(245,242,238,.78)';
+  project((s.z-CAMZ)*sx/ZOOM,(s.z-CAMZ)*sy/ZOOM,s.z,8.5*s.w*sm,time);
+}
+function paint(time){
   ctx.clearRect(0,0,W,H);
-  var sy=scrollY;
-  for(var b=0;b<blobs.length;b++){var bl=blobs[b];
-    var bx=bl.x+Math.sin(t*.00005*bl.sp+bl.p)*40;
-    var by=bl.y+Math.cos(t*.00004*bl.sp+bl.p)*26-((sy*bl.depth*.06)%(H+bl.rad*2));
-    if(by<-bl.rad)by+=H+bl.rad*2;
-    var ba=bl.a+scrollGlow*.05+near(bx,by)*.06;
-    var g=ctx.createRadialGradient(bx,by,0,bx,by,bl.rad);
-    g.addColorStop(0,'rgba('+O+','+ba+')');g.addColorStop(.55,'rgba(120,70,35,'+(ba*.45)+')');g.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(bx,by,bl.rad,0,6.283);ctx.fill();}
-  for(var i=0;i<stars.length;i++){var s=stars[i];
-    var yy=s.y-((sy*s.depth*.12)%H);if(yy<0)yy+=H;
-    var tw=.25+.55*(.5+.5*Math.sin(t*.001*s.sp+s.p));
-    var a=Math.min(1,tw*(s.warm?1:.8)+near(s.x,yy)*.85+scrollGlow*.18);
-    ctx.fillStyle=s.warm?'rgba('+O+','+a+')':'rgba(245,241,236,'+a+')';
-    ctx.beginPath();ctx.arc(s.x,yy,s.rad+near(s.x,yy)*1.1,0,6.283);ctx.fill();}
-  for(var e=0;e<embers.length;e++){var em=embers[e];
-    var ey=H-((t*.012*em.sp+em.off)%(H+40));
-    var ex=em.x+Math.sin(t*.001+em.p)*14;
-    var ea=.1+.3*(.5+.5*Math.sin(t*.002+em.p))+near(ex,ey)*.5+scrollGlow*.25;
-    ctx.fillStyle='rgba('+O+','+Math.min(1,ea)+')';
-    ctx.beginPath();ctx.arc(ex,ey,em.rad,0,6.283);ctx.fill();}
-  var cx=W/2,cy=H/2-((sy*.05)%80),base=Math.max(W,H*.72);
-  for(var ri=0;ri<rings.length;ri++){var ring=rings[ri],rx=base*ring.r,ry=rx*.42;
-    ctx.save();ctx.translate(cx,cy);ctx.rotate(ring.tilt);
-    ctx.strokeStyle='rgba('+O+','+(.34-ri*.07+scrollGlow*.3)+')';ctx.lineWidth=1;
-    ctx.setLineDash([3,7]);ctx.lineDashOffset=-t*.008*(ri+1)-sy*.02;
-    ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,6.283);ctx.stroke();ctx.setLineDash([]);
-    var ang=t*.00006*ring.sp+ring.p+sy*.00004;
-    var nx=Math.cos(ang)*rx,ny=Math.sin(ang)*ry;
-    var worldX=cx+nx*Math.cos(ring.tilt)-ny*Math.sin(ring.tilt);
-    var worldY=cy+nx*Math.sin(ring.tilt)+ny*Math.cos(ring.tilt);
-    var boost=near(worldX,worldY);
-    ctx.fillStyle='rgba('+O+','+(.75+boost*.25)+')';
-    ctx.shadowColor='rgba('+O+',.9)';ctx.shadowBlur=10+boost*22+scrollGlow*14;
-    ctx.beginPath();ctx.arc(nx,ny,3+boost*1.6,0,6.283);ctx.fill();ctx.shadowBlur=0;
-    ctx.strokeStyle='rgba(245,241,236,'+(.55+boost*.45)+')';ctx.lineWidth=1.3;
-    ctx.beginPath();
-    if(ri===0){ctx.arc(nx,ny-15,5.5,0,6.283);}
-    else if(ri===1){ctx.arc(nx-4,ny-15,4.2,0,6.283);ctx.moveTo(nx,ny-12);ctx.lineTo(nx+9,ny-6);ctx.moveTo(nx+5,ny-8);ctx.lineTo(nx+9,ny-11);}
-    else{ctx.moveTo(nx,ny-22);ctx.lineTo(nx+6.5,ny-10);ctx.lineTo(nx-6.5,ny-10);ctx.closePath();}
-    ctx.stroke();ctx.restore();}
+  var g=ctx.createRadialGradient(W/2,H*.47,0,W/2,H*.47,Math.max(W,H)*.62);
+  g.addColorStop(0,'rgba('+O+','+(.1+scrollGlow*.06)+')');
+  g.addColorStop(.45,'rgba('+O+',.035)');g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  var t1=clamp(map(time,0,CHANGE+.25,0,1),0,1);
+  var t2=clamp(map(time,CHANGE,1,0,1),0,1);
+  ctx.save();ctx.translate(W/2,H*.47);ctx.scale(scale,scale);
+  ctx.rotate(-Math.PI*ease(t2,2.7));
+  for(var i=0;i<TRAIL;i++){
+    var f=map(i,0,TRAIL,1.1,.1);
+    var sw=(1.3*(1-t1)+3*Math.sin(Math.PI*t1))*f;
+    var pos=spiralPath(t1-.00015*i);
+    ctx.fillStyle='rgba('+O+',.13)';
+    ctx.beginPath();ctx.arc(pos.x,pos.y,sw*2.6,0,6.283);ctx.fill();
+    ctx.fillStyle=i<10?'rgba(255,214,170,.9)':'rgba(255,150,64,.85)';
+    ctx.beginPath();ctx.arc(pos.x,pos.y,Math.max(sw/2,.4),0,6.283);ctx.fill();
+  }
+  for(var j=0;j<stars.length;j++)drawStar(stars[j],t1,time);
+  if(time>CHANGE){ctx.fillStyle='rgba(255,170,90,.9)';project(0,CAMZ*STARTY/ZOOM,TRAVEL,2.5,time);}
+  ctx.restore();
   if(glow>.01&&gx>-9000){
     var mg=ctx.createRadialGradient(gx,gy,0,gx,gy,230);
-    mg.addColorStop(0,'rgba('+O+','+(.16*glow)+')');mg.addColorStop(.5,'rgba('+O+','+(.06*glow)+')');mg.addColorStop(1,'rgba(0,0,0,0)');
+    mg.addColorStop(0,'rgba('+O+','+(.13*glow)+')');mg.addColorStop(.5,'rgba('+O+','+(.05*glow)+')');mg.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=mg;ctx.beginPath();ctx.arc(gx,gy,230,0,6.283);ctx.fill();}
   if(scrollGlow>.01){
     var sg=ctx.createRadialGradient(W/2,H,0,W/2,H,Math.max(W,H)*.75);
-    sg.addColorStop(0,'rgba('+O+','+(.13*scrollGlow)+')');sg.addColorStop(1,'rgba(0,0,0,0)');
+    sg.addColorStop(0,'rgba('+O+','+(.11*scrollGlow)+')');sg.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
-    ctx.fillStyle='rgba('+O+','+(.55*scrollGlow)+')';
-    ctx.fillRect(0,0,W*prog,2);}
+    ctx.fillStyle='rgba('+O+','+(.5*scrollGlow)+')';ctx.fillRect(0,0,W*prog,2);}
 }
 function loop(t){
   if(!running)return;
   gx+=(mx-gx)*.08;gy+=(my-gy)*.08;
   glow+=((mx>-9000?1:0)-glow)*.06;
   scrollGlow*=.94;if(scrollGlow<.004)scrollGlow=0;
-  paint(t);raf=requestAnimationFrame(loop);
+  paint((((t-startT)/1000)%DUR)/DUR);
+  raf=requestAnimationFrame(loop);
 }
-function start(){if(!running&&!reduced&&!document.hidden){running=true;raf=requestAnimationFrame(loop);}}
-function stop(){running=false;cancelAnimationFrame(raf);}
+function start(){if(!running&&!reduced&&!document.hidden){running=true;if(!startT)startT=performance.now();if(pausedAt){startT+=performance.now()-pausedAt;pausedAt=0;}raf=requestAnimationFrame(loop);}}
+function stop(){if(running){running=false;cancelAnimationFrame(raf);pausedAt=performance.now();}}
 size();
 addEventListener('resize',function(){if(innerWidth===lastW)return;lastW=innerWidth;size();},{passive:true});
 if(!reduced){
@@ -767,9 +786,9 @@ export function swapMafiaAnimationText(text: string): string {
   }
   if (out.includes("</body>") && !out.includes("<script data-trio-mafia-animation>"))
     out = out.replace("</body>", `${MAFIA_JS}</body>`);
-  if (out.includes("</head>") && !out.includes("data-trio-bg-1plus2"))
+  if (out.includes("</head>") && !out.includes("data-trio-bg-spiral"))
     out = out.replace("</head>", `${TRIO_BG_CSS}</head>`);
-  if (out.includes("</body>") && !out.includes("<script data-trio-bg-1plus2>"))
+  if (out.includes("</body>") && !out.includes("<script data-trio-bg-spiral>"))
     out = out.replace("</body>", `${TRIO_BG_JS}</body>`);
   // Background restored to original calm behaviour (owner 2026-12-23
   // "رجعها زي القديم"): original nebula/stars/dust/parallax kept as-is;
@@ -815,7 +834,7 @@ export function swapMafiaAnimationText(text: string): string {
     .replaceAll("data-orion", "data-tmap");
   // Version-bump animation JS so cached space shapes never return.
   out = out
-    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-bg-1plus2-20261223")
+    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-bg-spiral-20261223")
     .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-mafia-scene-20261222");
   return out;
 }
