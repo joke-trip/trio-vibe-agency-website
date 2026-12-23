@@ -892,6 +892,91 @@ export function swapAboutCleanText(text: string, pathname: string): string {
   return out;
 }
 
+// Audit fixes 2026-12-23 (Abdo pasted list): background layering,
+// desktop hero height, guarantee reveal opacity, WhatsApp/footer
+// overlap, dark blog art, WhatsApp brand text, Arabic works title,
+// bidi isolation, Western numerals on Arabic pages, hamza, readable
+// small English labels, mobile-menu resize close. Preview only.
+const AUDIT_CSS =
+  "<style data-trio-audit-fixes>" +
+  ".trio-bg,.sky{z-index:-2!important}" +
+  "main,.sec,.ftr{position:relative;z-index:0}" +
+  ".wrap{position:relative;z-index:1}" +
+  ".testi__card,.work-card,.post-card a,.why__item,.eo__i,.contact-quick a,.contact-list a,.contact-list .nolink{background-color:rgba(9,8,7,.92)!important}" +
+  ".svc-row{background:rgba(9,8,7,.78)}" +
+  ".browser,.browser img,.post-card__art,.lead-post__art,figure img{position:relative;z-index:1}" +
+  ".browser img{background:#111}" +
+  ".why__item[data-reveal]{transition-delay:min(calc(var(--d,0)*80ms),240ms)}" +
+  ".ftr{padding-bottom:118px}" +
+  "@media(min-width:1024px){.ftr{padding-inline-end:104px}}" +
+  ".post-card__art,.lead-post__art{background:radial-gradient(90% 120% at 80% 0,rgba(241,127,33,.16),transparent 60%),#0d0b09!important}" +
+  ".post-card__art .pa,.lead-post__art .pa{filter:brightness(2) contrast(1.06) saturate(1.15)}" +
+  ".eo__acr,.work-card__tag,.post-card__tag,.lead-post__tag,.badge,.chip{font-family:Inter,system-ui,sans-serif!important;letter-spacing:.02em!important}" +
+  ".eo__acr{font-size:19px!important;font-weight:600}" +
+  "bdi{unicode-bidi:isolate}" +
+  ".term__p{direction:ltr;unicode-bidi:isolate;display:inline-block}" +
+  "@media(min-width:1024px){.menu{display:none!important}}" +
+  ".menu__foot{padding-bottom:calc(40px + env(safe-area-inset-bottom))}" +
+  ".menu{padding-bottom:env(safe-area-inset-bottom)}" +
+  // Desktop hero: 4 huge lines -> 2 lines so description + 3 CTAs
+  // sit above the fold at 1280x712. Mobile untouched.
+  "@media(min-width:1024px){.hero{min-height:auto;padding-block:calc(var(--hh) + 24px) 40px}" +
+  ".hero__display{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:.32em;margin-bottom:26px}" +
+  ".hero__display .hl>span{font-size:clamp(46px,5.6vw,78px)!important;line-height:1.02!important}" +
+  ".hero__sub{margin-top:0}}" +
+  "</style>";
+const AUDIT_JS =
+  "<script data-trio-audit-fixes>(function(){try{" +
+  // Close mobile menu when viewport crosses to desktop.
+  "var mq=matchMedia('(min-width:1024px)');" +
+  "function closeMenu(){var m=document.querySelector('[data-menu]');if(m&&!m.hidden){m.hidden=true;var b=document.querySelector('[data-menu-open]');if(b)b.setAttribute('aria-expanded','false');document.documentElement.style.overflow='';document.body.style.overflow='';}}" +
+  "if(mq.addEventListener)mq.addEventListener('change',function(e){if(e.matches)closeMenu();});" +
+  "addEventListener('resize',function(){if(innerWidth>=1024)closeMenu();},{passive:true});" +
+  // Reveal fallback: guarantee columns (and any reveal) never stay
+  // stuck at low opacity once inside the viewport.
+  "function reveal(){document.querySelectorAll('[data-reveal]:not(.is-in)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top<innerHeight*.92&&r.bottom>0)el.classList.add('is-in');});}" +
+  "addEventListener('scroll',reveal,{passive:true});addEventListener('resize',reveal,{passive:true});" +
+  "setTimeout(reveal,600);setTimeout(reveal,1600);reveal();" +
+  "}catch(e){}})();</script>";
+
+export function swapAuditFixesText(text: string): string {
+  let out = text;
+  const isAr = /<html[^>]*lang="ar"/.test(out);
+  // WhatsApp prefilled brand: plain + URL-encoded forms.
+  out = out
+    .replaceAll("مرحبًا دارك ميديا", "مرحبًا تريو فايب")
+    .replaceAll("مرحبا دارك ميديا", "مرحبًا تريو فايب")
+    .replaceAll(
+      "%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%20%D8%AF%D8%A7%D8%B1%D9%83%20%D9%85%D9%8A%D8%AF%D9%8A%D8%A7",
+      "%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%20%D8%AA%D8%B1%D9%8A%D9%88%20%D9%81%D8%A7%D9%8A%D8%A8",
+    )
+    .replaceAll("Hello Dark Media", "Hello Trio Vibe");
+  if (isAr) {
+    out = out
+      .replaceAll(
+        '<span lang="en" dir="ltr">Now you can see them.</span>',
+        "دلوقتي تقدر تشوفهم بنفسك.",
+      )
+      .replaceAll("Now you can see them.", "دلوقتي تقدر تشوفهم بنفسك.")
+      // Bidi isolation for English names + hashtags in Arabic text.
+      .replaceAll("ChatGPT و Gemini.", "<bdi>ChatGPT</bdi> و<bdi>Gemini</bdi>.")
+      .replaceAll("#Respect", "<bdi>#Respect</bdi>")
+      .replace(/(?<![\w#])#([A-Za-z][A-Za-z0-9_]*)/g, "<bdi>#$1</bdi>")
+      // Hamza cleanup (standalone words only).
+      .replace(/(?<![\u0600-\u06FF])اما(?![\u0600-\u06FF])/g, "أما")
+      .replace(/(?<![\u0600-\u06FF])او(?![\u0600-\u06FF])/g, "أو")
+      // Western numerals consistently on Arabic pages.
+      .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+      .replaceAll("٬", ",")
+      .replaceAll("٫", ".");
+  }
+  if (out.includes("</head>") && !out.includes("data-trio-audit-fixes"))
+    out = out.replace("</head>", `${AUDIT_CSS}</head>`);
+  if (out.includes("</body>") && !out.includes("<script data-trio-audit-fixes>"))
+    out = out.replace("</body>", `${AUDIT_JS}</body>`);
+  return out;
+}
+
 type R2Object = {
   body: ReadableStream;
   size: number;
@@ -1026,6 +1111,8 @@ export async function darkMediaMigrationFetch(
     });
   if (pathname === "/en" || pathname === "/en/")
     return new Response(null, { status: 301, headers: { location: "/" + url.search } });
+  if (pathname === "/sw.js")
+    return new Response(request.method === "HEAD" ? null : "self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));", { headers: previewHeaders("text/javascript; charset=utf-8") });
   if (pathname === "/favicon.ico") pathname = "/assets/img/trio-vibe-favicon-32-v2-20261222.png";
 
   const head = request.method === "HEAD";
@@ -1159,7 +1246,7 @@ export async function darkMediaMigrationFetch(
       ),
       ),
     );
-    const rewritten = swapAboutCleanText(swapMafiaAnimationText(baseRewritten), pathname).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
+    const rewritten = swapAuditFixesText(swapAboutCleanText(swapMafiaAnimationText(baseRewritten), pathname)).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }
   headers.set("content-length", String(object.size));

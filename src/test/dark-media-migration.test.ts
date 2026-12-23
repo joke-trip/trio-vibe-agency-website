@@ -343,3 +343,26 @@ describe("dark media exact migration preview", () => {
     expect(res?.status).toBe(501);
   });
 });
+
+describe("audit fixes 2026-12-23", () => {
+  it("fixes WhatsApp brand, works title, bidi, numerals, layering, menu, sw", async () => {
+    const page =
+      '<html lang="ar"><head></head><body>' +
+      '<a href="https://wa.me/201094262726?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%20%D8%AF%D8%A7%D8%B1%D9%83%20%D9%85%D9%8A%D8%AF%D9%8A%D8%A7%D8%8C">wa</a>' +
+      '<h2><span lang="en" dir="ltr">Now you can see them.</span></h2>' +
+      "<p>يستشهد بك ChatGPT و Gemini. #Respect من ١٢ إلى ٢٠٢٧ اما او</p>" +
+      "</body></html>";
+    const env = envWith({ "dark-media-exact/v1/pages/ar/index.html": page });
+    const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
+    const html = (await res?.text()) ?? "";
+    expect(html).not.toContain("%D8%AF%D8%A7%D8%B1%D9%83");
+    expect(html).toContain("دلوقتي تقدر تشوفهم بنفسك.");
+    expect(html).toContain("<bdi>ChatGPT</bdi>");
+    expect(html).toContain("<bdi>#Respect</bdi>");
+    expect(html).toContain("12 إلى 2027 أما أو");
+    expect(html).toContain("data-trio-audit-fixes");
+    expect(html).toContain(".trio-bg,.sky{z-index:-2!important}");
+    const sw = await darkMediaMigrationFetch(new Request("https://preview.example/sw.js"), envWith({}));
+    expect(sw?.status).toBe(200);
+  });
+});
