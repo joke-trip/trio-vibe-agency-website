@@ -620,31 +620,33 @@ export function swapMafiaAnimationText(text: string): string {
   const msLabels = isAr
     ? ["قلب العملية", "التوسع", "السوق"]
     : ["Heart of the operation", "Expansion", "The market"];
-  const kingSvg =
-    '<svg class="ms-king" viewBox="0 0 200 260" aria-hidden="true">' +
-    '<path d="M100 8v34M83 25h34" />' +
-    '<path d="M100 42c16 0 26 12 26 27 0 10-5 18-12 23 20 5 34 18 40 38l8 28H38l8-28c6-20 20-33 40-38-7-5-12-13-12-23 0-15 10-27 26-27Z" />' +
-    '<path d="M30 182h140l10 34H20Z M16 232h168v14H16Z" /></svg>';
+  // Owner correction (2026-12-23): chess-king/person orbital shape
+  // removed. Gang wax seal with trio mark + cigar smoke curls only.
+  const sealSvg =
+    '<svg class="ms-seal" viewBox="0 0 220 240" aria-hidden="true">' +
+    '<defs><radialGradient id="msSealGrad" cx="38%" cy="32%" r="80%">' +
+    '<stop offset="0%" stop-color="#ffb37a"/><stop offset="55%" stop-color="#f17f21"/>' +
+    '<stop offset="100%" stop-color="#b34d0d"/></radialGradient></defs>' +
+    '<path class="ms-seal-smoke" d="M84 78 C72 58 92 48 82 28 C76 16 86 8 84 2"/>' +
+    '<path class="ms-seal-smoke ms-seal-smoke--2" d="M118 74 C108 54 128 44 118 24 C112 12 122 6 120 0"/>' +
+    '<path class="ms-seal-smoke ms-seal-smoke--3" d="M148 82 C140 64 156 54 148 38"/>' +
+    '<path class="ms-seal-wax" fill="url(#msSealGrad)" d="M110 84c26-4 52 8 62 30 8 18 2 34 8 50 5 14-4 28-18 34-16 7-30 16-52 15-24-1-40-10-56-18C38 187 30 170 34 152c3-16-4-32 6-48 11-17 42-16 70-20Z"/>' +
+    '<circle class="ms-seal-ring" cx="110" cy="150" r="46"/>' +
+    '<circle class="ms-seal-ring ms-seal-ring--in" cx="110" cy="150" r="38"/>' +
+    '<path class="ms-seal-mark" d="M84 128h52M110 128v44"/>' +
+    '<circle class="ms-seal-dot" cx="84" cy="182" r="4.5"/>' +
+    '<circle class="ms-seal-dot" cx="110" cy="190" r="4.5"/>' +
+    '<circle class="ms-seal-dot" cx="136" cy="182" r="4.5"/></svg>';
   out = out.replace(
     /<canvas class="bhole__c"[^>]*><\/canvas><svg class="(?:gangseal|bhole)__fb"[\s\S]*?<\/svg>(?:\s*<p class="(?:orion|tmap)__cap">[\s\S]*?<\/p>)?/,
     '<div class="mafia-scene" aria-hidden="true">' +
-      '<div class="ms-glow" data-depth="6"></div><div class="ms-grid"></div>' +
-      '<svg class="ms-map" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
-      '<polygon class="ms-territory" points="8,52 20,18 50,8 82,20 92,52 80,84 50,94 18,82"/>' +
-      '<path class="ms-contour" d="M4 78 C28 64 44 86 66 72 S94 62 100 66"/><path class="ms-contour" d="M0 88 C26 76 48 96 72 84 S96 76 102 80"/>' +
-      '<path class="ms-route" d="M50 52 C62 42 70 36 78 30"/><path class="ms-route" d="M50 52 C40 62 30 68 22 72"/>' +
-      '<path class="ms-route ms-route--soft" d="M78 30 C72 56 46 80 22 72"/>' +
-      '<circle class="ms-traveller" r="0.9"><animateMotion dur="6s" repeatCount="indefinite" path="M50 52 C62 42 70 36 78 30"/></circle>' +
-      '<circle class="ms-traveller" r="0.7"><animateMotion dur="8s" begin="1.6s" repeatCount="indefinite" path="M50 52 C40 62 30 68 22 72"/></circle>' +
-      '<circle class="ms-traveller" r="0.6"><animateMotion dur="10s" begin="3s" repeatCount="indefinite" path="M78 30 C72 56 46 80 22 72"/></circle></svg>' +
-      '<div class="ms-rings" data-depth="10"><i></i><i></i><i></i></div>' +
-      '<div class="ms-kingwrap" data-depth="14">' + kingSvg + "</div>" +
+      '<div class="ms-vault" data-depth="6"></div>' +
+      '<div class="ms-sealwrap" data-depth="14">' + sealSvg + "</div>" +
       '<div class="ms-smoke ms-smoke--1" data-depth="22"></div><div class="ms-smoke ms-smoke--2" data-depth="30"></div><div class="ms-smoke ms-smoke--3" data-depth="18"></div>' +
-      '<svg class="ms-curls" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M30 96 C22 76 40 66 32 48 C26 34 38 26 34 10"/><path d="M68 98 C60 78 78 68 70 50 C64 36 76 28 72 12"/></svg>' +
       '<canvas class="ms-embers"></canvas>' +
-      `<div class="ms-pin ms-pin--heart" style="left:50%;top:52%"><i></i><span>${msLabels[0]}</span></div>` +
-      `<div class="ms-pin" style="left:78%;top:30%"><i></i><span>${msLabels[1]}</span></div>` +
-      `<div class="ms-pin" style="left:22%;top:72%"><i></i><span>${msLabels[2]}</span></div>` +
+      `<div class="ms-pin ms-pin--heart" style="left:50%;top:88%"><span>${msLabels[0]}</span></div>` +
+      `<div class="ms-pin" style="left:82%;top:24%"><span>${msLabels[1]}</span></div>` +
+      `<div class="ms-pin" style="left:18%;top:76%"><span>${msLabels[2]}</span></div>` +
       "</div>",
   );
   if (out.includes('class="mafia-scene"')) {
@@ -783,34 +785,26 @@ const ABOUT_CLEAN_CSS =
   // the original canvas box (5/4) with a fully transparent
   // background, blended into the hero — no panel, no moved layout.
   ".mafia-scene{position:relative;width:100%;aspect-ratio:5/4;overflow:visible;pointer-events:none;background:transparent}" +
-  ".ms-glow,.ms-grid{display:none}" +
-  ".ms-map,.ms-curls{position:absolute;inset:0;width:100%;height:100%}" +
-  ".ms-territory{fill:rgba(241,127,33,.045);stroke:rgba(241,127,33,.75);stroke-width:.32;stroke-dasharray:1.1 1.7;animation:ms-dash 9s linear infinite}" +
-  ".ms-contour{fill:none;stroke:rgba(245,161,92,.22);stroke-width:.22}" +
-  ".ms-route{fill:none;stroke:#f17f21;stroke-width:.38;stroke-linecap:round;stroke-dasharray:.5 1.9;filter:drop-shadow(0 0 5px rgba(241,127,33,.85));animation:ms-flow 3.4s linear infinite}" +
-  ".ms-route--soft{stroke:#ffb37a;opacity:.6;animation-duration:5.2s;animation-direction:reverse}" +
-  "@keyframes ms-flow{to{stroke-dashoffset:-9.6}}@keyframes ms-dash{to{stroke-dashoffset:-28}}" +
-  ".ms-traveller{fill:#ffd2a8;filter:drop-shadow(0 0 6px #f17f21)}" +
-  ".ms-rings{position:absolute;left:50%;top:52%;width:min(52vw,380px);aspect-ratio:1;translate:-50% -50%}" +
-  ".ms-rings i{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(241,127,33,.55);box-shadow:0 0 34px rgba(241,127,33,.16) inset,0 0 24px rgba(241,127,33,.12);animation:ms-spin 46s linear infinite}" +
-  ".ms-rings i:nth-child(2){inset:13%;border-color:rgba(217,106,53,.7);border-style:dashed;animation-duration:34s;animation-direction:reverse}" +
-  ".ms-rings i:nth-child(3){inset:27%;border-color:rgba(255,179,122,.8);animation-duration:26s}" +
-  "@keyframes ms-spin{to{rotate:360deg}}" +
-  ".ms-kingwrap{position:absolute;left:50%;top:52%;translate:-50% -50%;height:82%;animation:ms-float 7s ease-in-out infinite alternate}" +
-  ".ms-king{height:100%;width:auto;display:block;fill:none;stroke:#f5c39a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 18px rgba(241,127,33,.45))}" +
-  "@keyframes ms-float{from{margin-top:6px}to{margin-top:-8px}}" +
-  ".ms-smoke{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(255,196,150,.20),rgba(241,127,33,.06) 55%,transparent 72%);filter:blur(24px);mix-blend-mode:screen;animation:ms-drift 10s ease-in-out infinite alternate}" +
+  ".ms-vault{position:absolute;left:50%;top:54%;width:78%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(241,127,33,.28),rgba(241,127,33,.08) 46%,transparent 70%);filter:blur(6px)}" +
+  ".ms-sealwrap{position:absolute;left:50%;top:50%;translate:-50% -50%;height:88%;animation:ms-stamp .9s cubic-bezier(.2,.9,.25,1) both}" +
+  "@keyframes ms-stamp{0%{scale:1.35;opacity:0}60%{scale:.96;opacity:1}100%{scale:1;opacity:1}}" +
+  ".ms-seal{height:100%;width:auto;display:block;overflow:visible;filter:drop-shadow(0 18px 34px rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(241,127,33,.35))}" +
+  ".ms-seal-wax{stroke:rgba(255,179,122,.55);stroke-width:1.4}" +
+  ".ms-seal-ring{fill:none;stroke:rgba(60,24,4,.55);stroke-width:2.2}" +
+  ".ms-seal-ring--in{stroke:rgba(255,214,178,.65);stroke-width:1.2;stroke-dasharray:2 5}" +
+  ".ms-seal-mark{fill:none;stroke:#2a1404;stroke-width:9;stroke-linecap:round}" +
+  ".ms-seal-dot{fill:#2a1404}" +
+  ".ms-seal-smoke{fill:none;stroke:rgba(255,214,178,.75);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:120;stroke-dashoffset:120;animation:ms-draw 2.6s ease .5s forwards}" +
+  ".ms-seal-smoke--2{stroke:rgba(241,127,33,.8);animation-delay:.85s}.ms-seal-smoke--3{stroke:rgba(255,179,122,.55);animation-delay:1.15s}" +
+  "@keyframes ms-draw{to{stroke-dashoffset:0}}" +
+  ".ms-smoke{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(255,196,150,.18),rgba(241,127,33,.05) 55%,transparent 72%);filter:blur(24px);mix-blend-mode:screen;animation:ms-drift 10s ease-in-out infinite alternate}" +
   ".ms-smoke--1{width:64%;height:44%;top:2%;right:4%}.ms-smoke--2{width:54%;height:38%;bottom:0;right:28%;animation-delay:2.6s;opacity:.8}.ms-smoke--3{width:44%;height:34%;top:32%;left:2%;animation-delay:4.8s;opacity:.65}" +
   "@keyframes ms-drift{0%{margin:0 0;scale:1;rotate:0deg}50%{margin:-26px -38px;scale:1.14;rotate:2deg;opacity:.85}100%{margin:-46px 24px;scale:1.24;rotate:-2deg;opacity:.6}}" +
-  ".ms-curls path{fill:none;stroke:rgba(255,214,178,.34);stroke-width:.34;stroke-linecap:round;stroke-dasharray:2.4 3.2;filter:blur(.4px);animation:ms-flow 7s linear infinite}" +
   ".ms-embers{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen}" +
   ".ms-pin{position:absolute;transform:translate(-50%,-50%);text-align:center;z-index:3}" +
-  ".ms-pin i{display:block;width:12px;height:12px;margin:0 auto;border-radius:50%;background:#f17f21;box-shadow:0 0 0 6px rgba(241,127,33,.20),0 0 20px #f17f21;animation:ms-pulse 2.8s ease-in-out infinite}" +
-  ".ms-pin span{display:inline-block;margin-top:10px;padding:4px 11px;border-radius:999px;background:transparent;border:1px solid rgba(241,127,33,.4);text-shadow:0 1px 8px rgba(0,0,0,.9);font-size:12.5px;font-weight:800;color:#f6e9dc;white-space:nowrap}" +
-  ".ms-pin--heart span{margin-top:64px}" +
-  "@keyframes ms-pulse{50%{box-shadow:0 0 0 14px rgba(241,127,33,.05),0 0 28px #f17f21}}" +
-  "@media(max-width:640px){.mafia-scene{aspect-ratio:5/4}.ms-rings{width:min(74vw,300px)}.ms-kingwrap{height:76%}.ms-pin span{font-size:11.5px;padding:3px 9px}.ms-pin--heart span{margin-top:52px}}" +
-  "@media(prefers-reduced-motion:reduce){.ms-smoke,.ms-pin i,.ms-route,.ms-territory,.ms-rings i,.ms-kingwrap,.ms-curls path{animation:none!important}}" +
+  ".ms-pin span{display:inline-block;padding:4px 11px;border-radius:999px;background:rgba(8,6,5,.55);border:1px solid rgba(241,127,33,.45);text-shadow:0 1px 8px rgba(0,0,0,.9);font-size:12.5px;font-weight:800;color:#f6e9dc;white-space:nowrap}" +
+  "@media(max-width:640px){.mafia-scene{aspect-ratio:5/4}.ms-sealwrap{height:80%}.ms-pin span{font-size:11.5px;padding:3px 9px}}" +
+  "@media(prefers-reduced-motion:reduce){.ms-smoke,.ms-sealwrap,.ms-seal-smoke{animation:none!important;stroke-dashoffset:0}}" +
   "</style>";
 
 export function swapAboutCleanText(text: string, pathname: string): string {
