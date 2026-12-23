@@ -489,7 +489,7 @@ var ctx=cv.getContext('2d'),O='241,127,33';
 var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var DUR=15,CHANGE=.32,CAMZ=-400,TRAVEL=3400,STARTY=28,ZOOM=100,TRAIL=80;
 var W=0,H=0,scale=1,stars=[];
-var mx=-9999,my=-9999,gx=-9999,gy=-9999,glow=0,scrollGlow=0,lastY=scrollY,prog=0,running=false,raf=0,lastW=innerWidth,startT=0,pausedAt=0;
+var mx=-9999,my=-9999,gx=-9999,gy=-9999,glow=0,scrollGlow=0,lastY=scrollY,prog=0,running=false,raf=0,lastW=innerWidth,startT=performance.now(),pausedAt=0;
 function clamp(v,a,b){return Math.min(Math.max(v,a),b);}
 function map(v,a,b,c,d){return c+(d-c)*((v-a)/(b-a));}
 function lerp(a,b,t){return a*(1-t)+b*t;}
@@ -512,7 +512,7 @@ function size(){
   var dpr=Math.min(devicePixelRatio||1,W<640?1.5:2);
   W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  scale=clamp(Math.min(W,H)/600,.66,1.45);
+  scale=clamp(Math.min(W,H)/500,.85,1.5);
   build();
   if(reduced)paint(.42);
 }
@@ -521,7 +521,7 @@ function project(x,y,z,sf,time){
   var camZ=CAMZ+ease(Math.pow(t2,1.2),1.8)*TRAVEL;
   if(z<=camZ)return;
   var depth=z-camZ,px=ZOOM*x/depth,py=ZOOM*y/depth,sw=400*sf/depth;
-  ctx.beginPath();ctx.arc(px,py,Math.max(sw/2,.35),0,6.283);ctx.fill();
+  ctx.beginPath();ctx.arc(px,py,clamp(sw/2,.3,3.2),0,6.283);ctx.fill();
 }
 function drawStar(s,p,time){
   var pos=spiralPath(s.sl),q=p-s.sl;
@@ -539,8 +539,8 @@ function drawStar(s,p,time){
     sx=lerp(pos.x+s.dx*.7,pos.x+td*Math.cos(ta),f);
     sy=lerp(pos.y+s.dy*.7,pos.y+td*Math.sin(ta),f);}
   var sm=d<.6?1+d*.2:lerp(1.2,s.fs,(d-.6)/.4);
-  ctx.fillStyle=s.ember?'rgba(255,150,64,.8)':'rgba(245,242,238,.78)';
-  project((s.z-CAMZ)*sx/ZOOM,(s.z-CAMZ)*sy/ZOOM,s.z,8.5*s.w*sm,time);
+  ctx.fillStyle=s.ember?'rgba(255,150,64,.9)':'rgba(245,242,238,.85)';
+  project((s.z-CAMZ)*sx/ZOOM,(s.z-CAMZ)*sy/ZOOM,s.z,11*s.w*sm,time);
 }
 function paint(time){
   ctx.clearRect(0,0,W,H);
@@ -552,6 +552,11 @@ function paint(time){
   var t2=clamp(map(time,CHANGE,1,0,1),0,1);
   ctx.save();ctx.translate(W/2,H*.47);ctx.scale(scale,scale);
   ctx.rotate(-Math.PI*ease(t2,2.7));
+  for(var a=0;a<240;a++){
+    var ap=(a/240)*t1,apos=spiralPath(ap),af=a/240;
+    ctx.fillStyle='rgba('+O+','+(.12+.45*af)+')';
+    ctx.beginPath();ctx.arc(apos.x,apos.y,1.1+2.1*af,0,6.283);ctx.fill();
+  }
   for(var i=0;i<TRAIL;i++){
     var f=map(i,0,TRAIL,1.1,.1);
     var sw=(1.3*(1-t1)+3*Math.sin(Math.PI*t1))*f;
