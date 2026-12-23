@@ -899,7 +899,8 @@ export function swapAboutCleanText(text: string, pathname: string): string {
 // small English labels, mobile-menu resize close. Preview only.
 const AUDIT_CSS =
   "<style data-trio-audit-fixes>" +
-  ".trio-bg,.sky{z-index:-2!important}" +
+  ".trio-bg,.sky{z-index:-2!important;opacity:.42}" +
+  ".hero,.sec{background:linear-gradient(180deg,rgba(5,6,5,.38),rgba(5,6,5,.55))}" + +
   "main,.sec,.ftr{position:relative;z-index:0}" +
   ".wrap{position:relative;z-index:1}" +
   ".testi__card,.work-card,.post-card a,.why__item,.eo__i,.contact-quick a,.contact-list a,.contact-list .nolink{background-color:rgba(9,8,7,.92)!important}" +
