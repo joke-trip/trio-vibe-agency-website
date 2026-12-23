@@ -361,7 +361,7 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).toContain("<bdi>#Respect</bdi>");
     expect(html).toContain("12 إلى 2027 أما أو");
     expect(html).toContain("data-trio-audit-fixes");
-    expect(html).toContain(".trio-bg,.sky{z-index:-2!important}");
+    expect(html).toContain(".trio-bg,.sky{z-index:-2!important;opacity:.42}");
     const sw = await darkMediaMigrationFetch(new Request("https://preview.example/sw.js"), envWith({}));
     expect(sw?.status).toBe(200);
   });
