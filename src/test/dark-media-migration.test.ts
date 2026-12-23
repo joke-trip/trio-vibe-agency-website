@@ -20,7 +20,7 @@ function envWith(objects: Record<string, string>) {
 describe("dark media exact migration preview", () => {
   it("serves migrated Arabic page and rewrites origin to preview", async () => {
     const env = envWith({
-      "dark-media-exact/v1/pages/ar/index.html":
+      "dark-media-exact/v2/pages/ar/index.html":
         '<a href="https://dark-media-agency.net/ar/services/">x</a>',
     });
     const res = await darkMediaMigrationFetch(
@@ -42,7 +42,7 @@ describe("dark media exact migration preview", () => {
 
   it("swaps Dark Media logo lockup for Trio Vibe keeping brand hooks", async () => {
     const env = envWith({
-      "dark-media-exact/v1/pages/ar/index.html":
+      "dark-media-exact/v2/pages/ar/index.html":
         '<html><head></head><body><a class="brand"><svg class="brand__mark"><use href="/assets/img/logo.svg?v=toj8a2#m"/></svg><span class="brand__name">DARK MEDIA</span><span class="brand__sub">للإبداع الرقمي</span></a></body></html>',
     });
     const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
@@ -76,7 +76,7 @@ describe("dark media exact migration preview", () => {
 
   it("swaps Dark Media identity for Trio Vibe everywhere", async () => {
     const env = envWith({
-      "dark-media-exact/v1/pages/ar/index.html":
+      "dark-media-exact/v2/pages/ar/index.html":
         '<html><head><title>دارك ميديا | Dark Media</title><link rel="canonical" href="https://dark-media-agency.net/ar/"><meta property="og:url" content="https://dark-media-agency.net/ar/"><meta name="twitter:site" content="@Dark_Media_SMMA"></head><body><a href="https://dark-media-agency.net/ar/services/">خدمات دارك ميديا</a><a href="mailto:contact@dark-media-agency.net">contact@dark-media-agency.net</a><a href="https://www.facebook.com/DarkMediaSMMA/">fb</a><a href="https://www.instagram.com/dark_media_smma/">ig</a><a href="https://x.com/Dark_Media_SMMA">x</a><a href="https://www.tiktok.com/@dark_media_agency">tt</a><a href="https://www.linkedin.com/in/mohamed297/" aria-label="Linkedin">in</a><a href="https://github.com/shadymohamed297" aria-label="Github">gh</a><script type="application/ld+json">{"sameAs":["https://www.linkedin.com/in/mohamed297/"]}</script><p>deployed from GitHub</p><a href="tel:+201004465716">+20 100 446 5716</a><a href="https://wa.me/201004465716">wa</a><img alt="Dark Media hostinger-partner-dark-media.webp"></body></html>',
     });
     const res = await darkMediaMigrationFetch(
@@ -106,7 +106,7 @@ describe("dark media exact migration preview", () => {
 
   it("fixes split-tag visible email and removes partnership email block", async () => {
     const env = envWith({
-      "dark-media-exact/v1/pages/ar/contact/index.html":
+      "dark-media-exact/v2/pages/ar/contact/index.html":
         '<html><body><ul><li><a href="mailto:contact@dark-media-agency.net"><span><strong><span class="email" dir="ltr"><span>contact@</span><wbr><span><span class="nw">dark-media-agency.net</span></span></span></strong><small>الاستفسارات العامة وعروض الأسعار</small></span></a></li> <li><a href="mailto:Mohamed-Abdallah@dark-media-agency.net"><svg class="ic"></svg><span><strong><span class="email" dir="ltr"><span><span class="nw">Mohamed-Abdallah@</span></span><wbr><span><span class="nw">dark-media-agency.net</span></span></span></strong><small>الشراكات والمشاريع الكبيرة</small></span></a></li></ul></body></html>',
     });
     const res = await darkMediaMigrationFetch(
@@ -126,7 +126,7 @@ describe("dark media exact migration preview", () => {
 
   it("recolors green accents to Trio orange keeping animation", async () => {
     const env = envWith({
-      "dark-media-exact/v1/pages/ar/index.html":
+      "dark-media-exact/v2/pages/ar/index.html":
         '<html><head><style>:root{--sig:#28e98c;--sgl:40,233,140;--gl:226,232,228}.dot{background:var(--sig);animation:pulse 1s}.spark{fill:#7ff0bd;stroke:rgba(150,245,200,.85)}.grad{background:linear-gradient(135deg,#9dffcf,#0fa863)}.bar{background:#0a7a48;color:#0a5c37}.mac{background:#28c840}</style><script src="/assets/js/fx.js?v=tph59t"></script></head><body><span class="dot"></span></body></html>',
     });
     const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
@@ -146,9 +146,9 @@ describe("dark media exact migration preview", () => {
 
   it("removes all branch/office presence", async () => {
     const env = envWith({
-      "dark-media-exact/v1/pages/index.html":
+      "dark-media-exact/v2/pages/index.html":
         '<html><head><meta name="description" content="Talk to us. Three branches in Cairo."><style>.branch-grid{display:grid}.branch{color:red}h3,.branch__t{font-weight:800}.ftr__branches a{display:flex}</style><script type="application/ld+json">{"address":{"@type":"PostalAddress","streetAddress":"Abbas El-Akkad Street"},"location":[{"@id":"https://preview.example/branches/nasr-city/#branch"}],"subOrganization":[{"@id":"https://preview.example/branches/nasr-city/#branch"}],"sameAs":["https://www.google.com/maps?cid=123","https://www.instagram.com/triio_vibe/"]}</script></head><body><dl><div class="stat" data-reveal style="--d:2"><dt>branches across Cairo</dt><dd>3</dd></div></dl><details><summary><span>Where are your offices?</span></summary><div><p>We have three branches in Cairo: Abbas El-Akkad Street in Nasr City, 29 El-Zeiny Street in Hadayek El-Kobba, and Emarat Qureish in Nasr City. Each branch page shows its address, map and opening hours. Customer service answers the phone.</p></div></details><section class="sec"><div class="wrap"><div class="sh " data-reveal><h2 class="sh__t">Three branches in Cairo.</h2></div><div class="branch-grid"><article class="branch"><a href="/branches/nasr-city/">Nasr City</a></article></div></div></section><select><option value="video_call">Video call</option><option value="office">Visit a branch</option></select><p>Office hours</p><footer><div class="ftr__col ftr__col--wide"><h2 class="ftr__h">Branches</h2><ul class="ftr__branches"><li><a href="/branches/nasr-city/">Nasr City</a></li></ul></div></footer></body></html>',
-      "dark-media-exact/v1/files/sitemap.xml":
+      "dark-media-exact/v2/files/sitemap.xml":
         '<urlset><url><loc>https://triovibe.agency/</loc></url><url><loc>https://triovibe.agency/branches/nasr-city/</loc></url></urlset>',
     });
     const res = await darkMediaMigrationFetch(new Request("https://preview.example/"), env);
@@ -227,12 +227,12 @@ describe("dark media exact migration preview", () => {
     const page =
       '<html lang="ar"><head><link rel="stylesheet" href="/assets/css/site.css?v=old"></head><body><section class="phero"><p class="phero__l">lead</p><div class="orion hsky bhole" data-bhole data-l1="أفق الحدث" data-l2="قرص التراكم"><canvas class="bhole__c"></canvas><svg class="bhole__fb"><ellipse/></svg><p class="orion__cap">ثقب أسود</p></div><p>كوكبة الجبار</p><script src="/assets/js/fx.js?v=old"></script></body></html>';
     const env = envWith({
-      "dark-media-exact/v1/pages/ar/about/index.html": page,
-      "dark-media-exact/v1/pages/about/index.html": page,
-      "dark-media-exact/v1/pages/ar/services/index.html": page,
-      "dark-media-exact/v1/files/assets/js/fx.js":
+      "dark-media-exact/v2/pages/ar/about/index.html": page,
+      "dark-media-exact/v2/pages/about/index.html": page,
+      "dark-media-exact/v2/pages/ar/services/index.html": page,
+      "dark-media-exact/v2/files/assets/js/fx.js":
         "function nebula() {\n      var galaxy = 1; return galaxy;\n    }\n    function size() {} function spark(x, y, s, a, green) {\n      return s;\n    }\n    function draw(t) {} var meteors = [], nextMeteor = 0, stars = []; c.className = 'sky'; (function bhole() { var pal = []; })();",
-      "dark-media-exact/v1/files/assets/css/site.css": ".orion__cap{color:transparent;-webkit-text-stroke:2px #ffffff}.proc__roll{-webkit-text-stroke:1.4px rgba(226,238,232,.82)}.hl:nth-child(4)>span{text-shadow:-2px 0 0 rgba(255,255,255,.92),2px 0 0 rgba(255,255,255,.92),0 -2px 0 rgba(255,255,255,.92),0 2px 0 rgba(255,255,255,.92)}.solid{color:#ffffff}.bhole__c{display:block}",
+      "dark-media-exact/v2/files/assets/css/site.css": ".orion__cap{color:transparent;-webkit-text-stroke:2px #ffffff}.proc__roll{-webkit-text-stroke:1.4px rgba(226,238,232,.82)}.hl:nth-child(4)>span{text-shadow:-2px 0 0 rgba(255,255,255,.92),2px 0 0 rgba(255,255,255,.92),0 -2px 0 rgba(255,255,255,.92),0 2px 0 rgba(255,255,255,.92)}.solid{color:#ffffff}.bhole__c{display:block}",
     });
     for (const path of ["/ar/about/", "/about/"]) {
       const res = await darkMediaMigrationFetch(new Request(`https://preview.example${path}`), env);
@@ -301,15 +301,15 @@ describe("dark media exact migration preview", () => {
     const scene =
       '<div class="orion hsky hsky--pleiades"><svg viewBox="0 0 440 400"><path class="orion__l" d="M62 263L185 244"/><g class="orion__s"><circle class="orion__dot" cx="185" cy="244" r="2"/><text class="hsky__n" x="185" y="272">Alcyone</text></g><g class="orion__s"><circle class="orion__dot" cx="304" cy="161" r="1"/><text class="hsky__n" x="304" y="143">Maia</text></g></svg><p class="orion__cap">CAPTION</p></div>';
     const env = envWith({
-      "dark-media-exact/v1/pages/ar/portfolio/index.html":
+      "dark-media-exact/v2/pages/ar/portfolio/index.html":
         `<html lang="ar"><head></head><body>${scene.replace("CAPTION", "الثريا")}</body></html>`,
-      "dark-media-exact/v1/pages/portfolio/index.html":
+      "dark-media-exact/v2/pages/portfolio/index.html":
         `<html lang="en"><head></head><body>${scene.replace("CAPTION", "The Pleiades")}</body></html>`,
-      "dark-media-exact/v1/pages/ar/blog/index.html":
+      "dark-media-exact/v2/pages/ar/blog/index.html":
         '<html lang="ar"><head></head><body><p class="orion__cap">ذات الكرسي</p><text class="hsky__n">الكف</text><text class="hsky__n">الصدر</text></body></html>',
-      "dark-media-exact/v1/pages/faq/index.html":
+      "dark-media-exact/v2/pages/faq/index.html":
         '<html lang="en"><head></head><body><p class="orion__cap">The Big Dipper</p><text class="hsky__n">Dubhe</text><text class="hsky__n">Mizar</text><text class="hsky__n">Alkaid</text></body></html>',
-      "dark-media-exact/v1/pages/contact/index.html":
+      "dark-media-exact/v2/pages/contact/index.html":
         '<html lang="en"><head></head><body><text class="hsky__n">Kochab</text></body></html>',
     });
     const ar = await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/portfolio/"), env))?.text() ?? "";
@@ -352,7 +352,7 @@ describe("audit fixes 2026-12-23", () => {
       '<h2><span lang="en" dir="ltr">Now you can see them.</span></h2>' +
       "<p>يستشهد بك ChatGPT و Gemini. #Respect من ١٢ إلى ٢٠٢٧ اما او</p>" +
       "</body></html>";
-    const env = envWith({ "dark-media-exact/v1/pages/ar/index.html": page });
+    const env = envWith({ "dark-media-exact/v2/pages/ar/index.html": page });
     const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
     const html = (await res?.text()) ?? "";
     expect(html).not.toContain("%D8%AF%D8%A7%D8%B1%D9%83");
