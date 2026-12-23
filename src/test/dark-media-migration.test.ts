@@ -138,7 +138,7 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("linear-gradient(135deg,#ffd2a8,#d96a35)");
     expect(html).toContain("background:#d96a35;color:#b34d1f");
     expect(html).toContain("animation:pulse 1s");
-    expect(html).toContain("/assets/js/fx.js?v=trio-calm-bg-20261223");
+    expect(html).toContain("/assets/js/fx.js?v=trio-bg-1plus2-20261223");
     // macOS traffic-light dot in browser-chrome mock stays intentional.
     expect(html).toContain("#28c840");
     expect(html).not.toMatch(/#28e98c|#0fa863|#9dffcf|40,233,140/i);
@@ -250,14 +250,18 @@ describe("dark media exact migration preview", () => {
       // Original scene position/layout untouched; transparent drawing.
       expect(html).not.toContain(".bhole:has(.mafia-scene)");
       expect(html).toContain(".mafia-scene{position:relative;width:100%;aspect-ratio:5/4;overflow:visible;pointer-events:none;background:transparent}");
-      expect(html).toContain("/assets/js/fx.js?v=trio-calm-bg-20261223");
+      expect(html).toContain("/assets/js/fx.js?v=trio-bg-1plus2-20261223");
       expect(html).toContain("/assets/css/site.css?v=trio-outline-orange-v2-20261222");
     }
     // Other preview pages keep every later change.
     const svc = await darkMediaMigrationFetch(new Request("https://preview.example/ar/services/"), env);
     const svcHtml = (await svc?.text()) ?? "";
     expect(svcHtml).toContain("data-trio-mafia-animation");
-    expect(svcHtml).toContain("/assets/js/fx.js?v=trio-calm-bg-20261223");
+    expect(svcHtml).toContain("data-trio-bg-1plus2");
+    expect(svcHtml).toContain("trio-bg");
+    expect(svcHtml).toContain("pointermove");
+    expect(svcHtml).toContain("scrollGlow");
+    expect(svcHtml).toContain("/assets/js/fx.js?v=trio-bg-1plus2-20261223");
     expect(svcHtml).not.toContain("ثقب أسود");
     // Shared assets: checkpoint variants for About, mafia variants elsewhere.
     const fxCheckpoint = await darkMediaMigrationFetch(
@@ -267,7 +271,7 @@ describe("dark media exact migration preview", () => {
     expect(jsCheckpoint).not.toContain("Cigar-smoke layer");
     expect(jsCheckpoint).not.toContain("function bhole()");
     const fxMafia = await darkMediaMigrationFetch(
-      new Request("https://preview.example/assets/js/fx.js?v=trio-calm-bg-20261223"), env);
+      new Request("https://preview.example/assets/js/fx.js?v=trio-bg-1plus2-20261223"), env);
     const jsMafia = (await fxMafia?.text()) ?? "";
     expect(jsMafia).toContain("function nebula()");
     expect(jsMafia).not.toContain("Cigar-smoke layer");

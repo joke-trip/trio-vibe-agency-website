@@ -469,6 +469,120 @@ const MAFIA_JS =
   "new IntersectionObserver(function(en){mrun=en[0].isIntersecting}).observe(ms);addEventListener('resize',mresize);mresize();mtick();}" +
   "}catch(e){}})();</script>";
 
+// Chosen background 2026-12-23 (Abdo "نفذ ووريني", concepts 1+2):
+// cigar-smoke nebula base + influence orbits, same fixed position /
+// canvas method / calm animation family as the old site sky. Mouse
+// illuminates with an orange glow, scrolling parallax-layers move at
+// different speeds and scroll velocity lights the background orange
+// then settles. Black/orange only, no seal watermark, readability
+// first. Height-only Safari resize never regenerates the seeded field.
+const TRIO_BG_CSS =
+  "<style data-trio-bg-1plus2>.trio-bg{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}</style>";
+const TRIO_BG_JS = `<script data-trio-bg-1plus2>(function(){try{
+if(document.querySelector('.trio-bg'))return;
+var cv=document.createElement('canvas');cv.className='trio-bg';cv.setAttribute('aria-hidden','true');
+document.body.appendChild(cv);
+var ctx=cv.getContext('2d'),O='241,127,33';
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var W=0,H=0,stars=[],blobs=[],embers=[],rings=[];
+var mx=-9999,my=-9999,gx=-9999,gy=-9999,glow=0,scrollGlow=0,lastY=scrollY,prog=0,running=false,raf=0,lastW=innerWidth;
+function rng(seed){return function(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
+function build(){
+  var r=rng(20261223),area=W*H,mobile=W<640;
+  var n=Math.min(mobile?150:260,Math.floor(area/(mobile?5200:9000)));
+  stars=[];for(var i=0;i<n;i++)stars.push({x:r()*W,y:r()*H,rad:.3+r()*1.3,p:r()*6.283,sp:.4+r()*1.1,warm:r()<.32,depth:.25+r()*.75});
+  blobs=[];for(var b=0;b<6;b++)blobs.push({x:W*(.12+r()*.76),y:H*(.12+r()*.76),rad:Math.min(W,H)*(.34+r()*.3),a:.05+r()*.045,p:b*1.7,sp:.6+r(),depth:.35+r()*.4});
+  embers=[];var en=mobile?14:24;for(var e=0;e<en;e++)embers.push({x:r()*W,off:r()*(H+40),rad:.8+r()*1.6,p:r()*6.283,sp:.5+r()});
+  rings=[{r:.34,tilt:-.32,sp:1,p:0},{r:.46,tilt:-.32,sp:-.7,p:2.4},{r:.58,tilt:-.32,sp:.5,p:4.4}];
+}
+function size(){
+  var dpr=Math.min(devicePixelRatio||1,1.5);
+  W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);build();
+  if(reduced)paint(1200);
+}
+function near(x,y){var dx=x-gx,dy=y-gy,d2=dx*dx+dy*dy;return Math.max(0,1-d2/48400);}
+function paint(t){
+  ctx.clearRect(0,0,W,H);
+  var sy=scrollY;
+  for(var b=0;b<blobs.length;b++){var bl=blobs[b];
+    var bx=bl.x+Math.sin(t*.00005*bl.sp+bl.p)*40;
+    var by=bl.y+Math.cos(t*.00004*bl.sp+bl.p)*26-((sy*bl.depth*.06)%(H+bl.rad*2));
+    if(by<-bl.rad)by+=H+bl.rad*2;
+    var ba=bl.a+scrollGlow*.05+near(bx,by)*.06;
+    var g=ctx.createRadialGradient(bx,by,0,bx,by,bl.rad);
+    g.addColorStop(0,'rgba('+O+','+ba+')');g.addColorStop(.55,'rgba(120,70,35,'+(ba*.45)+')');g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(bx,by,bl.rad,0,6.283);ctx.fill();}
+  for(var i=0;i<stars.length;i++){var s=stars[i];
+    var yy=s.y-((sy*s.depth*.12)%H);if(yy<0)yy+=H;
+    var tw=.25+.55*(.5+.5*Math.sin(t*.001*s.sp+s.p));
+    var a=Math.min(1,tw*(s.warm?1:.8)+near(s.x,yy)*.85+scrollGlow*.18);
+    ctx.fillStyle=s.warm?'rgba('+O+','+a+')':'rgba(245,241,236,'+a+')';
+    ctx.beginPath();ctx.arc(s.x,yy,s.rad+near(s.x,yy)*1.1,0,6.283);ctx.fill();}
+  for(var e=0;e<embers.length;e++){var em=embers[e];
+    var ey=H-((t*.012*em.sp+em.off)%(H+40));
+    var ex=em.x+Math.sin(t*.001+em.p)*14;
+    var ea=.1+.3*(.5+.5*Math.sin(t*.002+em.p))+near(ex,ey)*.5+scrollGlow*.25;
+    ctx.fillStyle='rgba('+O+','+Math.min(1,ea)+')';
+    ctx.beginPath();ctx.arc(ex,ey,em.rad,0,6.283);ctx.fill();}
+  var cx=W/2,cy=H/2-((sy*.05)%80),base=Math.max(W,H*.72);
+  for(var ri=0;ri<rings.length;ri++){var ring=rings[ri],rx=base*ring.r,ry=rx*.42;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(ring.tilt);
+    ctx.strokeStyle='rgba('+O+','+(.34-ri*.07+scrollGlow*.3)+')';ctx.lineWidth=1;
+    ctx.setLineDash([3,7]);ctx.lineDashOffset=-t*.008*(ri+1)-sy*.02;
+    ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,6.283);ctx.stroke();ctx.setLineDash([]);
+    var ang=t*.00006*ring.sp+ring.p+sy*.00004;
+    var nx=Math.cos(ang)*rx,ny=Math.sin(ang)*ry;
+    var worldX=cx+nx*Math.cos(ring.tilt)-ny*Math.sin(ring.tilt);
+    var worldY=cy+nx*Math.sin(ring.tilt)+ny*Math.cos(ring.tilt);
+    var boost=near(worldX,worldY);
+    ctx.fillStyle='rgba('+O+','+(.75+boost*.25)+')';
+    ctx.shadowColor='rgba('+O+',.9)';ctx.shadowBlur=10+boost*22+scrollGlow*14;
+    ctx.beginPath();ctx.arc(nx,ny,3+boost*1.6,0,6.283);ctx.fill();ctx.shadowBlur=0;
+    ctx.strokeStyle='rgba(245,241,236,'+(.55+boost*.45)+')';ctx.lineWidth=1.3;
+    ctx.beginPath();
+    if(ri===0){ctx.arc(nx,ny-15,5.5,0,6.283);}
+    else if(ri===1){ctx.arc(nx-4,ny-15,4.2,0,6.283);ctx.moveTo(nx,ny-12);ctx.lineTo(nx+9,ny-6);ctx.moveTo(nx+5,ny-8);ctx.lineTo(nx+9,ny-11);}
+    else{ctx.moveTo(nx,ny-22);ctx.lineTo(nx+6.5,ny-10);ctx.lineTo(nx-6.5,ny-10);ctx.closePath();}
+    ctx.stroke();ctx.restore();}
+  if(glow>.01&&gx>-9000){
+    var mg=ctx.createRadialGradient(gx,gy,0,gx,gy,230);
+    mg.addColorStop(0,'rgba('+O+','+(.16*glow)+')');mg.addColorStop(.5,'rgba('+O+','+(.06*glow)+')');mg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=mg;ctx.beginPath();ctx.arc(gx,gy,230,0,6.283);ctx.fill();}
+  if(scrollGlow>.01){
+    var sg=ctx.createRadialGradient(W/2,H,0,W/2,H,Math.max(W,H)*.75);
+    sg.addColorStop(0,'rgba('+O+','+(.13*scrollGlow)+')');sg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba('+O+','+(.55*scrollGlow)+')';
+    ctx.fillRect(0,0,W*prog,2);}
+}
+function loop(t){
+  if(!running)return;
+  gx+=(mx-gx)*.08;gy+=(my-gy)*.08;
+  glow+=((mx>-9000?1:0)-glow)*.06;
+  scrollGlow*=.94;if(scrollGlow<.004)scrollGlow=0;
+  paint(t);raf=requestAnimationFrame(loop);
+}
+function start(){if(!running&&!reduced&&!document.hidden){running=true;raf=requestAnimationFrame(loop);}}
+function stop(){running=false;cancelAnimationFrame(raf);}
+size();
+addEventListener('resize',function(){if(innerWidth===lastW)return;lastW=innerWidth;size();},{passive:true});
+if(!reduced){
+  addEventListener('pointermove',function(e){mx=e.clientX;my=e.clientY;if(gx<-9000){gx=mx;gy=my;}start();},{passive:true});
+  addEventListener('pointerleave',function(){mx=-9999;my=-9999;},{passive:true});
+  addEventListener('touchmove',function(e){var t=e.touches&&e.touches[0];if(t){mx=t.clientX;my=t.clientY;if(gx<-9000){gx=mx;gy=my;}}},{passive:true});
+  addEventListener('scroll',function(){
+    var y=scrollY,v=Math.abs(y-lastY);lastY=y;
+    scrollGlow=Math.min(1,scrollGlow+v/260);
+    var max=document.documentElement.scrollHeight-innerHeight;
+    prog=max>0?Math.min(1,Math.max(0,y/max)):0;
+    start();
+  },{passive:true});
+  document.addEventListener('visibilitychange',function(){document.hidden?stop():start();});
+  start();
+}
+}catch(e){}})();</script>`;
+
 const SPACE_LABELS: Array<[string, string]> = [
   ["خدماتنا كنجوم كوكبة الجبار", "خدماتنا على خريطة نفوذ العصابة"],
   ["Our services as the stars of Orion", "Our services on the gang influence map"],
@@ -653,6 +767,10 @@ export function swapMafiaAnimationText(text: string): string {
   }
   if (out.includes("</body>") && !out.includes("<script data-trio-mafia-animation>"))
     out = out.replace("</body>", `${MAFIA_JS}</body>`);
+  if (out.includes("</head>") && !out.includes("data-trio-bg-1plus2"))
+    out = out.replace("</head>", `${TRIO_BG_CSS}</head>`);
+  if (out.includes("</body>") && !out.includes("<script data-trio-bg-1plus2>"))
+    out = out.replace("</body>", `${TRIO_BG_JS}</body>`);
   // Background restored to original calm behaviour (owner 2026-12-23
   // "رجعها زي القديم"): original nebula/stars/dust/parallax kept as-is;
   // only green accent colours become orange (GREEN_TO_ORANGE). The one
@@ -697,7 +815,7 @@ export function swapMafiaAnimationText(text: string): string {
     .replaceAll("data-orion", "data-tmap");
   // Version-bump animation JS so cached space shapes never return.
   out = out
-    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-calm-bg-20261223")
+    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-bg-1plus2-20261223")
     .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-mafia-scene-20261222");
   return out;
 }
