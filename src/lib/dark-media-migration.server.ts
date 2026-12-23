@@ -625,18 +625,18 @@ export function swapMafiaAnimationText(text: string): string {
   const sealSvg =
     '<svg class="ms-seal" viewBox="0 0 220 240" aria-hidden="true">' +
     '<defs><radialGradient id="msSealGrad" cx="38%" cy="32%" r="80%">' +
-    '<stop offset="0%" stop-color="#ffb37a"/><stop offset="55%" stop-color="#f17f21"/>' +
-    '<stop offset="100%" stop-color="#b34d0d"/></radialGradient></defs>' +
+    '<stop offset="0%" stop-color="#ffd2a8"/><stop offset="45%" stop-color="#f58a2e"/>' +
+    '<stop offset="100%" stop-color="#d96a35"/></radialGradient></defs>' +
     '<path class="ms-seal-smoke" d="M84 78 C72 58 92 48 82 28 C76 16 86 8 84 2"/>' +
     '<path class="ms-seal-smoke ms-seal-smoke--2" d="M118 74 C108 54 128 44 118 24 C112 12 122 6 120 0"/>' +
     '<path class="ms-seal-smoke ms-seal-smoke--3" d="M148 82 C140 64 156 54 148 38"/>' +
-    '<path class="ms-seal-wax" fill="url(#msSealGrad)" d="M110 84c26-4 52 8 62 30 8 18 2 34 8 50 5 14-4 28-18 34-16 7-30 16-52 15-24-1-40-10-56-18C38 187 30 170 34 152c3-16-4-32 6-48 11-17 42-16 70-20Z"/>' +
+    '<path class="ms-seal-wax" fill="#f17f21" d="M110 84c26-4 52 8 62 30 8 18 2 34 8 50 5 14-4 28-18 34-16 7-30 16-52 15-24-1-40-10-56-18C38 187 30 170 34 152c3-16-4-32 6-48 11-17 42-16 70-20Z"/>' +
     '<circle class="ms-seal-ring" cx="110" cy="150" r="46"/>' +
     '<circle class="ms-seal-ring ms-seal-ring--in" cx="110" cy="150" r="38"/>' +
-    '<path class="ms-seal-mark" d="M84 128h52M110 128v44"/>' +
-    '<circle class="ms-seal-dot" cx="84" cy="182" r="4.5"/>' +
-    '<circle class="ms-seal-dot" cx="110" cy="190" r="4.5"/>' +
-    '<circle class="ms-seal-dot" cx="136" cy="182" r="4.5"/></svg>';
+    '<path class="ms-seal-mark" d="M78 122l32-18 32 18M78 146l32-18 32 18M78 170l32-18 32 18"/>' +
+    '<circle class="ms-seal-dot" cx="84" cy="198" r="4.5"/>' +
+    '<circle class="ms-seal-dot" cx="110" cy="204" r="4.5"/>' +
+    '<circle class="ms-seal-dot" cx="136" cy="198" r="4.5"/></svg>';
   out = out.replace(
     /<canvas class="bhole__c"[^>]*><\/canvas><svg class="(?:gangseal|bhole)__fb"[\s\S]*?<\/svg>(?:\s*<p class="(?:orion|tmap)__cap">[\s\S]*?<\/p>)?/,
     '<div class="mafia-scene" aria-hidden="true">' +
@@ -792,10 +792,10 @@ const ABOUT_CLEAN_CSS =
   ".ms-seal-wax{stroke:rgba(255,179,122,.55);stroke-width:1.4}" +
   ".ms-seal-ring{fill:none;stroke:rgba(60,24,4,.55);stroke-width:2.2}" +
   ".ms-seal-ring--in{stroke:rgba(255,214,178,.65);stroke-width:1.2;stroke-dasharray:2 5}" +
-  ".ms-seal-mark{fill:none;stroke:#2a1404;stroke-width:9;stroke-linecap:round}" +
-  ".ms-seal-dot{fill:#2a1404}" +
-  ".ms-seal-smoke{fill:none;stroke:rgba(255,214,178,.75);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:120;stroke-dashoffset:120;animation:ms-draw 2.6s ease .5s forwards}" +
-  ".ms-seal-smoke--2{stroke:rgba(241,127,33,.8);animation-delay:.85s}.ms-seal-smoke--3{stroke:rgba(255,179,122,.55);animation-delay:1.15s}" +
+  ".ms-seal-mark{fill:none;stroke:#fff3e6;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(90,40,0,.45))}" +
+  ".ms-seal-dot{fill:#fff3e6}" +
+  ".ms-seal-smoke{fill:none;stroke:rgba(255,230,205,.95);stroke-width:3.6;stroke-linecap:round;stroke-dasharray:120;stroke-dashoffset:120;animation:ms-draw 2.6s ease .5s forwards}" +
+  ".ms-seal-smoke--2{stroke:rgba(255,179,122,.95);animation-delay:.85s}.ms-seal-smoke--3{stroke:rgba(255,179,122,.55);animation-delay:1.15s}" +
   "@keyframes ms-draw{to{stroke-dashoffset:0}}" +
   ".ms-smoke{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(255,196,150,.18),rgba(241,127,33,.05) 55%,transparent 72%);filter:blur(24px);mix-blend-mode:screen;animation:ms-drift 10s ease-in-out infinite alternate}" +
   ".ms-smoke--1{width:64%;height:44%;top:2%;right:4%}.ms-smoke--2{width:54%;height:38%;bottom:0;right:28%;animation-delay:2.6s;opacity:.8}.ms-smoke--3{width:44%;height:34%;top:32%;left:2%;animation-delay:4.8s;opacity:.65}" +
