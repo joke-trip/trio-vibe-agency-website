@@ -401,7 +401,6 @@ export function stripBranchesText(text: string): string {
 // checkpoint-before-mafia-animation-20261222 at db69450.
 const MAFIA_CSS =
   "<style data-trio-mafia-animation>" +
-  ".sky{background:radial-gradient(120% 90% at 50% 0%,rgba(241,127,33,.07),transparent 55%)}" +
   ".orion__l,.ly__l{stroke:rgba(241,127,33,.45)!important}" +
   ".orion__l--sword{stroke:rgba(217,106,53,.55)!important}" +
   ".orion__dot,.ly__dot{fill:#f17f21!important}" +
@@ -656,80 +655,16 @@ export function swapMafiaAnimationText(text: string): string {
   }
   if (out.includes("</body>") && !out.includes("<script data-trio-mafia-animation>"))
     out = out.replace("</body>", `${MAFIA_JS}</body>`);
-  // fx.js: background sky/nebula/galaxy/meteors -> cigar smoke, embers,
-  // influence-map nodes/lines and falling coin trails. Same particle
-  // counts, parallax, twinkle timing and pointer interaction.
-  if (out.includes("function nebula()")) {
-    out = out
-      .replace(
-        /function nebula\(\) \{[\s\S]*?\n    \}\n    function size\(\)/,
-        `function nebula() {
-      // Cigar-smoke layer: warm smoke clouds, ember dust and a faint
-      // influence-map (nodes + dashed routes) with one smoke ring ring.
-      var o = d.createElement('canvas'); o.width = Math.round(w); o.height = Math.round(h);
-      var x = o.getContext('2d'), cx = w * (.35 + rng() * .3), cy = h * (.4 + rng() * .2), sig = Math.min(w, h) * .18;
-      for (var i = 0; i < 9; i++) {
-        var px = cx + gauss() * sig * 1.6, py = cy + gauss() * sig, rr = sig * (1.1 + rng() * 1.5);
-        var gr = x.createRadialGradient(px, py, 0, px, py, rr);
-        gr.addColorStop(0, 'rgba(217,106,53,' + (i % 3 === 0 ? .05 : .035) + ')'); gr.addColorStop(1, 'rgba(217,106,53,0)');
-        x.fillStyle = gr; x.fillRect(px - rr, py - rr, rr * 2, rr * 2);
-      }
-      var n = Math.round(Math.min(2600, w * h / 520));
-      for (i = 0; i < n; i++) {
-        var ex = cx + gauss() * sig * 2.4, ey = cy + gauss() * sig * 1.35;
-        if (ex < 0 || ey < 0 || ex > w || ey > h) continue;
-        x.fillStyle = 'rgba(255,190,140,' + (rng() * .20 + .03).toFixed(3) + ')';
-        x.fillRect(ex, ey, rng() < .85 ? .7 : 1.2, rng() < .85 ? .7 : 1.2);
-      }
-      x.lineCap = 'round';
-      for (i = 0; i < 7; i++) {
-        var wx = rng() * w, wy = rng() * h, wl = sig * (1.4 + rng() * 1.8);
-        x.strokeStyle = 'rgba(255,214,168,' + (.035 + rng() * .04).toFixed(3) + ')'; x.lineWidth = 1 + rng() * 1.6;
-        x.beginPath(); x.moveTo(wx, wy);
-        x.bezierCurveTo(wx + wl * .3, wy - wl * .22, wx + wl * .62, wy + wl * .18, wx + wl, wy - wl * .3);
-        x.stroke();
-      }
-      var nodes = [];
-      for (i = 0; i < 9; i++) nodes.push([rng() * w, rng() * h]);
-      x.strokeStyle = 'rgba(241,127,33,.08)'; x.lineWidth = 1; x.setLineDash([1, 7]); x.lineCap = 'round';
-      x.beginPath();
-      for (i = 1; i < nodes.length; i++) { var mx2 = (nodes[i - 1][0] + nodes[i][0]) / 2, my2 = (nodes[i - 1][1] + nodes[i][1]) / 2 - 18; x.moveTo(nodes[i - 1][0], nodes[i - 1][1]); x.quadraticCurveTo(mx2, my2, nodes[i][0], nodes[i][1]); }
-      x.stroke(); x.setLineDash([]);
-      for (i = 0; i < nodes.length; i++) { x.fillStyle = 'rgba(241,127,33,.35)'; x.beginPath(); x.arc(nodes[i][0], nodes[i][1], 1.6, 0, 6.283); x.fill(); }
-      var sx = rng() < .5 ? w * .08 : w * .92, sy = h * (.2 + rng() * .55), sr = Math.min(w, h) * .055;
-      x.strokeStyle = 'rgba(241,127,33,.30)'; x.lineWidth = 1.4;
-      x.beginPath(); x.arc(sx, sy, sr, 0, 6.283); x.stroke();
-      x.beginPath(); x.arc(sx, sy, sr * .78, 0, 6.283); x.stroke();
-      x.beginPath(); x.arc(sx, sy, sr * .62, .4, 4.4); x.stroke(); x.beginPath(); x.moveTo(sx - sr * .34, sy + sr * .42); x.quadraticCurveTo(sx, sy - sr * .55, sx + sr * .34, sy + sr * .42); x.stroke();
-      return o;
-    }
-    function size()`,
-      )
-      // 4-point star spark -> ember coin spark.
-      .replace(
-        /function spark\(x, y, s, a, green\) \{[\s\S]*?\n    \}\n    function draw\(t\)/,
-        `function spark(x, y, s, a, green) {
-      g.save(); g.globalAlpha = a; g.strokeStyle = '#f17f21'; g.fillStyle = 'rgba(241,127,33,.85)';
-      g.shadowColor = 'rgba(241,127,33,.7)'; g.shadowBlur = s * 1.6; g.lineWidth = Math.max(.7, s * .14);
-      g.beginPath(); g.arc(x, y, s * .72, 0, 6.283); g.stroke();
-      g.beginPath(); g.moveTo(x, y - s * .42); g.lineTo(x + s * .42, y); g.lineTo(x, y + s * .42); g.lineTo(x - s * .42, y); g.closePath(); g.fill(); g.restore();
-    }
-    function draw(t)`,
-      )
-      // Big-star cross spikes -> smoke ring ring.
-      .replace(
-        /g\.beginPath\(\); g\.moveTo\(p\.sx - sl, p\.sy\); g\.lineTo\(p\.sx \+ sl, p\.sy\); g\.moveTo\(p\.sx, p\.sy - sl\); g\.lineTo\(p\.sx, p\.sy \+ sl\); g\.stroke\(\);/,
-        "g.beginPath(); g.arc(p.sx, p.sy, sl * .62, 0, 6.283); g.stroke(); g.beginPath(); g.arc(p.sx, p.sy, sl * .42, 0, 6.283); g.stroke();",
-      )
-      // Meteor streaks -> falling coin trails (orange, coin head).
-      .replaceAll("rgba(240,255,248,", "rgba(255,190,140,")
-      .replaceAll("rgba(220,230,225,", "rgba(241,127,33,")
-      .replaceAll("meteors", "coinTrails")
-      .replaceAll("nextMeteor", "nextCoinTrail")
-      .replaceAll("nebula", "smokeLayer")
-      .replaceAll("stars", "embers")
-      .replaceAll("c.className = 'sky'", "c.className = 'sky mafia-smoke'");
-  }
+  // Background restored to original calm behaviour (owner 2026-12-23
+  // "رجعها زي القديم"): original nebula/stars/dust/parallax kept as-is;
+  // only green accent colours become orange (GREEN_TO_ORANGE). The one
+  // added guard: ignore height-only resize (Safari toolbar showing/
+  // hiding while scrolling) so the seeded background never regenerates
+  // or jumps mid-scroll on mobile. Width/orientation changes still resize.
+  out = out.replace(
+    "var rt; W.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(size, 150); }, { passive: true });",
+    "var rt, lastW = innerWidth; W.addEventListener('resize', function () { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(size, 150); }, { passive: true });",
+  );
   // About hero: black-hole/accretion geometry removed entirely and
   // replaced with the luxury mafia war map (same canvas/presentation).
   if (out.includes("(function bhole()")) {
@@ -764,7 +699,7 @@ export function swapMafiaAnimationText(text: string): string {
     .replaceAll("data-orion", "data-tmap");
   // Version-bump animation JS so cached space shapes never return.
   out = out
-    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-mafia-scene-20261222")
+    .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-calm-bg-20261223")
     .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-mafia-scene-20261222");
   return out;
 }
