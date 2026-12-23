@@ -405,7 +405,7 @@ const MAFIA_CSS =
   ".orion__l--sword{stroke:rgba(217,106,53,.55)!important}" +
   ".orion__dot,.ly__dot{fill:#f17f21!important}" +
   ".orion__spk,.ly__spk{stroke:#f17f21!important;fill:none!important}" +
-  ".cs__spark{fill:#f17f21!important;filter:drop-shadow(0 0 6px rgba(241,127,33,.65))}" +
+  ".cs__spark{display:none!important}" +
   ".eco__comet{stroke:#f17f21!important;filter:drop-shadow(0 0 6px rgba(241,127,33,.8))!important}" +
   
   ".stars{color:#f17f21!important}" +
@@ -432,7 +432,6 @@ const MAFIA_JS =
   "<script data-trio-mafia-animation>(function(){try{" +
   "var NS='http://www.w3.org/2000/svg',AR=document.documentElement.lang==='ar';" +
   "function el(n,at,parent){var e=document.createElementNS(NS,n);for(var k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e;}" +
-  "function ring(cx,cy,r){var k=r*.34;return 'M'+(cx-r)+' '+cy+'a'+r+' '+r+' 0 1 1 '+(r*1.55)+' '+(-r*.72)+'M'+cx+' '+(cy-k*1.7)+'v'+(k*.9)+'M'+(cx-k*.55)+' '+(cy-k*1.25)+'h'+(k*1.1)+'M'+(cx-k*.8)+' '+(cy+k*1.15)+'c'+(k*.25)+' '+(-k*1.15)+' '+(k*.55)+' '+(-k*1.5)+' '+(k*.8)+' '+(-k*1.85)+'c'+(k*.25)+' '+(k*.35)+' '+(k*.55)+' '+(k*.7)+' '+(k*.8)+' '+(k*1.85)+'Z M'+(cx-k*1.05)+' '+(cy+k*1.45)+'h'+(k*2.1);}" +
   // Turn every constellation SVG (services Orion / about Lyra) into a
   // luxury mafia war map: planning grid, territory boundary, contours,
   // curved animated supply routes and pulsing planning pins. Same SVG,
@@ -461,7 +460,6 @@ const MAFIA_JS =
   "var cxm=(minX+maxX)/2-W*.15,cym=(minY+maxY)/2,fs2=Math.min(W,H)*.16;el('path',{class:'wm-figure','aria-hidden':'true',d:'M'+(cxm-fs2*.62)+' '+(cym-fs2*.18)+' Q '+cxm+' '+(cym-fs2*.34)+' '+(cxm+fs2*.62)+' '+(cym-fs2*.18)+' M'+(cxm-fs2*.34)+' '+(cym-fs2*.2)+' L'+(cxm-fs2*.26)+' '+(cym-fs2*.72)+' Q '+cxm+' '+(cym-fs2*.88)+' '+(cxm+fs2*.26)+' '+(cym-fs2*.72)+' L'+(cxm+fs2*.34)+' '+(cym-fs2*.2)+' M'+(cxm-fs2*.42)+' '+(cym+fs2*.78)+' L'+(cxm-fs2*.2)+' '+(cym+fs2*.05)+' L'+cxm+' '+(cym+fs2*.34)+' L'+(cxm+fs2*.2)+' '+(cym+fs2*.05)+' L'+(cxm+fs2*.42)+' '+(cym+fs2*.78)},svg);}" +
   "else{var cxo=(minX+maxX)/2-W*.2,cyo=minY+Math.min(W,H)*.02,cs=Math.min(W,H)*.07;el('path',{class:'wm-crown','aria-hidden':'true',d:'M'+(cxo-cs)+' '+(cyo+cs*.42)+' L'+(cxo-cs*.72)+' '+(cyo-cs*.55)+' L'+cxo+' '+(cyo+cs*.05)+' L'+(cxo+cs*.72)+' '+(cyo-cs*.55)+' L'+(cxo+cs)+' '+(cyo+cs*.42)+' L'+(cxo+cs*.82)+' '+(cyo+cs*.78)+' L'+(cxo-cs*.82)+' '+(cyo+cs*.78)+' Z'},svg);}" +
   "});" +
-  "document.querySelectorAll('.cs__spark').forEach(function(p){try{var b=p.getBBox();if(b.width)p.setAttribute('d',ring(b.x+b.width/2,b.y+b.height/2,Math.max(3,b.width/2)));}catch(e){}});" +
   "document.querySelectorAll('.eco__comet').forEach(function(p){p.classList.add('mafia-coin-trail');});" +
   "var ms=document.querySelector('.mafia-scene');if(ms&&!ms.dataset.msOn){ms.dataset.msOn='1';var mcv=ms.querySelector('.ms-embers'),mctx=mcv.getContext('2d'),mred=matchMedia('(prefers-reduced-motion: reduce)').matches,MW=0,MH=0,mparts=[],mrun=true,MDPR=Math.min(devicePixelRatio||1,1.5),mtx=0,mty=0,mcx=0,mcy=0,mlayers=[].slice.call(ms.querySelectorAll('[data-depth]'));" +
   "function mspawn(any){return{x:Math.random()*MW,y:any?Math.random()*MH:MH+8,r:.9+Math.random()*2.4,s:.28+Math.random()*.75,sw:Math.random()*6.28,a:.35+Math.random()*.6};}" +
