@@ -899,7 +899,7 @@ export function swapAboutCleanText(text: string, pathname: string): string {
 // small English labels, mobile-menu resize close. Preview only.
 const AUDIT_CSS =
   "<style data-trio-audit-fixes>" +
-  ".trio-bg,.sky{z-index:-2!important;opacity:.42}" +
+  ".sky{z-index:-2!important}" +
   ".hero,.sec{background:linear-gradient(180deg,rgba(5,6,5,.38),rgba(5,6,5,.55))}" + +
   "main,.sec,.ftr{position:relative;z-index:0}" +
   ".wrap{position:relative;z-index:1}" +
@@ -1247,7 +1247,14 @@ export async function darkMediaMigrationFetch(
       ),
       ),
     );
-    const rewritten = swapAuditFixesText(swapAboutCleanText(swapMafiaAnimationText(baseRewritten), pathname)).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
+    // La Famiglia v2 (2026-12-24): identity drawings live in the v2
+    // pages/fx.js themselves (night city, capo cigar/fedora, family
+    // network, header drawings). The old injected drawings
+    // (swapMafiaAnimationText: spiral background, wax-seal About scene,
+    // war-map/orbit transforms, class renames, fx version override;
+    // swapAboutCleanText: seal scene CSS) must NOT overlay v2, so they
+    // are no longer applied. Audit fixes (non-drawing) stay.
+    const rewritten = swapAuditFixesText(baseRewritten).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }
   headers.set("content-length", String(object.size));

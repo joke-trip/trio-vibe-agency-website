@@ -138,7 +138,7 @@ describe("dark media exact migration preview", () => {
     expect(html).toContain("linear-gradient(135deg,#ffd2a8,#d96a35)");
     expect(html).toContain("background:#d96a35;color:#b34d1f");
     expect(html).toContain("animation:pulse 1s");
-    expect(html).toContain("/assets/js/fx.js?v=trio-bg-spiral-20261223");
+    expect(html).toContain("/assets/js/fx.js?v=trio-mafia-20261224");
     // macOS traffic-light dot in browser-chrome mock stays intentional.
     expect(html).toContain("#28c840");
     expect(html).not.toMatch(/#28e98c|#0fa863|#9dffcf|40,233,140/i);
@@ -223,116 +223,50 @@ describe("dark media exact migration preview", () => {
     expect(old?.status).toBe(410);
   });
 
-  it("About mafia scene consistent with site, original layout preserved", async () => {
+  it("La Famiglia v2 drawings only, old injected drawings removed", async () => {
     const page =
-      '<html lang="ar"><head><link rel="stylesheet" href="/assets/css/site.css?v=old"></head><body><section class="phero"><p class="phero__l">lead</p><div class="orion hsky bhole" data-bhole data-l1="أفق الحدث" data-l2="قرص التراكم"><canvas class="bhole__c"></canvas><svg class="bhole__fb"><ellipse/></svg><p class="orion__cap">ثقب أسود</p></div><p>كوكبة الجبار</p><script src="/assets/js/fx.js?v=old"></script></body></html>';
+      '<html lang="ar"><head><link rel="stylesheet" href="/assets/css/site.css?v=old"></head><body><section class="phero"><p class="phero__l">lead</p><div class="orion hsky bhole cigar" data-cigar><canvas class="bhole__c cigar__c"></canvas><svg class="bhole__fb cigar__fb"><ellipse/></svg><p class="orion__cap">Il Sigaro del Padrino — سيجار الكابو</p></div><p>قبعة الكابو La Fedora</p><p>شبكة العائلة La Famiglia</p><script src="/assets/js/fx.js?v=old"></script></body></html>';
     const env = envWith({
       "dark-media-exact/v2/pages/ar/about/index.html": page,
       "dark-media-exact/v2/pages/about/index.html": page,
       "dark-media-exact/v2/pages/ar/services/index.html": page,
       "dark-media-exact/v2/files/assets/js/fx.js":
-        "function nebula() {\n      var galaxy = 1; return galaxy;\n    }\n    function size() {} function spark(x, y, s, a, green) {\n      return s;\n    }\n    function draw(t) {} var meteors = [], nextMeteor = 0, stars = []; c.className = 'sky'; (function bhole() { var pal = []; })();",
-      "dark-media-exact/v2/files/assets/css/site.css": ".orion__cap{color:transparent;-webkit-text-stroke:2px #ffffff}.proc__roll{-webkit-text-stroke:1.4px rgba(226,238,232,.82)}.hl:nth-child(4)>span{text-shadow:-2px 0 0 rgba(255,255,255,.92),2px 0 0 rgba(255,255,255,.92),0 -2px 0 rgba(255,255,255,.92),0 2px 0 rgba(255,255,255,.92)}.solid{color:#ffffff}.bhole__c{display:block}",
+        "function nebula() { return 'night-city'; } (function bhole() {})();",
+      "dark-media-exact/v2/files/assets/css/site.css": ".orion__cap{color:transparent;-webkit-text-stroke:2px #ffffff}.solid{color:#ffffff}.bhole__c{display:block}",
     });
-    for (const path of ["/ar/about/", "/about/"]) {
+    for (const path of ["/ar/about/", "/about/", "/ar/services/"]) {
       const res = await darkMediaMigrationFetch(new Request(`https://preview.example${path}`), env);
       expect(res?.status).toBe(200);
       const html = (await res?.text()) ?? "";
-      // Checkpoint state: original scene, fonts/background/layout untouched
-      // by the mafia/about-clean layers.
-      expect(html).toContain("mafia-scene");
-      expect(html).not.toContain('class="bhole__c"');
-      expect(html).not.toContain('class="bhole__fb"');
-      expect(html).not.toContain("ثقب أسود");
-      expect(html).toContain("data-trio-about-clean");
-      expect(html).toContain("data-trio-mafia-animation");
-      expect(html).not.toContain("Cairo,Inter");
-      // Original scene position/layout untouched; transparent drawing.
-      expect(html).not.toContain(".bhole:has(.mafia-scene)");
-      expect(html).toContain(".mafia-scene{position:relative;width:100%;aspect-ratio:5/4;overflow:visible;pointer-events:none;background:transparent}");
-      expect(html).toContain("/assets/js/fx.js?v=trio-bg-spiral-20261223");
-      expect(html).toContain("/assets/css/site.css?v=trio-outline-orange-v2-20261222");
+      // v2 identity drawings preserved as authored.
+      expect(html).toContain("سيجار الكابو");
+      expect(html).toContain("قبعة الكابو");
+      expect(html).toContain("شبكة العائلة");
+      expect(html).toContain('class="bhole__c cigar__c"');
+      expect(html).toContain("/assets/js/fx.js?v=trio-mafia-20261224");
+      // Old injected drawings gone.
+      expect(html).not.toContain("data-trio-bg-spiral");
+      expect(html).not.toContain("data-trio-mafia-animation");
+      expect(html).not.toContain("data-trio-about-clean");
+      expect(html).not.toContain("mafia-scene");
+      expect(html).not.toContain("ms-seal");
+      expect(html).not.toContain("mafia-warmap");
+      expect(html).not.toContain("spiralPath");
+      expect(html).not.toContain("trio-bg-spiral");
+      // Audit fixes (non-drawing) preserved.
+      expect(html).toContain("data-trio-audit-fixes");
     }
-    // Other preview pages keep every later change.
-    const svc = await darkMediaMigrationFetch(new Request("https://preview.example/ar/services/"), env);
-    const svcHtml = (await svc?.text()) ?? "";
-    expect(svcHtml).toContain("data-trio-mafia-animation");
-    expect(svcHtml).toContain("data-trio-bg-spiral");
-    expect(svcHtml).toContain("trio-bg");
-    expect(svcHtml).toContain("pointermove");
-    expect(svcHtml).toContain("scrollGlow");
-    expect(svcHtml).toContain("spiralPath");
-    expect(svcHtml).toContain("data-trio-bg-spiral");
-    expect(svcHtml).toContain("/assets/js/fx.js?v=trio-bg-spiral-20261223");
-    expect(svcHtml).not.toContain("ثقب أسود");
-    // Shared assets: checkpoint variants for About, mafia variants elsewhere.
-    const fxCheckpoint = await darkMediaMigrationFetch(
-      new Request("https://preview.example/assets/js/fx.js?v=old"), env);
-    const jsCheckpoint = (await fxCheckpoint?.text()) ?? "";
-    expect(jsCheckpoint).toContain("function nebula()");
-    expect(jsCheckpoint).not.toContain("Cigar-smoke layer");
-    expect(jsCheckpoint).not.toContain("function bhole()");
-    const fxMafia = await darkMediaMigrationFetch(
-      new Request("https://preview.example/assets/js/fx.js?v=trio-bg-spiral-20261223"), env);
-    const jsMafia = (await fxMafia?.text()) ?? "";
-    expect(jsMafia).toContain("function nebula()");
-    expect(jsMafia).not.toContain("Cigar-smoke layer");
-    expect(jsMafia).not.toContain("function bhole()");
-    const cssCheckpoint = await darkMediaMigrationFetch(
-      new Request("https://preview.example/assets/css/site.css?v=old2"), env);
-    const cssCheckpointText = (await cssCheckpoint?.text()) ?? "";
-    expect(cssCheckpointText).toContain(".tmap__cap");
-    // Outline stroke orange only; solid white text unchanged.
-    expect(cssCheckpointText).toContain("-webkit-text-stroke:2px #f17f21");
-    expect(cssCheckpointText).toContain(".solid{color:#ffffff}");
-    expect(cssCheckpointText).toContain("-webkit-text-stroke:1.4px #f17f21");
-    expect(cssCheckpointText).toContain("text-shadow:-2px 0 0 rgba(241,127,33,.92)");
-    expect(cssCheckpointText).not.toContain("rgba(255,255,255,.92)");
-    const cssMafia = await darkMediaMigrationFetch(
+    const fx = await darkMediaMigrationFetch(
+      new Request("https://preview.example/assets/js/fx.js?v=trio-mafia-20261224"), env);
+    const js = (await fx?.text()) ?? "";
+    expect(js).toContain("night-city");
+    expect(js).toContain("function bhole()");
+    const css = await darkMediaMigrationFetch(
       new Request("https://preview.example/assets/css/site.css?v=old"), env);
-    const cssMafiaText = (await cssMafia?.text()) ?? "";
-    expect(cssMafiaText).toContain(".tmap__cap");
-    expect(cssMafiaText).toContain("-webkit-text-stroke:2px #f17f21");
-    expect(cssMafiaText).toContain(".solid{color:#ffffff}");
-    expect(svcHtml).toContain("/assets/css/site.css?v=trio-outline-orange-v2-20261222");
-  });
-
-  it("replaces star-name scene labels with mafia planning labels", async () => {
-    const scene =
-      '<div class="orion hsky hsky--pleiades"><svg viewBox="0 0 440 400"><path class="orion__l" d="M62 263L185 244"/><g class="orion__s"><circle class="orion__dot" cx="185" cy="244" r="2"/><text class="hsky__n" x="185" y="272">Alcyone</text></g><g class="orion__s"><circle class="orion__dot" cx="304" cy="161" r="1"/><text class="hsky__n" x="304" y="143">Maia</text></g></svg><p class="orion__cap">CAPTION</p></div>';
-    const env = envWith({
-      "dark-media-exact/v2/pages/ar/portfolio/index.html":
-        `<html lang="ar"><head></head><body>${scene.replace("CAPTION", "الثريا")}</body></html>`,
-      "dark-media-exact/v2/pages/portfolio/index.html":
-        `<html lang="en"><head></head><body>${scene.replace("CAPTION", "The Pleiades")}</body></html>`,
-      "dark-media-exact/v2/pages/ar/blog/index.html":
-        '<html lang="ar"><head></head><body><p class="orion__cap">ذات الكرسي</p><text class="hsky__n">الكف</text><text class="hsky__n">الصدر</text></body></html>',
-      "dark-media-exact/v2/pages/faq/index.html":
-        '<html lang="en"><head></head><body><p class="orion__cap">The Big Dipper</p><text class="hsky__n">Dubhe</text><text class="hsky__n">Mizar</text><text class="hsky__n">Alkaid</text></body></html>',
-      "dark-media-exact/v2/pages/contact/index.html":
-        '<html lang="en"><head></head><body><text class="hsky__n">Kochab</text></body></html>',
-    });
-    const ar = await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/portfolio/"), env))?.text() ?? "";
-    expect(ar).toContain("قلب العملية");
-    expect(ar).toContain("التوسع");
-    expect(ar).toContain("سجل العمليات");
-    expect(ar).not.toMatch(/Alcyone|Maia|الثريا|pleiades|orion|hsky/i);
-    const en = await (await darkMediaMigrationFetch(new Request("https://preview.example/portfolio/"), env))?.text() ?? "";
-    expect(en).toContain("Heart of the operation");
-    expect(en).toContain("Expansion");
-    expect(en).toContain("Operations record");
-    expect(en).not.toMatch(/Alcyone|Maia|Pleiades|orion|hsky/i);
-    const blog = await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/blog/"), env))?.text() ?? "";
-    expect(blog).toContain("غرفة التخطيط");
-    expect(blog).toContain("الفكرة");
-    expect(blog).toContain("التحليل");
-    const faq = await (await darkMediaMigrationFetch(new Request("https://preview.example/faq/"), env))?.text() ?? "";
-    expect(faq).toContain("Questions map");
-    expect(faq).toContain("The question");
-    expect(faq).toContain("The answer");
-    expect(faq).toContain("The decision");
-    const contact = await (await darkMediaMigrationFetch(new Request("https://preview.example/contact/"), env))?.text() ?? "";
-    expect(contact).toContain("Contact line");
+    const cssText = (await css?.text()) ?? "";
+    expect(cssText).toContain(".orion__cap");
+    expect(cssText).toContain("-webkit-text-stroke:2px #f17f21");
+    expect(cssText).toContain(".solid{color:#ffffff}");
   });
 
   it("does not write form submissions to a backend", async () => {
@@ -361,7 +295,8 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).toContain("<bdi>#Respect</bdi>");
     expect(html).toContain("12 إلى 2027 أما أو");
     expect(html).toContain("data-trio-audit-fixes");
-    expect(html).toContain(".trio-bg,.sky{z-index:-2!important;opacity:.42}");
+    expect(html).toContain(".sky{z-index:-2!important}");
+    expect(html).not.toContain("data-trio-bg-spiral");
     const sw = await darkMediaMigrationFetch(new Request("https://preview.example/sw.js"), envWith({}));
     expect(sw?.status).toBe(200);
   });
