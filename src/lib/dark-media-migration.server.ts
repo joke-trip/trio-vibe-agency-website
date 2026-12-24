@@ -1,6 +1,6 @@
 // Exact public-site migration preview for dark-media-agency.net.
 // Pages and assets are stored in the existing MEDIA_BUCKET R2 bucket under
-// dark-media-exact/v3/. The original HTML/CSS/JS is served unchanged except
+// dark-media-exact/v4/. The original HTML/CSS/JS is served unchanged except
 // that the original origin is rewritten to the preview origin so internal
 // links, canonicals and assets stay inside the preview.
 import logoSvg from "../assets/trio-vibe-dark-style-logo.svg?raw";
@@ -15,7 +15,7 @@ import {
 import { RAMADAN_GUIDE_PDF_BASE64 } from "./ramadan-guide-pdf";
 import { RAMADAN_COVER_WEBP_BASE64 } from "./ramadan-guide-cover";
 
-const PREFIX = "dark-media-exact/v3/";
+const PREFIX = "dark-media-exact/v4/";
 // New Trio gang guide cover at a unique path; the old Dark Media green
 // cover URL was cached immutable, so it is blocked and never reused.
 const RAMADAN_COVER_PATH = "/assets/img/blog/trio-ramadan-operation-2027-cover-20261222.webp";
@@ -104,7 +104,7 @@ function swapLogoText(text: string): string {
       `<use href="${TRIO_LOGO_PATH}#m"/>`,
       `<use href="${TRIO_LOGO_PATH}#m" x="573" y="2008" width="3328" height="688"/>`,
     )
-    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-mafia-20261225")
+    .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-mafia-v4-20261224")
     .replaceAll(
       `use href="' + href + '"/></svg>`,
       `use href="' + href + '" x="573" y="2008" width="3328" height="688"/></svg>`,
@@ -1239,23 +1239,15 @@ export async function darkMediaMigrationFetch(
             .replaceAll("http://dark-media-agency.net", originTarget)
             // Version-bump recolored JS so cached green particles/intro
             // accents are never served after the orange swap.
-            .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-mafia-20261225")
-            .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-mafia-20261225"),
+            .replace(/\/assets\/js\/fx\.js(\?v=[^"#\s]*)?/g, "/assets/js/fx.js?v=trio-mafia-v4-20261224")
+            .replace(/\/assets\/js\/intro\.js(\?v=[^"#\s]*)?/g, "/assets/js/intro.js?v=trio-mafia-v4-20261224"),
           ),
           url.origin,
         ),
       ),
       ),
     );
-    // La Famiglia v3 (2026-12-25): identity drawings live in the v3
-    // pages/fx.js themselves (night city, luxury capo cigar on About,
-    // fedora constellation, family network, header drawings) with
-    // localized SEO captions/labels and section entrance choreography.
-    // The old injected drawings (swapMafiaAnimationText: spiral
-    // background, wax-seal About scene, war-map/orbit transforms, class
-    // renames, fx version override; swapAboutCleanText: seal scene CSS)
-    // must NOT overlay v3, so they are no longer applied. Audit fixes
-    // (non-drawing) stay.
+    // Legacy drawing injectors must not overwrite the artwork embedded in the static pages.
     const rewritten = swapAuditFixesText(baseRewritten).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }
