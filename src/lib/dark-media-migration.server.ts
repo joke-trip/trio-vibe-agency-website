@@ -2454,7 +2454,7 @@ export function swapSloganLangText(text: string): string {
 // on mobile/idle, reduced-motion static, drawing stops off-screen
 // and on tab-hide. Slogan/buttons/rotating line/city/hero layout
 // unchanged; sizing kept professional (desktop 80%W bottom-anchored
-// clear of the header, mobile 115%W from 38%H below the slogan).
+// clear of the header, mobile 125%W from 44%H below the slogan).
 // Served as its own script so only the home pages load it.
 const HERO_TRIO_IMG =
   "data:image/webp;base64,UklGRmDdAABXRUJQVlA4WAoAAAAQAAAAgwMAVgIAQUxQSEs2AAANj8K4bRtJkJKZ6b+6bSbHb2uIiPyUCc7MmTm" +
@@ -3177,7 +3177,7 @@ function layout(){
  // mobile 115%W from 38%H so faces sit below the slogan lines.
  var pw,ph,x,y;
  if(W>820){pw=W*0.80;ph=pw/1.502;x=(W-pw)/2;y=H-ph;}
- else{pw=W*1.15;ph=pw/1.502;x=(W-pw)/2;y=H*0.38;}
+ else{pw=W*1.25;ph=pw/1.502;x=(W-pw)/2;y=H*0.44;}
  rect={x:x,y:y,w:pw,h:ph};
  ghost.style.left=x+'px';ghost.style.top=y+'px';
  ghost.style.width=pw+'px';ghost.style.height=ph+'px';
@@ -3348,8 +3348,8 @@ const HERO_PARTICLES_CSS =
   "@keyframes trioRise{0%{transform:translate3d(0,14px,0) scale(.55,1) rotate(-3deg);opacity:0}22%{opacity:.75}55%{transform:translate3d(10px,-52px,0) scale(1,1.25) rotate(4deg);opacity:.5}100%{transform:translate3d(-8px,-118px,0) scale(1.5,1.5) rotate(-6deg);opacity:0}}" +
   "@keyframes trioPulse{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.35)}}" +
   "@media(max-width:820px){.hero--trio .hero__trio-ghost{opacity:.5}" +
-  ".hero--trio .tw1{left:10.3%;top:calc(68.6% - 120px)}.hero--trio .tw2{left:44.8%;top:calc(62% - 120px)}.hero--trio .tw3,.hero--trio .te3{display:none}" +
-  ".hero--trio .te1{left:10.3%;top:68.6%}.hero--trio .te2{left:44.8%;top:62%}}" +
+  ".hero--trio .tw1{left:6.9%;top:calc(67% - 120px)}.hero--trio .tw2{left:44.8%;top:calc(62% - 120px)}.hero--trio .tw3,.hero--trio .te3{display:none}" +
+  ".hero--trio .te1{left:6.9%;top:67%}.hero--trio .te2{left:44.8%;top:62%}}" +
   "@media(prefers-reduced-motion:reduce){.hero--trio .tw,.hero--trio .te{animation:none}}" +
   ".hero--trio .hero__sub,.hero--trio .hero__trust{text-shadow:0 1px 14px rgba(5,6,5,.95),0 0 4px rgba(5,6,5,.9)}" +
   ".hero__display--ar-slogan-mobile{display:none}" +
@@ -3403,7 +3403,7 @@ export function swapHeroParticlesText(text: string, pathname: string): string {
   if (out.includes("</body>"))
     out = out.replace(
       "</body>",
-      '<script src="/assets/js/trio-hero-particles.js?v=trio-pro-v3b-20261225" defer></script></body>',
+      '<script src="/assets/js/trio-hero-particles.js?v=trio-pro-v3c-20261225" defer></script></body>',
     );
   return out;
 }
