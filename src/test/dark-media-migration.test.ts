@@ -244,6 +244,8 @@ describe("dark media exact migration preview", () => {
       expect(html).toContain("قبعة الكابو");
       expect(html).toContain("شبكة العائلة");
       expect(html).toContain('class="bhole__c cigar__c"');
+      // Cigar canvas edges dissolve via elliptical mask (no square).
+      expect(html).toContain(".cigar__c{-webkit-mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 98%);mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 98%)}");
       expect(html).toContain("/assets/js/fx.js?v=trio-mafia-v4-20261224");
       // Old injected drawings gone.
       expect(html).not.toContain("data-trio-bg-spiral");

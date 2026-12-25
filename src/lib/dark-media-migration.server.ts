@@ -1157,6 +1157,17 @@ const AUDIT_CSS =
   "@media(max-width:639px){.case-shots .browser{width:94%}" +
   ".case-shots .browser--xl img{aspect-ratio:1.7}" +
   ".case-shots .phone{width:24%;inset-inline-end:5%}}" +
+  // Cigar canvas edge dissolve (Abdo, 2026-12-25: «ذوب حواف
+  // السيجار بقناع»). The cigar is the About hero's only canvas
+  // drawing; fx.js paints its orange halo across the full
+  // 400x320 rectangle and its own edge fade is too weak, so ~3%
+  // tint still stands at the rectangle's edge and cuts off
+  // suddenly — a visible square behind the cigar over the city
+  // horizon, unlike the transparent SVG drawings. An elliptical
+  // mask fades the canvas to zero before the rectangle's edge;
+  // sizes/layout untouched, fx.js and R2 v4 untouched.
+  // Rollback: delete this rule.
+  ".cigar__c{-webkit-mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 98%);mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 98%)}" +
   "</style>";
 const AUDIT_JS =
   "<script data-trio-audit-fixes>(function(){try{" +
