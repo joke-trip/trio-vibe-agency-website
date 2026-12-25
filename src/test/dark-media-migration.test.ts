@@ -912,6 +912,7 @@ describe("audit fixes 2026-12-23", () => {
     // (tab-hide already stopped the loop).
     const js = await (await darkMediaMigrationFetch(
       new Request("https://preview.example/assets/js/trio-hero-particles.js"), env))?.text() ?? "";
+    expect(html).toContain(".is-home .proc:not(.is-pin) .step{display:grid;grid-template-columns:44px minmax(0,1fr);padding:16px 0}");
     expect(js).toContain("IntersectionObserver");
     expect(js).toContain("inView");
     const about = (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env))?.text()) ?? "";

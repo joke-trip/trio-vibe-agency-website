@@ -1064,6 +1064,19 @@ const AUDIT_CSS =
   // presentation had not been measured; Abdo flagged it
   // («السلايدر مش شبه الاساسي») and it now matches: two 440px
   // cards plus a cut third at desktop widths.
+  // Steps timeline matched to the current live original (Abdo
+  // photos, 2026-12-25: square orange icons rode over the step
+  // titles). Cause: the original added these non-pin timeline
+  // rules after the 22 Dec capture (44px number column, title and
+  // text beside it), while our identity layer boxed .step__n
+  // (crew-process border/background) with no column to sit in.
+  // Port the original rules verbatim and un-box the number.
+  ".is-home .proc:not(.is-pin) :is(.proc__num,.proc__rail){display:none}" +
+  ".is-home .proc:not(.is-pin) .steps{gap:0}" +
+  ".is-home .proc:not(.is-pin) .step{display:grid;grid-template-columns:44px minmax(0,1fr);padding:16px 0}" +
+  ".is-home .proc:not(.is-pin) .step__n{grid-row:1/3;margin:0;font-size:20px;line-height:1.5;border:0;background:none}" +
+  ".is-home .proc:not(.is-pin) .step__t{margin-bottom:4px}" +
+  ".proc .crew-step-seal{display:none!important}" +
   ".proof__n{flex-direction:column;justify-content:flex-start}" +
   "@media(max-width:639px){.proof__nums{grid-template-columns:repeat(2,1fr)}" +
   ".proof__n{padding:18px 16px;gap:8px}" +
