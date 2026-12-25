@@ -1000,20 +1000,42 @@ const AUDIT_CSS =
   "@media(min-width:1024px){.menu{display:none!important}}" +
   ".menu__foot{padding-bottom:calc(40px + env(safe-area-inset-bottom))}" +
   ".menu{padding-bottom:env(safe-area-inset-bottom)}" +
-  // Desktop hero: original 4 stacked lines, scaled down proportionally
-  // (Abdo, 2026-12-25: «أربع أسطر بس أصغر شوية»). The Dec-23 audit
-  // block collapsed the motto to 2 uniform lines so description + CTAs
-  // sat above the fold at 1280x712; this keeps the original stacked
-  // shape, small/big ratio (60/140 at 1440) and Arabic right alignment,
-  // at ~74% size (44/104 at 1440), with tighter hero padding/margin so
-  // description + CTAs stay as close to the first screen as possible.
-  // Mobile untouched (desktop-only rule).
-  "@media(min-width:1024px){.hero{min-height:auto;padding-block:calc(var(--hh) + 24px) 40px}" +
-  ".hero__display{margin-bottom:clamp(24px,3vw,36px)}" +
+  // Hero measurements matched to the CURRENT live original (Abdo,
+  // 2026-12-25: «صممه بنفس قياسات الموقع الاصلي» + «حجم الخط
+  // وتنسيقه انجليزي وعربي مش نفس قياسات الاصلي؟؟؟»). The live
+  // original shrank its hero after the Dec-22 capture (final rules:
+  // small clamp(22px,3vw,42px), big clamp(46px,7vw,98px), display
+  // margin clamp(20px,3vw,36px), h1 margin clamp(24px,3.4vw,40px),
+  // trust margin 28px); our earlier 44/104 desktop + captured 30/64
+  // mobile read bigger than the original at every width. English
+  // keeps the 4 staggered lines at the live sizes. Arabic slogan
+  // («شكل العربي مش كويس» as 4 fragments) becomes two whole phrases,
+  // «انت تتخيل،» solid + «واحنا نبدع» outlined orange, sized so the
+  // block height matches the live Arabic hero title (279px at 1440,
+  // 138px at 390) with the original Arabic line-height 1.25.
+  ".hero__display{margin-bottom:clamp(20px,3vw,36px)}" +
+  ".hero__h1{margin-bottom:clamp(24px,3.4vw,40px)}" +
+  ".hero__trust{margin-top:28px}" +
+  ".hero__display .hl:nth-child(odd)>span{font-size:clamp(22px,3vw,42px)!important}" +
+  ".hero__display .hl:nth-child(even)>span{font-size:clamp(46px,7vw,98px)!important}" +
   "html[lang=ar] .hero__display{align-items:flex-end;text-align:right}" +
-  ".hero__display .hl:nth-child(1)>span,.hero__display .hl:nth-child(3)>span{font-size:clamp(32px,3.3vw,44px)!important}" +
-  ".hero__display .hl:nth-child(2)>span,.hero__display .hl:nth-child(4)>span{font-size:clamp(72px,7.6vw,104px)!important}" +
-  ".hero__sub{margin-top:0}}" +
+  "html[lang=ar] .hero__display.hero__display--ar-slogan{align-items:flex-start;text-align:right}.hero__display--ar-slogan .hl:nth-child(1)>span{background:linear-gradient(180deg,#fff 18%,#a9b2ad 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}.hero__display--ar-slogan .hl:nth-child(2)>span{background:none;color:#050605;-webkit-text-fill-color:#050605;text-shadow:-2px 0 0 rgba(241,127,33,.92),2px 0 0 rgba(241,127,33,.92),0 -2px 0 rgba(241,127,33,.92),0 2px 0 rgba(241,127,33,.92),-1.4px -1.4px 0 rgba(241,127,33,.92),1.4px -1.4px 0 rgba(241,127,33,.92),-1.4px 1.4px 0 rgba(241,127,33,.92),1.4px 1.4px 0 rgba(241,127,33,.92)}" +
+  ".hero__display.hero__display--ar-slogan .hl:nth-child(n)>span{font-size:clamp(52px,7.75vw,112px)!important;line-height:1.25!important;white-space:nowrap}" +
+  // Page titles whose new copy is longer than the original's wrap to
+  // extra lines / reach the family drawing at the original size
+  // (106.56px at 1440, 40px at 390 — the size itself already matched
+  // the live original). Fit classes scale only those titles so each
+  // designed line stays one line, clear of the drawing, at the
+  // original line widths: services ~90% (EN max line 838->~754 vs
+  // live 750), About EN 76px/mobile 25.5px (5 wrapped lines -> 3, cigar clear),
+  // About AR ~80% (941->~753 vs live max 744, cigar clear), contact
+  // EN 92px/mobile 27px (4 wrapped lines -> 3). Work title copy is
+  // unchanged and already identical to the live original — untouched.
+  ".phero--lines .phero__t--fit-services{font-size:clamp(36px,6.66vw,96px)}" +
+  "html[lang=en] .phero--lines .phero__t--fit-about{font-size:clamp(25.5px,5.3vw,76px)}" +
+  "html[lang=ar] .phero--lines .phero__t--fit-about{font-size:clamp(32px,5.9vw,86px)}" +
+  "html[lang=en] .phero--lines .phero__t--fit-contact{font-size:clamp(27px,6.4vw,92px)}" +
+  "html[lang=ar] .cta-band__t--fit{font-size:clamp(26px,4vw,58px)}" +
   // Home works carousel on mobile (Abdo, 2026-12-25: «اعملها كاروسيل
   // أفقي على الموبايل»). Home grid only (#work; portfolio page uses
   // .work-grid--all outside #work and stays a vertical grid), mobile
@@ -2215,7 +2237,7 @@ export function swapAboutText(text: string, pathname: string): string {
   out = out
     .replace(
       /(<h1 class="phero__t" data-reveal>)<span class="pl pl--1"><span>[\s\S]*?<\/span><\/span> <span class="pl pl--2"><span>[\s\S]*?<\/span><\/span> <span class="pl pl--3"><span>[\s\S]*?<\/span><\/span>(<\/h1>)/,
-      `$1<span class="pl pl--1"><span>${ABOUT_V2.title[0]}</span></span> <span class="pl pl--2"><span>${ABOUT_V2.title[1]}</span></span> <span class="pl pl--3"><span>${ABOUT_V2.title[2]}</span></span>$2`,
+      `<h1 class="phero__t phero__t--fit-about" data-reveal><span class="pl pl--1"><span>${ABOUT_V2.title[0]}</span></span> <span class="pl pl--2"><span>${ABOUT_V2.title[1]}</span></span> <span class="pl pl--3"><span>${ABOUT_V2.title[2]}</span></span>$2`,
     )
     .replace(
       /<p class="phero__l" data-reveal>[\s\S]*?<\/p>/,
@@ -2227,7 +2249,7 @@ export function swapAboutText(text: string, pathname: string): string {
     .replaceAll("the six habits", "the four rules")
     .replace(
       /(<h2 class="cta-band__t">)<span class="pl pl--1"><span>[\s\S]*?<\/span><\/span> <span class="pl pl--2"><span>[\s\S]*?<\/span><\/span>(<\/h2>)/,
-      `$1<span class="pl pl--1"><span>${ABOUT_V2.ctaTitle[0]}</span></span> <span class="pl pl--2"><span>${ABOUT_V2.ctaTitle[1]}</span></span>$2`,
+      `<h2 class="cta-band__t cta-band__t--fit"><span class="pl pl--1"><span>${ABOUT_V2.ctaTitle[0]}</span></span> <span class="pl pl--2"><span>${ABOUT_V2.ctaTitle[1]}</span></span>$2`,
     )
     .replace(
       /<p class="cta-band__x">[\s\S]*?<\/p>/,
@@ -2332,18 +2354,35 @@ export function swapAuthorNameText(text: string): string {
 // every slogan place (hero staggered lines same slots/sizes/colors,
 // footer signature, About intro); English keeps «you imagine we
 // creat» verbatim. Runs last so it sees every earlier swap.
+// Page-title fit classes (Abdo, 2026-12-25: «حجم الخط وتنسيقه
+// انجليزي وعربي مش نفس قياسات الاصلي؟؟؟»): the title font size
+// already equals the live original; longer new copy wraps/reaches
+// the drawing. Classes only — copy and shape unchanged; sizes in
+// AUDIT_CSS. Work title is identical to the original, untouched.
+export function swapTypographyText(text: string, pathname: string): string {
+  if (pathname === "/ar/services/" || pathname === "/services/")
+    return text.replace('<h1 class="phero__t" data-reveal>', '<h1 class="phero__t phero__t--fit-services" data-reveal>');
+  if (pathname === "/contact/")
+    return text.replace('<h1 class="phero__t" data-reveal>', '<h1 class="phero__t phero__t--fit-contact" data-reveal>');
+  return text;
+}
+
 export function swapSloganLangText(text: string): string {
   if (!/<html[^>]*lang="ar"/.test(text)) return text;
   return text
-    .replaceAll('<p class="hero__display" lang="en"', '<p class="hero__display"')
-    .replaceAll('<span class="hl"><span data-line>you</span></span>',
-      '<span class="hl"><span data-line>انت</span></span>')
-    .replaceAll('<span class="hl"><span data-line class="em">imagine</span></span>',
-      '<span class="hl"><span data-line class="em">تتخيل،</span></span>')
-    .replaceAll('<span class="hl hl--out"><span data-line>we</span></span>',
-      '<span class="hl hl--out"><span data-line>واحنا</span></span>')
-    .replaceAll('<span class="hl hl--out"><span data-line data-torch data-fill="creat">creat</span></span>',
-      '<span class="hl hl--out"><span data-line data-torch data-fill="نبدع">نبدع</span></span>')
+    // Arabic hero slogan as two whole phrases (Abdo, 2026-12-25:
+    // «شكل العربي مش كويس» + «صممه بنفس قياسات الموقع الاصلي»):
+    // «انت تتخيل،» solid, «واحنا نبدع» outlined orange, RTL, sized in
+    // AUDIT_CSS to the live original hero title height. The old
+    // replacement never matched the real markup (aria-hidden + dir
+    // attributes), so the Arabic hero kept lang="en" dir="ltr" and
+    // the comma landed on the wrong side.
+    .replace(
+      /<p class="hero__display"[^>]*>\s*<span class="hl"><span data-line>you<\/span><\/span>\s*<span class="hl"><span data-line class="em">imagine<\/span><\/span>\s*<span class="hl hl--out"><span data-line>we<\/span><\/span>\s*<span class="hl hl--out"><span data-line data-torch data-fill="creat">creat<\/span><\/span>\s*<\/p>/,
+      '<p class="hero__display hero__display--ar-slogan" aria-hidden="false" dir="rtl">' +
+        '<span class="hl"><span data-line class="em">انت تتخيل،</span></span>' +
+        '<span class="hl hl--out"><span data-line data-torch data-fill="واحنا نبدع">واحنا نبدع</span></span></p>',
+    )
     .replaceAll('<span class="ftr__sig" lang="en" dir="ltr">you imagine we creat</span>',
       '<span class="ftr__sig">انت تتخيل، واحنا نبدع</span>')
     .replaceAll('<span dir="ltr">you imagine we creat.</span>',
@@ -2698,7 +2737,7 @@ export async function darkMediaMigrationFetch(
       ),
     );
     // Legacy drawing injectors must not overwrite the artwork embedded in the static pages.
-    const rewritten = swapSloganLangText(swapAuthorNameText(swapAboutText(swapCopyText(swapServicesText(swapHomeCtaText(swapAuditFixesText(baseRewritten), pathname), pathname)), pathname))).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
+    const rewritten = swapSloganLangText(swapTypographyText(swapAuthorNameText(swapAboutText(swapCopyText(swapServicesText(swapHomeCtaText(swapAuditFixesText(baseRewritten), pathname), pathname)), pathname)), pathname)).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }
   headers.set("content-length", String(object.size));

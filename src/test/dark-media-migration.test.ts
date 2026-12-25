@@ -344,22 +344,30 @@ describe("audit fixes 2026-12-23", () => {
     // footer end space returns to the original (2026-12-25).
     expect(html).not.toContain(".ftr{padding-inline-end:104px}");
     expect(html).not.toContain(".ftr{padding-bottom:118px}");
-    // Hero: original 4 stacked lines scaled down proportionally on
-    // desktop (2026-12-25), not the Dec-23 2-line uniform collapse.
+    // Hero measurements = current live original final rules
+    // (2026-12-25): small 22/3vw/42, big 46/7vw/98, live margins;
+    // Arabic slogan two phrases sized to the live title height.
     expect(html).not.toContain("grid-template-columns:auto auto;justify-content:start");
-    expect(html).not.toContain("clamp(46px,5.6vw,78px)");
+    expect(html).not.toContain("clamp(32px,3.3vw,44px)");
+    expect(html).not.toContain("clamp(72px,7.6vw,104px)");
     expect(html).toContain(
-      ".hero__display .hl:nth-child(1)>span,.hero__display .hl:nth-child(3)>span{font-size:clamp(32px,3.3vw,44px)!important}",
+      ".hero__display .hl:nth-child(odd)>span{font-size:clamp(22px,3vw,42px)!important}",
     );
     expect(html).toContain(
-      ".hero__display .hl:nth-child(2)>span,.hero__display .hl:nth-child(4)>span{font-size:clamp(72px,7.6vw,104px)!important}",
+      ".hero__display .hl:nth-child(even)>span{font-size:clamp(46px,7vw,98px)!important}",
     );
+    expect(html).toContain(".hero__display{margin-bottom:clamp(20px,3vw,36px)}");
     expect(html).toContain(
-      "html[lang=ar] .hero__display{align-items:flex-end;text-align:right}",
+      ".hero__display.hero__display--ar-slogan .hl:nth-child(n)>span{font-size:clamp(52px,7.75vw,112px)!important;line-height:1.25!important;white-space:nowrap}",
     );
+    // Page-title fit classes for longer new copy (services/about/contact).
+    expect(html).toContain(".phero--lines .phero__t--fit-services{font-size:clamp(36px,6.66vw,96px)}");
+    expect(html).toContain("html[lang=en] .phero--lines .phero__t--fit-about{font-size:clamp(25.5px,5.3vw,76px)}");
+    expect(html).toContain("html[lang=ar] .phero--lines .phero__t--fit-about{font-size:clamp(32px,5.9vw,86px)}");
+    expect(html).toContain("html[lang=en] .phero--lines .phero__t--fit-contact{font-size:clamp(27px,6.4vw,92px)}");
     // Live-original font system matched in full (2026-12-25): DarkText
     // faces + vars + type scale, tag Inter rule gone, Arabic-Indic
-    // numerals kept, hero motto size unchanged at 44/104.
+    // numerals kept, hero sizes matched to live final rules.
     expect(html).toContain("@font-face{font-family:DarkText;font-style:normal;font-weight:300 499;");
     expect(html).toContain("src:url(/assets/fonts/dark-text-ar-400.woff2?v=live-font-20261225)");
     expect(html).toContain("src:url(/assets/fonts/dark-text-la-700.woff2?v=live-font-20261225)");
@@ -489,10 +497,11 @@ describe("audit fixes 2026-12-23", () => {
     // (Abdo, 2026-12-25), same staggered slots/sizes either way.
     const arRes = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
     const arHtml = (await arRes?.text()) ?? "";
-    expect(arHtml).toContain('<span class="hl"><span data-line>انت</span></span>');
-    expect(arHtml).toContain('<span class="hl"><span data-line class="em">تتخيل،</span></span>');
-    expect(arHtml).toContain('<span class="hl hl--out"><span data-line>واحنا</span></span>');
-    expect(arHtml).toContain('<span class="hl hl--out"><span data-line data-torch data-fill="نبدع">نبدع</span></span>');
+    // Arabic hero: two whole phrases, RTL, no lang=en/dir=ltr left.
+    expect(arHtml).toContain('<p class="hero__display hero__display--ar-slogan" aria-hidden="false" dir="rtl">');
+    expect(arHtml).toContain('<span class="hl"><span data-line class="em">انت تتخيل،</span></span>');
+    expect(arHtml).toContain('<span class="hl hl--out"><span data-line data-torch data-fill="واحنا نبدع">واحنا نبدع</span></span>');
+    expect(arHtml).not.toContain('hero__display" aria-hidden="false" lang="en"');
     expect(arHtml).not.toContain("you imagine we creat");
     const enRes = await darkMediaMigrationFetch(new Request("https://preview.example/"), env);
     const html = (await enRes?.text()) ?? "";
