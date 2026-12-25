@@ -1077,6 +1077,19 @@ const AUDIT_CSS =
   ".is-home .proc:not(.is-pin) .step__n{grid-row:1/3;margin:0;font-size:20px;line-height:1.5;border:0;background:none}" +
   ".is-home .proc:not(.is-pin) .step__t{margin-bottom:4px}" +
   ".proc .crew-step-seal{display:none!important}" +
+  // The SEO/ecommerce steps are .vflow, not .proc (Abdo phone
+  // photo 2026-12-25: square icons still rode over the titles
+  // after the .proc fix, which never touched this section).
+  // Identity v4 injected a 58-70px square crew-step-seal with an
+  // SVG map into .vflow__n; the live original has only the
+  // 35px numbered circle there. Restore that circle exactly
+  // (base .vflow CSS already matches live) and hide the seal
+  // drawing, keeping the number. Rollback: delete these rules.
+  ".vflow .vflow__n.crew-step-seal{position:absolute;display:grid!important;place-items:center;width:35px!important;height:35px!important;border-radius:50%!important;background:var(--bg)!important;border:1px solid var(--line2)!important;color:var(--mu)!important}" +
+  ".vflow .vflow__n.crew-step-seal svg{display:none!important}" +
+  ".vflow .vflow__n.crew-step-seal b{position:static;background:none;color:inherit;font:600 13px/1 var(--sub);padding:0}" +
+  ".js .vflow .vflow__s.is-in .vflow__n.crew-step-seal{border-color:rgba(var(--gl),.55)!important;color:var(--tx)!important}" +
+  ".vflow .vflow__s:last-child .vflow__n.crew-step-seal{background:var(--em)!important;border-color:var(--em)!important;color:#140b04!important}" +
   ".proof__n{flex-direction:column;justify-content:flex-start}" +
   "@media(max-width:639px){.proof__nums{grid-template-columns:repeat(2,1fr)}" +
   ".proof__n{padding:18px 16px;gap:8px}" +
