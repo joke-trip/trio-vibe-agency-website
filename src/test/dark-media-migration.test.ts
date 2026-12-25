@@ -567,4 +567,23 @@ describe("audit fixes 2026-12-23", () => {
     }
   });
 
+  it("rewrites copy in gang voice, same structure (2026-12-25)", async () => {
+    const page =
+      '<html lang="ar"><head><title>شركة تسويق رقمي ومحتوى وإعلانات في مصر | تريو فايب</title></head><body>' +
+      "<p>فريق واحد يدير إعلاناتك ومحتواك، ويصمم هويتك ويبني موقعك بكود خاص، فتجلب الإعلانات العملاء إلى مكان جاهز لاستقبالهم. بدأنا في القاهرة، ويعمل فريقنا اليوم من جميع أنحاء العالم.</p>" +
+      "<h2>ابدأ معنا بخدمة واحدة، أو سلّمنا المشروع كله.</h2>" +
+      "<p>صفحة الهبوط من ٣ إلى ٧ أيام عمل، وموقع الشركة من ٧ إلى ١٢، والمتجر من ١٢ إلى ٢٠، والإصدار الأول من التطبيق أو النظام من ١٥ إلى ٢٥ يوم عمل. والاختبار والتتبّع جزء من كل مدة.</p>" +
+      "<h2>ما الذي تخطط له؟</h2>" +
+      "</body></html>";
+    const env = envWith({ "dark-media-exact/v4/pages/ar/index.html": page });
+    const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
+    const html = (await res?.text()) ?? "";
+    expect(html).toContain("عصابة ماركيتنج بتشتغل في الضلمة");
+    expect(html).toContain("تسع عمليات. عصابة واحدة.");
+    expect(html).toContain("قولنا عايز تبيع إيه، وإحنا نرسم العملية.");
+    expect(html).not.toContain("الإصدار الأول من التطبيق أو النظام");
+    expect(html).toContain("الهوية البصرية من ٧ إلى ١٢");
+    // Unsettled claims and prices stay untouched.
+    expect(html).toContain("شركة تسويق رقمي ومحتوى وإعلانات في مصر | تريو فايب");
+  });
 });
