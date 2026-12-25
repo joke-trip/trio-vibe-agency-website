@@ -1168,6 +1168,8 @@ const AUDIT_CSS =
   // sizes/layout untouched, fx.js and R2 v4 untouched.
   // Rollback: delete this rule.
   ".cigar__c{-webkit-mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 98%);mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 98%)}" +
+  // Fourth About stat "٧٫٦ ضعف" stays on one line like the other numbers.
+  ".stats .stat dd{white-space:nowrap}" +
   "</style>";
 const AUDIT_JS =
   "<script data-trio-audit-fixes>(function(){try{" +
@@ -2175,6 +2177,17 @@ export function swapAboutText(text: string, pathname: string): string {
       .sort((a, b) => rank(a) - rank(b));
     return `<dl class="stack__g">${kept.join("")}</dl>`;
   });
+  // Fourth stat (Abdo approved 2026-12-25): 7.6x Meta ad-spend return,
+  // filling the empty fourth cell of the stats grid.
+  out = out
+    .replace(
+      '<div class="stat" data-reveal style="--d:3"><dt>متوسط تقييمنا على جوجل</dt><dd>٥٫٠</dd></div></dl>',
+      '<div class="stat" data-reveal style="--d:3"><dt>متوسط تقييمنا على جوجل</dt><dd>٥٫٠</dd></div><div class="stat" data-reveal style="--d:4"><dt>عائد الإنفاق على إعلانات ميتا</dt><dd>٧٫٦ ضعف</dd></div></dl>',
+    )
+    .replace(
+      '<div class="stat" data-reveal style="--d:3"><dt>average Google rating</dt><dd>5.0</dd></div></dl>',
+      '<div class="stat" data-reveal style="--d:3"><dt>average Google rating</dt><dd>5.0</dd></div><div class="stat" data-reveal style="--d:4"><dt>return on Meta ad spend</dt><dd>7.6x</dd></div></dl>',
+    );
   return out;
 }
 

@@ -634,6 +634,7 @@ describe("audit fixes 2026-12-23", () => {
       `<div><dt>الموبايل</dt><dd><ul>${tool("Flutter")}</ul></dd></div>` +
       `<div><dt>النمو والقياس</dt><dd><ul>${tool("Meta Ads")}</ul></dd></div>` +
       "</dl><h2><span>أخبرنا بما تحتاجه.</span> <span>النطاق والسعر خلال ١٢ ساعة.</span></h2>" +
+      '<dl class="stats"><div class="stat" data-reveal style="--d:0"><dt>مشروع سلّمناه منذ ٢٠١٧</dt><dd>+١٥٠</dd></div><div class="stat" data-reveal style="--d:1"><dt>سنوات من العمل مع العملاء</dt><dd>٩</dd></div><div class="stat" data-reveal style="--d:3"><dt>متوسط تقييمنا على جوجل</dt><dd>٥٫٠</dd></div></dl>' +
       "</body></html>";
     const env = envWith({ "dark-media-exact/v4/pages/ar/about/index.html": page });
     const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env);
@@ -650,5 +651,8 @@ describe("audit fixes 2026-12-23", () => {
     expect(html.indexOf("النمو والقياس")).toBeLessThan(html.indexOf("الهوية والتصميم"));
     expect(html).toContain("قولنا عايز تبيع إيه.");
     expect(html).toContain("<span>فضلنا</span>");
+    // Fourth stat: 7.6x Meta ad-spend return fills the stats grid.
+    expect(html).toContain('<div class="stat" data-reveal style="--d:4"><dt>عائد الإنفاق على إعلانات ميتا</dt><dd>٧٫٦ ضعف</dd></div></dl>');
+    expect((html.match(/class="stat"/g) ?? []).length).toBe(4);
   });
 });
