@@ -491,19 +491,24 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).not.toContain("--em:#f17f21");
   });
 
-  it("unifies ownership column identity: softened tint, orange checks and title", async () => {
+  it("unifies ownership identity on both columns alike: tint, orange marks and titles", async () => {
     const page =
       '<html lang="ar"><head></head><body><div class="own__cols">' +
-      '<div class="own__col own__col--rent"><h3 class="own__h">على منصة</h3></div>' +
+      '<div class="own__col own__col--rent"><h3 class="own__h">على منصة</h3><ul><li>رسوم شهرية.</li></ul></div>' +
       '<div class="own__col own__col--own"><h3 class="own__h">على نظامك الخاص</h3><ul><li>الكود باسمك.</li></ul></div>' +
       "</div></body></html>";
     const env = envWith({ "dark-media-exact/v4/pages/ar/index.html": page });
     const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
     const html = (await res?.text()) ?? "";
-    expect(html).toContain(".own__col--own{background:linear-gradient(135deg,rgba(241,127,33,.055),transparent 75%)}");
-    expect(html).toContain(".own__col--own .own__h{color:#ff8a26}");
-    expect(html).toContain(".own__col--own li::before{border-color:#f17f21}");
-    // Rent column stays transparent grey: no tint rule targets it.
-    expect(html).not.toContain(".own__col--rent{background");
+    // Abdo corrected the scope: «طبقها على العمودين زي بعض» — the
+    // softened tint, title colour and mark colour target both
+    // columns through the shared .own__col class, not --own alone.
+    expect(html).toContain(".own__col{background:linear-gradient(135deg,rgba(241,127,33,.055),transparent 75%)}");
+    expect(html).toContain(".own__col .own__h{color:#ff8a26}");
+    expect(html).toContain(".own__col li::before{border-color:#f17f21}");
+    // Rent marks are dashes painted by background, own marks are
+    // checks painted by border; both end up the same orange.
+    expect(html).toContain(".own__col--rent li::before{background:#f17f21}");
+    expect(html).not.toContain(".own__col--own{background");
   });
 });

@@ -1104,16 +1104,18 @@ const AUDIT_CSS =
   // Inner-page CTA panel: border, spark and glow orange.
   ".cta-band__in{border-color:rgba(217,106,53,.35)}" +
   ".cta-band__in::after{background:#f17f21;filter:drop-shadow(0 0 18px rgba(241,127,33,.65))}" +
-  // Ownership column identity (Abdo, 2026-12-25: «صبغة هوية
-  // وعلامات برتقالية»). Identity v4 tinted .own__col--own with a
-  // 9% orange gradient (original columns are fully transparent);
-  // over the bright night-city horizon it read as a brown slab, so
-  // the tint is softened, and the last white in the section — the
-  // check marks and the column title, var(--em) — goes logo
-  // orange. The rent column stays transparent grey as original.
-  ".own__col--own{background:linear-gradient(135deg,rgba(241,127,33,.055),transparent 75%)}" +
-  ".own__col--own .own__h{color:#ff8a26}" +
-  ".own__col--own li::before{border-color:#f17f21}" +
+  // Ownership columns identity (Abdo, 2026-12-25: «صبغة هوية
+  // وعلامات برتقالية», then corrected: «طبقها على العمودين زي
+  // بعض»). Identity v4 tinted .own__col--own with a 9% orange
+  // gradient (original columns are fully transparent); over the
+  // bright night-city horizon it read as a brown slab, so the tint
+  // is softened to 5.5% and applied to BOTH columns alike, with
+  // both titles and both marks (own checks via border, rent
+  // dashes via background) in the same logo orange.
+  ".own__col{background:linear-gradient(135deg,rgba(241,127,33,.055),transparent 75%)}" +
+  ".own__col .own__h{color:#ff8a26}" +
+  ".own__col li::before{border-color:#f17f21}" +
+  ".own__col--rent li::before{background:#f17f21}" +
   ".case-shots{padding-bottom:34px}" +
   ".case-shots .browser{width:92%;margin-inline:auto}" +
   ".case-shots .browser--xl img{aspect-ratio:3/2;object-fit:cover;object-position:top}" +
