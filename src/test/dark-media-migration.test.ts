@@ -730,4 +730,32 @@ describe("audit fixes 2026-12-23", () => {
     // Client testimonial name is not the author name; untouched.
     expect(html).toContain("Mohamed Ezzat");
   });
+
+  it("articles rewritten, cancelled deleted with 301, new added (2026-12-25)", async () => {
+    const page =
+      '<html lang="ar"><head><title>old</title><meta name="description" content="old">' +
+      '<meta property="og:title" content="old"><meta property="og:description" content="old">' +
+      '<link rel="canonical" href="https://triovibe.agency/ar/blog/website-cost-egypt/">' +
+      '<script type="application/ld+json">{"@type":"BlogPosting","headline":"old","description":"old","inLanguage":"ar"}</script></head><body>' +
+      '<h1 class="phero__t phero__t--post" data-reveal>old</h1><p class="article__dek" data-reveal>old</p>' +
+      '<nav class="toc"><ol><li><a href="#section-1">old</a></li></ol></nav>' +
+      '<div class="prose prose--article"><p>old body</p><div class="author"><p class="author__n">x</p></div></div>' +
+      '<a href="/ar/blog/erp-system-egypt/">deleted card</a></body></html>';
+    const env = envWith({ "dark-media-exact/v4/pages/ar/blog/website-cost-egypt/index.html": page });
+    const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/blog/website-cost-egypt/"), env);
+    const html = (await res?.text()) ?? "";
+    expect(html).not.toContain("old body");
+    expect(html).toContain("FAQPage");
+    expect(html).toContain("أسئلة شائعة");
+    expect(html).toContain("/ar/blog/business-automation-whatsapp-egypt/");
+    expect(html).not.toContain("/ar/blog/erp-system-egypt/");
+    const gone = await darkMediaMigrationFetch(new Request("https://preview.example/ar/blog/erp-system-egypt/"), env);
+    expect(gone?.status).toBe(301);
+    expect(gone?.headers.get("location")).toContain("/ar/blog/business-automation-whatsapp-egypt/");
+    const fresh = await darkMediaMigrationFetch(new Request("https://preview.example/ar/blog/meta-ads-management-egypt/"), env);
+    const freshHtml = (await fresh?.text()) ?? "";
+    expect(fresh?.status).toBe(200);
+    expect(freshHtml).toContain("إدارة إعلانات ميتا");
+    expect(freshHtml).toContain("canonical\" href=\"https://triovibe.agency/ar/blog/meta-ads-management-egypt/\"");
+  });
 });

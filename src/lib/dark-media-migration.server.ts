@@ -14,6 +14,7 @@ import {
 } from "./trio-logo-assets";
 import { RAMADAN_GUIDE_PDF_BASE64 } from "./ramadan-guide-pdf";
 import { RAMADAN_COVER_WEBP_BASE64 } from "./ramadan-guide-cover";
+import { DELETED_ARTICLES, NEW_ARTICLE_SLUGS, swapArticlesText } from "./articles-rewrite.server";
 
 const PREFIX = "dark-media-exact/v4/";
 // New Trio gang guide cover at a unique path; the old Dark Media green
@@ -2577,6 +2578,14 @@ export async function darkMediaMigrationFetch(
       status: 301,
       headers: { location: (pathname.startsWith("/ar") ? "/ar/services/" : "/services/") + url.search },
     });
+  // Deleted cancelled-service articles (2026-12-25): 301 to closest
+  // new service article, AR/EN.
+  const deletedArticle = pathname.match(/^\/(ar\/)?blog\/([^/]+)\/?$/);
+  if (deletedArticle && DELETED_ARTICLES[deletedArticle[2]])
+    return new Response(null, {
+      status: 301,
+      headers: { location: `${deletedArticle[1] ? "/ar" : ""}/blog/${DELETED_ARTICLES[deletedArticle[2]]}/${url.search}` },
+    });
   if (pathname === "/en" || pathname === "/en/")
     return new Response(null, { status: 301, headers: { location: "/" + url.search } });
   if (pathname === "/sw.js")
@@ -2658,9 +2667,12 @@ export async function darkMediaMigrationFetch(
     "hostinger-partner-trio-vibe.webp",
     "hostinger-partner-dark-media.webp",
   );
+  const newArticle = pagePath.match(/^\/(ar\/)?blog\/([^/]+)\/$/);
   const key = isAsset
     ? `${PREFIX}files${assetPath}`
-    : `${PREFIX}pages${pagePath}index.html`;
+    : newArticle && NEW_ARTICLE_SLUGS.has(newArticle[2])
+      ? `${PREFIX}pages${newArticle[1] ? "/ar" : ""}/blog/website-cost-egypt/index.html`
+      : `${PREFIX}pages${pagePath}index.html`;
 
   // Video range requests.
   const range = request.headers.get("range");
@@ -2737,7 +2749,7 @@ export async function darkMediaMigrationFetch(
       ),
     );
     // Legacy drawing injectors must not overwrite the artwork embedded in the static pages.
-    const rewritten = swapSloganLangText(swapTypographyText(swapAuthorNameText(swapAboutText(swapCopyText(swapServicesText(swapHomeCtaText(swapAuditFixesText(baseRewritten), pathname), pathname)), pathname)), pathname)).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
+    const rewritten = swapSloganLangText(swapTypographyText(swapArticlesText(swapAuthorNameText(swapAboutText(swapCopyText(swapServicesText(swapHomeCtaText(swapAuditFixesText(baseRewritten), pathname), pathname)), pathname)), pathname), pathname)).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }
   headers.set("content-length", String(object.size));
