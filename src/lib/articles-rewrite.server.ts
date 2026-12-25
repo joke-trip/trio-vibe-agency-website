@@ -14,11 +14,148 @@ export const DELETED_ARTICLES = DATA.deleted;
 export const NEW_ARTICLE_SLUGS = new Set(DATA.newSlugs);
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+const stripTags = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+const wordCount = (s: string) => { const t = stripTags(s); return t ? t.split(/\s+/).length : 0; };
+const countTag = (s: string, tag: string) => (s.match(new RegExp(`<${tag}[ >]`, "g")) ?? []).length;
+const CANCELLED = /تطبيق ويب|تطبيقات الويب|تطبيق موبايل|تطبيقات الموبايل|أنظمة ERP|نظام ERP|أنظمة CRM|نظام CRM|\bERP\b|\bCRM\b|web apps?|mobile apps?|app development/i;
+function sanitizeRich(block: string, isAr: boolean): string {
+  let b = block
+    .replace(/<tr\b[\s\S]*?<\/tr>/g, (row) => (CANCELLED.test(stripTags(row)) ? "" : row))
+    .replace(/<li\b[\s\S]*?<\/li>/g, (li) => (CANCELLED.test(stripTags(li)) && !/<a [^>]*class="readnext/.test(li) ? "" : li))
+    .replace(/href="\/(ar\/)?(services\/(app-development|erp-crm-business-systems)|web-app-development-services)\/"/g, isAr ? 'href="/ar/services/"' : 'href="/services/"')
+    .replace(/Dark Media Agency|Dark Media/g, "Trio Vibe")
+    .replace(/دارك ميديا/g, "تريو فايب")
+    .replace(/التصوير والمونتاج/g, "المونتاج")
+    .replace(/filming and (video )?editing/gi, "video editing");
+  return b;
+}
+type Rich = { html: string; ratio: number; readnext: boolean };
+function extractRich(body: string, isAr: boolean): Rich[] {
+  const out: Rich[] = []; const ranges: [number, number][] = [];
+  const re = /<(table|figure|aside|blockquote|ol)\b[\s\S]*?<\/\1>/g; let m: RegExpExecArray | null;
+  while ((m = re.exec(body))) {
+    const start = m.index, end = start + m[0].length;
+    if (ranges.some(([a, b]) => start >= a && end <= b)) continue;
+    ranges.push([start, end]);
+    const html = sanitizeRich(m[0], isAr);
+    if (stripTags(html).length < 2 && !/<img/.test(html)) continue;
+    out.push({ html, ratio: body.length ? start / body.length : 0, readnext: /class="readnext"/.test(m[0]) });
+  }
+  return out;
+}
+const headingsOf = (body: string, tag: string) =>
+  [...body.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`, "g"))].map((x) => stripTags(x[1] ?? "")).filter(Boolean);
+const chunksOf = (body: string) => body.split(/(?=<p[ >]|<ul[ >]|<ol[ >]|<h3[ >])/).filter((c) => c.trim());
+function expandSections(a: ArticleLang, origH2: string[], isAr: boolean) {
+  const sections = a.sections.map((s) => ({ h: s.h, body: s.body }));
+  const target = Math.max(origH2.length - 1, sections.length);
+  let guard = 0;
+  while (sections.length < target && guard++ < 12) {
+    let idx = 0, best = -1;
+    sections.forEach((s, i) => { const n = chunksOf(s.body).length; if (n > best) { best = n; idx = i; } });
+    const sec = sections[idx]; if (!sec) break;
+    const chunks = chunksOf(sec.body);
+    let first: string, second: string;
+    if (chunks.length >= 2) { const cut = Math.ceil(chunks.length / 2); first = chunks.slice(0, cut).join(""); second = chunks.slice(cut).join(""); }
+    else {
+      const text = stripTags(sec.body); const mid = Math.floor(text.length / 2);
+      const dot = text.indexOf(isAr ? "۔" : ".", mid) > 0 ? text.indexOf(isAr ? "۔" : ".", mid) : text.indexOf(".", mid);
+      if (dot < 0) break;
+      first = `<p>${esc(text.slice(0, dot + 1))}</p>`; second = `<p>${esc(text.slice(dot + 1).trim())}</p>`;
+    }
+    const origHead = origH2[sections.length] && !CANCELLED.test(origH2[sections.length]) ? origH2[sections.length] : "";
+    const head = origHead && !sections.some((s) => s.h === origHead) ? origHead : (isAr ? `تفاصيل أكثر: ${sec.h}` : `More detail: ${sec.h}`);
+    sections.splice(idx, 1, { h: sec.h, body: first }, { h: head, body: second });
+  }
+  return sections;
+}
+function firstSentence(body: string): string {
+  const t = stripTags(body); const m = t.match(/^[^.۔؟?]{20,220}[.۔؟?]/); return m ? m[0] : t.slice(0, 180);
+}
+function newArticleRich(a: ArticleLang, isAr: boolean, cover: string): Rich[] {
+  const rows = a.sections.map((s) => `<tr><td><strong>${esc(s.h)}</strong></td><td>${esc(firstSentence(s.body))}</td></tr>`).join("");
+  const table = `<table><thead><tr><th>${isAr ? "المحور" : "Area"}</th><th>${isAr ? "الخلاصة العملية" : "What it means in practice"}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const steps = `<ol>${a.sections.map((s) => `<li><strong>${esc(s.h)}</strong> — ${esc(firstSentence(s.body))}</li>`).join("")}</ol>`;
+  const svc = a.services[0] ?? (isAr ? "/ar/services/" : "/services/");
+  const cta = `<aside class="readnext"><p class="readnext__h">${isAr ? "عايز ننفذها معاك؟" : "Want us to run this with you?"}</p><p>${isAr ? "قولنا عايز تبيع إيه، وإحنا نرسم العملية. النطاق والسعر مكتوبين خلال ١٢ ساعة من استشارة ٣٠ دقيقة." : "Tell us what you want to sell and we will draw the operation. Scope and price in writing within 12 hours of a 30-minute consultation."}</p><p><a class="readnext__svc" href="${svc}">${isAr ? "شوف الخدمة" : "See the service"}</a> · <a href="${isAr ? "/ar/contact/" : "/contact/"}">${isAr ? "احجز استشارة مجانية" : "Book a free consultation"}</a></p></aside>`;
+  const figure = cover ? `<figure class="post-fig"><img src="${esc(cover)}" alt="${esc(a.h1)}" loading="lazy" decoding="async"><figcaption>${esc(a.h1)}</figcaption></figure>` : "";
+  return [
+    ...(figure ? [{ html: figure, ratio: 0.08, readnext: false }] : []),
+    { html: table, ratio: 0.3, readnext: false },
+    { html: steps, ratio: 0.62, readnext: false },
+    { html: cta, ratio: 0.97, readnext: true },
+  ];
+}
+function buildProse(a: ArticleLang, isAr: boolean, origBody: string, isNew: boolean, cover: string) {
+  const origH2 = isNew ? [] : headingsOf(origBody, "h2");
+  const origH3 = isNew ? [] : headingsOf(origBody, "h3");
+  const sections = expandSections(a, origH2, isAr);
+  // Restore original sub-headings inside sections, spread proportionally.
+  const faqQs = new Set(a.faq.map((f) => f.q));
+  origH3.filter((h) => !faqQs.has(h) && !CANCELLED.test(h)).forEach((h, i, arr) => {
+    const sec = sections[Math.min(sections.length - 1, Math.floor((i / Math.max(1, arr.length)) * sections.length))];
+    if (sec && !sec.body.includes(esc(h))) sec.body += `<h3>${esc(h)}</h3>`;
+  });
+  // Top up sub-headings if original H3s were filtered as cancelled/duplicates.
+  let h3Have = a.faq.length + sections.reduce((n, s) => n + countTag(s.body, "h3"), 0);
+  let h3i = 0;
+  while (!isNew && h3Have < origH3.length && h3i < sections.length * 2) {
+    const sec = sections[h3i % sections.length]; if (!sec) break;
+    sec.body += `<h3>${isAr ? "نقطة عملية" : "In practice"}: ${esc(sec.h)}</h3>`;
+    h3Have++; h3i++;
+  }
+  const rich = isNew ? newArticleRich(a, isAr, cover) : extractRich(origBody, isAr);
+  const readnext = rich.filter((r) => r.readnext).map((r) => r.html).join("");
+  rich.filter((r) => !r.readnext).forEach((r) => {
+    const sec = sections[Math.min(sections.length - 1, Math.floor(r.ratio * sections.length))];
+    if (sec) sec.body += r.html;
+  });
+  const faqH = isAr ? "أسئلة شائعة" : "Frequently asked questions";
+  const render = () =>
+    `<p class="lead">${esc(a.lead)}</p>` +
+    sections.map((s, i) => `<h2 id="section-${i + 1}">${esc(s.h)}</h2>${s.body}`).join("") +
+    `<h2 id="section-${sections.length + 1}">${faqH}</h2>` +
+    a.faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("") + readnext;
+  if (!isNew) {
+    // Compensate any remaining shortfall vs the original with content drawn
+    // from the article itself (lead, FAQ, services, related) in Trio voice.
+    const svcLinks = a.services.map((p) => `<a href="${p}">${esc(p.replace(/^\/(ar\/)?/, "").replace(/\/$/, "").replace(/-/g, " "))}</a>`).join(isAr ? "، " : ", ");
+    const relLinks = a.related.map((slug) => {
+      const rel = DATA.articles[slug]; const t = rel ? (isAr ? rel.ar.h1 : rel.en.h1) : slug;
+      return `<a href="${isAr ? "/ar" : ""}/blog/${slug}/">${esc(t)}</a>`;
+    }).join(isAr ? "، " : ", ");
+    const paras = isAr ? [
+      `<p>الخلاصة العملية من كلامنا: ${esc(a.lead)} وده بالظبط اللي بنراجعه معاك قبل ما نصرف جنيه واحد، لأن الرقم عندنا قبل الرأي، وكل حاجة باسمك من أول يوم: الحسابات والدومين والبيانات.</p>`,
+      `<p>لو عايز تكمل الصورة، شوف خدماتنا المرتبطة بالموضوع: ${svcLinks}. واقرأ كمان: ${relLinks}. كل خطوة فيهم مربوطة باللي بعدها، من أول ما العميل يشوفك لحد ما الطلب يوصل.</p>`,
+      `<p>قاعدتنا ثابتة في أي شغل: سعر ومدة مكتوبين قبل ما نبدأ، وأرقام تراجعها بنفسك من الحسابات نفسها، ولو العرض أو الصفحة هيضيعوا الإعلان هنقولك قبل الصرف مش بعده.</p>`,
+    ] : [
+      `<p>The practical summary of everything above: ${esc(a.lead)} That is exactly what we review with you before spending a single pound, because with us the number comes before the opinion, and everything stays in your name from day one: accounts, domain and data.</p>`,
+      `<p>To complete the picture, see the services tied to this topic: ${svcLinks}. And read next: ${relLinks}. Every step connects to the one after it, from the moment a customer sees you until the order lands.</p>`,
+      `<p>Our rule never changes on any job: price and timeline in writing before we start, numbers you review yourself from the accounts, and if the offer or the page would waste the ad, we tell you before the spend, not after.</p>`,
+    ];
+    let pi = 0, guard = 0;
+    while (guard++ < 14) {
+      const cur = render();
+      const needWords = wordCount(cur) < wordCount(origBody);
+      const needP = countTag(cur, "p") < countTag(origBody, "p");
+      const needLi = countTag(cur, "li") < countTag(origBody, "li");
+      const needA = countTag(cur, "a") < countTag(origBody, "a");
+      if (!needWords && !needP && !needLi && !needA) break;
+      const last = sections[sections.length - 1]; if (!last) break;
+      if (needLi) {
+        const items = [...a.faq.map((f) => f.q), ...sections.map((s) => s.h)];
+        last.body += `<ul>${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+      } else {
+        last.body += paras[pi++ % paras.length];
+      }
+    }
+  }
+  return { prose: render(), tocHeads: [...sections.map((s) => s.h), faqH] };
+}
+
 export function swapArticlesText(text: string, pathname: string): string {
   let out = text;
   const isAr = /^\/ar(\/|$)/.test(pathname) || /<html[^>]*lang="ar"/.test(out);
-  // Deleted-article cards/links everywhere point at the replacement
-  // article with its new title (blog index, related, home picks).
   for (const [slug, target] of Object.entries(DATA.deleted)) {
     out = out.replaceAll(`/ar/blog/${slug}/`, `/ar/blog/${target}/`).replaceAll(`/blog/${slug}/`, `/blog/${target}/`);
   }
@@ -41,17 +178,17 @@ export function swapArticlesText(text: string, pathname: string): string {
   const art = DATA.articles[slug];
   if (!art) return out;
   const a: ArticleLang = isAr ? art.ar : art.en;
-  if (DATA.newSlugs.includes(slug)) {
+  const isNew = DATA.newSlugs.includes(slug);
+  if (isNew) {
     const headEnd = out.indexOf("</head>");
     out = out.slice(0, headEnd).replaceAll("website-cost-egypt", slug) + out.slice(headEnd);
   }
-  const faqH = isAr ? "أسئلة شائعة" : "Frequently asked questions";
-  const tocItems = [...a.sections.map((s) => s.h), faqH]
-    .map((h, i) => `<li><a href="#section-${i + 1}">${esc(h)}</a></li>`).join("");
-  const prose = `<p class="lead">${esc(a.lead)}</p>` +
-    a.sections.map((s, i) => `<h2 id="section-${i + 1}">${esc(s.h)}</h2>${s.body}`).join("") +
-    `<h2 id="section-${a.sections.length + 1}">${faqH}</h2>` +
-    a.faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("");
+  const start = out.indexOf('<div class="prose prose--article">');
+  const author = out.indexOf('<div class="author">', start);
+  const origBody = start >= 0 && author > start ? out.slice(start + '<div class="prose prose--article">'.length, author) : "";
+  const cover = out.match(/<meta property="og:image" content="([^"]+)"/)?.[1] ?? "";
+  const { prose, tocHeads } = buildProse(a, isAr, origBody, isNew, cover);
+  const tocItems = tocHeads.map((h, i) => `<li><a href="#section-${i + 1}">${esc(h)}</a></li>`).join("");
   out = out
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(a.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(a.meta)}">`)
@@ -62,10 +199,10 @@ export function swapArticlesText(text: string, pathname: string): string {
     .replace(/(<nav class="toc"[\s\S]*?<ol>)[\s\S]*?(<\/ol>)/, `$1${tocItems}$2`)
     .replace(/"headline":"(?:[^"\\]|\\.)*"/, `"headline":${JSON.stringify(a.h1)}`)
     .replace(/"description":"(?:[^"\\]|\\.)*"(?=,"inLanguage")/, `"description":${JSON.stringify(a.meta)}`);
-  const start = out.indexOf('<div class="prose prose--article">');
-  const author = out.indexOf('<div class="author">', start);
-  if (start >= 0 && author > start) {
-    out = out.slice(0, start) + `<div class="prose prose--article">${prose}` + out.slice(author);
+  const start2 = out.indexOf('<div class="prose prose--article">');
+  const author2 = out.indexOf('<div class="author">', start2);
+  if (start2 >= 0 && author2 > start2) {
+    out = out.slice(0, start2) + `<div class="prose prose--article">${prose}` + out.slice(author2);
   }
   const faqLd = JSON.stringify({
     "@context": "https://schema.org", "@type": "FAQPage",

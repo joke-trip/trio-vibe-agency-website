@@ -764,5 +764,33 @@ describe("audit fixes 2026-12-23", () => {
     expect(fresh?.status).toBe(200);
     expect(freshHtml).toContain("إدارة إعلانات ميتا");
     expect(freshHtml).toContain("canonical\" href=\"https://triovibe.agency/ar/blog/meta-ads-management-egypt/\"");
+    // New articles carry rich elements, not a flat text template.
+    expect(freshHtml).toContain("<table>");
+    expect(freshHtml).toContain("<ol>");
+    expect(freshHtml).toContain('class="readnext"');
+  });
+
+  it("articles keep original rich structure, not flat summary (2026-12-25)", async () => {
+    const rich =
+      '<html lang="ar"><head><title>old</title><meta name="description" content="old">' +
+      '<meta property="og:title" content="old"><meta property="og:description" content="old">' +
+      '<script type="application/ld+json">{"@type":"BlogPosting","headline":"old","description":"old","inLanguage":"ar"}</script></head><body>' +
+      '<h1 class="phero__t">old</h1><p class="article__dek">old</p><nav class="toc"><ol></ol></nav>' +
+      '<div class="prose prose--article"><p class="lead">مقدمة أصلية</p>' +
+      '<h2>قسم أول</h2><p>نص</p><table><tbody><tr><td>خدمة</td><td>٩٠٠٠</td></tr><tr><td>تطبيق ويب</td><td>١</td></tr></tbody></table>' +
+      '<h2>قسم ثان</h2><figure class="post-fig"><img src="/assets/img/blog/x.webp" alt="x"><figcaption>تعليق الصورة</figcaption></figure>' +
+      '<h3>عنوان فرعي أصلي</h3><ol><li>خطوة أولى</li><li>خطوة ثانية</li></ol>' +
+      '<aside class="readnext"><p class="readnext__h">اقرأ التالي</p><a href="/ar/blog/website-cost-egypt/">مقال</a></aside>' +
+      '<div class="author"><p>بقلم عبدالرحمن عثمان</p></div></div></body></html>';
+    const env = envWith({ "dark-media-exact/v4/pages/ar/blog/discounts-2027/index.html": rich });
+    const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/blog/discounts-2027/"), env);
+    const html = (await res?.text()) ?? "";
+    expect(html).toContain("<table>");
+    expect(html).toContain("تعليق الصورة");
+    expect(html).toContain("خطوة أولى");
+    expect(html).toContain('class="readnext"');
+    expect(html).toContain("عنوان فرعي أصلي");
+    expect(html).not.toContain("<td>تطبيق ويب</td>");
+    expect((html.match(/<h2[ >]/g) ?? []).length).toBeGreaterThanOrEqual(2);
   });
 });
