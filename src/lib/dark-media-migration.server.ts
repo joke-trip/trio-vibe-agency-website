@@ -1200,6 +1200,16 @@ export function swapProofMatchText(text: string, isAr: boolean): string {
   return out;
 }
 
+// Home closing CTA band removed to match the current live original
+// (Abdo, 2026-12-25: «احذفها من الرئيسية زي الأصلي الحالي»). The live
+// original dropped .cta-band from the home page after the Dec-22
+// capture (home goes blog -> contact section directly) while keeping
+// it on inner pages, so only the Arabic/English home pages lose it.
+export function swapHomeCtaText(text: string, pathname: string): string {
+  if (!/^\/(?:ar\/?)?$/.test(pathname)) return text;
+  return text.replace(/<section class="cta-band">[\s\S]*?<\/section>\s*/, "");
+}
+
 export function swapAuditFixesText(text: string): string {
   let out = text;
   const isAr = /<html[^>]*lang="ar"/.test(out);
@@ -1540,7 +1550,7 @@ export async function darkMediaMigrationFetch(
       ),
     );
     // Legacy drawing injectors must not overwrite the artwork embedded in the static pages.
-    const rewritten = swapAuditFixesText(baseRewritten).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
+    const rewritten = swapHomeCtaText(swapAuditFixesText(baseRewritten), pathname).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }
   headers.set("content-length", String(object.size));
