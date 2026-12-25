@@ -869,6 +869,9 @@ describe("audit fixes 2026-12-23", () => {
     expect(jsText).toContain("hero__trio-ghost");
     expect(jsText).toContain("breathing");
     expect(jsText).toContain("__measureTrioHead");
+    // Shader newlines must stay escaped in the served script or it
+    // is a syntax error and the trio never appears.
+    expect(jsText).toContain("aFig;\\nuniform");
     expect(jsText.length).toBeGreaterThan(60000);
   });
   it("hero restored: rotating line and buttons original, mobile paragraph hidden (2026-12-25)", async () => {
