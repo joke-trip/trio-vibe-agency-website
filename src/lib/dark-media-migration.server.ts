@@ -2202,6 +2202,20 @@ export function swapAboutText(text: string, pathname: string): string {
   return out;
 }
 
+// Author/founder name (Abdo, 2026-12-25): every «محمد عبد الله» /
+// "Mohamed Abdallah" anywhere on the site becomes عبدالرحمن عثمان /
+// Abdelrhman Osman — article bylines, author boxes, Article author
+// and Organization founder structured data, and the displayed
+// partnerships email local-part on the contact pages.
+export function swapAuthorNameText(text: string): string {
+  return text
+    .replaceAll("محمد عبد الله", "عبدالرحمن عثمان")
+    .replaceAll("محمد عبدالله", "عبدالرحمن عثمان")
+    .replace(/\b(?:Mohamed|Mohammed|Muhammad|Mohamad|Muhammed) Abd(?:a|u)llah\b/g, "Abdelrhman Osman")
+    .replaceAll("Mohamed-Abdallah@", "Abdelrhman-Osman@")
+    .replace(/(<span class="team__av" aria-hidden="true">)م(<\/span>)/g, "$1ع$2");
+}
+
 export function swapAuditFixesText(text: string): string {
   let out = text;
   const isAr = /<html[^>]*lang="ar"/.test(out);
@@ -2548,7 +2562,7 @@ export async function darkMediaMigrationFetch(
       ),
     );
     // Legacy drawing injectors must not overwrite the artwork embedded in the static pages.
-    const rewritten = swapAboutText(swapCopyText(swapServicesText(swapHomeCtaText(swapAuditFixesText(baseRewritten), pathname), pathname)), pathname).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
+    const rewritten = swapAuthorNameText(swapAboutText(swapCopyText(swapServicesText(swapHomeCtaText(swapAuditFixesText(baseRewritten), pathname), pathname)), pathname)).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }
   headers.set("content-length", String(object.size));

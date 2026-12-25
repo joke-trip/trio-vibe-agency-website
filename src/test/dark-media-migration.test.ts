@@ -659,4 +659,33 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).toContain('<div class="stat" data-reveal style="--d:4"><dt>عائد الإنفاق على إعلانات ميتا</dt><dd>٧٫٦ ضعف</dd></div></dl>');
     expect((html.match(/class="stat"/g) ?? []).length).toBe(4);
   });
+
+  it("author name Abdelrhman Osman everywhere (2026-12-25)", async () => {
+    const page =
+      '<html lang="ar"><head><script type="application/ld+json">' +
+      '{"founder":{"@type":"Person","name":"Mohamed Abdallah","jobTitle":"Founder"},' +
+      '"author":{"@type":"Person","name":"Mohamed Abdallah","url":"/ar/about/"}}</script></head><body>' +
+      "<span>بقلم محمد عبد الله</span>" +
+      '<div class="author"><p class="author__n">محمد عبد الله</p></div>' +
+      "<span>By Mohamed Abdallah</span>" +
+      '<div class="author"><p class="author__n">Mohamed Abdallah</p></div>' +
+      '<span class="nw">Mohamed-Abdallah@</span>' +
+      '<span class="team__av" aria-hidden="true">م</span>' +
+      "<strong>Mohamed Ezzat</strong>" +
+      "</body></html>";
+    const env = envWith({ "dark-media-exact/v4/pages/ar/blog/x/index.html": page });
+    const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/blog/x/"), env);
+    const html = (await res?.text()) ?? "";
+    expect(html).not.toContain("محمد عبد الله");
+    expect(html).not.toContain("Mohamed Abdallah");
+    expect(html).not.toContain("Mohamed-Abdallah@");
+    expect(html).toContain("بقلم عبدالرحمن عثمان");
+    expect(html).toContain('<p class="author__n">عبدالرحمن عثمان</p>');
+    expect(html).toContain("By Abdelrhman Osman");
+    expect(html).toContain('"name":"Abdelrhman Osman","jobTitle":"Founder"');
+    expect(html).toContain('<span class="nw">Abdelrhman-Osman@</span>');
+    expect(html).toContain('<span class="team__av" aria-hidden="true">ع</span>');
+    // Client testimonial name is not the author name; untouched.
+    expect(html).toContain("Mohamed Ezzat");
+  });
 });
