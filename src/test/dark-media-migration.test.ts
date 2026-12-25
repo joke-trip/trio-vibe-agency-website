@@ -309,7 +309,7 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).toContain("دلوقتي تقدر تشوفهم بنفسك.");
     expect(html).toContain("<bdi>ChatGPT</bdi>");
     expect(html).toContain("<bdi>#Respect</bdi>");
-    expect(html).toContain("12 إلى 2027 أما أو");
+    expect(html).toContain("١٢ إلى ٢٠٢٧ أما أو");
     expect(html).toContain("data-trio-audit-fixes");
     expect(html).toContain(".sky{z-index:-2!important}");
     // No black veil over the night-city background (removed 2026-12-25).
@@ -354,6 +354,22 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).toContain(
       "html[lang=ar] .hero__display[lang=en]{align-items:flex-end;text-align:right}",
     );
+    // Live-original font system matched in full (2026-12-25): DarkText
+    // faces + vars + type scale, tag Inter rule gone, Arabic-Indic
+    // numerals kept, hero motto size unchanged at 44/104.
+    expect(html).toContain("@font-face{font-family:DarkText;font-style:normal;font-weight:300 499;");
+    expect(html).toContain("src:url(/assets/fonts/dark-text-ar-400.woff2?v=live-font-20261225)");
+    expect(html).toContain("src:url(/assets/fonts/dark-text-la-700.woff2?v=live-font-20261225)");
+    expect(html).toContain("src:url(/assets/fonts/dark-ar.woff2?v=live-font-20261225)");
+    expect(html).toContain("--sans:DarkText,system-ui");
+    expect(html).toContain("--mono:DarkText,system-ui,sans-serif");
+    expect(html).toContain("--sub:DarkText,system-ui,sans-serif");
+    expect(html).toContain("--disp:Dark,DarkText,system-ui,sans-serif");
+    expect(html).toContain(":root{--t1:clamp(24px,2.6vw,34px);--t2:clamp(20px,2vw,26px);--t3:clamp(18px,1.5vw,20px);--t4:16px;--lh:1.7}");
+    expect(html).toContain("html[lang=en]{--t1:clamp(26px,2.7vw,36px)");
+    expect(html).toContain("html[lang] main .hero__sub{max-width:34em;font-size:clamp(18px,1.7vw,22px);color:var(--tx)}");
+    expect(html).not.toContain("font-family:Inter,system-ui,sans-serif!important");
+    expect(html).not.toContain(".eo__acr{font-size:19px!important");
     expect(html).toContain("main,.sec,.ftr{position:relative;z-index:0}");
     expect(html).toContain(".wrap{position:relative;z-index:1}");
     expect(html).not.toContain("NaN");
@@ -396,5 +412,27 @@ describe("audit fixes 2026-12-23", () => {
       ".case-shots .browser--xl img{aspect-ratio:3/2;object-fit:cover;object-position:top}",
     );
     expect(html).toContain(".case-shots .phone{width:min(26%,300px);inset-inline-end:6%;bottom:0;z-index:2}");
+  });
+
+  it("serves live font files from the new R2 prefix and drops Cairo rules", async () => {
+    const page =
+      '<html lang="ar"><head><style>html[lang=ar] body{font-family:Cairo,var(--sans);line-height:1.85}' +
+      'html[lang=ar] .sh__t{font-family:Dark,Cairo,var(--sans)}</style></head><body><p>نص ١٢٣</p></body></html>';
+    const env = envWith({
+      "dark-media-exact/v4/pages/ar/index.html": page,
+      "dark-media-exact/fonts-live-20261225/dark-text-ar-400.woff2": "FONTBYTES",
+    });
+    const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
+    const html = (await res?.text()) ?? "";
+    expect(html).toContain("html[lang=ar] body{font-family:var(--sans);line-height:1.85}");
+    expect(html).toContain("html[lang=ar] .sh__t{font-family:Dark,var(--sans)}");
+    expect(html).toContain("نص ١٢٣");
+    const font = await darkMediaMigrationFetch(
+      new Request("https://preview.example/assets/fonts/dark-text-ar-400.woff2?v=live-font-20261225"),
+      env,
+    );
+    expect(font?.status).toBe(200);
+    expect(font?.headers.get("content-type")).toContain("font/woff2");
+    expect(await font?.text()).toBe("FONTBYTES");
   });
 });

@@ -892,6 +892,46 @@ export function swapAboutCleanText(text: string, pathname: string): string {
   return out;
 }
 
+
+// Live-original font system matched in full (Abdo, 2026-12-25:
+// «طابق خطوط الأصلي الحالي بالكامل»). The live original replaced
+// Cairo/Inter/Unbounded/Mono with custom DarkText (Arabic/Latin
+// 400/600/700, weight bands 300-499/500-650/651-900) and an expanded
+// Dark display file after the Dec-22 capture; the preview still served
+// the captured Cairo system. Font files are self-hosted in R2 under
+// dark-media-exact/fonts-live-20261225/ (new prefix, v4 untouched) and
+// served at the live original's own /assets/fonts/ paths. Hero motto
+// size stays Abdo's chosen 44/104 desktop, not the live 48/113.
+const LIVE_FONT_CSS =
+  "@font-face{font-family:DarkText;font-style:normal;font-weight:300 499;font-display:swap;src:url(/assets/fonts/dark-text-la-400.woff2?v=live-font-20261225) format(\"woff2\");unicode-range:U+0000-05FF,U+0700-074F,U+1E00-200B,U+2012-204E,U+2050-2E40}" +
+  "@font-face{font-family:DarkText;font-style:normal;font-weight:300 499;font-display:swap;src:url(/assets/fonts/dark-text-ar-400.woff2?v=live-font-20261225) format(\"woff2\");unicode-range:U+0600-06FF,U+200C-200F,U+2010-2011,U+204F,U+FB50-FDFF,U+FE70-FEFC}" +
+  "@font-face{font-family:DarkText;font-style:normal;font-weight:500 650;font-display:swap;src:url(/assets/fonts/dark-text-la-600.woff2?v=live-font-20261225) format(\"woff2\");unicode-range:U+0000-05FF,U+0700-074F,U+1E00-200B,U+2012-204E,U+2050-2E40}" +
+  "@font-face{font-family:DarkText;font-style:normal;font-weight:500 650;font-display:swap;src:url(/assets/fonts/dark-text-ar-600.woff2?v=live-font-20261225) format(\"woff2\");unicode-range:U+0600-06FF,U+200C-200F,U+2010-2011,U+204F,U+FB50-FDFF,U+FE70-FEFC}" +
+  "@font-face{font-family:DarkText;font-style:normal;font-weight:651 900;font-display:swap;src:url(/assets/fonts/dark-text-la-700.woff2?v=live-font-20261225) format(\"woff2\");unicode-range:U+0000-05FF,U+0700-074F,U+1E00-200B,U+2012-204E,U+2050-2E40}" +
+  "@font-face{font-family:DarkText;font-style:normal;font-weight:651 900;font-display:swap;src:url(/assets/fonts/dark-text-ar-700.woff2?v=live-font-20261225) format(\"woff2\");unicode-range:U+0600-06FF,U+200C-200F,U+2010-2011,U+204F,U+FB50-FDFF,U+FE70-FEFC}" +
+  "@font-face{font-family:Dark;font-style:normal;font-display:block;src:url(/assets/fonts/dark-ar.woff2?v=live-font-20261225) format(\"woff2\")}" +
+  ":root{--sans:DarkText,system-ui,-apple-system,\"Segoe UI\",Roboto,Arial,sans-serif;--mono:DarkText,system-ui,sans-serif;--sub:DarkText,system-ui,sans-serif;--disp:Dark,DarkText,system-ui,sans-serif}" +
+  // Live type scale (--t1..--t4, --lh) and the title rules using it,
+  // copied from the live original 2026-12-25.
+  ":root{--t1:clamp(24px,2.6vw,34px);--t2:clamp(20px,2vw,26px);--t3:clamp(18px,1.5vw,20px);--t4:16px;--lh:1.7}" +
+  "html[lang=ar]{--lh:1.85}" +
+  "html[lang=en]{--t1:clamp(26px,2.7vw,36px);--t2:clamp(24px,2.2vw,30px);--t3:clamp(22px,1.8vw,24px)}" +
+  "html[lang] main :is(.work-card--lg .work-card__t,.disc__t,.svc-row__t,.proc.is-pin .step__t){font-size:var(--t1)}" +
+  "html[lang] main :is(.work-card:not(.work-card--lg) .work-card__t,.incl__t,.eo-home__h h3,.stack__h,.prose h3){font-size:var(--t2)}" +
+  "html[lang] main :is(.svc-index--compact .svc-row__t,.svc-card__t,.post-card__t,.deliver__item h3,.why__item h3,.habit h3,.pain__b h3,.sys__t,.proc:not(.is-pin) .step__t){font-size:var(--t3)}" +
+  "html[lang] main .own__h{font-size:var(--t4)}" +
+  "html[lang] main .sh--eco .sh__t{font-size:clamp(30px,5vw,68px)}" +
+  "html[lang] main .offer-card__t{font-size:clamp(24px,3vw,36px);margin-bottom:16px}" +
+  "html[lang] main :is(.deliver__item h3,.why__item h3,.habit h3,.pain__b h3,.eo-home__h h3,.own__h){margin-bottom:8px}" +
+  "html[lang] main :is(.post-card__t){margin-bottom:-4px}" +
+  "html[lang] main :is(.incl__t,.step__t){margin-bottom:16px}" +
+  "html[lang] main .stack__h{margin-bottom:-4px}" +
+  "html[lang] main .contact-side .h3{margin-bottom:-2px}" +
+  "html[lang] main .svc-index:not(.svc-index--compact) .svc-row__t{margin-bottom:2px}" +
+  "html[lang] main .prose>:is(h2,h3)+*{margin-top:16px}" +
+  "html[lang] main :is(.prose,.prose .lead,.habit p,.step p,.article__dek,.sh__s,.hero__sub,.phero__l,.offer__x,.author__x,.testi__card blockquote,.facts__row p){line-height:var(--lh)}" +
+  "html[lang] main .hero__sub{max-width:34em;font-size:clamp(18px,1.7vw,22px);color:var(--tx)}";
+
 // Audit fixes 2026-12-23 (Abdo pasted list): background layering,
 // desktop hero height, guarantee reveal opacity, WhatsApp/footer
 // overlap, dark blog art, WhatsApp brand text, Arabic works title,
@@ -899,6 +939,7 @@ export function swapAboutCleanText(text: string, pathname: string): string {
 // small English labels, mobile-menu resize close. Preview only.
 const AUDIT_CSS =
   "<style data-trio-audit-fixes>" +
+  LIVE_FONT_CSS +
   ".sky{z-index:-2!important}" +
   // No black cover over the night-city background: the pages' legacy
   // .hero::after fades the hero's bottom 160px to solid var(--bg),
@@ -927,8 +968,6 @@ const AUDIT_CSS =
   // mobile (Abdo, 2026-12-25: «احذفها وخليه زي الأصلي بالضبط»).
   ".post-card__art,.lead-post__art{background:radial-gradient(90% 120% at 80% 0,rgba(241,127,33,.16),transparent 60%),#0d0b09!important}" +
   ".post-card__art .pa,.lead-post__art .pa{filter:none}" +
-  ".eo__acr,.work-card__tag,.post-card__tag,.lead-post__tag,.badge,.chip{font-family:Inter,system-ui,sans-serif!important;letter-spacing:.02em!important}" +
-  ".eo__acr{font-size:19px!important;font-weight:600}" +
   "bdi{unicode-bidi:isolate}" +
   ".term__p{direction:ltr;unicode-bidi:isolate;display:inline-block}" +
   "@media(min-width:1024px){.menu{display:none!important}}" +
@@ -969,14 +1008,17 @@ const AUDIT_CSS =
   ".proof__n{flex-direction:column;justify-content:flex-start}" +
   "@media(max-width:639px){.proof__nums{grid-template-columns:repeat(2,1fr)}" +
   ".proof__n{padding:18px 16px;gap:8px}" +
-  ".proof__n dd{font-size:clamp(21px,6.2vw,30px)}" +
+  ".proof__n dd{font-size:26px}" +
+  "html[lang=en] .proof__n dd{font-size:32px}" +
   ".proof__n dt{font-size:13px;line-height:1.55}}" +
   ".proof__shots{align-items:stretch}" +
   ".proof-shot{display:flex;flex-direction:column;gap:10px;padding:20px;border:1px solid var(--line);border-radius:var(--r2);background:rgba(9,8,7,.92)}" +
-  ".proof-shot__eyebrow{margin:0;font-size:12.5px;font-weight:700;letter-spacing:.04em;color:#f17f21}" +
-  ".proof-shot__t{margin:0;font-size:clamp(24px,3vw,34px);line-height:1.15;color:var(--tx)}" +
+  ".proof-shot__eyebrow{margin:0;font-size:14px;font-weight:700;letter-spacing:.04em;color:#f17f21}" +
+  ".proof-shot__t{margin:0;font-size:clamp(28px,2.4vw,34px);line-height:1.1;font-family:var(--disp);font-weight:400;letter-spacing:.005em;color:var(--tx)}" +
+  "html[lang=ar] .proof-shot__t{font-family:Dark,var(--sans);font-weight:400;line-height:1.35}" +
+  "html[lang=en] .proof-shot__t{font-size:clamp(34px,3vw,42px)}" +
   ".proof-shot figure{margin:0}" +
-  ".proof-shot figcaption{margin-top:10px;color:var(--mu);font-size:13.5px;line-height:1.65}" +
+  ".proof-shot figcaption{margin-top:10px;color:var(--mu);font-size:14px;line-height:1.65}" +
   ".proof-shot__open{margin-top:auto;color:#f17f21;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:4px}" +
   ".proof-shots__ctl{display:none}" +
   "@media(min-width:800px){.proof__shots{grid-template-columns:repeat(3,minmax(0,1fr))}" +
@@ -1040,8 +1082,9 @@ const AUDIT_JS =
 // headline, screenshot, description and an open-full-image link.
 // Titles/descriptions are the live original's own text (fetched
 // 2026-12-25; descriptions match the existing figcaptions). Image
-// URLs are preserved from the page itself. Runs after the Arabic
-// numeral conversion so the live Arabic-Indic numerals stay literal.
+// URLs are preserved from the page itself; Arabic-Indic numerals
+// stay literal (the Dec-23 Western-numeral conversion was removed
+// 2026-12-25 to match the live original).
 const PROOF_SHOTS_AR: Array<[string, string, string]> = [
   [
     "سحر كوزمتكس · شوبيفاي",
@@ -1113,7 +1156,7 @@ export function swapProofMatchText(text: string, isAr: boolean): string {
   let out = text;
   out = isAr
     ? out.replace(
-        "وافق عميلان على نشر نتائجهما. الأول سحر كوزمتكس، بأرقام ميتا وتيك توك والمتجر في أكتوبر ونوفمبر 2026. والثاني Jewellerycom، بأرقام ميتا في مارس وأبريل 2026. ولا ننشر أرقام أي عميل إلا بإذنه.",
+        "وافق عميلان على نشر نتائجهما. الأول سحر كوزمتكس، بأرقام ميتا وتيك توك والمتجر في أكتوبر ونوفمبر ٢٠٢٦. والثاني Jewellerycom، بأرقام ميتا في مارس وأبريل ٢٠٢٦. ولا ننشر أرقام أي عميل إلا بإذنه.",
         "نتائج سحر كوزمتكس و Jewellerycom في ٢٠٢٦، منشورة بموافقتهما.",
       )
     : out.replace(
@@ -1159,6 +1202,16 @@ export function swapAuditFixesText(text: string): string {
       "%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%20%D8%AA%D8%B1%D9%8A%D9%88%20%D9%81%D8%A7%D9%8A%D8%A8",
     )
     .replaceAll("Hello Dark Media", "Hello Trio Vibe");
+  // Live font system: the captured pages name Cairo explicitly in
+  // Arabic rules; the live original dropped Cairo for var(--sans)
+  // (DarkText) everywhere, including Dark display fallbacks.
+  out = out
+    .replaceAll("font-family:Dark,Cairo,var(--sans)", "font-family:Dark,var(--sans)")
+    .replaceAll("font-family:Cairo,var(--sans)", "font-family:var(--sans)")
+    // font shorthand forms (labels, tags, identity drawings)
+    .replaceAll(" Cairo,var(--sans)", " var(--sans)")
+    .replaceAll(" Cairo,sans-serif", " var(--sans)")
+    .replaceAll(" Inter,sans-serif", " var(--sans)");
   if (isAr) {
     out = out
       .replaceAll(
@@ -1172,11 +1225,10 @@ export function swapAuditFixesText(text: string): string {
       .replace(/(?<=\s)#([A-Z][A-Za-z]{2,})(?![\w-])/g, "<bdi>#$1</bdi>")
       // Hamza cleanup (standalone words only).
       .replace(/(?<![\u0600-\u06FF])اما(?![\u0600-\u06FF])/g, "أما")
-      .replace(/(?<![\u0600-\u06FF])او(?![\u0600-\u06FF])/g, "أو")
-      // Western numerals consistently on Arabic pages.
-      .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-      .replaceAll("٬", ",")
-      .replaceAll("٫", ".");
+      .replace(/(?<![\u0600-\u06FF])او(?![\u0600-\u06FF])/g, "أو");
+      // Arabic-Indic numerals stay as the live original (the Dec-23
+      // Western-numeral conversion was removed 2026-12-25); phone
+      // numbers are Western in the source, as on the live original.
   }
   out = swapProofMatchText(out, isAr);
   if (out.includes("</head>") && !out.includes("data-trio-audit-fixes"))
@@ -1363,6 +1415,28 @@ export async function darkMediaMigrationFetch(
     return new Response(head ? null : manifest, {
       headers: (() => { const h = previewHeaders("application/manifest+json; charset=utf-8"); h.set("cache-control", "public, no-cache, max-age=0, must-revalidate"); return h; })(),
     });
+  }
+
+  // Live-original font files (DarkText + expanded Dark), self-hosted
+  // in R2 under a new prefix; v4 font files stay untouched.
+  const LIVE_FONT_FILES = new Set([
+    "dark-text-la-400.woff2", "dark-text-ar-400.woff2",
+    "dark-text-la-600.woff2", "dark-text-ar-600.woff2",
+    "dark-text-la-700.woff2", "dark-text-ar-700.woff2",
+    "dark-ar.woff2", "dark.woff2",
+  ]);
+  const fontName = pathname.startsWith("/assets/fonts/")
+    ? pathname.slice("/assets/fonts/".length)
+    : "";
+  if (LIVE_FONT_FILES.has(fontName)) {
+    const object = await bucket.get(
+      `dark-media-exact/fonts-live-20261225/${fontName}`,
+    );
+    if (!object) return new Response("Not found", { status: 404 });
+    const headers = previewHeaders("font/woff2");
+    headers.set("content-length", String(object.size));
+    headers.set("cache-control", "public, max-age=31536000, immutable");
+    return new Response(head ? null : object.body, { headers });
   }
 
   const isAsset =
