@@ -854,8 +854,9 @@ describe("audit fixes 2026-12-23", () => {
           '<div class="hero__trio-shade" aria-hidden="true"></div>' +
           '<div class="wrap hero__in">',
       );
-      expect(html).toContain("/assets/js/trio-hero-particles.js?v=trio-pro-v3c-20261225");
+      expect(html).toContain("/assets/js/trio-hero-particles.js?v=trio-pro-v4-20261225");
       expect(html).toContain("data-trio-hero-particles");
+      expect(html).toContain("max-width:none!important");
     }
     const about = (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env))?.text()) ?? "";
     expect(about).not.toContain("hero__trio");
@@ -869,6 +870,11 @@ describe("audit fixes 2026-12-23", () => {
     expect(jsText).toContain("hero__trio-ghost");
     expect(jsText).toContain("breathing");
     expect(jsText).toContain("__measureTrioHead");
+    // Mobile composition + ghost alignment (2026-12-25): 112%W trio,
+    // ghost never squeezed by the site img max-width rule, and the
+    // cinematic light sweep runs in the shader.
+    expect(jsText).toContain("pw=W*1.12");
+    expect(jsText).toContain("sweep");
     // Shader newlines must stay escaped in the served script or it
     // is a syntax error and the trio never appears.
     expect(jsText).toContain("aFig;\\nuniform");

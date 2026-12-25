@@ -3165,19 +3165,26 @@ fx.innerHTML='<i class="tw tw1"></i><i class="tw tw2"></i><i class="tw tw3"></i>
 var shade=cv.nextSibling;
 hero.insertBefore(fx,shade?shade.nextSibling:null);
 var gl=cv.getContext('webgl',{alpha:true,antialias:false,powerPreference:'high-performance'});
-var VS="attribute vec2 aPos;attribute vec3 aCol;attribute vec4 aMisc;attribute float aSeed;attribute vec2 aLocal;attribute float aFig;\\nuniform vec2 uMouse;uniform vec2 uLean;uniform float uTime;uniform float uIntro;uniform float uScale;uniform float uAspect;uniform float uGH;\\nvarying vec3 vCol;varying float vAlpha;varying float vLight;varying float vEdge;\\nvoid main(){\\n float size=aMisc.x,alpha=aMisc.y,depth=aMisc.z,head=aMisc.w;\\n vec2 p=aPos;float u=aLocal.x,v=aLocal.y;\\n float e=1.0-pow(1.0-uIntro,3.0);\\n p+=vec2(sin(aSeed*127.1),cos(aSeed*311.7))*(1.0-e)*0.34*(0.4+depth);\\n float phase=aFig*2.13;\\n float dScale=0.55+depth*0.65;\\n // breathing: chest and shoulders rise, head rides on top, each figure on its own phase\\n float breath=sin(uTime*1.32+phase*1.7);\\n float chest=smoothstep(0.30,0.48,v)*(1.0-smoothstep(0.72,0.92,v));\\n float headM=1.0-smoothstep(0.34,0.52,v);\\n p.y-=breath*0.0042*chest*dScale;\\n p.y-=breath*0.0028*headM*dScale;\\n p.x+=breath*0.0016*chest*dScale*(u<0.5?-1.0:1.0);\\n // slow body sway, rotating around the base so feet stay planted and heads travel\\n float swayAng=sin(uTime*0.44+phase)*0.0075+uLean.x*0.30;\\n p.x+=(1.0-v)*uGH*uAspect*swayAng*dScale;\\n // head tilt and look toward the light\\n p.x+=headM*(sin(uTime*0.58+phase*2.3)*0.0038+uLean.x*0.38)*dScale;\\n p.y+=headM*uLean.y*0.55*dScale;\\n // hand and cigar drift, masked to an ellipse around each hand so nothing tears\\n vec2 hc=vec2(0.455,0.47);if(aFig<0.5)hc=vec2(0.155,0.60);else if(aFig>1.5)hc=vec2(0.83,0.59);\\n vec2 hd=(aLocal-hc)/vec2(0.085,0.13);\\n float handM=1.0-smoothstep(0.22,1.0,length(hd));\\n float lift=sin(uTime*0.72+phase*1.9);\\n p.y-=handM*(0.0048+lift*0.0042)*dScale;\\n p.x+=handM*sin(uTime*0.51+phase)*0.0032*dScale;\\n // lean toward the light, heads most, front figure most\\n float sway=0.30+depth*0.95;\\n p+=uLean*sway*(0.30+head*0.55);\\n p.x+=(0.66-p.y)*uLean.x*0.85*sway;\\n p.x+=sin(uTime*0.5+aSeed*17.0)*0.0011*(0.5+depth);\\n p.y+=cos(uTime*0.4+aSeed*23.0)*0.0009;\\n vec2 clip=p*2.0-1.0;clip.y=-clip.y;\\n gl_Position=vec4(clip,0.0,1.0);\\n float d=distance(p*vec2(1.35,1.0),uMouse*vec2(1.35,1.0));\\n vLight=exp(-d*d*7.5);\\n float tw=0.94+0.06*sin(uTime*1.4+aSeed*61.0);\\n gl_PointSize=size*uScale*tw*(1.0+vLight*0.35);\\n vCol=aCol;vAlpha=alpha;vEdge=head;\\n}",FS="precision mediump float;varying vec3 vCol;varying float vAlpha;varying float vLight;varying float vEdge;\\nvoid main(){\\n vec2 q=gl_PointCoord-0.5;float r=length(q)*2.0;\\n float a=pow(max(0.0,1.0-r),1.65);\\n vec3 lit=vCol*(0.82+vLight*0.85)+vec3(1.0,0.58,0.26)*vLight*0.34;\\n gl_FragColor=vec4(lit,a*vAlpha*(0.78+vLight*0.55));\\n}";
+var VS="attribute vec2 aPos;attribute vec3 aCol;attribute vec4 aMisc;attribute float aSeed;attribute vec2 aLocal;attribute float aFig;\\nuniform vec2 uMouse;uniform vec2 uLean;uniform float uTime;uniform float uIntro;uniform float uScale;uniform float uAspect;uniform float uGH;\\nvarying vec3 vCol;varying float vAlpha;varying float vLight;varying float vEdge;\\nvoid main(){\\n float size=aMisc.x,alpha=aMisc.y,depth=aMisc.z,head=aMisc.w;\\n vec2 p=aPos;float u=aLocal.x,v=aLocal.y;\\n float e=1.0-pow(1.0-uIntro,3.0);\\n p+=vec2(sin(aSeed*127.1),cos(aSeed*311.7))*(1.0-e)*0.34*(0.4+depth);\\n float phase=aFig*2.13;\\n float dScale=0.55+depth*0.65;\\n // breathing: chest and shoulders rise, head rides on top, each figure on its own phase\\n float breath=sin(uTime*1.32+phase*1.7);\\n float chest=smoothstep(0.30,0.48,v)*(1.0-smoothstep(0.72,0.92,v));\\n float headM=1.0-smoothstep(0.34,0.52,v);\\n p.y-=breath*0.0042*chest*dScale;\\n p.y-=breath*0.0028*headM*dScale;\\n p.x+=breath*0.0016*chest*dScale*(u<0.5?-1.0:1.0);\\n // slow body sway, rotating around the base so feet stay planted and heads travel\\n float swayAng=sin(uTime*0.44+phase)*0.0075+uLean.x*0.30;\\n p.x+=(1.0-v)*uGH*uAspect*swayAng*dScale;\\n // head tilt and look toward the light\\n p.x+=headM*(sin(uTime*0.58+phase*2.3)*0.0038+uLean.x*0.38)*dScale;\\n p.y+=headM*uLean.y*0.55*dScale;\\n // hand and cigar drift, masked to an ellipse around each hand so nothing tears\\n vec2 hc=vec2(0.455,0.47);if(aFig<0.5)hc=vec2(0.155,0.60);else if(aFig>1.5)hc=vec2(0.83,0.59);\\n vec2 hd=(aLocal-hc)/vec2(0.085,0.13);\\n float handM=1.0-smoothstep(0.22,1.0,length(hd));\\n float lift=sin(uTime*0.72+phase*1.9);\\n p.y-=handM*(0.0048+lift*0.0042)*dScale;\\n p.x+=handM*sin(uTime*0.51+phase)*0.0032*dScale;\\n // lean toward the light, heads most, front figure most\\n float sway=0.30+depth*0.95;\\n p+=uLean*sway*(0.30+head*0.55);\\n p.x+=(0.66-p.y)*uLean.x*0.85*sway;\\n p.x+=sin(uTime*0.5+aSeed*17.0)*0.0011*(0.5+depth);\\n p.y+=cos(uTime*0.4+aSeed*23.0)*0.0009;\\n vec2 clip=p*2.0-1.0;clip.y=-clip.y;\\n gl_Position=vec4(clip,0.0,1.0);\\n float d=distance(p*vec2(1.35,1.0),uMouse*vec2(1.35,1.0));\\n vLight=exp(-d*d*7.5);\\n float tw=0.94+0.06*sin(uTime*1.4+aSeed*61.0);\\n gl_PointSize=size*uScale*tw*(1.0+vLight*0.35);\\n vCol=aCol;vAlpha=alpha;vEdge=head;\n float band=0.5+0.44*sin(uTime*0.17);\n float sweep=exp(-pow((u-band)*3.1,2.0));\n vLight+=sweep*(0.16+head*0.30);\\n}",FS="precision mediump float;varying vec3 vCol;varying float vAlpha;varying float vLight;varying float vEdge;\\nvoid main(){\\n vec2 q=gl_PointCoord-0.5;float r=length(q)*2.0;\\n float a=pow(max(0.0,1.0-r),1.65);\\n vec3 lit=vCol*(0.82+vLight*0.85)+vec3(1.0,0.58,0.26)*vLight*0.34;\\n gl_FragColor=vec4(lit,a*vAlpha*(0.78+vLight*0.55));\\n}";
 var W=0,H=0,rect=null,built=false,visible=true,prog=null,count=0,imgRef=null;
 var start=performance.now(),lastPointer=-99,raf=0;
 var mouse={x:.5,y:.32,tx:.5,ty:.32},lean={x:0,y:0};
 function layout(){
  var r=hero.getBoundingClientRect();W=r.width;H=r.height;
  if(!W||!H)return false;
- // Same professional sizing as before (Abdo: trio must not eat the
- // header): desktop 80%W bottom-anchored (top ~133px at 1440x900),
- // mobile 115%W from 38%H so faces sit below the slogan lines.
+ // Professional composition (Abdo, 2026-12-25: mobile trio was not
+ // tuned; make it more impressive on mobile and desktop). Desktop
+ // 82%W bottom-anchored, shifted away from the text column (AR text
+ // right -> trio left, EN mirrored) so faces clear the copy while
+ // hats stay below the header. Mobile 112%W (side figures inside
+ // the frame, not cropped) starting under the rotating line, so
+ // faces sit behind the slogan and bodies behind the buttons,
+ // ending above the trust line.
  var pw,ph,x,y;
- if(W>820){pw=W*0.80;ph=pw/1.502;x=(W-pw)/2;y=H-ph;}
- else{pw=W*1.25;ph=pw/1.502;x=(W-pw)/2;y=H*0.44;}
+ if(W>820){pw=W*0.82;ph=pw/1.502;
+  x=(W-pw)/2+(document.documentElement.lang==='ar'?-W*0.025:W*0.025);y=H-ph;}
+ else{pw=W*1.12;ph=pw/1.502;x=(W-pw)/2;
+  y=Math.min(H*0.40,Math.max(282,H*0.355));}
  rect={x:x,y:y,w:pw,h:ph};
  ghost.style.left=x+'px';ghost.style.top=y+'px';
  ghost.style.width=pw+'px';ghost.style.height=ph+'px';
@@ -3191,7 +3198,7 @@ function hash(x,y){var s=Math.sin(x*12.9898+y*78.233)*43758.5453;return s-Math.f
 function build(img){
  imgRef=img;if(!layout())return;
  if(!gl){built=true;window.__trioParticles={total:0,drawn:0,running:false,ghostOnly:true};return;}
- var mobile=W<820,step=mobile?3:2;
+ var mobile=W<820,step=2;
  var c=document.createElement('canvas');c.width=img.width;c.height=img.height;
  var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
  var d=x.getImageData(0,0,c.width,c.height).data;
@@ -3208,7 +3215,7 @@ function build(img){
   var h=hash(px,py);
   // Density follows light: faces/hands/shirt/rim dense, dark coats thin.
   if(a<0.92&&tone<0.30)continue;
-  if(h>0.05+tone*0.88+edge*0.30)continue;
+  if(h>0.10+tone*0.92+edge*0.30)continue;
   var u=px/c.width,v=py/c.height;
   // Three depth planes: centre figure in front, sides behind.
   var depth=u<0.36?0.42:(u>0.68?0.58:1.0);
@@ -3220,7 +3227,7 @@ function build(img){
   col.push(Math.min(1,(r*0.72+0.30*warm)*(0.55+tone*0.85)),
    Math.min(1,(g*0.62+0.13*warm)*(0.5+tone*0.8)),
    Math.min(1,(b*0.5+0.035*warm)*(0.45+tone*0.65)));
-  var size=(0.68+Math.pow(hash(py,px),2.4)*1.95+edge*0.95+depth*0.3)*(mobile?0.95:1.05);
+  var size=(0.68+Math.pow(hash(py,px),2.4)*1.95+edge*0.95+depth*0.3)*(mobile?0.78:1.05);
   var alpha=Math.min(0.94,(0.13+tone*0.64+edge*0.20)*a)*(0.72+depth*0.28);
   misc.push(size,alpha,depth,Math.max(head,edge*0.7));
   seed.push(h);n++;
@@ -3258,7 +3265,7 @@ function frame(now){
  // Ghost breathes/sways in sync with the particles (no double image).
  if(!reduced){
   var br=Math.sin(t*1.32+3.62),sw=Math.sin(t*0.44+2.13);
-  ghost.style.transform='translate3d('+(lean.x*900)+'px,'+(lean.y*520-br*3)+'px,0) rotate('+(sw*0.22+lean.x*22)+'deg) scale('+(1+br*0.006)+')';}
+  ghost.style.transform='translate3d('+(lean.x*W*1.05)+'px,'+(lean.y*H*0.55-br*3)+'px,0) rotate('+(sw*0.22+lean.x*22)+'deg) scale('+(1+br*0.006)+')';}
  if(gl&&prog){
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   function u(nm){return gl.getUniformLocation(prog,nm);}
@@ -3328,33 +3335,35 @@ const HERO_PARTICLES_CSS =
   // «خفف الهيرو كله» — same words over three faces read crowded;
   // darken behind the copy, keep the trio and city around it).
   ".hero--trio .hero__trio-shade{position:absolute;inset:0;z-index:1;pointer-events:none;" +
-  "background:radial-gradient(70% 62% at 50% 48%,rgba(5,6,5,.58),rgba(5,6,5,.26) 62%,transparent 84%)," +
+  "background:radial-gradient(70% 62% at 50% 48%,rgba(5,6,5,.52),rgba(5,6,5,.20) 62%,transparent 84%)," +
   "linear-gradient(180deg,rgba(5,6,5,.55),transparent 24%,transparent 70%,var(--bg) 100%)}" +
   ".hero--trio .hero__in{position:relative;z-index:2}" +
   // v3 ghost photo layer + cigar smoke/embers (positions = hand
   // centres of the trio rect: desktop x 22.4/46.4/76.4%, mobile
   // 10.3/44.8/88% with the third hidden, as in the prototype).
-  ".hero--trio .hero__trio-ghost{position:absolute;z-index:0;pointer-events:none;opacity:.44;transform-origin:50% 100%;will-change:transform;" +
-  "filter:sepia(.72) saturate(.82) hue-rotate(-14deg) brightness(.86) contrast(1.14);" +
+  ".hero--trio .hero__trio-ghost{position:absolute;z-index:0;pointer-events:none;opacity:.46;max-width:none!important;transform-origin:50% 100%;will-change:transform;" +
+  "filter:sepia(.72) saturate(.9) hue-rotate(-14deg) brightness(.92) contrast(1.18);" +
   "-webkit-mask-image:radial-gradient(88% 92% at 50% 42%,#000 52%,transparent 96%),linear-gradient(180deg,#000 72%,transparent 99%);" +
   "-webkit-mask-composite:source-in;mask-image:radial-gradient(88% 92% at 50% 42%,#000 52%,transparent 96%),linear-gradient(180deg,#000 72%,transparent 99%);mask-composite:intersect}" +
   ".hero--trio .hero__trio-fx{position:absolute;inset:0;z-index:1;pointer-events:none}" +
   ".hero--trio .tw{position:absolute;width:26px;height:120px;margin-left:-13px;filter:blur(7px);mix-blend-mode:screen;opacity:0;border-radius:50%;transform-origin:50% 100%;" +
   "background:radial-gradient(50% 50% at 50% 50%,rgba(255,205,160,.34),rgba(241,127,33,.10) 55%,transparent 75%);animation:trioRise 7.5s ease-in-out infinite}" +
-  ".hero--trio .tw1{left:22.4%;top:calc(46.6% - 120px)}.hero--trio .tw2{left:46.4%;top:calc(39.7% - 120px);animation-delay:2.4s}.hero--trio .tw3{left:76.4%;top:calc(46% - 120px);animation-delay:4.6s}" +
+  ".hero--trio .tw1{left:19.2%;top:calc(64.2% - 120px)}.hero--trio .tw2{left:43.8%;top:calc(52.6% - 120px);animation-delay:2.4s}.hero--trio .tw3{left:74.6%;top:calc(63.3% - 120px);animation-delay:4.6s}" +
+  "html[lang=en] .hero--trio .tw1{left:24.2%}html[lang=en] .hero--trio .tw2{left:48.8%}html[lang=en] .hero--trio .tw3{left:79.6%}" +
   ".hero--trio .te{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;filter:blur(.6px);animation:trioPulse 3.4s ease-in-out infinite;" +
   "background:radial-gradient(closest-side,#ffd9a8,#f17f21 55%,transparent 78%)}" +
-  ".hero--trio .te1{left:22.4%;top:46.6%}.hero--trio .te2{left:46.4%;top:39.7%;animation-delay:1.1s}.hero--trio .te3{left:76.4%;top:46%;animation-delay:2.2s}" +
+  ".hero--trio .te1{left:19.2%;top:64.2%}.hero--trio .te2{left:43.8%;top:52.6%;animation-delay:1.1s}.hero--trio .te3{left:74.6%;top:63.3%;animation-delay:2.2s}" +
+  "html[lang=en] .hero--trio .te1{left:24.2%}html[lang=en] .hero--trio .te2{left:48.8%}html[lang=en] .hero--trio .te3{left:79.6%}" +
   "@keyframes trioRise{0%{transform:translate3d(0,14px,0) scale(.55,1) rotate(-3deg);opacity:0}22%{opacity:.75}55%{transform:translate3d(10px,-52px,0) scale(1,1.25) rotate(4deg);opacity:.5}100%{transform:translate3d(-8px,-118px,0) scale(1.5,1.5) rotate(-6deg);opacity:0}}" +
   "@keyframes trioPulse{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.35)}}" +
-  "@media(max-width:820px){.hero--trio .hero__trio-ghost{opacity:.5}" +
-  ".hero--trio .tw1{left:6.9%;top:calc(67% - 120px)}.hero--trio .tw2{left:44.8%;top:calc(62% - 120px)}.hero--trio .tw3,.hero--trio .te3{display:none}" +
-  ".hero--trio .te1{left:6.9%;top:67%}.hero--trio .te2{left:44.8%;top:62%}}" +
+  "@media(max-width:820px){.hero--trio .hero__trio-ghost{opacity:.42}" +
+  ".hero--trio .tw1{left:11.4%;top:calc(56.2% - 120px)}.hero--trio .tw2{left:45%;top:calc(51.7% - 120px)}.hero--trio .tw3{left:87%;top:calc(55.9% - 120px)}" +
+  ".hero--trio .te1{left:11.4%;top:56.2%}.hero--trio .te2{left:45%;top:51.7%}.hero--trio .te3{left:87%;top:55.9%}}" +
   "@media(prefers-reduced-motion:reduce){.hero--trio .tw,.hero--trio .te{animation:none}}" +
   ".hero--trio .hero__sub,.hero--trio .hero__trust{text-shadow:0 1px 14px rgba(5,6,5,.95),0 0 4px rgba(5,6,5,.9)}" +
   ".hero__display--ar-slogan-mobile{display:none}" +
   "@media(max-width:820px){.hero--trio .hero__trio-shade{" +
-  "background:radial-gradient(88% 58% at 50% 42%,rgba(5,6,5,.66),rgba(5,6,5,.34) 64%,transparent 88%)," +
+  "background:radial-gradient(92% 60% at 50% 50%,rgba(5,6,5,.60),rgba(5,6,5,.26) 64%,transparent 88%)," +
   "linear-gradient(180deg,rgba(5,6,5,.6),transparent 22%,transparent 72%,var(--bg) 100%)}}" +
   // Mobile-only hero polish (Abdo, 2026-12-25, from his phone photo:
   // «النص دا مش عاوزه زاحم الدنيا» + slogan «بطريقه فخمه» +
@@ -3403,7 +3412,7 @@ export function swapHeroParticlesText(text: string, pathname: string): string {
   if (out.includes("</body>"))
     out = out.replace(
       "</body>",
-      '<script src="/assets/js/trio-hero-particles.js?v=trio-pro-v3c-20261225" defer></script></body>',
+      '<script src="/assets/js/trio-hero-particles.js?v=trio-pro-v4-20261225" defer></script></body>',
     );
   return out;
 }
