@@ -1010,7 +1010,7 @@ const AUDIT_CSS =
   // Mobile untouched (desktop-only rule).
   "@media(min-width:1024px){.hero{min-height:auto;padding-block:calc(var(--hh) + 24px) 40px}" +
   ".hero__display{margin-bottom:clamp(24px,3vw,36px)}" +
-  "html[lang=ar] .hero__display[lang=en]{align-items:flex-end;text-align:right}" +
+  "html[lang=ar] .hero__display{align-items:flex-end;text-align:right}" +
   ".hero__display .hl:nth-child(1)>span,.hero__display .hl:nth-child(3)>span{font-size:clamp(32px,3.3vw,44px)!important}" +
   ".hero__display .hl:nth-child(2)>span,.hero__display .hl:nth-child(4)>span{font-size:clamp(72px,7.6vw,104px)!important}" +
   ".hero__sub{margin-top:0}}" +
@@ -2192,7 +2192,10 @@ export function swapAboutText(text: string, pathname: string): string {
   );
   // EN orbit chip whose source text carries a newline, so the pair
   // above never matched it.
-  out = out.replace("Senior full-stack developer", "Ads &amp; growth leadership");
+  out = out.replace(
+    'Senior <span class="nw">full-stack</span> developer',
+    "Ads &amp; growth leadership",
+  );
   // Word-span manifesto: replace both statement paragraphs wholesale.
   const [m1, m2] = ABOUT_MANIFESTO[isAr ? "ar" : "en"];
   let seen = 0;
@@ -2253,6 +2256,31 @@ export function swapAuthorNameText(text: string): string {
     .replace(/\b(?:Mohamed|Mohammed|Muhammad|Mohamad|Muhammed) Abd(?:a|u)llah\b/g, "Abdelrhman Osman")
     .replaceAll("Mohamed-Abdallah@", "Abdelrhman-Osman@")
     .replace(/(<span class="team__av" aria-hidden="true">)م(<\/span>)/g, "$1ع$2");
+}
+
+// Slogan language (Abdo, 2026-12-25: «خليه عربي في العربي وإنجليزي
+// في الإنجليزي»): Arabic pages carry «انت تتخيل، واحنا نبدع» in
+// every slogan place (hero staggered lines same slots/sizes/colors,
+// footer signature, About intro); English keeps «you imagine we
+// creat» verbatim. Runs last so it sees every earlier swap.
+export function swapSloganLangText(text: string): string {
+  if (!/<html[^>]*lang="ar"/.test(text)) return text;
+  return text
+    .replaceAll('<p class="hero__display" lang="en"', '<p class="hero__display"')
+    .replaceAll('<span class="hl"><span data-line>you</span></span>',
+      '<span class="hl"><span data-line>انت</span></span>')
+    .replaceAll('<span class="hl"><span data-line class="em">imagine</span></span>',
+      '<span class="hl"><span data-line class="em">تتخيل،</span></span>')
+    .replaceAll('<span class="hl hl--out"><span data-line>we</span></span>',
+      '<span class="hl hl--out"><span data-line>واحنا</span></span>')
+    .replaceAll('<span class="hl hl--out"><span data-line data-torch data-fill="creat">creat</span></span>',
+      '<span class="hl hl--out"><span data-line data-torch data-fill="نبدع">نبدع</span></span>')
+    .replaceAll('<span class="ftr__sig" lang="en" dir="ltr">you imagine we creat</span>',
+      '<span class="ftr__sig">انت تتخيل، واحنا نبدع</span>')
+    .replaceAll('<span dir="ltr">you imagine we creat.</span>',
+      'انت تتخيل، واحنا نبدع.')
+    .replaceAll("you imagine we creat", "انت تتخيل، واحنا نبدع")
+    .replaceAll("You imagine we creat", "انت تتخيل، واحنا نبدع");
 }
 
 export function swapAuditFixesText(text: string): string {
@@ -2601,7 +2629,7 @@ export async function darkMediaMigrationFetch(
       ),
     );
     // Legacy drawing injectors must not overwrite the artwork embedded in the static pages.
-    const rewritten = swapAuthorNameText(swapAboutText(swapCopyText(swapServicesText(swapHomeCtaText(swapAuditFixesText(baseRewritten), pathname), pathname)), pathname)).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
+    const rewritten = swapSloganLangText(swapAuthorNameText(swapAboutText(swapCopyText(swapServicesText(swapHomeCtaText(swapAuditFixesText(baseRewritten), pathname), pathname)), pathname))).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }
   headers.set("content-length", String(object.size));
