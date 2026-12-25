@@ -153,6 +153,96 @@ function buildProse(a: ArticleLang, isAr: boolean, origBody: string, isNew: bool
   return { prose: render(), tocHeads: [...sections.map((s) => s.h), faqH] };
 }
 
+
+// Article enhancements (Abdo, 2026-12-25): price/comparison table where
+// missing, case-study proof link, author card with medallion + short bio,
+// updated date; new-article covers in the old cover method (dark field,
+// stars, orange line drawing) with a different drawing per article.
+// Old covers untouched. Prices are the existing site prices.
+const SVC_PRICE: Record<string, { ar: [string, string]; en: [string, string]; cs: string }> = {
+  "digital-marketing": { ar: ["الإعلانات والتسويق", "يبدأ من ٩٬٠٠٠ جنيه شهريًا"], en: ["Advertising & marketing", "From EGP 9,000/mo"], cs: "sehr-cosmetics" },
+  "social-media-content": { ar: ["المحتوى والسوشيال ميديا", "يبدأ من ١٦٬٠٠٠ جنيه شهريًا"], en: ["Content & social media", "From EGP 16,000/mo"], cs: "sehr-cosmetics" },
+  "filming-video-editing": { ar: ["المونتاج", "يبدأ من ٩٠٠ جنيه للريل"], en: ["Video editing", "From EGP 900 per reel"], cs: "hamat-properties" },
+  "brand-identity": { ar: ["الهوية البصرية", "يبدأ من ١٨٬٠٠٠ جنيه"], en: ["Brand identity", "From EGP 18,000"], cs: "sehr-cosmetics" },
+  "seo": { ar: ["محركات البحث والذكاء الاصطناعي", "يبدأ من ١٢٬٥٠٠ جنيه شهريًا"], en: ["SEO & AI search", "From EGP 12,500/mo"], cs: "sehr-cosmetics" },
+  "business-development": { ar: ["استراتيجية النمو", "يبدأ من ١٢٬٠٠٠ جنيه"], en: ["Growth strategy", "From EGP 12,000"], cs: "sehr-cosmetics" },
+  "web-development-services": { ar: ["المواقع الإلكترونية", "يبدأ من ١٥٬٠٠٠ جنيه"], en: ["Websites", "From EGP 15,000"], cs: "mamlakat-albukhoor" },
+  "ecommerce": { ar: ["المتاجر الإلكترونية", "يبدأ من ٣٥٬٠٠٠ جنيه"], en: ["E-commerce stores", "From EGP 35,000"], cs: "mamlakat-albukhoor" },
+  "business-automation": { ar: ["أتمتة الأعمال", "يُحدَّد في العرض"], en: ["Business automation", "Set in the proposal"], cs: "phoenix-erp-shopify-sync" },
+};
+const CS_NAME: Record<string, [string, string]> = {
+  "sehr-cosmetics": ["سحر كوزمتكس: ٢٧٢٬٨٤١ جنيه مبيعات في ١٦ يومًا بعائد ٧٫٦ ضعف الإنفاق", "Sehr Cosmetics: EGP 272,841 in sales in 16 days at 7.6x return on spend"],
+  "mamlakat-albukhoor": ["مملكة البخور: متجر إلكتروني مربوط بالإعلان اللي جاب كل عملية بيع", "Mamlakat Albukhoor: an online store tied to the ad behind every sale"],
+  "hamat-properties": ["حمات العقارية: فيديوهات ومونتاج يبيع قبل ما العميل يزور", "Hamat Properties: video and editing that sell before the visit"],
+  "phoenix-erp-shopify-sync": ["فينيكس: ربط المتجر بالمخزون والطلبات من غير نقل يدوي", "Phoenix: store, stock and orders connected with no manual copying"],
+};
+const COVER_ART: Record<string, string> = {
+  "meta-ads-management-egypt": '<circle cx="200" cy="118" r="62"/><circle cx="200" cy="118" r="40"/><circle cx="200" cy="118" r="16"/><path d="M200 118 L292 34"/><path d="M292 34 l-26 4 M292 34 l-4 26"/>',
+  "tiktok-ads-egypt-sales": '<rect x="158" y="34" width="84" height="172" rx="14"/><path d="M186 92 l44 28 -44 28 Z"/><path d="M120 196 q80 -34 160 0"/>',
+  "social-media-content-plan-egypt": '<rect x="118" y="44" width="164" height="152" rx="10"/><path d="M118 84 h164 M160 44 v40 M240 44 v40"/><path d="M140 116 h34 M140 144 h34 M206 116 h34 M206 144 h34"/>',
+  "video-editing-reels-egypt": '<rect x="104" y="58" width="192" height="124" rx="10"/><path d="M104 92 h192 M104 148 h192 M140 58 v34 M200 58 v34 M260 58 v34 M140 148 v34 M200 148 v34 M260 148 v34"/><path d="M188 104 l30 16 -30 16 Z"/>',
+  "logo-vs-brand-identity-egypt": '<circle cx="158" cy="120" r="52"/><path d="M242 68 l52 104 h-104 Z"/><path d="M158 92 v56 M130 120 h56"/>',
+  "geo-ai-search-egypt": '<circle cx="178" cy="104" r="52"/><path d="M218 144 L282 208"/><path d="M152 104 h52 M178 78 v52 M160 86 q18 18 36 0 M160 122 q18 -18 36 0"/>',
+  "growth-strategy-90-days-egypt": '<path d="M96 196 h208"/><path d="M112 176 l52 -44 44 22 84 -84"/><path d="M292 70 l-30 2 M292 70 l-2 30"/><path d="M112 196 v-20 M164 196 v-44 M208 196 v-22 M292 196 v-70"/>',
+  "website-redesign-egypt": '<rect x="96" y="48" width="208" height="144" rx="10"/><path d="M96 82 h208"/><circle cx="116" cy="65" r="4"/><circle cx="136" cy="65" r="4"/><path d="M176 158 a34 34 0 1 1 10 -24"/><path d="M186 116 l2 20 -20 -4"/>',
+  "ecommerce-store-cost-egypt": '<path d="M96 62 h34 l24 108 h128 l22 -78 H132"/><circle cx="168" cy="198" r="12"/><circle cx="264" cy="198" r="12"/><path d="M196 62 v-14 a20 20 0 0 1 40 0 v14"/>',
+  "business-automation-whatsapp-egypt": '<path d="M200 196 a76 76 0 1 1 76 -76"/><path d="M200 120 a44 44 0 1 0 44 44"/><circle cx="200" cy="120" r="10"/><path d="M276 92 l4 28 -28 -4 M244 164 l-28 -4 4 28"/>',
+};
+function newCoverSvg(slug: string, title: string, isAr: boolean): string {
+  const stars = Array.from({ length: 42 }, (_, i) => {
+    const x = (i * 97) % 400, y = (i * 61) % 240, r = (i % 3) * 0.4 + 0.5;
+    return `<circle cx="${x}" cy="${y}" r="${r}" opacity="${0.15 + (i % 5) * 0.08}"/>`;
+  }).join("");
+  const gid = `pa-${slug}`;
+  return `<svg class="pa pa--hero crew-cover crew-original" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet" direction="ltr" focusable="false" role="img" aria-label="${esc(isAr ? `كوفر ${title} — تريو فايب` : `Cover: ${title} — Trio Vibe`)}" data-entrance data-crew-cover="${slug}"><title>${esc(title)}</title><defs><radialGradient id="${gid}" cx="38%" cy="64%" r="75%"><stop offset="0" stop-color="#2b2823" stop-opacity=".6"/><stop offset=".55" stop-color="#151310" stop-opacity=".4"/><stop offset="1" stop-color="#050605" stop-opacity="0"/></radialGradient></defs><rect x="-200" y="-240" width="800" height="720" fill="#060807"/><rect x="-200" y="-240" width="800" height="720" fill="url(#${gid})"/><g class="pa__bg" fill="#f3efe9">${stars}</g><g class="pa__l" fill="none" stroke="#f17f21" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${COVER_ART[slug] ?? ""}</g></svg>`;
+}
+function enhanceArticle(out: string, a: ArticleLang, slug: string, isAr: boolean, isNew: boolean): string {
+  let r = out;
+  const proseStart = r.indexOf('<div class="prose prose--article">');
+  const authorAt = r.indexOf('<div class="author">', proseStart);
+  const prose = proseStart >= 0 && authorAt > proseStart ? r.slice(proseStart, authorAt) : "";
+  const keys = a.services.map((p) => p.replace(/^\/(ar\/)?(services\/)?/, "").replace(/\/$/, "")).filter((k) => SVC_PRICE[k]);
+  const primary = keys[0] ? SVC_PRICE[keys[0]] : undefined;
+  let extra = "";
+  if (primary && !prose.includes("<table")) {
+    const rows = keys.map((k) => {
+      const v = SVC_PRICE[k]; if (!v) return "";
+      const [name, price] = isAr ? v.ar : v.en;
+      const href = a.services.find((p) => p.includes(k)) ?? "#";
+      return `<tr><td><a href="${href}">${esc(name)}</a></td><td>${esc(price)}</td></tr>`;
+    }).join("");
+    extra += `<h3>${isAr ? "الأسعار باختصار" : "Prices at a glance"}</h3><table><thead><tr><th>${isAr ? "الخدمة" : "Service"}</th><th>${isAr ? "سعر البداية" : "Starting price"}</th></tr></thead><tbody>${rows}</tbody></table><p>${isAr ? "النطاق والمدة والسعر النهائي مكتوبين قبل ما نبدأ، بعد استشارة ٣٠ دقيقة." : "Scope, timeline and final price in writing before we start, after a 30-minute consultation."}</p>`;
+  }
+  if (primary && !prose.includes("/portfolio/")) {
+    const cs = CS_NAME[primary.cs];
+    if (cs) extra += `<aside class="readnext"><p class="readnext__h">${isAr ? "الدليل من شغلنا" : "Proof from our work"}</p><p><a href="${isAr ? "/ar" : ""}/portfolio/${primary.cs}/">${esc(isAr ? cs[0] : cs[1])}</a></p></aside>`;
+  }
+  if (extra) {
+    const faqAt = r.lastIndexOf('<h2 id="section-', authorAt);
+    if (faqAt > proseStart) r = r.slice(0, faqAt) + extra + r.slice(faqAt);
+  }
+  // Author card: medallion + short bio in Trio voice.
+  const bio = isAr
+    ? "مؤسس تريو فايب وقائد التسويق والنمو. بيكتب عن الإعلانات والمحتوى والأرقام اللي بنراجعها مع عملائنا من الحسابات نفسها، في مصر والخليج."
+    : "Founder of Trio Vibe and growth marketing lead. Writes about ads, content and the numbers we review with clients from the accounts themselves, in Egypt and the Gulf.";
+  r = r.replace(/(<div class="author">)(<p class="author__n">)/,
+    `$1<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;border:1px solid rgba(241,127,33,.65);background:linear-gradient(135deg,rgba(241,127,33,.22),rgba(5,6,5,.2));color:#ff8a26;font-weight:800;font-size:22px">${isAr ? "ع" : "A"}</span>$2`);
+  r = r.replace(/<p class="author__x">[^<]*<\/p>/, `<p class="author__x">${esc(bio)}</p>`);
+  // Updated date (and published date for the new articles, whose template
+  // date was the cloned article's).
+  r = r.replace(/"dateModified":"[^"]+"/, '"dateModified":"2026-12-25T12:00:00+02:00"');
+  r = r.replace(/<span>(آخر تحديث|Last updated)[^<]*<\/span>/, `<span>${isAr ? "آخر تحديث ٢٥ ديسمبر ٢٠٢٦" : "Last updated December 25, 2026"}</span>`);
+  if (isNew) {
+    r = r.replace(/"datePublished":"[^"]+"/, '"datePublished":"2026-12-25T12:00:00+02:00"');
+    r = r.replace(/<time datetime="[^"]+">[^<]*<\/time>/, `<time datetime="2026-12-25">${isAr ? "٢٥ ديسمبر ٢٠٢٦" : "December 25, 2026"}</time>`);
+    // New cover: same method as the old covers, different drawing.
+    r = r.replace(/<div class="post-head__art" data-reveal><svg[\s\S]*?<\/svg><\/div>/,
+      `<div class="post-head__art" data-reveal>${newCoverSvg(slug, a.h1, isAr)}</div>`);
+    r = r.replace(/<meta property="og:image:alt" content="[^"]*">/, `<meta property="og:image:alt" content="${esc(a.h1)}">`);
+  }
+  return r;
+}
+
 export function swapArticlesText(text: string, pathname: string): string {
   let out = text;
   const isAr = /^\/ar(\/|$)/.test(pathname) || /<html[^>]*lang="ar"/.test(out);
@@ -204,6 +294,7 @@ export function swapArticlesText(text: string, pathname: string): string {
   if (start2 >= 0 && author2 > start2) {
     out = out.slice(0, start2) + `<div class="prose prose--article">${prose}` + out.slice(author2);
   }
+  out = enhanceArticle(out, a, slug, isAr, isNew);
   const faqLd = JSON.stringify({
     "@context": "https://schema.org", "@type": "FAQPage",
     mainEntity: a.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),

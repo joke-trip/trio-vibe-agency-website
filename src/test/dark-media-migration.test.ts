@@ -798,4 +798,29 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).not.toContain("<td>تطبيق ويب</td>");
     expect((html.match(/<h2[ >]/g) ?? []).length).toBeGreaterThanOrEqual(2);
   });
+  it("article enhancements: prices, case proof, author, new covers (2026-12-25)", async () => {
+    const page =
+      '<html lang="ar"><head><title>old</title><meta name="description" content="old">' +
+      '<meta property="og:title" content="old"><meta property="og:description" content="old">' +
+      '<meta property="og:image" content="https://triovibe.agency/assets/img/trio-vibe-og-v2-20261222.jpg">' +
+      '<meta property="og:image:alt" content="old">' +
+      '<script type="application/ld+json">{"@type":"BlogPosting","headline":"old","description":"old","inLanguage":"ar","datePublished":"2026-09-14T10:00:00+03:00","dateModified":"2026-10-09T07:02:14+03:00"}</script></head><body>' +
+      '<h1 class="phero__t phero__t--post">old</h1><p class="article__dek">old</p>' +
+      '<p class="article__meta"><span>بقلم عبدالرحمن عثمان</span><time datetime="2026-09-14">١٤ سبتمبر ٢٠٢٦</time><span>آخر تحديث ٩ أكتوبر ٢٠٢٦</span></p>' +
+      '<div class="post-head__art" data-reveal><svg class="pa pa--hero crew-cover" data-crew-cover="website-cost-egypt"><rect/></svg></div>' +
+      '<nav class="toc"><ol></ol></nav>' +
+      '<div class="prose prose--article"><p class="lead">مقدمة</p><h2>قسم</h2><p>نص</p>' +
+      '<div class="author"><p class="author__n">عبدالرحمن عثمان</p><p class="author__x">بايو قديم</p></div></div></body></html>';
+    const env = envWith({ "dark-media-exact/v4/pages/ar/blog/website-cost-egypt/index.html": page });
+    const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/blog/meta-ads-management-egypt/"), env);
+    const html = (await res?.text()) ?? "";
+    expect(html).toContain('data-crew-cover="meta-ads-management-egypt"');
+    expect(html).not.toContain('data-crew-cover="website-cost-egypt"');
+    expect(html).toContain("/ar/portfolio/sehr-cosmetics/");
+    expect(html).toContain("الدليل من شغلنا");
+    expect(html).toContain("قائد التسويق والنمو");
+    expect(html).toContain("آخر تحديث ٢٥ ديسمبر ٢٠٢٦");
+    expect(html).toContain('"dateModified":"2026-12-25');
+    expect(html).toContain("<table>");
+  });
 });
