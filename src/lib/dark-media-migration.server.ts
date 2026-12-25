@@ -120,7 +120,12 @@ function swapLogoText(text: string): string {
     .replaceAll('brand__sub">القاهرة، منذ ٢٠١٧<', 'brand__sub"><')
     .replaceAll("DARK_MEDIA://CAIRO", "TRIO_VIBE://CAIRO")
     .replaceAll("'BUILT IN THE DARK.'", "'TRIO'")
-    .replaceAll("'DESIGNED TO STAND OUT.'", "'VIBE.'");
+    .replaceAll("'DESIGNED TO STAND OUT.'", "'VIBE.'")
+    // Owner slogan (creat, not create) in the footer signature place.
+    .replaceAll(
+      "Built in the dark. Designed to stand out.</span>",
+      "you imagine we creat</span>",
+    );
 }
 
 // Owner-approved identity swap (2026-12-22): Dark Media -> Trio Vibe

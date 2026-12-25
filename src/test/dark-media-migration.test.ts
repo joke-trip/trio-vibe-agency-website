@@ -43,12 +43,13 @@ describe("dark media exact migration preview", () => {
   it("swaps Dark Media logo lockup for Trio Vibe keeping brand hooks", async () => {
     const env = envWith({
       "dark-media-exact/v4/pages/ar/index.html":
-        '<html><head></head><body><a class="brand"><svg class="brand__mark"><use href="/assets/img/logo.svg?v=toj8a2#m"/></svg><span class="brand__name">DARK MEDIA</span><span class="brand__sub">للإبداع الرقمي</span></a></body></html>',
+        '<html><head></head><body><a class="brand"><svg class="brand__mark"><use href="/assets/img/logo.svg?v=toj8a2#m"/></svg><span class="brand__name">DARK MEDIA</span><span class="brand__sub">للإبداع الرقمي</span></a><span class="ftr__sig" lang="en" dir="ltr">Built in the dark. Designed to stand out.</span></body></html>',
     });
     const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
     const html = await res?.text();
     expect(html).toContain("TRIO VIBE");
-    expect(html).not.toContain("you imagine, we creat");
+    expect(html).toContain("you imagine we creat");
+    expect(html).not.toContain("Built in the dark. Designed to stand out.</span>");
     expect(html).toContain("brand__mark");
     expect(html).toContain("data-trio-original-logo");
     expect(html).not.toContain("DARK MEDIA");
