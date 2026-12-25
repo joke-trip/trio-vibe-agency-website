@@ -441,4 +441,29 @@ describe("audit fixes 2026-12-23", () => {
     expect(font?.headers.get("content-type")).toContain("font/woff2");
     expect(await font?.text()).toBe("FONTBYTES");
   });
+
+  it("removes the closing CTA band from home only, like the live original", async () => {
+    const page =
+      '<html lang="ar"><head></head><body><section class="sec blog-sec">مقالات</section>\n' +
+      '<section class="cta-band"><div class="wrap cta-band__in"><h2 class="cta-band__t">أخبرنا بما تحتاجه.</h2></div></section>\n' +
+      '<section class="sec contact-sec" id="book">تواصل</section></body></html>';
+    const env = envWith({
+      "dark-media-exact/v4/pages/ar/index.html": page,
+      "dark-media-exact/v4/pages/index.html": page,
+      "dark-media-exact/v4/pages/ar/services/index.html": page,
+    });
+    for (const path of ["/ar/", "/"]) {
+      const res = await darkMediaMigrationFetch(new Request(`https://preview.example${path}`), env);
+      const html = (await res?.text()) ?? "";
+      expect(html).not.toContain('class="cta-band"');
+      expect(html).not.toContain("أخبرنا بما تحتاجه.");
+      expect(html).toContain('class="sec blog-sec"');
+      expect(html).toContain('class="sec contact-sec"');
+    }
+    const inner = await darkMediaMigrationFetch(
+      new Request("https://preview.example/ar/services/"),
+      env,
+    );
+    expect(await inner?.text()).toContain('class="cta-band"');
+  });
 });
