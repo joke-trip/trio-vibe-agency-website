@@ -934,11 +934,19 @@ const AUDIT_CSS =
   "@media(min-width:1024px){.menu{display:none!important}}" +
   ".menu__foot{padding-bottom:calc(40px + env(safe-area-inset-bottom))}" +
   ".menu{padding-bottom:env(safe-area-inset-bottom)}" +
-  // Desktop hero: 4 huge lines -> 2 lines so description + 3 CTAs
-  // sit above the fold at 1280x712. Mobile untouched.
+  // Desktop hero: original 4 stacked lines, scaled down proportionally
+  // (Abdo, 2026-12-25: «أربع أسطر بس أصغر شوية»). The Dec-23 audit
+  // block collapsed the motto to 2 uniform lines so description + CTAs
+  // sat above the fold at 1280x712; this keeps the original stacked
+  // shape, small/big ratio (60/140 at 1440) and Arabic right alignment,
+  // at ~74% size (44/104 at 1440), with tighter hero padding/margin so
+  // description + CTAs stay as close to the first screen as possible.
+  // Mobile untouched (desktop-only rule).
   "@media(min-width:1024px){.hero{min-height:auto;padding-block:calc(var(--hh) + 24px) 40px}" +
-  ".hero__display{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:.32em;margin-bottom:26px}" +
-  ".hero__display .hl>span{font-size:clamp(46px,5.6vw,78px)!important;line-height:1.02!important}" +
+  ".hero__display{margin-bottom:clamp(24px,3vw,36px)}" +
+  "html[lang=ar] .hero__display[lang=en]{align-items:flex-end;text-align:right}" +
+  ".hero__display .hl:nth-child(1)>span,.hero__display .hl:nth-child(3)>span{font-size:clamp(32px,3.3vw,44px)!important}" +
+  ".hero__display .hl:nth-child(2)>span,.hero__display .hl:nth-child(4)>span{font-size:clamp(72px,7.6vw,104px)!important}" +
   ".hero__sub{margin-top:0}}" +
   // Home works carousel on mobile (Abdo, 2026-12-25: «اعملها كاروسيل
   // أفقي على الموبايل»). Home grid only (#work; portfolio page uses

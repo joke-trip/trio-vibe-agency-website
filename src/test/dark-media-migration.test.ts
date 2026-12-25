@@ -341,6 +341,19 @@ describe("audit fixes 2026-12-23", () => {
     // footer end space returns to the original (2026-12-25).
     expect(html).not.toContain(".ftr{padding-inline-end:104px}");
     expect(html).not.toContain(".ftr{padding-bottom:118px}");
+    // Hero: original 4 stacked lines scaled down proportionally on
+    // desktop (2026-12-25), not the Dec-23 2-line uniform collapse.
+    expect(html).not.toContain("grid-template-columns:auto auto;justify-content:start");
+    expect(html).not.toContain("clamp(46px,5.6vw,78px)");
+    expect(html).toContain(
+      ".hero__display .hl:nth-child(1)>span,.hero__display .hl:nth-child(3)>span{font-size:clamp(32px,3.3vw,44px)!important}",
+    );
+    expect(html).toContain(
+      ".hero__display .hl:nth-child(2)>span,.hero__display .hl:nth-child(4)>span{font-size:clamp(72px,7.6vw,104px)!important}",
+    );
+    expect(html).toContain(
+      "html[lang=ar] .hero__display[lang=en]{align-items:flex-end;text-align:right}",
+    );
     expect(html).toContain("main,.sec,.ftr{position:relative;z-index:0}");
     expect(html).toContain(".wrap{position:relative;z-index:1}");
     expect(html).not.toContain("NaN");
