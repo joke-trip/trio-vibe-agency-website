@@ -922,4 +922,22 @@ describe("audit fixes 2026-12-23", () => {
     const about = (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env))?.text()) ?? "";
     expect(about).toContain("نبني الآن");
   });
+
+  it("services seal bell becomes logo T cropped from real logo (2026-12-25)", async () => {
+    const seal =
+      '<html lang="ar"><head></head><body><svg class="fam__svg crew-family" viewBox="0 0 440 520">' +
+      '<g transform="translate(220 59)"><circle r="42" fill="#0c0907" stroke="#f17f21" stroke-width="1.5"/>' +
+      '<circle r="35" fill="none" stroke="#d96a35" stroke-dasharray="1 4"/>' +
+      '<path d="M-18 7Q0 17 18 7L12 0L9-13L2-16L0-11L-2-16L-9-13L-12 0Z" fill="#f17f21" fill-opacity=".2" stroke="#ffffff"/>' +
+      '<text y="28" fill="#f17f21" font-size="7" text-anchor="middle">TRIO VIBE</text></g></svg></body></html>';
+    const env = envWith({ "dark-media-exact/v4/pages/ar/services/index.html": seal });
+    const html =
+      (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/services/"), env))?.text()) ?? "";
+    expect(html).not.toContain("M-18 7Q0 17 18 7");
+    expect(html).toContain('translate(-18 -15.33) scale(0.043849) translate(-613 -2048)');
+    expect(html).toContain('fill="#f17f21" fill-rule="evenodd"');
+    expect(html).toContain('fill="#d96a35" fill-rule="evenodd"');
+    expect(html).toContain(">TRIO VIBE</text>");
+    expect(html).toContain('<circle r="42"');
+  });
 });
