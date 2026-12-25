@@ -1046,6 +1046,64 @@ const AUDIT_CSS =
   // form fields, tags/chips and icon circles are not cards and stay.
   ".card,.stats,.stat,.svc-card,.work-card,.step,.testi__card,.faq__item,.post-card a,.contact-quick a,.contact-list a,.contact-list .nolink,.deliver__item,.team__m,.sys,.offer,.pkg,.incl__col,.eo__i,.pain__b,.proof__n,.proof-shot,.offer-card,.own__col,.why,.why__item,.deliver,.faq,.systems,.team,.habits__list,.habit,.svc-index,.svc-index>li,.svc-index--compact>li,.own__cols,.own__col li,.eco__steps,.svc-card__f,.testi__card figcaption,.sys__w,.post-card__art{border-color:rgba(217,106,53,.35)}" +
   ".svc-card:hover,.work-card:hover,.post-card a:hover,.contact-quick a:hover,.contact-list a:hover,.sys:hover,.why__item:hover,.faq__item[open],.step.is-on,.testi__card.is-cur{border-color:rgba(241,127,33,.65)}" +
+  // Interaction lighting unified orange, classified overrides (Abdo,
+  // 2026-12-25: «وحد إضاءة التفاعل برتقالي مصنفة»). Root cause was
+  // unconverted --em/--gl white variables; variables themselves stay
+  // (primary-button white fill and body text --tx unchanged, a
+  // separate decision), only interaction states go logo orange.
+  // Service rows: wash, title, icon circle, arrow circle, tools.
+  ".svc-row::before{background:linear-gradient(90deg,rgba(241,127,33,.09),transparent 70%)}" +
+  "[dir=rtl] .svc-row::before{background:linear-gradient(270deg,rgba(241,127,33,.09),transparent 70%)}" +
+  ".svc-row:hover .svc-row__t,.svc-row:focus-visible .svc-row__t,.svc-row.is-hot .svc-row__t{color:#ff8a26}" +
+  ".svc-row:hover .svc-row__ic,.svc-row:focus-visible .svc-row__ic{border-color:rgba(241,127,33,.65);color:#ff8a26;box-shadow:0 0 0 6px rgba(241,127,33,.07),0 10px 26px -10px rgba(241,127,33,.5)}" +
+  ".svc-row:hover .svc-row__go,.svc-row:focus-visible .svc-row__go{border-color:#f17f21;background:#f17f21;color:#140b04}" +
+  ".svc-row:hover .tools--mini .tool__ic{color:#ffb877}" +
+  ".svc-row:hover .tools--mini .tool:first-child .tool__ic{color:#ff8a26;filter:drop-shadow(0 0 6px rgba(241,127,33,.7))}" +
+  // Buttons: primary hover glow + sheen orange (white fill stays),
+  // ghost hover border/text orange.
+  ".btn--primary:hover{box-shadow:0 16px 36px -14px rgba(241,127,33,.55)}" +
+  ".btn--primary::after{background:linear-gradient(100deg,transparent 30%,rgba(241,127,33,.35) 50%,transparent 70%)}" +
+  ".btn--ghost:hover{border-color:rgba(241,127,33,.65);color:#ff8a26}" +
+  // Header/nav/menu/language/social/footer link states.
+  ".nav a:hover{background:rgba(241,127,33,.09)}" +
+  ".nav a[aria-current]{color:#ff8a26;background:rgba(241,127,33,.09);box-shadow:inset 0 -2px 0 #f17f21}" +
+  ".menu__nav a:hover,.menu__nav a[aria-current]{color:#ff8a26}" +
+  ".lang:hover{color:#ff8a26;border-color:rgba(241,127,33,.65)}" +
+  ".social a:hover{color:#ff8a26;border-color:rgba(241,127,33,.65);background:rgba(241,127,33,.08)}" +
+  ".ftr__col a:hover,.ftr__legal a:hover,.crumbs a:hover,.toc a:hover,.faq-group h2 a:hover{color:#ff8a26}" +
+  ".disc__links a:hover{border-color:rgba(241,127,33,.65);color:#ff8a26;background:rgba(241,127,33,.08)}" +
+  // Form field focus (error state untouched).
+  ".field input:focus,.field select:focus,.field textarea:focus{border-color:#f17f21;box-shadow:0 0 0 4px rgba(241,127,33,.16)}" +
+  ":focus-visible{outline-color:#f17f21}" +
+  "::selection{background:#f17f21;color:#140b04}" +
+  // FAQ open icon, carousel dots/arrows, client marquee.
+  ".faq__item[open] .faq__ic{color:#ff8a26}" +
+  ".testi__dots button[aria-current=true]::before{background:#f17f21}" +
+  ".proof-shots__btn:hover,.proof-shots__btn:active{border-color:rgba(241,127,33,.65);color:#ff8a26}" +
+  ".marq__i:hover{color:#ff8a26}" +
+  ".topics button:hover{color:#ff8a26;border-color:rgba(241,127,33,.5)}" +
+  // Custom cursor states.
+  ".cur.is-link{border-color:rgba(241,127,33,.7);background:rgba(241,127,33,.08)}" +
+  ".cur.is-view{background:#f17f21;border-color:#f17f21;color:#140b04}" +
+  // Lit/active scenes: eco, steps, timeline, manifesto, vsig.
+  ".eco__spoke.is-hot{stroke:rgba(241,127,33,.65)}" +
+  ".eco__edge.is-on{stroke:#f17f21;filter:drop-shadow(0 0 6px rgba(241,127,33,.8))}" +
+  ".eco__edge.is-done{stroke:rgba(241,127,33,.45)}" +
+  ".eco__node:hover rect,.eco__node.is-on rect{stroke:#f17f21}" +
+  ".eco__node.is-on rect{filter:drop-shadow(0 0 10px rgba(241,127,33,.5))}" +
+  ".eco__node.is-on .eco__code,.eco__node:hover .eco__code{fill:#ff8a26}" +
+  ".eco__steps li.is-on{border-color:rgba(241,127,33,.6);background:linear-gradient(90deg,rgba(241,127,33,.1),transparent 70%),var(--card)}" +
+  "[dir=rtl] .eco__steps li.is-on{background:linear-gradient(270deg,rgba(241,127,33,.1),transparent 70%),var(--card)}" +
+  ".eco__steps li.is-on span{color:#ff8a26}" +
+  ".eco__steps li.is-done::before{background:rgba(241,127,33,.5)}" +
+  ".step.is-on{background:linear-gradient(180deg,rgba(241,127,33,.07),transparent 60%),var(--card)}" +
+  ".step.is-on .step__n{color:#ff8a26;text-shadow:0 0 18px rgba(241,127,33,.6)}" +
+  ".timeline li.is-in::before,.timeline.is-js li.is-lit::before{background:#f17f21;filter:drop-shadow(0 0 9px rgba(241,127,33,.9))}" +
+  ".manifesto span.em.is-lit{color:#ff8a26;text-shadow:0 0 30px rgba(241,127,33,.45)}" +
+  ".vsig.is-js .vsig__rows li.is-on .vsig__dot,.vsig.is-js .vsig__rows li.is-done .vsig__dot{background:#f17f21;border-color:#f17f21}" +
+  // Inner-page CTA panel: border, spark and glow orange.
+  ".cta-band__in{border-color:rgba(217,106,53,.35)}" +
+  ".cta-band__in::after{background:#f17f21;filter:drop-shadow(0 0 18px rgba(241,127,33,.65))}" +
   ".case-shots{padding-bottom:34px}" +
   ".case-shots .browser{width:92%;margin-inline:auto}" +
   ".case-shots .browser--xl img{aspect-ratio:3/2;object-fit:cover;object-position:top}" +
