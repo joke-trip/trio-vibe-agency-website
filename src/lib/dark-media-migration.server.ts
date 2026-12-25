@@ -2091,6 +2091,17 @@ export function swapRemovedRemnantsText(text: string, pathname: string): string 
      "The fedora: four rules Trio Vibe does not break"],
     ['كوكبة قبعة الكابو: ست نجوم ترسم القبعة — أربع قواعد تلتزم بها تريو فايب كوكالة إبداعية في القاهرة',
      'قبعة الكابو: أربع قواعد لا تكسرها تريو فايب'],
+
+    ['العدسة — إجابات واضحة عن الأسعار والمدد والدفع والملكية للإعلانات والمحتوى والمونتاج والهوية والمواقع والمتاجر.',
+     'إجابات واضحة قبل ما توقّع.'],
+    ['الحقيبة — إعلانات ومحتوى ومواقع ومتاجر نفّذتها تريو فايب لعملاء في مصر والخليج.',
+     'شغل منشور، افتحه وشوفه بنفسك.'],
+    ['The telephone — talk to Trio Vibe about ads, content, editing, brand, a website or a store, or book a free 30-minute consultation.',
+     'Tell us what you want to sell. We draw the operation.'],
+    ['The magnifying glass — clear answers on prices, timelines, payments and ownership for ads, content, editing, branding, websites and stores.',
+     'Clear answers before you sign.'],
+    ['قبعة الكابو — أربع قواعد نلتزم بها كوكالة إبداعية في القاهرة.',
+     'أربع قواعد ما بنكسرهاش.'],
     // Privacy: no branch/street address (no ready office).
     ['تريو فايب للإبداع الرقمي، شارع عباس العقاد، مدينة نصر، القاهرة، مصر.',
      'تريو فايب للإبداع الرقمي، القاهرة، مصر.'],
@@ -4224,8 +4235,8 @@ export async function darkMediaMigrationFetch(
           swapArticlesText(
             swapAuthorNameText(
               swapAboutText(
-                swapCopyText(
-                  swapRemovedRemnantsText(
+                swapRemovedRemnantsText(
+                  swapCopyText(
                     swapServicesText(
                       swapHomeCtaText(swapAuditFixesText(baseRewritten), pathname),
                       pathname,
