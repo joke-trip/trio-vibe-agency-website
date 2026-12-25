@@ -2160,12 +2160,12 @@ const ABOUT_PAIRS: [string, string][] = [
 ];
 const ABOUT_MANIFESTO: Record<string, [string, string]> = {
   ar: [
-    "فضلنا نقابل صاحب الشغل نفسه بوشوش مختلفة. دفع لشركة عشان الشعار، ولتانية عشان الموقع، ولتالتة عشان الإعلانات، وكل واحدة سلمت اللي عليها. بس المبيعات ما اتحركتش، وكل جهة بترمي اللوم على الاتنين التانيين.",
-    "فجمعنا الإعلانات والمحتوى والهوية والموقع في عصابة واحدة، وشخص واحد مسؤول قدامك عن الأرقام. وكل حاجة باسمك من أول يوم، عشان العملية تبقى بتاعتك مش رهينة عند حد.",
+    "كنا بنقابل صاحب مشروع صرف على إعلان كويس، وبعدين اكتشف إن صفحة البيع بطيئة أو العرض مش واضح. ومرة تانية، المتجر كان جاهز والمحتوى شكله حلو، بس الإعلانات بتجيب ناس مش جاهزة تشتري. كل جزء لوحده كان شكله تمام، والرحلة كلها كانت بتقع في النص.",
+    "من هنا جت فكرة Trio Vibe: نشوف الشغل من أول ما العميل يسمع عنك لحد ما الطلب يوصل. في شغل سحر كوزمتكس، إعلانات تيك توك جابت ٢٢٨ عملية شراء في ٨ أيام، ووصلت الطلبات في يوم واحد إلى ١٢٦ طلبًا. الأرقام دي مهمة عندنا لأنها بتقول إن الإعلان والمحتوى ومكان الشراء كانوا ماشيين في نفس الاتجاه.",
   ],
   en: [
-    "We kept meeting the same business owner in different faces. One company took the logo, another the website, a third the ads, and each delivered its piece. Sales never moved, and every supplier blamed the other two.",
-    "So we put ads, content, brand and the website under one crew, with one person answerable to you for the numbers. Everything in your name from day one, so the operation is yours, never held hostage.",
+    "We kept meeting owners who had paid for a good ad, then found the sales page slow or the offer unclear. Another time the store was ready and the content looked great, but the ads were bringing people who were not ready to buy. Every piece looked fine on its own, and the journey kept falling apart in the middle.",
+    "That is where Trio Vibe came from: watching the work from the first time a customer hears about you until the order lands. For Sehr Cosmetics, TikTok ads brought 228 purchases in 8 days, and orders reached 126 in a single day. Numbers like that matter to us because they say the ad, the content and the place to buy were all moving the same way.",
   ],
 };
 function manifestoSpans(text: string): string {
@@ -2176,6 +2176,75 @@ export function swapAboutText(text: string, pathname: string): string {
   const isAr = pathname.startsWith("/ar/");
   let out = text;
   for (const [from, to] of ABOUT_PAIRS) out = out.replaceAll(from, to);
+  // Second approved About copy (Abdo, 2026-12-25: «نفذ التانيه»,
+  // the calmer story version), same sections, shape and text places
+  // as the original: title in the title lines, intro in the intro,
+  // why-we-started in the manifesto, four rules in the habits list,
+  // closing in the CTA band. Copy only.
+  const ABOUT_V2 = isAr
+    ? {
+        title: ["بدأنا من سؤال بسيط:", "العميل راح فين", "بعد ما شاف الإعلان؟"],
+        intro:
+          "كل حملة بتبدأ بلحظة اهتمام. واحد يشوف فيديو، يقرأ بوست، أو يدور على خدمة في جوجل. بعد اللحظة دي، العميل بيعدي على الهوية والمحتوى والموقع أو المتجر، وبعدين يقرر يكلمك أو يشتري أو يمشي. إحنا Trio Vibe، وبنشتغل على الرحلة دي كلها بترتيب واضح: الإعلانات والتسويق، المحتوى والسوشيال ميديا، المونتاج، الهوية البصرية، محركات البحث والذكاء الاصطناعي، استراتيجية النمو، المواقع، المتاجر، وأتمتة الأعمال. عبدالرحمن عثمان ومؤمن طارق بيقودوا الشغل، والعميل بيتعامل مع فريق واحد فاهم الصورة كاملة.",
+        rulesHead: "أربع قواعد ما بنكسرهاش.",
+        rules: [
+          ["بنبدأ من العميل", "قبل ما نختار المنصة أو شكل التصميم، بنفهم هو بيدور على إيه وإيه اللي هيخليه يثق ويشتري."],
+          ["بنربط كل خطوة باللي بعدها", "الفيديو والمحتوى والهوية والموقع والمتجر بيخدموا هدف واحد، وكل تعديل له سبب نقدر نشرحه."],
+          ["بنراجع الأرقام معاك", "هتشوف الإنفاق والمبيعات وتكلفة الشراء من الحسابات نفسها، وتعرف إيه اللي اشتغل وإيه اللي محتاج يتغير."],
+          ["شغلك يفضل بتاعك", "الحسابات والدومين والبيانات باسمك، والملفات والتصميمات والكود ملكك بعد سداد قيمة المشروع."],
+        ] as [string, string][],
+        ctaTitle: ["لو عندك منتج أو خدمة وعايز تعرف", "العميل بيقف فين قبل ما يشتري؟"],
+        ctaBody:
+          "احجز استشارة مجانية ٣٠ دقيقة. هنسمع منك ونراجع الرحلة الحالية، وبعدها يوصلك عرض مكتوب بالنطاق والمدة والسعر خلال ١٢ ساعة.",
+      }
+    : {
+        title: ["It started with one question:", "where did the customer go", "after seeing the ad?"],
+        intro:
+          "Every campaign starts with a moment of interest. Someone watches a video, reads a post, or searches for a service on Google. After that moment, the customer passes the brand, the content and the website or store, then decides to call you, buy, or walk away. We are Trio Vibe, and we work that whole journey in a clear order: ads and marketing, content and social media, editing, brand identity, search and AI, growth strategy, websites, stores and business automation. Abdelrhman Osman and Momen Tarek lead the work, and you deal with one crew that sees the full picture.",
+        rulesHead: "Four rules we never break.",
+        rules: [
+          ["We start with the customer", "Before we pick a platform or a design, we understand what they are looking for and what will make them trust you and buy."],
+          ["Every step feeds the next", "The video, the content, the brand, the website and the store serve one goal, and every change has a reason we can explain."],
+          ["We review the numbers with you", "You see the spend, the sales and the cost per purchase from the accounts themselves, and you know what worked and what needs to change."],
+          ["Your work stays yours", "Accounts, domain and data in your name, and the files, designs and code are yours once the project is paid."],
+        ] as [string, string][],
+        ctaTitle: ["Got a product or a service?", "Find where customers stop."],
+        ctaBody:
+          "Book a free 30-minute consultation. We listen, review the current journey, and then you get a written proposal with scope, timeline and price within 12 hours.",
+      };
+  out = out
+    .replace(
+      /(<h1 class="phero__t" data-reveal>)<span class="pl pl--1"><span>[\s\S]*?<\/span><\/span> <span class="pl pl--2"><span>[\s\S]*?<\/span><\/span> <span class="pl pl--3"><span>[\s\S]*?<\/span><\/span>(<\/h1>)/,
+      `$1<span class="pl pl--1"><span>${ABOUT_V2.title[0]}</span></span> <span class="pl pl--2"><span>${ABOUT_V2.title[1]}</span></span> <span class="pl pl--3"><span>${ABOUT_V2.title[2]}</span></span>$2`,
+    )
+    .replace(
+      /<p class="phero__l" data-reveal>[\s\S]*?<\/p>/,
+      `<p class="phero__l" data-reveal>${ABOUT_V2.intro}</p>`,
+    )
+    .replaceAll("ست عادات ما بنكسرهاش.", ABOUT_V2.rulesHead)
+    .replaceAll("Six habits we never break.", ABOUT_V2.rulesHead)
+    .replaceAll("ست عادات", "أربع قواعد")
+    .replaceAll("the six habits", "the four rules")
+    .replace(
+      /(<h2 class="cta-band__t">)<span class="pl pl--1"><span>[\s\S]*?<\/span><\/span> <span class="pl pl--2"><span>[\s\S]*?<\/span><\/span>(<\/h2>)/,
+      `$1<span class="pl pl--1"><span>${ABOUT_V2.ctaTitle[0]}</span></span> <span class="pl pl--2"><span>${ABOUT_V2.ctaTitle[1]}</span></span>$2`,
+    )
+    .replace(
+      /<p class="cta-band__x">[\s\S]*?<\/p>/,
+      `<p class="cta-band__x">${ABOUT_V2.ctaBody}</p>`,
+    );
+  // Four rules in the habits list slots; the last two habit items go.
+  let habitSeen = 0;
+  out = out.replace(
+    /<li class="habit" data-reveal>([\s\S]*?)<\/li>/g,
+    (m, inner: string) => {
+      const rule = ABOUT_V2.rules[habitSeen++];
+      if (!rule) return "";
+      return `<li class="habit" data-reveal>${inner
+        .replace(/<h3>[\s\S]*?<\/h3>/, `<h3>${rule[0]}</h3>`)
+        .replace(/<p>[\s\S]*?<\/p>/, `<p>${rule[1]}</p>`)}</li>`;
+    },
+  );
   // Founders: two balanced cards in the council core instead of both
   // names crammed into one display line (Abdo, 2026-12-25).
   const founderCard = (initial: string, name: string, role: string) =>

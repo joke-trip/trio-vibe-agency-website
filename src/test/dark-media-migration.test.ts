@@ -635,6 +635,11 @@ describe("audit fixes 2026-12-23", () => {
     const tool = (n: string) => `<li class="tool"><span>${n}</span></li>`;
     const page =
       '<html lang="ar"><head></head><body>' +
+      '<h1 class="phero__t" data-reveal><span class="pl pl--1"><span>تسع سنوات</span></span> <span class="pl pl--2"><span>من الإعلانات</span></span> <span class="pl pl--3"><span>والمحتوى والحملات.</span></span></h1>' +
+      '<p class="phero__l" data-reveal>مقدمة قديمة</p>' +
+      '<h2 class="sh__t">ست عادات نلتزم بها.</h2><ol class="habits__list">' +
+      [1,2,3,4,5,6].map((n) => `<li class="habit" data-reveal><span class="habit__k"><span class="habit__n">٠${n}</span></span><h3>عادة ${n}</h3><p>نص ${n}</p></li>`).join("") +
+      '</ol>' +
       "<p>أطلقنا تريو فايب في القاهرة عام ٢٠١٧، وأول عميل كان معانا قبل الإطلاق بنحو شهرين. النهارده إحنا عصابة ماركيتنج: إعلانات ومحتوى ومونتاج وهوية، ومواقع ومتاجر بتستقبل العميل. عملاؤنا من مصر والخليج إلى جميع أنحاء العالم.</p>" +
       '<p class="statement statement--sm lightup" data-manifesto><span>ظللنا</span> </p>' +
       '<p class="statement statement--sm lightup" data-manifesto><span>فجمعنا</span> </p>' +
@@ -645,7 +650,7 @@ describe("audit fixes 2026-12-23", () => {
       `<div><dt>الويب والأنظمة</dt><dd><ul>${tool("HTML")}${tool("Laravel")}${tool("FastAPI")}</ul></dd></div>` +
       `<div><dt>الموبايل</dt><dd><ul>${tool("Flutter")}</ul></dd></div>` +
       `<div><dt>النمو والقياس</dt><dd><ul>${tool("Meta Ads")}</ul></dd></div>` +
-      "</dl><h2><span>أخبرنا بما تحتاجه.</span> <span>النطاق والسعر خلال ١٢ ساعة.</span></h2>" +
+      '</dl><section class="cta-band"><h2 class="cta-band__t"><span class="pl pl--1"><span>أخبرنا بما تحتاجه.</span></span> <span class="pl pl--2"><span>النطاق والسعر خلال ١٢ ساعة.</span></span></h2><p class="cta-band__x">نص قديم</p></section>' +
       '<dl class="stats"><div class="stat" data-reveal style="--d:0"><dt>مشروع سلّمناه منذ ٢٠١٧</dt><dd>+١٥٠</dd></div><div class="stat" data-reveal style="--d:1"><dt>سنوات من العمل مع العملاء</dt><dd>٩</dd></div><div class="stat" data-reveal style="--d:3"><dt>متوسط تقييمنا على جوجل</dt><dd>٥٫٠</dd></div></dl>' +
       "</body></html>";
     const env = envWith({ "dark-media-exact/v4/pages/ar/about/index.html": page });
@@ -653,9 +658,19 @@ describe("audit fixes 2026-12-23", () => {
     const html = (await res?.text()) ?? "";
     expect(html).toContain("انت تتخيل، واحنا نبدع");
     expect(html).not.toContain("you imagine we creat");
+    // Second approved About copy, same slots.
+    expect(html).toContain("بدأنا من سؤال بسيط:");
+    expect(html).toContain("العميل راح فين");
+    expect(html).toContain("كل حملة بتبدأ بلحظة اهتمام");
+    expect(html).toContain("أربع قواعد ما بنكسرهاش.");
+    expect(html).toContain("<h3>بنبدأ من العميل</h3>");
+    expect(html).toContain("<h3>شغلك يفضل بتاعك</h3>");
+    expect((html.match(/class="habit"/g) ?? []).length).toBe(4);
+    expect(html).toContain("العميل بيقف فين قبل ما يشتري؟");
+    expect(html).toContain("عرض مكتوب بالنطاق والمدة والسعر خلال ١٢ ساعة");
     // Founders: two balanced cards in the council core, not one crammed line.
     expect(html).toContain('<div class="founders"><div class="founder"><span class="founder__av" aria-hidden="true">ع</span><strong class="founder__n">عبدالرحمن عثمان</strong><span class="founder__r">مؤسس وقائد التسويق والنمو</span></div><div class="founder"><span class="founder__av" aria-hidden="true">م</span><strong class="founder__n">مؤمن طارق</strong>');
-    expect(html).not.toContain("عبدالرحمن عثمان ومؤمن طارق");
+    expect(html).not.toContain(">عبدالرحمن عثمان ومؤمن طارق<");
     expect(html).toContain(".founders{display:grid;grid-template-columns:1fr 1fr;gap:10px}");
     expect(html).not.toContain("محمد عبد الله");
     expect(html).toContain("أكثر من ١٥٠ مشروعًا في الإعلانات والمحتوى والمونتاج والهوية والمواقع والمتاجر");
@@ -665,8 +680,9 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).not.toContain("Laravel");
     expect(html).toContain("<dt>المواقع والمتاجر</dt>");
     expect(html.indexOf("النمو والقياس")).toBeLessThan(html.indexOf("الهوية والتصميم"));
-    expect(html).toContain("قولنا عايز تبيع إيه.");
-    expect(html).toContain("<span>فضلنا</span>");
+    expect(html).not.toContain("قولنا عايز تبيع إيه.");
+    expect(html).toContain("<span>كنا</span>");
+    expect(html).toContain("<span>٢٢٨</span>");
     // Fourth stat: 7.6x Meta ad-spend return fills the stats grid.
     expect(html).toContain('<div class="stat" data-reveal style="--d:4"><dt>عائد الإنفاق على إعلانات ميتا</dt><dd>٧٫٦ ضعف</dd></div></dl>');
     expect((html.match(/class="stat"/g) ?? []).length).toBe(4);
