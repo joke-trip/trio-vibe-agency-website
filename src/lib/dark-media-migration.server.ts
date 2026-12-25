@@ -7763,8 +7763,9 @@ const HERO_PARTICLES_CSS =
   ".hero--trio .hero__display--ar-slogan .hl:nth-child(1)>span{font-size:clamp(22px,6.2vw,28px)!important;background:linear-gradient(180deg,#fff8ef 10%,#f5d9b8 58%,#d9a05f 100%);-webkit-background-clip:text;background-clip:text}" +
   ".hero--trio .hero__display--ar-slogan .hl:nth-child(2)>span{font-size:clamp(48px,13.8vw,60px)!important;background:linear-gradient(180deg,#ffd9a0 0%,#ff8a26 46%,#d96a35 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}" +
   "html[lang=en] .hero--trio .hero__display .hl:nth-child(even)>span{background:linear-gradient(180deg,#ffd9a0 0%,#ff8a26 46%,#d96a35 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}" +
-  ".hero--trio .hero__cta{display:flex;flex-wrap:nowrap;align-items:stretch;gap:10px;width:100%}" +
-  ".hero--trio .hero__cta .btn{flex:1 1 0;min-width:0;min-height:56px;padding-inline:10px;justify-content:center;text-align:center;font-size:15px;line-height:1.3}" +
+  ".hero--trio .hero__foot{grid-template-columns:minmax(0,1fr)}" +
+  ".hero--trio .hero__cta{display:flex;flex-wrap:nowrap;align-items:stretch;gap:10px;width:100%;min-width:0}" +
+  ".hero--trio .hero__cta .btn{flex:1 1 0;min-width:0;min-height:56px;padding-inline:10px;justify-content:center;text-align:center;font-size:14.5px;line-height:1.3;white-space:normal}" +
   "}" +
   "</style>";
 export function swapHeroParticlesText(text: string, pathname: string): string {

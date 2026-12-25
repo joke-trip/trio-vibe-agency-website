@@ -891,7 +891,7 @@ describe("audit fixes 2026-12-23", () => {
     // luxury slogan, equal side-by-side buttons — all inside the
     // max-width:820px block so desktop stays exactly as it was.
     expect(html).toContain("@media(max-width:820px){.hero--trio .hero__sub{display:none}");
-    expect(html).toContain(".hero--trio .hero__cta{display:flex;flex-wrap:nowrap;align-items:stretch;gap:10px;width:100%}");
+    expect(html).toContain(".hero--trio .hero__cta{display:flex;flex-wrap:nowrap;align-items:stretch;gap:10px;width:100%;min-width:0}");
     expect(html).toContain(".hero--trio .hero__cta .btn{flex:1 1 0;min-width:0;min-height:56px");
     expect(html).toContain("linear-gradient(180deg,#ffd9a0 0%,#ff8a26 46%,#d96a35 100%)");
     const about = (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env))?.text()) ?? "";
