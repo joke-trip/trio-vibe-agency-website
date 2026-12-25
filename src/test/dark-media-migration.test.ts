@@ -372,6 +372,11 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).not.toContain(".phero__t--fit-about{font-size:");
     expect(html).not.toContain(".phero__t--fit-contact{font-size:");
     expect(html).not.toContain(".cta-band__t--fit{font-size:");
+    // English titles shortened to the live line space so they clear
+    // the drawings at the live size (2026-12-25).
+    const src = await import("../lib/dark-media-migration.server");
+    expect(src.swapTypographyText("<span>Guides on websites,</span><span>systems</span>", "/blog/"))
+      .toBe("<span>Guides on ads,</span><span>content</span>");
     // Live-original font system matched in full (2026-12-25): DarkText
     // faces + vars + type scale, tag Inter rule gone, Arabic-Indic
     // numerals kept, hero sizes matched to live final rules.

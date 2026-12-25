@@ -2021,9 +2021,9 @@ const COPY_PAIRS: Array<[string, string]> = [
    "A landing page takes 3 to 7 working days, a company website 7 to 12, an online store 12 to 20, a brand identity 7 to 12, and ads, content and SEO run monthly. You get the timeline in writing before we start."],
   ["What are you planning?", "Tell us what you want to sell. We will draw the operation."],
   // ---- Services index + service pages EN ----
-  ["What we build,", "Nine operations,"],
+  ["What we build,", "Nine moves,"],
   ["what it costs,", "written prices,"],
-  ["how long it takes.", "clear timelines."],
+  ["how long it takes.", "set timelines."],
   ["A brand people recognise before they read your name.",
    "The suit: a brand recognised at first sight."],
   ["The steps your team repeats every day, done by the system.",
@@ -2048,9 +2048,9 @@ const COPY_PAIRS: Array<[string, string]> = [
   ["Founded in Cairo in 2017, with a team that now works from around the world. Websites, apps, brands and campaigns for clients in Egypt, the Gulf and around the world.",
    "Trio Vibe is a marketing company founded in Cairo in 2017, with a team that now works from around the world for clients in Egypt and the Gulf."],
   ["of brands, code", "of ads, content"],
-  ["What needs building?", "What do you want to sell?"],
-  ["Or what", "Tell us, and we"],
-  ["needs fixing?", "draw the operation."],
+  ["What needs building?", "What do you"],
+  ["Or what", "want to sell?"],
+  ["needs fixing?", "Tell us."],
   ["Tell us about a new brand, a website, a system or a campaign, or a result that is not where it should be. We reply within a few hours, and the written proposal follows within 12 hours of the consultation.",
    "Tell us about a campaign, content, a brand, a website or a store, or a result that is not where it should be. We reply within a few hours, and the written proposal follows within 12 hours of the consultation."],
   ["Talk to Trio Vibe about your website, app, brand or ads. WhatsApp, phone, email or book a free 30-minute consultation.",
@@ -2211,7 +2211,7 @@ export function swapAboutText(text: string, pathname: string): string {
           "احجز استشارة مجانية ٣٠ دقيقة. هنسمع منك ونراجع الرحلة الحالية، وبعدها يوصلك عرض مكتوب بالنطاق والمدة والسعر خلال ١٢ ساعة.",
       }
     : {
-        title: ["It started with one question:", "where did the customer go", "after seeing the ad?"],
+        title: ["Where did the", "customer go", "after the ad?"],
         intro:
           "Every campaign starts with a moment of interest. Someone watches a video, reads a post, or searches for a service on Google. After that moment, the customer passes the brand, the content and the website or store, then decides to call you, buy, or walk away. We are Trio Vibe, and we work that whole journey in a clear order: ads and marketing, content and social media, editing, brand identity, search and AI, growth strategy, websites, stores and business automation. Abdelrhman Osman and Momen Tarek lead the work, and you deal with one crew that sees the full picture.",
         rulesHead: "Four rules we never break.",
@@ -2351,6 +2351,14 @@ export function swapAuthorNameText(text: string): string {
 // the drawing. Classes only — copy and shape unchanged; sizes in
 // AUDIT_CSS. Work title is identical to the original, untouched.
 export function swapTypographyText(text: string, pathname: string): string {
+  // English page titles shortened to the live original's line space
+  // (Abdo, 2026-12-25: titles still covered the animations): font
+  // size stays the live clamp(40px,7.4vw,108px); the copy fits the
+  // drawing's clear side instead of wrapping over it.
+  if (pathname === "/blog/")
+    return text
+      .replace("<span>Guides on websites,</span>", "<span>Guides on ads,</span>")
+      .replace("<span>systems</span>", "<span>content</span>");
   if (pathname === "/ar/services/" || pathname === "/services/")
     return text.replace('<h1 class="phero__t" data-reveal>', '<h1 class="phero__t phero__t--fit-services" data-reveal>');
   if (pathname === "/contact/")
