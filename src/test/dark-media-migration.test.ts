@@ -616,4 +616,37 @@ describe("audit fixes 2026-12-23", () => {
     // Unsettled claims and prices stay untouched.
     expect(html).toContain("شركة تسويق رقمي ومحتوى وإعلانات في مصر | تريو فايب");
   });
+
+  it("cleans about page remnants, gang voice, founders named (2026-12-25)", async () => {
+    const tool = (n: string) => `<li class="tool"><span>${n}</span></li>`;
+    const page =
+      '<html lang="ar"><head></head><body>' +
+      "<p>أطلقنا تريو فايب في القاهرة عام ٢٠١٧، وأول عميل كان معانا قبل الإطلاق بنحو شهرين. النهارده إحنا عصابة ماركيتنج: إعلانات ومحتوى ومونتاج وهوية، ومواقع ومتاجر بتستقبل العميل. عملاؤنا من مصر والخليج إلى جميع أنحاء العالم.</p>" +
+      '<p class="statement statement--sm lightup" data-manifesto><span>ظللنا</span> </p>' +
+      '<p class="statement statement--sm lightup" data-manifesto><span>فجمعنا</span> </p>' +
+      "<p>أكثر من ١٥٠ مشروعًا أغلبها برمجيات وأنظمة CRM. وفريق من جميع أنحاء العالم وأنظمتنا الخاصة لربط ERP وإدارة العملاء.</p>" +
+      "<strong>محمد عبد الله</strong><span>المؤسس وقائد التسويق والنمو</span>" +
+      '<dl class="stack__g">' +
+      `<div><dt>الهوية والتصميم</dt><dd><ul>${tool("Figma")}</ul></dd></div>` +
+      `<div><dt>الويب والأنظمة</dt><dd><ul>${tool("HTML")}${tool("Laravel")}${tool("FastAPI")}</ul></dd></div>` +
+      `<div><dt>الموبايل</dt><dd><ul>${tool("Flutter")}</ul></dd></div>` +
+      `<div><dt>النمو والقياس</dt><dd><ul>${tool("Meta Ads")}</ul></dd></div>` +
+      "</dl><h2><span>أخبرنا بما تحتاجه.</span> <span>النطاق والسعر خلال ١٢ ساعة.</span></h2>" +
+      "</body></html>";
+    const env = envWith({ "dark-media-exact/v4/pages/ar/about/index.html": page });
+    const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env);
+    const html = (await res?.text()) ?? "";
+    expect(html).toContain("you imagine we creat");
+    expect(html).toContain("عبدالرحمن عثمان ومؤمن طارق");
+    expect(html).not.toContain("محمد عبد الله");
+    expect(html).toContain("أكثر من ١٥٠ مشروعًا في الإعلانات والمحتوى والمونتاج والهوية والمواقع والمتاجر");
+    expect(html).not.toContain("CRM");
+    expect(html).not.toContain("ERP");
+    expect(html).not.toContain("Flutter");
+    expect(html).not.toContain("Laravel");
+    expect(html).toContain("<dt>المواقع والمتاجر</dt>");
+    expect(html.indexOf("النمو والقياس")).toBeLessThan(html.indexOf("الهوية والتصميم"));
+    expect(html).toContain("قولنا عايز تبيع إيه.");
+    expect(html).toContain("<span>فضلنا</span>");
+  });
 });

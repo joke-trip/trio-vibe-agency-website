@@ -2009,6 +2009,164 @@ export function swapCopyText(text: string): string {
   return out;
 }
 
+
+// About page (2026-12-25, Abdo: «نضف بقايا المحذوف وصوت العصابه
+// وغير الاسم لعبدالرحمن عثمان ومؤمن طارق عربي وانجليزي»): gang
+// voice throughout, removed-service remnants cleaned from timeline
+// and tools, founders named in the existing team slots. Claims
+// (2017, +150 projects, 5.0 rating) left verbatim — undecided.
+const ABOUT_PAIRS: [string, string][] = [
+  // ---- AR intro + slogan ----
+  ["أطلقنا تريو فايب في القاهرة عام ٢٠١٧، وأول عميل كان معانا قبل الإطلاق بنحو شهرين. النهارده إحنا عصابة ماركيتنج: إعلانات ومحتوى ومونتاج وهوية، ومواقع ومتاجر بتستقبل العميل. عملاؤنا من مصر والخليج إلى جميع أنحاء العالم.",
+   "<span dir=\"ltr\">you imagine we creat.</span> أطلقنا تريو فايب في القاهرة عام ٢٠١٧، وأول عميل كان معانا قبل الإطلاق بنحو شهرين. النهارده إحنا عصابة ماركيتنج: إعلانات ومحتوى ومونتاج وهوية، ومواقع ومتاجر بتستقبل العميل. إنت تتخيل، وإحنا ننفذ العملية كلها من أول ضربة لحد البيع. عملاؤنا من مصر والخليج إلى جميع أنحاء العالم."],
+  ["لماذا بدأنا", "ليه بدأنا؟"],
+  ["ست عادات نلتزم بها.", "ست عادات ما بنكسرهاش."],
+  ["لكل قرار في التصميم سبب نستطيع أن نريك إياه، والسبب غالبًا بيع أو استفسار من عميل.",
+   "كل قرار تصميم عندنا له سبب نقدر نوريهولك، والسبب غالبًا بيع أو عميل بيكلمك."],
+  ["إن كانت الفكرة لن تنجح نقول لك، ونقترح ما سينجح، حتى لو صغرت فاتورتنا.",
+   "لو الفكرة مش هتنجح هنقولك في وشك، ونقترح اللي هينجح، حتى لو فاتورتنا صغرت."],
+  ["سرعة دون التنازل عن الاختبار", "سرعة من غير ما نهرب من الاختبار"],
+  ["نحن سريعون لأن قائمة المراجعة مكتوبة. الاختبار والتتبّع والتوثيق تتم في كل مشروع وفي موعدها.",
+   "إحنا سريعين عشان قائمة المراجعة مكتوبة ومحفوظة. الاختبار والتتبع والتوثيق بيتموا في كل عملية وفي معادهم."],
+  ["تفاصيل صغيرة نراجعها", "تفاصيل صغيرة بنراجعها بنفسنا"],
+  ["نراجع زمن التحميل والمسافات في الخط العربي والكلمة المكتوبة على كل زر. فالزائر لا يلاحظ هذه التفاصيل إلا حين تكون خاطئة.",
+   "بنراجع سرعة التحميل والمسافات في الخط العربي والكلمة المكتوبة على كل زرار. الزائر ما بياخدش باله من التفاصيل دي غير لما تكون غلط."],
+  ["العمل ملكك", "الشغل كله باسمك"],
+  ["النطاق والاستضافة وحسابات الإعلانات باسمك من البداية، والكود والتصميمات والبيانات ملكك بعد سداد قيمة المشروع.",
+   "النطاق والاستضافة وحسابات الإعلانات باسمك من أول يوم، والكود والتصميمات والبيانات ملكك بعد سداد قيمة المشروع."],
+  ["نجرّب على أنفسنا أولًا", "بنجرّب على نفسنا الأول"],
+  ["منصات الإعلانات والأدوات تتغير باستمرار، والأداة الجديدة نجرّبها في مشاريعنا قبل أن تقترب من مشروعك.",
+   "منصات الإعلانات والأدوات بتتغير كل يوم، والأداة الجديدة بنجربها في شغلنا قبل ما تقرب من مشروعك."],
+  // ---- AR timeline ----
+  ["من لابتوب واحد إلى فريق حول العالم.", "من لابتوب واحد لعصابة حوالين العالم."],
+  ["إطلاق تريو فايب في القاهرة، وأول عميل كان معنا قبلها بنحو شهرين.",
+   "إطلاق تريو فايب في القاهرة، وأول عميل كان معانا قبلها بنحو شهرين."],
+  ["من استوديو فردي إلى فريق أساسي، مع إضافة تصميم الواجهات والتسويق بالأداء.",
+   "من شغل فردي لفريق أساسي، والإعلانات والمحتوى بقوا قلب العملية."],
+  ["أول عملاء في الخليج، ونظام تصميم موحّد استُخدم في أكثر من ٢٠ مشروعًا.",
+   "أول عملاء في الخليج، وهوية ومحتوى موحدين اتستخدموا في أكتر من ٢٠ مشروع."],
+  ["أول عملاء في أوروبا وأمريكا الشمالية.", "أول عملاء في أوروبا وأمريكا الشمالية، والعملية كبرت."],
+  ["أكثر من ١٥٠ مشروعًا أغلبها برمجيات وأنظمة CRM. وفريق من جميع أنحاء العالم وأنظمتنا الخاصة لربط ERP وإدارة العملاء.",
+   "أكثر من ١٥٠ مشروعًا في الإعلانات والمحتوى والمونتاج والهوية والمواقع والمتاجر. عصابة ماركيتنج واحدة، وفريق من جميع أنحاء العالم."],
+  // ---- AR team ----
+  ["اسم واحد، وفريق من جميع أنحاء العالم.", "مجلس العائلة، وفريق حوالين العالم."],
+  ["تأسسنا في القاهرة، واليوم فريقنا من جميع أنحاء العالم.",
+   "تأسسنا في القاهرة، والنهارده العصابة بتشتغل من جميع أنحاء العالم."],
+  ["محمد عبد الله", "عبدالرحمن عثمان ومؤمن طارق"],
+  ["المؤسس وقائد التسويق والنمو", "المؤسسان وقائدا التسويق والنمو"],
+  ["مطوّر برمجيات متكامل أول", "قيادة الإعلانات والنمو"],
+  ["قائد أول لتصميم الواجهات وتجربة المستخدم", "قيادة المحتوى والهوية"],
+  ["قائد أول للتسويق الرقمي", "قيادة المواقع والمتاجر"],
+  ["أدواتنا", "أسلحتنا وأدواتنا"],
+  // ---- AR CTA ----
+  ["أخبرنا بما تحتاجه.", "قولنا عايز تبيع إيه."],
+  ["النطاق والسعر خلال ١٢ ساعة.", "والعملية والسعر خلال ١٢ ساعة."],
+  ["تكفي عادةً استشارة مجانية مدتها ٣٠ دقيقة لفهم المطلوب. بعدها يصلك العرض المكتوب بالنطاق والمدة والسعر خلال ١٢ ساعة. أما المشاريع الكبيرة فيبدأ العمل فيها بمرحلة تحليل مدفوعة.",
+   "استشارة مجانية ٣٠ دقيقة تكفي نفهم العملية. بعدها يوصلك العرض المكتوب بالنطاق والمدة والسعر خلال ١٢ ساعة. والمشاريع الكبيرة بتبدأ بمرحلة تحليل مدفوعة."],
+  // ---- EN intro + slogan + orbit ----
+  ["We launched Trio Vibe in Cairo in 2017. Our first client had come to us about two months before the launch. Nine years later, we are designers, developers and marketers from around the world, with clients in Egypt, the Gulf and around the world.",
+   "You imagine we creat. We launched Trio Vibe in Cairo in 2017, and our first client had come to us about two months before the launch. Nine years later we are a marketing crew: ads, content, editing and brand, with websites and stores ready to receive the customer. You imagine it, we run the whole operation. Clients in Egypt, the Gulf and around the world."],
+  ["Websites · Apps · Brands · Campaigns", "Ads · Content · Editing · Brand"],
+  ["Why we started", "Why the crew exists"],
+  ["Six habits we keep.", "Six habits we never break."],
+  ["Every design choice has a reason we can show you, and the reason is usually a sale or an enquiry.",
+   "Every design call we make has a reason we can show you, and the reason is usually a sale or an enquiry."],
+  ["If an idea won’t work, we tell you and suggest what will, even when it means a smaller invoice for us.",
+   "If an idea will not work, we say it to your face and pitch what will, even when our invoice gets smaller."],
+  ["Fast, with the checks done", "Fast, never skipping the checks"],
+  ["We’re quick because the checklist is written down. Testing, tracking and documentation happen on every project, on time.",
+   "We move fast because the checklist is written and memorised. Testing, tracking and documentation happen on every operation, on time."],
+  ["Small details, checked", "Small details, checked by us"],
+  ["We check load time, Arabic letter spacing and the wording on every button. Visitors only notice these details when they are wrong.",
+   "Load time, Arabic letter spacing, the words on every button. Visitors only notice these details when they are wrong."],
+  ["You own the work", "Everything in your name"],
+  ["Domains, hosting and ad accounts are in your name from the start. Code, designs and data are yours once the project is paid.",
+   "Domain, hosting and ad accounts in your name from day one. Code, designs and data are yours once the project is paid."],
+  ["We test on ourselves first", "We test on ourselves first"],
+  ["Ad platforms and tools change often. A new tool goes on our own projects before it goes anywhere near yours.",
+   "Ad platforms and tools change daily. A new tool runs on our own work before it gets anywhere near yours."],
+  // ---- EN timeline ----
+  ["From one laptop to a team around the world.", "From one laptop to a crew around the world."],
+  ["Trio Vibe launches in Cairo. The first client had come to us about two months earlier.",
+   "Trio Vibe launches in Cairo. The first client had come to us about two months earlier."],
+  ["From solo studio to a core team, adding UI/UX design and performance marketing.",
+   "From solo work to a core crew, with ads and content at the heart of the operation."],
+  ["First clients across the Gulf and a shared design system used on 20+ projects.",
+   "First clients across the Gulf, one brand and content system across 20+ projects."],
+  ["First clients in Europe and North America.", "First clients in Europe and North America. The operation grew."],
+  ["150+ projects, most of them software and CRM systems. A team from around the world, our own systems for ERP integration and lead management.",
+   "150+ projects across ads, content, editing, brand, websites and stores. One marketing crew, working from around the world."],
+  // ---- EN team ----
+  ["One name, and a team from around the world.", "The family council, and a crew around the world."],
+  ["Founded in Cairo, and today our team is from all around the world.",
+   "Founded in Cairo, and today the crew works from all around the world."],
+  ["Mohamed Abdallah", "Abdelrhman Osman & Momen Tarek"],
+  ["Founder & growth marketing lead", "Founders & growth marketing leads"],
+  ["Senior\nfull-stack\ndeveloper", "Ads & growth leadership"],
+  ["Senior UI/UX design lead", "Content & brand leadership"],
+  ["Senior digital marketing lead", "Websites & stores leadership"],
+  ["Our stack", "Our weapons & tools"],
+  ["Trio Vibe was founded in Cairo. Its team now works from around the world on brand identity,\ncustom-coded\nwebsites and business systems, and digital marketing.",
+   "Trio Vibe is a marketing crew from Cairo, working around the world on ads, content, editing, brand, websites and stores."],
+  // ---- EN CTA ----
+  ["Tell us what you need.", "Tell us what you want to sell."],
+  ["Scope and price within 12 hours.", "The operation and price within 12 hours."],
+];
+const ABOUT_MANIFESTO: Record<string, [string, string]> = {
+  ar: [
+    "فضلنا نقابل صاحب الشغل نفسه بوشوش مختلفة. دفع لشركة عشان الشعار، ولتانية عشان الموقع، ولتالتة عشان الإعلانات، وكل واحدة سلمت اللي عليها. بس المبيعات ما اتحركتش، وكل جهة بترمي اللوم على الاتنين التانيين.",
+    "فجمعنا الإعلانات والمحتوى والهوية والموقع في عصابة واحدة، وشخص واحد مسؤول قدامك عن الأرقام. وكل حاجة باسمك من أول يوم، عشان العملية تبقى بتاعتك مش رهينة عند حد.",
+  ],
+  en: [
+    "We kept meeting the same business owner in different faces. One company took the logo, another the website, a third the ads, and each delivered its piece. Sales never moved, and every supplier blamed the other two.",
+    "So we put ads, content, brand and the website under one crew, with one person answerable to you for the numbers. Everything in your name from day one, so the operation is yours, never held hostage.",
+  ],
+};
+function manifestoSpans(text: string): string {
+  return text.split(" ").map((w) => `<span>${w}</span>`).join(" ");
+}
+export function swapAboutText(text: string, pathname: string): string {
+  if (pathname !== "/ar/about/" && pathname !== "/about/") return text;
+  const isAr = pathname.startsWith("/ar/");
+  let out = text;
+  for (const [from, to] of ABOUT_PAIRS) out = out.replaceAll(from, to);
+  // Word-span manifesto: replace both statement paragraphs wholesale.
+  const [m1, m2] = ABOUT_MANIFESTO[isAr ? "ar" : "en"];
+  let seen = 0;
+  out = out.replace(
+    /<p class="statement statement--sm lightup" data-manifesto>[\s\S]*?<\/p>/g,
+    () => `<p class="statement statement--sm lightup" data-manifesto>${manifestoSpans(seen++ === 0 ? m1 : m2)} </p>`,
+  );
+  // Tools: marketing-first order, mobile/systems groups removed,
+  // web group renamed to websites & stores without systems tools.
+  out = out.replace(/<dl class="stack__g">([\s\S]*?)<\/dl>/, (_m, inner: string) => {
+    const groups = inner.match(/<div><dt>[\s\S]*?<\/dd><\/div>/g) ?? [];
+    const rank = (g: string): number => {
+      if (/النمو والقياس|Growth &(amp;)? analytics/.test(g)) return 0;
+      if (/الموشن والفيديو|Motion &(amp;)? video/.test(g)) return 1;
+      if (/الهوية والتصميم|Brand &(amp;)? design/.test(g)) return 2;
+      if (/الإنتاج بالذكاء الاصطناعي|AI production/.test(g)) return 3;
+      if (/المواقع والمتاجر|Websites &(amp;)? stores/.test(g)) return 4;
+      if (/الدفع والطلبات|Payments &(amp;)? ordering/.test(g)) return 5;
+      if (/الأتمتة والبيانات|Automation &(amp;)? data/.test(g)) return 6;
+      return 99;
+    };
+    const kept = groups
+      .filter((g) => !/<dt>(الموبايل|Mobile)<\/dt>/.test(g))
+      .map((g) =>
+        g
+          .replace("<dt>الويب والأنظمة</dt>", "<dt>المواقع والمتاجر</dt>")
+          .replace("<dt>Web &amp; systems</dt>", "<dt>Websites &amp; stores</dt>")
+          .replace("<dt>البيانات</dt>", "<dt>الأتمتة والبيانات</dt>")
+          .replace("<dt>Data</dt>", "<dt>Automation &amp; data</dt>")
+          .replace(/<li class="tool"[^>]*>(?:(?!<\/li>)[\s\S])*<span>(?:PHP|Laravel|Node\.js|Python|FastAPI)<\/span><\/li>/g, ""),
+      )
+      .sort((a, b) => rank(a) - rank(b));
+    return `<dl class="stack__g">${kept.join("")}</dl>`;
+  });
+  return out;
+}
+
 export function swapAuditFixesText(text: string): string {
   let out = text;
   const isAr = /<html[^>]*lang="ar"/.test(out);
@@ -2355,7 +2513,7 @@ export async function darkMediaMigrationFetch(
       ),
     );
     // Legacy drawing injectors must not overwrite the artwork embedded in the static pages.
-    const rewritten = swapCopyText(swapServicesText(swapHomeCtaText(swapAuditFixesText(baseRewritten), pathname), pathname)).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
+    const rewritten = swapAboutText(swapCopyText(swapServicesText(swapHomeCtaText(swapAuditFixesText(baseRewritten), pathname), pathname)), pathname).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }
   headers.set("content-length", String(object.size));
