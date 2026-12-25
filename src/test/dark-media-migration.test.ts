@@ -337,9 +337,10 @@ describe("audit fixes 2026-12-23", () => {
       "@media(min-width:1100px){.ftr__top{grid-template-columns:1.4fr .9fr .8fr 1.4fr}}",
     );
     // Footer edges align with header/sections: no inline-end padding
-    // shifting the footer container (2026-12-25), bottom clearance kept.
+    // shifting the footer container, and no 118px bottom padding — the
+    // footer end space returns to the original (2026-12-25).
     expect(html).not.toContain(".ftr{padding-inline-end:104px}");
-    expect(html).toContain(".ftr{padding-bottom:118px}");
+    expect(html).not.toContain(".ftr{padding-bottom:118px}");
     expect(html).toContain("main,.sec,.ftr{position:relative;z-index:0}");
     expect(html).toContain(".wrap{position:relative;z-index:1}");
     expect(html).not.toContain("NaN");
