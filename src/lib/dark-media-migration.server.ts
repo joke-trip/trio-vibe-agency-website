@@ -2074,6 +2074,19 @@ export function swapRemovedRemnantsText(text: string, pathname: string): string 
     // Same figure, viewBox, classes and entrance animation; the
     // drawing group only fills its existing box on mobile/desktop.
     ['<g transform="translate(60 50)">', '<g transform="translate(-24 -28) scale(1.28)">'],
+
+    ['التليفون — تواصل مع تريو فايب في القاهرة لموقع أو تطبيق أو هوية أو إعلانات',
+     'تواصل مع تريو فايب: رد خلال ساعات وعرض مكتوب خلال ١٢ ساعة'],
+    ['The telephone — contact Trio Vibe in Cairo for a website, app, brand or ads',
+     'Contact Trio Vibe: a reply in hours and a written proposal within 12 hours'],
+    ['الحقيبة — أعمال مختارة من تريو فايب: مواقع ومتاجر وتطبيقات وحملات',
+     'أعمال منشورة من تريو فايب: مواقع ومتاجر وحملات ونتائج'],
+    ['The briefcase — Trio Vibe portfolio: websites, stores, apps and campaigns',
+     'Published Trio Vibe work: websites, stores, campaigns and results'],
+    ["The fedora: six stars drawing the Don's hat — six habits Trio Vibe keeps as a creative agency in Cairo",
+     "The fedora: four rules Trio Vibe does not break"],
+    ['كوكبة قبعة الكابو: ست نجوم ترسم القبعة — أربع قواعد تلتزم بها تريو فايب كوكالة إبداعية في القاهرة',
+     'قبعة الكابو: أربع قواعد لا تكسرها تريو فايب'],
     // Privacy: no branch/street address (no ready office).
     ['تريو فايب للإبداع الرقمي، شارع عباس العقاد، مدينة نصر، القاهرة، مصر.',
      'تريو فايب للإبداع الرقمي، القاهرة، مصر.'],
