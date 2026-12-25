@@ -862,4 +862,32 @@ describe("audit fixes 2026-12-23", () => {
     expect(jsText).toContain("maxLean=W<820?16:30");
     expect(jsText.length).toBeGreaterThan(600000);
   });
+  it("hero lightened on home only: short copy, no rotating line, two buttons (2026-12-25)", async () => {
+    const hero =
+      '<section class="hero" aria-labelledby="hero-t"><div class="wrap hero__in">' +
+      '<p class="term term--ar" aria-hidden="true"><span class="term__p">&gt;</span> نبني الآن: <b data-type="[&quot;مواقع إلكترونية&quot;]">مواقع إلكترونية</b><i class="term__c"></i></p>' +
+      '<div class="hero__foot"><p class="hero__sub" data-reveal>إحنا Trio Vibe، عصابة ماركيتنج بتشتغل في الضلمة ونتايجها بتتشاف في النور. فريق واحد يدير إعلاناتك ومحتواك ومونتاجك وهويتك، ويبني موقعك أو متجرك، عشان العميل يوصل لمكان جاهز يشتري منه. بدأنا في القاهرة وبنشتغل مع عملاء في مصر والخليج.</p>' +
+      '<div class="hero__cta" data-reveal><a class="btn btn--primary btn--lg" href="#book">احجز استشارة مجانية</a>' +
+      '<a class="btn btn--ghost btn--lg" href="/ar/project-cost-calculator/">احسب تكلفة مشروعك</a>' +
+      '<a class="link hero__work" href="/ar/portfolio/">شاهد أعمالنا</a></div></div>' +
+      '<div class="hero__trust" data-reveal><span>تقييم ٥٫٠ على جوجل، و١٠٠٪ يرشّحوننا على فيسبوك</span>' +
+      '<span class="sep" aria-hidden="true"></span><span>+١٥٠ مشروع سلّمناه منذ ٢٠١٧</span></div>' +
+      "</div></section>";
+    const home = `<html lang="ar"><head></head><body>${hero}</body></html>`;
+    const env = envWith({
+      "dark-media-exact/v4/pages/ar/index.html": home,
+      "dark-media-exact/v4/pages/ar/about/index.html": home,
+    });
+    const html = (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env))?.text()) ?? "";
+    expect(html).not.toContain("نبني الآن");
+    expect(html).toContain("إعلاناتك ومحتواك ومونتاجك وهويتك وموقعك في إيد واحدة.");
+    expect(html).not.toContain("بدأنا في القاهرة وبنشتغل");
+    expect(html).toContain("تقييم ٥٫٠ على جوجل</span>");
+    expect(html).not.toContain("يرشّحوننا على فيسبوك");
+    expect(html).toContain("+١٥٠ مشروع منذ ٢٠١٧");
+    expect(html).toContain('class="link hero__work hero__work--small"');
+    expect(html.indexOf("hero__work--small")).toBeGreaterThan(html.indexOf("hero__trust"));
+    const about = (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env))?.text()) ?? "";
+    expect(about).toContain("نبني الآن");
+  });
 });

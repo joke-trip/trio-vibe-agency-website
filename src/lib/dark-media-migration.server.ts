@@ -7736,13 +7736,18 @@ const HERO_PARTICLES_CSS =
   ".hero--trio .hero__trio{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;" +
   "-webkit-mask-image:radial-gradient(85% 95% at 50% 45%,#000 58%,transparent 99%);" +
   "mask-image:radial-gradient(85% 95% at 50% 45%,#000 58%,transparent 99%)}" +
+  // Stronger local shade behind the text column (Abdo, 2026-12-25:
+  // «خفف الهيرو كله» — same words over three faces read crowded;
+  // darken behind the copy, keep the trio and city around it).
   ".hero--trio .hero__trio-shade{position:absolute;inset:0;z-index:1;pointer-events:none;" +
-  "background:radial-gradient(62% 58% at 50% 46%,rgba(5,6,5,.72),rgba(5,6,5,.28) 62%,transparent 82%)," +
-  "linear-gradient(180deg,rgba(5,6,5,.5),transparent 24%,transparent 70%,var(--bg) 100%)}" +
+  "background:radial-gradient(70% 62% at 50% 48%,rgba(5,6,5,.84),rgba(5,6,5,.42) 62%,transparent 84%)," +
+  "linear-gradient(180deg,rgba(5,6,5,.55),transparent 24%,transparent 70%,var(--bg) 100%)}" +
   ".hero--trio .hero__in{position:relative;z-index:2}" +
+  ".hero--trio .hero__sub,.hero--trio .hero__trust{text-shadow:0 1px 14px rgba(5,6,5,.95),0 0 4px rgba(5,6,5,.9)}" +
+  ".hero--trio .hero__work--small{display:inline-flex;margin-top:16px;font-size:14px}" +
   "@media(max-width:820px){.hero--trio .hero__trio-shade{" +
-  "background:radial-gradient(82% 54% at 50% 40%,rgba(5,6,5,.78),rgba(5,6,5,.34) 64%,transparent 86%)," +
-  "linear-gradient(180deg,rgba(5,6,5,.55),transparent 22%,transparent 72%,var(--bg) 100%)}}" +
+  "background:radial-gradient(88% 58% at 50% 42%,rgba(5,6,5,.88),rgba(5,6,5,.5) 64%,transparent 88%)," +
+  "linear-gradient(180deg,rgba(5,6,5,.6),transparent 22%,transparent 72%,var(--bg) 100%)}}" +
   "</style>";
 export function swapHeroParticlesText(text: string, pathname: string): string {
   if (pathname !== "/" && pathname !== "/ar/") return text;
@@ -7762,6 +7767,50 @@ export function swapHeroParticlesText(text: string, pathname: string): string {
       '<script src="/assets/js/trio-hero-particles.js?v=trio-behind-slogan-20261225" defer></script></body>',
     );
   return out;
+}
+
+// Hero lightening (Abdo, 2026-12-25: «خفف الهيرو كله»). The same
+// copy over the trio faces + city + moving light read crowded, so
+// home hero only: two-sentence paragraph (gang voice, SEO service
+// words kept; full keywords stay in H1/meta/services), rotating
+// «نبني الآن» line removed (it also still named removed services),
+// two buttons only with «شاهد أعمالنا» as a small link under the
+// trust line, trust cut to two claims. Slogan, trio, city, fonts
+// untouched. Rollback: remove this function from the pipeline.
+export function swapHeroLightenText(text: string, pathname: string): string {
+  if (pathname !== "/" && pathname !== "/ar/") return text;
+  const heroMatch = text.match(/<section class="hero[^"]*"[\s\S]*?<\/section>/);
+  if (!heroMatch) return text;
+  let hero = heroMatch[0];
+  // Rotating terminal line out.
+  hero = hero.replace(/<p class="term[^"]*"[^>]*>[\s\S]*?<\/p>/, "");
+  // Paragraph: two sentences, ~19 words each language.
+  hero = hero
+    .replace(
+      "إحنا Trio Vibe، عصابة ماركيتنج بتشتغل في الضلمة ونتايجها بتتشاف في النور. فريق واحد يدير إعلاناتك ومحتواك ومونتاجك وهويتك، ويبني موقعك أو متجرك، عشان العميل يوصل لمكان جاهز يشتري منه. بدأنا في القاهرة وبنشتغل مع عملاء في مصر والخليج.",
+      "إحنا Trio Vibe، عصابة ماركيتنج بتشتغل في الضلمة ونتايجها في النور. إعلاناتك ومحتواك ومونتاجك وهويتك وموقعك في إيد واحدة.",
+    )
+    .replace(
+      "We are Trio Vibe. A marketing crew that works in the dark, and whose numbers show up in the light. One team runs your ads, content, editing and identity, and builds your website or store, so customers land somewhere ready to sell.",
+      "Trio Vibe is a marketing crew working in the dark. Your ads, content, editing, brand and website, one team.",
+    );
+  // Trust: two claims only.
+  hero = hero
+    .replace("تقييم ٥٫٠ على جوجل، و١٠٠٪ يرشّحوننا على فيسبوك", "تقييم ٥٫٠ على جوجل")
+    .replace("+١٥٠ مشروع سلّمناه منذ ٢٠١٧", "+١٥٠ مشروع منذ ٢٠١٧")
+    .replace("Rated 5.0 on Google, and 100% recommend us on Facebook", "Rated 5.0 on Google")
+    .replace("150+ projects delivered since 2017", "150+ projects since 2017");
+  // Work link: out of the button row, small under the trust line.
+  const workMatch = hero.match(/<a class="link hero__work"[\s\S]*?<\/a>/);
+  if (workMatch) {
+    const small = workMatch[0].replace(
+      'class="link hero__work"',
+      'class="link hero__work hero__work--small"',
+    );
+    hero = hero.replace(workMatch[0], "");
+    hero = hero.replace(/(\s*<\/div>\s*<\/div>\s*<\/section>)$/, `\n      ${small}$1`);
+  }
+  return text.replace(heroMatch[0], hero);
 }
 
 export function swapAuditFixesText(text: string): string {
@@ -8127,7 +8176,8 @@ export async function darkMediaMigrationFetch(
       ),
     );
     // Legacy drawing injectors must not overwrite the artwork embedded in the static pages.
-    const rewritten = swapHeroParticlesText(
+    const rewritten = swapHeroLightenText(
+      swapHeroParticlesText(
       swapSloganLangText(
         swapTypographyText(
           swapArticlesText(
@@ -8146,6 +8196,8 @@ export async function darkMediaMigrationFetch(
           ),
           pathname,
         ),
+      ),
+      pathname,
       ),
       pathname,
     ).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
