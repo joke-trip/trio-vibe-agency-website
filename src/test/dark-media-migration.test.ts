@@ -355,7 +355,7 @@ describe("audit fixes 2026-12-23", () => {
       ".hero__display .hl:nth-child(2)>span,.hero__display .hl:nth-child(4)>span{font-size:clamp(72px,7.6vw,104px)!important}",
     );
     expect(html).toContain(
-      "html[lang=ar] .hero__display[lang=en]{align-items:flex-end;text-align:right}",
+      "html[lang=ar] .hero__display{align-items:flex-end;text-align:right}",
     );
     // Live-original font system matched in full (2026-12-25): DarkText
     // faces + vars + type scale, tag Inter rule gone, Arabic-Indic
@@ -474,7 +474,7 @@ describe("audit fixes 2026-12-23", () => {
     expect(await inner?.text()).toContain('class="cta-band"');
   });
 
-  it("puts the owner slogan in the hero staggered lines, AR and EN", async () => {
+  it("puts the owner slogan in the hero staggered lines, Arabic on AR and English on EN", async () => {
     const hero =
       '<p class="hero__display" aria-hidden="false">' +
       '<span class="hl"><span data-line>Built in</span></span>' +
@@ -485,18 +485,26 @@ describe("audit fixes 2026-12-23", () => {
       "dark-media-exact/v4/pages/ar/index.html": `<html lang="ar"><head></head><body>${hero}</body></html>`,
       "dark-media-exact/v4/pages/index.html": `<html lang="en"><head></head><body>${hero}</body></html>`,
     });
-    for (const path of ["/ar/", "/"]) {
-      const res = await darkMediaMigrationFetch(new Request(`https://preview.example${path}`), env);
-      const html = (await res?.text()) ?? "";
-      // Same staggered slots/sizes, one slogan word per line.
-      expect(html).toContain('<span class="hl"><span data-line>you</span></span>');
-      expect(html).toContain('<span class="hl"><span data-line class="em">imagine</span></span>');
-      expect(html).toContain('<span class="hl hl--out"><span data-line>we</span></span>');
-      expect(html).toContain('<span class="hl hl--out"><span data-line data-torch data-fill="creat">creat</span></span>');
-      expect(html).not.toContain("Built in");
-      expect(html).not.toContain("the dark");
-      expect(html).not.toContain("Designed to");
-      expect(html).not.toContain("stand out.");
+    // Arabic slogan on Arabic pages, English slogan on English pages
+    // (Abdo, 2026-12-25), same staggered slots/sizes either way.
+    const arRes = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
+    const arHtml = (await arRes?.text()) ?? "";
+    expect(arHtml).toContain('<span class="hl"><span data-line>انت</span></span>');
+    expect(arHtml).toContain('<span class="hl"><span data-line class="em">تتخيل،</span></span>');
+    expect(arHtml).toContain('<span class="hl hl--out"><span data-line>واحنا</span></span>');
+    expect(arHtml).toContain('<span class="hl hl--out"><span data-line data-torch data-fill="نبدع">نبدع</span></span>');
+    expect(arHtml).not.toContain("you imagine we creat");
+    const enRes = await darkMediaMigrationFetch(new Request("https://preview.example/"), env);
+    const html = (await enRes?.text()) ?? "";
+    expect(html).toContain('<span class="hl"><span data-line>you</span></span>');
+    expect(html).toContain('<span class="hl"><span data-line class="em">imagine</span></span>');
+    expect(html).toContain('<span class="hl hl--out"><span data-line>we</span></span>');
+    expect(html).toContain('<span class="hl hl--out"><span data-line data-torch data-fill="creat">creat</span></span>');
+    for (const page of [arHtml, html]) {
+      expect(page).not.toContain("Built in");
+      expect(page).not.toContain("the dark");
+      expect(page).not.toContain("Designed to");
+      expect(page).not.toContain("stand out.");
     }
   });
 
@@ -643,7 +651,8 @@ describe("audit fixes 2026-12-23", () => {
     const env = envWith({ "dark-media-exact/v4/pages/ar/about/index.html": page });
     const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env);
     const html = (await res?.text()) ?? "";
-    expect(html).toContain("you imagine we creat");
+    expect(html).toContain("انت تتخيل، واحنا نبدع");
+    expect(html).not.toContain("you imagine we creat");
     // Founders: two balanced cards in the council core, not one crammed line.
     expect(html).toContain('<div class="founders"><div class="founder"><span class="founder__av" aria-hidden="true">ع</span><strong class="founder__n">عبدالرحمن عثمان</strong><span class="founder__r">مؤسس وقائد التسويق والنمو</span></div><div class="founder"><span class="founder__av" aria-hidden="true">م</span><strong class="founder__n">مؤمن طارق</strong>');
     expect(html).not.toContain("عبدالرحمن عثمان ومؤمن طارق");
