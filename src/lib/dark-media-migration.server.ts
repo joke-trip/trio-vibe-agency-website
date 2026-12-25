@@ -1030,8 +1030,13 @@ const AUDIT_CSS =
   // 2026-12-25: «طابق القسمين مع الأصلي الحالي»). Numbers: two
   // columns on mobile, big number above its description (the DOM
   // already has dd first; column-reverse was flipping it). Proof
-  // shots: titled cards, horizontal snap carousel on mobile with
-  // arrows + counter (AUDIT_JS), three-column grid on desktop.
+  // shots: titled cards in a horizontal snap slider at every
+  // width, as the live original's .prail (grid-auto-columns
+  // min(86%,440px), gap 16, arrows + dots). Desktop was a
+  // three-column grid until 2026-12-25 because the live desktop
+  // presentation had not been measured; Abdo flagged it
+  // («السلايدر مش شبه الاساسي») and it now matches: two 440px
+  // cards plus a cut third at desktop widths.
   ".proof__n{flex-direction:column;justify-content:flex-start}" +
   "@media(max-width:639px){.proof__nums{grid-template-columns:repeat(2,1fr)}" +
   ".proof__n{padding:18px 16px;gap:8px}" +
@@ -1047,16 +1052,20 @@ const AUDIT_CSS =
   ".proof-shot figure{margin:0}" +
   ".proof-shot figcaption{margin-top:10px;color:var(--mu);font-size:14px;line-height:1.65}" +
   ".proof-shot__open{margin-top:auto;color:#f17f21;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:4px}" +
-  ".proof-shots__ctl{display:none}" +
-  "@media(min-width:800px){.proof__shots{grid-template-columns:repeat(3,minmax(0,1fr))}" +
-  ".proof__shots .is-wide{grid-column:auto}}" +
-  "@media(max-width:799px){" +
-  ".proof__shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin-inline:calc(-1*var(--g));padding-inline:var(--g);scroll-padding-inline:var(--g);padding-bottom:4px}" +
+  ".proof__shots{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:4px}" +
   ".proof__shots::-webkit-scrollbar{display:none}" +
-  ".proof-shot{flex:0 0 min(80vw,340px);scroll-snap-align:start;padding:18px}" +
-  ".proof-shots__ctl{display:flex;align-items:center;gap:14px;margin-top:14px}" +
-  ".proof-shots__btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);background:rgba(9,8,7,.92);color:var(--tx);font-size:18px;cursor:pointer}" +
+  ".proof-shot{flex:0 0 min(86%,440px);scroll-snap-align:start;min-width:0}" +
+  ".proof-shots__ctl{display:flex;align-items:center;gap:10px;margin-top:20px}" +
+  ".proof-shots__btn{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--tx);font-size:18px;cursor:pointer}" +
+  ".proof-shots__dots{display:flex;gap:6px;align-items:center;margin-inline-start:auto}" +
+  ".proof-shots__dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.28);cursor:pointer;transition:width .35s,background .35s}" +
+  ".proof-shots__dots button[aria-current=true]{width:26px;background:#f17f21}" +
   ".proof-shots__count{color:var(--mu);font-size:13.5px;direction:ltr}" +
+  "@media(min-width:800px){.proof-shot figure a{display:block;aspect-ratio:5/2;overflow:hidden;border-radius:var(--r);background:#fff}" +
+  ".proof-shot figure img{width:100%;height:100%;object-fit:cover;object-position:top}}" +
+  "@media(max-width:799px){" +
+  ".proof__shots{gap:14px;margin-inline:calc(-1*var(--g));padding-inline:var(--g);scroll-padding-inline:var(--g)}" +
+  ".proof-shot{flex-basis:min(80vw,340px);padding:18px}" +
   "}" +
   // Case-study composition matched to the current live original:
   // browser frame ~92% of the wrap at ~1.45:1, screenshot fills the
@@ -1183,8 +1192,8 @@ const AUDIT_JS =
   "function reveal(){document.querySelectorAll('[data-reveal]:not(.is-in)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top<innerHeight*.92&&r.bottom>0)el.classList.add('is-in');});}" +
   "addEventListener('scroll',reveal,{passive:true});addEventListener('resize',reveal,{passive:true});" +
   "setTimeout(reveal,600);setTimeout(reveal,1600);reveal();" +
-  // Proof-shots carousel controls (mobile): arrows + n/6 counter,
-  // mirroring the live original. Controls hide on desktop via CSS.
+  // Proof-shots slider controls at every width: arrows + dots +
+  // n/6 counter, mirroring the live original's .prail nav.
   "var track=document.querySelector('.proof__shots');" +
   "if(track&&track.children.length>1&&!document.querySelector('.proof-shots__ctl')){" +
   "var ar=document.documentElement.lang==='ar';" +
@@ -1192,15 +1201,17 @@ const AUDIT_JS =
   "var prev=document.createElement('button');prev.type='button';prev.className='proof-shots__btn';prev.textContent=ar?'›':'‹';prev.setAttribute('aria-label',ar?'السابق':'Previous');" +
   "var next=document.createElement('button');next.type='button';next.className='proof-shots__btn';next.textContent=ar?'‹':'›';next.setAttribute('aria-label',ar?'التالي':'Next');" +
   "var count=document.createElement('span');count.className='proof-shots__count';" +
+  "var dots=document.createElement('div');dots.className='proof-shots__dots';" +
   "var total=track.children.length;" +
-  "function step(){var c=track.children[0];return c?c.getBoundingClientRect().width+14:track.clientWidth;}" +
+  "function step(){var c=track.children[0];var g=parseFloat(getComputedStyle(track).columnGap)||16;return c?c.getBoundingClientRect().width+g:track.clientWidth;}" +
   "function idx(){return Math.min(total,Math.max(1,Math.round(Math.abs(track.scrollLeft)/step())+1));}" +
-  "function paint(){count.textContent=idx()+' / '+total;}" +
+  "function paint(){var i=idx();count.textContent=i+' / '+total;[].forEach.call(dots.children,function(b,j){b.setAttribute('aria-current',j===i-1?'true':'false');});}" +
   "var dir=ar?-1:1;" +
+  "for(var k=0;k<total;k++){(function(n){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',(n+1)+' / '+total);b.addEventListener('click',function(){track.scrollTo({left:dir*n*step(),behavior:'smooth'});});dots.appendChild(b);})(k);}" +
   "next.addEventListener('click',function(){track.scrollBy({left:dir*step(),behavior:'smooth'});});" +
   "prev.addEventListener('click',function(){track.scrollBy({left:-dir*step(),behavior:'smooth'});});" +
   "track.addEventListener('scroll',function(){requestAnimationFrame(paint);},{passive:true});" +
-  "ctl.appendChild(prev);ctl.appendChild(next);ctl.appendChild(count);" +
+  "ctl.appendChild(prev);ctl.appendChild(next);ctl.appendChild(count);ctl.appendChild(dots);" +
   "track.parentNode.insertBefore(ctl,track.nextSibling);paint();}" +
   "}catch(e){}})();</script>";
 

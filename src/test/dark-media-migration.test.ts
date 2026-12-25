@@ -405,10 +405,14 @@ describe("audit fixes 2026-12-23", () => {
     // Numbers two columns on mobile, number above description.
     expect(html).toContain(".proof__n{flex-direction:column;justify-content:flex-start}");
     expect(html).toContain("@media(max-width:639px){.proof__nums{grid-template-columns:repeat(2,1fr)}");
-    // Proof-shots snap carousel on mobile, grid on desktop.
-    expect(html).toContain(".proof-shot{flex:0 0 min(80vw,340px);scroll-snap-align:start;padding:18px}");
-    expect(html).toContain("@media(min-width:800px){.proof__shots{grid-template-columns:repeat(3,minmax(0,1fr))}");
+    // Proof-shots snap slider at every width like the live
+    // original's .prail: 440px cards, arrows + dots; mobile keeps
+    // its 80vw card. No desktop three-column grid.
+    expect(html).toContain(".proof-shot{flex:0 0 min(86%,440px);scroll-snap-align:start;min-width:0}");
+    expect(html).toContain(".proof-shot{flex-basis:min(80vw,340px);padding:18px}");
+    expect(html).not.toContain(".proof__shots{grid-template-columns:repeat(3");
     expect(html).toContain("proof-shots__ctl");
+    expect(html).toContain("proof-shots__dots");
     // Case-study composition cropped like the live original.
     expect(html).toContain(".case-shots .browser{width:92%;margin-inline:auto}");
     expect(html).toContain(
