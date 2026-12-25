@@ -922,8 +922,9 @@ const AUDIT_CSS =
   ".browser,.browser img,.post-card__art,.lead-post__art,figure img{position:relative;z-index:1}" +
   ".browser img{background:#111}" +
   ".why__item[data-reveal]{transition-delay:min(calc(var(--d,0)*80ms),240ms)}" +
+  // Bottom padding alone clears the WhatsApp float (76px zone); no inline
+  // padding, so footer edges stay aligned with header/sections (2026-12-25).
   ".ftr{padding-bottom:118px}" +
-  "@media(min-width:1024px){.ftr{padding-inline-end:104px}}" +
   ".post-card__art,.lead-post__art{background:radial-gradient(90% 120% at 80% 0,rgba(241,127,33,.16),transparent 60%),#0d0b09!important}" +
   ".post-card__art .pa,.lead-post__art .pa{filter:none}" +
   ".eo__acr,.work-card__tag,.post-card__tag,.lead-post__tag,.badge,.chip{font-family:Inter,system-ui,sans-serif!important;letter-spacing:.02em!important}" +
