@@ -468,7 +468,33 @@ describe("audit fixes 2026-12-23", () => {
     expect(await inner?.text()).toContain('class="cta-band"');
   });
 
-  it("lights interaction states orange without touching primary fill or body text", async () => {
+  it("puts the owner slogan in the hero staggered lines, AR and EN", async () => {
+    const hero =
+      '<p class="hero__display" aria-hidden="false">' +
+      '<span class="hl"><span data-line>Built in</span></span>' +
+      '<span class="hl"><span data-line class="em">the dark<span class="hl__dot">.</span></span></span>' +
+      '<span class="hl hl--out"><span data-line>Designed to</span></span>' +
+      '<span class="hl hl--out"><span data-line data-torch data-fill="stand out.">stand out.</span></span></p>';
+    const env = envWith({
+      "dark-media-exact/v4/pages/ar/index.html": `<html lang="ar"><head></head><body>${hero}</body></html>`,
+      "dark-media-exact/v4/pages/index.html": `<html lang="en"><head></head><body>${hero}</body></html>`,
+    });
+    for (const path of ["/ar/", "/"]) {
+      const res = await darkMediaMigrationFetch(new Request(`https://preview.example${path}`), env);
+      const html = (await res?.text()) ?? "";
+      // Same staggered slots/sizes, one slogan word per line.
+      expect(html).toContain('<span class="hl"><span data-line>you</span></span>');
+      expect(html).toContain('<span class="hl"><span data-line class="em">imagine</span></span>');
+      expect(html).toContain('<span class="hl hl--out"><span data-line>we</span></span>');
+      expect(html).toContain('<span class="hl hl--out"><span data-line data-torch data-fill="creat">creat</span></span>');
+      expect(html).not.toContain("Built in");
+      expect(html).not.toContain("the dark");
+      expect(html).not.toContain("Designed to");
+      expect(html).not.toContain("stand out.");
+    }
+  });
+
+  it("lights interaction states orange and fills primary buttons orange", async () => {
     const page =
       '<html lang="ar"><head></head><body><a class="svc-row"><span class="svc-row__t">خدمة</span></a></body></html>';
     const env = envWith({ "dark-media-exact/v4/pages/ar/index.html": page });
@@ -476,7 +502,10 @@ describe("audit fixes 2026-12-23", () => {
     const html = (await res?.text()) ?? "";
     // Service row, buttons, nav, fields, faq, carousel, marquee, cursor, lit scenes, CTA panel.
     expect(html).toContain(".svc-row:hover .svc-row__go,.svc-row:focus-visible .svc-row__go{border-color:#f17f21;background:#f17f21;color:#140b04}");
-    expect(html).toContain(".btn--primary:hover{box-shadow:0 16px 36px -14px rgba(241,127,33,.55)}");
+    expect(html).toContain(".btn--primary{background:#f17f21;color:#140b04;border-color:#f17f21}");
+    expect(html).toContain(".btn--primary:hover{background:#ff8a26;color:#140b04;box-shadow:0 16px 36px -14px rgba(241,127,33,.55)}");
+    expect(html).toContain(".btn--primary:focus-visible{background:#ff8a26;color:#140b04}");
+    expect(html).toContain(".btn--primary:active{background:#d96a35;color:#140b04}");
     expect(html).toContain(".btn--ghost:hover{border-color:rgba(241,127,33,.65);color:#ff8a26}");
     expect(html).toContain(".nav a[aria-current]{color:#ff8a26");
     expect(html).toContain(".field input:focus,.field select:focus,.field textarea:focus{border-color:#f17f21");
@@ -486,8 +515,8 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).toContain(".cur.is-view{background:#f17f21");
     expect(html).toContain(".manifesto span.em.is-lit{color:#ff8a26");
     expect(html).toContain(".cta-band__in{border-color:rgba(217,106,53,.35)}");
-    // White primary fill and body text variables are not remapped.
-    expect(html).not.toContain(".btn--primary{background:#f17f21}");
+    // Body text variables are not remapped; only the primary fill
+    // itself went orange, classified, not via --em/--gl.
     expect(html).not.toContain("--tx:#f17f21");
     expect(html).not.toContain("--em:#f17f21");
   });

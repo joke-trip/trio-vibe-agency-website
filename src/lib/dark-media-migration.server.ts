@@ -125,6 +125,28 @@ function swapLogoText(text: string): string {
     .replaceAll(
       "Built in the dark. Designed to stand out.</span>",
       "you imagine we creat</span>",
+    )
+    // Owner slogan in the hero (Abdo, 2026-12-25: «الشعار في الهيرو
+    // وأزرار برتقالية»): Dark's 4-line motto was the biggest text on
+    // the site while Trio's slogan sat small in the footer. Same
+    // staggered presentation and sizes (small/huge/small-outline/
+    // huge-outline, 44/104 desktop), one word per line, AR and EN
+    // (hero display is English on both). No layout or size change.
+    .replaceAll(
+      '<span class="hl"><span data-line>Built in</span></span>',
+      '<span class="hl"><span data-line>you</span></span>',
+    )
+    .replaceAll(
+      '<span class="hl"><span data-line class="em">the dark<span class="hl__dot">.</span></span></span>',
+      '<span class="hl"><span data-line class="em">imagine</span></span>',
+    )
+    .replaceAll(
+      '<span class="hl hl--out"><span data-line>Designed to</span></span>',
+      '<span class="hl hl--out"><span data-line>we</span></span>',
+    )
+    .replaceAll(
+      '<span class="hl hl--out"><span data-line data-torch data-fill="stand out.">stand out.</span></span>',
+      '<span class="hl hl--out"><span data-line data-torch data-fill="creat">creat</span></span>',
     );
 }
 
@@ -1054,8 +1076,9 @@ const AUDIT_CSS =
   // Interaction lighting unified orange, classified overrides (Abdo,
   // 2026-12-25: «وحد إضاءة التفاعل برتقالي مصنفة»). Root cause was
   // unconverted --em/--gl white variables; variables themselves stay
-  // (primary-button white fill and body text --tx unchanged, a
-  // separate decision), only interaction states go logo orange.
+  // (body text --tx unchanged), only interaction states go logo
+  // orange. Primary-button fill followed later the same day at
+  // Abdo's choice (see Buttons below).
   // Service rows: wash, title, icon circle, arrow circle, tools.
   ".svc-row::before{background:linear-gradient(90deg,rgba(241,127,33,.09),transparent 70%)}" +
   "[dir=rtl] .svc-row::before{background:linear-gradient(270deg,rgba(241,127,33,.09),transparent 70%)}" +
@@ -1064,10 +1087,16 @@ const AUDIT_CSS =
   ".svc-row:hover .svc-row__go,.svc-row:focus-visible .svc-row__go{border-color:#f17f21;background:#f17f21;color:#140b04}" +
   ".svc-row:hover .tools--mini .tool__ic{color:#ffb877}" +
   ".svc-row:hover .tools--mini .tool:first-child .tool__ic{color:#ff8a26;filter:drop-shadow(0 0 6px rgba(241,127,33,.7))}" +
-  // Buttons: primary hover glow + sheen orange (white fill stays),
-  // ghost hover border/text orange.
-  ".btn--primary:hover{box-shadow:0 16px 36px -14px rgba(241,127,33,.55)}" +
-  ".btn--primary::after{background:linear-gradient(100deg,transparent 30%,rgba(241,127,33,.35) 50%,transparent 70%)}" +
+  // Buttons: primary fill logo orange (Abdo, 2026-12-25: «الشعار
+  // في الهيرو وأزرار برتقالية» — the deferred white-fill decision),
+  // dark text on it (contrast 7.2:1 on #f17f21), brighter orange
+  // hover/focus, deeper orange active, light sheen; ghost hover
+  // border/text orange as before.
+  ".btn--primary{background:#f17f21;color:#140b04;border-color:#f17f21}" +
+  ".btn--primary:hover{background:#ff8a26;color:#140b04;box-shadow:0 16px 36px -14px rgba(241,127,33,.55)}" +
+  ".btn--primary:focus-visible{background:#ff8a26;color:#140b04}" +
+  ".btn--primary:active{background:#d96a35;color:#140b04}" +
+  ".btn--primary::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%)}" +
   ".btn--ghost:hover{border-color:rgba(241,127,33,.65);color:#ff8a26}" +
   // Header/nav/menu/language/social/footer link states.
   ".nav a:hover{background:rgba(241,127,33,.09)}" +
