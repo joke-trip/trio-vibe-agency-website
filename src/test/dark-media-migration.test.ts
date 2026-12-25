@@ -898,6 +898,10 @@ describe("audit fixes 2026-12-23", () => {
     // luxury slogan, equal side-by-side buttons — all inside the
     // max-width:820px block so desktop stays exactly as it was.
     expect(html).toContain("@media(max-width:820px){.hero--trio .hero__sub{display:none}");
+    // Four-line Arabic slogan right-aligned RTL on mobile (Abdo phone
+    // photo: it sat on the left because AUDIT_CSS align-items:flex-end
+    // outranked the mobile rule; in RTL flex-end is the left edge).
+    expect(html).toContain("html[lang=ar] .hero--trio .hero__display--ar-slogan-mobile{display:flex;flex-direction:column;align-items:flex-start;text-align:right;direction:rtl;width:100%;margin-inline:0}");
     expect(html).not.toContain(".hero--trio .hero__cta{display:flex;flex-wrap:nowrap");
     expect(html).toContain("linear-gradient(180deg,#ffd9a0 0%,#ff8a26 46%,#d96a35 100%)");
     const about = (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env))?.text()) ?? "";

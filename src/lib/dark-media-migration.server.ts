@@ -7778,7 +7778,14 @@ const HERO_PARTICLES_CSS =
   // sizes (small clamp(22px,3vw,42px), big clamp(46px,7vw,98px) =
   // 22/46 at 390 and 360) with the luxury gradient/glow treatment.
   ".hero--trio .hero__display--ar-slogan{display:none}" +
-  ".hero--trio .hero__display--ar-slogan-mobile{display:flex;flex-direction:column;align-items:flex-start;text-align:right;direction:rtl;width:fit-content;margin-inline-end:auto}" +
+  // Right-edge RTL alignment (Abdo phone photo, 2026-12-25: the four
+  // lines sat on the LEFT). Cause: AUDIT_CSS
+  // `html[lang=ar] .hero__display{align-items:flex-end}` outranks a
+  // two-class selector, and in an RTL flex column flex-end is the
+  // left edge. This three-part selector wins, width:100% keeps the
+  // lines in the original slogan column, and flex-start in RTL is
+  // the right edge where the rest of the Arabic hero sits.
+  "html[lang=ar] .hero--trio .hero__display--ar-slogan-mobile{display:flex;flex-direction:column;align-items:flex-start;text-align:right;direction:rtl;width:100%;margin-inline:0}" +
   ".hero--trio .hero__display--ar-slogan-mobile .hl:nth-child(odd)>span{font-size:clamp(22px,3vw,42px)!important;line-height:1.3!important;white-space:nowrap;background:linear-gradient(180deg,#fff8ef 10%,#f5d9b8 58%,#d9a05f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}" +
   ".hero--trio .hero__display--ar-slogan-mobile .hl:nth-child(even)>span{font-size:clamp(46px,7vw,98px)!important;line-height:1.22!important;white-space:nowrap}" +
   ".hero--trio .hero__display--ar-slogan-mobile .hl:nth-child(2)>span{background:linear-gradient(180deg,#ffd9a0 0%,#ff8a26 46%,#d96a35 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}" +
