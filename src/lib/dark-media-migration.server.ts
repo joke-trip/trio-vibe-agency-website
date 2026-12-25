@@ -7768,15 +7768,16 @@ const HERO_PARTICLES_CSS =
   // and the two buttons sit side by side at equal width/height.
   "@media(max-width:820px){" +
   ".hero--trio .hero__sub{display:none}" +
-  ".hero--trio .hero__display{margin-bottom:clamp(26px,7vw,36px);filter:drop-shadow(0 6px 22px rgba(241,127,33,.28))}" +
-  ".hero--trio .hero__display .hl:nth-child(odd)>span{font-size:clamp(24px,6.8vw,30px)!important;line-height:1.25!important}" +
-  ".hero--trio .hero__display .hl:nth-child(even)>span{font-size:clamp(50px,14.5vw,62px)!important;line-height:1.18!important}" +
-  ".hero--trio .hero__display--ar-slogan .hl:nth-child(1)>span{font-size:clamp(22px,6.2vw,28px)!important;background:linear-gradient(180deg,#fff8ef 10%,#f5d9b8 58%,#d9a05f 100%);-webkit-background-clip:text;background-clip:text}" +
-  ".hero--trio .hero__display--ar-slogan .hl:nth-child(2)>span{font-size:clamp(48px,13.8vw,60px)!important;background:linear-gradient(180deg,#ffd9a0 0%,#ff8a26 46%,#d96a35 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}" +
-  "html[lang=en] .hero--trio .hero__display .hl:nth-child(even)>span{background:linear-gradient(180deg,#ffd9a0 0%,#ff8a26 46%,#d96a35 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}" +
+  ".hero--trio .hero__display{margin-bottom:clamp(26px,7vw,36px)}" +
+  // Slogan colours/method restored to the original exactly (Abdo,
+  // 2026-12-25: «عايز أسطر الشعار بنفس طريقة باقي الأقسام
+  // وألوانهم»). The warm gradient + glow added earlier at his
+  // «بطريقه فخمه» request is removed; lines take the site's own
+  // hero colours like the original English (solid, solid, muted
+  // outline, orange outline) with no added treatment.
   // Arabic four-line slogan, mobile only, original English mobile
   // sizes (small clamp(22px,3vw,42px), big clamp(46px,7vw,98px) =
-  // 22/46 at 390 and 360) with the luxury gradient/glow treatment.
+  // 22/46 at 390 and 360).
   ".hero--trio .hero__display--ar-slogan{display:none}" +
   // Right-edge RTL alignment (Abdo phone photo, 2026-12-25: the four
   // lines sat on the LEFT). Cause: AUDIT_CSS
@@ -7786,10 +7787,8 @@ const HERO_PARTICLES_CSS =
   // lines in the original slogan column, and flex-start in RTL is
   // the right edge where the rest of the Arabic hero sits.
   "html[lang=ar] .hero--trio .hero__display--ar-slogan-mobile{display:flex;flex-direction:column;align-items:flex-start;text-align:right;direction:rtl;width:100%;margin-inline:0}" +
-  ".hero--trio .hero__display--ar-slogan-mobile .hl:nth-child(odd)>span{font-size:clamp(22px,3vw,42px)!important;line-height:1.3!important;white-space:nowrap;background:linear-gradient(180deg,#fff8ef 10%,#f5d9b8 58%,#d9a05f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}" +
+  ".hero--trio .hero__display--ar-slogan-mobile .hl:nth-child(odd)>span{font-size:clamp(22px,3vw,42px)!important;line-height:1.3!important;white-space:nowrap}" +
   ".hero--trio .hero__display--ar-slogan-mobile .hl:nth-child(even)>span{font-size:clamp(46px,7vw,98px)!important;line-height:1.22!important;white-space:nowrap}" +
-  ".hero--trio .hero__display--ar-slogan-mobile .hl:nth-child(2)>span{background:linear-gradient(180deg,#ffd9a0 0%,#ff8a26 46%,#d96a35 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}" +
-  ".hero--trio .hero__display--ar-slogan-mobile .hl:nth-child(4)>span{background:none;color:#050605;-webkit-text-fill-color:#050605;text-shadow:-2px 0 0 rgba(241,127,33,.95),2px 0 0 rgba(241,127,33,.95),0 -2px 0 rgba(241,127,33,.95),0 2px 0 rgba(241,127,33,.95),-1.4px -1.4px 0 rgba(241,127,33,.95),1.4px -1.4px 0 rgba(241,127,33,.95),-1.4px 1.4px 0 rgba(241,127,33,.95),1.4px 1.4px 0 rgba(241,127,33,.95),0 0 26px rgba(241,127,33,.45)}" +
   "}" +
   "</style>";
 export function swapHeroParticlesText(text: string, pathname: string): string {

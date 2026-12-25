@@ -903,7 +903,11 @@ describe("audit fixes 2026-12-23", () => {
     // outranked the mobile rule; in RTL flex-end is the left edge).
     expect(html).toContain("html[lang=ar] .hero--trio .hero__display--ar-slogan-mobile{display:flex;flex-direction:column;align-items:flex-start;text-align:right;direction:rtl;width:100%;margin-inline:0}");
     expect(html).not.toContain(".hero--trio .hero__cta{display:flex;flex-wrap:nowrap");
-    expect(html).toContain("linear-gradient(180deg,#ffd9a0 0%,#ff8a26 46%,#d96a35 100%)");
+    // Slogan colours restored to the original site colours (Abdo:
+    // same method/colours as the rest of the sections); the added
+    // luxury gradient/glow is gone from the slogan rules.
+    expect(html).not.toContain("hero__display--ar-slogan-mobile .hl:nth-child(2)>span{background:linear-gradient");
+    expect(html).not.toContain("drop-shadow(0 6px 22px rgba(241,127,33,.28))");
     const about = (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env))?.text()) ?? "";
     expect(about).toContain("نبني الآن");
   });
