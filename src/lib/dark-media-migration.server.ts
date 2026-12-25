@@ -930,6 +930,18 @@ const AUDIT_CSS =
   ".hero__display{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:.32em;margin-bottom:26px}" +
   ".hero__display .hl>span{font-size:clamp(46px,5.6vw,78px)!important;line-height:1.02!important}" +
   ".hero__sub{margin-top:0}}" +
+  // Home works carousel on mobile (Abdo, 2026-12-25: «اعملها كاروسيل
+  // أفقي على الموبايل»). Home grid only (#work; portfolio page uses
+  // .work-grid--all outside #work and stays a vertical grid), mobile
+  // only (desktop grid untouched), full card text kept, 82vw card with
+  // a peek of the next card signalling the swipe. Mirrors the existing
+  // .testi__track snap pattern. Rollback: delete this block.
+  "@media(max-width:799px){" +
+  "#work .work-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin-inline:calc(-1*var(--g));padding-inline:var(--g);scroll-padding-inline:var(--g);padding-bottom:4px}" +
+  "#work .work-grid::-webkit-scrollbar{display:none}" +
+  "#work .work-card{flex:0 0 min(82vw,340px);scroll-snap-align:start}" +
+  "#work .work-card--lg .work-card__media{height:auto}" +
+  "}" +
   "</style>";
 const AUDIT_JS =
   "<script data-trio-audit-fixes>(function(){try{" +

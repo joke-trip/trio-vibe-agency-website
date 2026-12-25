@@ -317,6 +317,11 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).not.toContain("rgba(5,6,5,.55)");
     // Nor the legacy hero-bottom fade to solid bg covering the city glow.
     expect(html).toContain(".hero::after{display:none}");
+    // Home works horizontal carousel on mobile only (2026-12-25).
+    expect(html).toContain(
+      "@media(max-width:799px){#work .work-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;",
+    );
+    expect(html).toContain("#work .work-card{flex:0 0 min(82vw,340px);scroll-snap-align:start}");
     expect(html).toContain("main,.sec,.ftr{position:relative;z-index:0}");
     expect(html).toContain(".wrap{position:relative;z-index:1}");
     expect(html).not.toContain("NaN");
