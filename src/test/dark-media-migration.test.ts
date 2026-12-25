@@ -322,6 +322,20 @@ describe("audit fixes 2026-12-23", () => {
       "@media(max-width:799px){#work .work-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;",
     );
     expect(html).toContain("#work .work-card{flex:0 0 min(82vw,340px);scroll-snap-align:start}");
+    // Melted-into-background fix (2026-12-25): guarantees/service rows
+    // transparent again, solid cards back to var(--card), footer scrim
+    // gradient + 4-track grid, city glow untouched.
+    expect(html).not.toContain(".why__item,.eo__i");
+    expect(html).not.toContain(".svc-row{background:");
+    expect(html).toContain(
+      ".testi__card,.work-card,.post-card a,.eo__i,.contact-quick a,.contact-list a,.contact-list .nolink{background-color:var(--card)!important}",
+    );
+    expect(html).toContain(
+      ".ftr{background:linear-gradient(180deg,rgba(5,6,5,0),rgba(5,6,5,.5) 36%,rgba(5,6,5,.88))}",
+    );
+    expect(html).toContain(
+      "@media(min-width:1100px){.ftr__top{grid-template-columns:1.4fr .9fr .8fr 1.4fr}}",
+    );
     expect(html).toContain("main,.sec,.ftr{position:relative;z-index:0}");
     expect(html).toContain(".wrap{position:relative;z-index:1}");
     expect(html).not.toContain("NaN");

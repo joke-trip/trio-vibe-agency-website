@@ -908,8 +908,17 @@ const AUDIT_CSS =
   ".hero::after{display:none}" +
   "main,.sec,.ftr{position:relative;z-index:0}" +
   ".wrap{position:relative;z-index:1}" +
-  ".testi__card,.work-card,.post-card a,.why__item,.eo__i,.contact-quick a,.contact-list a,.contact-list .nolink{background-color:rgba(9,8,7,.92)!important}" +
-  ".svc-row{background:rgba(9,8,7,.78)}" +
+  // Melted-into-background fix (Abdo, 2026-12-25, city glow kept):
+  // guarantees (.why__item) and service rows (.svc-row) are transparent
+  // hairline grids in the original; the Dec-23 opaque rule turned them
+  // into black slabs, so they leave the rule and go back to transparent.
+  // Solid cards return to the original var(--card) instead of .92 black.
+  ".testi__card,.work-card,.post-card a,.eo__i,.contact-quick a,.contact-list a,.contact-list .nolink{background-color:var(--card)!important}" +
+  // Footer text sat over the bright city horizon (footer was transparent);
+  // a soft scrim keeps the city faintly visible while text reads, and the
+  // grid drops the empty fifth track left by the removed branches column.
+  ".ftr{background:linear-gradient(180deg,rgba(5,6,5,0),rgba(5,6,5,.5) 36%,rgba(5,6,5,.88))}" +
+  "@media(min-width:1100px){.ftr__top{grid-template-columns:1.4fr .9fr .8fr 1.4fr}}" +
   ".browser,.browser img,.post-card__art,.lead-post__art,figure img{position:relative;z-index:1}" +
   ".browser img{background:#111}" +
   ".why__item[data-reveal]{transition-delay:min(calc(var(--d,0)*80ms),240ms)}" +
