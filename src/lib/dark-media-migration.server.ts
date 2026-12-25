@@ -3403,7 +3403,7 @@ export function swapHeroParticlesText(text: string, pathname: string): string {
   if (out.includes("</body>"))
     out = out.replace(
       "</body>",
-      '<script src="/assets/js/trio-hero-particles.js?v=trio-pro-v3-20261225" defer></script></body>',
+      '<script src="/assets/js/trio-hero-particles.js?v=trio-pro-v3b-20261225" defer></script></body>',
     );
   return out;
 }

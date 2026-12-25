@@ -854,7 +854,7 @@ describe("audit fixes 2026-12-23", () => {
           '<div class="hero__trio-shade" aria-hidden="true"></div>' +
           '<div class="wrap hero__in">',
       );
-      expect(html).toContain("/assets/js/trio-hero-particles.js?v=trio-pro-v3-20261225");
+      expect(html).toContain("/assets/js/trio-hero-particles.js?v=trio-pro-v3b-20261225");
       expect(html).toContain("data-trio-hero-particles");
     }
     const about = (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env))?.text()) ?? "";
