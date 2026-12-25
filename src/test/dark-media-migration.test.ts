@@ -1006,4 +1006,43 @@ describe("audit fixes 2026-12-23", () => {
     expect(contactHtml).toContain(".sym__n,.hsky__n{font:600 15px");
   });
 
+  it("page drawings use the cigar canvas method on all six figures (2026-12-25)", async () => {
+    const fig = (cls: string) =>
+      `<figure class="${cls}" data-entrance><span class="orion__shine" aria-hidden="true"></span><svg viewBox="0 0 440 400"><text>رسم</text></svg><figcaption class="orion__cap">x</figcaption></figure>`;
+    const page =
+      '<html lang="ar"><head></head><body>' +
+      fig("orion hsky hsky--cassiopeia") +
+      fig("orion hsky hsky--dipper") +
+      fig("orion hsky hsky--umi") +
+      fig("orion hsky hsky--pleiades") +
+      fig("orion fam") +
+      fig("habits__sky") +
+      "</body></html>";
+    const env = envWith({ "dark-media-exact/v4/pages/ar/blog/index.html": page });
+    const html =
+      (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/blog/"), env))?.text()) ?? "";
+    for (const kind of ["pen", "magnifier", "phone", "briefcase", "family", "fedora"])
+      expect(html).toContain(`data-trio-drawing="${kind}"`);
+    expect(html.match(/<canvas class="trio-drawing__c"/g)).toHaveLength(6);
+    expect(html.match(/<span class="cigar__tag cigar__tag--a">/g)).toHaveLength(6);
+    expect(html.match(/<span class="cigar__tag cigar__tag--b">/g)).toHaveLength(6);
+    expect(html).toContain("أدلة عملية");
+    expect(html).toContain("رد خلال ساعات");
+    expect(html).toContain("تسع خدمات");
+    expect(html).toContain('src="/assets/js/trio-page-drawings.js?v=cigar-drawings-20261225"');
+    expect(html).toContain("data-trio-page-drawings");
+    // Authored SVG fallback retained for no-JS.
+    expect(html.match(/<svg viewBox="0 0 440 400">/g)).toHaveLength(6);
+    const res = await darkMediaMigrationFetch(
+      new Request("https://preview.example/assets/js/trio-page-drawings.js"),
+      envWith({}),
+    );
+    expect(res?.status).toBe(200);
+    const js = (await res?.text()) ?? "";
+    for (const kind of ["pen", "magnifier", "phone", "briefcase", "family", "fedora"])
+      expect(js).toContain(`${kind}:function`);
+    expect(js).toContain("createConicGradient");
+    expect(js).toContain("IntersectionObserver");
+    expect(js).toContain("prefers-reduced-motion");
+  });
 });
