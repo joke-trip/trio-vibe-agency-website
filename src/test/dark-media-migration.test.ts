@@ -952,4 +952,58 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).toContain(">TRIO VIBE</text>");
     expect(html).toContain('<circle r="42"');
   });
+  it("removed-service remnants cleaned and GEO files served (2026-12-25)", async () => {
+    const page =
+      '<html lang="ar"><head></head><body>' +
+      '<b data-type="[&quot;مواقع إلكترونية&quot;,&quot;تطبيقات موبايل&quot;,&quot;أنظمة ERP&quot;,&quot;أنظمة CRM&quot;,&quot;متاجر إلكترونية&quot;,&quot;هويات بصرية&quot;,&quot;حملات إعلانية&quot;]">مواقع إلكترونية</b>' +
+      '<figure class="testi__card"><blockquote><p>أسرع وأفضل فريق لبناء تطبيق ويب متكامل.</p></blockquote></figure>' +
+      '<figure class="testi__card"><blockquote><p>شهادة عن الإعلانات تبقى.</p></blockquote></figure>' +
+      '<p>تطبيقات الويب والأنظمة</p><p>نظام أعمال · تطبيق موبايل</p>' +
+      '<p>صورنا الفريق في مقر الشركة، وأنتجنا سلسلة فيديوهات: ريلز.</p>' +
+      '<details class="faq__item"><summary><span>Flutter أم React Native؟</span></summary><div class="faq__a"><p>x</p></div></details>' +
+      '<script type="application/ld+json">{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Flutter أم React Native؟","acceptedAnswer":{"@type":"Answer","text":"x"}},{"@type":"Question","name":"سؤال باقي؟","acceptedAnswer":{"@type":"Answer","text":"y"}}]}</script>' +
+      '<p>تريو فايب للإبداع الرقمي، شارع عباس العقاد، مدينة نصر، القاهرة، مصر.</p>' +
+      "</body></html>";
+    const env = envWith({ "dark-media-exact/v4/pages/ar/index.html": page });
+    const html =
+      (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env))?.text()) ?? "";
+    expect(html).not.toContain("تطبيقات موبايل");
+    expect(html).not.toContain("أنظمة ERP");
+    expect(html).toContain("حملات إعلانية");
+    expect(html).not.toContain("لبناء تطبيق ويب");
+    expect(html).toContain("شهادة عن الإعلانات تبقى");
+    expect(html).toContain("المواقع والأتمتة");
+    expect(html).toContain("موقع وإعلانات · أتمتة متابعة");
+    expect(html).not.toContain("صورنا الفريق");
+    expect(html).toContain("منتجنا سلسلة فيديوهات من مواد العميل");
+    expect(html).not.toContain("Flutter");
+    expect(html).toContain("سؤال باقي؟");
+    expect(html).not.toContain("عباس العقاد");
+    for (const path of ["/llms.txt", "/ar/llms.txt", "/pricing.md", "/ar/pricing.md", "/llms-full.txt", "/ar/llms-full.txt"]) {
+      const res = await darkMediaMigrationFetch(new Request(`https://preview.example${path}`), envWith({}));
+      expect(res?.status).toBe(200);
+      const body = (await res?.text()) ?? "";
+      expect(body).toContain("Trio Vibe");
+      expect(body).not.toMatch(/ERP|Flutter|mobile apps|تطبيقات موبايل|عباس العقاد/);
+    }
+    const llms = await (await darkMediaMigrationFetch(new Request("https://preview.example/llms.txt"), envWith({})))?.text();
+    expect(llms).toContain("EGP 900 / $19 per reel");
+    expect(llms).toContain("no branch offices");
+    const arLlms = await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/llms.txt"), envWith({})))?.text();
+    expect(arLlms).toContain("الإعلانات والتسويق");
+    expect(arLlms).toContain("ليس لها فروع");
+    const contact = envWith({
+      "dark-media-exact/v4/pages/ar/contact/index.html":
+        '<html lang="ar"><head></head><body><figure class="orion hsky hsky--umi" data-entrance><svg viewBox="0 0 440 400"><g transform="translate(60 50)"><text class="sym__n">السماعة</text><text class="sym__n">القرص</text></g></svg><figcaption class="orion__cap">التليفون — كلمنا عن إعلاناتك أو محتواك أو هويتك أو موقعك أو متجرك، أو احجز استشارة مجانية ٣٠ دقيقة في القاهرة.</figcaption></figure></body></html>',
+    });
+    const contactHtml =
+      (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/contact/"), contact))?.text()) ?? "";
+    expect(contactHtml).toContain("رد خلال ساعات");
+    expect(contactHtml).toContain("عرض خلال ١٢ ساعة");
+    expect(contactHtml).not.toContain("السماعة");
+    expect(contactHtml).toContain('transform="translate(-24 -28) scale(1.28)"');
+    expect(contactHtml).toContain("كلّمنا عن اللي عايز تبيعه");
+    expect(contactHtml).toContain(".sym__n,.hsky__n{font-size:19px!important");
+  });
+
 });

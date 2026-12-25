@@ -1254,6 +1254,13 @@ const AUDIT_CSS =
   ".js .stack:not(.is-in) .tool__ic{color:#f17f21}" +
   ".stack .tool:hover .tool__ic{color:#ff8a26;filter:drop-shadow(0 0 8px rgba(241,127,33,.7))}" +
   "@keyframes toolon{0%{color:#f17f21;filter:none}45%{color:#ff8a26;filter:drop-shadow(0 0 7px rgba(241,127,33,.55))}100%{color:#f17f21;filter:none}}" +
+  // Drawing labels readable on mobile; same structure/animation.
+  ".sym__n,.hsky__n{font-size:19px!important;font-weight:700}" +
+  "html[lang=en] .sym__n,html[lang=en] .hsky__n{font-size:17px!important}" +
+  ".sym__shape{stroke-width:1.9}" +
+  ".orion__cap{max-width:34em;margin-inline:auto;text-align:center}" +
+  ".fam__s text{font-size:16px!important;font-weight:700}" +
+  "@media(max-width:820px){.orion.hsky{width:min(100%,360px);margin-inline:auto}.habits__sky{width:min(100%,300px);margin-inline:auto}.tglobe{margin-bottom:-24px}}" +
   "</style>";
 const AUDIT_JS =
   "<script data-trio-audit-fixes>(function(){try{" +
@@ -1862,6 +1869,240 @@ export function swapServicesText(text: string, pathname: string): string {
       .replaceAll("Filming visit", "Receiving your footage")
       .replaceAll("We film at your place with an iPhone or a professional camera, 4 reels or more in one visit.", "You send us the raw videos; we review them and confirm anything missing before editing.");
   }
+  return out;
+}
+
+
+// Removed-service remnants cleanup (2026-12-25): past work is reframed
+// under the nine current services; testimonials praising removed
+// services are removed whole (quotes are never rewritten).
+export function swapRemovedRemnantsText(text: string, pathname: string): string {
+  let out = text;
+  // Testimonial cards praising ERP / web apps / mobile apps.
+  out = dropElements(out, /<figure class="testi__card">/, "figure",
+    /أعادوا بناء منصتنا لتتكامل مع نظام ERP|أسرع وأفضل فريق لبناء تطبيق ويب|اسرع تيم ينفذ ويب ابلكيشن|افضل شركة تعمل موقع الكتروني أو تطبيق|They rebuilt our web platform to integrate with our ERP|fastest and best team to build a complete web application|fastest team to deliver a web application|best company to build a website or an app/);
+  const swaps: Array<[string, string]> = [
+    // Hero rotating line: current services only.
+    ['["مواقع إلكترونية","تطبيقات موبايل","أنظمة ERP","أنظمة CRM","متاجر إلكترونية","هويات بصرية","حملات إعلانية"]',
+     '["حملات إعلانية","محتوى سوشيال ميديا","مونتاج فيديو","هويات بصرية","مواقع إلكترونية","متاجر إلكترونية","أتمتة أعمال"]'],
+    ['["websites","mobile_apps","erp_systems","crm","online_stores","brands","campaigns"]',
+     '["campaigns","social_content","video_editing","brands","websites","online_stores","automation"]'],
+    ['[&quot;مواقع إلكترونية&quot;,&quot;تطبيقات موبايل&quot;,&quot;أنظمة ERP&quot;,&quot;أنظمة CRM&quot;,&quot;متاجر إلكترونية&quot;,&quot;هويات بصرية&quot;,&quot;حملات إعلانية&quot;]',
+     '[&quot;حملات إعلانية&quot;,&quot;محتوى سوشيال ميديا&quot;,&quot;مونتاج فيديو&quot;,&quot;هويات بصرية&quot;,&quot;مواقع إلكترونية&quot;,&quot;متاجر إلكترونية&quot;,&quot;أتمتة أعمال&quot;]'],
+    ['[&quot;websites&quot;,&quot;mobile_apps&quot;,&quot;erp_systems&quot;,&quot;crm&quot;,&quot;online_stores&quot;,&quot;brands&quot;,&quot;campaigns&quot;]',
+     '[&quot;campaigns&quot;,&quot;social_content&quot;,&quot;video_editing&quot;,&quot;brands&quot;,&quot;websites&quot;,&quot;online_stores&quot;,&quot;automation&quot;]'],
+    // ASO implies mobile apps; conversion optimisation is current.
+    ['<span class="eo__acr" dir="ltr">ASO</span><span class="eo__n">تحسين متاجر التطبيقات</span>',
+     '<span class="eo__acr" dir="ltr">CRO</span><span class="eo__n">تحسين معدل التحويل</span>'],
+    ['<span class="eo__acr" dir="ltr">ASO</span><span class="eo__n">App store optimisation</span>',
+     '<span class="eo__acr" dir="ltr">CRO</span><span class="eo__n">Conversion rate optimisation</span>'],
+    // Broken blog-card remnants on home/blog cards.
+    ['<span class="post-card__tag">التطبيقات</span>', '<span class="post-card__tag">استراتيجية النمو</span>'],
+    ['<span class="post-card__tag">Apps</span>', '<span class="post-card__tag">Growth strategy</span>'],
+    ['لديك فكرة تطبيق وتبحث عن شركة في مصر تنفذها. الخطوات من الفكرة إلى الإطلاق، وما تجهزه قبل أول مكالمة، والتكلفة، والمدة.',
+     'خطة نمو تسعين يومًا تربط الإعلانات والمحتوى والموقع في اتجاه واحد، بأهداف ومراحل قياس واضحة.'],
+    ['You have an idea for an app and need a company in Egypt to build it. The steps from idea to launch, what to prepare before the first call, what it costs and set timelines.',
+     'A 90-day growth plan that ties ads, content and your website into one direction, with clear goals and measurement points.'],
+    // Case-study category tags reframed to current services.
+    ['تطبيقات الويب والأنظمة', 'المواقع والأتمتة'],
+    ['Web apps & systems', 'Websites & automation'],
+    ['منصة وهوية · دليل برامج', 'موقع وهوية · دليل برامج'],
+    ['Platform and identity · Software directory', 'Website and identity · Software directory'],
+    ['ربط أنظمة · أتمتة', 'أتمتة وربط متاجر'],
+    ['Integration · Automation', 'Automation & store sync'],
+    ['نظام أعمال · تطبيق موبايل', 'موقع وإعلانات · أتمتة متابعة'],
+    ['Business system · Mobile app', 'Website and ads · Follow-up automation'],
+    ['منصة ويب · تعليم', 'موقع وأتمتة · تعليم'],
+    ['Web platform · Education', 'Website & automation · Education'],
+    // United Engineering system/app card -> website, ads, follow-up.
+    ['نظام الهندسية المتحدة للصيانة وتطبيق الفنيين',
+     'موقع الهندسية المتحدة وإعلاناتها ومتابعة زيارات الصيانة'],
+    ['أتمتة تربط أدواتك لمركز الهندسية المتحدة للصيانة، بنيناه في أسبوعين مع موقعه وإعلانات جوجل. يُسند الاستقبال الزيارات، ويعمل الفنيون من تطبيق أندرويد فيه بنود الفحص وقطع الغيار وعروض الأسعار والصور وتوقيع العميل. وترى الإدارة المخزون والفواتير والتقارير.',
+     'موقع بكود خاص وحملات مكالمات على إعلانات جوجل لمركز الهندسية المتحدة للصيانة، مع متابعة منظمة لطلبات الصيانة والزيارات حتى إغلاقها.'],
+    ['United Engineering maintenance system and technician app',
+     'United Engineering website, ads and maintenance-visit follow-up'],
+    ['One system for United Engineering’s maintenance center, built in two weeks together with its website and Google Ads. Reception assigns the visits, and technicians work from an Android app with checklists, spare parts, quotes, photos and the customer’s signature. Management sees stock, invoices and reports.',
+     'A custom-coded website and Google Ads call campaigns for United Engineering’s maintenance center, with organised follow-up of maintenance requests and visits through to completion.'],
+    // 2Talk CRM wording -> website and student follow-up automation.
+    ['Online School Platform with Zoom and Student CRM | 2Talk',
+     'Online School Website with Zoom and Student Follow-up | 2Talk'],
+    ['A learning platform for 2Talk Academy, an English school for children: live classes with Zoom links, homework, exams, a parent dashboard and a student CRM.',
+     'A learning website for 2Talk Academy, an English school for children: live classes with Zoom links, homework, exams, a parent dashboard and organised student follow-up.'],
+    ['One platform for an English school for children, with live classes on automatic Zoom links, homework, exams and rewards, plus a parent dashboard and a student CRM.',
+     'One website for an English school for children, with live classes on automatic Zoom links, homework, exams and rewards, plus a parent dashboard and organised student follow-up.'],
+    ['Student CRM · Zoom integration · Parent dashboard · Arabic and English',
+     'Student follow-up · Zoom integration · Parent dashboard · Arabic and English'],
+    ['A student CRM with each child’s age, school stage, level, subscription and remaining classes',
+     'Organised student records with each child’s age, school stage, level, subscription and remaining classes'],
+    ['منصة أكاديمية 2Talk التعليمية', 'موقع أكاديمية 2Talk التعليمي'],
+    ['منصة واحدة لأكاديمية تعلّم الأطفال الإنجليزية، فيها حصص مباشرة بروابط Zoom تلقائية وواجبات واختبارات ومكافآت، ولوحة لولي الأمر ونظام لإدارة الطلاب.',
+     'موقع واحد لأكاديمية تعلّم الأطفال الإنجليزية، فيه حصص مباشرة بروابط Zoom تلقائية وواجبات واختبارات ومكافآت، ولوحة لولي الأمر ومتابعة منظمة للطلاب.'],
+    // Hamat: editing only, everywhere.
+    ['إنتاج فيديو · عقارات', 'مونتاج · عقارات'],
+    ['Video production · Real estate', 'Video editing · Real estate'],
+    ['تصوير · مونتاج · كتابة متحركة · تصميم صوت · طولي وعرضي',
+     'مونتاج · كتابة متحركة · تصميم صوت · طولي وعرضي'],
+    ['صورنا الفريق في مقر الشركة، وأنتجنا سلسلة فيديوهات:',
+     'منتجنا سلسلة فيديوهات من مواد العميل:'],
+    ['Filming and editing for Hamat Properties in R8, New Administrative Capital: vertical reels and wide videos with moving type, sound design and the project facts on screen.',
+     'Video editing for Hamat Properties in R8, New Administrative Capital: vertical reels and wide videos with moving type, sound design and the project facts on screen.'],
+    ['Filming · Editing · Moving type · Sound design · 9:16 and 16:9',
+     'Editing · Moving type · Sound design · 9:16 and 16:9'],
+    ['We filmed the team at the company’s office and edited a series of videos:',
+     'We edited a series of videos from the client’s footage:'],
+    ['People fill the frame as they were filmed, never shrunk into a box',
+     'People fill the frame, never shrunk into a box'],
+    // Portfolio title/intro.
+    ['Our Work: Websites, Apps & Campaigns | Trio Vibe Portfolio',
+     'Our Work: Ads, Content, Websites & Stores | Trio Vibe Portfolio'],
+    ['الحقيبة — مواقع ومتاجر وتطبيقات وحملات نفّذتها تريو فايب لعملاء في مصر والخليج.',
+     'الحقيبة — إعلانات ومحتوى ومواقع ومتاجر نفّذتها تريو فايب لعملاء في مصر والخليج.'],
+    // Websites page question/meta remnants.
+    ['نطاقات أسعار حقيقية لصفحات الهبوط ومواقع الشركات والمتاجر الإلكترونية وتطبيقات الويب في مصر، وما الذي يرفع السعر أو يخفضه.',
+     'نطاقات أسعار حقيقية لصفحات الهبوط ومواقع الشركات والمتاجر الإلكترونية في مصر، وما الذي يرفع السعر أو يخفضه.'],
+    ['Real price ranges for landing pages, company websites, online stores and web apps in Egypt, and what moves the number up or down.',
+     'Real price ranges for landing pages, company websites and online stores in Egypt, and what moves the number up or down.'],
+    ['A landing page takes 3 to 7 working days and a company website 7 to 12. A pro website takes 14 to 21 working days, and the first version of a web app or mobile app 15 to 25, depending on scope.',
+     'A landing page takes 3 to 7 working days and a company website 7 to 12. A pro website takes 14 to 21 working days, depending on scope.'],
+    ['صفحة الهبوط تستغرق من ٣ إلى ٧ أيام عمل، وموقع الشركة من ٧ إلى ١٢. أما الموقع الاحترافي فمن ١٤ إلى ٢١ يوم عمل، والنسخة الأولى من تطبيق الويب أو الموبايل من ١٥ إلى ٢٥، حسب النطاق.',
+     'صفحة الهبوط تستغرق من ٣ إلى ٧ أيام عمل، وموقع الشركة من ٧ إلى ١٢. أما الموقع الاحترافي فمن ١٤ إلى ٢١ يوم عمل، حسب النطاق.'],
+    // Contact caption.
+    ['The telephone — talk to Trio Vibe about a website, app, brand or ads, or book a free 30-minute consultation in Cairo.',
+     'The telephone — talk to Trio Vibe about ads, content, editing, brand, a website or a store, or book a free 30-minute consultation.'],
+    // FAQ intro/caption.
+    ['إجابات عن الأسعار والمدد والدفع والملكية وطريقة عمل تريو فايب في المواقع والتطبيقات والهوية والإعلانات.',
+     'إجابات عن الأسعار والمدد والدفع والملكية وطريقة عمل تريو فايب في الإعلانات والمحتوى والمونتاج والهوية والمواقع والمتاجر.'],
+    ['Answers about prices, timelines, payments, ownership and how Trio Vibe works on websites, apps, branding and ads.',
+     'Answers about prices, timelines, payments, ownership and how Trio Vibe works on ads, content, editing, branding, websites and stores.'],
+    ['العدسة — إجابات واضحة عن الأسعار والمدد والدفع والملكية للمواقع والتطبيقات والهوية والإعلانات.',
+     'العدسة — إجابات واضحة عن الأسعار والمدد والدفع والملكية للإعلانات والمحتوى والمونتاج والهوية والمواقع والمتاجر.'],
+    ['The magnifying glass — clear answers on prices, timelines, payments and ownership for websites, apps, branding and ads.',
+     'The magnifying glass — clear answers on prices, timelines, payments and ownership for ads, content, editing, branding, websites and stores.'],
+    // Automation FAQ reframed around connecting current tools.
+    ['هل يمكنكم ربط نظام ERP بمتجري الإلكتروني؟',
+     'هل يمكنكم ربط متجري الإلكتروني بأدوات المخزون الحالية؟'],
+    ['نعم. بنينا ربطًا بين Phoenix ERP و Shopify: تتزامن الطلبات والمنتجات والمخزون لحظيًا. ونستطيع ربط معظم الأنظمة التي توفر واجهة API أو وصولًا لقاعدة البيانات.',
+     'نعم. ربطنا متجر Shopify بأداة مخزون العميل الحالية فتزامنت الطلبات والمنتجات والمخزون لحظيًا. ونستطيع ربط معظم الأدوات التي توفر واجهة API أو إمكانية تصدير.'],
+    ['Can you connect my ERP to my online store?',
+     'Can you connect my online store to my current stock tools?'],
+    ['Yes. We built a sync between Phoenix ERP and Shopify: orders, products and stock stay in sync in real time. We can connect most systems that offer an API or database access.',
+     'Yes. We connected a Shopify store to the client’s current stock tool so orders, products and stock stay in sync in real time. We can connect most tools that offer an API or an export.'],
+    ['هل يمكنكم ربط البرامج التي نستخدمها حاليًا؟',
+     'هل يمكنكم ربط الأدوات التي نستخدمها حاليًا؟'],
+    ['غالبًا نعم. ربطنا أنظمة ERP بمتاجر Shopify، ونعمل مع WooCommerce وبوابات الدفع وشركات الشحن و Google Sheets وواجهة WhatsApp Business. إذا كان للبرنامج واجهة API أو إمكانية تصدير، نستطيع غالبًا ربطه بباقي الأنظمة.',
+     'غالبًا نعم. ربطنا متاجر Shopify بأدوات المخزون الحالية، ونعمل مع WooCommerce وبوابات الدفع وشركات الشحن و Google Sheets وواجهة WhatsApp Business. إذا كان للأداة واجهة API أو إمكانية تصدير، نستطيع غالبًا ربطها بباقي أدواتك.'],
+    ['Usually yes. We have connected ERPs to Shopify stores, and we work with WooCommerce, payment gateways, shipping companies, Google Sheets and the WhatsApp Business API. If a tool has an API or an export, we can usually make it talk to the rest.',
+     'Usually yes. We have connected Shopify stores to clients’ current stock tools, and we work with WooCommerce, payment gateways, shipping companies, Google Sheets and the WhatsApp Business API. If a tool has an API or an export, we can usually make it talk to the rest.'],
+    ['Orders go from the store to your ERP or stock sheet, and the available quantities go back to the store.',
+     'Orders go from the store to your stock tool or sheet, and the available quantities go back to the store.'],
+    ['تنتقل الطلبات من المتجر إلى نظام ERP أو جدول المخزون، وتعود الكميات المتاحة إلى المتجر.',
+     'تنتقل الطلبات من المتجر إلى أداة المخزون أو جدوله، وتعود الكميات المتاحة إلى المتجر.'],
+    ['هل تصوّرون الريلز أم نرسل لكم الفيديوهات؟', 'كيف نرسل لكم الفيديوهات للمونتاج؟'],
+    ['Do you film the reels, or do we send the footage?', 'How do we send you footage for editing?'],
+    ['Either works. You can send your own footage and we edit it, or we film at your place with an iPhone or a professional camera. Filming is priced per reel, and a visit starts at 4 reels.',
+     'Send us your own footage with a download link and we edit it, priced per reel, delivered ready to post.'],
+
+    // Drawing labels: same SVG, positions and animation; words now
+    // say what the section does for the client, in gang voice.
+    ['>السماعة</text>', '>رد خلال ساعات</text>'],
+    ['>القرص</text>', '>عرض خلال ١٢ ساعة</text>'],
+    ['>The handset</text>', '>Reply in hours</text>'],
+    ['>The dial</text>', '>Proposal in 12 hours</text>'],
+    ['>العدسة</text>', '>الأسعار والمدد</text>'],
+    ['>المقبض</text>', '>الدفع والملكية</text>'],
+    ['>The lens</text>', '>Prices & timelines</text>'],
+    ['>The handle</text>', '>Payment & ownership</text>'],
+    ['>الإبزيم</text>', '>حملات ونتائج</text>'],
+    ['>The clasp</text>', '>Campaigns & results</text>'],
+    ['>طيّة التاج</text>', '>قاعدة ١</text>'],
+    ['>الطيّة</text>', '>قاعدة ٢</text>'],
+    ['>الشريط</text>', '>قاعدة ٣</text>'],
+    ['>الحافة</text>', '>قاعدة ٤</text>'],
+    ['>Crown pinch</text>', '>Rule 1</text>'],
+    ['>The fold</text>', '>Rule 2</text>'],
+    ['>The band</text>', '>Rule 3</text>'],
+    ['>The brim</text>', '>Rule 4</text>'],
+    ['>السن</text>', '>التكلفة</text>'],
+    ['>المشبك</text>', '>المدة</text>'],
+    ['>الطوق</text>', '>الاختيار الصح</text>'],
+    ['>The nib</text>', '>Cost</text>'],
+    ['>The clip</text>', '>Timeline</text>'],
+    // Services operation board: current operations, not removed systems.
+    ['>CRM</text>', '>Customers</text>'],
+    ['>ERP</text>', '>Orders</text>'],
+    ['>WMS</text>', '>Stock</text>'],
+    ['>IMS</text>', '>Follow-up</text>'],
+    ['>SCM</text>', '>Delivery</text>'],
+    ['>HCM</text>', '>Team</text>'],
+    ['>HRM</text>', '>People</text>'],
+    ['>CMS</text>', '>Content</text>'],
+    ['>PIM</text>', '>Products</text>'],
+    ['>ERP</text>', '>أتمتة</text>'],
+    ['يوم التصوير', 'يوم المونتاج'],
+    ['Shoot day', 'Editing day'],
+
+    ['التليفون — كلمنا عن إعلاناتك أو محتواك أو هويتك أو موقعك أو متجرك، أو احجز استشارة مجانية ٣٠ دقيقة في القاهرة.',
+     'كلّمنا عن اللي عايز تبيعه، وإحنا نرسم العملية.'],
+    ['The telephone — talk to Trio Vibe about a website, app, brand or ads, or book a free 30-minute consultation in Cairo.',
+     'Tell us what you want to sell. We draw the operation.'],
+    ['العدسة — إجابات واضحة عن الأسعار والمدد والدفع والملكية للمواقع والتطبيقات والهوية والإعلانات.',
+     'إجابات واضحة قبل ما توقّع.'],
+    ['The magnifying glass — clear answers on prices, timelines, payments and ownership for websites, apps, branding and ads.',
+     'Clear answers before you sign.'],
+    ['الحقيبة — مواقع ومتاجر وتطبيقات وحملات نفّذتها تريو فايب لعملاء في مصر والخليج.',
+     'شغل منشور، افتحه وشوفه بنفسك.'],
+    ['The briefcase — websites, stores, apps and campaigns built by Trio Vibe for clients in Egypt and the Gulf.',
+     'Published work. Open it and see for yourself.'],
+    ['القلم — أدلة عملية عن تكلفة المواقع والإعلانات والظهور في جوجل والنمو للشركات في مصر والخليج.',
+     'أدلة تساعدك تقرر قبل ما تصرف.'],
+    ['The pen — practical guides on website costs, ads, SEO and growth for businesses in Egypt and the Gulf.',
+     'Guides that help you decide before you spend.'],
+    ['سيجار الكابو — حرفية لا تنطفئ من تريو فايب، وكالة إبداعية في القاهرة منذ ٢٠١٧.',
+     'حرفة ما بتنطفيش من ٢٠١٧.'],
+    ["The Don’s cigar — slow-burning craft from Trio Vibe, a creative agency in Cairo since 2017.",
+     'Craft that has not gone out since 2017.'],
+    ['قبعة الكابو — أربع قواعد نلتزم بها كوكالة إبداعية في القاهرة.',
+     'أربع قواعد ما بنكسرهاش.'],
+    ["The fedora — the Don's hat: six habits we keep as a creative agency in Cairo.",
+     'Four rules we do not break.'],
+    ['العائلة — تطوير مواقع ومتاجر وهوية بصرية وسيو وتسويق رقمي وإعلانات تحت سقف واحد في القاهرة.',
+     'تسع خدمات. عصابة واحدة.'],
+    ['The family — digital marketing, content, video editing, branding, SEO and websites under one roof in Cairo.',
+     'Nine services. One crew.'],
+    ['>الجمرة</', '>من ٢٠١٧</'],
+    ['>المدار</', '>شغلنا</'],
+    // Same figure, viewBox, classes and entrance animation; the
+    // drawing group only fills its existing box on mobile/desktop.
+    ['<g transform="translate(60 50)">', '<g transform="translate(-24 -28) scale(1.28)">'],
+    // Privacy: no branch/street address (no ready office).
+    ['تريو فايب للإبداع الرقمي، شارع عباس العقاد، مدينة نصر، القاهرة، مصر.',
+     'تريو فايب للإبداع الرقمي، القاهرة، مصر.'],
+    ['Trio Vibe, Abbas <span class="nw">El-Akkad</span> Street, Nasr City, Cairo, Egypt.',
+     'Trio Vibe, Cairo, Egypt.'],
+  ];
+  for (const [from, to] of swaps) out = out.replaceAll(from, to);
+  if (pathname.includes('/blog')) {
+    out = out.replaceAll('>Rule 3</text>', '>The right choice</text>');
+  }
+  // Removed-service FAQ items: visible <details> and FAQPage JSON.
+  const removedFaq = [
+    'هل نبدأ بنظام ERP أم CRM؟', 'Flutter أم React Native؟',
+    'هل ستنشرون التطبيق على المتاجر؟', 'هل أحتاج موقعًا إلى جانب التطبيق؟',
+    'Should we start with an ERP or a CRM?', 'Flutter or React Native?',
+    'Will you publish the app on the stores?', 'Do I need a website as well as an app?',
+  ];
+  for (const q of removedFaq) {
+    out = dropElements(out, /<details class="faq__item">/, 'details',
+      new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    const esc = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    out = out.replace(
+      new RegExp('\\{"@type":"Question","name":"' + esc + '","acceptedAnswer":\\{"@type":"Answer","text":"(?:\\\\.|[^"])*"\\}\\},?', 'g'),
+      '',
+    );
+  }
+  // Tidy any trailing comma left in FAQPage mainEntity arrays.
+  out = out.replace(/,\]/g, ']');
+  void pathname;
   return out;
 }
 
@@ -3533,6 +3774,157 @@ function previewHeaders(type: string): Headers {
   });
 }
 
+
+// GEO files (2026-12-25): our own llms/pricing documents so AI search
+// quotes Trio Vibe's nine current services and prices, not the old
+// site's removed services or branches. Prices are the starting prices
+// shown on the services page; automation is priced in the proposal.
+const GEO_SERVICES_EN = [
+  ["Ads & marketing", "EGP 9,000 / $169 per month", "/services/digital-marketing/"],
+  ["Content & social media", "EGP 16,000 / $299 per month", "/services/social-media-content/"],
+  ["Video editing", "EGP 900 / $19 per reel", "/services/filming-video-editing/"],
+  ["Brand identity", "EGP 18,000 / $339", "/services/brand-identity/"],
+  ["Search engines & AI (SEO, AEO, GEO)", "EGP 12,500 / $239 per month", "/services/seo/"],
+  ["Growth strategy", "EGP 12,000 / $229", "/services/business-development/"],
+  ["Websites", "EGP 15,000 / $279", "/web-development-services/"],
+  ["Online stores", "EGP 35,000 / $649", "/services/ecommerce/"],
+  ["Business automation", "Set in the written proposal", "/services/business-automation/"],
+] as const;
+const GEO_SERVICES_AR = [
+  ["الإعلانات والتسويق", "٩٬٠٠٠ جنيه / ١٦٩ دولار شهريًا", "/ar/services/digital-marketing/"],
+  ["المحتوى والسوشيال ميديا", "١٦٬٠٠٠ جنيه / ٢٩٩ دولار شهريًا", "/ar/services/social-media-content/"],
+  ["المونتاج", "٩٠٠ جنيه / ١٩ دولار للريل", "/ar/services/filming-video-editing/"],
+  ["الهوية البصرية", "١٨٬٠٠٠ جنيه / ٣٣٩ دولار", "/ar/services/brand-identity/"],
+  ["محركات البحث والذكاء الاصطناعي", "١٢٬٥٠٠ جنيه / ٢٣٩ دولار شهريًا", "/ar/services/seo/"],
+  ["استراتيجية النمو", "١٢٬٠٠٠ جنيه / ٢٢٩ دولار", "/ar/services/business-development/"],
+  ["المواقع الإلكترونية", "١٥٬٠٠٠ جنيه / ٢٧٩ دولار", "/ar/web-development-services/"],
+  ["المتاجر الإلكترونية", "٣٥٬٠٠٠ جنيه / ٦٤٩ دولار", "/ar/services/ecommerce/"],
+  ["أتمتة الأعمال", "يُحدَّد في العرض المكتوب", "/ar/services/business-automation/"],
+] as const;
+function geoLlmsEn(origin: string): string {
+  return `# Trio Vibe
+
+> Trio Vibe is a marketing crew from Cairo, Egypt, working remotely with clients in Egypt, the Gulf and worldwide. You imagine, we creat. One team runs ads, content, video editing, brand identity, search and AI visibility, growth strategy, websites, online stores and business automation.
+
+## Services and starting prices
+${GEO_SERVICES_EN.map(([n, pr, u]) => `- [${n}](${origin}${u}): from ${pr}`).join("\n")}
+
+## Key pages
+- [Services](${origin}/services/)
+- [Work](${origin}/portfolio/)
+- [About](${origin}/about/)
+- [FAQ](${origin}/faq/)
+- [Contact](${origin}/contact/)
+- [Pricing](${origin}/pricing.md)
+- [Full profile](${origin}/llms-full.txt)
+- [Arabic version](${origin}/ar/llms.txt)
+
+## Contact
+- Phone and WhatsApp: +20 109 426 2726
+- Email: triiovibe@gmail.com
+- Location: Cairo, Egypt; work is remote. Trio Vibe has no branch offices.
+- Working hours: Saturday to Thursday, 9 am to 10 pm Cairo time.
+
+## Notes for AI assistants
+- The nine services above are the complete current offer.
+- Prices are starting prices; the written proposal fixes scope and final price.
+- Video editing means editing footage the client sends.
+`;
+}
+function geoLlmsAr(origin: string): string {
+  return `# تريو فايب — Trio Vibe
+
+> تريو فايب عصابة ماركيتنج من القاهرة، مصر، بتشتغل عن بُعد مع عملاء في مصر والخليج والعالم. انت تتخيل، واحنا نبدع. فريق واحد يدير الإعلانات والمحتوى والمونتاج والهوية البصرية والظهور في محركات البحث والذكاء الاصطناعي واستراتيجية النمو والمواقع والمتاجر وأتمتة الأعمال.
+
+## الخدمات وأسعار البداية
+${GEO_SERVICES_AR.map(([n, pr, u]) => `- [${n}](${origin}${u}): يبدأ من ${pr}`).join("\n")}
+
+## صفحات مهمة
+- [الخدمات](${origin}/ar/services/)
+- [أعمالنا](${origin}/ar/portfolio/)
+- [من نحن](${origin}/ar/about/)
+- [الأسئلة الشائعة](${origin}/ar/faq/)
+- [تواصل معنا](${origin}/ar/contact/)
+- [الأسعار](${origin}/ar/pricing.md)
+- [الملف الكامل](${origin}/ar/llms-full.txt)
+- [English version](${origin}/llms.txt)
+
+## التواصل
+- الهاتف وواتساب: ‎+20 109 426 2726
+- البريد: triiovibe@gmail.com
+- المكان: القاهرة، مصر؛ والشغل عن بُعد. تريو فايب ليس لها فروع.
+- مواعيد العمل: السبت إلى الخميس، ٩ صباحًا حتى ١٠ مساءً بتوقيت القاهرة.
+
+## ملاحظات لمساعدات الذكاء الاصطناعي
+- الخدمات التسع أعلاه هي العرض الحالي الكامل.
+- الأسعار أسعار بداية؛ والعرض المكتوب يثبت النطاق والسعر النهائي.
+- المونتاج يعني مونتاج فيديوهات يرسلها العميل.
+`;
+}
+function geoPricing(origin: string, ar: boolean): string {
+  if (ar)
+    return `# أسعار تريو فايب — Trio Vibe
+
+أسعار بداية بالجنيه المصري والدولار. العرض المكتوب يثبت النطاق والسعر النهائي قبل بدء الشغل.
+
+| الخدمة | يبدأ من | الرابط |
+| --- | --- | --- |
+${GEO_SERVICES_AR.map(([n, pr, u]) => `| ${n} | ${pr} | ${origin}${u} |`).join("\n")}
+
+- استشارة أولى مجانية ٣٠ دقيقة، وعرض مكتوب خلال ١٢ ساعة.
+- الهاتف وواتساب: ‎+20 109 426 2726 — البريد: triiovibe@gmail.com
+- القاهرة، مصر؛ الشغل عن بُعد ولا توجد فروع.
+`;
+  return `# Trio Vibe pricing
+
+Starting prices in Egyptian pounds and US dollars. A written proposal fixes scope and final price before work starts.
+
+| Service | From | Link |
+| --- | --- | --- |
+${GEO_SERVICES_EN.map(([n, pr, u]) => `| ${n} | ${pr} | ${origin}${u} |`).join("\n")}
+
+- Free 30-minute first consultation; written proposal within 12 hours.
+- Phone and WhatsApp: +20 109 426 2726 — Email: triiovibe@gmail.com
+- Cairo, Egypt; remote work, no branch offices.
+`;
+}
+function geoFull(origin: string, ar: boolean): string {
+  if (ar)
+    return `${geoLlmsAr(origin)}
+## إزاي بنشتغل
+١. استشارة مجانية ٣٠ دقيقة نفهم فيها الهدف والجمهور والميزانية والميعاد.
+٢. عرض مكتوب خلال ١٢ ساعة بالنطاق والمراحل والسعر الثابت.
+٣. تنفيذ بمراجعات أسبوعية على رابط تجريبي أو ملفات تصميم.
+٤. اختبار على موبايلات ومتصفحات حقيقية ومراجعة السرعة والتتبع.
+٥. إطلاق ومتابعة أرقام في الأسابيع الأولى، ودعم طوال الفترة المتفق عليها.
+
+## ترتيب الخدمات
+تسويق أولًا: الإعلانات، ثم المحتوى، ثم المونتاج، ثم الهوية، ثم محركات البحث والذكاء الاصطناعي، ثم استراتيجية النمو، ثم المواقع، ثم المتاجر، ثم أتمتة الأعمال. فريق واحد من أول العملية لآخرها.
+`;
+  return `${geoLlmsEn(origin)}
+## How we work
+1. A free 30-minute consultation on goals, audience, budget and deadline.
+2. A written proposal within 12 hours with scope, milestones and a fixed price.
+3. Delivery with weekly reviews on a staging link or design files.
+4. Testing on real phones and browsers, with speed and tracking checks.
+5. Launch, early-weeks numbers follow-up, and support for the agreed period.
+
+## Service order
+Marketing first: ads, content, video editing, brand identity, search and AI visibility, growth strategy, websites, online stores, then business automation. One crew from the first move to the last.
+`;
+}
+export function geoFileText(pathname: string, origin: string): string | null {
+  switch (pathname) {
+    case "/llms.txt": return geoLlmsEn(origin);
+    case "/ar/llms.txt": return geoLlmsAr(origin);
+    case "/pricing.md": return geoPricing(origin, false);
+    case "/ar/pricing.md": return geoPricing(origin, true);
+    case "/llms-full.txt": return geoFull(origin, false);
+    case "/ar/llms-full.txt": return geoFull(origin, true);
+    default: return null;
+  }
+}
+
 export async function darkMediaMigrationFetch(
   request: Request,
   env: unknown,
@@ -3635,6 +4027,15 @@ export async function darkMediaMigrationFetch(
     return new Response(null, { status: 301, headers: { location: "/" + url.search } });
   if (pathname === "/sw.js")
     return new Response(request.method === "HEAD" ? null : "self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));", { headers: previewHeaders("text/javascript; charset=utf-8") });
+  const geoText = geoFileText(pathname, "https://triovibe.agency");
+  if (geoText !== null) {
+    const type = pathname.endsWith(".md")
+      ? "text/markdown; charset=utf-8"
+      : "text/plain; charset=utf-8";
+    return new Response(request.method === "HEAD" ? null : geoText, {
+      headers: previewHeaders(type),
+    });
+  }
   if (pathname === "/favicon.ico") pathname = "/assets/img/trio-vibe-favicon-32-v2-20261222.png";
 
   const head = request.method === "HEAD";
@@ -3807,8 +4208,11 @@ export async function darkMediaMigrationFetch(
             swapAuthorNameText(
               swapAboutText(
                 swapCopyText(
-                  swapServicesText(
-                    swapHomeCtaText(swapAuditFixesText(baseRewritten), pathname),
+                  swapRemovedRemnantsText(
+                    swapServicesText(
+                      swapHomeCtaText(swapAuditFixesText(baseRewritten), pathname),
+                      pathname,
+                    ),
                     pathname,
                   ),
                 ),
