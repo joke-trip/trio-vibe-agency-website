@@ -869,7 +869,7 @@ describe("audit fixes 2026-12-23", () => {
     expect(jsText).toContain("maxLean=W<820?16:30");
     expect(jsText.length).toBeGreaterThan(600000);
   });
-  it("hero lightened on home only: short copy, no rotating line, two buttons (2026-12-25)", async () => {
+  it("hero restored: rotating line and buttons original, mobile paragraph hidden (2026-12-25)", async () => {
     const hero =
       '<section class="hero" aria-labelledby="hero-t"><div class="wrap hero__in">' +
       '<p class="term term--ar" aria-hidden="true"><span class="term__p">&gt;</span> نبني الآن: <b data-type="[&quot;مواقع إلكترونية&quot;]">مواقع إلكترونية</b><i class="term__c"></i></p>' +
@@ -886,20 +886,19 @@ describe("audit fixes 2026-12-23", () => {
       "dark-media-exact/v4/pages/ar/about/index.html": home,
     });
     const html = (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env))?.text()) ?? "";
-    expect(html).not.toContain("نبني الآن");
-    expect(html).toContain("إعلاناتك ومحتواك ومونتاجك وهويتك وموقعك في إيد واحدة.");
-    expect(html).not.toContain("بدأنا في القاهرة وبنشتغل");
-    expect(html).toContain("تقييم ٥٫٠ على جوجل</span>");
-    expect(html).not.toContain("يرشّحوننا على فيسبوك");
-    expect(html).toContain("+١٥٠ مشروع منذ ٢٠١٧");
-    expect(html).toContain('class="link hero__work hero__work--small"');
-    expect(html.indexOf("hero__work--small")).toBeGreaterThan(html.indexOf("hero__trust"));
+    // Lightening reverted at Abdo direction: rotating line, full
+    // paragraph, trust claims and work link back in original places.
+    expect(html).toContain("نبني الآن");
+    expect(html).toContain("بدأنا في القاهرة وبنشتغل");
+    expect(html).toContain("يرشّحوننا على فيسبوك");
+    expect(html).toContain("+١٥٠ مشروع سلّمناه منذ ٢٠١٧");
+    expect(html).toContain('<a class="link hero__work" href="/ar/portfolio/">شاهد أعمالنا</a>');
+    expect(html.indexOf('class="link hero__work"')).toBeLessThan(html.indexOf('class="hero__trust"'));
     // Mobile-only polish (Abdo: «الموبايل بس»): paragraph hidden,
     // luxury slogan, equal side-by-side buttons — all inside the
     // max-width:820px block so desktop stays exactly as it was.
     expect(html).toContain("@media(max-width:820px){.hero--trio .hero__sub{display:none}");
-    expect(html).toContain(".hero--trio .hero__cta{display:flex;flex-wrap:nowrap;align-items:stretch;gap:10px;width:100%;min-width:0}");
-    expect(html).toContain(".hero--trio .hero__cta .btn{flex:1 1 0;min-width:0;min-height:56px");
+    expect(html).not.toContain(".hero--trio .hero__cta{display:flex;flex-wrap:nowrap");
     expect(html).toContain("linear-gradient(180deg,#ffd9a0 0%,#ff8a26 46%,#d96a35 100%)");
     const about = (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env))?.text()) ?? "";
     expect(about).toContain("نبني الآن");
