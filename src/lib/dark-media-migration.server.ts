@@ -900,7 +900,6 @@ export function swapAboutCleanText(text: string, pathname: string): string {
 const AUDIT_CSS =
   "<style data-trio-audit-fixes>" +
   ".sky{z-index:-2!important}" +
-  ".hero,.sec{background:linear-gradient(180deg,rgba(5,6,5,.38),rgba(5,6,5,.55))}" + +
   "main,.sec,.ftr{position:relative;z-index:0}" +
   ".wrap{position:relative;z-index:1}" +
   ".testi__card,.work-card,.post-card a,.why__item,.eo__i,.contact-quick a,.contact-list a,.contact-list .nolink{background-color:rgba(9,8,7,.92)!important}" +

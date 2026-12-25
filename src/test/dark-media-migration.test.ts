@@ -312,6 +312,12 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).toContain("12 إلى 2027 أما أو");
     expect(html).toContain("data-trio-audit-fixes");
     expect(html).toContain(".sky{z-index:-2!important}");
+    // No black veil over the night-city background (removed 2026-12-25).
+    expect(html).not.toContain("rgba(5,6,5,.38)");
+    expect(html).not.toContain("rgba(5,6,5,.55)");
+    expect(html).toContain("main,.sec,.ftr{position:relative;z-index:0}");
+    expect(html).toContain(".wrap{position:relative;z-index:1}");
+    expect(html).not.toContain("NaN");
     expect(html).not.toContain("data-trio-bg-spiral");
     const sw = await darkMediaMigrationFetch(new Request("https://preview.example/sw.js"), envWith({}));
     expect(sw?.status).toBe(200);
