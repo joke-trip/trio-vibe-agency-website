@@ -329,4 +329,40 @@ describe("audit fixes 2026-12-23", () => {
     const sw = await darkMediaMigrationFetch(new Request("https://preview.example/sw.js"), envWith({}));
     expect(sw?.status).toBe(200);
   });
+
+  it("matches proof section and case-shots to the current live original", async () => {
+    const shot = (n: number) =>
+      `<li data-reveal><figure><a href="/assets/img/proof/p${n}.webp" target="_blank" rel="noopener">` +
+      `<img src="/assets/img/proof/p${n}.webp" alt="p${n}" width="1000" height="400" loading="lazy"></a>` +
+      `<figcaption>old ${n}</figcaption></figure></li>`;
+    const page =
+      '<html lang="ar"><head></head><body><section class="sec" id="results"><div class="proof">' +
+      '<p class="sh__s">وافق عميلان على نشر نتائجهما. الأول سحر كوزمتكس، بأرقام ميتا وتيك توك والمتجر في أكتوبر ونوفمبر ٢٠٢٦. والثاني Jewellerycom، بأرقام ميتا في مارس وأبريل ٢٠٢٦. ولا ننشر أرقام أي عميل إلا بإذنه.</p>' +
+      `<ul class="proof__shots">${[1, 2, 3, 4, 5, 6].map(shot).join("")}</ul>` +
+      "</div></section></body></html>";
+    const env = envWith({ "dark-media-exact/v4/pages/ar/index.html": page });
+    const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
+    const html = (await res?.text()) ?? "";
+    expect(html).toContain("نتائج سحر كوزمتكس و Jewellerycom في ٢٠٢٦، منشورة بموافقتهما.");
+    expect(html).toContain("سحر كوزمتكس · شوبيفاي");
+    expect(html).toContain("٢٬٨٥٣ طلبًا");
+    expect(html).toContain("١٬٢٧٨ عملية شراء");
+    expect(html).toContain("أعلى عائد ١١٫٢٩ ضعف");
+    expect(html.match(/افتح الصورة كاملة/g)).toHaveLength(6);
+    expect(html).toContain('href="/assets/img/proof/p6.webp"');
+    expect(html).not.toContain("old 1");
+    // Numbers two columns on mobile, number above description.
+    expect(html).toContain(".proof__n{flex-direction:column;justify-content:flex-start}");
+    expect(html).toContain("@media(max-width:639px){.proof__nums{grid-template-columns:repeat(2,1fr)}");
+    // Proof-shots snap carousel on mobile, grid on desktop.
+    expect(html).toContain(".proof-shot{flex:0 0 min(80vw,340px);scroll-snap-align:start;padding:18px}");
+    expect(html).toContain("@media(min-width:800px){.proof__shots{grid-template-columns:repeat(3,minmax(0,1fr))}");
+    expect(html).toContain("proof-shots__ctl");
+    // Case-study composition cropped like the live original.
+    expect(html).toContain(".case-shots .browser{width:92%;margin-inline:auto}");
+    expect(html).toContain(
+      ".case-shots .browser--xl img{aspect-ratio:3/2;object-fit:cover;object-position:top}",
+    );
+    expect(html).toContain(".case-shots .phone{width:min(26%,300px);inset-inline-end:6%;bottom:0;z-index:2}");
+  });
 });

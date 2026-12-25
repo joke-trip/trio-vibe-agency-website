@@ -942,6 +942,47 @@ const AUDIT_CSS =
   "#work .work-card{flex:0 0 min(82vw,340px);scroll-snap-align:start}" +
   "#work .work-card--lg .work-card__media{height:auto}" +
   "}" +
+  // Proof section matched to the current live original (Abdo,
+  // 2026-12-25: «طابق القسمين مع الأصلي الحالي»). Numbers: two
+  // columns on mobile, big number above its description (the DOM
+  // already has dd first; column-reverse was flipping it). Proof
+  // shots: titled cards, horizontal snap carousel on mobile with
+  // arrows + counter (AUDIT_JS), three-column grid on desktop.
+  ".proof__n{flex-direction:column;justify-content:flex-start}" +
+  "@media(max-width:639px){.proof__nums{grid-template-columns:repeat(2,1fr)}" +
+  ".proof__n{padding:18px 16px;gap:8px}" +
+  ".proof__n dd{font-size:clamp(21px,6.2vw,30px)}" +
+  ".proof__n dt{font-size:13px;line-height:1.55}}" +
+  ".proof__shots{align-items:stretch}" +
+  ".proof-shot{display:flex;flex-direction:column;gap:10px;padding:20px;border:1px solid var(--line);border-radius:var(--r2);background:rgba(9,8,7,.92)}" +
+  ".proof-shot__eyebrow{margin:0;font-size:12.5px;font-weight:700;letter-spacing:.04em;color:#f17f21}" +
+  ".proof-shot__t{margin:0;font-size:clamp(24px,3vw,34px);line-height:1.15;color:var(--tx)}" +
+  ".proof-shot figure{margin:0}" +
+  ".proof-shot figcaption{margin-top:10px;color:var(--mu);font-size:13.5px;line-height:1.65}" +
+  ".proof-shot__open{margin-top:auto;color:#f17f21;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:4px}" +
+  ".proof-shots__ctl{display:none}" +
+  "@media(min-width:800px){.proof__shots{grid-template-columns:repeat(3,minmax(0,1fr))}" +
+  ".proof__shots .is-wide{grid-column:auto}}" +
+  "@media(max-width:799px){" +
+  ".proof__shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin-inline:calc(-1*var(--g));padding-inline:var(--g);scroll-padding-inline:var(--g);padding-bottom:4px}" +
+  ".proof__shots::-webkit-scrollbar{display:none}" +
+  ".proof-shot{flex:0 0 min(80vw,340px);scroll-snap-align:start;padding:18px}" +
+  ".proof-shots__ctl{display:flex;align-items:center;gap:14px;margin-top:14px}" +
+  ".proof-shots__btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);background:rgba(9,8,7,.92);color:var(--tx);font-size:18px;cursor:pointer}" +
+  ".proof-shots__count{color:var(--mu);font-size:13.5px;direction:ltr}" +
+  "}" +
+  // Case-study composition matched to the current live original:
+  // browser frame ~92% of the wrap at ~1.45:1, screenshot fills the
+  // width and is cropped vertically (top kept), phone mockup ~28%
+  // of the frame over its bottom inline-end, extending slightly
+  // below. Applies to all 38 case pages; images undistorted.
+  ".case-shots{padding-bottom:34px}" +
+  ".case-shots .browser{width:92%;margin-inline:auto}" +
+  ".case-shots .browser--xl img{aspect-ratio:3/2;object-fit:cover;object-position:top}" +
+  ".case-shots .phone{width:min(26%,300px);inset-inline-end:6%;bottom:0;z-index:2}" +
+  "@media(max-width:639px){.case-shots .browser{width:94%}" +
+  ".case-shots .browser--xl img{aspect-ratio:1.7}" +
+  ".case-shots .phone{width:24%;inset-inline-end:5%}}" +
   "</style>";
 const AUDIT_JS =
   "<script data-trio-audit-fixes>(function(){try{" +
@@ -955,7 +996,138 @@ const AUDIT_JS =
   "function reveal(){document.querySelectorAll('[data-reveal]:not(.is-in)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top<innerHeight*.92&&r.bottom>0)el.classList.add('is-in');});}" +
   "addEventListener('scroll',reveal,{passive:true});addEventListener('resize',reveal,{passive:true});" +
   "setTimeout(reveal,600);setTimeout(reveal,1600);reveal();" +
+  // Proof-shots carousel controls (mobile): arrows + n/6 counter,
+  // mirroring the live original. Controls hide on desktop via CSS.
+  "var track=document.querySelector('.proof__shots');" +
+  "if(track&&track.children.length>1&&!document.querySelector('.proof-shots__ctl')){" +
+  "var ar=document.documentElement.lang==='ar';" +
+  "var ctl=document.createElement('div');ctl.className='proof-shots__ctl';" +
+  "var prev=document.createElement('button');prev.type='button';prev.className='proof-shots__btn';prev.textContent=ar?'›':'‹';prev.setAttribute('aria-label',ar?'السابق':'Previous');" +
+  "var next=document.createElement('button');next.type='button';next.className='proof-shots__btn';next.textContent=ar?'‹':'›';next.setAttribute('aria-label',ar?'التالي':'Next');" +
+  "var count=document.createElement('span');count.className='proof-shots__count';" +
+  "var total=track.children.length;" +
+  "function step(){var c=track.children[0];return c?c.getBoundingClientRect().width+14:track.clientWidth;}" +
+  "function idx(){return Math.min(total,Math.max(1,Math.round(Math.abs(track.scrollLeft)/step())+1));}" +
+  "function paint(){count.textContent=idx()+' / '+total;}" +
+  "var dir=ar?-1:1;" +
+  "next.addEventListener('click',function(){track.scrollBy({left:dir*step(),behavior:'smooth'});});" +
+  "prev.addEventListener('click',function(){track.scrollBy({left:-dir*step(),behavior:'smooth'});});" +
+  "track.addEventListener('scroll',function(){requestAnimationFrame(paint);},{passive:true});" +
+  "ctl.appendChild(prev);ctl.appendChild(next);ctl.appendChild(count);" +
+  "track.parentNode.insertBefore(ctl,track.nextSibling);paint();}" +
   "}catch(e){}})();</script>";
+
+// Proof section content matched to the current live original
+// (2026-12-25): short intro, titled proof-shot cards with eyebrow,
+// headline, screenshot, description and an open-full-image link.
+// Titles/descriptions are the live original's own text (fetched
+// 2026-12-25; descriptions match the existing figcaptions). Image
+// URLs are preserved from the page itself. Runs after the Arabic
+// numeral conversion so the live Arabic-Indic numerals stay literal.
+const PROOF_SHOTS_AR: Array<[string, string, string]> = [
+  [
+    "سحر كوزمتكس · شوبيفاي",
+    "٢٬٨٥٣ طلبًا",
+    "شوبيفاي، من ١ إلى ١٦ نوفمبر ٢٠٢٦: ٢٬٨٥٣ طلبًا ومبيعات ١٫٦١ مليون جنيه، بزيادة ١٤٦٪ في الطلبات و١٣٧٪ في المبيعات عن الـ١٦ يومًا السابقة.",
+  ],
+  [
+    "سحر كوزمتكس · تيك توك",
+    "١٬٢٧٨ عملية شراء",
+    "تيك توك، من ١ إلى ٨ نوفمبر ٢٠٢٦: ١٬٢٧٨ عملية شراء من الموقع بقيمة ٦٦٤٬٧٤٧ جنيه من إنفاق ٥٢٬٧٣٨ جنيه، بعائد ١٢٫٦ ضعف.",
+  ],
+  [
+    "سحر كوزمتكس · تيك توك",
+    "٣٣٥ عملية شراء",
+    "تيك توك، يوم واحد، ٥ نوفمبر ٢٠٢٦: ٣٣٥ عملية شراء من الموقع بقيمة ١٧٢٬٧٣٢ جنيه من إنفاق ١٢٬٠٣٧ جنيه، بعائد ١٤٫٣٥ ضعف.",
+  ],
+  [
+    "سحر كوزمتكس · ميتا",
+    "٧٣٦ عملية شراء",
+    "ميتا، من ١٦ أكتوبر إلى ٩ نوفمبر ٢٠٢٦: ٧٣٦ عملية شراء من الموقع بقيمة ٤٤٨٬١٨١ جنيه من إنفاق ٥٢٬٦٩٧ جنيه، بعائد ٨٫٥ ضعف.",
+  ],
+  [
+    "سحر كوزمتكس · تيك توك",
+    "عائد ٢٤٫٦٧ ضعف",
+    "تيك توك، يوم واحد، ٢٦ أكتوبر ٢٠٢٦: مشتريات من الموقع بقيمة ٤٠٬٤٠٦ جنيه من إنفاق ١٬٦٣٨ جنيه، بعائد ٢٤٫٦٧ ضعف وتكلفة ٢٢٫٧٥ جنيه للشراء.",
+  ],
+  [
+    "Jewellerycom · ميتا",
+    "أعلى عائد ١١٫٢٩ ضعف",
+    "ميتا، مارس وأبريل ٢٠٢٦: ٢٦ عملية شراء من الموقع بقيمة ٦٣٬١٩١ جنيه من إنفاق ٦٬٠٢٦ جنيه في حملة واحدة، بعائد ١٠٫٤٩ ضعف، و٥٥ عملية شراء بقيمة ٤٨٬٦٧٦ جنيه في حملة أخرى، وأعلى عائد ١١٫٢٩ ضعف.",
+  ],
+];
+const PROOF_SHOTS_EN: Array<[string, string, string]> = [
+  [
+    "Sehr Cosmetics · Shopify",
+    "2,853 orders",
+    "Shopify, 1 to 16 November 2026: 2,853 orders and EGP 1.61 million in sales, 146% more orders and 137% more sales than the 16 days before.",
+  ],
+  [
+    "Sehr Cosmetics · TikTok",
+    "1,278 purchases",
+    "TikTok Ads, 1 to 8 November 2026: 1,278 website purchases worth EGP 664,747 from EGP 52,738 spent, a 12.6 return.",
+  ],
+  [
+    "Sehr Cosmetics · TikTok",
+    "335 purchases",
+    "TikTok Ads, one day, 5 November 2026: 335 website purchases worth EGP 172,732 from EGP 12,037 spent, a 14.35 return.",
+  ],
+  [
+    "Sehr Cosmetics · Meta",
+    "736 purchases",
+    "Meta Ads, 16 October to 9 November 2026: 736 website purchases worth EGP 448,181 from EGP 52,697 spent, an 8.5 return.",
+  ],
+  [
+    "Sehr Cosmetics · TikTok",
+    "24.67x return",
+    "TikTok Ads, one day, 26 October 2026: EGP 40,406 in website purchases from EGP 1,638 spent, a 24.67 return at EGP 22.75 per purchase.",
+  ],
+  [
+    "Jewellerycom · Meta",
+    "11.29x best return",
+    "Meta Ads, March and April 2026: 26 website purchases worth EGP 63,191 from EGP 6,026 spent on one campaign, a 10.49 return, 55 purchases worth EGP 48,676 on another, and a best return of 11.29.",
+  ],
+];
+
+export function swapProofMatchText(text: string, isAr: boolean): string {
+  if (!text.includes('class="proof__shots"') || text.includes("proof-shot__eyebrow"))
+    return text;
+  let out = text;
+  out = isAr
+    ? out.replace(
+        "وافق عميلان على نشر نتائجهما. الأول سحر كوزمتكس، بأرقام ميتا وتيك توك والمتجر في أكتوبر ونوفمبر 2026. والثاني Jewellerycom، بأرقام ميتا في مارس وأبريل 2026. ولا ننشر أرقام أي عميل إلا بإذنه.",
+        "نتائج سحر كوزمتكس و Jewellerycom في ٢٠٢٦، منشورة بموافقتهما.",
+      )
+    : out.replace(
+        "Two clients agreed to publish their results. Sehr Cosmetics shared its Meta, TikTok and store numbers for October and November 2026, and Jewellerycom its Meta numbers for March and April 2026. We publish a client’s numbers only with that client’s permission.",
+        "Sehr Cosmetics and Jewellerycom in 2026, published with their permission.",
+      );
+  const shots = isAr ? PROOF_SHOTS_AR : PROOF_SHOTS_EN;
+  const openLabel = isAr ? "افتح الصورة كاملة" : "Open the full screenshot";
+  out = out.replace(
+    /<ul class="proof__shots">([\s\S]*?)<\/ul>/,
+    (whole, inner: string) => {
+      const items = [...inner.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)];
+      if (items.length !== shots.length) return whole;
+      const cards = items.map((item, i) => {
+        const href = item[1].match(/<a href="([^"]+)"/)?.[1] ?? "";
+        const img = item[1].match(/<img [^>]*>/)?.[0] ?? "";
+        if (!href || !img) return item[0];
+        const [eyebrow, title, desc] = shots[i];
+        return (
+          `<li class="proof-shot" data-reveal style="--d:${i % 2}">` +
+          `<p class="proof-shot__eyebrow">${eyebrow}</p>` +
+          `<h3 class="proof-shot__t">${title}</h3>` +
+          `<figure><a href="${href}" target="_blank" rel="noopener">${img}</a>` +
+          `<figcaption>${desc}</figcaption></figure>` +
+          `<a class="proof-shot__open" href="${href}" target="_blank" rel="noopener">${openLabel}</a></li>`
+        );
+      });
+      return `<ul class="proof__shots">${cards.join("")}</ul>`;
+    },
+  );
+  return out;
+}
 
 export function swapAuditFixesText(text: string): string {
   let out = text;
@@ -988,6 +1160,7 @@ export function swapAuditFixesText(text: string): string {
       .replaceAll("٬", ",")
       .replaceAll("٫", ".");
   }
+  out = swapProofMatchText(out, isAr);
   if (out.includes("</head>") && !out.includes("data-trio-audit-fixes"))
     out = out.replace("</head>", `${AUDIT_CSS}</head>`);
   if (out.includes("</body>") && !out.includes("<script data-trio-audit-fixes>"))
