@@ -1280,6 +1280,458 @@ export function swapHomeCtaText(text: string, pathname: string): string {
   return text.replace(/<section class="cta-band">[\s\S]*?<\/section>\s*/, "");
 }
 
+
+// Services removal + marketing-first reorder (Abdo, 2026-12-25:
+// «اعتمد ترتيب الماركيتنج ده ونفذ» — a marketing company, marketing
+// work first). Removed: web apps & systems, ERP/CRM systems, mobile
+// apps. Filming & editing becomes editing only. Approved order:
+// ads/marketing, content/social, editing, brand identity, SEO/AI,
+// growth strategy, websites, online stores, automation. Past-work
+// articles, case studies and testimonials stay as a record; only
+// their links/CTAs to removed services are dropped or retargeted.
+// Editing price stays as already listed (EGP 900/reel); filming
+// prices are removed.
+const SERVICE_ORDER = [
+  "digital-marketing",
+  "social-media-content",
+  "filming-video-editing",
+  "brand-identity",
+  "seo",
+  "business-development",
+  "web-development-services",
+  "ecommerce",
+  "business-automation",
+];
+const REMOVED_SERVICES = new Set([
+  "web-app-development-services",
+  "erp-crm-business-systems",
+  "app-development",
+]);
+function serviceSlug(href: string): string {
+  const m = href.match(/\/(?:services\/)?([a-z-]+)\/?(?:[?#].*)?$/);
+  return m ? m[1] : "";
+}
+// Balanced element spans for a tag whose opening tag matches `open`.
+function elementSpans(
+  html: string,
+  open: RegExp,
+  tag: string,
+): Array<[number, number]> {
+  const spans: Array<[number, number]> = [];
+  const tagRe = new RegExp(`<${tag}(?:\\s[^>]*)?>|</${tag}>`, "g");
+  let m: RegExpExecArray | null;
+  const openRe = new RegExp(open.source, "g");
+  while ((m = openRe.exec(html))) {
+    let depth = 0;
+    tagRe.lastIndex = m.index;
+    let t: RegExpExecArray | null;
+    let end = -1;
+    while ((t = tagRe.exec(html))) {
+      if (t[0].startsWith("</")) {
+        depth--;
+        if (depth === 0) { end = tagRe.lastIndex; break; }
+      } else if (!t[0].endsWith("/>")) depth++;
+    }
+    if (end > 0) {
+      spans.push([m.index, end]);
+      openRe.lastIndex = end;
+    }
+  }
+  return spans;
+}
+function directLiSpans(inner: string): Array<[number, number]> {
+  const spans: Array<[number, number]> = [];
+  const re = /<li(?:\s[^>]*)?>|<\/li>/g;
+  let depth = 0;
+  let start = -1;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(inner))) {
+    if (m[0].startsWith("</")) {
+      depth--;
+      if (depth === 0 && start >= 0) spans.push([start, re.lastIndex]);
+    } else {
+      if (depth === 0) start = m.index;
+      depth++;
+    }
+  }
+  return spans;
+}
+function renameEditingRow(li: string): string {
+  return li
+    .replaceAll("التصوير والمونتاج", "المونتاج")
+    .replaceAll("Filming &amp; editing", "Video editing")
+    .replaceAll("Filming & editing", "Video editing")
+    .replace(
+      "نصوّر في مكانك بالآيفون أو بكاميرا احترافية. ثم نمنتج الفيديو بكتابة متحركة ومؤثرات صوتية، وبالمقاس المناسب لكل منصة: طولي للريلز والستوري، وعرضي ليوتيوب والشاشات.",
+      "ترسل لنا الفيديوهات ونمنتجها بكتابة متحركة ومؤثرات صوتية، وبالمقاس المناسب لكل منصة: طولي للريلز والستوري، وعرضي ليوتيوب والشاشات.",
+    )
+    .replace(
+      "We film at your place with an iPhone or a professional camera. Then we edit with moving text and sound effects, in the right size for each platform: vertical for reels and stories, wide for YouTube and screens.",
+      "Send us your videos and we edit them with moving text and sound effects, in the right size for each platform: vertical for reels and stories, wide for YouTube and screens.",
+    )
+    .replaceAll("١٬٢٠٠ جنيه", "٩٠٠ جنيه")
+    .replaceAll("EGP 1,200", "EGP 900")
+    .replaceAll("٢٩ دولار", "١٩ دولار")
+    .replaceAll("$29", "$19");
+}
+// Reorder/drop/rename the direct <li> service items of a list.
+function reorderServiceLis(listHtml: string): string {
+  const openEnd = listHtml.indexOf(">") + 1;
+  const closeStart = listHtml.lastIndexOf("</ul>");
+  if (openEnd <= 0 || closeStart < 0) return listHtml;
+  const inner = listHtml.slice(openEnd, closeStart);
+  const spans = directLiSpans(inner);
+  if (spans.length < 2) return listHtml;
+  type Item = { slug: string; html: string; idx: number };
+  const items: Item[] = [];
+  let known = 0;
+  spans.forEach(([s, e], idx) => {
+    const li = inner.slice(s, e);
+    const href = li.match(/href="([^"]+)"/)?.[1] ?? "";
+    const slug = serviceSlug(href);
+    if (SERVICE_ORDER.includes(slug) || REMOVED_SERVICES.has(slug)) known++;
+    items.push({ slug, html: li, idx });
+  });
+  if (known < 2) return listHtml;
+  const kept = items
+    .filter((it) => !REMOVED_SERVICES.has(it.slug))
+    .sort((a, b) => {
+      const ai = SERVICE_ORDER.indexOf(a.slug);
+      const bi = SERVICE_ORDER.indexOf(b.slug);
+      const av = ai < 0 ? 99 : ai;
+      const bv = bi < 0 ? 99 : bi;
+      return av - bv || a.idx - b.idx;
+    })
+    .map((it, i) => {
+      let li = it.slug === "filming-video-editing" ? renameEditingRow(it.html) : it.html;
+      li = li.replace(/style="--d:\d+"/, `style="--d:${i + 1}"`);
+      return li;
+    });
+  return listHtml.slice(0, openEnd) + kept.join("") + listHtml.slice(closeStart);
+}
+function reorderServiceLists(html: string, open: RegExp): string {
+  const spans = elementSpans(html, open, "ul");
+  let out = html;
+  for (let i = spans.length - 1; i >= 0; i--) {
+    const [s, e] = spans[i];
+    out = out.slice(0, s) + reorderServiceLis(out.slice(s, e)) + out.slice(e);
+  }
+  return out;
+}
+// Drop balanced elements whose opening tag matches and whose inner
+// HTML contains `needle` (faq groups, calculator labels/chips).
+function dropElements(html: string, open: RegExp, tag: string, needle: RegExp): string {
+  const spans = elementSpans(html, open, tag);
+  let out = html;
+  for (let i = spans.length - 1; i >= 0; i--) {
+    const [s, e] = spans[i];
+    if (needle.test(out.slice(s, e))) out = out.slice(0, s) + out.slice(e);
+  }
+  return out;
+}
+const SERVICE_TEXT_SWAPS: Array<[string, string]> = [
+  // Titles / meta / structured-data descriptions (marketing first).
+  ["شركة تصميم مواقع وتطبيقات في مصر | تريو فايب", "شركة تسويق رقمي ومحتوى وإعلانات في مصر | تريو فايب"],
+  ["Web Development &amp; Apps Company in Egypt | Trio Vibe", "Digital Marketing, Content &amp; Ads Company in Egypt | Trio Vibe"],
+  ["Web Development & Apps Company in Egypt | Trio Vibe", "Digital Marketing, Content & Ads Company in Egypt | Trio Vibe"],
+  ["مواقع تبدأ من ١٥٬٠٠٠ جنيه، وتطبيقات موبايل، وأنظمة ERP و CRM، وإعلانات تجلب العملاء.", "إعلانات ومحتوى ومونتاج وهوية بصرية تجلب العملاء، ومواقع ومتاجر تبدأ من ١٥٬٠٠٠ جنيه."],
+  ["Websites from $279, mobile apps, ERP and CRM systems, and ads that bring customers.", "Ads, content, video editing and brand identity that bring customers, plus websites and stores from $279."],
+  ["خدمات تريو فايب: مواقع وتطبيقات وهوية بصرية وتسويق رقمي", "خدمات تريو فايب: إعلانات ومحتوى ومونتاج وهوية بصرية وتسويق رقمي"],
+  ["Services: Web, Apps, Branding &amp; Marketing | Trio Vibe", "Services: Ads, Content, Editing, Branding &amp; Marketing | Trio Vibe"],
+  ["Services: Web, Apps, Branding & Marketing | Trio Vibe", "Services: Ads, Content, Editing, Branding & Marketing | Trio Vibe"],
+  ["حاسبة تكلفة تصميم موقع أو متجر أو تطبيق | تريو فايب", "حاسبة تكلفة تصميم موقع أو متجر | تريو فايب"],
+  ["اختر نوع مشروعك وما يحتاجه، واعرف السعر المبدئي ومدة التنفيذ فورًا: مواقع ومتاجر وأنظمة ERP وتطبيقات، وبدون تسجيل.", "اختر نوع مشروعك وما يحتاجه، واعرف السعر المبدئي ومدة التنفيذ فورًا: مواقع ومتاجر، وبدون تسجيل."],
+  // Hero / intro lines.
+  ["وكالة تطوير مواقع وتطبيقات وهوية بصرية وتسويق رقمي في القاهرة", "وكالة تسويق رقمي ومحتوى وإعلانات وهوية بصرية في القاهرة"],
+  ["فريق واحد يصمم هويتك ويبني موقعك أو نظامك بكود خاص ويدير الإعلانات التي تجلب له العملاء.", "فريق واحد يدير إعلاناتك ومحتواك، ويصمم هويتك ويبني موقعك بكود خاص، فتجلب الإعلانات العملاء إلى مكان جاهز لاستقبالهم."],
+  ["نصمّم ونبني المواقع والمتاجر الإلكترونية وتطبيقات الويب والموبايل وأنظمة الشركات والهويات البصرية. وندير أيضًا الإعلانات على ميتا وجوجل وتيك توك، ومحتوى", "ندير الإعلانات على ميتا وجوجل وتيك توك، ومحتوى"],
+  ["We design and build websites, online stores, web and mobile apps, business systems and brand identities. We also run ads on Meta, Google and TikTok, manage social", "We run ads on Meta, Google and TikTok, manage social"],
+  // Footer / about identity line.
+  ["في الهوية البصرية والمواقع والأنظمة المبنية بكود خاص والتسويق الرقمي.", "في التسويق الرقمي والمحتوى والمونتاج والهوية البصرية والمواقع والمتاجر الإلكترونية."],
+  ["on brand identity, custom-coded websites and business systems, and digital marketing.", "on digital marketing, content, video editing, brand identity, websites and online stores."],
+  // Discount banner list.
+  ["المواقع والمتاجر وتطبيقات الويب والأنظمة وتطبيقات الموبايل والهوية البصرية واستراتيجية النمو والإعلانات و SEO.", "الإعلانات والمحتوى والمونتاج والهوية البصرية واستراتيجية النمو والمواقع والمتاجر و SEO."],
+  // FAQ / guarantee / pricing mentions.
+  ["وتطبيقات الويب المخصصة من ٤٥٬٠٠٠ جنيه.", ""],
+  ["and custom web apps from $829.", ""],
+  ["أما نظام ERP الكامل أو المنصة الكبيرة فيبدأ العمل فيهما بمرحلة تحليل مدفوعة.", "أما المشاريع الكبيرة فيبدأ العمل فيها بمرحلة تحليل مدفوعة."],
+  ["A full ERP or a large platform starts with a paid discovery phase.", "Large projects start with a paid discovery phase."],
+  // Services-page specialty groups.
+  ["مواقع وتطبيقات تصمد بعد الإطلاق.", "مواقع ومتاجر تصمد بعد الإطلاق."],
+  ["Websites and apps that hold up after launch.", "Websites and stores that hold up after launch."],
+  ["صفحات هبوط ومواقع شركات ومتاجر وتطبيقات ويب وموبايل. يكتب كودها مطوّرونا ونختبرها على هواتف حقيقية، ثم نسلّمها لك بكل الصلاحيات.", "صفحات هبوط ومواقع شركات ومتاجر إلكترونية. يكتب كودها مطوّرونا ونختبرها على هواتف حقيقية، ثم نسلّمها لك بكل الصلاحيات."],
+  ["Landing pages, company sites, stores, web apps and mobile apps. Written by our own developers, tested on real phones and handed over with every key.", "Landing pages, company sites and online stores. Written by our own developers, tested on real phones and handed over with every key."],
+  ["نظام واحد بدلًا من خمسة ملفات.", "أدواتك تعمل معًا بدلًا من خمسة ملفات."],
+  ["ERP و CRM والمخزون والموارد البشرية والمحتوى في نظام واحد متصل بموقعك ومتجرك وإعلاناتك.", "نربط أدواتك الحالية بموقعك ومتجرك وإعلاناتك، فيصل الطلب والعميل المحتمل إلى الشخص المسؤول دون نقل يدوي."],
+  ["خزنة الأنظمة — العملاء والحسابات والمخزون والمحتوى في منظومة واحدة", "أتمتة الأعمال — الطلبات والعملاء والمتابعة دون نقل يدوي"],
+  // Order-flow steps (CRM/ERP steps become automation steps).
+  ["نظام CRM يحفظ العميل ويسجّل الحملة التي جاءت به.", "العميل المحتمل يُحفظ تلقائيًا مع الحملة التي جاءت به."],
+  ["نظام ERP يصدر الفاتورة ويسجّل الإيراد.", "الفاتورة تصدر وتُسجَّل تلقائيًا في أدواتك."],
+  ["بيع مسجّل في CRM", "بيع مسجّل تلقائيًا"],
+  ["مواقع وتطبيقات", "مواقع ومتاجر"],
+  ["Websites and apps", "Websites and stores"],
+  ["نظام واحد", "أتمتة تربط أدواتك"],
+  ["مسجّل في CRM", "مسجّل تلقائيًا"],
+  ["recorded in CRM", "recorded automatically"],
+  ['<a href="/ar/services/">أنظمة ERP و CRM', '<a href="/ar/services/business-automation/">أتمتة الأعمال'],
+  ['<a href="/services/">ERP, CRM &amp; business systems', '<a href="/services/business-automation/">Automation'],
+  ["web development, mobile apps, branding, SEO and digital marketing", "digital marketing, content, video editing, branding, SEO and websites"],
+  ["تطوير مواقع وتطبيقات وهوية بصرية وسيو وتسويق رقمي", "تسويق رقمي ومحتوى ومونتاج وهوية بصرية وسيو ومواقع"],
+  ["One system instead of five spreadsheets.", "Your tools working together instead of five spreadsheets."],
+  ["ERP, CRM, inventory, HR and content in one system, wired to your website, store and ads.", "We wire your current tools to your website, store and ads, so orders and leads reach the right person with no manual copying."],
+  ["The systems vault — customers, accounts, stock and content in one system", "Business automation — orders, customers and follow-up with no manual copying"],
+  ["Logged in the CRM", "Logged automatically"],
+  ["The CRM saves the customer and tags the campaign that brought them.", "The lead is saved automatically with the campaign that brought them."],
+  ["The ERP issues the invoice and books the revenue.", "The invoice is issued and booked automatically in your tools."],
+  ["Stock drops in the inventory system and the warehouse gets a pick list.", "Stock drops automatically and the warehouse gets a pick list."],
+  ["المخزون ينقص تلقائيًا، والمستودع يستلم قائمة تجهيز.", "المخزون ينقص تلقائيًا، والمستودع يستلم قائمة تجهيز."],
+  ["الاثنان متاحان. ترسل لنا الفيديوهات ونحن نمنتجها، أو نصوّر عندك بالآيفون أو بكاميرا احترافية. والتصوير بسعر لكل ريل، والزيارة تبدأ من ٤ ريلز.", "ترسل لنا الفيديوهات ونحن نمنتجها بسعر لكل ريل، وتسلّم جاهزة للنشر."],
+  ["Both are available. You send us the footage and we edit it, or we film at your place with an iPhone or a professional camera. Filming is priced per reel, and a visit starts at 4 reels.", "You send us the footage and we edit it, priced per reel, delivered ready to post."],
+  ["Filming and editing for a real estate developer", "Video editing for a real estate developer"],
+  ["Both work. You send us your own footage and we edit it, or we film at your place with an iPhone or a professional camera. Filming is priced per reel, and a visit starts at 4 reels.", "You send us your own footage and we edit it, priced per reel, delivered ready to post."],
+  // Editing rename in remaining marketing copy.
+  ["التصوير والمونتاج", "المونتاج"],
+  ["تصوير ومونتاج", "مونتاج"],
+  ["Filming &amp; editing", "Video editing"],
+  ["Filming & editing", "Video editing"],
+  ["Filming and video editing", "Video editing"],
+];
+export function swapServicesText(text: string, pathname: string): string {
+  let out = text;
+  const isAr = pathname.startsWith("/ar");
+  // Sitemap: drop removed service URLs.
+  if (pathname === "/sitemap.xml") {
+    return out.replace(/<url>[\s\S]*?<\/url>/g, (block) =>
+      [...REMOVED_SERVICES].some((s) => block.includes(`/${s}/`)) ? "" : block,
+    );
+  }
+  // Service lists everywhere: home/services/other-services rows,
+  // footer column, specialty link lists.
+  out = reorderServiceLists(out, /<ul class="svc-index[^"]*">/);
+  out = reorderServiceLists(out, /<ul class="disc__links">/);
+  const footerAt = out.search(/<footer[\s>]/);
+  if (footerAt >= 0) {
+    out =
+      out.slice(0, footerAt) +
+      reorderServiceLists(out.slice(footerAt), /<ul>/);
+  }
+  // FAQ groups for removed services; remaining groups marketing-first.
+  {
+    const spans = elementSpans(out, /<div class="faq-group">/, "div");
+    if (spans.length > 2) {
+      const groups = spans.map(([s, e], idx) => {
+        const html = out.slice(s, e);
+        const href = html.match(/<h2[^>]*><a href="([^"]+)"/)?.[1] ?? "";
+        return { slug: serviceSlug(href), html, idx, s, e };
+      });
+      const kept = groups
+        .filter((g) => !REMOVED_SERVICES.has(g.slug))
+        .sort((a, b) => {
+          const av = a.slug === "" ? -1 : SERVICE_ORDER.indexOf(a.slug);
+          const bv = b.slug === "" ? -1 : SERVICE_ORDER.indexOf(b.slug);
+          return (av < 0 ? 99 : av) - (bv < 0 ? 99 : bv) || a.idx - b.idx;
+        });
+      const first = spans[0][0];
+      const last = spans[spans.length - 1][1];
+      const between = out.slice(first, last);
+      // Only rebuild when groups are contiguous siblings.
+      if (!between.replace(/<div class="faq-group">[\s\S]*?(?=<div class="faq-group">|$)/g, "").trim())
+        out = out.slice(0, first) + kept.map((g) => g.html).join("") + out.slice(last);
+      else
+        for (let i = spans.length - 1; i >= 0; i--)
+          if (REMOVED_SERVICES.has(groups[i].slug))
+            out = out.slice(0, spans[i][0]) + out.slice(spans[i][1]);
+    }
+  }
+  // Contact-form service options: drop removed, marketing-first.
+  out = out.replace(/<select[^>]*>[\s\S]*?<\/select>/g, (sel) => {
+    if (!sel.includes('value="digital_marketing"')) return sel;
+    const optOrder = [
+      "digital_marketing", "social_content", "filming", "brand_identity",
+      "seo", "business_development", "web_development", "ecommerce",
+      "workflow_automation", "other",
+    ];
+    const opts = [...sel.matchAll(/<option[^>]*value="([^"]*)"[^>]*>[\s\S]*?<\/option>/g)];
+    const kept = opts
+      .filter((o) => !["web_app", "business_systems", "app_development"].includes(o[1]))
+      .sort((a, b) => optOrder.indexOf(a[1]) - optOrder.indexOf(b[1]));
+    const open = sel.slice(0, sel.indexOf(">") + 1);
+    return (
+      open +
+      kept
+        .map((o) =>
+          o[0]
+            .replace("التصوير والمونتاج", "المونتاج")
+            .replace("Filming and video editing", "Video editing"),
+        )
+        .join("") +
+      "</select>"
+    );
+  });
+  // Cost calculator: removed project-type cards, mobile add-on chip,
+  // and their inline pricing-config branches.
+  out = dropElements(out, /<label class="opt">/, "label",
+    /name="type" value="(?:webapp|system|app)"/);
+  out = dropElements(out, /<label class="chip"[^>]*>/, "label",
+    /data-ask-opt="mobile"/);
+  out = dropElements(out, /<fieldset class="qs" data-q="(?:scope|users|now|screens|who)"[^>]*>/, "fieldset", /./);
+  for (const key of ["webapp", "system", "app"]) {
+    const at = out.indexOf(`"${key}":{`);
+    if (at >= 0) {
+      let depth = 0;
+      let i = at + key.length + 3;
+      for (; i < out.length; i++) {
+        if (out[i] === "{") depth++;
+        else if (out[i] === "}") { depth--; if (depth === 0) { i++; break; } }
+      }
+      out = out.slice(0, at) + out.slice(out[i] === "," ? i + 1 : i);
+    }
+  }
+  out = out.replaceAll('"mobile",', "").replaceAll(',"mobile"', "");
+  // Structured-data offers: drop removed, marketing-first, rename.
+  out = out.replace(
+    /(?:\{"@type":"Offer","itemOffered":\{"@type":"Service","name":"[^"]*","url":"[^"]*"\}\},?)+/g,
+    (seq) => {
+      const offers = [...seq.matchAll(/\{"@type":"Offer","itemOffered":\{"@type":"Service","name":"([^"]*)","url":"([^"]*)"\}\}/g)];
+      if (offers.length < 2) return seq;
+      const kept = offers
+        .filter((o) => !REMOVED_SERVICES.has(serviceSlug(o[2])))
+        .sort(
+          (a, b) =>
+            SERVICE_ORDER.indexOf(serviceSlug(a[2])) -
+            SERVICE_ORDER.indexOf(serviceSlug(b[2])),
+        )
+        .map((o) =>
+          o[0]
+            .replace("التصوير والمونتاج", "المونتاج")
+            .replace("Filming & editing", "Video editing"),
+        );
+      return kept.join(",");
+    },
+  );
+
+  // Services-page drawing chips for removed services become the
+  // remaining editing/automation services; the systems chip drops.
+  out = dropElements(out, /<a class="fam__s"[^>]*>/, "a",
+    /data-svc="business-systems"/);
+  out = out
+    .replaceAll('data-svc="app-development"', 'data-svc="filming"')
+    .replaceAll('aria-label="التطبيقات"', 'aria-label="المونتاج"')
+    .replaceAll('>التطبيقات</text>', '>المونتاج</text>')
+    .replaceAll('aria-label="Mobile apps"', 'aria-label="Editing"')
+    .replaceAll('>Mobile apps</text>', '>Editing</text>')
+    .replaceAll('data-svc="web-apps"', 'data-svc="business-automation"')
+    .replaceAll('aria-label="تطبيقات الويب"', 'aria-label="الأتمتة"')
+    .replaceAll('>تطبيقات الويب</text>', '>الأتمتة</text>')
+    .replaceAll('aria-label="Web apps"', 'aria-label="Automation"')
+    .replaceAll('>Web apps</text>', '>Automation</text>');
+  // Structured-data ItemList of services: drop removed, marketing
+  // first, renumber positions.
+  out = out.replace(
+    /(?:\{"@type":"ListItem","position":\d+,"url":"[^"]*","name":"[^"]*"\},?)+/g,
+    (seq) => {
+      const items = [...seq.matchAll(/\{"@type":"ListItem","position":\d+,"url":"([^"]*)","name":"([^"]*)"\}/g)];
+      if (items.length < 2) return seq;
+      const kept = items
+        .filter((o) => !REMOVED_SERVICES.has(serviceSlug(o[1])))
+        .sort((a, b) => SERVICE_ORDER.indexOf(serviceSlug(a[1])) - SERVICE_ORDER.indexOf(serviceSlug(b[1])));
+      return kept
+        .map((o, i) =>
+          `{"@type":"ListItem","position":${i + 1},"url":"${o[1]}","name":"${o[2].replace("التصوير والمونتاج", "المونتاج").replace("Filming & editing", "Video editing")}"}`,
+        )
+        .join(",");
+    },
+  );
+  // Any remaining link to a removed service page (articles, work,
+  // CTAs) retargets to the services index; the pages themselves 301.
+  for (const slug of REMOVED_SERVICES) {
+    out = out
+      .replaceAll(`href="/ar/services/${slug}/"`, 'href="/ar/services/"')
+      .replaceAll(`href="/services/${slug}/"`, 'href="/services/"')
+      .replaceAll(`href="/ar/${slug}/"`, 'href="/ar/services/"')
+      .replaceAll(`href="/${slug}/"`, 'href="/services/"');
+  }
+  for (const [from, to] of SERVICE_TEXT_SWAPS) out = out.replaceAll(from, to);
+  // Editing service page: editing-only rewrite, EGP 900/reel kept.
+  if (/\/services\/filming-video-editing\/?$/.test(pathname)) {
+    const swaps: Array<[string, string]> = isAr
+      ? [
+          ["تصوير ومونتاج فيديو وريلز في مصر | تريو فايب", "مونتاج فيديو وريلز في مصر | تريو فايب"],
+          ["تصوير ريلز وفيديوهات بالآيفون أو بكاميرا احترافية، ومونتاج بكتابة متحركة ومؤثرات صوتية، بالمقاس الطولي والعرضي. يبدأ من ١٬٢٠٠ جنيه للريل.", "مونتاج ريلز وفيديوهات بكتابة متحركة ومؤثرات صوتية، بالمقاس الطولي والعرضي. يبدأ من ٩٠٠ جنيه للريل."],
+          ["تصوير ومونتاج فيديو في مصر", "مونتاج فيديو في مصر"],
+          ["ريلز وفيديوهات نصوّرها ونمنتجها للمكان الذي ستُعرض فيه.", "ريلز وفيديوهات نمنتجها للمكان الذي ستُعرض فيه."],
+          ["نصوّر في مكانك بالآيفون أو بكاميرا احترافية. ثم نمنتج الفيديو بكتابة متحركة ومؤثرات صوتية، وبالمقاس المناسب لكل منصة: طولي للريلز والستوري، وعرضي ليوتيوب والشاشات.", "ترسل لنا الفيديوهات ونمنتجها بكتابة متحركة ومؤثرات صوتية، وبالمقاس المناسب لكل منصة: طولي للريلز والستوري، وعرضي ليوتيوب والشاشات."],
+          ["يبدأ من ١٬٢٠٠ جنيه", "يبدأ من ٩٠٠ جنيه"],
+          ["٢٩ دولار للريل تصوير بالآيفون. زيارة التصوير تبدأ من ٤ ريلز، ومونتاج الريل ٩٠٠ جنيه ١٩ دولار عند التصوير بدون شهر محتوى.", "١٩ دولار للريل. ترسل لنا الفيديوهات ونسلّمها جاهزة للنشر أو للتشغيل كإعلان."],
+          ["نتفق على ما يقوله كل فيديو قبل يوم التصوير، ثم نصوّرك أو نصوّر فريقك أو منتجك في مكانك. وفي المونتاج تظهر كل معلومة على الشاشة لحظة قولها.", "نتفق على ما يقوله كل فيديو قبل بدء المونتاج، وفي المونتاج تظهر كل معلومة على الشاشة لحظة قولها."],
+          ["فيديوهات من تصويرنا ومونتاجنا لهامات العقارية.", "فيديوهات من مونتاجنا لهامات العقارية."],
+          ["التصوير في مكانك بالآيفون أو بكاميرا احترافية، في مكتبك أو محلك أو مشروعك، من ٤ ريلز في الزيارة.", "ترسل لنا الفيديوهات الخام من هاتفك أو كاميرتك، ونبدأ المونتاج عليها مباشرة."],
+          ["مع شهر المحتوى يكون مونتاج ريلز الشهر ضمن الشهر، ويُضاف التصوير بسعر الريل.", "مع شهر المحتوى يكون مونتاج ريلز الشهر ضمن الشهر."],
+          ["نتفق قبل يوم التصوير على ما يقوله كل فيديو ومن يظهر فيه وأين سيُعرض.", "نتفق قبل بدء المونتاج على ما يقوله كل فيديو وأين سيُعرض."],
+          ["زيارة التصوير نصوّر في مكانك بالآيفون أو بكاميرا احترافية، ٤ ريلز أو أكثر في الزيارة الواحدة.", "استلام الفيديوهات ترسل لنا الفيديوهات الخام، ونراجعها ونؤكد ما ينقص قبل بدء المونتاج."],
+          ["نتفق على الفيديوهات زيارة التصوير المونتاج مراجعتك التسليم", "نتفق على الفيديوهات استلام الفيديوهات المونتاج مراجعتك التسليم"],
+          ["هل أحتاج شهر محتوى لأحجز التصوير؟", "هل أحتاج شهر محتوى لأحجز المونتاج؟"],
+          ["لا. يمكن حجز التصوير وحده بدءًا من ٤ ريلز في الزيارة، والمونتاج بسعر لكل ريل. ومع شهر المحتوى يكون مونتاج ريلز الشهر ضمن الشهر، ولا يُضاف إلا التصوير.", "لا. يمكن حجز المونتاج وحده بسعر لكل ريل. ومع شهر المحتوى يكون مونتاج ريلز الشهر ضمن الشهر."],
+          ["هل تصوّرون خارج القاهرة؟", "كيف أرسل الفيديوهات؟"],
+          ["نعم. في الزيارة خارج القاهرة الكبرى تُضاف تكلفة الانتقال الفعلية، وتُكتب في عرضك.", "ترسل لنا الفيديوهات الخام برابط تحميل، ونسلّمك النسخة النهائية بجودتها الكاملة."],
+          ['"price":"1200"', '"price":"900"'],
+        ]
+      : [
+          ["Video Filming &amp; Editing in Egypt | Trio Vibe", "Video Editing in Egypt | Trio Vibe"],
+          ["Video filming and editing in Egypt", "Video editing in Egypt"],
+          ["Reels and videos, filmed and edited for the place they run.", "Reels and videos, edited for the place they run."],
+          ["We film at your place with an iPhone or a professional camera. Then we edit with moving text and sound effects, in the right size for each platform: vertical for reels and stories, wide for YouTube and screens.", "Send us your videos and we edit them with moving text and sound effects, in the right size for each platform: vertical for reels and stories, wide for YouTube and screens."],
+          ["From EGP 1,200 $29 per reel iPhone filming. A filming visit starts at 4 reels, and editing is EGP 900 $19 per reel when filming without a content month.", "From EGP 900 $19 per reel. Send us your videos and we deliver them ready to post or to run as an ad."],
+          ["We agree on what each video says before filming day, then film you, your team or your product at your place. In the edit, each fact appears on screen as it is said.", "We agree on what each video says before editing starts. In the edit, each fact appears on screen as it is said."],
+          ["Videos we filmed and edited for Hamat Properties.", "Videos we edited for Hamat Properties."],
+          ["Filming at your place With an iPhone or a professional camera, at your office, shop or project, from 4 reels per visit.", "Send us your footage From your phone or camera, and we start editing straight away."],
+          ["On a content month, editing the month’s reels is part of the month, and filming is added at the price per reel.", "On a content month, editing the month’s reels is part of the month."],
+          ["What each video says, who appears in it and where it will run, agreed before filming day.", "What each video says and where it will run, agreed before editing starts."],
+          ["Filming visit We film at your place with an iPhone or a professional camera, 4 reels or more in one visit.", "Receiving your footage You send us the raw videos; we review them and confirm anything missing before editing."],
+          ["Agree on the videos Filming visit Editing Your review Delivery", "Agree on the videos Receiving your footage Editing Your review Delivery"],
+          ["Do I need a content month to book filming?", "Do I need a content month to book editing?"],
+          ["No. Filming can be booked on its own from 4 reels per visit, with editing priced per reel. On a content month, editing the month’s reels is part of the month and only the filming is added.", "No. Editing can be booked on its own, priced per reel. On a content month, editing the month’s reels is part of the month."],
+          ["Do you film outside Cairo?", "How do I send the videos?"],
+          ["Yes. For a visit outside Greater Cairo, the travel is added at its actual cost and written in your proposal.", "Send us the raw videos with a download link, and we deliver the final cut in full quality."],
+          ['"price":"1200"', '"price":"900"'],
+        ];
+    for (const [from, to] of swaps) out = out.replaceAll(from, to);
+    // Filming price rows removed; editing row stays at EGP 900.
+    out = dropElements(out, /<li>/, "li",
+      /تصوير بالآيفون للريل|تصوير بكاميرا احترافية للريل|iPhone filming, per reel|Pro camera filming, per reel/);
+    out = out
+      .replaceAll("مونتاج الريل عند التصوير بدون شهر محتوى", "مونتاج الريل")
+      .replaceAll("Editing per reel, when filming without a content month", "Editing per reel")
+      .replaceAll(
+        "زيارة التصوير تبدأ من ٤ ريلز، والانتقال خارج القاهرة الكبرى بتكلفته الفعلية. سعر ثابت في عرض مكتوب، يُدفع على مراحل. والدومين والاستضافة والحسابات والكود باسمك.",
+        "سعر ثابت في عرض مكتوب، يُدفع على مراحل. والحسابات والملفات النهائية باسمك.",
+      )
+      .replaceAll(
+        "A filming visit starts at 4 reels. Travel outside Greater Cairo is charged at cost. Fixed price in a written proposal, paid in milestones. Domain, hosting, accounts and code stay in your name.",
+        "Fixed price in a written proposal, paid in milestones. Accounts and final files stay in your name.",
+      );
+    out = out
+      .replaceAll("١٬٢٠٠ جنيه", "٩٠٠ جنيه")
+      .replaceAll("EGP 1,200", "EGP 900")
+      .replaceAll("٢٩ دولار", "١٩ دولار")
+      .replaceAll("$29", "$19")
+      .replaceAll("تصوير بالآيفون. زيارة التصوير تبدأ من ٤ ريلز، ومونتاج الريل", "ترسل لنا الفيديوهات ونسلّمها جاهزة للنشر. مونتاج الريل")
+      .replaceAll("عند التصوير بدون شهر محتوى", "")
+      .replaceAll("التصوير في مكانك", "إرسال الفيديوهات")
+      .replaceAll("بالآيفون أو بكاميرا احترافية، في مكتبك أو محلك أو مشروعك، من ٤ ريلز في الزيارة.", "ترسل لنا الفيديوهات الخام من هاتفك أو كاميرتك، ونبدأ المونتاج عليها مباشرة.")
+      .replaceAll("زيارة التصوير", "استلام الفيديوهات")
+      .replaceAll("نصوّر في مكانك بالآيفون أو بكاميرا احترافية، ٤ ريلز أو أكثر في الزيارة الواحدة.", "ترسل لنا الفيديوهات الخام، ونراجعها ونؤكد ما ينقص قبل بدء المونتاج.")
+      .replaceAll("iPhone filming.", "Send us your videos.")
+      .replaceAll("A filming visit starts at 4 reels, and editing is", "Editing is")
+      .replaceAll("when filming without a content month", "")
+      .replaceAll("Filming at your place", "Send us your footage")
+      .replaceAll("With an iPhone or a professional camera, at your office, shop or project, from 4 reels per visit.", "From your phone or camera, and we start editing straight away.")
+      .replaceAll("Filming visit", "Receiving your footage")
+      .replaceAll("We film at your place with an iPhone or a professional camera, 4 reels or more in one visit.", "You send us the raw videos; we review them and confirm anything missing before editing.");
+  }
+  return out;
+}
+
 export function swapAuditFixesText(text: string): string {
   let out = text;
   const isAr = /<html[^>]*lang="ar"/.test(out);
@@ -1460,6 +1912,12 @@ export async function darkMediaMigrationFetch(
       status: 410,
       headers: { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" },
     });
+  // Removed services (2026-12-25): permanent redirect to services index.
+  if (/^\/(?:ar\/)?(?:web-app-development-services|services\/(?:erp-crm-business-systems|app-development))\/?$/.test(pathname))
+    return new Response(null, {
+      status: 301,
+      headers: { location: (pathname.startsWith("/ar") ? "/ar/services/" : "/services/") + url.search },
+    });
   if (pathname === "/en" || pathname === "/en/")
     return new Response(null, { status: 301, headers: { location: "/" + url.search } });
   if (pathname === "/sw.js")
@@ -1620,7 +2078,7 @@ export async function darkMediaMigrationFetch(
       ),
     );
     // Legacy drawing injectors must not overwrite the artwork embedded in the static pages.
-    const rewritten = swapHomeCtaText(swapAuditFixesText(baseRewritten), pathname).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
+    const rewritten = swapServicesText(swapHomeCtaText(swapAuditFixesText(baseRewritten), pathname), pathname).replace(/(\/[^"#\s]+\.css)(\?v=[^"#\s]*)?/g, "$1?v=trio-outline-orange-v2-20261222");
     return new Response(request.method === "HEAD" ? null : rewritten, { headers });
   }
   headers.set("content-length", String(object.size));

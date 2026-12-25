@@ -511,4 +511,60 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).toContain(".own__col--rent li::before{background:#f17f21}");
     expect(html).not.toContain(".own__col--own{background");
   });
+  it("removes discontinued services and reorders marketing-first", async () => {
+    const row = (href: string, title: string) =>
+      `<li data-reveal style="--d:1"><a class="svc-row" href="${href}"><h3 class="svc-row__t">${title}</h3></a></li>`;
+    const page =
+      '<html lang="ar"><head></head><body><ul class="svc-index">' +
+      row("/ar/web-development-services/", "المواقع الإلكترونية") +
+      row("/ar/web-app-development-services/", "تطبيقات الويب والأنظمة") +
+      row("/ar/services/erp-crm-business-systems/", "أنظمة ERP و CRM") +
+      row("/ar/services/ecommerce/", "المتاجر الإلكترونية") +
+      row("/ar/services/app-development/", "تطبيقات الموبايل") +
+      row("/ar/services/brand-identity/", "الهوية البصرية") +
+      row("/ar/services/digital-marketing/", "الإعلانات والتسويق") +
+      row("/ar/services/seo/", "محركات البحث والذكاء الاصطناعي") +
+      row("/ar/services/business-development/", "استراتيجية النمو") +
+      row("/ar/services/social-media-content/", "المحتوى والسوشيال ميديا") +
+      row("/ar/services/business-automation/", "أتمتة الأعمال") +
+      row("/ar/services/filming-video-editing/", "التصوير والمونتاج") +
+      "</ul>" +
+      '<select name="service"><option value="web_app">تطبيق ويب</option>' +
+      '<option value="digital_marketing">إعلانات</option>' +
+      '<option value="filming">التصوير والمونتاج</option></select>' +
+      "</body></html>";
+    const env = envWith({ "dark-media-exact/v4/pages/ar/index.html": page });
+    const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
+    const html = (await res?.text()) ?? "";
+    const order = [...html.matchAll(/class="svc-row" href="([^"]+)"/g)].map((m) =>
+      m[1].split("/").filter(Boolean).pop(),
+    );
+    expect(order).toEqual([
+      "digital-marketing", "social-media-content", "filming-video-editing",
+      "brand-identity", "seo", "business-development",
+      "web-development-services", "ecommerce", "business-automation",
+    ]);
+    expect(html).not.toContain("web-app-development-services");
+    expect(html).not.toContain("erp-crm-business-systems");
+    expect(html).not.toContain("app-development");
+    expect(html).toContain(">المونتاج</h3>");
+    expect(html).not.toContain('value="web_app"');
+    expect(html.indexOf('value="digital_marketing"')).toBeLessThan(
+      html.indexOf('value="filming"'),
+    );
+    // Removed service pages permanently redirect to the services index.
+    for (const path of [
+      "/ar/web-app-development-services/",
+      "/ar/services/erp-crm-business-systems/",
+      "/services/app-development/",
+    ]) {
+      const r = await darkMediaMigrationFetch(
+        new Request(`https://preview.example${path}`),
+        envWith({}),
+      );
+      expect(r?.status).toBe(301);
+      expect(r?.headers.get("location")).toContain("/services/");
+    }
+  });
+
 });
