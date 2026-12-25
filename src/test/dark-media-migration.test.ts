@@ -520,6 +520,13 @@ describe("audit fixes 2026-12-23", () => {
     expect(arHtml).toContain('<p class="hero__display hero__display--ar-slogan" aria-hidden="false" dir="rtl">');
     expect(arHtml).toContain('<span class="hl"><span data-line class="em">انت تتخيل،</span></span>');
     expect(arHtml).toContain('<span class="hl hl--out"><span data-line data-torch data-fill="واحنا نبدع">واحنا نبدع</span></span>');
+    // Mobile-only four lines انت/تتخيل/ونحن/نبدع (Abdo: «على
+    // الموبايل بس»), desktop two-phrase form above untouched.
+    expect(arHtml).toContain('<p class="hero__display hero__display--ar-slogan-mobile" dir="rtl">');
+    expect(arHtml).toContain('<span class="hl"><span data-line>انت</span></span>');
+    expect(arHtml).toContain('<span class="hl"><span data-line class="em">تتخيل</span></span>');
+    expect(arHtml).toContain('<span class="hl hl--out"><span data-line>ونحن</span></span>');
+    expect(arHtml).toContain('<span class="hl hl--out"><span data-line data-torch data-fill="نبدع">نبدع</span></span>');
     expect(arHtml).not.toContain('hero__display" aria-hidden="false" lang="en"');
     expect(arHtml).not.toContain("you imagine we creat");
     const enRes = await darkMediaMigrationFetch(new Request("https://preview.example/"), env);

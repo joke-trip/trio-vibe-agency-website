@@ -2394,7 +2394,18 @@ export function swapSloganLangText(text: string): string {
       /<p class="hero__display"[^>]*>\s*<span class="hl"><span data-line>you<\/span><\/span>\s*<span class="hl"><span data-line class="em">imagine<\/span><\/span>\s*<span class="hl hl--out"><span data-line>we<\/span><\/span>\s*<span class="hl hl--out"><span data-line data-torch data-fill="creat">creat<\/span><\/span>\s*<\/p>/,
       '<p class="hero__display hero__display--ar-slogan" aria-hidden="false" dir="rtl">' +
         '<span class="hl"><span data-line class="em">انت تتخيل،</span></span>' +
-        '<span class="hl hl--out"><span data-line data-torch data-fill="واحنا نبدع">واحنا نبدع</span></span></p>',
+        '<span class="hl hl--out"><span data-line data-torch data-fill="واحنا نبدع">واحنا نبدع</span></span></p>' +
+        // Mobile-only four-line form (Abdo, 2026-12-25: «الشعار
+        // العربي زي اللي في الأصلي والإنجليزي، أربع أسطر: انت /
+        // تتخيل / ونحن / نبدع ... على الموبايل بس»). Hidden on
+        // desktop, where the two-phrase slogan above stays exactly
+        // as it was; sized in HERO_PARTICLES_CSS to the original
+        // English mobile hero (22/46 at 390).
+        '<p class="hero__display hero__display--ar-slogan-mobile" dir="rtl">' +
+        '<span class="hl"><span data-line>انت</span></span>' +
+        '<span class="hl"><span data-line class="em">تتخيل</span></span>' +
+        '<span class="hl hl--out"><span data-line>ونحن</span></span>' +
+        '<span class="hl hl--out"><span data-line data-torch data-fill="نبدع">نبدع</span></span></p>',
     )
     .replaceAll('<span class="ftr__sig" lang="en" dir="ltr">you imagine we creat</span>',
       '<span class="ftr__sig">انت تتخيل، واحنا نبدع</span>')
@@ -7745,6 +7756,7 @@ const HERO_PARTICLES_CSS =
   ".hero--trio .hero__in{position:relative;z-index:2}" +
   ".hero--trio .hero__sub,.hero--trio .hero__trust{text-shadow:0 1px 14px rgba(5,6,5,.95),0 0 4px rgba(5,6,5,.9)}" +
   ".hero--trio .hero__work--small{display:inline-flex;margin-top:16px;font-size:14px}" +
+  ".hero__display--ar-slogan-mobile{display:none}" +
   "@media(max-width:820px){.hero--trio .hero__trio-shade{" +
   "background:radial-gradient(88% 58% at 50% 42%,rgba(5,6,5,.88),rgba(5,6,5,.5) 64%,transparent 88%)," +
   "linear-gradient(180deg,rgba(5,6,5,.6),transparent 22%,transparent 72%,var(--bg) 100%)}}" +
@@ -7763,6 +7775,15 @@ const HERO_PARTICLES_CSS =
   ".hero--trio .hero__display--ar-slogan .hl:nth-child(1)>span{font-size:clamp(22px,6.2vw,28px)!important;background:linear-gradient(180deg,#fff8ef 10%,#f5d9b8 58%,#d9a05f 100%);-webkit-background-clip:text;background-clip:text}" +
   ".hero--trio .hero__display--ar-slogan .hl:nth-child(2)>span{font-size:clamp(48px,13.8vw,60px)!important;background:linear-gradient(180deg,#ffd9a0 0%,#ff8a26 46%,#d96a35 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}" +
   "html[lang=en] .hero--trio .hero__display .hl:nth-child(even)>span{background:linear-gradient(180deg,#ffd9a0 0%,#ff8a26 46%,#d96a35 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}" +
+  // Arabic four-line slogan, mobile only, original English mobile
+  // sizes (small clamp(22px,3vw,42px), big clamp(46px,7vw,98px) =
+  // 22/46 at 390 and 360) with the luxury gradient/glow treatment.
+  ".hero--trio .hero__display--ar-slogan{display:none}" +
+  ".hero--trio .hero__display--ar-slogan-mobile{display:flex;flex-direction:column;align-items:flex-start;text-align:right}" +
+  ".hero--trio .hero__display--ar-slogan-mobile .hl:nth-child(odd)>span{font-size:clamp(22px,3vw,42px)!important;line-height:1.3!important;white-space:nowrap;background:linear-gradient(180deg,#fff8ef 10%,#f5d9b8 58%,#d9a05f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}" +
+  ".hero--trio .hero__display--ar-slogan-mobile .hl:nth-child(even)>span{font-size:clamp(46px,7vw,98px)!important;line-height:1.22!important;white-space:nowrap}" +
+  ".hero--trio .hero__display--ar-slogan-mobile .hl:nth-child(2)>span{background:linear-gradient(180deg,#ffd9a0 0%,#ff8a26 46%,#d96a35 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}" +
+  ".hero--trio .hero__display--ar-slogan-mobile .hl:nth-child(4)>span{background:none;color:#050605;-webkit-text-fill-color:#050605;text-shadow:-2px 0 0 rgba(241,127,33,.95),2px 0 0 rgba(241,127,33,.95),0 -2px 0 rgba(241,127,33,.95),0 2px 0 rgba(241,127,33,.95),-1.4px -1.4px 0 rgba(241,127,33,.95),1.4px -1.4px 0 rgba(241,127,33,.95),-1.4px 1.4px 0 rgba(241,127,33,.95),1.4px 1.4px 0 rgba(241,127,33,.95),0 0 26px rgba(241,127,33,.45)}" +
   ".hero--trio .hero__foot{grid-template-columns:minmax(0,1fr)}" +
   ".hero--trio .hero__cta{display:flex;flex-wrap:nowrap;align-items:stretch;gap:10px;width:100%;min-width:0}" +
   ".hero--trio .hero__cta .btn{flex:1 1 0;min-width:0;min-height:56px;padding-inline:10px;justify-content:center;text-align:center;font-size:14.5px;line-height:1.3;white-space:normal}" +
