@@ -7672,8 +7672,14 @@ function layout(){var r=hero.getBoundingClientRect();W=r.width;H=r.height;if(!W|
  dpr=Math.min(devicePixelRatio||1,W<820?2:1.5);
  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
  var pw,ph,x,y;
- if(W>820){pw=W*0.94;ph=pw/1.502;x=(W-pw)/2;y=H-ph*0.94;}
- else{pw=W*1.34;ph=pw/1.502;x=(W-pw)/2;y=H*0.31;}
+ // Professional sizing (Abdo, 2026-12-25: «مقاسات التلاتة متاكلة
+ // على الديسكتوب وواخدين الهيدر كمان»). Before: desktop pw=94%W,
+ // top at y=H-0.94*ph (~53px at 1440x900) under the header. After:
+ // pw=80%W bottom-anchored, top ~133px at 1440x900, clear of the
+ // header and calmer behind the slogan/buttons; mobile smaller
+ // (115%W) and lower (38%H) so faces sit below the slogan lines.
+ if(W>820){pw=W*0.80;ph=pw/1.502;x=(W-pw)/2;y=H-ph;}
+ else{pw=W*1.15;ph=pw/1.502;x=(W-pw)/2;y=H*0.38;}
  rect={x:x,y:y,w:pw,h:ph};
  step=W<820?3:1;
  bandCv=[];
@@ -7686,7 +7692,7 @@ function layout(){var r=hero.getBoundingClientRect();W=r.width;H=r.height;if(!W|
    c.fillStyle=baseCol[i];c.beginPath();
    c.arc((px[i]+jx[i])*pw,(py[i]+jy[i]-y0)*ph,s,0,7);c.fill();}
   bandCv.push(bc);}}
-var tx=null,ty=null,lx=0,ly=0,hasPointer=false,seed=7,raf=0,leanX=0,leanY=0,lastT=0;
+var tx=null,ty=null,lx=0,ly=0,hasPointer=false,seed=7,raf=0,leanX=0,leanY=0,lastT=0,inView=true;
 hero.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect();tx=e.clientX-r.left;ty=e.clientY-r.top;hasPointer=true;},{passive:true});
 hero.addEventListener('pointerleave',function(){hasPointer=false;});
 function frame(t){raf=0;if(!W)layout();if(!W||!rect)return;
@@ -7701,7 +7707,7 @@ function frame(t){raf=0;if(!W)layout();if(!W||!rect)return;
  var tLeanX=reduced?0:Math.max(-1,Math.min(1,(lx-cx)/(W*0.42)))*maxLean;
  var tLeanY=reduced?0:Math.max(-1,Math.min(1,(ly-cy)/(H*0.55)))*maxLean*0.45;
  leanX+=(tLeanX-leanX)*k2;leanY+=(tLeanY-leanY)*k2;
- ctx.globalAlpha=W<820?0.36:0.44;
+ ctx.globalAlpha=W<820?0.32:0.38;
  for(var b=0;b<BANDS;b++){
   var f=Math.pow(1-(b+0.5)/BANDS,1.35);
   ctx.drawImage(bandCv[b],rect.x+leanX*f,rect.y+rect.h*b/BANDS+leanY*f,rect.w,rect.h/BANDS+4/dpr);}
@@ -7734,10 +7740,18 @@ function frame(t){raf=0;if(!W)layout();if(!W||!rect)return;
  g.addColorStop(0,'rgba(255,252,245,1)');g.addColorStop(.14,'rgba(255,241,221,.95)');g.addColorStop(.4,'rgba(255,170,80,.45)');g.addColorStop(1,'rgba(255,138,38,0)');
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(lx,ly,36,0,7);ctx.fill();
  ctx.fillStyle='#fffdf8';ctx.beginPath();ctx.arc(lx,ly,3.2,0,7);ctx.fill();
- window.__trioParticles={total:N,drawn:Math.ceil(N/step),leanX:leanX,leanY:leanY};
- if(!reduced&&!document.hidden)raf=requestAnimationFrame(frame);}
+ window.__trioParticles={total:N,drawn:Math.ceil(N/step),leanX:leanX,leanY:leanY,running:true};
+ if(!reduced&&!document.hidden&&inView)raf=requestAnimationFrame(frame);}
 layout();lx=tx=rect.x+rect.w*0.5;ly=ty=rect.y+rect.h*0.3;raf=requestAnimationFrame(frame);
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&!reduced&&!raf)raf=requestAnimationFrame(frame);});
+// Stop drawing when the hero leaves the viewport (Abdo, 2026-12-25:
+// «هل التلاتة شغالين في الخلفية بعد السكرول ويهنجوا الموقع؟»).
+// Tab-hide already stopped the loop; scrolling past the hero did
+// not, so 66k points kept drawing off-screen. IntersectionObserver
+// cancels the frame loop off-screen and resumes it on return.
+if('IntersectionObserver' in window){new IntersectionObserver(function(en){inView=en[0].isIntersecting;
+ if(!inView&&raf){cancelAnimationFrame(raf);raf=0;if(window.__trioParticles)window.__trioParticles.running=false;}
+ else if(inView&&!reduced&&!document.hidden&&!raf)raf=requestAnimationFrame(frame);}).observe(hero);}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!reduced&&inView&&!raf)raf=requestAnimationFrame(frame);});
 var rz;addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){layout();if(reduced)requestAnimationFrame(frame);},160);});
 window.__trioParticles={total:N,drawn:Math.ceil(N/step),leanX:0,leanY:0};
 })();
@@ -7806,7 +7820,7 @@ export function swapHeroParticlesText(text: string, pathname: string): string {
   if (out.includes("</body>"))
     out = out.replace(
       "</body>",
-      '<script src="/assets/js/trio-hero-particles.js?v=trio-behind-slogan-20261225" defer></script></body>',
+      '<script src="/assets/js/trio-hero-particles.js?v=trio-align-20261225" defer></script></body>',
     );
   return out;
 }

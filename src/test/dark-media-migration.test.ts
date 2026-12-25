@@ -854,7 +854,7 @@ describe("audit fixes 2026-12-23", () => {
           '<div class="hero__trio-shade" aria-hidden="true"></div>' +
           '<div class="wrap hero__in">',
       );
-      expect(html).toContain("/assets/js/trio-hero-particles.js?v=trio-behind-slogan-20261225");
+      expect(html).toContain("/assets/js/trio-hero-particles.js?v=trio-align-20261225");
       expect(html).toContain("data-trio-hero-particles");
     }
     const about = (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env))?.text()) ?? "";
@@ -908,6 +908,12 @@ describe("audit fixes 2026-12-23", () => {
     // luxury gradient/glow is gone from the slogan rules.
     expect(html).not.toContain("hero__display--ar-slogan-mobile .hl:nth-child(2)>span{background:linear-gradient");
     expect(html).not.toContain("drop-shadow(0 6px 22px rgba(241,127,33,.28))");
+    // Particles stop drawing when the hero scrolls out of view
+    // (tab-hide already stopped the loop).
+    const js = await (await darkMediaMigrationFetch(
+      new Request("https://preview.example/assets/js/trio-hero-particles.js"), env))?.text() ?? "";
+    expect(js).toContain("IntersectionObserver");
+    expect(js).toContain("inView");
     const about = (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env))?.text()) ?? "";
     expect(about).toContain("نبني الآن");
   });
