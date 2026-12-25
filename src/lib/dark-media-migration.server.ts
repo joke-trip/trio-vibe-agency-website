@@ -1255,11 +1255,15 @@ const AUDIT_CSS =
   ".stack .tool:hover .tool__ic{color:#ff8a26;filter:drop-shadow(0 0 8px rgba(241,127,33,.7))}" +
   "@keyframes toolon{0%{color:#f17f21;filter:none}45%{color:#ff8a26;filter:drop-shadow(0 0 7px rgba(241,127,33,.55))}100%{color:#f17f21;filter:none}}" +
   // Drawing labels readable on mobile; same structure/animation.
-  ".sym__n,.hsky__n{font-size:19px!important;font-weight:700}" +
-  "html[lang=en] .sym__n,html[lang=en] .hsky__n{font-size:17px!important}" +
+  // Drawing writing = cigar writing exactly (Abdo): key 600 12px
+  // sans orange, value 500 12.5px sans muted. SVG units scaled so
+  // displayed size matches the cigar tags at mobile width.
+  ".sym__n,.hsky__n{font:600 15px var(--sans)!important;fill:#f17f21;letter-spacing:0}" +
+  "html[lang=en] .sym__n,html[lang=en] .hsky__n{font:600 14px var(--sans)!important}" +
+  ".orion__cap{font:500 12.5px/1.6 var(--sans);color:var(--mu)}" +
   ".sym__shape{stroke-width:1.9}" +
   ".orion__cap{max-width:34em;margin-inline:auto;text-align:center}" +
-  ".fam__s text{font-size:16px!important;font-weight:700}" +
+  ".fam__s text{font:600 15px var(--sans)!important;fill:#f17f21}" +
   "@media(max-width:820px){.orion.hsky{width:min(100%,360px);margin-inline:auto}.habits__sky{width:min(100%,300px);margin-inline:auto}.tglobe{margin-bottom:-24px}}" +
   "</style>";
 const AUDIT_JS =

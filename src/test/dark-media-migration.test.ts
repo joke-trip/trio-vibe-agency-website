@@ -399,7 +399,7 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).toContain("html[lang=en]{--t1:clamp(26px,2.7vw,36px)");
     expect(html).toContain("html[lang] main .hero__sub{max-width:34em;font-size:clamp(18px,1.7vw,22px);color:var(--tx)}");
     expect(html).not.toContain("font-family:Inter,system-ui,sans-serif!important");
-    expect(html).not.toContain(".eo__acr{font-size:19px!important");
+    expect(html).not.toContain(".eo__acr{font:600 15px");
     expect(html).toContain("main,.sec,.ftr{position:relative;z-index:0}");
     expect(html).toContain(".wrap{position:relative;z-index:1}");
     expect(html).not.toContain("NaN");
@@ -1003,7 +1003,7 @@ describe("audit fixes 2026-12-23", () => {
     expect(contactHtml).not.toContain("السماعة");
     expect(contactHtml).toContain('transform="translate(-24 -28) scale(1.28)"');
     expect(contactHtml).toContain("كلّمنا عن اللي عايز تبيعه");
-    expect(contactHtml).toContain(".sym__n,.hsky__n{font-size:19px!important");
+    expect(contactHtml).toContain(".sym__n,.hsky__n{font:600 15px");
   });
 
 });
