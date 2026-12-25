@@ -1036,6 +1036,16 @@ const AUDIT_CSS =
   // width and is cropped vertically (top kept), phone mockup ~28%
   // of the frame over its bottom inline-end, extending slightly
   // below. Applies to all 38 case pages; images undistorted.
+  // All card borders orange (Abdo, 2026-12-25: «كل حدود الكروت
+  // برتقالية»). Identity v4 made only pain/own borders orange
+  // rgba(217,106,53,.35); every other card kept the white --line
+  // rgba(255,255,255,.08). One rule puts all card frames and the
+  // hairline list dividers (why/deliver/habit/faq/sys/team/own/
+  // svc-index rows) at the same orange; hover/open/active states go
+  // stronger orange instead of white. Header/footer/nav, buttons,
+  // form fields, tags/chips and icon circles are not cards and stay.
+  ".card,.stats,.stat,.svc-card,.work-card,.step,.testi__card,.faq__item,.post-card a,.contact-quick a,.contact-list a,.contact-list .nolink,.deliver__item,.team__m,.sys,.offer,.pkg,.incl__col,.eo__i,.pain__b,.proof__n,.proof-shot,.offer-card,.own__col,.why,.why__item,.deliver,.faq,.systems,.team,.habits__list,.habit,.svc-index,.svc-index>li,.svc-index--compact>li,.own__cols,.own__col li,.eco__steps,.svc-card__f,.testi__card figcaption,.sys__w,.post-card__art{border-color:rgba(217,106,53,.35)}" +
+  ".svc-card:hover,.work-card:hover,.post-card a:hover,.contact-quick a:hover,.contact-list a:hover,.sys:hover,.why__item:hover,.faq__item[open],.step.is-on,.testi__card.is-cur{border-color:rgba(241,127,33,.65)}" +
   ".case-shots{padding-bottom:34px}" +
   ".case-shots .browser{width:92%;margin-inline:auto}" +
   ".case-shots .browser--xl img{aspect-ratio:3/2;object-fit:cover;object-position:top}" +

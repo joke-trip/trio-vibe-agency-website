@@ -412,6 +412,12 @@ describe("audit fixes 2026-12-23", () => {
       ".case-shots .browser--xl img{aspect-ratio:3/2;object-fit:cover;object-position:top}",
     );
     expect(html).toContain(".case-shots .phone{width:min(26%,300px);inset-inline-end:6%;bottom:0;z-index:2}");
+    // All card borders orange at the pain/own value, hover stronger.
+    expect(html).toContain(".work-card,.step,.testi__card");
+    expect(html).toContain(".proof__n,.proof-shot,.offer-card,.own__col");
+    expect(html).toContain("{border-color:rgba(217,106,53,.35)}");
+    expect(html).toContain(".svc-card:hover,.work-card:hover");
+    expect(html).toContain("{border-color:rgba(241,127,33,.65)}");
   });
 
   it("serves live font files from the new R2 prefix and drops Cairo rules", async () => {
