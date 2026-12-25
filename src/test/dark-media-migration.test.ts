@@ -823,7 +823,7 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).toContain('"dateModified":"2026-12-25');
     expect(html).toContain("<table>");
   });
-  it("trio particle hero on home only, city kept (2026-12-25)", async () => {
+  it("trio particle hero behind slogan on home only, city kept (2026-12-25)", async () => {
     const home =
       '<html lang="ar"><head></head><body><section class="hero" aria-labelledby="hero-t">' +
       '<div class="wrap hero__in"><div class="hero__foot"></div><div class="hero__trust">t</div></div></section></body></html>';
@@ -835,8 +835,12 @@ describe("audit fixes 2026-12-23", () => {
     for (const url of ["https://preview.example/ar/", "https://preview.example/"]) {
       const html = (await (await darkMediaMigrationFetch(new Request(url), env))?.text()) ?? "";
       expect(html).toContain('class="hero hero--trio"');
-      expect(html).toContain('<canvas class="hero__trio" aria-hidden="true"></canvas><div class="hero__trust"');
-      expect(html).toContain("/assets/js/trio-hero-particles.js?v=trio-particles-20261225");
+      expect(html).toContain(
+        '<canvas class="hero__trio" aria-hidden="true"></canvas>' +
+          '<div class="hero__trio-shade" aria-hidden="true"></div>' +
+          '<div class="wrap hero__in">',
+      );
+      expect(html).toContain("/assets/js/trio-hero-particles.js?v=trio-behind-slogan-20261225");
       expect(html).toContain("data-trio-hero-particles");
     }
     const about = (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env))?.text()) ?? "";
@@ -848,6 +852,7 @@ describe("audit fixes 2026-12-23", () => {
     expect(js?.status).toBe(200);
     const jsText = (await js?.text()) ?? "";
     expect(jsText).toContain("__trioParticles");
-    expect(jsText.length).toBeGreaterThan(300000);
+    expect(jsText).toContain("maxLean=W<820?16:30");
+    expect(jsText.length).toBeGreaterThan(600000);
   });
 });
