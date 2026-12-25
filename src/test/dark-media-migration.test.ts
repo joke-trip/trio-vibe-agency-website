@@ -466,4 +466,28 @@ describe("audit fixes 2026-12-23", () => {
     );
     expect(await inner?.text()).toContain('class="cta-band"');
   });
+
+  it("lights interaction states orange without touching primary fill or body text", async () => {
+    const page =
+      '<html lang="ar"><head></head><body><a class="svc-row"><span class="svc-row__t">خدمة</span></a></body></html>';
+    const env = envWith({ "dark-media-exact/v4/pages/ar/index.html": page });
+    const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/"), env);
+    const html = (await res?.text()) ?? "";
+    // Service row, buttons, nav, fields, faq, carousel, marquee, cursor, lit scenes, CTA panel.
+    expect(html).toContain(".svc-row:hover .svc-row__go,.svc-row:focus-visible .svc-row__go{border-color:#f17f21;background:#f17f21;color:#140b04}");
+    expect(html).toContain(".btn--primary:hover{box-shadow:0 16px 36px -14px rgba(241,127,33,.55)}");
+    expect(html).toContain(".btn--ghost:hover{border-color:rgba(241,127,33,.65);color:#ff8a26}");
+    expect(html).toContain(".nav a[aria-current]{color:#ff8a26");
+    expect(html).toContain(".field input:focus,.field select:focus,.field textarea:focus{border-color:#f17f21");
+    expect(html).toContain(".faq__item[open] .faq__ic{color:#ff8a26}");
+    expect(html).toContain(".testi__dots button[aria-current=true]::before{background:#f17f21}");
+    expect(html).toContain(".marq__i:hover{color:#ff8a26}");
+    expect(html).toContain(".cur.is-view{background:#f17f21");
+    expect(html).toContain(".manifesto span.em.is-lit{color:#ff8a26");
+    expect(html).toContain(".cta-band__in{border-color:rgba(217,106,53,.35)}");
+    // White primary fill and body text variables are not remapped.
+    expect(html).not.toContain(".btn--primary{background:#f17f21}");
+    expect(html).not.toContain("--tx:#f17f21");
+    expect(html).not.toContain("--em:#f17f21");
+  });
 });
