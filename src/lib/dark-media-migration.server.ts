@@ -1039,6 +1039,20 @@ const AUDIT_CSS =
   "#work .work-card{flex:0 0 min(82vw,340px);scroll-snap-align:start}" +
   "#work .work-card--lg .work-card__media{height:auto}" +
   "}" +
+  // Home articles slider on mobile matched to the current live
+  // original (Abdo, 2026-12-25: «طابق سلايدر المقالات مع
+  // الأصلي»). Measured from live dark-media-agency.net HTML/CSS
+  // on 2026-12-25: @media(max-width:799px) .is-home .post-grid
+  // is a snap column-flow grid, card min(84%,420px), gap 14,
+  // full-bleed margins, no arrows/dots/counter and no JS.
+  // .is-home scopes it to home only; the blog page has no
+  // .is-home and uses .post-grid--sky, so it stays a grid.
+  // Desktop three columns untouched. Rollback: delete block.
+  "@media(max-width:799px){" +
+  ".is-home .post-grid{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:min(84%,420px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin-inline:calc(-1*var(--g));padding-inline:var(--g);scroll-padding-inline:var(--g)}" +
+  ".is-home .post-grid::-webkit-scrollbar{display:none}" +
+  ".is-home .post-grid>*{scroll-snap-align:start;min-width:0}" +
+  "}" +
   // Proof section matched to the current live original (Abdo,
   // 2026-12-25: «طابق القسمين مع الأصلي الحالي»). Numbers: two
   // columns on mobile, big number above its description (the DOM

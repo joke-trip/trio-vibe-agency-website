@@ -325,6 +325,13 @@ describe("audit fixes 2026-12-23", () => {
       "@media(max-width:799px){#work .work-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;",
     );
     expect(html).toContain("#work .work-card{flex:0 0 min(82vw,340px);scroll-snap-align:start}");
+    // Home articles slider on mobile matched to the current live
+    // original (2026-12-25): .is-home scopes it to home only, so the
+    // blog grid is untouched; card min(84%,420px), gap 14, no controls.
+    expect(html).toContain(
+      ".is-home .post-grid{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:min(84%,420px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;",
+    );
+    expect(html).toContain(".is-home .post-grid>*{scroll-snap-align:start;min-width:0}");
     // Melted-into-background fix (2026-12-25): guarantees/service rows
     // transparent again, solid cards back to var(--card), footer scrim
     // gradient + 4-track grid, city glow untouched.
