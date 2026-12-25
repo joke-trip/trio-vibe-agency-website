@@ -631,7 +631,7 @@ describe("audit fixes 2026-12-23", () => {
       '<p class="statement statement--sm lightup" data-manifesto><span>ظللنا</span> </p>' +
       '<p class="statement statement--sm lightup" data-manifesto><span>فجمعنا</span> </p>' +
       "<p>أكثر من ١٥٠ مشروعًا أغلبها برمجيات وأنظمة CRM. وفريق من جميع أنحاء العالم وأنظمتنا الخاصة لربط ERP وإدارة العملاء.</p>" +
-      "<strong>محمد عبد الله</strong><span>المؤسس وقائد التسويق والنمو</span>" +
+      '<div class="tglobe__core"><strong class="tglobe__n">محمد عبد الله</strong><span class="tglobe__r">المؤسس وقائد التسويق والنمو</span></div>' +
       '<dl class="stack__g">' +
       `<div><dt>الهوية والتصميم</dt><dd><ul>${tool("Figma")}</ul></dd></div>` +
       `<div><dt>الويب والأنظمة</dt><dd><ul>${tool("HTML")}${tool("Laravel")}${tool("FastAPI")}</ul></dd></div>` +
@@ -644,7 +644,10 @@ describe("audit fixes 2026-12-23", () => {
     const res = await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env);
     const html = (await res?.text()) ?? "";
     expect(html).toContain("you imagine we creat");
-    expect(html).toContain("عبدالرحمن عثمان ومؤمن طارق");
+    // Founders: two balanced cards in the council core, not one crammed line.
+    expect(html).toContain('<div class="founders"><div class="founder"><span class="founder__av" aria-hidden="true">ع</span><strong class="founder__n">عبدالرحمن عثمان</strong><span class="founder__r">مؤسس وقائد التسويق والنمو</span></div><div class="founder"><span class="founder__av" aria-hidden="true">م</span><strong class="founder__n">مؤمن طارق</strong>');
+    expect(html).not.toContain("عبدالرحمن عثمان ومؤمن طارق");
+    expect(html).toContain(".founders{display:grid;grid-template-columns:1fr 1fr;gap:10px}");
     expect(html).not.toContain("محمد عبد الله");
     expect(html).toContain("أكثر من ١٥٠ مشروعًا في الإعلانات والمحتوى والمونتاج والهوية والمواقع والمتاجر");
     expect(html).not.toContain("CRM");
@@ -658,6 +661,11 @@ describe("audit fixes 2026-12-23", () => {
     // Fourth stat: 7.6x Meta ad-spend return fills the stats grid.
     expect(html).toContain('<div class="stat" data-reveal style="--d:4"><dt>عائد الإنفاق على إعلانات ميتا</dt><dd>٧٫٦ ضعف</dd></div></dl>');
     expect((html.match(/class="stat"/g) ?? []).length).toBe(4);
+    // Tools icons: colour only to identity orange, all states.
+    expect(html).toContain(".stack .tool__ic{color:#f17f21}");
+    expect(html).toContain(".js .stack:not(.is-in) .tool__ic{color:#f17f21}");
+    expect(html).toContain(".stack .tool:hover .tool__ic{color:#ff8a26;filter:drop-shadow(0 0 8px rgba(241,127,33,.7))}");
+    expect(html).toContain("@keyframes toolon{0%{color:#f17f21;filter:none}45%{color:#ff8a26;filter:drop-shadow(0 0 7px rgba(241,127,33,.55))}100%{color:#f17f21;filter:none}}");
   });
 
   it("author name Abdelrhman Osman everywhere (2026-12-25)", async () => {

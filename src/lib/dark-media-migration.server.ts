@@ -1179,6 +1179,28 @@ const AUDIT_CSS =
   ".cigar__c{-webkit-mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 98%);mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 98%)}" +
   // Fourth About stat "٧٫٦ ضعف" stays on one line like the other numbers.
   ".stats .stat dd{white-space:nowrap}" +
+  // Founders in the About council core (Abdo, 2026-12-25: the two
+  // names crammed in one line looked «بيئة»): two balanced founder
+  // cards, one per founder, black/orange like the rest of the site.
+  ".tglobe .tglobe__core{width:min(88cqw,470px);padding:0;background:none}" +
+  ".founders{display:grid;grid-template-columns:1fr 1fr;gap:10px}" +
+  ".founder{border:1px solid rgba(217,106,53,.45);border-radius:16px;background:linear-gradient(160deg,rgba(26,17,10,.95),rgba(9,7,5,.95));padding:18px 10px 15px;text-align:center;box-shadow:0 18px 42px rgba(0,0,0,.5)}" +
+  ".founder__av{width:46px;height:46px;margin:0 auto 11px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;color:#140b04;background:linear-gradient(135deg,#ff8a26,#d96a35);border:1px solid rgba(255,138,38,.7);box-shadow:0 0 0 5px rgba(241,127,33,.12)}" +
+  ".founder__n{display:block;font-weight:800;font-size:clamp(16px,4.4cqw,22px);line-height:1.4;color:var(--tx)}" +
+  ".founder__r{display:block;margin-top:6px;font-size:12px;line-height:1.6;color:#ff8a26}" +
+  ".founder__r::before{content:'';display:block;width:26px;height:2px;margin:0 auto 8px;background:#f17f21;border-radius:2px}" +
+  // About "our weapons/tools" icons in identity orange (Abdo,
+  // 2026-12-25: «الايقونات لسه بيضه حافظ عليها زي ما هي في كل حاجه
+  // اللون بس ال يتغير بلونا»). The icons are SVG sprite symbols
+  // (.stack .tool__ic, fill:currentColor) coloured near-white
+  // #d6d3cd, white on hover, dark before reveal, with a white
+  // toolon flash. Colour only: same shapes, sizes, chip
+  // backgrounds and order; rest, pre-reveal, hover and the
+  // reveal keyframes all turn logo orange. Rollback: delete.
+  ".stack .tool__ic{color:#f17f21}" +
+  ".js .stack:not(.is-in) .tool__ic{color:#f17f21}" +
+  ".stack .tool:hover .tool__ic{color:#ff8a26;filter:drop-shadow(0 0 8px rgba(241,127,33,.7))}" +
+  "@keyframes toolon{0%{color:#f17f21;filter:none}45%{color:#ff8a26;filter:drop-shadow(0 0 7px rgba(241,127,33,.55))}100%{color:#f17f21;filter:none}}" +
   "</style>";
 const AUDIT_JS =
   "<script data-trio-audit-fixes>(function(){try{" +
@@ -2154,6 +2176,23 @@ export function swapAboutText(text: string, pathname: string): string {
   const isAr = pathname.startsWith("/ar/");
   let out = text;
   for (const [from, to] of ABOUT_PAIRS) out = out.replaceAll(from, to);
+  // Founders: two balanced cards in the council core instead of both
+  // names crammed into one display line (Abdo, 2026-12-25).
+  const founderCard = (initial: string, name: string, role: string) =>
+    `<div class="founder"><span class="founder__av" aria-hidden="true">${initial}</span><strong class="founder__n">${name}</strong><span class="founder__r">${role}</span></div>`;
+  out = out.replace(
+    /<div class="tglobe__core">[\s\S]*?<\/div>/,
+    `<div class="tglobe__core"><div class="founders">${
+      isAr
+        ? founderCard("ع", "عبدالرحمن عثمان", "مؤسس وقائد التسويق والنمو") +
+          founderCard("م", "مؤمن طارق", "مؤسس وقائد التسويق والنمو")
+        : founderCard("A", "Abdelrhman Osman", "Founder &amp; growth marketing lead") +
+          founderCard("M", "Momen Tarek", "Founder &amp; growth marketing lead")
+    }</div></div>`,
+  );
+  // EN orbit chip whose source text carries a newline, so the pair
+  // above never matched it.
+  out = out.replace("Senior full-stack developer", "Ads &amp; growth leadership");
   // Word-span manifesto: replace both statement paragraphs wholesale.
   const [m1, m2] = ABOUT_MANIFESTO[isAr ? "ar" : "en"];
   let seen = 0;
