@@ -1001,19 +1001,23 @@ const AUDIT_CSS =
   "@media(min-width:1024px){.menu{display:none!important}}" +
   ".menu__foot{padding-bottom:calc(40px + env(safe-area-inset-bottom))}" +
   ".menu{padding-bottom:env(safe-area-inset-bottom)}" +
-  // Hero measurements matched to the CURRENT live original (Abdo,
-  // 2026-12-25: «صممه بنفس قياسات الموقع الاصلي» + «حجم الخط
-  // وتنسيقه انجليزي وعربي مش نفس قياسات الاصلي؟؟؟»). The live
-  // original shrank its hero after the Dec-22 capture (final rules:
-  // small clamp(22px,3vw,42px), big clamp(46px,7vw,98px), display
-  // margin clamp(20px,3vw,36px), h1 margin clamp(24px,3.4vw,40px),
-  // trust margin 28px); our earlier 44/104 desktop + captured 30/64
-  // mobile read bigger than the original at every width. English
-  // keeps the 4 staggered lines at the live sizes. Arabic slogan
-  // («شكل العربي مش كويس» as 4 fragments) becomes two whole phrases,
-  // «انت تتخيل،» solid + «واحنا نبدع» outlined orange, sized so the
-  // block height matches the live Arabic hero title (279px at 1440,
-  // 138px at 390) with the original Arabic line-height 1.25.
+  // Hero measurements = CURRENT live original, measured 2026-12-25
+  // against dark-media-agency.net (Abdo: «متاكد نفس قياسات الاصلي؟
+  // عشان فتحت لقيت لا»). English hero final live rules: small
+  // clamp(22px,3vw,42px), big clamp(46px,7vw,98px) — already exact.
+  // The live ARABIC page hero is the English slogan at its own
+  // smaller final rules: odd clamp(18px,2.45vw,34px), even
+  // clamp(37px,5.6vw,79px) (34/79 at 1440, 18/37 at 390). Our Arabic
+  // two-phrase slogan therefore takes those exact sizes staggered
+  // («انت تتخيل،» small solid, «واحنا نبدع» big outlined orange);
+  // the earlier clamp(52px,7.75vw,112px) matched only block height
+  // and read far bigger than the original. Block height is shorter
+  // than the live 4-line title (145 vs 279 at 1440) because the
+  // slogan is two phrases, not four fragments (Abdo rejected the
+  // fragmented shape). Page titles: NO fit scaling — the earlier
+  // fit classes shrank services/about/contact below the live
+  // clamp(40px,7.4vw,108px); removed so every title renders at the
+  // live original size (longer new copy may wrap, size stays live).
   ".hero__display{margin-bottom:clamp(20px,3vw,36px)}" +
   ".hero__h1{margin-bottom:clamp(24px,3.4vw,40px)}" +
   ".hero__trust{margin-top:28px}" +
@@ -1021,22 +1025,8 @@ const AUDIT_CSS =
   ".hero__display .hl:nth-child(even)>span{font-size:clamp(46px,7vw,98px)!important}" +
   "html[lang=ar] .hero__display{align-items:flex-end;text-align:right}" +
   "html[lang=ar] .hero__display.hero__display--ar-slogan{align-items:flex-start;text-align:right}.hero__display--ar-slogan .hl:nth-child(1)>span{background:linear-gradient(180deg,#fff 18%,#a9b2ad 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}.hero__display--ar-slogan .hl:nth-child(2)>span{background:none;color:#050605;-webkit-text-fill-color:#050605;text-shadow:-2px 0 0 rgba(241,127,33,.92),2px 0 0 rgba(241,127,33,.92),0 -2px 0 rgba(241,127,33,.92),0 2px 0 rgba(241,127,33,.92),-1.4px -1.4px 0 rgba(241,127,33,.92),1.4px -1.4px 0 rgba(241,127,33,.92),-1.4px 1.4px 0 rgba(241,127,33,.92),1.4px 1.4px 0 rgba(241,127,33,.92)}" +
-  ".hero__display.hero__display--ar-slogan .hl:nth-child(n)>span{font-size:clamp(52px,7.75vw,112px)!important;line-height:1.25!important;white-space:nowrap}" +
-  // Page titles whose new copy is longer than the original's wrap to
-  // extra lines / reach the family drawing at the original size
-  // (106.56px at 1440, 40px at 390 — the size itself already matched
-  // the live original). Fit classes scale only those titles so each
-  // designed line stays one line, clear of the drawing, at the
-  // original line widths: services ~90% (EN max line 838->~754 vs
-  // live 750), About EN 76px/mobile 25.5px (5 wrapped lines -> 3, cigar clear),
-  // About AR ~80% (941->~753 vs live max 744, cigar clear), contact
-  // EN 92px/mobile 27px (4 wrapped lines -> 3). Work title copy is
-  // unchanged and already identical to the live original — untouched.
-  ".phero--lines .phero__t--fit-services{font-size:clamp(36px,6.66vw,96px)}" +
-  "html[lang=en] .phero--lines .phero__t--fit-about{font-size:clamp(25.5px,5.3vw,76px)}" +
-  "html[lang=ar] .phero--lines .phero__t--fit-about{font-size:clamp(32px,5.9vw,86px)}" +
-  "html[lang=en] .phero--lines .phero__t--fit-contact{font-size:clamp(27px,6.4vw,92px)}" +
-  "html[lang=ar] .cta-band__t--fit{font-size:clamp(26px,4vw,58px)}" +
+  ".hero__display.hero__display--ar-slogan .hl:nth-child(1)>span{font-size:clamp(18px,2.45vw,34px)!important;line-height:1.3!important;white-space:nowrap}" +
+  ".hero__display.hero__display--ar-slogan .hl:nth-child(2)>span{font-size:clamp(37px,5.6vw,79px)!important;line-height:1.25!important;white-space:nowrap}" +
   // Home works carousel on mobile (Abdo, 2026-12-25: «اعملها كاروسيل
   // أفقي على الموبايل»). Home grid only (#work; portfolio page uses
   // .work-grid--all outside #work and stays a vertical grid), mobile

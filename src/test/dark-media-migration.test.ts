@@ -357,14 +357,21 @@ describe("audit fixes 2026-12-23", () => {
       ".hero__display .hl:nth-child(even)>span{font-size:clamp(46px,7vw,98px)!important}",
     );
     expect(html).toContain(".hero__display{margin-bottom:clamp(20px,3vw,36px)}");
+    // Arabic slogan = live Arabic-page hero sizes (measured
+    // 2026-12-25 vs dark-media-agency.net/ar/): odd 18/2.45vw/34,
+    // even 37/5.6vw/79. No fit scaling on page titles: every title
+    // renders at the live clamp(40px,7.4vw,108px).
     expect(html).toContain(
-      ".hero__display.hero__display--ar-slogan .hl:nth-child(n)>span{font-size:clamp(52px,7.75vw,112px)!important;line-height:1.25!important;white-space:nowrap}",
+      ".hero__display.hero__display--ar-slogan .hl:nth-child(1)>span{font-size:clamp(18px,2.45vw,34px)!important;line-height:1.3!important;white-space:nowrap}",
     );
-    // Page-title fit classes for longer new copy (services/about/contact).
-    expect(html).toContain(".phero--lines .phero__t--fit-services{font-size:clamp(36px,6.66vw,96px)}");
-    expect(html).toContain("html[lang=en] .phero--lines .phero__t--fit-about{font-size:clamp(25.5px,5.3vw,76px)}");
-    expect(html).toContain("html[lang=ar] .phero--lines .phero__t--fit-about{font-size:clamp(32px,5.9vw,86px)}");
-    expect(html).toContain("html[lang=en] .phero--lines .phero__t--fit-contact{font-size:clamp(27px,6.4vw,92px)}");
+    expect(html).toContain(
+      ".hero__display.hero__display--ar-slogan .hl:nth-child(2)>span{font-size:clamp(37px,5.6vw,79px)!important;line-height:1.25!important;white-space:nowrap}",
+    );
+    expect(html).not.toContain("clamp(52px,7.75vw,112px)");
+    expect(html).not.toContain(".phero__t--fit-services{font-size:");
+    expect(html).not.toContain(".phero__t--fit-about{font-size:");
+    expect(html).not.toContain(".phero__t--fit-contact{font-size:");
+    expect(html).not.toContain(".cta-band__t--fit{font-size:");
     // Live-original font system matched in full (2026-12-25): DarkText
     // faces + vars + type scale, tag Inter rule gone, Arabic-Indic
     // numerals kept, hero sizes matched to live final rules.
