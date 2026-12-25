@@ -854,7 +854,7 @@ describe("audit fixes 2026-12-23", () => {
           '<div class="hero__trio-shade" aria-hidden="true"></div>' +
           '<div class="wrap hero__in">',
       );
-      expect(html).toContain("/assets/js/trio-hero-particles.js?v=trio-align-20261225");
+      expect(html).toContain("/assets/js/trio-hero-particles.js?v=trio-pro-v3-20261225");
       expect(html).toContain("data-trio-hero-particles");
     }
     const about = (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env))?.text()) ?? "";
@@ -866,8 +866,10 @@ describe("audit fixes 2026-12-23", () => {
     expect(js?.status).toBe(200);
     const jsText = (await js?.text()) ?? "";
     expect(jsText).toContain("__trioParticles");
-    expect(jsText).toContain("maxLean=W<820?16:30");
-    expect(jsText.length).toBeGreaterThan(600000);
+    expect(jsText).toContain("hero__trio-ghost");
+    expect(jsText).toContain("breathing");
+    expect(jsText).toContain("__measureTrioHead");
+    expect(jsText.length).toBeGreaterThan(60000);
   });
   it("hero restored: rotating line and buttons original, mobile paragraph hidden (2026-12-25)", async () => {
     const hero =
@@ -918,7 +920,7 @@ describe("audit fixes 2026-12-23", () => {
     expect(html).toContain(".vflow .vflow__n.crew-step-seal{position:absolute;display:grid!important;place-items:center;width:35px!important;height:35px!important;border-radius:50%!important");
     expect(html).toContain(".vflow .vflow__n.crew-step-seal svg{display:none!important}");
     expect(js).toContain("IntersectionObserver");
-    expect(js).toContain("inView");
+    expect(js).toContain("visible=en[0].isIntersecting");
     const about = (await (await darkMediaMigrationFetch(new Request("https://preview.example/ar/about/"), env))?.text()) ?? "";
     expect(about).toContain("نبني الآن");
   });
