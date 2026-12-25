@@ -1230,7 +1230,7 @@ const AUDIT_CSS =
   // sizes/layout untouched, fx.js and R2 v4 untouched.
   // Rollback: delete this rule.
   ".cigar__c{-webkit-mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 98%);mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 98%)}" +
-  // Fourth About stat "٧٫٦ ضعف" stays on one line like the other numbers.
+  // Fourth stat "٧٫٦×" stays on one line like the other numbers.
   ".stats .stat dd{white-space:nowrap}" +
   // Founders in the About council core (Abdo, 2026-12-25: the two
   // names crammed in one line looked «بيئة»): two balanced founder
@@ -1264,6 +1264,15 @@ const AUDIT_CSS =
   ".sym__shape{stroke-width:1.9}" +
   ".orion__cap{max-width:34em;margin-inline:auto;text-align:center}" +
   ".fam__s text{font:600 15px var(--sans)!important;fill:#f17f21}" +
+  // Services drawing restored to the original (Abdo: the rebuild
+  // was worse, the first was best): shape polished only, the old
+  // entrance/hover animation untouched, one scene only.
+  ".fam__svg{filter:drop-shadow(0 10px 34px rgba(241,127,33,.22))}" +
+  ".fam__card{fill:#150d07;stroke:rgba(241,127,33,.55);stroke-width:1.1}" +
+  ".fam__ring{stroke-width:1.6}" +
+  ".fam__l{stroke:rgba(var(--orgl),.65);stroke-width:1.3}" +
+  ".fam__glow{opacity:.6}" +
+  "@media(max-width:820px){.fam__svg{max-width:min(100%,430px)}}" +
   "@media(max-width:820px){.orion.hsky{width:min(100%,360px);margin-inline:auto}.habits__sky{width:min(100%,300px);margin-inline:auto}.tglobe{margin-bottom:-24px}}" +
   "</style>";
 const AUDIT_JS =
@@ -2374,6 +2383,21 @@ export function swapCopyText(text: string): string {
   for (const [from, to] of COPY_PAIRS) {
     if (from !== to) out = out.replaceAll(from, to);
   }
+  // Fourth counter completed everywhere the stats row appears
+  // (home + About, Abdo 2026-12-25: «ليه مكملتش دي في الباقي»),
+  // with the x symbol not the word, like the other counters.
+  out = out
+    .replace(
+      '<div class="stat" data-reveal style="--d:3"><dt>متوسط تقييمنا على جوجل</dt><dd>٥٫٠</dd></div></dl>',
+      '<div class="stat" data-reveal style="--d:3"><dt>متوسط تقييمنا على جوجل</dt><dd>٥٫٠</dd></div><div class="stat" data-reveal style="--d:4"><dt>عائد الإنفاق على إعلانات ميتا</dt><dd>٧٫٦×</dd></div></dl>',
+    )
+    .replace(
+      '<div class="stat" data-reveal style="--d:3"><dt>average Google rating</dt><dd>5.0</dd></div></dl>',
+      '<div class="stat" data-reveal style="--d:3"><dt>average Google rating</dt><dd>5.0</dd></div><div class="stat" data-reveal style="--d:4"><dt>return on Meta ad spend</dt><dd>7.6×</dd></div></dl>',
+    )
+    // Counter values use the symbol, prose keeps the word.
+    .replace(/<dd>([٠-٩٫]+) ضعف<\/dd>/g, "<dd>$1×</dd>")
+    .replace(/<dd>([0-9.]+)x<\/dd>/g, "<dd>$1×</dd>");
   return out;
 }
 
@@ -2626,11 +2650,11 @@ export function swapAboutText(text: string, pathname: string): string {
   out = out
     .replace(
       '<div class="stat" data-reveal style="--d:3"><dt>متوسط تقييمنا على جوجل</dt><dd>٥٫٠</dd></div></dl>',
-      '<div class="stat" data-reveal style="--d:3"><dt>متوسط تقييمنا على جوجل</dt><dd>٥٫٠</dd></div><div class="stat" data-reveal style="--d:4"><dt>عائد الإنفاق على إعلانات ميتا</dt><dd>٧٫٦ ضعف</dd></div></dl>',
+      '<div class="stat" data-reveal style="--d:3"><dt>متوسط تقييمنا على جوجل</dt><dd>٥٫٠</dd></div><div class="stat" data-reveal style="--d:4"><dt>عائد الإنفاق على إعلانات ميتا</dt><dd>٧٫٦×</dd></div></dl>',
     )
     .replace(
       '<div class="stat" data-reveal style="--d:3"><dt>average Google rating</dt><dd>5.0</dd></div></dl>',
-      '<div class="stat" data-reveal style="--d:3"><dt>average Google rating</dt><dd>5.0</dd></div><div class="stat" data-reveal style="--d:4"><dt>return on Meta ad spend</dt><dd>7.6x</dd></div></dl>',
+      '<div class="stat" data-reveal style="--d:3"><dt>average Google rating</dt><dd>5.0</dd></div><div class="stat" data-reveal style="--d:4"><dt>return on Meta ad spend</dt><dd>7.6×</dd></div></dl>',
     );
   return out;
 }
@@ -3946,9 +3970,8 @@ window.__trioDrawings=scenes.map(function(sc){return sc.kind;});
 const PAGE_DRAWINGS_CSS =
   "<style data-trio-page-drawings>" +
   ".trio-drawing{position:relative}" +
-  ".trio-drawing .trio-drawing__c{display:none;width:100%;aspect-ratio:5/4;-webkit-mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 98%);mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 98%)}" +
-  ".trio-drawing.is-live .trio-drawing__c{display:block}" +
-  ".trio-drawing.is-live>svg{display:none}" +
+  ".trio-drawing .trio-drawing__c{display:block;width:100%;aspect-ratio:5/4;-webkit-mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 98%);mask-image:radial-gradient(ellipse closest-side,#000 60%,transparent 98%)}" +
+  ".trio-drawing>svg{display:none}" +
   ".trio-drawing:not(.is-live) .cigar__tags{display:none}" +
   ".trio-drawing.is-live .cigar__tag--a{animation:tvtagin 1s cubic-bezier(.16,1,.3,1) 1.35s both}" +
   ".trio-drawing.is-live .cigar__tag--b{animation:tvtagin 1s cubic-bezier(.16,1,.3,1) 1.8s both}" +
@@ -3989,7 +4012,6 @@ const DRAWING_FIGURES: Array<[RegExp, string]> = [
   [/<figure class="orion hsky hsky--dipper"[^>]*>/, "magnifier"],
   [/<figure class="orion hsky hsky--umi"[^>]*>/, "phone"],
   [/<figure class="orion hsky hsky--pleiades"[^>]*>/, "briefcase"],
-  [/<figure class="orion fam"[^>]*>/, "family"],
   [/<figure class="habits__sky"[^>]*>/, "fedora"],
 ];
 export function swapPageDrawingsText(text: string): string {
