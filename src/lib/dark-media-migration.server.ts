@@ -900,6 +900,12 @@ export function swapAboutCleanText(text: string, pathname: string): string {
 const AUDIT_CSS =
   "<style data-trio-audit-fixes>" +
   ".sky{z-index:-2!important}" +
+  // No black cover over the night-city background: the pages' legacy
+  // .hero::after fades the hero's bottom 160px to solid var(--bg),
+  // cutting the city horizon glow into a black band above the marquee
+  // (Abdo, 2026-12-25: veil removal still not visible). Remove that layer
+  // at serve time; the R2 page files themselves stay untouched.
+  ".hero::after{display:none}" +
   "main,.sec,.ftr{position:relative;z-index:0}" +
   ".wrap{position:relative;z-index:1}" +
   ".testi__card,.work-card,.post-card a,.why__item,.eo__i,.contact-quick a,.contact-list a,.contact-list .nolink{background-color:rgba(9,8,7,.92)!important}" +
