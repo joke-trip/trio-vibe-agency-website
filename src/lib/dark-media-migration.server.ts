@@ -7748,6 +7748,24 @@ const HERO_PARTICLES_CSS =
   "@media(max-width:820px){.hero--trio .hero__trio-shade{" +
   "background:radial-gradient(88% 58% at 50% 42%,rgba(5,6,5,.88),rgba(5,6,5,.5) 64%,transparent 88%)," +
   "linear-gradient(180deg,rgba(5,6,5,.6),transparent 22%,transparent 72%,var(--bg) 100%)}}" +
+  // Mobile-only hero polish (Abdo, 2026-12-25, from his phone photo:
+  // «النص دا مش عاوزه زاحم الدنيا» + slogan «بطريقه فخمه» +
+  // «الازرار شكلهم مع بعض»; then clarified «الموبايل بس»).
+  // Desktop is untouched: every rule below lives in max-width:820px.
+  // Paragraph hidden on mobile (SEO words stay in H1/meta/intro line/
+  // services), slogan gets presence with a warm gradient + glow,
+  // and the two buttons sit side by side at equal width/height.
+  "@media(max-width:820px){" +
+  ".hero--trio .hero__sub{display:none}" +
+  ".hero--trio .hero__display{margin-bottom:clamp(26px,7vw,36px);filter:drop-shadow(0 6px 22px rgba(241,127,33,.28))}" +
+  ".hero--trio .hero__display .hl:nth-child(odd)>span{font-size:clamp(24px,6.8vw,30px)!important;line-height:1.25!important}" +
+  ".hero--trio .hero__display .hl:nth-child(even)>span{font-size:clamp(50px,14.5vw,62px)!important;line-height:1.18!important}" +
+  ".hero--trio .hero__display--ar-slogan .hl:nth-child(1)>span{font-size:clamp(22px,6.2vw,28px)!important;background:linear-gradient(180deg,#fff8ef 10%,#f5d9b8 58%,#d9a05f 100%);-webkit-background-clip:text;background-clip:text}" +
+  ".hero--trio .hero__display--ar-slogan .hl:nth-child(2)>span{font-size:clamp(48px,13.8vw,60px)!important;background:linear-gradient(180deg,#ffd9a0 0%,#ff8a26 46%,#d96a35 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}" +
+  "html[lang=en] .hero--trio .hero__display .hl:nth-child(even)>span{background:linear-gradient(180deg,#ffd9a0 0%,#ff8a26 46%,#d96a35 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}" +
+  ".hero--trio .hero__cta{display:flex;flex-wrap:nowrap;align-items:stretch;gap:10px;width:100%}" +
+  ".hero--trio .hero__cta .btn{flex:1 1 0;min-width:0;min-height:56px;padding-inline:10px;justify-content:center;text-align:center;font-size:15px;line-height:1.3}" +
+  "}" +
   "</style>";
 export function swapHeroParticlesText(text: string, pathname: string): string {
   if (pathname !== "/" && pathname !== "/ar/") return text;
